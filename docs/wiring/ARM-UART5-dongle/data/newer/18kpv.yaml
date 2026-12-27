@@ -1,0 +1,994 @@
+# Registers that newer firmware of this model serves and the reference version in ../models/ doesn't.
+# `since` is the first App version (HR 9 high byte) that serves the number with this meaning. The keys are those of ../models/.
+# Evidence: docs/75. A field that only these registers use is described under `fields` here.
+model: 18kPV
+HR:
+  229: {since: 0x26, field: OfflineTimeout, unit: "h", scale: 0.1, decimals: 1, rating: high, range: {write: "1-65535"}, default: 360, needs: "HR 226 bit 6", note: "360 is 36 hours. EG4's name for it is HOLD_OFFLINE_TIMEOUT. Which port's requests count isn't traced."}
+  231: {since: 0x2A, field: EPSVoltSet_copy, unit: "V", scale: 1, decimals: 0, rating: high, range: {write: "ignored"}, note: "Reads HR 90. From App 0x1C to 0x27 it is an internal word whose bit 0 is a command."}
+  233 b3: {since: 0x21, field: WeeklyScheduleEn, unit: "bool", rating: high, range: {write: "0-1"}, default: 0, note: "The weekly schedule is HR 500-723. Set it before turning this on: a day left empty means that the function is off that day."}
+  233 b4-7: {since: 0x1E, field: DryContactMode, unit: "enum", rating: medium, range: {write: "0-15"}, default: 0, note: "Only modes 2 and 3 were traced. The smart load mode was read in App 0x2A."}
+  233 b8-9: {since: 0x1E, field: GenPortUse, unit: "enum", rating: low, range: {write: "0-3"}, default: 0, note: "The DSP uses it, by a read of its code."}
+  233 b12: {since: 0x21, field: SporadicCharge, unit: "bool", rating: medium, range: {write: "0-1"}, default: 0, note: "EG4's name for it is FUNC_SPORADIC_CHARGE. By how much the stop level varies isn't traced."}
+  238 b0-7: {since: 0x1E, field: LowBatLoadStartHour, unit: "h", scale: 1, decimals: 0, rating: medium, range: {write: "0-23"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
+  238 b8-15: {since: 0x1E, field: LowBatLoadStartMinute, unit: "min", scale: 1, decimals: 0, rating: medium, range: {write: "0-59"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
+  239 b0-7: {since: 0x1E, field: LowBatLoadEndHour, unit: "h", scale: 1, decimals: 0, rating: medium, range: {write: "0-23"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
+  239 b8-15: {since: 0x1E, field: LowBatLoadEndMinute, unit: "min", scale: 1, decimals: 0, rating: medium, range: {write: "0-59"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
+  240: {since: 0x1E, field: LowBatLoadPower, unit: "kW", scale: 0.1, decimals: 1, rating: medium, range: {write: "0-255"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
+  248-250: {since: 0x1E, field: MeterCTAmps, unit: "A", scale: 1, decimals: 0, rating: medium, range: {write: "0-6000"}, needs: "HR 1 bits 1-2 = 1", note: "Phases A, B and C. Write HR 248-251 together with function 0x10. The inverter passes them on to the meter and answers with an error until the meter has taken them, so send the same write again. A read gives 0."}
+  251: {since: 0x1E, field: MeterCTDirection, unit: "bits", rating: medium, range: {write: "32-39"}, needs: "HR 1 bits 1-2 = 1", note: "Bits 0-2 are phases A-C, and bit 5 must be set, so 32 to 39. Written together with HR 248-250. A read gives 0."}
+  252: {since: 0x1E, field: BreakerRating, unit: "A", scale: 1, decimals: 0, rating: medium, range: {write: "50-5000"}, default: 5000, note: "Only the parallel master uses it, with DSP 0x1E or later. The default was 240 before App 0x23, and up to 65535 was taken before 0x25. ⚠️ Set it on an upgraded unit by the real breaker: the default never limits."}
+  253: {since: 0x1E, field: RecoveryThresholdSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "5-80"}, default: 5, note: "Used from App 0x2A; before it is only stored, and the margin is 5 %. It applies to forced discharge, the off-grid cutoff, AC charge and the system charge limit."}
+  254: {since: 0x1E, field: RecoveryThresholdVolt, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "20-100"}, default: 20, note: "Used from App 0x2A; before it is only stored, and the margin is 2.0 V. From 0x2A it also sets how far the start and stop voltages of AC charge must be apart."}
+  256 b0-7: {since: 0x20, field: GenT1StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, note: "The generator may run only inside a window. The default lets it run all day."}
+  256 b8-15: {since: 0x20, field: GenT1StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0}
+  257 b0-7: {since: 0x20, field: GenT1EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 23}
+  257 b8-15: {since: 0x20, field: GenT1EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 59}
+  258 b0-7: {since: 0x20, field: GenT2StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0}
+  258 b8-15: {since: 0x20, field: GenT2StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0}
+  259 b0-7: {since: 0x20, field: GenT2EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0}
+  259 b8-15: {since: 0x20, field: GenT2EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0}
+  260: {since: 0x20, field: PVVoltLimit, unit: "V", scale: 1, decimals: 0, rating: medium, range: {write: "550-595"}, default: 550, note: "Used with DSP 0x20 or later. 595 acts as the old fixed limit of 595 V."}
+  261: {since: 0x26, field: ReducedPowerTime, unit: "min", scale: 2, decimals: 0, rating: low, range: {write: "0-255"}, default: 45, note: "Used with DSP 0x26 or later, in one operating state. That a step is 2 minutes is worked out from other timers; 45 would be 90 minutes."}
+  262: {since: 0x21, field: ReservedZero, scale: 1, decimals: 0, rating: high, range: {write: "ignored"}, note: "Any value but 0 is refused. Nothing uses it."}
+  263: {since: 0x2A, field: SelfTestPage, unit: "enum", rating: medium, range: {write: "0-11"}, default: 0, more_values: {0: "off"}, note: "⚠️ Some steps switch relays and the power stage. 11 shows no page."}
+  264-266: {since: 0x27, field: FirstStartDate, rating: medium, range: {write: "ignored"}, note: "Filled from the clock at the first start with blank memory. HR 11 bit 8 clears it, after a check that we haven't traced. App 0x26 answers and reads 0."}
+  268: {since: 0x25, field: MaxBackFlowCeiling, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "1-255"}, default: 255, note: "A write lowers HR 103 when that is higher."}
+  269 b0-7: {since: 0x26, field: OffGridT1StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14", note: "Inside a window the unit runs off-grid. With the default it does so all day as soon as HR 110 bit 14 is on."}
+  269 b8-15: {since: 0x26, field: OffGridT1StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
+  270 b0-7: {since: 0x26, field: OffGridT1EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 23, needs: "HR 110 bit 14"}
+  270 b8-15: {since: 0x26, field: OffGridT1EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 59, needs: "HR 110 bit 14"}
+  271 b0-7: {since: 0x26, field: OffGridT2StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14"}
+  271 b8-15: {since: 0x26, field: OffGridT2StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
+  272 b0-7: {since: 0x26, field: OffGridT2EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14"}
+  272 b8-15: {since: 0x26, field: OffGridT2EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
+  273 b0-7: {since: 0x26, field: OffGridT3StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14"}
+  273 b8-15: {since: 0x26, field: OffGridT3StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
+  274 b0-7: {since: 0x26, field: OffGridT3EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14"}
+  274 b8-15: {since: 0x26, field: OffGridT3EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
+  275: {since: 0x2A, field: ForcedDischgPowerP2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating. On older firmware HR 82 serves all three windows."}
+  276: {since: 0x2A, field: ForcedDischgPowerP3, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
+  277: {since: 0x2A, field: ForcedDischgStopVoltP2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "400-560"}, default: 400, note: "It starts again HR 254 higher."}
+  278: {since: 0x2A, field: ForcedDischgStopVoltP3, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "400-560"}, default: 400}
+  279: {since: 0x2A, field: ForcedDischgStopSOCP2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, default: 20, note: "Not under HR 125. It starts again HR 253 higher."}
+  280: {since: 0x2A, field: ForcedDischgStopSOCP3, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, default: 20, note: "Not under HR 125."}
+  335 b0-3: {since: 0x2A, field: MeterPortUse, unit: "enum", rating: medium, range: {write: "0-15"}, default: 0, note: "Codes 1 and 2 have no known use. As a production meter, only its energy totals are read (IR 252-255)."}
+  335 b4-15: {since: 0x2A, field: HoldWord335_b4_15, rating: low, range: {write: "0-4095"}, default: 0, note: "Stored. A factory reset clears bits 4 and 5. No use was found."}
+  336: {since: 0x27, field: NormalRampRate, scale: 1, decimals: 0, rating: medium, range: {write: "1-1000"}, default: 1000, note: "Used with DSP 0x27 or later. A read of its code gives 0.1 % of the rated power per second. EG4's name for it is HOLD_NORMAL_RAMP_RATE."}
+  337: {since: 0x2A, field: ChgFirstPowerP2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
+  338: {since: 0x2A, field: ChgFirstPowerP3, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
+  339: {since: 0x2A, field: ChgFirstStopVoltP2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "480-590"}, default: 560, note: "It starts again HR 254 lower."}
+  340: {since: 0x2A, field: ChgFirstStopVoltP3, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "480-590"}, default: 560}
+  341: {since: 0x2A, field: ChgFirstStopSOCP2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, default: 100}
+  342: {since: 0x2A, field: ChgFirstStopSOCP3, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, default: 100}
+  343: {since: 0x2A, field: ACChgPowerP2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating. Used only while HR 120 bits 1-3 are 2 (time and battery level). With 0 or 1, window 1's setting serves all three windows."}
+  344: {since: 0x2A, field: ACChgPowerP3, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
+  345: {since: 0x2A, field: ACChgStartVoltP2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "400-540"}, default: 400, note: "At least HR 254 under HR 347. Used only while HR 120 bits 1-3 are 2 (time and battery level). With 0 or 1, window 1's setting serves all three windows."}
+  346: {since: 0x2A, field: ACChgStartVoltP3, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "400-540"}, default: 400, note: "At least HR 254 under HR 348."}
+  347: {since: 0x2A, field: ACChgEndVoltP2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "420-590"}, default: 560, note: "At least HR 254 above HR 345."}
+  348: {since: 0x2A, field: ACChgEndVoltP3, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "420-590"}, default: 560, note: "At least HR 254 above HR 346."}
+  349: {since: 0x2A, field: ACChgStartSOCP2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-90"}, default: 5, note: "Must be under HR 351. Used only while HR 120 bits 1-3 are 2 (time and battery level). With 0 or 1, window 1's setting serves all three windows."}
+  350: {since: 0x2A, field: ACChgStartSOCP3, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-90"}, default: 5, note: "Must be under HR 352."}
+  351: {since: 0x2A, field: ACChgEndSOCP2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "6-101"}, default: 100, note: "Must be above HR 349."}
+  352: {since: 0x2A, field: ACChgEndSOCP3, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "6-101"}, default: 100, note: "Must be above HR 350."}
+  370 b0-7: {since: 0x2A, field: SmartLoadWin1StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 179 bit 13", note: "The smart load can be on only inside a window. HR 179 bit 15 (always on with the grid) goes before it."}
+  370 b8-15: {since: 0x2A, field: SmartLoadWin1StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 179 bit 13"}
+  371 b0-7: {since: 0x2A, field: SmartLoadWin1EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 23, needs: "HR 179 bit 13"}
+  371 b8-15: {since: 0x2A, field: SmartLoadWin1EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 59, needs: "HR 179 bit 13"}
+  372 b0-7: {since: 0x2A, field: SmartLoadWin2StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 179 bit 13"}
+  372 b8-15: {since: 0x2A, field: SmartLoadWin2StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 179 bit 13"}
+  373 b0-7: {since: 0x2A, field: SmartLoadWin2EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 179 bit 13"}
+  373 b8-15: {since: 0x2A, field: SmartLoadWin2EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 179 bit 13"}
+  374 b0-7: {since: 0x2A, field: SmartLoadWin3StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 179 bit 13"}
+  374 b8-15: {since: 0x2A, field: SmartLoadWin3StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 179 bit 13"}
+  375 b0-7: {since: 0x2A, field: SmartLoadWin3EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 179 bit 13"}
+  375 b8-15: {since: 0x2A, field: SmartLoadWin3EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 179 bit 13"}
+  500+8k x7 b0-7: {since: 0x21, field: WeekACChgPower1, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, needs: "HR 233 bit 3", note: "One copy per day, Monday first. Write the 8 registers of a day together with function 0x10. ⚠️ A read gives another order: each field for all 7 days in turn."}
+  500+8k x7 b8-15: {since: 0x21, field: WeekACChgSOC1, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "6-100"}, needs: "HR 233 bit 3", note: "Above HR 160, the start SOC of every day."}
+  501+8k x7: {since: 0x21, field: WeekACChgVolt1, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "420-590"}, needs: "HR 233 bit 3"}
+  502+8k x7 b0-7: {since: 0x21, field: WeekACChgStartHour1, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  502+8k x7 b8-15: {since: 0x21, field: WeekACChgStartMinute1, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  503+8k x7 b0-7: {since: 0x21, field: WeekACChgEndHour1, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  503+8k x7 b8-15: {since: 0x21, field: WeekACChgEndMinute1, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  504+8k x7 b0-7: {since: 0x21, field: WeekACChgPower2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, needs: "HR 233 bit 3"}
+  504+8k x7 b8-15: {since: 0x21, field: WeekACChgSOC2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "6-100"}, needs: "HR 233 bit 3"}
+  505+8k x7: {since: 0x21, field: WeekACChgVolt2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "420-590"}, needs: "HR 233 bit 3"}
+  506+8k x7 b0-7: {since: 0x21, field: WeekACChgStartHour2, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  506+8k x7 b8-15: {since: 0x21, field: WeekACChgStartMinute2, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  507+8k x7 b0-7: {since: 0x21, field: WeekACChgEndHour2, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  507+8k x7 b8-15: {since: 0x21, field: WeekACChgEndMinute2, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  556+8k x7 b0-7: {since: 0x21, field: WeekChgFirstPower1, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, needs: "HR 233 bit 3", note: "One copy per day, Monday first. Write the 8 registers of a day together with function 0x10. ⚠️ A read gives another order: each field for all 7 days in turn."}
+  556+8k x7 b8-15: {since: 0x21, field: WeekChgFirstSOC1, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, needs: "HR 233 bit 3"}
+  557+8k x7: {since: 0x21, field: WeekChgFirstVolt1, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "480-590"}, needs: "HR 233 bit 3"}
+  558+8k x7 b0-7: {since: 0x21, field: WeekChgFirstStartHour1, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  558+8k x7 b8-15: {since: 0x21, field: WeekChgFirstStartMinute1, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  559+8k x7 b0-7: {since: 0x21, field: WeekChgFirstEndHour1, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  559+8k x7 b8-15: {since: 0x21, field: WeekChgFirstEndMinute1, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  560+8k x7 b0-7: {since: 0x21, field: WeekChgFirstPower2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, needs: "HR 233 bit 3"}
+  560+8k x7 b8-15: {since: 0x21, field: WeekChgFirstSOC2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, needs: "HR 233 bit 3"}
+  561+8k x7: {since: 0x21, field: WeekChgFirstVolt2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "480-590"}, needs: "HR 233 bit 3"}
+  562+8k x7 b0-7: {since: 0x21, field: WeekChgFirstStartHour2, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  562+8k x7 b8-15: {since: 0x21, field: WeekChgFirstStartMinute2, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  563+8k x7 b0-7: {since: 0x21, field: WeekChgFirstEndHour2, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  563+8k x7 b8-15: {since: 0x21, field: WeekChgFirstEndMinute2, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  612+8k x7 b0-7: {since: 0x21, field: WeekDischgPower1, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, needs: "HR 233 bit 3", note: "One copy per day, Monday first. Write the 8 registers of a day together with function 0x10. ⚠️ A read gives another order: each field for all 7 days in turn."}
+  612+8k x7 b8-15: {since: 0x21, field: WeekDischgSOC1, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, needs: "HR 233 bit 3"}
+  613+8k x7: {since: 0x21, field: WeekDischgVolt1, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "400-560"}, needs: "HR 233 bit 3"}
+  614+8k x7 b0-7: {since: 0x21, field: WeekDischgStartHour1, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  614+8k x7 b8-15: {since: 0x21, field: WeekDischgStartMinute1, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  615+8k x7 b0-7: {since: 0x21, field: WeekDischgEndHour1, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  615+8k x7 b8-15: {since: 0x21, field: WeekDischgEndMinute1, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  616+8k x7 b0-7: {since: 0x21, field: WeekDischgPower2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, needs: "HR 233 bit 3"}
+  616+8k x7 b8-15: {since: 0x21, field: WeekDischgSOC2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, needs: "HR 233 bit 3"}
+  617+8k x7: {since: 0x21, field: WeekDischgVolt2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "400-560"}, needs: "HR 233 bit 3"}
+  618+8k x7 b0-7: {since: 0x21, field: WeekDischgStartHour2, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  618+8k x7 b8-15: {since: 0x21, field: WeekDischgStartMinute2, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  619+8k x7 b0-7: {since: 0x21, field: WeekDischgEndHour2, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  619+8k x7 b8-15: {since: 0x21, field: WeekDischgEndMinute2, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  668+8k x7 b0-7: {since: 0x21, field: WeekPeakShavingPower1, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-254"}, needs: "HR 233 bit 3", note: "One copy per day, Monday first. Write the 8 registers of a day together with function 0x10. ⚠️ A read gives another order: each field for all 7 days in turn."}
+  668+8k x7 b8-15: {since: 0x21, field: WeekPeakShavingSOC1, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "10-100"}, needs: "HR 233 bit 3"}
+  669+8k x7: {since: 0x21, field: WeekPeakShavingVolt1, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "401-590"}, needs: "HR 233 bit 3"}
+  670+8k x7 b0-7: {since: 0x21, field: WeekPeakShavingStartHour1, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  670+8k x7 b8-15: {since: 0x21, field: WeekPeakShavingStartMinute1, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  671+8k x7 b0-7: {since: 0x21, field: WeekPeakShavingEndHour1, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  671+8k x7 b8-15: {since: 0x21, field: WeekPeakShavingEndMinute1, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  672+8k x7 b0-7: {since: 0x21, field: WeekPeakShavingPower2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-254"}, needs: "HR 233 bit 3"}
+  672+8k x7 b8-15: {since: 0x21, field: WeekPeakShavingSOC2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "10-100"}, needs: "HR 233 bit 3"}
+  673+8k x7: {since: 0x21, field: WeekPeakShavingVolt2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "401-590"}, needs: "HR 233 bit 3"}
+  674+8k x7 b0-7: {since: 0x21, field: WeekPeakShavingStartHour2, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  674+8k x7 b8-15: {since: 0x21, field: WeekPeakShavingStartMinute2, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  675+8k x7 b0-7: {since: 0x21, field: WeekPeakShavingEndHour2, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
+  675+8k x7 b8-15: {since: 0x21, field: WeekPeakShavingEndMinute2, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
+  1000: {since: 0x2A, field: ArcBoardBrand, unit: "enum", rating: medium, range: {write: "1-2"}, note: "The inverter finds the brand by itself. A write also sets HR 180 to that brand's default. That brand 1 is Fonrich is from EG4's names."}
+  1001 b0: {since: 0x2A, field: ArcBoardTakesSettings, unit: "bool", rating: medium, range: {write: "none"}}
+  1001 b1-2: {since: 0x2A, field: ArcBoardSettingsState, unit: "enum", rating: medium, range: {write: "none"}}
+  1002: {since: 0x2A, field: ArcBoardSoftware, scale: 1, decimals: 0, rating: medium, range: {write: "none"}}
+  1003: {since: 0x2A, field: ArcBoardAlgorithm, scale: 1, decimals: 0, rating: medium, range: {write: "none"}}
+  1004-1017: {since: 0x2A, field: ArcBoardSettings, unit: "raw", rating: medium, range: {write: "0-65535"}, note: "Write all 14 together with function 0x10. ⚠️ They change how arcs are detected. EG4 calls them HOLD_FONRICH_AFCI_OTA_0 to 13."}
+  1018: {since: 0x2A, field: ArcBoardSettings_echo, unit: "raw", rating: medium, range: {write: "none"}}
+  1020: {since: 0x2A, field: ArcRecordEvents, unit: "count", scale: 1, decimals: 0, rating: medium, range: {write: "1-255"}, default: 1, note: "Only with a brand 2 board."}
+  1100: {since: 0x27, field: DspConsoleTrigSource, unit: "raw", rating: medium, range: {write: "0-99"}, default: 0}
+  1101: {since: 0x27, field: DspConsoleTrigMode, unit: "raw", rating: medium, range: {write: "1-4"}, default: 1}
+  1102: {since: 0x27, field: DspConsoleTrigSign, unit: "raw", rating: medium, range: {write: "0-1"}, default: 0}
+  1103: {since: 0x27, field: DspConsoleTrigLevel, unit: "raw", rating: medium, range: {write: "0-65535"}, default: 0}
+  1104-1107: {since: 0x27, field: DspConsoleSignals, unit: "raw", rating: medium, range: {write: "0-99"}, default: 0}
+  1108: {since: 0x27, field: DspConsoleDivider, unit: "raw", rating: medium, range: {write: "0-500"}, default: 1}
+  1109: {since: 0x27, field: DspConsoleSamples, unit: "raw", rating: medium, range: {write: "0-500"}, default: 500}
+  1110: {since: 0x27, field: DspConsoleReadChannel, unit: "raw", rating: medium, range: {write: "1-4"}, default: 1}
+  1111: {since: 0x27, field: DspConsoleParamNumber, unit: "raw", rating: medium, range: {write: "0-99"}, note: "⚠️ Refused until an unlock number is in HR 1115. Never write it: it changes control values of the running power stage."}
+  1112: {since: 0x27, field: DspConsoleParamValue, unit: "raw", rating: medium, range: {write: "0-9999"}, note: "⚠️ Refused until an unlock number is in HR 1115. Never write it."}
+  1113: {since: 0x27, field: DspConsolePage, unit: "raw", rating: medium, range: {write: "0-126"}, default: 49}
+  1114: {since: 0x27, field: DspConsoleSend, unit: "raw", rating: medium, range: {write: "0-3"}, default: 0, more_values: {0: "none", 1: "status page", 2: "recording set-up", 3: "read back a channel"}, note: "4 (change an internal value) is taken only when unlocked. The answer is read with Modbus function 0x07. Needs a DSP with link version 3."}
+  1115: {since: 0x27, field: DspConsoleUnlock, unit: "raw", rating: medium, range: {write: "0-65535"}, default: 0, note: "⚠️ Leave it at 0."}
+  1116: {since: 0x2A, field: DspConsoleState, unit: "raw", rating: medium, range: {write: "none"}}
+IR:
+  152: {since: 0x2A, field: ArcEventCount, unit: "count", scale: 1, decimals: 0, rating: medium, note: "On App 0x25-0x27 this register is the DSP's highest arc value of input 4 (AFCI_MaxArcCH4), as on 0x0A."}
+  210: {since: 0x26, field: QuickChargeRemaining, unit: "s", scale: 1, decimals: 0, rating: high, note: "HR 234 falls by 1 a minute with it. At 0, HR 233 bit 0 turns itself off."}
+  231 b0-7: {since: 0x2A, field: GenStartReason, unit: "enum", rating: medium}
+  231 b8-15: {since: 0x2A, field: GenStopReason, unit: "enum", rating: medium}
+  232: {since: 0x1F, field: Psmart, unit: "W", scale: 1, decimals: 0, rating: high, note: "0 on older firmware."}
+  240 b0: {since: 0x2A, field: ArcRecordStored, unit: "bool", rating: medium}
+  240 b1: {since: 0x2A, field: ArcRecordTriggered, unit: "bool", rating: medium}
+  240 b2: {since: 0x2A, field: ArcRecordReading, unit: "bool", rating: medium}
+  252: {since: 0x2A, field: MeterExportTotal, unit: "kWh", scale: 0.1, decimals: 1, rating: medium, note: "Filled only while HR 335 bits 0-3 are 3 (production meter). Which direction is which was read from the meter's own register list, not measured."}
+  254: {since: 0x2A, field: MeterImportTotal, unit: "kWh", scale: 0.1, decimals: 1, rating: medium, note: "Filled only while HR 335 bits 0-3 are 3 (production meter). Which direction is which was read from the meter's own register list, not measured."}
+  1000: {since: 0x2A, field: SelfTestPageShown, scale: 1, decimals: 0, rating: high}
+  1001: {since: 0x2A, field: SelfTestStep, scale: 1, decimals: 0, rating: high}
+  1002: {since: 0x2A, field: SelfTestResult, unit: "enum", rating: high}
+  1003: {since: 0x2A, field: SelfTestReasons, unit: "bits", rating: medium}
+  1004-1026: {since: 0x2A, field: SelfTestValues, unit: "raw", rating: low, note: "Step 1 has the battery voltage and SOC, step 2 the grid voltages and frequency, step 3 and 4 the PV voltages."}
+# App 0x1B has these numbers already: better entries, or first ones for not_assessed. Not version-only, so drop `since` when merging.
+fields:
+  OfflineTimeout:
+    name: "Offline timeout"
+    description: "How long the inverter keeps running without a Modbus request before it goes to standby, when that is switched on. It starts again at the second request."
+    topic: "function-switches-2"
+    source: "firmware trace"
+  EPSVoltSet_copy:
+    name: "Off-grid voltage (copy)"
+    description: "A read-only copy of the off-grid output voltage setting."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  WeeklyScheduleEn:
+    name: "Weekly schedule, enable"
+    description: "Uses the weekly schedule in place of the daily windows for AC charge, PV charge priority, forced discharge and peak shaving."
+    topic: "schedules"
+    source: "firmware trace"
+  DryContactMode:
+    name: "Dry contact and port mode"
+    description: "What the dry contact output is used for."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+    values: {2: "low-battery load", 3: "smart load"}
+  GenPortUse:
+    name: "Generator input use"
+    description: "A field that chooses what the generator input is used for. Its codes are not known."
+    topic: "generator"
+    source: "firmware trace"
+  SporadicCharge:
+    name: "Sporadic charge"
+    description: "Varies the SOC at which discharging stops."
+    topic: "discharge-limits"
+    source: "EG4 Monitor Center label"
+  LowBatLoadStartHour:
+    name: "Low-battery load window start, hour"
+    description: "The hour that the low-battery load window starts."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  LowBatLoadStartMinute:
+    name: "Low-battery load window start, minute"
+    description: "The minute that the low-battery load window starts."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  LowBatLoadEndHour:
+    name: "Low-battery load window end, hour"
+    description: "The hour that the low-battery load window ends."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  LowBatLoadEndMinute:
+    name: "Low-battery load window end, minute"
+    description: "The minute that the low-battery load window ends."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  LowBatLoadPower:
+    name: "Low-battery load power threshold"
+    description: "The power threshold of the low-battery load function."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  MeterCTAmps:
+    name: "External meter CT rating (phases A-C)"
+    description: "The rated current of the current transformer on each phase of a WattNode meter."
+    topic: "grid-power"
+    source: "firmware trace and EG4 Monitor Center label"
+  MeterCTDirection:
+    name: "External meter CT direction (phases A-C)"
+    description: "Turns the direction of a phase of a WattNode meter round: one bit per phase."
+    topic: "grid-power"
+    source: "firmware trace and EG4 Monitor Center label"
+  BreakerRating:
+    name: "Breaker rating"
+    description: "The rating of the breaker that a parallel system hangs on. The system limits its power when a phase current times 1.25 goes above it."
+    topic: "parallel"
+    source: "firmware trace"
+  PVVoltLimit:
+    name: "PV voltage limit"
+    description: "The highest PV voltage that the inverter works with. It takes it back 5 V below."
+    topic: "pv"
+    source: "firmware trace"
+  ReducedPowerTime:
+    name: "Reduced power time"
+    description: "How long a reduced limit on the power of each phase is held."
+    topic: "inverter-power"
+    source: "firmware trace"
+  ReservedZero:
+    name: "Reserved, always 0"
+    description: "Takes only 0 and always reads 0."
+    topic: "diagnostics"
+    source: "firmware trace"
+  SelfTestPage:
+    name: "Self-test"
+    description: "1 starts the self-test, 0 stops it. While it runs, 1 to 10 choose the step whose results are in IR 1002-1026."
+    topic: "diagnostics"
+    source: "firmware trace"
+  FirstStartDate:
+    name: "First start, date and time"
+    description: "When the inverter was first started with this memory: year since 2000 and month, day and hour, minute and second, each pair with the first in the low byte."
+    topic: "diagnostics"
+    source: "firmware trace"
+  MaxBackFlowCeiling:
+    name: "Export limit ceiling"
+    description: "The highest export power limit that can be in force. Lowering it also lowers the limit."
+    topic: "grid-power"
+    source: "firmware trace"
+  OffGridT1StartHour:
+    name: "Off-grid mode window 1 start, hour"
+    description: "The hour that off-grid mode window 1 starts. Start and end the same means that the window is off."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT1StartMinute:
+    name: "Off-grid mode window 1 start, minute"
+    description: "The minute that off-grid mode window 1 starts."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT1EndHour:
+    name: "Off-grid mode window 1 end, hour"
+    description: "The hour that off-grid mode window 1 ends."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT1EndMinute:
+    name: "Off-grid mode window 1 end, minute"
+    description: "The minute that off-grid mode window 1 ends."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT2StartHour:
+    name: "Off-grid mode window 2 start, hour"
+    description: "The hour that off-grid mode window 2 starts. Start and end the same means that the window is off."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT2StartMinute:
+    name: "Off-grid mode window 2 start, minute"
+    description: "The minute that off-grid mode window 2 starts."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT2EndHour:
+    name: "Off-grid mode window 2 end, hour"
+    description: "The hour that off-grid mode window 2 ends."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT2EndMinute:
+    name: "Off-grid mode window 2 end, minute"
+    description: "The minute that off-grid mode window 2 ends."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT3StartHour:
+    name: "Off-grid mode window 3 start, hour"
+    description: "The hour that off-grid mode window 3 starts. Start and end the same means that the window is off."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT3StartMinute:
+    name: "Off-grid mode window 3 start, minute"
+    description: "The minute that off-grid mode window 3 starts."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT3EndHour:
+    name: "Off-grid mode window 3 end, hour"
+    description: "The hour that off-grid mode window 3 ends."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  OffGridT3EndMinute:
+    name: "Off-grid mode window 3 end, minute"
+    description: "The minute that off-grid mode window 3 ends."
+    topic: "off-grid-output"
+    source: "firmware trace"
+  ForcedDischgPowerP2:
+    name: "Forced discharge power, window 2"
+    description: "The forced discharge power while window 2 is the active one."
+    topic: "schedules"
+    source: "firmware trace"
+  ForcedDischgPowerP3:
+    name: "Forced discharge power, window 3"
+    description: "The forced discharge power while window 3 is the active one."
+    topic: "schedules"
+    source: "firmware trace"
+  ForcedDischgStopVoltP2:
+    name: "Forced discharge stop voltage, window 2"
+    description: "Forced discharge in window 2 stops at this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  ForcedDischgStopVoltP3:
+    name: "Forced discharge stop voltage, window 3"
+    description: "Forced discharge in window 3 stops at this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  ForcedDischgStopSOCP2:
+    name: "Forced discharge stop SOC, window 2"
+    description: "Forced discharge in window 2 stops at this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  ForcedDischgStopSOCP3:
+    name: "Forced discharge stop SOC, window 3"
+    description: "Forced discharge in window 3 stops at this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  MeterPortUse:
+    name: "Meter port use"
+    description: "What the RS-485 port for the external meter is used for."
+    topic: "grid-power"
+    source: "firmware trace and EG4 Monitor Center label"
+    values: {0: "Modbus communication", 3: "production meter"}
+  HoldWord335_b4_15:
+    name: "Unknown bits of setting 335"
+    description: "Bits of unknown meaning. The name is ours."
+    topic: "diagnostics"
+    source: "firmware trace"
+  NormalRampRate:
+    name: "Normal ramp rate"
+    description: "How fast the inverter raises its power in normal running. A higher number is faster."
+    topic: "inverter-power"
+    source: "firmware trace and EG4 Monitor Center label"
+  ChgFirstPowerP2:
+    name: "PV charge priority power, window 2"
+    description: "The PV charge priority power while window 2 is the active one."
+    topic: "schedules"
+    source: "firmware trace"
+  ChgFirstPowerP3:
+    name: "PV charge priority power, window 3"
+    description: "The PV charge priority power while window 3 is the active one."
+    topic: "schedules"
+    source: "firmware trace"
+  ChgFirstStopVoltP2:
+    name: "PV charge priority stop voltage, window 2"
+    description: "PV charge priority in window 2 stops at this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  ChgFirstStopVoltP3:
+    name: "PV charge priority stop voltage, window 3"
+    description: "PV charge priority in window 3 stops at this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  ChgFirstStopSOCP2:
+    name: "PV charge priority stop SOC, window 2"
+    description: "PV charge priority in window 2 stops at this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  ChgFirstStopSOCP3:
+    name: "PV charge priority stop SOC, window 3"
+    description: "PV charge priority in window 3 stops at this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  ACChgPowerP2:
+    name: "AC charge power, window 2"
+    description: "The most power taken from the grid to charge the battery while window 2 is the active one."
+    topic: "ac-charge"
+    source: "firmware trace"
+  ACChgPowerP3:
+    name: "AC charge power, window 3"
+    description: "The most power taken from the grid to charge the battery while window 3 is the active one."
+    topic: "ac-charge"
+    source: "firmware trace"
+  ACChgStartVoltP2:
+    name: "AC charge start voltage, window 2"
+    description: "AC charge in window 2 starts at or below this battery voltage, when it goes by voltage."
+    topic: "ac-charge"
+    source: "firmware trace"
+  ACChgStartVoltP3:
+    name: "AC charge start voltage, window 3"
+    description: "AC charge in window 3 starts at or below this battery voltage, when it goes by voltage."
+    topic: "ac-charge"
+    source: "firmware trace"
+  ACChgEndVoltP2:
+    name: "AC charge end voltage, window 2"
+    description: "AC charge in window 2 stops at this battery voltage, when it goes by voltage."
+    topic: "ac-charge"
+    source: "firmware trace"
+  ACChgEndVoltP3:
+    name: "AC charge end voltage, window 3"
+    description: "AC charge in window 3 stops at this battery voltage, when it goes by voltage."
+    topic: "ac-charge"
+    source: "firmware trace"
+  ACChgStartSOCP2:
+    name: "AC charge start SOC, window 2"
+    description: "AC charge in window 2 starts below this SOC, when it goes by SOC."
+    topic: "ac-charge"
+    source: "firmware trace"
+  ACChgStartSOCP3:
+    name: "AC charge start SOC, window 3"
+    description: "AC charge in window 3 starts below this SOC, when it goes by SOC."
+    topic: "ac-charge"
+    source: "firmware trace"
+  ACChgEndSOCP2:
+    name: "AC charge stop SOC, window 2"
+    description: "AC charge in window 2 stops at this SOC, when it goes by SOC. 101 means no limit."
+    topic: "ac-charge"
+    source: "firmware trace"
+  ACChgEndSOCP3:
+    name: "AC charge stop SOC, window 3"
+    description: "AC charge in window 3 stops at this SOC, when it goes by SOC. 101 means no limit."
+    topic: "ac-charge"
+    source: "firmware trace"
+  SmartLoadWin1StartHour:
+    name: "Smart load window 1 start, hour"
+    description: "The hour that smart load window 1 starts. Start and end the same means that the window is off."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin1StartMinute:
+    name: "Smart load window 1 start, minute"
+    description: "The minute that smart load window 1 starts."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin1EndHour:
+    name: "Smart load window 1 end, hour"
+    description: "The hour that smart load window 1 ends."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin1EndMinute:
+    name: "Smart load window 1 end, minute"
+    description: "The minute that smart load window 1 ends."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin2StartHour:
+    name: "Smart load window 2 start, hour"
+    description: "The hour that smart load window 2 starts. Start and end the same means that the window is off."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin2StartMinute:
+    name: "Smart load window 2 start, minute"
+    description: "The minute that smart load window 2 starts."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin2EndHour:
+    name: "Smart load window 2 end, hour"
+    description: "The hour that smart load window 2 ends."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin2EndMinute:
+    name: "Smart load window 2 end, minute"
+    description: "The minute that smart load window 2 ends."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin3StartHour:
+    name: "Smart load window 3 start, hour"
+    description: "The hour that smart load window 3 starts. Start and end the same means that the window is off."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin3StartMinute:
+    name: "Smart load window 3 start, minute"
+    description: "The minute that smart load window 3 starts."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin3EndHour:
+    name: "Smart load window 3 end, hour"
+    description: "The hour that smart load window 3 ends."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  SmartLoadWin3EndMinute:
+    name: "Smart load window 3 end, minute"
+    description: "The minute that smart load window 3 ends."
+    topic: "ac-couple-smart-load"
+    source: "firmware trace"
+  WeekACChgPower1:
+    name: "Weekly AC charge, window 1 power"
+    description: "The power for AC charge in window 1 of a day of the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgSOC1:
+    name: "Weekly AC charge, window 1 SOC"
+    description: "AC charge in window 1 of a day of the weekly schedule stops at this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgVolt1:
+    name: "Weekly AC charge, window 1 voltage"
+    description: "AC charge in window 1 of a day of the weekly schedule stops at this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgStartHour1:
+    name: "Weekly AC charge, window 1 start, hour"
+    description: "The hour that window 1 of a day starts, in the weekly schedule. The start can't be after the end. The same time means that the window is off."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgStartMinute1:
+    name: "Weekly AC charge, window 1 start, minute"
+    description: "The minute that window 1 of a day starts, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgEndHour1:
+    name: "Weekly AC charge, window 1 end, hour"
+    description: "The hour that window 1 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgEndMinute1:
+    name: "Weekly AC charge, window 1 end, minute"
+    description: "The minute that window 1 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgPower2:
+    name: "Weekly AC charge, window 2 power"
+    description: "The power for AC charge in window 2 of a day of the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgSOC2:
+    name: "Weekly AC charge, window 2 SOC"
+    description: "AC charge in window 2 of a day of the weekly schedule stops at this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgVolt2:
+    name: "Weekly AC charge, window 2 voltage"
+    description: "AC charge in window 2 of a day of the weekly schedule stops at this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgStartHour2:
+    name: "Weekly AC charge, window 2 start, hour"
+    description: "The hour that window 2 of a day starts, in the weekly schedule. The start can't be after the end. The same time means that the window is off."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgStartMinute2:
+    name: "Weekly AC charge, window 2 start, minute"
+    description: "The minute that window 2 of a day starts, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgEndHour2:
+    name: "Weekly AC charge, window 2 end, hour"
+    description: "The hour that window 2 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekACChgEndMinute2:
+    name: "Weekly AC charge, window 2 end, minute"
+    description: "The minute that window 2 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstPower1:
+    name: "Weekly PV charge priority, window 1 power"
+    description: "The power for PV charge priority in window 1 of a day of the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstSOC1:
+    name: "Weekly PV charge priority, window 1 SOC"
+    description: "PV charge priority in window 1 of a day of the weekly schedule stops at this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstVolt1:
+    name: "Weekly PV charge priority, window 1 voltage"
+    description: "PV charge priority in window 1 of a day of the weekly schedule stops at this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstStartHour1:
+    name: "Weekly PV charge priority, window 1 start, hour"
+    description: "The hour that window 1 of a day starts, in the weekly schedule. The start can't be after the end. The same time means that the window is off."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstStartMinute1:
+    name: "Weekly PV charge priority, window 1 start, minute"
+    description: "The minute that window 1 of a day starts, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstEndHour1:
+    name: "Weekly PV charge priority, window 1 end, hour"
+    description: "The hour that window 1 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstEndMinute1:
+    name: "Weekly PV charge priority, window 1 end, minute"
+    description: "The minute that window 1 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstPower2:
+    name: "Weekly PV charge priority, window 2 power"
+    description: "The power for PV charge priority in window 2 of a day of the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstSOC2:
+    name: "Weekly PV charge priority, window 2 SOC"
+    description: "PV charge priority in window 2 of a day of the weekly schedule stops at this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstVolt2:
+    name: "Weekly PV charge priority, window 2 voltage"
+    description: "PV charge priority in window 2 of a day of the weekly schedule stops at this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstStartHour2:
+    name: "Weekly PV charge priority, window 2 start, hour"
+    description: "The hour that window 2 of a day starts, in the weekly schedule. The start can't be after the end. The same time means that the window is off."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstStartMinute2:
+    name: "Weekly PV charge priority, window 2 start, minute"
+    description: "The minute that window 2 of a day starts, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstEndHour2:
+    name: "Weekly PV charge priority, window 2 end, hour"
+    description: "The hour that window 2 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekChgFirstEndMinute2:
+    name: "Weekly PV charge priority, window 2 end, minute"
+    description: "The minute that window 2 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgPower1:
+    name: "Weekly forced discharge, window 1 power"
+    description: "The power for forced discharge in window 1 of a day of the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgSOC1:
+    name: "Weekly forced discharge, window 1 SOC"
+    description: "Forced discharge in window 1 of a day of the weekly schedule stops at this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgVolt1:
+    name: "Weekly forced discharge, window 1 voltage"
+    description: "Forced discharge in window 1 of a day of the weekly schedule stops at this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgStartHour1:
+    name: "Weekly forced discharge, window 1 start, hour"
+    description: "The hour that window 1 of a day starts, in the weekly schedule. The start can't be after the end. The same time means that the window is off."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgStartMinute1:
+    name: "Weekly forced discharge, window 1 start, minute"
+    description: "The minute that window 1 of a day starts, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgEndHour1:
+    name: "Weekly forced discharge, window 1 end, hour"
+    description: "The hour that window 1 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgEndMinute1:
+    name: "Weekly forced discharge, window 1 end, minute"
+    description: "The minute that window 1 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgPower2:
+    name: "Weekly forced discharge, window 2 power"
+    description: "The power for forced discharge in window 2 of a day of the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgSOC2:
+    name: "Weekly forced discharge, window 2 SOC"
+    description: "Forced discharge in window 2 of a day of the weekly schedule stops at this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgVolt2:
+    name: "Weekly forced discharge, window 2 voltage"
+    description: "Forced discharge in window 2 of a day of the weekly schedule stops at this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgStartHour2:
+    name: "Weekly forced discharge, window 2 start, hour"
+    description: "The hour that window 2 of a day starts, in the weekly schedule. The start can't be after the end. The same time means that the window is off."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgStartMinute2:
+    name: "Weekly forced discharge, window 2 start, minute"
+    description: "The minute that window 2 of a day starts, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgEndHour2:
+    name: "Weekly forced discharge, window 2 end, hour"
+    description: "The hour that window 2 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekDischgEndMinute2:
+    name: "Weekly forced discharge, window 2 end, minute"
+    description: "The minute that window 2 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingPower1:
+    name: "Weekly peak shaving, window 1 power"
+    description: "The power for peak shaving in window 1 of a day of the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingSOC1:
+    name: "Weekly peak shaving, window 1 SOC"
+    description: "Peak shaving in window 1 of a day of the weekly schedule starts at or below this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingVolt1:
+    name: "Weekly peak shaving, window 1 voltage"
+    description: "Peak shaving in window 1 of a day of the weekly schedule starts at or below this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingStartHour1:
+    name: "Weekly peak shaving, window 1 start, hour"
+    description: "The hour that window 1 of a day starts, in the weekly schedule. The start can't be after the end. The same time means that the window is off."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingStartMinute1:
+    name: "Weekly peak shaving, window 1 start, minute"
+    description: "The minute that window 1 of a day starts, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingEndHour1:
+    name: "Weekly peak shaving, window 1 end, hour"
+    description: "The hour that window 1 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingEndMinute1:
+    name: "Weekly peak shaving, window 1 end, minute"
+    description: "The minute that window 1 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingPower2:
+    name: "Weekly peak shaving, window 2 power"
+    description: "The power for peak shaving in window 2 of a day of the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingSOC2:
+    name: "Weekly peak shaving, window 2 SOC"
+    description: "Peak shaving in window 2 of a day of the weekly schedule starts at or below this SOC, when it goes by SOC."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingVolt2:
+    name: "Weekly peak shaving, window 2 voltage"
+    description: "Peak shaving in window 2 of a day of the weekly schedule starts at or below this battery voltage, when it goes by voltage."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingStartHour2:
+    name: "Weekly peak shaving, window 2 start, hour"
+    description: "The hour that window 2 of a day starts, in the weekly schedule. The start can't be after the end. The same time means that the window is off."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingStartMinute2:
+    name: "Weekly peak shaving, window 2 start, minute"
+    description: "The minute that window 2 of a day starts, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingEndHour2:
+    name: "Weekly peak shaving, window 2 end, hour"
+    description: "The hour that window 2 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  WeekPeakShavingEndMinute2:
+    name: "Weekly peak shaving, window 2 end, minute"
+    description: "The minute that window 2 of a day ends, in the weekly schedule."
+    topic: "schedules"
+    source: "firmware trace"
+  ArcBoardBrand:
+    name: "Arc-fault board brand"
+    description: "Which maker's arc-fault board is fitted."
+    topic: "arc-fault"
+    source: "firmware trace and EG4 Monitor Center label"
+    values: {0: "none or unknown", 1: "Fonrich", 2: "another maker"}
+  ArcBoardTakesSettings:
+    name: "Arc-fault board takes settings"
+    description: "The board's software is new enough to get its settings from the inverter."
+    topic: "arc-fault"
+    source: "firmware trace and EG4 Monitor Center label"
+  ArcBoardSettingsState:
+    name: "Arc-fault board settings state"
+    description: "How the last transfer of settings to the board went."
+    topic: "arc-fault"
+    source: "firmware trace and EG4 Monitor Center label"
+    values: {0: "none yet", 1: "different or failed", 2: "confirmed"}
+  ArcBoardSoftware:
+    name: "Arc-fault board software version"
+    description: "The version number of the arc-fault board's software."
+    topic: "arc-fault"
+    source: "firmware trace and EG4 Monitor Center label"
+  ArcBoardAlgorithm:
+    name: "Arc-fault board algorithm version"
+    description: "The version number of the arc-fault board's algorithm."
+    topic: "arc-fault"
+    source: "firmware trace and EG4 Monitor Center label"
+  ArcBoardSettings:
+    name: "Arc-fault board settings"
+    description: "14 words that the inverter passes on to the arc-fault board. Their meaning is the board maker's."
+    topic: "arc-fault"
+    source: "firmware trace"
+  ArcBoardSettings_echo:
+    name: "Arc-fault board settings, first word read back"
+    description: "The first settings word as the board last returned it."
+    topic: "arc-fault"
+    source: "firmware trace"
+  ArcRecordEvents:
+    name: "Arc events before a record is kept"
+    description: "How many arc events in one day it takes before the raw recording of one is fetched from the board and kept."
+    topic: "arc-fault"
+    source: "firmware trace"
+  DspConsoleTrigSource:
+    name: "DSP debug console: trigger signal"
+    description: "Number of the internal signal that starts a recording."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleTrigMode:
+    name: "DSP debug console: trigger mode"
+    description: "How the trigger signal is compared with the level."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleTrigSign:
+    name: "DSP debug console: trigger level sign"
+    description: "The sign of the trigger level: 1 is negative."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleTrigLevel:
+    name: "DSP debug console: trigger level"
+    description: "The level that starts a recording, without its sign."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleSignals:
+    name: "DSP debug console: signals to record"
+    description: "Numbers of the four internal signals to record."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleDivider:
+    name: "DSP debug console: sample divider"
+    description: "Keeps one of so many samples."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleSamples:
+    name: "DSP debug console: number of samples"
+    description: "How many samples to record."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleReadChannel:
+    name: "DSP debug console: channel to read back"
+    description: "Which of the four recorded signals to read back."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleParamNumber:
+    name: "DSP debug console: internal value to change"
+    description: "The number of an internal DSP value to change."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleParamValue:
+    name: "DSP debug console: new internal value"
+    description: "The new value for that internal DSP value."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsolePage:
+    name: "DSP debug console: status page"
+    description: "The character code of the status page to ask for."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleSend:
+    name: "DSP debug console: message to send"
+    description: "Sends one message to the DSP: a status page request, the recording set-up, a request for recorded data, or a changed internal value."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleUnlock:
+    name: "DSP debug console: unlock"
+    description: "A number here unlocks changing internal DSP values."
+    topic: "diagnostics"
+    source: "firmware trace"
+  DspConsoleState:
+    name: "DSP debug console: transfer state"
+    description: "How far the last message and its answer are."
+    topic: "diagnostics"
+    source: "firmware trace"
+  QuickChargeRemaining:
+    name: "Quick charge, time left"
+    description: "Seconds until the running quick charge ends."
+    topic: "battery-setup"
+    source: "firmware trace"
+  GenStartReason:
+    name: "Generator start reason"
+    description: "Why the generator was last started."
+    topic: "generator"
+    source: "firmware trace"
+    values: {1: "by hand", 2: "quick charge", 3: "the battery may not discharge", 4: "discharge is blocked", 5: "battery low", 6: "battery below the start level", 7: "the battery asks for charge", 8: "another charge request"}
+  GenStopReason:
+    name: "Generator stop reason"
+    description: "Why the generator was last stopped."
+    topic: "generator"
+    source: "firmware trace"
+    values: {1: "not allowed or not needed", 2: "no battery type, or a fault", 3: "the grid is back", 4: "the grid is back (started by hand)", 5: "stopped by hand", 6: "the quick charge ended", 7: "the stop level was reached or the window ended"}
+  ArcRecordStored:
+    name: "Arc recording stored"
+    description: "The recording of an arc event is stored and can be read."
+    topic: "arc-fault"
+    source: "firmware trace"
+  ArcRecordTriggered:
+    name: "Arc recording triggered"
+    description: "A recording of an arc event was started."
+    topic: "arc-fault"
+    source: "firmware trace"
+  ArcRecordReading:
+    name: "Arc recording being read"
+    description: "A recording is being fetched from the arc-fault board."
+    topic: "arc-fault"
+    source: "firmware trace"
+  MeterExportTotal:
+    name: "Production meter, export total"
+    description: "The meter's total of energy in the export direction."
+    topic: "grid-power"
+    source: "firmware trace"
+    words: 2
+  MeterImportTotal:
+    name: "Production meter, import total"
+    description: "The meter's total of energy in the import direction."
+    topic: "grid-power"
+    source: "firmware trace"
+    words: 2
+  SelfTestPageShown:
+    name: "Self-test, step shown"
+    description: "The step whose results follow. The same number as in the self-test setting."
+    topic: "diagnostics"
+    source: "firmware trace"
+  SelfTestStep:
+    name: "Self-test, running step"
+    description: "The step that is running now, 1 to 10."
+    topic: "diagnostics"
+    source: "firmware trace"
+  SelfTestResult:
+    name: "Self-test, result of the step"
+    description: "How the shown step went."
+    topic: "diagnostics"
+    source: "firmware trace"
+    values: {0: "not run yet", 1: "running", 2: "passed", 3: "failed", 4: "skipped"}
+  SelfTestReasons:
+    name: "Self-test, reasons"
+    description: "Bits that say why the shown step failed or was skipped. They differ per step."
+    topic: "diagnostics"
+    source: "firmware trace"
+  SelfTestValues:
+    name: "Self-test, measured values"
+    description: "Limits and measured values of the shown step. Which is which differs per step."
+    topic: "diagnostics"
+    source: "firmware trace"
+  ArcEventCount:
+    name: "Arc events"
+    description: "How many arc events the arc-fault board has reported."
+    topic: "arc-fault"
+    source: "firmware trace"

@@ -122,7 +122,8 @@ The DSP takes the lowest of all limits that apply.
 
 ## Still open
 
-- ⚠️ The names of HR 226 bits 11-12 on App 0x2A, and what HR 170 bit 5 and HR 11 bit 8 do there.
+- ⚠️ The names of HR 226 bits 11-12 on App 0x2A, and what HR 170 bit 5 does there. HR 11 bit 8 clears the first-start date
+  ([docs/75](75-18kpv-newer-registers.md)).
 - ⚠️ Other versions weren't run. docs/69 found HR 92-97 sent the same way and used by the same DSP functions from 0x09 to 0x2B, which doesn't prove the behavior.
 - ✅ The bits of IR 85-94 are in [docs/72](72-battery-status-words.md), and the contents of IR 600-899 in [docs/73](73-dsp-debug-table.md).
 - ⚠️ A test on a real 18kPV. HR 126-131 are the easiest to check: set one mark and watch for AC charging.

@@ -12,13 +12,13 @@ Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual
 where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high
 to a very high.
 
-575 fields. 12000XP: 200 traced (an HMI attribute backed by a
+581 fields. 12000XP: 200 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 543 assessed, 253 traced (an LCD field backed by a
+18kPV: 548 assessed, 253 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 540 assessed, 105 traced (a segment-LCD field or setting whose
+6000XP: 545 assessed, 105 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
-XR 60: 533 assessed. It has no LCD, so nothing is traced, no home page exists
+XR 60: 537 assessed. It has no LCD, so nothing is traced, no home page exists
 and only a setting that the EG4 Connect app lists can be above medium
 (see provenance.md).
 Main overview (home) page: 24 fields on the 12000XP, 41 on the 18kPV,
@@ -572,7 +572,8 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 222 | ACCoupleStartVolt | AC couple start voltage | V | 0.1 | 1 | yes | high | yes | high | no | high | no | high | HMI trace | — | — | — | — | 4 ac-couple-volt | 4 ac-couple-volt | 4 ac-couple-volt | 4 ac-couple-volt | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
 | HR 223 | ACCoupleEndVolt | AC couple end voltage | V | 0.1 | 1 | yes | high | yes | high | no | high | no | high | HMI trace | — | — | — | — | 4 ac-couple-volt | 5 | 4 ac-couple-volt | 4 ac-couple-volt | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
 | HR 224 | HoldWord224 | Unknown setting 224 | — | 1; XR 60: — | 0; XR 60: — | no | low | no | low | no | low | no | low | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
-| HR 225 | HoldWord225 | Unknown setting 225 | — | 1; XR 60: — | 0; XR 60: — | no | low | no | low | no | n/a (unused) | no | low | firmware trace | — | — | — | — | 6 | 6 | 6 | 6 | [diagnostics](topics/diagnostics.md) |
+| HR 225 | HoldWord225 | Unknown setting 225 | — | 1; XR 60: — | 0; XR 60: — | no | low | no | n/a (other meaning) | no | n/a (unused) | no | low | firmware trace | — | — | — | — | 6 | 6 | 6 | 6 | [diagnostics](topics/diagnostics.md) |
+| HR 225 | LCDServicePassword | Service page password | — | 1 | 0 | no | n/a (other meaning) | no | high | no | n/a (other meaning) | no | n/a (other meaning) | firmware trace | — | — | — | — | 6 | 6 | 6 | 6 | [diagnostics](topics/diagnostics.md) |
 | HR 226 b10 | GridBossEnable | Smart port box, enable | bool | — | — | no | n/a (other meaning) | no | medium | no | n/a (other meaning) | no | high | EG4 Connect app | — | — | — | — | 3 | 6 | 3 | 6 | [function-switches-2](topics/function-switches-2.md) |
 | HR 226 b15 | GenQuickChargeStart | Generator quick charge, start | bool | — | — | no | medium | no | low | no | low | no | low | firmware trace | — | — | — | — | 3 | 6 | 3 | 6 | [function-switches-2](topics/function-switches-2.md) |
 | HR 226 b2 | GridCTConnection | Grid CT connected | bool | — | — | yes | high | no | low | yes | high | no | low | HMI trace | — | — | — | — | 3 | 6 | 3 | 6 | [function-switches-2](topics/function-switches-2.md) |
@@ -584,10 +585,15 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 230-231 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | — / 6 | [diagnostics](topics/diagnostics.md) |
 | HR 232 | PeakShavingPower2 | Grid peak shaving, power 2 | kW | 0.1 | 1 | no | n/a (not served) | yes | high | no | n/a (not served) | no | high | HMI trace | — | — | — | — | — | 5 | — | 5 | [grid-power](topics/grid-power.md) |
 | HR 233 b0 | QuickChargeEnable | Quick charge, enable | bool | — | — | no | n/a (not served) | no | high | no | n/a (not served) | no | high | firmware trace | — | — | — | — | — | 3.5 | — | 3.5 | [diagnostics](topics/diagnostics.md) |
-| HR 234 | HoldWord234 | Quick charge minutes | min | 1 | 0 | no | high | no | high name, medium unit | no | high | no | high name, medium unit | firmware trace | — | — | — | — | 6 | 5 | 6 | 5 | [diagnostics](topics/diagnostics.md) |
-| HR 235-236 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — / 6 | — | — / 6 | [diagnostics](topics/diagnostics.md) |
+| HR 233 b1 | BatteryBackupCharge | Battery backup | bool | — | — | no | n/a (not served) | no | high | no | n/a (not served) | no | n/a (other meaning) | firmware trace | — | — | — | — | — | 3.5 | — | 3.5 | [diagnostics](topics/diagnostics.md) |
+| HR 234 | HoldWord234 | Quick charge minutes | min | 1 | 0 | no | high | no | high | no | high | no | high name, medium unit | firmware trace | — | — | — | — | 6 | 5 | 6 | 5 | [diagnostics](topics/diagnostics.md) |
+| HR 235 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| HR 236 | HoldWord236 | Unknown setting 236 | — | 1 | 0 | no | n/a (not served) | no | low | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | 6 | — | 6 | [diagnostics](topics/diagnostics.md) |
 | HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | yes | high | no | high | no | high (user override) | no | high | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [generator](topics/generator.md) |
-| HR 238-245 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — / 3.1 / 6 | — | 6 / 3.1 / — | [diagnostics](topics/diagnostics.md) |
+| HR 238-240 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | 6 | [diagnostics](topics/diagnostics.md) |
+| HR 241 | HoldWord241 | Unknown switch 241 | bool | — | — | no | n/a (not served) | no | low | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | 3.1 | — | 3.1 | [diagnostics](topics/diagnostics.md) |
+| HR 242 | NeutralFaultVolt | Neutral fault voltage limit | V | 0.1 | 1 | no | n/a (not served) | no | medium | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | 6 | — | 6 | [diagnostics](topics/diagnostics.md) |
+| HR 243-245 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | HR 246 b0 | Fan3Slope | Fan 3 custom limit, enable | bool | — | — | no | n/a (unused) | no | n/a (not served) | no | n/a (not served) | no | n/a (not served) | firmware trace | — | — | — | — | 6 | — | — | — | [temperatures-fans](topics/temperatures-fans.md) |
 | HR 246 b1-7 | Fan3MaxSpeed | Fan 3 speed limit | % | 1 | 0 | no | n/a (unused) | no | n/a (not served) | no | n/a (not served) | no | n/a (not served) | firmware trace | — | — | — | — | 6 | — | — | — | [temperatures-fans](topics/temperatures-fans.md) |
 | HR 246 b8 | Fan4Slope | Fan 4 custom limit, enable | bool | — | — | yes | high | no | n/a (not served) | no | n/a (not served) | no | n/a (not served) | HMI trace | — | — | — | — | 6 | — | — | — | [temperatures-fans](topics/temperatures-fans.md) |

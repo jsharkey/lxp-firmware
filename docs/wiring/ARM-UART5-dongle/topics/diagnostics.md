@@ -45,21 +45,27 @@
 | IR 598 | GenChargeFlags | 12000XP, 18kPV, XR 60 | Generator charging flags | Bit 0 generator cooling down, bit 1 a wait of 2 minutes, bit 2 emergency charge of an almost empty battery, bit 3 generator charging wanted. The name is ours. **18kPV:** Not served. | firmware trace |
 | IR 598 | EngineeringWord | 6000XP | Internal engineering word | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. | firmware trace |
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| HR 170 | RelayOverrideCmd | Relay override (service command) | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. **12000XP:** Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. **18kPV:** For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused. **6000XP:** What it drives isn't traced. **XR 60:** What uses it isn't traced. **GridBOSS:** Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. | firmware trace |
-| HR 224 | HoldWord224 | Unknown setting 224 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime word. What a write does isn't known. **18kPV:** Refuses every write. **6000XP:** Refuses every write. | firmware trace |
-| HR 225 | HoldWord225 | Unknown setting 225 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **18kPV:** Stores any word. **6000XP:** Stores any word. Nothing reads it. **XR 60:** Stores any word. | firmware trace |
-| HR 229 | HoldWord229 | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced. **18kPV/XR 60:** Not served. | firmware trace |
-| HR 233 b0 | QuickChargeEnable | Quick charge, enable | Starts a quick charge of the battery. The time is in HR 234. **12000XP/6000XP:** Not served. | firmware trace |
-| HR 234 | HoldWord234 | Quick charge minutes | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** IR 210 counts it down, in seconds. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. **6000XP:** IR 210 counts it down, in seconds. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
-| HR 255 | HoldWord255 | Unknown setting 255 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime byte. **6000XP:** A runtime byte. Refuses every write. **18kPV/XR 60:** Not served. | firmware trace |
-| HR 171-175 | — | not served | Not served on any model: reads 0. | firmware trace |
-| HR 199-200 | — | unnamed | Nothing names it. **12000XP/6000XP/GridBOSS:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
-| HR 230-231 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
-| HR 235-236 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
-| HR 238-245 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
-| HR 248-252 | — | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| HR 170 | RelayOverrideCmd | all | Relay override (service command) | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. **12000XP:** Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. **18kPV:** For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused. **6000XP:** What it drives isn't traced. **XR 60:** What uses it isn't traced. **GridBOSS:** Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. | firmware trace |
+| HR 224 | HoldWord224 | all | Unknown setting 224 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime word. What a write does isn't known. **18kPV:** Refuses every write. **6000XP:** Refuses every write. | firmware trace |
+| HR 225 | HoldWord225 | 12000XP, 6000XP, XR 60 | Unknown setting 225 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **6000XP:** Stores any word. Nothing reads it. **XR 60:** Stores any word. | firmware trace |
+| HR 225 | LCDServicePassword | 18kPV | Service page password | The number that opens a protected page of the inverter's own screen. **18kPV:** Typed on the screen, it opens a protected page. Anyone on the Modbus port can read it. | firmware trace |
+| HR 229 | HoldWord229 | all | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced. **18kPV/XR 60:** Not served. | firmware trace |
+| HR 233 b0 | QuickChargeEnable | all | Quick charge, enable | Starts a quick charge of the battery. The time is in HR 234. **12000XP/6000XP:** Not served. | firmware trace |
+| HR 233 b1 | BatteryBackupCharge | 12000XP, 18kPV, 6000XP | Battery backup | Charges the battery from the grid at once, up to a full battery. **18kPV:** ⚠️ Turning it on also sets HR 67 to 100, or HR 159 to 57.6 V, and ends a quick charge. **12000XP/6000XP:** Not served. | firmware trace |
+| HR 234 | HoldWord234 | all | Quick charge minutes | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** IR 210 counts it down, in seconds. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A). **6000XP:** IR 210 counts it down, in seconds. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
+| HR 236 | HoldWord236 | all | Unknown setting 236 | A multiplier that the DSP uses together with the second battery capacity setting. What for is not known. The name is ours. **18kPV:** The DSP uses it only with HR 204. **12000XP/6000XP:** Not served. | firmware trace |
+| HR 241 | HoldWord241 | all | Unknown switch 241 | The opposite of one unnamed function switch. The name is ours. **18kPV:** 1 clears HR 110 bit 10 and 0 sets it. Higher values are answered but not stored. **12000XP/6000XP:** Not served. | firmware trace |
+| HR 242 | NeutralFaultVolt | all | Neutral fault voltage limit | The voltage at which the inverter reports a neutral fault (E023). **18kPV:** Used with DSP 0x1B or later; before, the limit was 30.0 V. ⚠️ A write is not checked. **12000XP/6000XP:** Not served. | firmware trace |
+| HR 255 | HoldWord255 | all | Unknown setting 255 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime byte. **6000XP:** A runtime byte. Refuses every write. **18kPV/XR 60:** Not served. | firmware trace |
+| HR 171-175 | — | all | not served | Not served on any model: reads 0. | firmware trace |
+| HR 199-200 | — | all | unnamed | Nothing names it. **12000XP/6000XP/GridBOSS:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
+| HR 230-231 | — | all | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
+| HR 235 | — | all | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
+| HR 238-240 | — | all | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
+| HR 243-245 | — | all | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
+| HR 248-252 | — | all | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
 
 <!-- End of the generated part. -->
 
@@ -165,13 +171,18 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 | HR 225 | HoldWord225 | — | 1 | 0 | no | low | (0) |
 | HR 229 | HoldWord229 | — | 1 | 0 | no | low | (360) |
 | HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
+| HR 233 b1 | BatteryBackupCharge | — | — | — | no | n/a (not served) | — |
 | HR 234 | HoldWord234 | min | 1 | 0 | no | high | (0) |
+| HR 236 | HoldWord236 | — | — | — | no | n/a (not served) | — |
+| HR 241 | HoldWord241 | — | — | — | no | n/a (not served) | — |
+| HR 242 | NeutralFaultVolt | — | — | — | no | n/a (not served) | — |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | low | (0) |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 | HR 230-231 | — | — | — | — | no | n/a (not served) | — |
-| HR 235-236 | — | — | — | — | no | n/a (not served) | — |
-| HR 238-245 | — | — | — | — | no | n/a (not served) | — |
+| HR 235 | — | — | — | — | no | n/a (not served) | — |
+| HR 238-240 | — | — | — | — | no | n/a (not served) | — |
+| HR 243-245 | — | — | — | — | no | n/a (not served) | — |
 | HR 248-252 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -376,16 +387,21 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 |---|---|---|---|---|---|---|---|
 | HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | medium | any value; not stored |
 | HR 224 | HoldWord224 | — | 1 | 0 | no | low | read-only |
-| HR 225 | HoldWord225 | — | 1 | 0 | no | low | Modbus 0-65535 |
+| HR 225 | LCDServicePassword | — | 1 | 0 | no | high | Modbus 0-65535 (0) |
 | HR 229 | HoldWord229 | — | — | — | no | n/a (not served) | — |
 | HR 233 b0 | QuickChargeEnable | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 234 | HoldWord234 | min | 1 | 0 | no | high name, medium unit | Modbus 0-65535; EG4 Connect 0-65535 (0) |
+| HR 233 b1 | BatteryBackupCharge | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 234 | HoldWord234 | min | 1 | 0 | no | high | Modbus 0-65535; EG4 Connect 0-65535 (0) |
+| HR 236 | HoldWord236 | — | 1 | 0 | no | low | Modbus 1-255 (1) |
+| HR 241 | HoldWord241 | bool | — | — | no | low | Modbus 0-1 (1) |
+| HR 242 | NeutralFaultVolt | V | 0.1 | 1 | no | medium | Modbus 0-65535 (300) |
 | HR 255 | HoldWord255 | — | — | — | no | n/a (not served) | — |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | — | — |
 | HR 230-231 | — | — | — | — | no | — | — |
-| HR 235-236 | — | — | — | — | no | — | — |
-| HR 238-245 | — | — | — | — | no | — | — |
+| HR 235 | — | — | — | — | no | — | — |
+| HR 238-240 | — | — | — | — | no | — | — |
+| HR 243-245 | — | — | — | — | no | — | — |
 | HR 248-252 | — | — | — | — | no | — | — |
 
 <!-- End of the generated part. -->
@@ -571,13 +587,18 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | HR 225 | HoldWord225 | — | 1 | 0 | no | n/a (unused) | Modbus 0-65535 (0) |
 | HR 229 | HoldWord229 | — | 1 | 0 | no | low | Modbus 1-65535 (360) |
 | HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
+| HR 233 b1 | BatteryBackupCharge | — | — | — | no | n/a (not served) | — |
 | HR 234 | HoldWord234 | min | 1 | 0 | no | high | Modbus 0-65535 (0) |
+| HR 236 | HoldWord236 | — | — | — | no | n/a (not served) | — |
+| HR 241 | HoldWord241 | — | — | — | no | n/a (not served) | — |
+| HR 242 | NeutralFaultVolt | — | — | — | no | n/a (not served) | — |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | low | read-only (0) |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 | HR 230-231 | — | — | — | — | no | n/a (not served) | — |
-| HR 235-236 | — | — | — | — | no | n/a (not served) | — |
-| HR 238-245 | — | — | — | — | no | n/a (not served) | — |
+| HR 235 | — | — | — | — | no | n/a (not served) | — |
+| HR 238-240 | — | — | — | — | no | n/a (not served) | — |
+| HR 243-245 | — | — | — | — | no | n/a (not served) | — |
 | HR 248-252 | — | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -744,12 +765,16 @@ exception 3, illegal value):
 | HR 229 | HoldWord229 | — | — | — | no | n/a (not served) | — |
 | HR 233 b0 | QuickChargeEnable | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 234 | HoldWord234 | min | 1 | 0 | no | high name, medium unit | Modbus 0-65535; EG4 Connect 0-65535 (0) |
+| HR 236 | HoldWord236 | — | — | — | no | — | — |
+| HR 241 | HoldWord241 | — | — | — | no | — | — |
+| HR 242 | NeutralFaultVolt | — | — | — | no | — | — |
 | HR 255 | HoldWord255 | — | — | — | no | n/a (not served) | — |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | — | — |
 | HR 230-231 | — | — | — | — | no | — | — |
-| HR 235-236 | — | — | — | — | no | — | — |
-| HR 238-245 | — | — | — | — | no | — | — |
+| HR 235 | — | — | — | — | no | — | — |
+| HR 238-240 | — | — | — | — | no | — | — |
+| HR 243-245 | — | — | — | — | no | — | — |
 | HR 248-252 | — | — | — | — | no | — | — |
 
 <!-- End of the generated part. -->

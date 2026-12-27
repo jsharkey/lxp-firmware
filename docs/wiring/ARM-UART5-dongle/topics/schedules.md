@@ -363,6 +363,9 @@ The Modbus ranges were measured in emulation (`tools/hr_write_order.py --model 1
 
 <!-- End of the generated part. -->
 
+**Newer firmware has more** ([docs/75](../../../75-18kpv-newer-registers.md)): from App 0x21 a weekly schedule (HR 500-723, switched on by HR 233 bit 3, which makes the unit ignore the
+daily windows), and from App 0x2A a power and stop limits of their own for windows 2 and 3 (HR 275-280 and 337-352).
+
 ### HR 64-89 — charge/discharge schedule
 
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 63 90 --writes` ([method](../provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).

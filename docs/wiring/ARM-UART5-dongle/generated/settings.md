@@ -3498,9 +3498,16 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | — | — | — | — | — | — | 0 | low | 6 | A stored setting. |
-| 18kPV | — | — | — | — | — | 0-65535 | — | low | 6 | Stores any word. |
 | 6000XP | — | — | — | — | — | 0-65535 | 0 | n/a (unused) | 6 | Stores any word. Nothing reads it. |
 | XR 60 | — | — | — | — | — | 0-65535 | 0 | low | 6 | Stores any word. |
+
+## HR 225: Service page password
+
+`LCDServicePassword`. The number that opens a protected page of the inverter's own screen.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 18kPV | — | — | — | — | — | 0-65535 | 0 | high | 6 | Typed on the screen, it opens a protected page. Anyone on the Modbus port can read it. |
 
 ## HR 225: Generator remote start
 
@@ -3684,6 +3691,14 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 18kPV | bool | — | — | — | — | 0-1 | 0 | high | 3.5 |  |
 | XR 60 | bool | — | — | — | — | 0-1 | 0 | high | 3.5 |  |
 
+## HR 233 b1: Battery backup
+
+`BatteryBackupCharge`. Charges the battery from the grid at once, up to a full battery.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 18kPV | bool | — | — | — | — | 0-1 | 0 | high | 3.5 | ⚠️ Turning it on also sets HR 67 to 100, or HR 159 to 57.6 V, and ends a quick charge. |
+
 ## HR 234: Quick charge minutes
 
 `HoldWord234`. How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE.
@@ -3691,7 +3706,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 min | — | — | — | — | — | 0 | high | 6 | IR 210 counts it down, in seconds. |
-| 18kPV | 1 min | — | — | — | 0-65535 | 0-65535 | 0 | high name, medium unit | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. |
+| 18kPV | 1 min | — | — | — | 0-65535 | 0-65535 | 0 | high | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A). |
 | 6000XP | 1 min | — | — | — | — | 0-65535 | 0 | high | 6 | IR 210 counts it down, in seconds. |
 | XR 60 | 1 min | — | — | — | 0-65535 | 0-65535 | 0 | high name, medium unit | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. |
 
@@ -3711,6 +3726,14 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|---|
 | GridBOSS | 0.1 V | — | — | 400-590 | 400-590 | 400-570 | 480 | high | — | At exactly the end value the port goes off. Follows HR 234, HR 236, HR 238, HR 240: see Linked limits. |
 
+## HR 236: Unknown setting 236
+
+`HoldWord236`. A multiplier that the DSP uses together with the second battery capacity setting. What for is not known. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 18kPV | — | — | — | — | — | 1-255 | 1 | low | — | The DSP uses it only with HR 204. |
+
 ## HR 237: Generator cool-down time
 
 `GenCoolTime`. How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it.
@@ -3721,6 +3744,22 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 18kPV | 0.1 min | — | 1-255 | 1-255 | 1-255 | 1-255 | 4 | high | 6 | Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it. |
 | 6000XP | 0.1 min | — | — | — | — | 0-255 | 0 | high (user override) | 6 | No screen shows it. What each timer holds off isn't traced. The DSP never uses it. |
 | XR 60 | 0.1 min | — | — | — | 1-255 | 1-255 | 4 | high | 6 | Values under 4 act as 4 (0.4 min). |
+
+## HR 241: Unknown switch 241
+
+`HoldWord241`. The opposite of one unnamed function switch. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 18kPV | bool | — | — | — | — | 0-1 | 1 | low | — | 1 clears HR 110 bit 10 and 0 sets it. Higher values are answered but not stored. |
+
+## HR 242: Neutral fault voltage limit
+
+`NeutralFaultVolt`. The voltage at which the inverter reports a neutral fault (E023).
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 18kPV | 0.1 V | — | — | — | — | 0-65535 | 300 | medium | — | Used with DSP 0x1B or later; before, the limit was 30.0 V. ⚠️ A write is not checked. |
 
 ## HR 242-245 b0-7: AC couple start SOC
 

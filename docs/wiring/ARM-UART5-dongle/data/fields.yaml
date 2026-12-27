@@ -4273,3 +4273,28 @@ stSysEnable_GenChargeType:
   topic: generator
   source: HMI trace
   was: stSysEnable.GenChargeType
+HoldWord241:
+  name: "Unknown switch 241"
+  description: "The opposite of one unnamed function switch. The name is ours."
+  topic: "diagnostics"
+  source: "firmware trace"
+LCDServicePassword:
+  name: "Service page password"
+  description: "The number that opens a protected page of the inverter's own screen."
+  topic: "device-settings"
+  source: "firmware trace"
+HoldWord236:
+  name: "Unknown setting 236"
+  description: "A multiplier that the DSP uses together with the second battery capacity setting. What for is not known. The name is ours."
+  topic: "diagnostics"
+  source: "firmware trace"
+NeutralFaultVolt:
+  name: "Neutral fault voltage limit"
+  description: "The voltage at which the inverter reports a neutral fault (E023)."
+  topic: "grid-protection"
+  source: "firmware trace"
+BatteryBackupCharge:
+  name: "Battery backup"
+  description: "Charges the battery from the grid at once, up to a full battery."
+  topic: "battery-setup"
+  source: "firmware trace"

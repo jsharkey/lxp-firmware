@@ -8,7 +8,7 @@
 
 **Also on this subject:**
 
-- [diagnostics](diagnostics.md): HR 233 b0 Quick charge, enable
+- [diagnostics](diagnostics.md): HR 233 b0 Quick charge, enable; HR 233 b1 Battery backup
 - [function-switches-2](function-switches-2.md): HR 179 b3 Battery wake-up
 
 <!-- End of the generated part. -->

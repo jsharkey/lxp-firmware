@@ -481,23 +481,24 @@ codes on some model or firmware. A `—` isn't served.
 | HR 222 |  | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, n/a (inherited) |
 | HR 223 |  | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, n/a (inherited) |
 | HR 224 | ⚠️ | `HoldWord224`, 1 , low | `HoldWord224`, 1 , low | `HoldWord224`, 1 , low | `HoldWord224`, low | b0 `GenSOCVoltEnable`, 1 , high |
-| HR 225 | ⚠️ | `HoldWord225`, 1 , low | `HoldWord225`, 1 , low | `HoldWord225`, 1 , n/a (unused) | `HoldWord225`, low | `GenRemoteStart`, 1 , high |
+| HR 225 | ⚠️ | `HoldWord225`, 1 , low | `LCDServicePassword`, 1 , high | `HoldWord225`, 1 , n/a (unused) | `HoldWord225`, low | `GenRemoteStart`, 1 , high |
 | HR 226 | ⚠️ | b2 `GridCTConnection`, high<br>b3 `RunWithoutGrid`, low<br>b4 `NPEConnectInner`, high<br>b15 `GenQuickChargeStart`, medium | b2 `GridCTConnection`, low<br>b3 `RunWithoutGrid`, high<br>b4 `NPEConnectInner`, low<br>b10 `GridBossEnable`, medium<br>b15 `GenQuickChargeStart`, low | b2 `GridCTConnection`, high<br>b3 `RunWithoutGrid`, low<br>b4 `NPEConnectInner`, high<br>b15 `GenQuickChargeStart`, low | b2 `GridCTConnection`, low<br>b3 `RunWithoutGrid`, low<br>b4 `NPEConnectInner`, low<br>b10 `GridBossEnable`, high<br>b15 `GenQuickChargeStart`, low | `GenWarmUpTime`, 1 s, high |
 | HR 227 | ⚠️ | `SystemChargeSOCLimit`, 1 %, high | `SystemChargeSOCLimit`, 1 %, high | `SystemChargeSOCLimit`, 1 %, high | `SystemChargeSOCLimit`, 1 %, high | `GenCoolDownTime`, 1 s, high |
 | HR 228 | ⚠️ | `SystemChargeVoltLimit`, 0.1 V, high | `SystemChargeVoltLimit`, 0.1 V, high | `SystemChargeVoltLimit`, 0.1 V, high | `SystemChargeVoltLimit`, 0.1 V, high | `GenRemoteOffTime`, 1 min, high |
 | HR 229 | ⚠️ | `HoldWord229`, 1 , low | — | `HoldWord229`, 1 , low | — | b0-3 `SmartLoadEnable`, bits, high<br>b4-7 `SmartLoadGridAlwaysOn`, bits, high<br>b8-11 `ACCoupleEnable`, bits, high<br>b12-15 `SheddingEnable`, bits, high |
 | HR 230-231 |  | — | not assessed | — | not assessed | b0-7 `SmartLoadStartSOC`, 1 %, high<br>b8-15 `SmartLoadEndSOC`, 1 %, high |
 | HR 232 | ⚠️ | — | `PeakShavingPower2`, 0.1 kW, high | — | `PeakShavingPower2`, 0.1 kW, high | b0-7 `SmartLoadStartSOC`, 1 %, high<br>b8-15 `SmartLoadEndSOC`, 1 %, high |
-| HR 233 | ⚠️ | — | b0 `QuickChargeEnable`, high | — | b0 `QuickChargeEnable`, high | b0-7 `SmartLoadStartSOC`, 1 %, high<br>b8-15 `SmartLoadEndSOC`, 1 %, high |
-| HR 234 | ⚠️ | `HoldWord234`, 1 min, high | `HoldWord234`, 1 min, high name, medium unit | `HoldWord234`, 1 min, high | `HoldWord234`, 1 min, high name, medium unit | `SmartLoadStartVolt`, 0.1 V, high |
+| HR 233 | ⚠️ | — | b0 `QuickChargeEnable`, high<br>b1 `BatteryBackupCharge`, high | — | b0 `QuickChargeEnable`, high | b0-7 `SmartLoadStartSOC`, 1 %, high<br>b8-15 `SmartLoadEndSOC`, 1 %, high |
+| HR 234 | ⚠️ | `HoldWord234`, 1 min, high | `HoldWord234`, 1 min, high | `HoldWord234`, 1 min, high | `HoldWord234`, 1 min, high name, medium unit | `SmartLoadStartVolt`, 0.1 V, high |
 | HR 235 |  | — | not assessed | — | not assessed | `SmartLoadEndVolt`, 0.1 V, high |
-| HR 236 |  | — | not assessed | — | not assessed | `SmartLoadStartVolt`, 0.1 V, high |
+| HR 236 | ⚠️ | — | `HoldWord236`, 1 , low | — | not assessed | `SmartLoadStartVolt`, 0.1 V, high |
 | HR 237 | ⚠️ | `GenCoolTime`, 0.1 min, high | `GenCoolTime`, 0.1 min, high | `GenCoolTime`, 0.1 min, high (user override) | `GenCoolTime`, 0.1 min, high | `SmartLoadEndVolt`, 0.1 V, high |
 | HR 238 |  | — | not assessed | — | not assessed | `SmartLoadStartVolt`, 0.1 V, high |
 | HR 239 |  | — | not assessed | — | not assessed | `SmartLoadEndVolt`, 0.1 V, high |
 | HR 240 |  | — | not assessed | — | not assessed | `SmartLoadStartVolt`, 0.1 V, high |
-| HR 241 |  | — | not assessed | — | not assessed | `SmartLoadEndVolt`, 0.1 V, high |
-| HR 242-245 |  | — | not assessed | — | not assessed | b0-7 `ACCoupleStartSOC`, 1 %, high<br>b8-15 `ACCoupleEndSOC`, 1 %, high |
+| HR 241 | ⚠️ | — | `HoldWord241`, low | — | not assessed | `SmartLoadEndVolt`, 0.1 V, high |
+| HR 242 | ⚠️ | — | `NeutralFaultVolt`, 0.1 V, medium | — | not assessed | b0-7 `ACCoupleStartSOC`, 1 %, high<br>b8-15 `ACCoupleEndSOC`, 1 %, high |
+| HR 243-245 |  | — | not assessed | — | not assessed | b0-7 `ACCoupleStartSOC`, 1 %, high<br>b8-15 `ACCoupleEndSOC`, 1 %, high |
 | HR 246 | ⚠️ | b0 `Fan3Slope`, n/a (unused)<br>b1-7 `Fan3MaxSpeed`, 1 %, n/a (unused)<br>b8 `Fan4Slope`, high<br>b9-15 `Fan4MaxSpeed`, 1 %, high | — | — | — | `ACCoupleStartVolt`, 0.1 V, high |
 | HR 247 | ⚠️ | b0 `Fan5Slope`, high<br>b1-7 `Fan5MaxSpeed`, 1 %, high | b0 `Fan5Slope`, n/a (not served)<br>b1-7 `Fan5MaxSpeed`, n/a (not served) | b0 `Fan5Slope`, n/a (not served)<br>b1-7 `Fan5MaxSpeed`, n/a (not served) | b0 `Fan5Slope`, n/a (not served)<br>b1-7 `Fan5MaxSpeed`, n/a (not served) | `ACCoupleEndVolt`, 0.1 V, high |
 | HR 248 |  | — | not assessed | — | not assessed | `ACCoupleStartVolt`, 0.1 V, high |

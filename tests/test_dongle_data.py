@@ -53,6 +53,20 @@ def test_bad_limits_are_caught():
         assert d.check_limits("t", {"g": {**ok["g"], reg: limit}}), limit
 
 
+def test_newer_registers():
+    """Registers of newer firmware stay out of the model's own map, and each needs a change in versions/."""
+    fields, models, _ = d.load()
+    data = models["18kPV"]
+    first = next(iter(data["newer"]["HR"]))
+    assert not d.check_newer("t", data, fields)
+    wrong = {**data, "newer": {**data["newer"], "HR": {**data["newer"]["HR"], first: {**data["newer"]["HR"][first], "since": 0x0B}}}}
+    assert any("versions/ has no change" in e for e in d.check_newer("t", wrong, fields))
+    taken = {**data, "newer": {**data["newer"], "HR": {**data["newer"]["HR"], 105: data["newer"]["HR"][first]}}}
+    assert any("already used by the model map" in e for e in d.check_newer("t", taken, fields))
+    out = d.json.loads(d.render_json(fields, models))["models"]["18kPV"]
+    assert any(r["register"] == 500 for r in out["newer"]["registers"]) and not any(r["register"] == 500 for r in out["registers"])
+
+
 def test_ranges():
     e = {"range": {"screen": "0-100", "manual": "0-90", "write": "5-255"}}
     assert d.offer(e) == (5, 90)

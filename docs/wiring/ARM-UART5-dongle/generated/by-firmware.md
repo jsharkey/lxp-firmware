@@ -194,7 +194,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 211-232 | 0x1F | new | HR 211-232 as last read | 0, except IR 232 = smart-load power, W | emulated |
 | IR 231 | 0x2A (0x27 is still old) | new | 0 | reason of the last generator start or stop | static |
 | IR 233-239 | 0x27 | new | HR 233-239 as last read | 0 (IR 239 is a settings byte that stays 0) | emulated |
-| IR 240-255 | 0x2A (0x27 is still old) | new | HR 240-255 as last read | IR 240 = arc-fault record flags, the rest 0 | emulated |
+| IR 240-255 | 0x2A (0x27 is still old) | new | HR 240-255 as last read | IR 240 = arc-fault record flags, IR 252-255 = energy totals of a production meter (0 until HR 335 b0-3 is 3), the rest 0 | emulated |
 | IR 500-1599 | 0x0E | gone | 0A and 0D accept any start 0-1599 and more than 127 registers a read (129 tried); words the serializer doesn't write are old buffer content | only reads that end at 499 or below, at most 127 registers (plus 5000-5126) | emulated |
 | IR 1000-1049 | 0x2A (0x27 is still old) | new | exception 3 | self-test report: IR 1000 = HR 263 low byte, 1001 = running step, 1002-1026 = page words; at most 50 registers a read | emulated |
 | IR 5000-5126 | 0x0E | new | no per-pack bank (IR 5000 is refused) | per-pack bank, four packs a page | emulated |
@@ -325,7 +325,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 253-254 | 0x2A (0x27 is still old) | what it does | No ARM use. | The restart margin (SOC %, V) after the discharge stop, off-grid cutoff, AC charge and system charge limits, in place of the fixed 5 % and 2.0 V. | static |
 | HR 254 | 0x1E (0x1C is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | 2.0-10.0 V, default 2.0. Stored and copied, no ARM use until 0x2A. | emulated |
 | HR 256-259 | 0x20 | new | write refused (exception), a read gives 0 or repeats the value before it. | Generator window 1 start, end, window 2 start, end (hour low byte, minute high byte). Defaults 00:00-23:59 and 00:00-00:00. | emulated |
-| HR 260 | 0x20 | new | write refused (exception), a read gives 0 or repeats the value before it. | 55.0-59.5 V, default 55.0. Sent to the DSP; the ARM uses it only from 0x2A as a PV voltage limit. | emulated |
+| HR 260 | 0x20 | new | write refused (exception), a read gives 0 or repeats the value before it. | Highest PV voltage, 550-595 V, default 550. Sent to the DSP; the ARM uses it only from 0x2A. | emulated |
 | HR 260 | DSP 0x20 | new | Fixed: 595 V, back in range below 590 V. | The limit in V, with 5 V hysteresis. The DSP takes 550 to 594. Any other value acts as 595 V. | static |
 | HR 261 | 0x26 | new | write refused (exception), a read gives 0 or repeats the value before it. | 0-255, default 45. Sent to the DSP. | emulated |
 | HR 261 | DSP 0x26 | new | The DSP doesn't get it. The reduced limit below applies without a time limit. | A time, in steps of 120 passes of a timer that by its other uses runs once a second, so 2 minutes. When the unit is in state 0x20 and block 5 byte 0x0C is 1, a per-phase power limit is held at a reduced share for this time. After it, the normal limit applies. | static |
@@ -434,10 +434,11 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 260 | 0x2A (0x27 is still old) | what it does | Only sent to the DSP. | Also the ARM PV voltage limit. | static |
 | HR 262 | 0x21 | new | write refused (exception), a read gives 0 or repeats the value before it. | Only 0 is accepted. | emulated |
 | HR 263 | 0x26 | when it applies | A write is refused. | A write is acknowledged and does nothing. | emulated |
+| HR 264-266 | 0x27 | new | A write is acknowledged and does nothing; a read gives 0. | Date and time of the first start. A write is still ignored. | emulated |
 | HR 275-280 | 0x27 | when it applies | A write is refused. | A write is acknowledged and does nothing yet (279 and 280 refuse a low byte above 100). | emulated |
 | HR 724-849 | 0x1E (0x1C is still old) | new | Exception. | A read is answered with 0; nothing is stored there. Exception again from 0x2A, which answers 500-723 only. | emulated |
 | HR 1100-1115 | 0x27 | new | Exception. | Writes accepted at 1100-1110 and 1113-1115 but the numbers are not readable yet. Not saved. | emulated |
-| HR 1100-1115 | 0x2A (0x27 is still old) | new | Writable, not readable. | Also readable (1100-1199). Not saved. Purpose in open. | emulated |
+| HR 1100-1116 | 0x2A (0x27 is still old) | new | Writable, not readable. | Also readable (1100-1199). Not saved. A debug console of the DSP (docs/75). | emulated |
 | HR 4127-4128 | 0x17 | when it applies | 0, 1 and 50 accepted. | These values are refused; the handler has a new body that needs a live measurement. | emulated |
 | HR 5039 | 0x2A (0x27 is still old) | gone | A read is answered (from 0x0E). | Exception. | emulated |
 | HR 41193 | 0x21 | new | Exception. | A write is accepted. | emulated |
@@ -453,20 +454,18 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 85-94 | served from the battery's messages, a different set per brand; their field meaning isn't traced |
 | IR 24, 114, 170 | the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load |
 | IR 186-499 | the words that the holding-register serializer leaves behind per version weren't measured here |
-| HR 225 | Stored word, no default (0). No ARM user and not sent to the DSP on any version, so nothing shows what it is for. |
+| HR 225 | The password of a protected page of the screen (docs/75). The comparison was run on 0x2A and read on 0x1B and 0x27. |
 | HR 231 | Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part. |
 | HR 236 | 1-255, default 1. The DSP uses it only with HR 204, in one product in its parser; what that product is for isn't traced. |
-| HR 262 | Accepts only 0. No user found. |
-| HR 263 | 0-11 stored on 0x2A. Purpose not traced. |
-| HR 335 | Bit field on 0x2A, any word stored, factory reset touches it. Meaning of the bits not traced. |
+| HR 335 b4-15 | Stored; a factory reset clears b4 and b5. No use found. b0-3 choose what the meter port is for (docs/75), codes 1 and 2 open. |
 | HR 226 b11-12 | On 0x2A a two-bit field that matters with a GridBOSS: 0 = AC couple follows the GridBOSS, not 0 = it uses this unit's own HR 220-223. The names of 1-3 aren't known. |
 | HR 226 b13 | On 0x2A, with lead-acid, the charge voltage follows the battery temperature instead of the setting (read). In which version it starts wasn't checked. |
-| HR 11 b8 | On 0x2A it sets three stored words to 0xFFFF. What they are isn't traced. |
-| HR 1000-1050 | Belongs to the arc-fault board (id and configuration). Single fields not named. 1021-1050 answer a read; content not traced. |
-| HR 1100-1115 | Fields of a serial text message driver on 0x27/0x2A, in RAM only. Fields: 1100 and 1104-1107 two digits, 1101 and 1110 one digit, 1102 sign, 1103 five digits; type in 1114. Defaults 1101 = 1, 1108 = 1, 1109 = 500, 1110 = 1, 1113 = 49. The device it talks to is unknown. 1116-1199 answer a read only. |
+| HR 11 b8 | On 0x2A it clears the first-start date (HR 264-266), after a check that isn't traced (docs/75). |
+| HR 1004-1017 | Settings of the arc-fault board, passed on. What each word means is the maker's (docs/75). |
+| HR 1100-1107 | Trigger and signals of the DSP's debug console (docs/75). Which signal each number stands for isn't traced. |
 | HR 4127-4128 | New handler code from 0x17 needs a live measurement; the accepted band was not found by emulation. |
 | HR 0 b5-7, 1 b3, 11, 17-19, 170 | The code depends on the unit serial number. Only the condition was established; the calculation was not reproduced and nothing was tried on a live unit. |
-| HR 500-723 | What HR 233 b3 does to the daily windows at the moment of switching was not run, only read. |
+| HR 668-723 | With HR 233 b3 on, the daily windows are ignored (run for AC charge, charge first and forced discharge). For peak shaving this was only read. |
 | HR 40000-41194, 50000-51014 | Accepted numbers proven per version; the mapping of each SunSpec number to a setting was only sampled. |
 | IR 90, 91, 92, 93, 94, 95, 96, 80, 83, 85, 86, 87, 88, 89, 77, 56, 57, 58, 59 | They get flag bytes and echoes of config words in record 5 bytes 0x14-0x19 through App code. The DSP side is the same except for bits added at 0x1E; the meaning of each bit isn't decoded. |
 | IR 14, 21, 22, 6 | The codes aren't decoded into text. They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed. |

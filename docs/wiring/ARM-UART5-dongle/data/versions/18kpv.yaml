@@ -641,7 +641,7 @@ changes:
     at: 0x2A
     kind: added
     before: "HR 240-255 as last read"
-    now: "IR 240 = arc-fault record flags, the rest 0"
+    now: "IR 240 = arc-fault record flags, IR 252-255 = energy totals of a production meter (0 until HR 335 b0-3 is 3), the rest 0"
     client: true
     proof: emulated
     evidence: "27 against 2A, handler run"
@@ -1505,7 +1505,7 @@ changes:
     at: 0x20
     kind: added
     before: "write refused (exception), a read gives 0 or repeats the value before it."
-    now: "55.0-59.5 V, default 55.0. Sent to the DSP; the ARM uses it only from 0x2A as a PV voltage limit."
+    now: "Highest PV voltage, 550-595 V, default 550. Sent to the DSP; the ARM uses it only from 0x2A."
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state"
@@ -1845,6 +1845,14 @@ changes:
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state"
+  - reg: "HR 264-266"
+    at: 0x27
+    kind: added
+    before: "A write is acknowledged and does nothing; a read gives 0."
+    now: "Date and time of the first start. A write is still ignored."
+    client: false
+    proof: emulated
+    evidence: "2A 0801ed18 run with blank memory; storage run on 27"
   - reg: "HR 1100-1115"
     at: 0x27
     kind: added
@@ -2005,11 +2013,11 @@ changes:
     client: true
     proof: emulated
     evidence: "Run on both images"
-  - reg: "HR 1100-1115"
+  - reg: "HR 1100-1116"
     at: 0x2A
     kind: added
     before: "Writable, not readable."
-    now: "Also readable (1100-1199). Not saved. Purpose in open."
+    now: "Also readable (1100-1199). Not saved. A debug console of the DSP (docs/75)."
     client: false
     proof: emulated
     evidence: "Run on both images"
@@ -2583,20 +2591,18 @@ open:
   - {reg: "IR 85-94", why: "served from the battery's messages, a different set per brand; their field meaning isn't traced"}
   - {reg: "IR 24, 114, 170", why: "the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load"}
   - {reg: "IR 186-499", why: "the words that the holding-register serializer leaves behind per version weren't measured here"}
-  - {reg: "HR 225", why: "Stored word, no default (0). No ARM user and not sent to the DSP on any version, so nothing shows what it is for."}
+  - {reg: "HR 225", why: "The password of a protected page of the screen (docs/75). The comparison was run on 0x2A and read on 0x1B and 0x27."}
   - {reg: "HR 231", why: "Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part."}
   - {reg: "HR 236", why: "1-255, default 1. The DSP uses it only with HR 204, in one product in its parser; what that product is for isn't traced."}
-  - {reg: "HR 262", why: "Accepts only 0. No user found."}
-  - {reg: "HR 263", why: "0-11 stored on 0x2A. Purpose not traced."}
-  - {reg: "HR 335", why: "Bit field on 0x2A, any word stored, factory reset touches it. Meaning of the bits not traced."}
+  - {reg: "HR 335 b4-15", why: "Stored; a factory reset clears b4 and b5. No use found. b0-3 choose what the meter port is for (docs/75), codes 1 and 2 open."}
   - {reg: "HR 226 b11-12", why: "On 0x2A a two-bit field that matters with a GridBOSS: 0 = AC couple follows the GridBOSS, not 0 = it uses this unit's own HR 220-223. The names of 1-3 aren't known."}
   - {reg: "HR 226 b13", why: "On 0x2A, with lead-acid, the charge voltage follows the battery temperature instead of the setting (read). In which version it starts wasn't checked."}
-  - {reg: "HR 11 b8", why: "On 0x2A it sets three stored words to 0xFFFF. What they are isn't traced."}
-  - {reg: "HR 1000-1050", why: "Belongs to the arc-fault board (id and configuration). Single fields not named. 1021-1050 answer a read; content not traced."}
-  - {reg: "HR 1100-1115", why: "Fields of a serial text message driver on 0x27/0x2A, in RAM only. Fields: 1100 and 1104-1107 two digits, 1101 and 1110 one digit, 1102 sign, 1103 five digits; type in 1114. Defaults 1101 = 1, 1108 = 1, 1109 = 500, 1110 = 1, 1113 = 49. The device it talks to is unknown. 1116-1199 answer a read only."}
+  - {reg: "HR 11 b8", why: "On 0x2A it clears the first-start date (HR 264-266), after a check that isn't traced (docs/75)."}
+  - {reg: "HR 1004-1017", why: "Settings of the arc-fault board, passed on. What each word means is the maker's (docs/75)."}
+  - {reg: "HR 1100-1107", why: "Trigger and signals of the DSP's debug console (docs/75). Which signal each number stands for isn't traced."}
   - {reg: "HR 4127-4128", why: "New handler code from 0x17 needs a live measurement; the accepted band was not found by emulation."}
   - {reg: "HR 0 b5-7, 1 b3, 11, 17-19, 170", why: "The code depends on the unit serial number. Only the condition was established; the calculation was not reproduced and nothing was tried on a live unit."}
-  - {reg: "HR 500-723", why: "What HR 233 b3 does to the daily windows at the moment of switching was not run, only read."}
+  - {reg: "HR 668-723", why: "With HR 233 b3 on, the daily windows are ignored (run for AC charge, charge first and forced discharge). For peak shaving this was only read."}
   - {reg: "HR 40000-41194, 50000-51014", why: "Accepted numbers proven per version; the mapping of each SunSpec number to a setting was only sampled."}
   - {reg: "IR 90, 91, 92, 93, 94, 95, 96, 80, 83, 85, 86, 87, 88, 89, 77, 56, 57, 58, 59", why: "They get flag bytes and echoes of config words in record 5 bytes 0x14-0x19 through App code. The DSP side is the same except for bits added at 0x1E; the meaning of each bit isn't decoded."}
   - {reg: "IR 14, 21, 22, 6", why: "The codes aren't decoded into text. They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed."}

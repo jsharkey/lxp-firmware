@@ -516,7 +516,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `ACCoupleStartVolt` | AC coupling goes on at or below this battery voltage, when it goes by voltage. | **HR 222** | **HR 222** | **HR 222** | **HR 222** | HR 222, **HR 246, 248, 250, 252** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `ACCoupleEndVolt` | AC coupling goes off at or above this battery voltage, when it goes by voltage. | **HR 223** | **HR 223** | **HR 223** | **HR 223** | HR 223, **HR 247, 249, 251, 253** | [ac-couple-smart-load](../topics/ac-couple-smart-load.md), [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `HoldWord224` | A holding register of unknown meaning. The name is ours. | HR 224 | HR 224 | HR 224 | HR 224 | — | [diagnostics](../topics/diagnostics.md) |
-| `HoldWord225` | A holding register of unknown meaning. The name is ours. | HR 225 | HR 225 | HR 225 | HR 225 | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord225` | A holding register of unknown meaning. The name is ours. | HR 225 | — | HR 225 | HR 225 | — | [diagnostics](../topics/diagnostics.md) |
 | `GridCTConnection` | Says that a current transformer measures the grid connection. | **HR 226 b2** | HR 226 b2 | **HR 226 b2** | HR 226 b2 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `RunWithoutGrid` | For a system with no AC input. | HR 226 b3 | **HR 226 b3** | HR 226 b3 | HR 226 b3 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `NPEConnectInner` | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — | [function-switches-2](../topics/function-switches-2.md) |
@@ -535,7 +535,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | **HR 228** | **HR 228** | **HR 228** | — | [battery-setup](../topics/battery-setup.md) |
 | `HoldWord229` | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. | HR 229 | — | HR 229 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `PeakShavingPower2` | The most power to take from the grid while peak shaving, set 2. | — | **HR 232** | — | **HR 232** | — | [grid-power](../topics/grid-power.md) |
-| `HoldWord234` | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. | **HR 234** | HR 234 | **HR 234** | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord234` | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. | **HR 234** | **HR 234** | **HR 234** | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
 | `GenCoolTime` | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. | **HR 237** | **HR 237** | **HR 237** | **HR 237** | — | [generator](../topics/generator.md) |
 | `Fan3Slope` | Holds fan 3 to its speed limit. While it is off, the limit is 100 %. | HR 246 b0 | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan3MaxSpeed` | The highest speed of fan 3, while its custom limit is on. | HR 246 b1-7 | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
@@ -761,3 +761,8 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `stSysEnable_DischgCtrlType` | Whether the discharge limits are read as battery voltage or as SOC. | **HR 120 b4-5** | HR 120 b4-5 | **HR 120 b4-5** | HR 120 b4-5 | HR 120 b4-5 | [function-switches](../topics/function-switches.md) |
 | `stSysEnable_OnGridEODType` | By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it. | HR 120 b6 | HR 120 b6 | HR 120 b6 | HR 120 b6 | HR 120 b6 | [function-switches](../topics/function-switches.md) |
 | `stSysEnable_GenChargeType` | Whether generator charging starts and stops on battery voltage or on SOC (HR 194-197). | **HR 120 b7** | HR 120 b7 | **HR 120 b7** | HR 120 b7 | HR 120 b7 | [function-switches](../topics/function-switches.md) |
+| `HoldWord241` | The opposite of one unnamed function switch. The name is ours. | — | HR 241 | — | — | — | [diagnostics](../topics/diagnostics.md) |
+| `LCDServicePassword` | The number that opens a protected page of the inverter's own screen. | — | **HR 225** | — | — | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord236` | A multiplier that the DSP uses together with the second battery capacity setting. What for is not known. The name is ours. | — | HR 236 | — | — | — | [diagnostics](../topics/diagnostics.md) |
+| `NeutralFaultVolt` | The voltage at which the inverter reports a neutral fault (E023). | — | HR 242 | — | — | — | [diagnostics](../topics/diagnostics.md) |
+| `BatteryBackupCharge` | Charges the battery from the grid at once, up to a full battery. | — | **HR 233 b1** | — | — | — | [diagnostics](../topics/diagnostics.md) |

@@ -8,6 +8,7 @@
 
 **Also on this subject:**
 
+- [diagnostics](diagnostics.md): HR 242 Neutral fault voltage limit
 - [function-switches](function-switches.md): HR 21 b1 Over-frequency derating; HR 21 b2 Demand response (DRMS); HR 21 b3 Low-voltage ride-through; HR 21 b4 Anti-islanding; HR 21 b5 Neutral detection; HR 21 b6 Soft start on the grid; HR 21 b13 Ground-fault detection; HR 21 b14 DC-injection check
 - [function-switches-2](function-switches-2.md): HR 179 b5 Trip-time unit
 

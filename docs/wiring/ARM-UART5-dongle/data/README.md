@@ -13,6 +13,7 @@ own Daybreak blocks (IR and HR 10000-10039) aren't in the data: they keep a file
 | what a field is: name, description, option codes | [`fields.yaml`](fields.yaml), once, naming no model |
 | what a device keeps in a register: unit, scale, rating, range, default, a remark | its file in [`models/`](models) |
 | what differs on other firmware versions of a model | its file in [`versions/`](versions) |
+| a register that only newer firmware than the reference serves | its file in [`newer/`](newer), and a change in `versions/` |
 | which file explains a register | [`files.yaml`](files.yaml), then move the text yourself |
 | linked limits | [`write-order.md`](../write-order.md) and `limits` in `models/`, both for now |
 | evidence, behaviour, reasons for a rating, tests, history | the topic file, by hand |
@@ -33,6 +34,7 @@ make dongle-docs
 | the tables in each topic file | its registers: one table per section and register type. Everything between the two *generated* comments is replaced |
 | [`by-register.md`](../generated/by-register.md) | every number across the devices, conflicts marked |
 | [`by-firmware.md`](../generated/by-firmware.md) | what differs on other firmware of each model |
+| [`newer-registers.md`](../generated/newer-registers.md) | registers that only newer firmware serves, with field, unit and range |
 | [`by-field.md`](../generated/by-field.md) | every field, and where each device keeps it |
 | [`fault-codes.md`](../generated/fault-codes.md) | what each fault and warning bit means per model, with its rating |
 | [`settings.md`](../generated/settings.md) | each setting per device: ranges, default, options, write order; then the linked limits |

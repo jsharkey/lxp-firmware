@@ -197,7 +197,7 @@ IR:
   5019+30k x4: {field: PackName, unit: ASCII, rating: high}
 always_0: {IR: "109-112"}
 not_served: {IR: "193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 253-259"}
-not_assessed: {HR: "199-200, 230-231, 235-236, 238-245, 248-252"}
+not_assessed: {HR: "199-200, 230-231, 235, 238-240, 243-245, 248-252"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0xc0, note: "Writes are checked field by field."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: high, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set: UL 1741, HECO, Rule 21, LUMA and KIUC. With it clear the codes mean other standards. A write to HR 203 sets it."}
@@ -470,7 +470,7 @@ HR:
   222: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, manual: 400-520, site: 400-595, app: 400-595}, default: 595, note: "The factory default is 59.5 V. Before App 0x17: default 50.0 V."}
   223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-800, manual: 400-560, site: 420-800, app: 420-800}, default: 800, note: "A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V."}
   224: {field: HoldWord224, scale: 1, decimals: 0, rating: low, range: {write: none}, note: "Refuses every write."}
-  225: {field: HoldWord225, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, note: "Stores any word."}
+  225: {field: LCDServicePassword, scale: 1, decimals: 0, rating: high, range: {write: 0-65535}, default: 0, note: "Typed on the screen, it opens a protected page. Anyone on the Modbus port can read it."}
   226 b2: {field: GridCTConnection, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
   226 b3: {field: RunWithoutGrid, unit: bool, rating: high, traced: true, range: {write: 0-1, screen: 0-1}, note: "Hides the three grid warnings, W016-W018 (no AC, voltage, frequency). It changes nothing else that was found."}
   226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master."}
@@ -480,8 +480,12 @@ HR:
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-595, site: 400-595, app: 400-595}, default: 595, note: "No screen shows it."}
   232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-255}, needs: HR 179 bit 7, note: "Takes the place of HR 206 in window 2; the DSP gets whichever applies in the same byte."}
   233 b0: {field: QuickChargeEnable, unit: bool, rating: high, range: {write: 0-1}, default: 0}
-  234: {field: HoldWord234, unit: min, scale: 1, decimals: 0, rating: {name: high, unit: medium}, range: {write: 0-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested."}
+  233 b1: {field: BatteryBackupCharge, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "⚠️ Turning it on also sets HR 67 to 100, or HR 159 to 57.6 V, and ends a quick charge."}
+  234: {field: HoldWord234, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A)."}
+  236: {field: HoldWord236, scale: 1, decimals: 0, rating: low, range: {write: 1-255}, default: 1, note: "The DSP uses it only with HR 204."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, range: {write: 1-255, manual: 1-255, site: 1-255, app: 1-255}, default: 4, note: "Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it."}
+  241: {field: HoldWord241, unit: bool, rating: low, range: {write: 0-1}, default: 1, note: "1 clears HR 110 bit 10 and 0 sets it. Higher values are answered but not stored."}
+  242: {field: NeutralFaultVolt, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, default: 300, note: "Used with DSP 0x1B or later; before, the limit was 30.0 V. ⚠️ A write is not checked."}
   247 b0: {field: Fan5Slope, rating: not_served}
   247 b1-7: {field: Fan5MaxSpeed, rating: not_served}
 tranche: {0: 1.2, 1: 1.1, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6, 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6, 14: 6,
@@ -501,7 +505,7 @@ tranche: {0: 1.2, 1: 1.1, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6, 7: "—", 8: "—", 9: "
   203: 2.2, 204: 2.4, 205: 2.1, 206: 5, 207: 5, 208: 5, 209: 6, 210: 6, 211: 6, 212: 6, 213: "4 smart-load-volt",
   214: "4 smart-load-volt", 215: "4 smart-load-soc", 216: "4 smart-load-soc", 217: 6, 218: 5, 219: 5,
   220: "4 ac-couple-soc", 221: 5, 222: "4 ac-couple-volt", 223: 5, 224: "—", 225: 6, 226: 6, 227: 6, 228: 6, 232: 5, 233: 3.5,
-  234: 5, 237: 6, 247: "—"}
+  234: 5, 236: "—", 237: 6, 241: "—", 242: "—", 247: "—"}
 limits:
   soc-cutoff:
     125: {min: 0, max: HR 105}

@@ -8,6 +8,7 @@
 
 **Also on this subject:**
 
+- [diagnostics](diagnostics.md): HR 225 Service page password
 - [function-switches](function-switches.md): HR 110 b7 Buzzer
 
 <!-- End of the generated part. -->

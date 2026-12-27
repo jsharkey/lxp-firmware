@@ -7,7 +7,7 @@ versions/*.yaml (what differs on other firmware of a model) and
 files.yaml (which topic file explains which registers). See data/README.md. It writes
 
   * the field and model tables inside each topic file, in place. The text around them is written by hand;
-  * generated/: by-register.md, by-firmware.md, by-field.md, fault-codes.md, settings.md and registers.json (for lxp-esphome).
+  * generated/: by-register.md, by-firmware.md, newer-registers.md, by-field.md, fault-codes.md, settings.md and registers.json (for lxp-esphome).
 
     python3 tools/dongle_data.py                       # regenerate
     python3 tools/dongle_data.py --check               # check the data, the output, and the limits and fault bits in the docs
@@ -162,8 +162,8 @@ def codes(text):
     return set(range(span(text)[0], span(text)[1] + 1)) if ".." in text else old.expand(text)
 
 
-def check_setting(where, space, e):
-    """Errors in an entry's option codes, and in the keys only a setting has."""
+def check_setting(where, space, e, newer=False):
+    """Errors in an entry's option codes, and in the keys only a setting has. newer: an entry of newer/, whose since stands alone."""
     errors = []
     if not all(isinstance(v, str) for v in {**e.get("values", {}), **e.get("more_values", {})}.values()):
         errors.append(f"{where}: a value isn't text (quote on, off, yes and no)")
@@ -180,7 +180,7 @@ def check_setting(where, space, e):
                 errors.append(f"{where}: {what}the screen offers more than a write accepts")
             elif e.get("screen_wider") and not wider:
                 errors.append(f"{where}: {what}screen_wider, but the screen offers no more than a write accepts")
-    if ("since" in e) != ("older" in e) or set(e.get("older") or {}) - OLDER_KEYS:
+    if ("older" in e and "since" not in e) or ("since" in e and "older" not in e and not newer) or set(e.get("older") or {}) - OLDER_KEYS:
         errors.append(f"{where}: since and older go together, with older's keys from {', '.join(sorted(OLDER_KEYS))}")
     if "older" in e and any(int(v, 16) >= e["since"] for v in re.findall(r"0x\w+", str(e["older"]["versions"]))):
         errors.append(f"{where}: an older version isn't older than since")
@@ -410,6 +410,40 @@ def check_versions(name, data, held):
     return errors
 
 
+def check_newer(name, data, fields):
+    """Errors in the registers that only newer firmware of a model serves. They stay out of its map, which describes one version."""
+    newer, errors, used, seen = data["newer"], [], set(), {}
+    own = newer.get("fields") or {}
+    every = {**fields, **own}
+    errors += [f"{name}: fields: {i}: is in fields.yaml too" for i in own if i in fields]
+    for i, f in own.items():
+        if set(f) - FIELD_KEYS or not {"name", "description", "topic", "source"} <= set(f) or f["topic"] not in FILES_YAML:
+            errors.append(f"{name}: fields: {i}: wrong or missing keys, or no such topic")
+        if re.search("|".join(MODELS), f.get("description", "") + f.get("name", "")):
+            errors.append(f"{name}: fields: {i}: names a model")
+    first = {(space, r, c["at"]) for c in data["versions"]["changes"] if isinstance(c["at"], int)
+             for space, regs in [change_regs(c["reg"])] for r in regs}
+    held = {(space, r, b) for space in SCOPE for key, _ in entries(data, space) for regs, bits in [parse_key(key)] for r in regs for b in bits or range(16)}
+    for space in SCOPE:
+        for key, e in entries(newer, space):
+            where = f"{name}: {space} {key}"
+            if e.get("field") not in every or set(e) - ENTRY_KEYS or e.get("rating") not in RATINGS or "since" not in e:
+                errors.append(f"{where}: no such field, bad keys or rating, or no since")
+                continue
+            used.add(e["field"])
+            errors += check_setting(where, space, e, newer=True)
+            regs, bits = parse_key(key)
+            for r in regs:
+                if (space, r, e["since"]) not in first:
+                    errors.append(f"{where}: versions/ has no change of {r} at 0x{e['since']:02X}")
+                for b in bits or range(16 * every[e["field"]].get("words", 1)):
+                    spot = (space, r + b // 16, b % 16)
+                    if spot in seen or spot in held and space == "HR":
+                        errors.append(f"{where}: already used by {seen.get(spot, 'the model map')}")
+                    seen[spot] = key
+    return errors + [f"{name}: fields: {i}: nothing uses it" for i in own if i not in used]
+
+
 def load():
     """(fields, {model: file}, errors)."""
     errors = []
@@ -439,6 +473,9 @@ def load():
         errors += check_versions(f"versions/{FILES[m]}.yaml", data, {space: {
             r for key, e in entries(data, space) for r in parse_key(key)[0]} for space in SCOPES[m]})
         errors += check_answered(name, data)
+        if os.path.exists(os.path.join(DATA, "newer", f"{FILES[m]}.yaml")):
+            data["newer"] = read_yaml(f"newer/{FILES[m]}.yaml")
+            errors += check_newer(f"newer/{FILES[m]}.yaml", data, fields)
         for space, scope in SCOPES[m].items():
             words, bits = {}, {}
             for key, e in entries(data, space):
@@ -738,6 +775,28 @@ def render_by_firmware(_fields, models):
             out += ["", "No differences found."]
         if v["open"]:
             out += ["", f"### {m}: not proven", "", "| register | what is missing |", "|---|---|"] + [f"| {e['reg']} | {e['why']} |" for e in v["open"]]
+    return "\n".join(out) + "\n"
+
+
+def render_newer(fields, models):
+    out = ["# Registers that newer firmware added", "",
+           "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py) from [`data/newer/`](../data/README.md). Do not edit by hand.", "",
+           "The other pages describe one version of each model, the *reference*. This one has the registers that version doesn't serve but newer ones do.",
+           "**From** is the first App version, HR 9's high byte. Don't read or write one of these on an older App."]
+    for m in MODELS:
+        if "newer" not in models[m]:
+            continue
+        every = {**fields, **(models[m]["newer"].get("fields") or {})}
+        out += ["", f"## {m}", "", f"Reference: `{models[m]['firmware']}`."]
+        for space, title in (("HR", "settings"), ("IR", "readings")):
+            out += ["", f"### {m}: {title}", "", "| register | from App | field | name | what it is | unit | scale | write range (default) | confidence |",
+                    "|---|---|---|---|---|---|---|---|---|"]
+            for key, e in entries(models[m]["newer"], space):
+                f = every[e["field"]]
+                text = " ".join(x for x in [f["description"], codes_text({**f.get("values", {}), **e.get("more_values", {})}) if "values" in f or "more_values" in e else "",
+                                            f"Needs {e['needs']}." if "needs" in e else "", e.get("note", "")] if x)
+                out.append("| " + " | ".join([f"{space} {key}", f"0x{e['since']:02X}", e["field"], f["name"], text, e.get("unit", "—"), str(e.get("scale", "—")),
+                                               range_cell(m, e).replace("Modbus ", "") if space == "HR" else "—", rating_text(e)]) + " |")
     return "\n".join(out) + "\n"
 
 
@@ -1045,6 +1104,10 @@ def render_json(fields, models):
         out["models"][m] = {"firmware": data["firmware"], "registers": regs, "limits": data.get("limits", {})}
         if "renumbered" in data:
             out["models"][m]["renumbered"] = data["renumbered"]
+        if "newer" in data:  # apart from "registers", so that nothing offers them on the reference version by accident
+            out["models"][m]["newer"] = {"fields": data["newer"].get("fields") or {}, "registers": [
+                {"space": space, "register": parse_key(key)[0][0], "registers": parse_key(key)[0], **({"mask": sum(1 << n for n in parse_key(key)[1])} if parse_key(key)[1] else {}), **e}
+                for space in SCOPE for key, e in entries(data["newer"], space)]}
         out["models"][m]["versions"] = {"images": data["versions"]["images"], "open": data["versions"]["open"],
                                         "changes": [{k: x for k, x in c.items() if k != "evidence"} for c in changes(data)]}
     return json.dumps(out, indent=1, ensure_ascii=False) + "\n"
@@ -1249,7 +1312,7 @@ def main():
         print(f"{checked} published entities checked, {hidden} internal ones skipped, {len(errors)} errors")
     else:
         outputs = {os.path.join(GEN, name): render(fields, models) for name, render in (
-            ("by-register.md", render_by_register), ("by-firmware.md", render_by_firmware), ("by-field.md", render_by_field),
+            ("by-register.md", render_by_register), ("by-firmware.md", render_by_firmware), ("newer-registers.md", render_newer), ("by-field.md", render_by_field),
             ("fault-codes.md", render_flags), ("settings.md", render_settings), ("registers.json", render_json))}
         for name in FILES_YAML:
             outputs[os.path.join(old.TOPICS, name + ".md")], errs = render_doc(name, fields, models)
