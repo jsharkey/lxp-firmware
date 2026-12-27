@@ -19539,7 +19539,16 @@
      "traced": true,
      "home": "house W, VP `504D`",
      "note": "From App 0x21, with two or more units in parallel: the group's load divided by the number of units.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 114,
+       "read_hazard": {
+        "stale": "worked out only while the inverter's own screen shows certain pages (home 6 and 8, data 12-16, 35, 48, 49). On any other page, such as the settings, the last value stays"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -20120,7 +20129,16 @@
      "rating": "high",
      "home": "AC-couple block W, VP `5056`, beside icon VP `505A`; drawn only while AC couple is enabled",
      "note": "The GEN port's power, unfiltered, while the AC couple setting is on. Under 135 W it reads 0. Not checked on a real unit yet. From App 0x1E also with AC coupling behind a GridBOSS, from 0x1F also on generator input with HR 179 bit 11 off.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 153,
+       "read_hazard": {
+        "stale": "as IR 114: the last value stays while the inverter's screen is on another page"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -20133,7 +20151,16 @@
      "rating": "low",
      "override": "high",
      "note": "Worked out for one of three cases: grid, AC couple or generator. Differs from the load power that the LCD shows. 0.1 W on App 0x0A and 0x0D. On 0x0E-0x11 it wraps above 6553 W. From 0x21, in parallel, it is the group load divided by the number of units.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 170,
+       "read_hazard": {
+        "stale": "with AC coupling on (HR 179 bit 11) it is made from IR 114, and stays as long as that does"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -23461,6 +23488,20 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": 83,
+       "on_write": [
+        {
+         "when": "App 0x2A, forced discharge on",
+         "changes": "nothing at the write; inside the window HR 83 takes the place of the on-grid cut-off HR 105",
+         "warn": "the battery goes down to HR 83 even if HR 105 is higher; before 0x2A the higher of the two counted"
+        }
+       ],
+       "proof": "emulated",
+       "firmware": "App 0x2A"
+      }
      ]
     },
     {
@@ -26765,6 +26806,20 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": "226 b10",
+       "on_write": [
+        {
+         "when": "bit 10 (GridBOSS), App 0x1E and later",
+         "changes": "nothing by the write; but the App sets bit 10 and clears HR 110 bit 15 by itself when the DSP (0x1D or later) reports a GridBOSS",
+         "warn": "a 0 written to bit 10 comes back on while the DSP reports it"
+        }
+       ],
+       "proof": "emulated",
+       "firmware": "App 0x1E"
+      }
      ]
     },
     {
@@ -32049,7 +32104,7 @@
     "open": [
      {
       "reg": "IR 6",
-      "why": "The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found. On DSP 0x2B, 1881 of 1950 random cases gave the same code as on 0x1C and none a new one."
+      "why": "The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). Bits 2-4 come from the DSP (record 5 byte 9 bits 0-2); what sets them there isn't found. On DSP 0x2B, 1881 of 1950 random cases gave the same code as on 0x1C and none a new one."
      },
      {
       "reg": "IR 79 b8-15, 105, 148, 149, 185",
@@ -32058,10 +32113,6 @@
      {
       "reg": "IR 80-84, 96-106",
       "why": "new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that"
-     },
-     {
-      "reg": "IR 24, 114, 170",
-      "why": "the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load"
      },
      {
       "reg": "HR 225",
@@ -32073,15 +32124,11 @@
      },
      {
       "reg": "HR 335 b4-15",
-      "why": "Stored; a factory reset clears b4 and b5. No use found. b0-3 choose what the meter port is for (docs/75), codes 1 and 2 open."
+      "why": "Stored; a factory reset clears b4 and b5. No function follows them on 0x2A. b0-3 choose what the meter port is for (docs/75), codes 1 and 2 open."
      },
      {
       "reg": "HR 226 b11-12",
       "why": "On 0x2A a two-bit field that matters with a GridBOSS: 0 = AC couple follows the GridBOSS, not 0 = it uses this unit's own HR 220-223. The names of 1-3 aren't known."
-     },
-     {
-      "reg": "HR 226 b13",
-      "why": "On 0x2A, with lead-acid, the charge voltage follows the battery temperature instead of the setting (read). In which version it starts wasn't checked."
      },
      {
       "reg": "HR 11 b8",
@@ -32134,9 +32181,27 @@
       "at": 37,
       "kind": "added",
       "before": "the ARM never sets bit 7",
-      "now": "the ARM can set and clear bit 7",
+      "now": "set by the ARM while HR 1 b3 and HR 179 b12 are on and the arc-fault board gives no valid answer for 12-30 s; cleared by an answer. So: communication with the arc board lost",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 6 b7, 62 b1",
+      "at": 39,
+      "kind": "condition",
+      "before": "IR 6 b7 shows a lost arc board in normal use",
+      "now": "neither bit comes in normal use: the arc board isn't polled unless a factory test bit is set",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 6 b7, 62 b1",
+      "at": 42,
+      "kind": "condition",
+      "before": "neither bit comes in normal use",
+      "now": "a lost arc board sets both IR 6 b7 and W001",
+      "client": true,
+      "proof": "emulated"
      },
      {
       "reg": "IR 6",
@@ -32216,9 +32281,36 @@
       "at": 30,
       "kind": "meaning",
       "before": "this unit's own EPS power",
-      "now": "on the parallel master, or with a GridBOSS connected, the group's load power (record 7 bytes 7-8 x 10 W) divided by the number of units (IR 113 high byte); otherwise as before",
+      "now": "on the parallel master, or with a GridBOSS connected, in the states 0x80 and 0x88 (and 0x60 with 2 or more units): with 2 or more units word 1 + 8 + 9 - 7 of record 7 (x 10 W), divided by the number of units (IR 113 high byte); with one unit word 4 (bytes 7-8); otherwise as before",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 25",
+      "at": 16,
+      "kind": "condition",
+      "before": "0 in state 0x60 (off-grid with battery and PV)",
+      "now": "the EPS power in state 0x60 too",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 25",
+      "at": 30,
+      "kind": "meaning",
+      "before": "this unit's own EPS power in state 0x60",
+      "now": "in state 0x60, with 2 or more units or a GridBOSS, the group's load divided by the number of units, as IR 24",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 25",
+      "at": 35,
+      "kind": "meaning",
+      "before": "this unit's own EPS power in the states 0x80 and 0x88",
+      "now": "on the parallel master, or with a GridBOSS, the group's load divided by the number of units, as IR 24 since 0x1E",
+      "client": true,
+      "proof": "emulated"
      },
      {
       "reg": "IR 26, 27",
@@ -32227,7 +32319,7 @@
       "before": "below 50 W reads 0 while HR 1 bit 0 is set",
       "now": "below 100 W reads 0 while HR 1 bit 0 is set",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 26, 27",
@@ -32245,7 +32337,7 @@
       "before": "energy is counted from 50 W of export, import, generator or load power",
       "now": "energy is counted from 100 W",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 38, 39",
@@ -32263,7 +32355,7 @@
       "before": "own counters of exported and imported energy",
       "now": "with a WattNode meter (HR 1 bits 1-2 = 1) the meter's own totals",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 56-59",
@@ -32347,16 +32439,16 @@
       "before": "the ARM itself sets W001 (AFCI communication) and W002 (AFCI arc)",
       "now": "the ARM has no code that sets either bit",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 62 b1",
       "at": 37,
       "kind": "added",
       "before": "the ARM never sets W001",
-      "now": "the ARM sets and clears W001 again (AFCI board on the ARM side)",
-      "client": true,
-      "proof": "static"
+      "now": "W001 is set without an answer of the arc board only in a factory test mode; in normal use the lost board shows in IR 6 b7 alone",
+      "client": false,
+      "proof": "emulated"
      },
      {
       "reg": "IR 62-63 b12",
@@ -32460,9 +32552,18 @@
       "at": 33,
       "kind": "side effect",
       "before": "bits 0-1, set during a firmware transfer, stay set until a restart",
-      "now": "a write to a holding register clears them (build 20250429 and later, not 20250409)",
+      "now": "an accepted write of HR 170 (locked by a service code) clears IR 76; other writes don't (build 20250429 and later, not 20250409)",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 77 b1, 114, 153, 170",
+      "at": 13,
+      "kind": "added",
+      "before": "with AC coupling on (HR 179 b11), IR 114 is the GEN-port power alone and IR 153 stays 0",
+      "now": "AC-coupled power is counted: IR 153 shows it, IR 77 b1 is set, and IR 114 and 170 add it to the house load",
+      "client": true,
+      "proof": "emulated"
      },
      {
       "reg": "IR 77 b3-7",
@@ -32551,10 +32652,10 @@
       "reg": "IR 85-95",
       "at": 16,
       "kind": "condition",
-      "before": "filled for brand 0x0D, not for 0x15 and 1",
-      "now": "filled for 0x15 and 1, no longer for 0x0D",
+      "before": "brand 0x0D has a layout of its own; 0x15 and 1 use the general one",
+      "now": "brand 1 uses the layout of brands 0, 5, 6, 0x12, 0x13; 0x15 that of 0x14; 0x0D the general one",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 90",
@@ -32598,10 +32699,10 @@
       "reg": "IR 105",
       "at": 14,
       "kind": "meaning",
-      "before": "state of a battery update as the ARM's remote module reports it (codes 2, 4, 6)",
-      "now": "result code of a battery firmware update (1, 3, 4)",
+      "before": "state of a file update of the inverter's own screen (0-6)",
+      "now": "battery firmware update: 1 accepted and running, 3 refused, 2 no answer in time",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 105, 106",
@@ -32637,16 +32738,34 @@
       "before": "any house load power",
       "now": "0 at 100 W or less",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 114",
+      "at": 24,
+      "kind": "meaning",
+      "before": "while the generator is the AC input, generator power less rectifier power only",
+      "now": "the inverter's output is added",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 114, 170",
+      "at": 31,
+      "kind": "condition",
+      "before": "power that leaves by the GEN port is taken off the house load",
+      "now": "it isn't taken off any more (IR 123 is 0 then)",
+      "client": true,
+      "proof": "emulated"
      },
      {
       "reg": "IR 114",
       "at": 33,
       "kind": "meaning",
       "before": "this unit's house load",
-      "now": "with two or more units in parallel the group's load divided by the number of units (build 20250429 and later, not 20250409)",
+      "now": "with two or more units in parallel the group's load (build 20250429 and later, not 20250409): in the EPS states (0x40, 0x80) word 1 + 8 + 9 - 7 of record 7 (x 10 W), divided by the number of units (IR 113 high byte); in the others words 1 - 2 + 3 + 5 - 6, 0 if that is negative",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 121, 122, 123, 125, 126",
@@ -32662,9 +32781,9 @@
       "at": 31,
       "kind": "condition",
       "before": "power of the GEN port in either direction",
-      "now": "only inbound power; outbound goes to IR 232 and IR 123 reads 0 (with a DSP that reports 0x1F or later)",
+      "now": "only inbound power; with outbound power IR 123 reads 0, whatever the DSP version. IR 232 shows the outbound power if the DSP reports 0x1F or later",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 124, 125",
@@ -32673,7 +32792,7 @@
       "before": "counted while a generator is the AC input",
       "now": "also counted off-grid with AC coupling engaged",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 124, 125",
@@ -32682,7 +32801,7 @@
       "before": "as above",
       "now": "also counted when a GridBOSS reports the generator (HR 226 bit 10 and record 5 byte 20 bit 2)",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 124",
@@ -32711,7 +32830,7 @@
       "before": "split per leg for the two-leg versions only",
       "now": "single-leg form when HR 1 bit 3 = 0 and HR 0 bits 0-4 are not 11",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 139",
@@ -32720,16 +32839,16 @@
       "before": "a word of internal save flags, not a measurement",
       "now": "reactive power, from apparent and active power (root of S squared minus P squared, divided by 10)",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 140-152",
       "at": 13,
       "kind": "removed",
-      "before": "AFCI arc data, bytes swapped",
+      "before": "AFCI arc data: 140-143 and 149-152 (maxima) byte-swapped, 144 alarm bits, 145-148 plain",
       "now": "0",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 140-146",
@@ -32869,9 +32988,9 @@
       "at": 37,
       "kind": "added",
       "before": "0",
-      "now": "AFCI maximum arc value of channel 3",
+      "now": "AFCI maximum arc value of channel 3, with its two bytes swapped",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 151",
@@ -32887,18 +33006,18 @@
       "at": 37,
       "kind": "added",
       "before": "0",
-      "now": "AFCI maximum arc value of channel 4",
+      "now": "AFCI maximum arc value of channel 4, with its two bytes swapped",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 152",
       "at": 42,
       "kind": "meaning",
-      "before": "AFCI maximum arc value of channel 4",
+      "before": "AFCI maximum arc value of channel 4 on 0x25 and 0x26; 0 on 0x27 in normal use",
       "now": "number of arc-fault events",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 153",
@@ -32907,7 +33026,7 @@
       "before": "GEN-port power while the AC-couple setting is on, 0 below 135 W",
       "now": "also while the DSP reports AC coupling behind a GridBOSS (record 5 byte 20 bit 3)",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 153",
@@ -32916,7 +33035,7 @@
       "before": "as above",
       "now": "also while the generator is the AC input with HR 179 bit 11 off",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 170",
@@ -32943,7 +33062,7 @@
       "before": "generator case = EPS + generator - rectifier power",
       "now": "generator case adds the inverter output; the AC-couple flag of a GridBOSS also selects the CT-based case",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 170",
@@ -33066,7 +33185,7 @@
       "before": "0",
       "now": "seconds left of a quick charge",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 211-232",
@@ -33082,9 +33201,9 @@
       "at": 42,
       "kind": "added",
       "before": "0",
-      "now": "reason of the last generator start or stop",
+      "now": "low byte = why the generator was last started: 1 by hand (HR 110 b7), 2 quick charge, 3 charge mode without grid charge, 4 grid lost, 5 an input flag, 6 low battery, 7 and 8 not named; high byte = why it was stopped: 2 not allowed, 3 the request ended, 4 stopped by hand, 5-7 not named",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 233-239",
@@ -33138,16 +33257,16 @@
       "before": "a pack that is no longer present keeps its old values",
       "now": "its slot reads 0",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 5026-5029",
       "at": 35,
       "kind": "meaning",
       "before": "register 26 = the last characters of a 16-character name, 27-29 as before",
-      "now": "the name is 15 characters, register 26 high byte and register 27 are two new pack bytes, 28-29 are 0",
+      "now": "the name is 15 characters: register 26 low byte is its last one, its high byte and register 27 are two new pack bytes (record 0x37 and 0x26), 28-29 are 0",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 0 b0-4",
@@ -33217,9 +33336,9 @@
       "at": 30,
       "kind": "effect",
       "before": "Stored, not used by the ARM.",
-      "now": "Used by the ARM.",
+      "now": "Used by the ARM: shorter waits in the set-up of a WattNode meter.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 1 b0-2",
@@ -33487,6 +33606,15 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 83, 202, 277-280",
+      "at": 42,
+      "kind": "effect",
+      "before": "Forced discharge also ends at the on-grid cut-off (HR 105, or HR 169 in volts), if that is higher.",
+      "now": "Inside a forced-discharge window its own stop level takes the place of the on-grid cut-off, so the battery can go below HR 105 or 169.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 90",
       "at": 14,
       "kind": "range",
@@ -33511,6 +33639,15 @@
       "before": "56.0 V.",
       "now": "55.0 V.",
       "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 100",
+      "at": 37,
+      "kind": "condition",
+      "before": "Without effect while discharge goes by SOC (HR 179 b10 = 0).",
+      "now": "With brand code 4 (HR 19 bits 9-12) it also cuts off by voltage while discharge goes by SOC, until the voltage is 2.0 V higher.",
+      "client": false,
       "proof": "emulated"
      },
      {
@@ -33590,9 +33727,9 @@
       "at": 23,
       "kind": "effect",
       "before": "Stored, not used by the ARM.",
-      "now": "Used by the ARM.",
+      "now": "Write handlers and the factory reset set or clear them by themselves; no ARM routine acts on them. The DSP tests them from 0x16.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 110 b2",
@@ -33610,16 +33747,16 @@
       "before": "Stored, not used by the ARM.",
       "now": "Used, and driven by HR 241.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 110 b15",
       "at": 30,
-      "kind": "effect",
+      "kind": "side effect",
       "before": "Stored, not used by the ARM.",
-      "now": "Used by the ARM.",
+      "now": "The ARM clears it when the DSP (0x1D or later) reports a GridBOSS.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 110 b14",
@@ -33628,16 +33765,16 @@
       "before": "Stored, not used.",
       "now": "Off-grid mode in the windows of HR 269-274.",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 110 b0",
       "at": 42,
       "kind": "effect",
       "before": "Stored, no ARM user.",
-      "now": "Used by the ARM.",
+      "now": "Shown on the inverter's own screen. No ARM routine acts on it.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 110 b14",
@@ -33708,9 +33845,9 @@
       "at": 22,
       "kind": "effect",
       "before": "Stored, not used by the ARM.",
-      "now": "A mode field that the ARM uses.",
+      "now": "Set by the ARM itself from the phase that the DSP reports (record 4 byte 10 bits 4-5). HR 113 doesn't show them.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 115",
@@ -33775,7 +33912,7 @@
       "before": "2 acts as 0: charges in the time windows, whenever below the stop limit.",
       "now": "2 charges in the time windows, once the battery is at the start threshold.",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 126-129",
@@ -33880,10 +34017,10 @@
       "reg": "HR 169",
       "at": 31,
       "kind": "range",
-      "before": "Must be above HR 100.",
-      "now": "May equal HR 100.",
+      "before": "Must be at least HR 100 by a register write, on 0x1E too.",
+      "now": "No change for a register write. Only the check of the inverter's own screen changed.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 176",
@@ -33930,7 +34067,7 @@
       "before": "Only sent to the DSP.",
       "now": "The ARM also uses it for the generator overload warning.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 177",
@@ -33948,9 +34085,9 @@
       "at": 17,
       "kind": "effect",
       "before": "Stored, not used by the ARM.",
-      "now": "First tested by the ARM.",
+      "now": "Used by the forced-discharge routine of the ARM (the setting for export of PV power only).",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 179 b11",
@@ -33966,9 +34103,9 @@
       "at": 24,
       "kind": "effect",
       "before": "Stored, not used by the ARM.",
-      "now": "Used by the ARM.",
+      "now": "Used by two routines of the ARM that also test the generator and HR 110 b2.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 179 b9-10",
@@ -33982,20 +34119,20 @@
      {
       "reg": "HR 179 b4, b6",
       "at": 35,
-      "kind": "effect",
+      "kind": "source",
       "before": "Stored, not used by the ARM.",
-      "now": "Used by the ARM.",
+      "now": "Mirrored into the unit's SunSpec registers, from where they can also be written (read).",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
-      "reg": "HR 179 b2, b5",
+      "reg": "HR 179 b2",
       "at": 37,
       "kind": "effect",
       "before": "Stored, not used by the ARM.",
-      "now": "Used by the ARM.",
+      "now": "Clears the arc fault and then itself, on 0x25 and 0x26. Bit 5 is still only stored.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 179 b2",
@@ -34033,16 +34170,16 @@
       "before": "The ARM compares the arc signal with it.",
       "now": "Stored and read back, but nothing on the ARM uses it, up to 0x23.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 180",
       "at": 37,
       "kind": "effect",
       "before": "No ARM user.",
-      "now": "Used by the ARM again (arc detection).",
+      "now": "The ARM compares the arc words with it again, without any effect: W002 isn't set.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 180",
@@ -34157,9 +34294,9 @@
       "at": 23,
       "kind": "effect",
       "before": "Stored, no ARM user.",
-      "now": "Used by the ARM.",
+      "now": "Sent to the DSP. No other ARM use was found.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 206",
@@ -34325,7 +34462,7 @@
       "at": 30,
       "kind": "condition",
       "before": "Stored like any other bit, no ARM use.",
-      "now": "Kept only when the unit is single or the parallel role is master (0 or 4) and the DSP firmware version is at least 0x1D; otherwise the write is acknowledged and the bit stays 0.",
+      "now": "Kept only with brand code 0 or 4 (HR 19 bits 9-12) and DSP firmware 0x1D or later; otherwise the write is acknowledged and the bit stays 0. The App also sets it by itself while the DSP reports a GridBOSS.",
       "client": true,
       "proof": "emulated"
      },
@@ -34334,7 +34471,7 @@
       "at": 32,
       "kind": "condition",
       "before": "Stored freely.",
-      "now": "Always cleared on 0x20-0x25, except when b10 is set and accepted by the same write. From 0x26 kept with the same condition as b10.",
+      "now": "Always cleared on 0x20-0x25, except when b10 is set and accepted by the same write. From 0x26 kept with the same condition as b10: brand code 0 or 4 (HR 19 bits 9-12) and DSP 0x1D or later.",
       "client": true,
       "proof": "emulated"
      },
@@ -34345,14 +34482,14 @@
       "before": "Stored, not used.",
       "now": "b6 arms a standby watchdog with the time in HR 229; b5 forces standby.",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 226 b12",
       "at": 38,
       "kind": "condition",
       "before": "Stored freely.",
-      "now": "Kept only with the same parallel role and DSP version condition as b10; used by the ARM.",
+      "now": "Kept only with the same brand code and DSP version condition as b10; used by the ARM.",
       "client": true,
       "proof": "emulated"
      },
@@ -34361,18 +34498,18 @@
       "at": 38,
       "kind": "effect",
       "before": "Stored, not used.",
-      "now": "Used by the ARM.",
+      "now": "Used by the ARM: with lead-acid, the charge voltage follows the battery temperature.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 226 b4",
       "at": 42,
       "kind": "effect",
       "before": "Stored, no ARM user.",
-      "now": "Used by the ARM.",
+      "now": "No change: sent to the DSP as before, no ARM routine acts on it.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 226 b4",
@@ -34495,18 +34632,18 @@
       "at": 30,
       "kind": "condition",
       "before": "Stored freely.",
-      "now": "1 or 2 here is refused when the port function that it needs is absent.",
+      "now": "1 or 2 here is refused while the DSP reports that this port is in use, unless the value equals bits 4-7 (docs/31). A unit as booted takes both. App 0x2A took them with the same port words.",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 233 b4-7",
       "at": 30,
       "kind": "meaning",
       "before": "Stored, not used.",
-      "now": "Mode field of the port/dry contact; 2 selects the low-battery load function.",
+      "now": "What the port or contact does: 1 = the default, 2 = low-battery load (needs HR 226 b8), 3 = smart load, 4 = on while off-grid. 0 turns into 1.",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 233 b3",
@@ -34515,7 +34652,7 @@
       "before": "Stored, not used.",
       "now": "Selects the weekly schedule table (HR 500-723) in place of the daily windows.",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 233 b12",
@@ -34524,7 +34661,16 @@
       "before": "Stored, not used.",
       "now": "Used: while AC charge runs, its power is capped at a new random value each minute, between 2 % and the set power (HR 66).",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 233 b0",
+      "at": 42,
+      "kind": "effect",
+      "before": "A quick charge doesn't start the generator.",
+      "now": "A quick charge can start the generator.",
+      "client": true,
+      "proof": "emulated"
      },
      {
       "reg": "HR 233 b4-9",
@@ -34647,7 +34793,7 @@
       "before": "A func 0x10 write is refused",
       "now": "Func 0x10 with these 4 registers writes the CT ratings, with a WattNode-type meter only",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 252",
@@ -34710,9 +34856,9 @@
       "at": 42,
       "kind": "effect",
       "before": "No ARM use.",
-      "now": "The restart margin (SOC %, V) after the discharge stop, off-grid cutoff, AC charge and system charge limits, in place of the fixed 5 % and 2.0 V.",
+      "now": "The restart margin (SOC %, V) after the discharge stop, on-grid and off-grid cut-off, AC charge and system charge limits, in place of the fixed 5 % and 2.0 V. The off-grid cut-off ends at margin - 2 % (3 % before).",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 254",
@@ -34746,9 +34892,9 @@
       "at": 42,
       "kind": "effect",
       "before": "Only sent to the DSP.",
-      "now": "Also the ARM PV voltage limit.",
+      "now": "Also the PV voltage limit in the unit's self-check (0x0806ad34): above it, that step fails.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 260",

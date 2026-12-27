@@ -1419,3 +1419,57 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated on App `0x1B` with DSP `0x1C`: 0 W allowed at 11.9 of 12 kW, all at 11.96.
 - **Verdict:** as designed, but on a day that never reaches the limit the battery gets no PV.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q90 — 18kPV: house load and AC-coupled power freeze while the inverter's screen shows a settings page
+
+- **Area:** IR 114 and IR 153; IR 170 with AC coupling on (HR 179 bit 11).
+- **Observed:** they are worked out by the code that fills the inverter's own screen, and only for certain pages (6, 8, 12-16, 35, 48, 49). On any other page they keep the last value; IR 27 beside them stays live.
+- **Expected:** the same value whatever the screen shows.
+- **Evidence:** emulated, App `0x0D`, `0x0E`, `0x1B`, `0x2A` (page 8 not on `0x0D`), all tasks running, pages 0-63 (`lcdpages.py`).
+- **Verdict:** real in the code. How long a real screen stays on a settings page isn't known.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q91 — 18kPV: a 0 written to the GridBOSS bit comes back on
+
+- **Area:** HR 226 bit 10, HR 110 bit 15.
+- **Observed:** while the DSP (0x1D or later) reports a GridBOSS, the App sets HR 226 bit 10 and clears HR 110 bit 15. A write of 0 is acknowledged and undone within a second.
+- **Expected:** a refusal, or the value as written.
+- **Evidence:** emulated on App `0x1E` and `0x2A` (`settings.py dspwrites`); not on `0x1C`, nor with DSP `0x1C`.
+- **Verdict:** probably meant as automatic detection.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q92 — 18kPV: the clash check of HR 233 bits 13-15 looks at the wrong field
+
+- **Area:** HR 233 bits 13-15 and bits 4-7, App `0x1E`.
+- **Observed:** while the DSP reports a port in use, 1 or 2 in bits 13-15 is refused, but taken if bits 4-7 already hold the same number.
+- **Expected:** the new value compared with the old bits 13-15.
+- **Evidence:** emulated with the port word put in RAM (`settings.py port`).
+- **Verdict:** likely a slip. App `0x2A` refuses none of these values with the same port words.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q93 — 18kPV: the arc board's channel 3 and 4 maxima have their bytes swapped
+
+- **Area:** IR 151, 152 on App `0x25` and `0x26`; IR 140-143 and 149-152 on `0x0A`.
+- **Observed:** 13 from the board reads 3328 (`0x0D00`).
+- **Expected:** the byte order of the other registers.
+- **Evidence:** emulated with a made-up arc board that answers with a valid CRC (`afci.py`).
+- **Verdict:** real in the code; a client has to swap them on these versions.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q94 — 18kPV: the arc threshold HR 180 has no effect on App 0x25 and 0x26
+
+- **Area:** HR 180, IR 62 bit 2 (W002).
+- **Observed:** the arc words are compared with HR 180 and flags are set, but nothing reads the flags. W002 never comes.
+- **Expected:** the warning, as on App `0x0A`.
+- **Evidence:** emulated (`afci2.py`, `bitfuzz.py`); that the flags have no reader was read.
+- **Verdict:** the board or the DSP may act on its own; that isn't covered here. Don't rely on HR 180 on these versions.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q95 — 18kPV App 0x27: a lost arc board isn't reported
+
+- **Area:** IR 6 bit 7, IR 62 bit 1.
+- **Observed:** `0x25`, `0x26` and `0x2A` report a board that doesn't answer; `0x27` doesn't even ask it unless a factory test bit is set.
+- **Expected:** the same report as on the versions around it.
+- **Evidence:** emulated without a board, 45 s (`afci2.py`).
+- **Verdict:** real in the code for the settings tried (HR 1 bit 3 and HR 179 bit 12 on). Why isn't known.
+- **Status:** confirmed in emulation; no real-unit check.

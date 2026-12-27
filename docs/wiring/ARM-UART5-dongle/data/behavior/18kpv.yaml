@@ -94,6 +94,11 @@ IR:
       stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
     proof: emulated
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  114:
+    read_hazard:
+      stale: "worked out only while the inverter's own screen shows certain pages (home 6 and 8, data 12-16, 35, 48, 49). On any other page, such as the settings, the last value stays"
+    proof: emulated
+    evidence: "Own tasks, screen pages 0-63 answered in turn (lcdpages.py, App 0x1B, 0x0D, 0x0E, 0x2A; page 8 not on 0x0D). IR 27 follows on every page. That page 6 is the home page is read, not seen."
   120-123:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
@@ -109,6 +114,16 @@ IR:
       stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
     proof: emulated
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  153:
+    read_hazard:
+      stale: "as IR 114: the last value stays while the inverter's screen is on another page"
+    proof: emulated
+    evidence: "Same run as IR 114: 300 W sent on page 6 reads 300; 700 W sent on page 20 still reads 300, and 700 back on page 6."
+  170:
+    read_hazard:
+      stale: "with AC coupling on (HR 179 bit 11) it is made from IR 114, and stays as long as that does"
+    proof: emulated
+    evidence: "Same run as IR 114, HR 179 b11 on: 5600 stays on page 20 and becomes 6400 on page 6. Without b11 it wasn't varied by page."
   175:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
@@ -151,6 +166,14 @@ HR:
     func10: refused
     proof: emulated
     evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing, App 0x1B and 0x2A."
+  83:
+    on_write:
+      - when: "App 0x2A, forced discharge on"
+        changes: "nothing at the write; inside the window HR 83 takes the place of the on-grid cut-off HR 105"
+        warn: "the battery goes down to HR 83 even if HR 105 is higher; before 0x2A the higher of the two counted"
+    proof: emulated
+    firmware: "App 0x2A"
+    evidence: "Cut-off and forced-discharge routines alone (settings.py fdstop): HR 83 = 20, HR 105 = 40: cut-off at 20 in the window, at 40 outside; 0x27 at 40 in both."
   110 b1:
     on_write:
       - when: "set to 1"
@@ -164,3 +187,11 @@ HR:
         warn: "The frequency limits stay at 45-65 Hz after it is set back to 0 (docs/78)."
     proof: emulated
     evidence: "microgrid_18k.py, words18.py; DSP 0x1C and 0x2B"
+  226 b10:
+    on_write:
+      - when: "bit 10 (GridBOSS), App 0x1E and later"
+        changes: "nothing by the write; but the App sets bit 10 and clears HR 110 bit 15 by itself when the DSP (0x1D or later) reports a GridBOSS"
+        warn: "a 0 written to bit 10 comes back on while the DSP reports it"
+    proof: emulated
+    firmware: "App 0x1E"
+    evidence: "Own tasks with record 4 byte 10 bit 7 (settings.py dspwrites, App 0x1E, 0x2A): HR 226 0x0080 to 0x0480, HR 110 0x8400 to 0x0400. Not with DSP 0x1C or App 0x1C. A 0 written back is 1 again within 1 s."
