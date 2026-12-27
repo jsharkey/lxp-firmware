@@ -107,7 +107,7 @@ IR:
   81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
   82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
   83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "From App 0x26, with lead-acid: the charge voltage in use."}
-  84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Battery brands 2, 8, 14, 17 and 20 on CAN, and EG4's own protocol on RS485, never send it: it then reads 40.0 V, the App's default, or the last battery's value."}
   85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries."}
   86: {field: BatStatus1_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries."}
   87: {field: BatStatus2_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries."}
@@ -121,7 +121,7 @@ IR:
   95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: high, note: "From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21."}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, note: "Only from the BMS. With lead-acid it isn't HR 204: it is 0, or the last lithium battery's value until a restart."}
-  98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Reads 0 with battery brand 20. With brands 2 and 8 on RS485 it is ten times what a 12000XP reads from the same battery; IR 81 and 82 too."}
   99: {field: FaultCode_BMS, unit: bits, scale: 1, decimals: 0, rating: very high, traced: true}
   100: {field: WarningCode_BMS, unit: bits, scale: 1, decimals: 0, rating: very high, traced: true}
   101: {field: MaxCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, rating: very high, traced: true}
@@ -183,7 +183,7 @@ IR:
   172: {field: Eload_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, traced: true, home: "`Consumption` Total, VP `5052`"}
   174: {field: SettingsSyncCount, rating: low, note: "Traced on App 0x1B. In factory calibration the word holds something else."}
   175: {field: EpsRetryCountdown, unit: s, scale: 1, decimals: 0, rating: high, note: "The LCD shows it on the alarm page while W028 is active. From App 0x18; 0 before."}
-  5000+30k x4: {field: PackProtection, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here."}
+  5000+30k x4: {field: PackProtection, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here. Only battery brands 1 and 6 fill the pack registers, and only with a battery that calls itself EG4-LL or HINAESS. With brand 0 they all read 0."}
   5001+30k x4: {field: PackAlarm, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Bits: 1 overvoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high, 11 pack not answering (newer packs). Newer EG4 packs set bit 2 together with bit 1 on overvoltage, and no EG4 pack reports undervoltage. On older packs a voltage warning also sets bit 3."}
   5002+30k x4: {field: PackStatus, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count."}
   5003+30k x4: {field: PackCapacity, unit: Ah, scale: 1, decimals: 0, rating: medium}

@@ -4,7 +4,8 @@
 Reads docs/wiring/ARM-UART5-dongle/data/: fields.yaml (what each field means), models/*.yaml (which
 register holds it on each model, with that model's unit, scale, rating, range and linked limits),
 versions/*.yaml (what differs on other firmware of a model),
-behavior/*.yaml (how a register reacts to being read and written), protocol.yaml (how a model answers requests) and
+behavior/*.yaml (how a register reacts to being read and written), protocol.yaml (how a model answers requests),
+    batteries.yaml (what each battery brand code decodes) and
 files.yaml (which topic file explains which registers). See data/README.md. It writes
 
   * the field and model tables inside each topic file, in place. The text around them is written by hand;
@@ -222,6 +223,7 @@ def options(f, e):
 
 FILES_YAML = read_yaml("files.yaml")
 PROTOCOL = read_yaml("protocol.yaml")
+BATTERIES = read_yaml("batteries.yaml")
 
 
 @functools.lru_cache(maxsize=None)
@@ -469,6 +471,29 @@ def check_protocol(protocol):
     return errors
 
 
+def check_batteries(batteries):
+    """Errors in batteries.yaml: known keys, and on each model and App every brand code 0-29 is there, once per bus."""
+    errors, seen = [], {}
+    need, may = {"model", "apps", "bus", "codes", "proof", "evidence"}, {"name", "asks", "fields", "missing"}
+    for n, e in enumerate(batteries, 1):
+        where = f"batteries.yaml: entry {n} ({e.get('model')}, {e.get('bus')}, codes {e.get('codes')})"
+        if not need <= set(e) <= need | may or e["model"] not in MODELS or e["bus"] not in ("CAN", "RS485", "none") or e["proof"] not in PROOFS:
+            errors.append(f"{where}: needs {', '.join(sorted(need))}, may have {', '.join(sorted(may))}, with a known model, bus and proof")
+            continue
+        if any(not re.match(r"IR \d", k) for k in e.get("fields", {})):
+            errors.append(f"{where}: fields are named by their input register")
+        for app in e["apps"]:
+            for code in e["codes"]:
+                buses = seen.setdefault((e["model"], app), {}).setdefault(code, [])
+                if e["bus"] in buses or buses and "none" in (*buses, e["bus"]):
+                    errors.append(f"{where}: code {code} is there twice on App {app}")
+                buses.append(e["bus"])
+    for (m, app), at in seen.items():
+        if set(at) != set(range(30)):
+            errors.append(f"batteries.yaml: {m} App {app}: codes {sorted(set(range(30)) ^ set(at))} are missing or unknown")
+    return errors
+
+
 def behavior_of(data, space, reg, bits=None):
     """What behavior/ says about a register, or about any of these bits of it, without the evidence."""
     return [{"on": key, **{k: v for k, v in e.items() if k != "evidence"}} for key, e in entries(data["behavior"], space)
@@ -591,6 +616,7 @@ def load():
             if space == "HR" and m != old.GB and set(data.get("tranche", {})) != held:
                 errors.append(f"{name}: tranche must list every holding register in use, and no other")
     errors += check_protocol(PROTOCOL)
+    errors += check_batteries(BATTERIES)
     errors += [f"fields.yaml: {fid}: no model uses it" for fid in fields if fid not in used_fields]
     return fields, models, errors
 
@@ -1004,6 +1030,29 @@ def render_protocol(_fields, _models):
     return "\n".join(out) + "\n"
 
 
+def render_batteries(_fields, _models):
+    out = ["# What each battery brand code decodes", "",
+           "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py) from [`data/batteries.yaml`](../data/README.md#batteries-batteriesyaml). Do not edit by hand.", "",
+           "With a lithium battery, HR 0 bits 10-14 choose the battery's protocol. These tables say which battery registers each code fills, and from what. "
+           "*Emulated* means that made-up battery messages went through the image's own code; no real battery was used. LE and BE are little-endian and big-endian."]
+    for m in MODELS:
+        mine = [e for e in BATTERIES if e["model"] == m]
+        if not mine:
+            continue
+        out += ["", f"## {m}"]
+        for e in mine:
+            codes = ", ".join(map(str, e["codes"]))
+            what = " ".join(x for x in (e["bus"] if e["bus"] != "none" else "nothing", f"({e['name']})" if e.get("name") else "") if x)
+            out += ["", f"### {m} App {', '.join(f'0x{a:02X}' for a in e['apps'])}: code {codes}: {what}", "", f"{e['proof'].capitalize()}: {e['evidence']}"]
+            if e.get("asks"):
+                out += ["", ("Frames: " if e["bus"] == "CAN" else "Asks for: ") + e["asks"]]
+            if e.get("fields"):
+                out += ["", "| register | from |", "|---|---|", *(f"| {k} | {v} |" for k, v in e["fields"].items())]
+            if e.get("missing"):
+                out += ["", "Never filled: " + "; ".join(e["missing"])]
+    return "\n".join(out) + "\n"
+
+
 def reg_cell(space, key, words, high_first=False):
     """The reg cell of a table row; a repeating block is "400+6k", and the file says how often it repeats."""
     regs, bits = parse_key(key)
@@ -1189,7 +1238,8 @@ def render_doc(name, fields, models):
 
 def render_json(fields, models):
     out = {"fields": fields, "protocol": {q: {"question": i["question"], "answers": {m: {k: v for k, v in a.items() if k != "evidence"} for m, a in i["answers"].items()}}
-                                          for q, i in PROTOCOL.items()}, "models": {}}
+                                          for q, i in PROTOCOL.items()},
+           "batteries": [{k: v for k, v in e.items() if k != "evidence"} for e in BATTERIES], "models": {}}
     for m, data in models.items():
         regs = []
         for space in SCOPE:
@@ -1473,7 +1523,7 @@ def main():
         outputs = {os.path.join(GEN, name): render(fields, models) for name, render in (
             ("by-register.md", render_by_register), ("by-firmware.md", render_by_firmware), ("newer-registers.md", render_newer), ("by-field.md", render_by_field),
             ("fault-codes.md", render_flags), ("settings.md", render_settings), ("behavior.md", render_behavior),
-            ("protocol.md", render_protocol), ("registers.json", render_json))}
+            ("protocol.md", render_protocol), ("batteries.md", render_batteries), ("registers.json", render_json))}
         for name in FILES_YAML:
             outputs[os.path.join(old.TOPICS, name + ".md")], errs = render_doc(name, fields, models)
             errors += errs

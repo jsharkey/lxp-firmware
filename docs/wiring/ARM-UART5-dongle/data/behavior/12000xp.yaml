@@ -14,15 +14,15 @@ IR:
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
   4:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07"
   5:
     read_hazard:
       delayed: "0 after a start until the battery's first frame"
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py). Cold boot of the image's own tasks with no frame for 10 s: 0 (read_boot.py, App 0x07, blank settings)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07"
   6:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
@@ -120,9 +120,9 @@ IR:
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
   83-84:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07"
   90:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
@@ -136,23 +136,29 @@ IR:
   95:
     read_hazard:
       delayed: "bit 0 (charging allowed) stays off for 10 more minutes after HR 227 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone"
+      stale: "bits 0 and 1 go to 0 with IR 62 bit 0 when the battery is lost, after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
     proof: emulated
-    evidence: "xp_chg_hold.py: 30000 passes of the battery routine (called alone, 50 a second in the tasks) on App 0x04 and 0x07"
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). Bit 0 delay: 30000 passes of the battery routine (xp_chg_hold.py)"
   97:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07"
+  98:
+    read_hazard:
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
+    proof: emulated
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07"
   99-104:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07"
   106:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07"
   107:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
@@ -231,10 +237,8 @@ IR:
 HR:
   0 b8-9:
     on_write:
-      - when: "the DSP is 0x08"
-        changes: "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
-      - when: "the battery type changes"
-        changes: "IR 4, 5 and 97 are cleared, or taken from the new source, at once"
+      - {when: "the DSP is 0x08", changes: "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"}
+      - {when: "the battery type changes", changes: "IR 4, 5 and 97 are cleared, or taken from the new source, at once"}
     proof: emulated
     evidence: "exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known. IR 4, 5, 97: the App's battery task 080359dc run with each type."
   2:
@@ -251,20 +255,16 @@ HR:
     evidence: "One 0x10 write of 50 and 51 to HR 64-65 (100 and 100 before) was acknowledged, and both read back."
   110 b14:
     on_write:
-      - when: "off grid, load under 2.5 W for 10 s"
-        changes: "the output goes off, and on for 0.2 s every 3 s to look for a load"
-        warn: "Small loads such as chargers or a router on standby can lose power."
+      - {when: "off grid, load under 2.5 W for 10 s", changes: "the output goes off, and on for 0.2 s every 3 s to look for a load", warn: "Small loads such as chargers or a router on standby can lose power."}
     proof: emulated
     evidence: "dsp_xp.py; DSP 0x09"
   179:
     on_write:
-      - changes: "bit 12 (PV arc detection) goes to 0, whatever the write is for"
-        warn: "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+      - {changes: "bit 12 (PV arc detection) goes to 0, whatever the write is for", warn: "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."}
     proof: emulated
     evidence: "docs/77. Not on Apps 0x03 to 0x06."
   227:
     on_write:
-      - when: "the value is lowered below the battery, then raised again"
-        changes: "charging stays off for another 10 minutes. App 0x06 and 0x07 apply a new value after 2 s, older ones at once; none does while the DSP reports no battery"
+      - {when: "the value is lowered below the battery, then raised again", changes: "charging stays off for another 10 minutes. App 0x06 and 0x07 apply a new value after 2 s, older ones at once; none does while the DSP reports no battery"}
     proof: emulated
     evidence: "xp_hr227.py and xp_chg_hold.py, own tasks"

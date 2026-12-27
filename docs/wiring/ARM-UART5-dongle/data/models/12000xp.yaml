@@ -102,7 +102,7 @@ IR:
   95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high, traced: true, note: "The inverter also clears bit 0 itself, for example when the battery is full. Lead-acid: 3."}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: high, note: "From the battery's CAN frame 0x359."}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, note: "Lead-acid: the HR 147 setting."}
-  98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, note: "Reads 0 with some battery protocols."}
+  98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, note: "Reads 0 with battery brands 7, 12, 14 and 23. With brands 9 and 20 (RS485) a discharge current reads as a charge of about 650 A."}
   99: {field: FaultCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high, traced: true, note: "The protection bits of the battery's 0x359 frame."}
   100: {field: WarningCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high, traced: true, note: "The alarm bits of the battery's 0x359 frame."}
   101: {field: MaxCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, screen_decimals: 1, rating: very high, traced: true}

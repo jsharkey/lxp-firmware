@@ -14,15 +14,15 @@ IR:
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
   4:
     read_hazard:
-      stale: "with a lithium battery, the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. Brand 5 on CAN never gives a sign. A new lithium brand in HR 0 doesn't clear it either (App 0x1B)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py"
   5:
     read_hazard:
       delayed: "0 after a start until the battery's first frame"
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. Brand 5 on CAN never gives a sign. A new lithium brand in HR 0 doesn't clear it either (App 0x1B)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py). Cold boot of the image's own tasks with no frame for 10 s: 0 (read_boot.py, App 0x1B, blank settings)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py"
   6:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
@@ -71,19 +71,24 @@ IR:
   81-84:
     read_hazard:
       delayed: "defaults (IR 81-82 66.0 A, IR 83 53.5 V, IR 84 40.0 V with blank settings) from a few seconds after a start until the battery's first frame"
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. Brand 5 on CAN never gives a sign. A new lithium brand in HR 0 doesn't clear it either (App 0x1B)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py). Cold boot of the image's own tasks with no frame for 10 s: 660, 660, 535, 400, also on App 0x2A (read_boot.py, blank settings)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py"
+  95:
+    read_hazard:
+      stale: "bits 0 and 1 go to 0 with IR 62 bit 0 when the battery is lost, after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. With brand 5 on CAN they stay. A new lithium brand in HR 0 doesn't clear it either (App 0x1B)"
+    proof: emulated
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py"
   97-104:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. Brand 5 on CAN never gives a sign. A new lithium brand in HR 0 doesn't clear it either (App 0x1B)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py"
   106:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. Brand 5 on CAN never gives a sign. A new lithium brand in HR 0 doesn't clear it either (App 0x1B)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py"
   107-108:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
@@ -132,23 +137,27 @@ IR:
   5000-5019:
     read_hazard:
       changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "filled only with brands 1 and 6, and only while the battery's CAN frame 0x35E gives the name EG4-LL or HINAESS. With brand 0 (Standard) and the others it reads 0. The last values stay when the battery goes silent (90 s) or the brand changes"
     proof: emulated
-    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
   5030-5049:
     read_hazard:
       changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "as IR 5000-5019"
     proof: emulated
-    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
   5060-5079:
     read_hazard:
       changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "as IR 5000-5019"
     proof: emulated
-    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
   5090-5109:
     read_hazard:
       changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "as IR 5000-5019"
     proof: emulated
-    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
 HR:
   2:
     func10: stored
@@ -168,30 +177,23 @@ HR:
     evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing, App 0x1B and 0x2A."
   83:
     on_write:
-      - when: "App 0x2A, forced discharge on"
-        changes: "nothing at the write; inside the window HR 83 takes the place of the on-grid cut-off HR 105"
-        warn: "the battery goes down to HR 83 even if HR 105 is higher; before 0x2A the higher of the two counted"
+      - {when: "App 0x2A, forced discharge on", changes: "nothing at the write; inside the window HR 83 takes the place of the on-grid cut-off HR 105", warn: "the battery goes down to HR 83 even if HR 105 is higher; before 0x2A the higher of the two counted"}
     proof: emulated
     firmware: "App 0x2A"
     evidence: "Cut-off and forced-discharge routines alone (settings.py fdstop): HR 83 = 20, HR 105 = 40: cut-off at 20 in the window, at 40 outside; 0x27 at 40 in both."
   110 b1:
     on_write:
-      - when: "set to 1"
-        changes: "the DSP's export limit goes to 0 W, whatever HR 21 bit 15 and HR 103 say"
+      - {when: "set to 1", changes: "the DSP's export limit goes to 0 W, whatever HR 21 bit 15 and HR 103 say"}
     proof: emulated
     evidence: "words18.py 1 and 2"
   110 b2:
     on_write:
-      - when: "set to 1"
-        changes: "export stops (limit 0 W) and the DSP takes 45-65 Hz"
-        warn: "The frequency limits stay at 45-65 Hz after it is set back to 0 (docs/78)."
+      - {when: "set to 1", changes: "export stops (limit 0 W) and the DSP takes 45-65 Hz", warn: "The frequency limits stay at 45-65 Hz after it is set back to 0 (docs/78)."}
     proof: emulated
     evidence: "microgrid_18k.py, words18.py; DSP 0x1C and 0x2B"
   226 b10:
     on_write:
-      - when: "bit 10 (GridBOSS), App 0x1E and later"
-        changes: "nothing by the write; but the App sets bit 10 and clears HR 110 bit 15 by itself when the DSP (0x1D or later) reports a GridBOSS"
-        warn: "a 0 written to bit 10 comes back on while the DSP reports it"
+      - {when: "bit 10 (GridBOSS), App 0x1E and later", changes: "nothing by the write; but the App sets bit 10 and clears HR 110 bit 15 by itself when the DSP (0x1D or later) reports a GridBOSS", warn: "a 0 written to bit 10 comes back on while the DSP reports it"}
     proof: emulated
     firmware: "App 0x1E"
     evidence: "Own tasks with record 4 byte 10 bit 7 (settings.py dspwrites, App 0x1E, 0x2A): HR 226 0x0080 to 0x0480, HR 110 0x8400 to 0x0400. Not with DSP 0x1C or App 0x1C. A 0 written back is 1 again within 1 s."

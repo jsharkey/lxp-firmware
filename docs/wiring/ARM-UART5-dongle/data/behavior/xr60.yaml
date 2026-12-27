@@ -14,15 +14,15 @@ IR:
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
   4:
     read_hazard:
-      stale: "with a lithium battery, the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "60 s after the last battery frame it reads 5 (0.5 V), with IR 62 bit 0 set, for brands 1, 3, 14, 17, 20 and 21. With brands 0 and 2 (docs/31 Q59) and 5 (Q70) the last value stays and no sign comes. A new lithium brand in HR 0 doesn't clear it either (App 0x07)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 2, 3, 5, 14, 17, 20, 21). Brand change: t_behave.py"
   5:
     read_hazard:
       delayed: "0 after a start until the battery's first frame"
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "60 s after the last battery frame it reads SOC 0 (the SOH stays), with IR 62 bit 0 set, for brands 1, 3, 14, 17, 20 and 21. With brands 0 and 2 (docs/31 Q59) and 5 (Q70) the last value stays and no sign comes. A new lithium brand in HR 0 doesn't clear it either (App 0x07)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py). Cold boot of the image's own tasks with no frame for 10 s: 0 (read_boot.py, App 0x07, blank settings)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 2, 3, 5, 14, 17, 20, 21). Brand change: t_behave.py"
   6:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
@@ -70,24 +70,34 @@ IR:
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
   81-84:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0, IR 95 = 0 and SOC 0 tell after 60 s with brands 1, 3, 14, 17, 20 and 21. With brands 0 and 2 (docs/31 Q59) and 5 (Q70) nothing tells. A new lithium brand in HR 0 doesn't clear it either (App 0x07)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 2, 3, 5, 14, 17, 20, 21). Brand change: t_behave.py"
+  95:
+    read_hazard:
+      stale: "60 s after the last battery frame it reads 0, with IR 62 bit 0 set, for brands 1, 3, 14, 17, 20 and 21. With brands 0 and 2 (docs/31 Q59) and 5 (Q70) the last value stays and no sign comes. A new lithium brand in HR 0 doesn't clear it either (App 0x07)"
+    proof: emulated
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 2, 3, 5, 14, 17, 20, 21). Brand change: t_behave.py"
   97:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0, IR 95 = 0 and SOC 0 tell after 60 s with brands 1, 3, 14, 17, 20 and 21. With brands 0 and 2 (docs/31 Q59) and 5 (Q70) nothing tells. A new lithium brand in HR 0 doesn't clear it either (App 0x07)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 2, 3, 5, 14, 17, 20, 21). Brand change: t_behave.py"
+  98:
+    read_hazard:
+      stale: "60 s after the last battery frame it reads 0, with IR 62 bit 0 set, for brands 1, 3, 14, 17, 20 and 21. With brands 0 and 2 (docs/31 Q59) and 5 (Q70) the last value stays and no sign comes. A new lithium brand in HR 0 doesn't clear it either (App 0x07)"
+    proof: emulated
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 2, 3, 5, 14, 17, 20, 21). Brand change: t_behave.py"
   99-104:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0, IR 95 = 0 and SOC 0 tell after 60 s with brands 1, 3, 14, 17, 20 and 21. With brands 0 and 2 (docs/31 Q59) and 5 (Q70) nothing tells. A new lithium brand in HR 0 doesn't clear it either (App 0x07)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 2, 3, 5, 14, 17, 20, 21). Brand change: t_behave.py"
   106:
     read_hazard:
-      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0, IR 95 = 0 and SOC 0 tell after 60 s with brands 1, 3, 14, 17, 20 and 21. With brands 0 and 2 (docs/31 Q59) and 5 (Q70) nothing tells. A new lithium brand in HR 0 doesn't clear it either (App 0x07)"
     proof: emulated
-    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 2, 3, 5, 14, 17, 20, 21). Brand change: t_behave.py"
   107-108:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
@@ -141,23 +151,27 @@ IR:
   5000-5019:
     read_hazard:
       changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "filled only with brands 0, 1, 3 and 6, and only while the battery's CAN frame 0x35E gives a known name (EG4-LL works, PYLON doesn't). The last values stay when the battery goes silent (90 s) or the brand changes"
     proof: emulated
-    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
   5030-5049:
     read_hazard:
       changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "as IR 5000-5019"
     proof: emulated
-    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
   5060-5079:
     read_hazard:
       changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "as IR 5000-5019"
     proof: emulated
-    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
   5090-5109:
     read_hazard:
       changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "as IR 5000-5019"
     proof: emulated
-    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
 HR:
   2:
     ack_unstored: "any serial number, with 0x06 or 0x10, unless the request's own serial field has a special value"

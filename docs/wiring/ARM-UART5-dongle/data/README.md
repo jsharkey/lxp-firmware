@@ -16,6 +16,7 @@ own Daybreak blocks (IR and HR 10000-10039) aren't in the data: they keep a file
 | a register that only newer firmware than the reference serves | its file in [`newer/`](newer), and a change in `versions/` |
 | what happens when a register is read or written: side effects, what is kept, stale values | its file in [`behavior/`](behavior) |
 | how requests are answered: addresses, functions, limits, errors | [`protocol.yaml`](protocol.yaml) |
+| what each battery brand code decodes, and which battery registers stay empty | [`batteries.yaml`](batteries.yaml) |
 | which file explains a register | [`files.yaml`](files.yaml), then move the text yourself |
 | linked limits | [`write-order.md`](../write-order.md) and `limits` in `models/`, both for now |
 | evidence, behaviour, reasons for a rating, tests, history | the topic file, by hand |
@@ -42,6 +43,7 @@ make dongle-docs
 | [`settings.md`](../generated/settings.md) | each setting per device: ranges, default, options, write order; then the linked limits |
 | [`behavior.md`](../generated/behavior.md) | side effects of writes, what survives a restart, and what can go wrong with a read |
 | [`protocol.md`](../generated/protocol.md) | how each model answers requests |
+| [`batteries.md`](../generated/batteries.md) | what each battery brand code fills in, and from what |
 | [`registers.json`](../generated/registers.json) | the same, for lxp-esphome |
 
 ## How to write an entry
@@ -175,6 +177,13 @@ register can be rated low and still have proven behavior. The two never change e
 - **Keys** are those of `models/`. An entry covers a register or some of its bits once.
 - **Ranges, defaults and preconditions** stay in `models/`, and version differences in `versions/`.
 - **In `registers.json`** a register carries its entries as `behavior`, and the answers of `protocol.yaml` are under `protocol`, both without the evidence.
+
+## Batteries (`batteries.yaml`)
+
+One entry for each decoder: `model`, `apps` (versions run), `bus` (`CAN`, `RS485` or `none`), `codes` (HR 0 bits 10-14),
+`proof` and `evidence`, and where they apply `name`, `asks` (frames taken, or what is asked for on RS485), `fields` (register: source) and
+`missing` (registers this protocol never fills). The checker wants every code from 0 to 29 on every version listed. In `registers.json` the list
+is `batteries`, without the evidence.
 
 ## Leads for later
 

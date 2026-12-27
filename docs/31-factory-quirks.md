@@ -1315,13 +1315,14 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** a bug, small in practice, since the unit reports a fault.
 - **Status:** confirmed in emulation; no real-unit check.
 
-## Q77 — All inverters: the battery's last SOC and voltage stay for good when the battery falls silent
+## Q77 — 18kPV, 12000XP, 6000XP: the battery's last SOC and voltage stay for good when the battery falls silent
 
-- **What:** nothing clears IR 4, IR 5 or the battery words in IR 81-84 and 97-106. Only IR 62 bit 0 tells, 60 to 70 s after the last frame.
+- **What:** nothing clears IR 4, IR 5 or the battery words in IR 81-84 and 97-106. Only IR 62 bit 0 and IR 95 bits 0-1 (which go to 0) tell, 60 to 70 s after the last frame.
 - **Expected:** a value that says that it isn't known.
 - **Evidence:** emulated: 70 s of the images' own tasks on 18kPV App `0x1B` and `0x2A`, XR 60 `0x07`, 12000XP `0x07`, 6000XP `0x12` and `0x15`. With battery brand 5 on the 18kPV and XR 60 not even the flag comes
   ([Q70](#q70--18kpv-and-xr-60-never-notice-a-lost-bms-with-battery-brand-5)).
 - **Verdict:** a client should treat the SOC as unknown while IR 62 bit 0 is set.
+- **XR 60:** different, see Q105. An earlier run found the same there, but it used battery brand 0, which never notices a loss on that model.
 - **Status:** confirmed in emulation; no real-unit check.
 
 ## Q78 — 18kPV: the frequency slopes HR 136 and HR 193 are per 0.6 Hz, not per Hz
@@ -1541,3 +1542,83 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated, `xr_rating.py`.
 - **Verdict:** a limit that was missed when the rating changed; no effect shown.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q104 — XR 60: the battery voltage reads 0.5 V too high
+
+- **What:** IR 4 is the battery's voltage word plus 5. Without a battery frame it reads 0.5 V.
+- **Expected:** the battery's own value. The 18kPV, 12000XP and 6000XP show it unchanged.
+- **Evidence:** emulated, App `0x07`, brands 0, 1, 2, 3, 20, 21: 1020 gives 1025. The App stores the word times 10 (`0x080325ec`) and serves (stored + 50) ÷ 10, which adds 50 where rounding needs 5. So the word is in 0.1 V.
+- **Verdict:** a bug; subtract 0.5 V, or use IR 107.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q105 — XR 60: SOC and voltage drop to 0 when the battery is lost, unlike the other models
+
+- **What:** 60 s after the last CAN frame IR 5 low, IR 98 and IR 95 go to 0 and IR 4 to 0.5 V, with IR 62 bit 0, for brands 1, 3, 14, 17, 20 and 21. The limits, the SOH and the cells stay. With brands 0 and 2 (Q59) and 5 (Q70) nothing changes.
+- **Expected:** the same on every model. The others keep the last values (Q77).
+- **Evidence:** emulated: real frames, 300 s of silence, frames again; frames going on as control.
+- **Verdict:** a SOC of 0 here can mean "no battery communication": look at IR 62 bit 0.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q106 — 18kPV: current and limits ten times higher than on the 12000XP and 6000XP with a Pylontech-protocol battery on RS485
+
+- **What:** with brands 2 and 8 on RS485, the same reply gives IR 98, 81 and 82 ten times the value that the 12000XP and 6000XP give. Above 3276 units the current wraps.
+- **Expected:** the same reading. If the protocol's unit is 0.1 A, as is generally said (not checked), the 18kPV is the one that is wrong.
+- **Evidence:** emulated on `0x1B`, `0x2A`, 12000XP and 6000XP: current -123 gives -1230 and -123; limit 370 gives 3700 and 370.
+- **Verdict:** a bug on one side. What the DSP makes of these limits wasn't checked.
+- **Status:** confirmed in emulation; the unit is open.
+
+## Q107 — 12000XP, 6000XP: a discharge current reads as +643 A with brands 9 and 20
+
+- **What:** the battery's current loses its sign: -12.3 A reads +643.0 A in IR 98.
+- **Expected:** -12.3 A, as with brand 21, whose decoder is otherwise alike.
+- **Evidence:** emulated, both models: the word is divided by 10 as an unsigned number.
+- **Verdict:** a bug. A reading above 327.6 A stands for itself minus 655.4 A.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q108 — 12000XP, 6000XP: the battery voltage is a running sum with brand 23 on RS485
+
+- **What:** IR 4 changes with every reply, although the battery sends the same cells: 12.7 V, 47.1 V, 1.9 V.
+- **Expected:** the sum of the cells.
+- **Evidence:** emulated, both models: the sum isn't cleared between replies.
+- **Verdict:** a bug; on CAN the same brand reads right.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q109 — Three Pylontech-protocol packs on RS485: the discharge limit comes from the charge limit
+
+- **What:** with brand 2 and three packs, IR 82 is three times pack 1's *charge* limit. With two packs it is right. A fourth pack is ignored.
+- **Expected:** the lowest discharge limit times the number of packs, as with two.
+- **Evidence:** emulated, 18kPV `0x1B` and 12000XP: charge 37.0-39.0, discharge 50.0-70.0 (reply units) give 111.0 instead of 150.0. SOC and voltage are the average, current and capacity the sum.
+- **Verdict:** a bug.
+- **Status:** confirmed in emulation; no real-unit check. The reply's status word and packs that drop out weren't varied.
+
+## Q110 — 18kPV, XR 60: a new battery brand shows the old battery's values
+
+- **What:** after a write of HR 0 with another lithium brand, SOC, voltage, current, limits and cells keep the old battery's values until the new one sends its own. Registers that the new protocol never sends keep them for good.
+- **Expected:** 0, as on the 12000XP and 6000XP, which clear everything at once.
+- **Evidence:** emulated: brand 0 to 1, 2, 3, 5, 8, 17, 20, 28 on the 18kPV, brand 3 to 1, 2, 5, 8, 17, 20, 28 on the XR 60, 90 s each.
+- **Verdict:** restart after a change of brand. A restart wasn't part of this run.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q111 — All inverters: one missing kind of battery frame is never noticed
+
+- **What:** when the SOC frame (`0x355`) alone stops, the SOC stays for good without any sign. The same for `0x351`, `0x356` and `0x359`. When it never comes, SOC and SOH read 0 without a sign.
+- **Expected:** a time-out for each frame.
+- **Evidence:** emulated, 90 s, standard set.
+- **Verdict:** a stale SOC can't be told from a steady one here.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q112 — 18kPV: the pack registers stay empty with brand 0
+
+- **What:** the App takes the `0x4xx` pack frames only with brands 1 and 6, and only when the battery's name frame says EG4-LL or HINAESS. With brand 0, Standard, IR 5000-5119 read 0. The XR 60 takes them with 0, 1, 3 and 6; the 12000XP and 6000XP with 0, 1, 2, 6, 8, 10, 16, 17 and 19, without looking at the name.
+- **Expected:** the same packs with every brand that uses the same decoder.
+- **Evidence:** emulated: three packs, brands 0-29, three names on the 18kPV, two on the XR 60.
+- **Verdict:** a client that finds no packs on an 18kPV should mention the brand. Pack values also stay for good after a loss on the 18kPV and XR 60.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q113 — All inverters: a SOC above 100 is shown as it is
+
+- **What:** bytes from 101 to 255 in the battery's SOC or SOH reach IR 5 unchanged. On the 12000XP and 6000XP a SOC of 100 or more also ends charging.
+- **Expected:** a cut at 100, as on RS485 with the Pylontech protocol.
+- **Evidence:** emulated, standard set.
+- **Verdict:** a client should treat a value above 100 as wrong.
+- **Status:** confirmed in emulation; no real-unit check. EG4's own images compute the SOC as a percentage; no value above 100 was looked for.

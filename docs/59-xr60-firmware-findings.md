@@ -85,7 +85,7 @@ is not a separate measurement here.
 | IR 83, 81, 82 | `0x351` words 0, 2, 4, unchanged |
 | IR 84 | `0x351` word 6 (selectors 0 and 21 only) |
 | IR 5 | `0x355` SOC (low byte) and SOH (high byte) |
-| IR 4 | `0x356` word 0: (value + 50) ÷ 10, so 100.00 V reads 100.5 V |
+| IR 4 | `0x356` word 0 + 5, with the word in **0.1 V**: 100.0 V reads 100.5 V. (This line used to say (value + 50) ÷ 10 with 0.01 V. That is only the last step: the App first multiplies the word by 10, at `0x080325ec`. Emulated through the whole chain, [quirks](31-factory-quirks.md).) |
 | IR 98 | `0x356` word 2, unchanged |
 | IR 99, 100, 96 | `0x359` bytes 0-1, 2-3, 4 |
 | IR 90-94 | `0x35c` byte 0, then `0x359` bytes 0-3 (selectors 0, 2); other bytes on 21 |

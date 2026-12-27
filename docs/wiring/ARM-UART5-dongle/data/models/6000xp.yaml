@@ -83,7 +83,7 @@ IR:
   95 b1, 4: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high, note: "The same as on the 12000XP in every run."}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: high}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 4; LCD traced", note: "Lead-acid: the HR 147 setting. No battery: 0."}
-  98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, since: 0x0C, older: {versions: "0x0A, 0x0B", unit: A, scale: 0.01}, note: "Reads 0 with some battery protocols."}
+  98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, since: 0x0C, older: {versions: "0x0A, 0x0B", unit: A, scale: 0.01}, note: "Reads 0 with battery brands 7, 12, 14 and 23. With brands 9 and 20 (RS485) a discharge current reads as a charge of about 650 A."}
   99: {field: FaultCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high}
   100: {field: WarningCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high}
   101: {field: MaxCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, rating: very high}

@@ -14,7 +14,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 4 | Vbat | Battery voltage | Battery voltage. Where it comes from can depend on the battery type: the BMS on lithium, the inverter's own sample on lead-acid. **12000XP:** Lithium with BMS link: the pack voltage as the battery sends it, in 0.1 V. It can be up to 0.1 V under the sum of the cells: the battery probably cuts it rather than rounding. Lead-acid: the inverter's own sample, as IR 107. No battery: 0. A parallel slave that shares a battery serves the master's. **18kPV:** Lithium: the battery's own value. Lead-acid, and lithium brands 30 and 31: the inverter's own sample. No battery: 0. **6000XP:** Lithium: the battery's own value. Lead-acid: the inverter's own sample. No battery: 0. Lithium brands 30 and 31 use the inverter's sample too. | HMI trace |
+| IR 4 | Vbat | Battery voltage | Battery voltage. Where it comes from can depend on the battery type: the BMS on lithium, the inverter's own sample on lead-acid. **12000XP:** Lithium with BMS link: the pack voltage as the battery sends it, in 0.1 V. It can be up to 0.1 V under the sum of the cells: the battery probably cuts it rather than rounding. Lead-acid: the inverter's own sample, as IR 107. No battery: 0. A parallel slave that shares a battery serves the master's. **18kPV:** Lithium: the battery's own value. Lead-acid, and lithium brands 30 and 31: the inverter's own sample. No battery: 0. **6000XP:** Lithium: the battery's own value. Lead-acid: the inverter's own sample. No battery: 0. Lithium brands 30 and 31 use the inverter's sample too. **XR 60:** Reads 0.5 V more than the battery sends, and 0.5 V without a battery. | HMI trace |
 | IR 5 b0-7 | SOC | Battery state of charge | Battery state of charge, 0-100. The BMS's value on a lithium battery that talks to the inverter. **12000XP:** Lead-acid: estimated from the battery voltage. No battery: 0. **6000XP:** Lead-acid: estimated from the battery voltage. No battery: 0. | HMI trace |
 | IR 5 b8-15 | SOH | Battery state of health | Battery state of health, from the BMS. **12000XP:** Lithium with a BMS link only. 0 with lead-acid or no battery. **18kPV:** Only from the BMS. With lead-acid it is 0, or the last lithium battery's value until a restart. **6000XP:** Lithium with a BMS link only. 0 with lead-acid or no battery. | HMI trace |
 | IR 10 | Pcharge | Battery charge power | Power into the battery. 0 while discharging. **12000XP:** From App 0x07, up to 50 W is shown as 0 in bypass (state 0x11). From the inverter's own voltage and current, not the BMS's. **18kPV:** Non-zero only in states that charge. | HMI trace |
@@ -367,13 +367,13 @@ Each register lights its own flow icon (charge or discharge). The LCD shows kW w
 
 | reg | served from |
 |---|---|
-| IR 4 | (battery voltage + 0.5 V, 0.01 V units) ÷ 10 |
+| IR 4 | battery voltage + 0.5 V: the App keeps the frame's 0.1 V word times 10, adds 50 and divides by 10 |
 
 #### Why these ratings (XR 60)
 
 | field | basis |
 |---|---|
-| IR 4 | **high:** Monitor Center (XR 60) shows `vBat(V)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and its value times the battery current gives the battery power. Also the battery's CAN frame `0x356` word 0 (pack voltage, 0.01 V) comes out here as 0.1 V |
+| IR 4 | **high:** Monitor Center (XR 60) shows `vBat(V)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and its value times the battery current gives the battery power. Also the battery's CAN frame `0x356` word 0 comes out here plus 5, so it must be in 0.1 V; the 0.01 V of the other models reads ten times too high (emulated) |
 
 ### IR 5 — SOC / SOH
 
