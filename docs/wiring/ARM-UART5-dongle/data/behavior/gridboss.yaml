@@ -5,8 +5,9 @@ IR:
   124:
     read_hazard:
       split: "a timer interrupt writes the warning word even inside one request"
+      delayed: "bit 6 (W006) stays on for up to 120 s after the inverter's own bit has gone (0x16 only)"
     proof: emulated
-    evidence: "0x8000 changed to 0x10000 between the two loads: both words read set (App 0x16, read_split.py). Each bit is still right by itself."
+    evidence: "0x8000 changed to 0x10000 between the two loads: both words read set (App 0x16, read_split.py). Each bit is still right by itself. gb_warn.py w006: status frames through the image's CAN handler and tasks; 0x11, 0x13, 0x14 clear it at once"
   580-582:
     read_hazard:
       stale: "the inverter's last value stays when its CAN frames stop; IR 577 = 2 and the W000 flag come after 801 passes of its task without a frame"

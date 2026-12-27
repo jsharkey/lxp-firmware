@@ -133,6 +133,11 @@ IR:
       stale: "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
     proof: emulated
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM."
+  95:
+    read_hazard:
+      delayed: "bit 0 (charging allowed) stays off for 10 more minutes after HR 227 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone"
+    proof: emulated
+    evidence: "xp_chg_hold.py: 30000 passes of the battery routine (called alone, 50 a second in the tasks) on App 0x04 and 0x07"
   97:
     read_hazard:
       stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
@@ -257,3 +262,9 @@ HR:
         warn: "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
     proof: emulated
     evidence: "docs/77. Not on Apps 0x03 to 0x06."
+  227:
+    on_write:
+      - when: "the value is lowered below the battery, then raised again"
+        changes: "charging stays off for another 10 minutes. App 0x06 and 0x07 apply a new value after 2 s, older ones at once; none does while the DSP reports no battery"
+    proof: emulated
+    evidence: "xp_hr227.py and xp_chg_hold.py, own tasks"

@@ -96,7 +96,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 79 |  | `BatPackGroups`, 1 , low | `BatPackGroups`, 1 , low | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups`, 1 , low | — |
 | IR 80 | ⚠️ | `BatTypeEcho`, medium | `BatTypeEcho`, medium | `BatTypeEcho`, low | `BatTypeEcho`, low | `Eimport_all` low word, 0.1 kWh, high |
 | IR 81 | ⚠️ | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, high | `Eimport_all` high word, 0.1 kWh, high |
-| IR 82 |  | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, very high | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, high | — |
+| IR 82 | 📏 | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, very high | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, high | — |
 | IR 83 |  | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, high | — |
 | IR 84 | ⚠️ | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, high | `Egen_all` low word, 0.1 kWh, high |
 | IR 85 | ⚠️ | `BatStatus0_BMS`, 1 , low | `BatStatus0_BMS`, 1 , low | `BatStatus0_BMS`, 1 , low | `BatStatus0_BMS`, 1 , low | `Egen_all` high word, 0.1 kWh, high |

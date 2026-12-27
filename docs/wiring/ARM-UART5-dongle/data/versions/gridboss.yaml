@@ -22,48 +22,48 @@ changes:
     before: "At IR 132-142, in the same order"
     now: "At IR 568-578"
     client: true
-    proof: static
-    evidence: "Input serializers 0801ff10 (11) and 080201bc (13): the instructions line up one for one there, on variables that the rest of the code uses the same way"
+    proof: emulated
+    evidence: "gb_moves.py: 40 random mixes of CAN frames, samples and relay states, same on 0x11, 0x13, 0x14, 0x16; the same answers at these numbers, the neighbours differ"
   - reg: "IR 578"
     at: 0x13
     kind: moved
     before: "At IR 143"
-    now: "At IR 579. The word now joins two halves; the status bits of the second half are new"
+    now: "At IR 579, with the same bits"
     client: true
-    proof: static
-    evidence: "Status-word builder 08027136 (11) = 08025fb0 (13), same instructions for these bits; the second half is written by 08038bf4 (13). No longer a weak match"
+    proof: emulated
+    evidence: "gb_moves.py: 40 random mixes of CAN frames, samples and relay states, same on 0x11, 0x13, 0x14, 0x16; the same answers at these numbers. Bits 4, 13 and 14 agree; bits 5, 6, 9 differ from 0x14 on (see HR 24)"
   - reg: "IR 579, 584"
     at: 0x13
     kind: moved
     before: "Both at IR 144 (one variable)"
     now: "At IR 580 and 585. Both show the same variable"
     client: true
-    proof: static
-    evidence: "Serializers as above; one variable 20007f10 (13) behind both. No longer a weak match"
+    proof: emulated
+    evidence: "gb_moves.py: 40 random mixes of CAN frames, samples and relay states, same on 0x11, 0x13, 0x14, 0x16; the same answers at these numbers"
   - reg: "IR 580-583"
     at: 0x13
     kind: moved
     before: "At IR 145-148"
     now: "At IR 581-584"
     client: true
-    proof: static
-    evidence: "Serializers as above"
+    proof: emulated
+    evidence: "gb_moves.py: 40 random mixes of CAN frames, samples and relay states, same on 0x11, 0x13, 0x14, 0x16; the same answers at these numbers"
   - reg: "IR 555, 556"
     at: 0x13
     kind: moved
     before: "At IR 149 and 150"
     now: "At IR 556 and 557"
     client: true
-    proof: static
-    evidence: "Same variables 20007aa8 and 20007aaa in 11 and 13, filled by the same unchanged code"
+    proof: emulated
+    evidence: "gb_595.py: values put behind the 14 channels of the ADC buffer show at these numbers on each image. Nothing in the App or the DMA setup fills the two words, so they read 0"
   - reg: "IR 585-595"
     at: 0x13
     kind: moved
     before: "At IR 152-162"
-    now: "At IR 586-596. IR 595 (IR 162, 596) is a counter of the processor, proven the same source"
+    now: "At IR 586-596. IR 594 (IR 161, 595) is the level of processor pin PD14"
     client: true
-    proof: static
-    evidence: "Serializers as above; the last one reads the same hardware register 40011408 in all images"
+    proof: emulated
+    evidence: "gb_moves.py: 40 random mixes of CAN frames, samples and relay states, same on 0x11, 0x13, 0x14, 0x16; the same answers at these numbers; IR 594: gb_595.py, each bit of port D's input register in turn, only bit 14 shows"
   - reg: "IR 596-599"
     at: 0x13
     kind: moved
@@ -134,8 +134,8 @@ changes:
     before: "Not served"
     now: "Counts of relay closings"
     client: false
-    proof: static
-    evidence: "Incremented in the relay loop 080265ac (13); no such variables in its match 08027708 (11)"
+    proof: emulated
+    evidence: "gb11.py, gb_moves.py: closing a relay by lock or HR 4501-4506 adds 1 on 0x13, 0x14 and 0x16; 0x11 sends no answer for 500-519, with the same pins closing"
   - reg: "IR 506-513"
     at: 0x13
     kind: added
@@ -150,16 +150,16 @@ changes:
     before: "Not served"
     now: "Why each relay last opened"
     client: false
-    proof: static
-    evidence: "Written in 080265ac (13)"
+    proof: emulated
+    evidence: "gridboss_behave.py check_relays and check_takeover on 0x13 give the reason codes for each forced opening; 0x11 opens the same relays and sends no answer for these numbers"
   - reg: "IR 557-566"
     at: 0x13
     kind: added
     before: "Not served"
     now: "Added, at IR 558-567 on 0x13 and at 557-566 from 0x14 on"
     client: false
-    proof: static
-    evidence: "Serializers as above. 11 has no variables for them"
+    proof: emulated
+    evidence: "gb_moves.py: IR 560, 562, 563 show the leg peaks at 561, 563, 564 on 0x13 and at their final numbers from 0x14; the other seven stayed 0. 0x11 sends no answer"
   - reg: "IR 122 b5"
     at: 0x14
     kind: condition
@@ -174,48 +174,40 @@ changes:
     before: "W000 shows whenever its cause is there"
     now: "Hidden while HR 2102 bit 0 is on"
     client: false
-    proof: static
-    evidence: "Warning builder in 13; 11 has no HR 2102"
-  - reg: "IR 124 b6"
-    at: 0x13
-    kind: added
-    before: "Never set"
-    now: "Rapid-shutdown warning (W006), follows a status bit from the inverter"
-    client: true
-    proof: static
-    evidence: "11 has no code that sets the bit; 13 copies inverter status bit 10"
+    proof: emulated
+    evidence: "gb_warn.py w000: the images' own tasks for 12 s without an inverter: bit 0 = 1 on all; HR 2102 = 1 hides it on 0x13, 0x14, 0x16 and not on 0x11, 0 brings it back"
   - reg: "IR 124 b6"
     at: 0x16
     kind: condition
     before: "Goes off when the inverter's bit goes off"
-    now: "Stays on until the GridBOSS restarts"
+    now: "Is held: the latch is checked every 120 s, so it stays on for up to 120 s after the inverter's bit has gone"
     client: true
-    proof: static
-    evidence: "16 keeps a latch (2000b59c bit 5) that no code clears"
+    proof: emulated
+    evidence: "gb_warn.py w006: bit 10 for 2 s, then clear: bit 6 goes off at once on 0x11-0x14 and 120.0 s after it came on, on 0x16. Bit on for 125 s: off 115 s after the inverter's bit went"
   - reg: "IR 124 b3"
     at: 0x14
     kind: added
     before: "Never set"
     now: "W003, load shedding on over-power (HR 2103, 2104)"
     client: true
-    proof: static
-    evidence: "The shedding code and its settings are absent from 11 and 13"
+    proof: emulated
+    evidence: "gb_warn.py w003: 4 ports, 12 kW, HR 2104 = 100: bit 3 on after 18751 passes and one port shed on 0x14 and 0x16, nothing at HR 2104 = 130; 0x11 and 0x13 never, and HR 2103-2104 read 0 there"
   - reg: "IR 125 b0-2"
     at: 0x14
     kind: condition
     before: "HR 2102 bit 1 has no effect"
     now: "HR 2102 bit 1 on hides W016, W017 and W018"
     client: false
-    proof: static
-    evidence: "Warning builder in 14 and 16; 13 stores the bit but never reads it"
+    proof: emulated
+    evidence: "gb_warn.py w016: dead grid, 110 V and 50 Hz give bits 0, 1, 2 on all four with HR 2102 = 0; with 2 they stay on 0x11 and 0x13 and are gone on 0x14 and 0x16. Routines alone"
   - reg: "IR 597"
     at: 0x13
     kind: condition
     before: "(IR 164) Set by the checks of 11"
-    now: "Can also become 1 while W000 is active and there is no other source"
+    now: "Can also become 1 without a sent frame while W000 is active, if the update state (IR 598) is 1 or 2 and bit 8 or 9 of IR 585 is set"
     client: false
-    proof: static
-    evidence: "0802e4f4 (13) against its match in 11"
+    proof: emulated
+    evidence: "gb_warn.py ir597: the CAN sender alone, its send forced to fail: 0 on 0x11, 1 on 0x13-0x16 with W000, update state 1 or 2 and such a bit; 0 when any of the three is missing. A send that works gives 1 on all"
   - reg: "IR 583"
     at: 0x14
     kind: condition
@@ -350,8 +342,8 @@ changes:
     before: "Stored, no effect"
     now: "Hides W016-W018 (IR 125 bits 0-2)"
     client: true
-    proof: static
-    evidence: "See IR 125"
+    proof: emulated
+    evidence: "See IR 125 b0-2 (gb_warn.py w016)"
   - reg: "HR 2103"
     at: 0x14
     kind: added
@@ -400,6 +392,22 @@ changes:
     client: true
     proof: emulated
     evidence: "Each calibration word marked in RAM and read by frame. HR 4113 still reads HR 4112's gain on all four images"
+  - reg: "HR 24"
+    at: 0x14
+    kind: effect
+    before: "Stored, no effect: with the grid back, its relay closes at once"
+    now: "The unit waits HR 24 seconds after the grid is good again before it lets the inverters stop feeding the backup bus and closes the grid relay. IR 578 bit 6 is on meanwhile. Without voltage on the backup bus there is no wait"
+    client: true
+    proof: emulated
+    evidence: "gb_hr24.py: 10 ms task and interrupt in turn, HR 24 = 2 / 5 / 7: relay closes after 219 / 539 / 739 passes on 0x14 and 0x16, after 19 on 0x11 and 0x13. The inverter is a one-line model"
+  - reg: "IR 124 b15"
+    at: 0x13
+    kind: condition
+    before: "W015 shows whenever the generator input is outside its limits, so also while the generator is simply off"
+    now: "Shows only once the generator has been the source and failed, until it is good again"
+    client: true
+    proof: emulated
+    evidence: "gb_w015.py: check, selector and interrupt alone. Grid on, generator at 0 or 300 V: 1 on 0x11, 0 on 0x13-0x16. Generator failing while it is the source: 1 on all four"
 same:
   - {reg: "IR 0-120, 126-131", from: 0x11, to: 0x16, how: "Same place in the serializers, on matched variables; every function that fills them is instruction for instruction the same or was read and changes nothing for them"}
   - {reg: "IR 121", from: 0x11, to: 0x16, how: "Same position. The high byte of 11 comes from a byte that nothing writes, so it reads 0"}
@@ -412,6 +420,5 @@ same:
   - {reg: "HR 4097-4105, 4108-4137", from: 0x11, to: 0x16, how: "Marked and read back on all four. HR 4113 shows HR 4112's gain on all four"}
   - {reg: "HR 4500-4509", from: 0x11, to: 0x16, how: "Same reads in the SN form. The plain form gives leftovers on every version"}
 open:
-  - {reg: "IR 500-505, 514-519", why: "The counters and reasons were read in the code, not run"}
   - {reg: "IR 1-119", why: "The metering chip and the CAN / RS485 link to the inverter were not emulated; sameness rests on identical code, also in what the inverter sends"}
-  - {reg: "HR 2100-2102", why: "The changed wait and generator warm-up logic of 14 (08025e7e to 08025ff6) uses HR 18, 170 and 4500 and was read only. Its new state bits go to the inverter, not to a register"}
+  - {reg: "HR 2100-2102", why: "The generator warm-up logic of 0x14 uses HR 18, 170 and 4500 and wasn't varied. The wait beside it is HR 24, listed above."}

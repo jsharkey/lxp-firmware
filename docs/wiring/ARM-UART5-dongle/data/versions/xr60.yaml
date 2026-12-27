@@ -22,16 +22,16 @@ changes:
     before: "Number of arc faults the AFCI module reported (8 bits)"
     now: "Error flags of the last firmware update. The arc-fault count is at IR 152"
     client: true
-    proof: static
-    evidence: "Serializers of both Apps run from seeded RAM and compared, then the writers of the words read"
+    proof: emulated
+    evidence: "xr_afci.py, module routine alone: 1, 2, 256 arc reports give IR 150 = 1, 2, 0 on 0x06; on 0x07 it stays 0 and IR 152 counts. xr_misc2.py: one update step without an answer sets IR 150 to 1024 on 0x07"
   - reg: "IR 152"
     at: 0x07
     kind: meaning
     before: "A battery debug word"
     now: "Number of arc faults the AFCI module reported (now 16 bits), moved from IR 150"
     client: true
-    proof: static
-    evidence: "As IR 150"
+    proof: emulated
+    evidence: "xr_afci.py, module routine alone: 1, 2, 256, 257 arc reports give IR 152 = 1, 2, 256, 257 on 0x07 and 0 on 0x06, where IR 150 counts"
   - reg: "IR 151"
     at: 0x07
     kind: meaning
@@ -78,16 +78,16 @@ changes:
     before: "Always the inverter's own charge and discharge counters"
     now: "With battery brand code 3 (HR 0 b10-14) the battery's own counters, from CAN 0x357. Other brands unchanged"
     client: true
-    proof: static
-    evidence: "Brand 3 parser 08032844 (07); 06's CAN parser 08033140 has no such branch"
+    proof: emulated
+    evidence: "xr_bat.py, own tasks: CAN 0x357 with 1111, 2222, 3333, 4444: IR 50-53 show them for brand 3 on 0x07 only; 0 for all other brands and for all 32 on 0x06"
   - reg: "IR 80-107"
     at: 0x07
     kind: source
-    before: "Battery data come over CAN or over RS485 (brand codes 0, 2, 6, 8, 18 and others are polled there)"
+    before: "Battery data come over CAN or over RS485: a battery that is silent on CAN is polled there"
     now: "CAN only for those brands; the RS485 port is one more Modbus port. Brand code 3 is new. The special protocol of brand code 22 is now under code 28, and with it IR 85-94 come from that battery's own data"
     client: true
-    proof: static
-    evidence: "CAN parser and RS485 task of both images"
+    proof: emulated
+    evidence: "xr_bat.py: 32 brands over CAN: 3 decodes only on 0x07. xr_485.py: 0x06 asks brands 0, 2, 11, 22 on port 3 and an answer fills IR 5, 80-107; 0x07 sends none. Codes 22, 28: read only"
   - reg: "IR 147 b8-15"
     at: 0x07
     kind: default
@@ -107,59 +107,59 @@ changes:
   - reg: "IR 236"
     at: 0x07
     kind: removed
-    before: "The letters FC, half of FCAA"
+    before: "The letter F; IR 236-239 hold F, C, A, A, one letter each"
     now: "Always 0"
     client: true
     proof: emulated
-    evidence: "Serializers of both Apps run from seeded RAM and compared, constant in 06, never written in 07"
+    evidence: "xr_misc.py: a version record with F, C, A, A through the DSP frame parser: IR 236-239 = 70, 67, 65, 65 on 0x06, one letter each, and 0 on 0x07"
   - reg: "IR 237"
     at: 0x07
     kind: meaning
-    before: "The letters AA, half of FCAA"
-    now: "The grid voltage type that the DSP found"
+    before: "One letter of FCAA (C; IR 236-239 hold F, C, A, A)"
+    now: "1 once the App has changed HR 205 to the grid voltage type that the DSP found (240 or 208 V), else 0. The type itself is in HR 205"
     client: true
-    proof: static
-    evidence: "Serializers of both Apps run from seeded RAM and compared, then the writer read"
+    proof: emulated
+    evidence: "xr_misc.py, DSP frame parser alone: 0x06 answers 67 (C) throughout. 0x07: type 2 with HR 205 = 0 or type 1 with 1 changes HR 205 and sets IR 237 to 1; a type that already matches leaves 0"
   - reg: "IR 238-239"
     at: 0x07
     kind: removed
-    before: "The letters FCAA (IR 236-239 together)"
+    before: "The letters A and A (IR 236-239 hold F, C, A, A)"
     now: "Always 0"
     client: false
     proof: emulated
-    evidence: "Serializers of both Apps run from seeded RAM and compared, constant in 06, never written in 07"
+    evidence: "As IR 236"
   - reg: "IR 240"
     at: 0x07
     kind: added
     before: "Not served. A read answers with leftover data"
-    now: "Low bits: three AFCI module flags. High byte: repeated arc reports counted against HR 1020"
+    now: "Low bits: three AFCI module flags; bit 1 comes on after as many arc reports of the same kind in a row as HR 1020 says. The high byte is 0"
     client: true
-    proof: static
-    evidence: "Serializer of 07 only; 06 stops at IR 239"
+    proof: emulated
+    evidence: "xr_afci.py, module routine alone: with HR 1020 = 5, five arc reports of one kind set bit 1 (after the first, which starts the count). xr_misc2.py: 0x06 answers whatever is in its send buffer"
   - reg: "IR 241"
     at: 0x07
     kind: added
     before: "Not served. A read answers with leftover data"
-    now: "Always 0"
-    client: false
-    proof: static
-    evidence: "Serializer of 07 only; nothing writes the word"
+    now: "What a battery of brand code 3 answers to the command in HR 353: bits 0-1 to b0, bits 2-3 to b1. 0 for all others"
+    client: true
+    proof: emulated
+    evidence: "xr_brand3.py, own tasks and a battery on CAN: HR 353 b0 or b1 on, 0x306 confirms, bytes 0 and 1 of 0x35A show in bits 0-1 and 2-3; 0 with another brand or maker name"
   - reg: "IR 62 b1"
     at: 0x07
     kind: condition
-    before: "AFCI communication warning after a missing answer"
+    before: "AFCI communication warning after 120 passes without an answer"
     now: "Same warning, set after 135 passes without an answer"
     client: false
-    proof: static
-    evidence: "AFCI task of both images"
+    proof: emulated
+    evidence: "xr_afci.py, module routine alone, one call a pass, no answer: the bit comes on at pass 120 on 0x06 and 135 on 0x07"
   - reg: "IR 62 b2"
     at: 0x07
     kind: condition
     before: "With HR 179 b2 set, the arc-fault warning clears after 120 passes"
     now: "After 270 passes"
     client: false
-    proof: static
-    evidence: "AFCI task of both images"
+    proof: emulated
+    evidence: "xr_afci.py, module routine alone: with HR 179 b2 on the bit goes off at pass 122 on 0x06 and 272 on 0x07; with it off never in 600 passes"
   - reg: "HR 9"
     at: 0x07
     kind: default
@@ -286,8 +286,8 @@ changes:
     before: "Served, read-only"
     now: "Reads 0, writes refused"
     client: false
-    proof: static
-    evidence: "Serializer of 06 only"
+    proof: emulated
+    evidence: "xr_misc2.py: RAM filled with 0x11, 0x22, 0x33: HR 1019 follows it on 0x06 and is 0 on 0x07; a write is refused on both"
   - reg: "HR 1020"
     at: 0x07
     kind: added
@@ -326,16 +326,16 @@ changes:
     before: "Rating codes 10 and 11 mean 14.5 and 15.5 kW"
     now: "14.0 and 15.0 kW. It moves the percent scaling and the kW limits for those two codes only"
     client: true
-    proof: static
-    evidence: "Rating tables of both images; 144 combinations of HR 0 and HR 1 run through write and boot check show no other difference"
+    proof: emulated
+    evidence: "xr_rating.py: limit setup alone, then writes: HR 66, 74, 82 end at 14.5 and 15.5 kW on 0x06 for codes 10, 11, at 14.0 and 15.0 on 0x07 (HR 66 still 15.5 for code 11); codes 0, 9, 12 the same"
   - reg: "HR 65"
     at: {dsp: 0x09}
     kind: effect
     before: "Test mode 5 of the DSP forces it to 90 %, mode 6 to 100 % (DSP xx08)"
     now: "Mode 5 no longer does, mode 6 forces 90 % (DSP xx09). Normal running is unchanged"
     client: false
-    proof: static
-    evidence: "Settings parsers 9b020 (xx08) and 9ba25 (xx09)"
+    proof: emulated
+    evidence: "dsp_xr65.py: write in App 0x07, its frames, each DSP's parser: HR 65 = 80, 60 gives 80, 60 in modes 0 and 4 on both; 90 in mode 5 and 100 in mode 6 on xx08; 80, 60 in mode 5 and 90 in mode 6 on xx09"
 same:
   - {reg: "IR 0-5, 6 b7, 7-12, 13 b0-7, 14-49, 54-61, 62 b0, 62 b3-15, 63-76, 77 b0, 77 b2-15, 78-79", from: 0x06, to: 0x07, how: "06 and 07 give the same registers from the same RAM and from 300 random DSP frames per record; the fillers are unchanged instructions or were read"}
   - {reg: "IR 108-122, 124-146, 147 b0-7, 148-149, 153-154, 161-162, 170-173, 185-232", from: 0x06, to: 0x07, how: "As above"}
@@ -349,7 +349,7 @@ same:
 open:
   - {reg: "IR 1-49, 54-79, 108-175", why: "The DSP images xx08 and xx09 fill these from the same variables in the same records (324 frames, only IR 123 and the version differ). 475 of 556 functions are unchanged. Of the changed ones that produce readings, eight were run side by side on 6-30 random states without a difference outside the generator gate and IR 144; the rest (among them 84ff3, 8c796, 8b852, a0640) were read only"}
   - {reg: "IR 6 b2-4", why: "Whether these trips ever show in normal running"}
-  - {reg: "IR 80-107", why: "No battery was emulated. Which brand codes 06 polls over RS485 is from the code only"}
-  - {reg: "HR 353", why: "What the brand 3 battery does with the command. The unit of the duration is not proven (seconds or minutes)"}
+  - {reg: "IR 80-107", why: "Run with a CAN battery for all 32 brand codes and a Modbus battery on RS485. Open: brand code 22 on 0x06 and 28 on 0x07 with their own protocol."}
+  - {reg: "HR 353", why: "What the brand 3 battery does with the command, and whether the duration is in seconds or minutes."}
   - {reg: "HR 23-67, 91-97, 121-136, 176-193", why: "Their control routines were run alone on both DSPs and act the same, apart from the listed changes and 0.6 % in the frequency curve. Not run on xx08: HR 116, 176 and 177. DSP xx09 also changed controller gains and one limit constant (1300 to 1200) that no register shows"}
   - {reg: "HR 9", why: "That App 06 always ships with DSP xx08 and App 07 with xx09 is assumed from the file dates. The DSP changes (IR 6, 13, 123, 151, HR 63, 181, 323, 336) follow HR 10, not HR 9"}

@@ -1267,6 +1267,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** the saved values, as on every other version that has them.
 - **Evidence:** emulated save and cold start on all 6000XP and 12000XP images: HR 176 = 30 and HR 177 = 5000 come back as 90 and 7370 on `0x12` only.
 - **Effect:** a limit set for a small generator or a weak grid connection is silently gone after a restart.
+- **Which units:** only rating codes 1, 6 and 7 (HR 0 bits 5-7). With codes 2-5, the default 4 among them, both values survive (emulated, codes 1-7).
 - **Verdict:** a bug, fixed in App `0x14`. On `0x12`, write both again after each restart.
 - **Status:** confirmed in emulation; no real-unit check.
 
@@ -1472,4 +1473,71 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** the same report as on the versions around it.
 - **Evidence:** emulated without a board, 45 s (`afci2.py`).
 - **Verdict:** real in the code for the settings tried (HR 1 bit 3 and HR 179 bit 12 on). Why isn't known.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q96 — 12000XP and 6000XP: charging stays off for 10 minutes after its reason has gone
+
+- **Area:** IR 95 bit 0, HR 227, CAN 0x35C bit 7. 12000XP App `0x04`, `0x07`; 6000XP App `0x10`, `0x12`, `0x15` (`0x0A` for the battery's stop).
+- **What:** after HR 227 or the battery stopped lithium charging, raising HR 227 or a new permit from the battery has no effect for 30000 passes (10 minutes at 50 a second). No register says so.
+- **Expected:** charging allowed again within seconds, or a visible reason.
+- **Evidence:** emulated, `xp_chg_hold.py`; the stop through the tasks, the 10 minutes by calling the battery routine alone.
+- **Verdict:** probably a wanted hold; a surprise for an automation that toggles HR 227.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q97 — 6000XP DSP `0x14`: the connect wait is off by default
+
+- **Area:** HR 23, 24, HR 0 bit 15.
+- **What:** the DSP skips both waits while HR 0 bit 15 is 1, the App's default. With 0 the waits are exact. DSP `0x15` ignores the bit.
+- **Expected:** grid codes 3 and 4 wait HR 23 / 24 seconds whatever bit 15.
+- **Evidence:** emulated, `dsp_wait.py`, from the Modbus write to the DSP's wait routine (run alone).
+- **Verdict:** bug, or a unit variant that bit 15 names; gone in DSP `0x15`.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q98 — 6000XP: App and DSP `0x14` / `0x15` mixed connect without a wait
+
+- **Area:** HR 23, 24.
+- **What:** App `0x12` or `0x14` with DSP `0x15` connects at once the first time and waits over 30 s after a grid loss with 12 s set. App `0x15` with DSP `0x14` (HR 0 b15 = 0) waits HR 24 the first time and not at all after a loss.
+- **Expected:** the settings frame's format number should refuse the pair; both take the same number.
+- **Evidence:** emulated, `dsp_wait.py`, three Apps against two DSPs.
+- **Verdict:** real, only after an incomplete update.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q99 — 6000XP App `0x0B`: IR 88-89 stuck at 0
+
+- **What:** if CAN 0x35C comes before the first 0x359, IR 88, 89 stay 0 for 10 minutes while IR 99, 100 show the battery's warnings.
+- **Expected:** the same as on the versions around it.
+- **Evidence:** emulated, `xp6_hold.py`.
+- **Verdict:** bug, fixed in `0x0C`.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q100 — 6000XP App `0x0A`, `0x0B`: battery current limits ten times too large
+
+- **What:** IR 81, 82 in 0.01 A; 50.0 A reads 5000.
+- **Expected:** 0.1 A as from `0x0C`.
+- **Evidence:** emulated, `bat.py limits`, through the tasks.
+- **Verdict:** a client has to check HR 9.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q101 — GridBOSS App `0x16`: W006 outlives its cause by up to 120 s
+
+- **What:** IR 124 bit 6 is only checked every 120 s. `0x11` to `0x14` clear it at once.
+- **Expected:** the same as on the versions around it.
+- **Evidence:** emulated, `gb_warn.py w006`, through CAN handler and tasks.
+- **Verdict:** harmless delay, but looks like a stuck warning.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q102 — GridBOSS App `0x11`: W015 while the generator is simply off
+
+- **What:** IR 124 bit 15 is on whenever the generator input is outside its limits. From `0x13` only after a generator that was the source has failed.
+- **Expected:** the same as on the versions around it.
+- **Evidence:** emulated, `gb_w015.py`, routines alone.
+- **Verdict:** false warning, fixed in `0x13`.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q103 — XR 60 App `0x07`: rating code 11 still accepts 15.5 kW in HR 66
+
+- **What:** HR 74 and 82 end at 15.0 kW, HR 66 at 15.5.
+- **Expected:** the same as on the versions around it.
+- **Evidence:** emulated, `xr_rating.py`.
+- **Verdict:** a limit that was missed when the rating changed; no effect shown.
 - **Status:** confirmed in emulation; no real-unit check.

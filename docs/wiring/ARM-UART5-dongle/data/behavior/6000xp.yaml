@@ -108,6 +108,11 @@ IR:
       stale: "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
     proof: emulated
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM."
+  95:
+    read_hazard:
+      delayed: "bit 0 (charging allowed) stays off for 10 more minutes after HR 227 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone"
+    proof: emulated
+    evidence: "xp_chg_hold.py: 30000 passes of the battery routine (called alone, 50 a second in the tasks) on App 0x10, 0x12, 0x15; 0x0A the same after a stop by the battery"
   97:
     read_hazard:
       stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
@@ -202,6 +207,12 @@ HR:
         changes: "IR 4, 5 and 97 are cleared, or taken from the new source, at once"
     proof: emulated
     evidence: "exp_fmt.py: App 0x12's frames (format number 8) into the parsers of DSP xx11 and xx12 (control: type kept). The low battery test ran alone. Older than xx11 is read. Whether such a pair exists isn't known. IR 4, 5, 97: the App's battery task 0801b390 run with each type."
+  0 b15:
+    on_write:
+      - when: "DSP 0x14, bit 15 = 1 (the default)"
+        changes: "the DSP skips the wait of HR 23 and 24 before it goes on grid"
+    proof: emulated
+    evidence: "dsp_wait.py: writes in App 0x12, 0x14 and 0x15, their frames, the DSP's wait routine alone"
   2:
     func10: stored
     proof: emulated
@@ -221,3 +232,9 @@ HR:
         warn: "Small loads such as chargers or a router on standby can lose power."
     proof: emulated
     evidence: "dsp_xp.py; DSP 0x12"
+  176-177:
+    on_write:
+      - when: "App 0x12 with rating code 1, 6 or 7 (HR 0 b5-7)"
+        changes: "back at their maximum after each restart; codes 2-5 keep them"
+    proof: emulated
+    evidence: "xp_restart.py: save by the image's own tasks, then a new boot on the same flash"

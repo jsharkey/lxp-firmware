@@ -67,8 +67,8 @@ IR:
   77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
   79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, unconfirmed: true}
   80: {field: BatTypeEcho, rating: low}
-  81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, note: "A working value: it moves slowly toward the BMS's limit and drops as the battery nears full."}
-  82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: high, note: "A working value: it moves slowly toward the BMS's limit."}
+  81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, since: 0x0C, older: {versions: "0x0A, 0x0B", unit: A, scale: 0.01}, note: "A working value: it moves slowly toward the BMS's limit and drops as the battery nears full."}
+  82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: high, since: 0x0C, older: {versions: "0x0A, 0x0B", unit: A, scale: 0.01}, note: "A working value: it moves slowly toward the BMS's limit."}
   83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: very high, note: "The lower of the BMS's limit and HR 99."}
   84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, note: "Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included."}
   85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries."}
