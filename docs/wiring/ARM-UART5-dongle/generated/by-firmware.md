@@ -255,7 +255,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 110 b8, b9 | DSP 0x16 (0x12 is still old) | new | Not tested. | Bit 8 without bit 9, or bit 9 without bit 8, says which side the power measured on the generator input belongs to (load or source). | static |
 | HR 110 b5-6, b12-13 | DSP 0x1F | accepted values | Bits 5-6 alone choose the ratio: 0 is 1000:1, 1 is 3000:1, 2 is 2000:1, 3 acts as 0. Bits 12-13 have no effect. | The two fields form one number, bits 12-13 times 4 plus bits 5-6: 0 is 1000:1, 1 is 3000:1, 2 is 2000:1, 3 is 4000:1, 4 is 6000:1. Any other value acts as 1000:1, also when bits 5-6 hold 1 or 2. | static |
 | HR 110 b14 | DSP 0x26 | gone | As from 0x12. | The bit isn't tested any more. HR 226 bits 11-12 = 1 take its place. | static |
-| HR 112 | 0x16 (0x13 is still old) | accepted values | 1-3. | 1-4. | emulated |
+| HR 112 | 0x16 (0x13 is still old) | accepted values | 1-3. 2 x 208 master reads 0. | 1-4. 2 x 208 master reads 4, also when it was set on the LCD, though it is stored as 0. | emulated |
 | HR 115 | 0x25 (0x23 is still old) | unit or scale | 0.01 Hz, default 5025. | 0.001 Hz, default 50250 (60250 at 60 Hz). A client must rescale. | emulated |
 | HR 115 | DSP 0x16 (0x12 is still old) | what it does | Over-frequency derating on its own curve only. | Off grid, the DSP also takes the power down to 10 % over a span that starts at HR 115, if HR 115 is above 50.00 Hz (60.00 Hz) and below HR 47. | static |
 | HR 119 | 0x16 (0x13 is still old) | default | 0. | -400 (65136). | emulated |

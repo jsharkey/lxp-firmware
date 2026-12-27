@@ -93,7 +93,7 @@ IR:
   105: {field: Vbat2, unit: V, scale: 0.1, decimals: 1, rating: low}
   106: {field: CycleCnt_BMS, unit: count, scale: 1, decimals: 0, rating: very high}
   107: {field: BatVoltSample_INV, unit: V, scale: 0.1, decimals: 1, rating: very high}
-  113 b0-1: {field: MasterOrSlave, unit: enum, scale: 1, decimals: 0, rating: medium, home: "manual only, untraced: p.37 LCD area 1 (parallel info, p.27), host/slave", values: {0: "master, no parallel system", 1: "master, single-phase system", 2: not master, 3: "master, three-phase system"}, note: "A master sends its HR 112 setting."}
+  113 b0-1: {field: MasterOrSlave, unit: enum, scale: 1, decimals: 0, rating: medium, home: "manual only, untraced: p.37 LCD area 1 (parallel info, p.27), host/slave", values: {0: "master, no parallel system", 1: "master, single-phase system", 2: not master, 3: "master, three-phase system"}, note: "A master sends its HR 112 setting, a single unit 0. Every unit reads 2 until the DSP's first record 7."}
   113 b2-3: {field: SingleOrThreePhase, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, home: "manual only, untraced: p.37 LCD area 1 (parallel info, p.27), phase"}
   113 b8-15: {field: ParallelNum, unit: count, scale: 1, decimals: 0, rating: very high, traced: true, home: "manual only, untraced: p.37 LCD area 1 (parallel info, p.27), count", note: "The manual allows up to 16 units."}
   115: {field: SerialNumber, unit: ASCII, rating: high, home: "manual only, untraced: p.37 LCD area 1, serial number"}
@@ -323,8 +323,8 @@ HR:
   91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "50, 60", write: "50, 60"}, default: 60, note: "The default is for a US unit."}
   99: {field: ChargeVoltRef_holding, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 480-590, manual: 500-590, app: 500-590}, default: 574}
   100: {field: CutVoltForDischg, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-560, write: 400-560, app: 400-520}, default: 420}
-  101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 0-125, site: 0-140, app: 0-250}, default: 110, note: "Up to 125 A on rating codes 6 and 7 (HR 0 bits 5-7), and up to 3520 A in parallel."}
-  102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 10-140, site: 0-140, app: 0-250}, default: 110, note: "EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused on rating codes 1-5. Codes 6 and 7 accept 140 A, and a parallel system up to 3520 A."}
+  101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 0-125, site: 0-140, app: 0-250, parallel: 0-3520}, default: 110, note: "Up to 125 A on rating codes 6 and 7 (HR 0 bits 5-7), and up to 3520 A in parallel."}
+  102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 10-140, site: 0-140, app: 0-250, parallel: 0-3520}, default: 110, note: "EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused on rating codes 1-5. Codes 6 and 7 accept 140 A, and a parallel system up to 3520 A."}
   103: {field: MaxBackFlow, rating: low, override: low, range: {write: 0-255}, default: 0, note: "No screen or manual shows it, so its unit isn't traced."}
   105: {field: EOD, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 0-90, write: 10-100, app: 10-90}, default: 15, note: "HR 120 bits 4-5 choose between this and the voltage."}
   106: {field: TemprLowerLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: unused, range: {write: -32768..100}, default: -200}
@@ -342,7 +342,7 @@ HR:
   110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: unused, range: {write: 0-3}, default: 0}
   110 b14: {field: FunctionEn1_b14, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Off grid, the output goes off after 10 s under 1.0 W, then tests for a load for 0.2 s every 3 s. The 60 W and 10 minutes in the manual aren't in the firmware."}
   110 b15: {field: FunctionEn1_b15, unit: bool, rating: high, range: {write: 0-1}, default: 0}
-  112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "0, 1, 3", manual: "0, 1, 3", write: "0, 1, 3", app: 0-4}, default: 0, values: {0: "not parallel", 1: "single-phase", 3: "three-phase"}}
+  112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "0, 1, 3", manual: "0, 1, 3", write: "0, 1, 3", app: 0-4}, default: 0, values: {0: "not parallel", 1: "single-phase", 3: "three-phase"}, note: "A write also sets HR 110 bit 3 and HR 113, and HR 176 and HR 177."}
   113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-3}, default: 1, note: "A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted."}
   119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: -199..199}, default: 20, note: "The Lux version's manual gives -200 to 200."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: unused, range: {write: 0-1}, default: 0, note: "Stored, but nothing uses it."}
@@ -391,7 +391,7 @@ HR:
     {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: medium, override: high, range: {manual: 0-90, write: 0-80}, default: 80, since: 0x12,
      older: {versions: "0x0D, 0x10", unit: W, scale: 1, range: {write: 0-8000}, default: 9000},
      note: "The limit is worked out as it runs. Rating code 6 (HR 0 bits 5-7) accepts 90 and code 7 accepts 95, and in parallel there is no limit. The DSP uses it from version 0x12; before, the AC input limit is fixed."}
-  177: {field: GenRatePower, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7370, manual: 0-7369, site: 0-7370, app: 0-255}, default: 7370, note: "The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here."}
+  177: {field: GenRatePower, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7370, manual: 0-7369, site: 0-7370, app: 0-255, parallel: 0-65534}, default: 7370, note: "The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here."}
   178 b0: {field: Fan1Slope, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0}
   178 b1-7: {field: Fan1MaxSpeed, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, manual: 20-100}, default: 70}
   178 b8: {field: Fan2Slope, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0}

@@ -8,11 +8,21 @@ IR:
       delayed: "bit 6 (W006) stays on for up to 120 s after the inverter's own bit has gone (0x16 only)"
     proof: emulated
     evidence: "0x8000 changed to 0x10000 between the two loads: both words read set (App 0x16, read_split.py). Each bit is still right by itself. gb_warn.py w006: status frames through the image's CAN handler and tasks; 0x11, 0x13, 0x14 clear it at once"
+  577:
+    read_hazard:
+      stale: "the inverter's last word stays until 801 passes without a frame, then it goes to 2"
+    proof: emulated
+    evidence: "The time-out routine run across the loss (track B's read_gblink.py): 800 passes unchanged, 801 gives 2 and W000."
   580-582:
     read_hazard:
       stale: "the inverter's last value stays when its CAN frames stop; IR 577 = 2 and the W000 flag come after 801 passes of its task without a frame"
     proof: emulated
     evidence: "The time-out routine was run across the loss with the three values marked: IR 577 went from 4 to 2 at pass 801, the values stayed (App 0x16, read_gblink.py). The length of a pass wasn't measured."
+  586-587:
+    read_hazard:
+      stale: "copies from the inverter (its HR 0, and what its battery allows); the last ones stay when the link drops"
+    proof: static
+    evidence: "Only the CAN receiver writes them, and the time-out routine clears IR 577 only."
 HR:
   0:
     on_write:
@@ -62,7 +72,7 @@ HR:
     factory_reset: kept
     proof: emulated
     evidence: "A 0x10 write of the three in one request set the clock. With only two, the seconds became the byte that followed. Others as in the common entries (0x10, cold boot, reset)."
-  15-16, 22-24, 27-28, 31-32, 34-40, 42-55, 57, 59-90, 96-97, 99, 101-103, 105-109, 112, 115-119, 121, 123-125, 134-136, 144, 158-160, 169, 176-177, 180-198, 201-202, 207-223, 226-269, 318-319, 321, 2005-2048, 2097-2099:
+  15-16, 22-24, 27-28, 31-32, 34-40, 42-55, 57, 59-90, 96-97, 99, 101-103, 105-109, 112, 115-119, 121, 123-125, 134-136, 144, 158-160, 169, 176, 180-197, 201-202, 207-223, 226-269, 318-319, 321, 2005-2048, 2097-2099:
     func10: refused
     factory_reset: default
     proof: emulated
@@ -77,7 +87,15 @@ HR:
     factory_reset: kept
     proof: emulated
     evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 3 values, then HR 11 = 2."
-  20, 2002:
+  20 b0-7:
+    on_write:
+      - {changes: "the other of the two: HR 20 and 2002 are one setting"}
+      - {changes: "the inverters: they get which smart ports are AC couple or smart load, through the powers and port bits the GridBOSS sends (read in the code, not run)"}
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset). Read in the CAN senders 0x0802f400-0x08030200, the only settings they use."
+  20 b8-15:
     on_write:
       - {changes: "the other of the two: HR 20 and 2002 are one setting"}
     func10: refused
@@ -140,6 +158,20 @@ HR:
     factory_reset: kept
     proof: emulated
     evidence: "Six values with HR 132 at its default 0. Others as in the common entries (0x10, cold boot, reset)."
+  177:
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 3 values, then HR 11 = 2. Read in the CAN senders 0x0802f400-0x08030200, the only settings they use."
+    on_write:
+      - {changes: "the inverters' generator charging: the value goes to them over CAN (read in the code, not run)"}
+  198:
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 3 values, then HR 11 = 2. Read in the CAN senders 0x0802f400-0x08030200, the only settings they use."
+    on_write:
+      - {changes: "the inverters' generator charging: the value goes to them over CAN (read in the code, not run)"}
   203:
     on_write:
       - {when: "the code changes", changes: "HR 0 bits 0-4 and the whole grid table: the voltage and frequency limits, trip times and curves (HR 21, 23-59, 62, 63, 90, 96, 97, 115, 124, 134-136, 181-193)"}
@@ -160,6 +192,13 @@ HR:
     on_write:
       - {when: "it is 1", changes: "the GridBOSS restarts; both addresses are one request"}
     func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  2002:
+    on_write:
+      - {changes: "the other of the two: HR 20 and 2002 are one setting"}
+    func10: refused
+    factory_reset: default
     proof: emulated
     evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
   2101:

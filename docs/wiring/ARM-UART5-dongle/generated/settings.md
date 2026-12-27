@@ -1820,7 +1820,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 A | — | 0-250 | 0-250 | 0-250 | 0-250 (0-3520 in parallel) | 250 | very high | 6 | With a shared battery, the master's value is for the whole system. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. |
 | 18kPV | 1 A | — | 0-250 | 0-4000 | 0-250 | 0-250 | — | very high | 6 | Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000. |
-| 6000XP | 1 A | — | 0-125 | 0-140 | 0-250 | 0-110 | 110 | very high | 6 | Up to 125 A on rating codes 6 and 7 (HR 0 bits 5-7), and up to 3520 A in parallel. |
+| 6000XP | 1 A | — | 0-125 | 0-140 | 0-250 | 0-110 (0-3520 in parallel) | 110 | very high | 6 | Up to 125 A on rating codes 6 and 7 (HR 0 bits 5-7), and up to 3520 A in parallel. |
 | XR 60 | 1 A | — | — | 0-160 | 0-250 | 0-2240 | 120 | high | 6 | The inverter and battery limits are far below the write range. |
 | GridBOSS | — | — | — | — | — | 0-104 | 104 | n/a (inherited) | — |  |
 
@@ -1832,7 +1832,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 A | — | 1-250 | 0-250 | 0-250 | 0-250 (0-3520 in parallel) | 250 | very high | 6 | With a shared battery, the master's value is for the whole system. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. |
 | 18kPV | 1 A | — | 0-250 | 0-4000 | 0-250 | 0-250 | — | very high | 6 | Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000. |
-| 6000XP | 1 A | — | 10-140 | 0-140 | 0-250 | 0-110 | 110 | very high | 6 | EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused on rating codes 1-5. Codes 6 and 7 accept 140 A, and a parallel system up to 3520 A. |
+| 6000XP | 1 A | — | 10-140 | 0-140 | 0-250 | 0-110 (0-3520 in parallel) | 110 | very high | 6 | EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused on rating codes 1-5. Codes 6 and 7 accept 140 A, and a parallel system up to 3520 A. |
 | XR 60 | 1 A | — | — | 0-655 | 0-250 | 0-2240 | 120 | high | 6 | The inverter and battery limits are far below the write range. |
 | GridBOSS | — | — | — | — | — | 0-104 | 104 | n/a (inherited) | — |  |
 
@@ -2093,8 +2093,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | option | 0, 1, 3 | 0, 1, 3 | 0-1, 3 | 0-4 | 0, 1, 3 | 0 | very high | 2 | A write also sets HR 110 bit 3 and HR 113, and from App 0x07 HR 176 and HR 177. |
-| 18kPV | option | 0-3 | — | 1-4 | 0-4 | 1-4 | 1 | very high | 6 | A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0. |
-| 6000XP | option | 0, 1, 3 | 0, 1, 3 | — | 0-4 | 0, 1, 3 | 0 | very high | 2 |  |
+| 18kPV | option | 0-3 | — | 1-4 | 0-4 | 1-4 | 1 | very high | 6 | A single unit uses 1, the manual's default. A write of 0 is refused. From App 0x16, 4 sets 2 x 208 master: it is stored as 0, and a stored 0 (also one set on the LCD) reads 4. Before, 4 is refused and it reads 0. |
+| 6000XP | option | 0, 1, 3 | 0, 1, 3 | — | 0-4 | 0, 1, 3 | 0 | very high | 2 | A write also sets HR 110 bit 3 and HR 113, and HR 176 and HR 177. |
 | XR 60 | option | — | — | — | 0-4 | 1-4 | 1 | high | 6 |  |
 | GridBOSS | — | — | — | — | — | 1-4 | 1 | n/a (inherited) | — |  |
 
@@ -2109,7 +2109,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | option | — | — | 1-3 | — | 1-3 | 1 | very high | 3 | A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. |
-| 18kPV | option | — | — | 1-3 | — | any value; not stored | — | very high | — | The inverter finds its phase by itself. |
+| 18kPV | option | — | — | 1-3 | — | any value; not stored | — | very high | — | The inverter finds its phase by itself: a write is acknowledged and changes nothing. |
 | 6000XP | option | — | — | — | — | 1-3 | 1 | very high | 3 | A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. |
 | XR 60 | option | — | — | — | — | any value; not stored | 1 | high | — |  |
 | GridBOSS | — | — | — | — | — | any value; not stored | 17 | n/a (inherited) | — |  |
@@ -2122,7 +2122,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | — | — | — | — | — | write-only command | — | high | — |  |
+| 18kPV | — | — | — | — | — | write-only command | — | high | — | A read gives 1 while the parallel bus is in use, else 0; a write is a command. |
 | XR 60 | — | — | — | — | — | write-only command | 0 | medium | 6 | It clears the seven parallel-system faults (E008-E011, E015, E028, E029) and the three parallel warnings (W012-W014), and nothing else. |
 | GridBOSS | — | — | — | — | — | 0-0 | 0 | n/a (inherited) | — |  |
 
@@ -2751,7 +2751,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 W | 0-15000 | 0-15000 | 0-15000 | 0-255 | 0-15000 (0-65534 in parallel) | 15000 | very high | 5 | Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534. EG4 Connect sends 0.1 kW steps, so its number is wrong here. The DSP also uses it to limit battery charging from the generator, from version 0x08. |
 | 18kPV | 0.1 kW | — | 0-216 | 0-65535 | 0-255 | 0-65535 | 120 | very high | 6 | Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. App 0x0A-0x13 accept at most 255. The DSP uses it from version 0x12. |
-| 6000XP | 1 W | — | 0-7369 | 0-7370 | 0-255 | 0-7370 | 7370 | very high | 5 | The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here. |
+| 6000XP | 1 W | — | 0-7369 | 0-7370 | 0-255 | 0-7370 (0-65534 in parallel) | 7370 | very high | 5 | The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here. |
 | XR 60 | 0.1 kW | — | — | — | 0-190 | 0-65535 | 120 | high | 6 | Sent to the DSP in place of HR 176 while the generator is the source. |
 | GridBOSS | 0.1 kW | — | 0-255 | 0-255 | 0-65535 | 0-255 | 120 | high | — | Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. EG4 Connect sends whole watts, so its number is wrong here. |
 
@@ -3614,6 +3614,15 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 18kPV | bool | — | — | — | — | 0-1 | 0 | low | 6 | Stored. No screen shows it. |
 | 6000XP | bool | — | — | — | — | 0-1 | 0 | low | 3 | Starts a 20-minute generator charge and clears itself. It isn't saved. |
 | XR 60 | bool | — | — | — | — | 0-1 | 0 | low | 6 |  |
+
+## HR 226 b7: Parallel settings sync
+
+`ParaSettingsSync`. Sends this unit's settings to the other units of a parallel system. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 18kPV | — | — | — | — | — | 0-1 | 1 | medium | 6 | Sends this unit's settings to the other units of a parallel system, a few at a time. HR 0, 1, 21, 90, 91, 110 and 179 go whatever it says. No screen shows it. The name is ours. |
+| XR 60 | — | — | — | — | — | 0-1 | — | low | 6 | Sends this unit's settings to the other units of a parallel system, as on the 18kPV. Read in the code, not run. |
 
 ## HR 226 b10: Smart port box, enable
 

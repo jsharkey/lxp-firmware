@@ -465,6 +465,7 @@ HR:
   226 b2: {field: GridCTConnection, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   226 b3: {field: RunWithoutGrid, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "While on, warnings 16-18 are kept out of IR 63."}
   226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "⚠️ Don't set it. While on, the unit closes a neutral-ground relay whenever the grid relay is open; the manual says this model never makes that bond."}
+  226 b7: {field: ParaSettingsSync, rating: low, range: {write: 0-1}, note: "Sends this unit's settings to the other units of a parallel system, as on the 18kPV. Read in the code, not run."}
   226 b10: {field: GridBossEnable, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "EG4 Connect calls it GridBOSS Enable. What it switches isn't traced."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 10-255, app: 10-101}, default: 101, note: "Charging starts again 5 points below it."}

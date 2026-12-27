@@ -111,7 +111,7 @@ IR:
   104: {field: MinCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
   106: {field: CycleCnt_BMS, unit: count, scale: 1, decimals: 0, rating: very high, traced: true, note: "The highest count of all packs."}
   107: {field: BatVoltSample_INV, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "Lead-acid: Vbat (IR 4) shows the same value."}
-  113 b0-1: {field: MasterOrSlave, unit: enum, scale: 1, decimals: 0, rating: conflict, values: {0: "master, no parallel system", 1: "master, single-phase system", 2: not master, 3: "master, three-phase system"}, note: "A master sends its HR 112 setting."}
+  113 b0-1: {field: MasterOrSlave, unit: enum, scale: 1, decimals: 0, rating: conflict, values: {0: "master, no parallel system", 1: "master, single-phase system", 2: not master, 3: "master, three-phase system"}, note: "A master sends its HR 112 setting, a single unit 0. Every unit reads 2 until the DSP's first record 7."}
   113 b2-3: {field: SingleOrThreePhase, unit: enum, scale: 1, decimals: 0, rating: high, traced: true}
   113 b8-15: {field: ParallelNum, unit: count, scale: 1, decimals: 0, rating: very high, traced: true}
   115: {field: SerialNumber, unit: ASCII, rating: high, traced: true}

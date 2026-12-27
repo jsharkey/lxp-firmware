@@ -40,6 +40,7 @@
 | HR 226 b4 | NPEConnectInner | all | Neutral-ground bond | Bonds neutral to ground inside the inverter while it runs off grid. The relay opens as soon as the grid or the generator is connected. **12000XP:** A dynamic bond: the relay closes only while the inverter makes its own output, on the parallel master. **18kPV:** Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master. It closes only while the grid relay is open, and only on boards that have the strap for it. **6000XP:** The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable. A dynamic bond: the relay closes only while the inverter makes its own output, on the parallel master. **XR 60:** ⚠️ Don't set it. While on, the unit closes a neutral-ground relay whenever the grid relay is open; the manual says this model never makes that bond. | HMI trace |
 | HR 226 b5 | ForceStandby | 12000XP, 6000XP | Force standby | Puts the inverter in standby. | firmware trace |
 | HR 226 b6 | OfflineTimeoutEn | 12000XP, 6000XP | Offline timeout, enable | Goes to standby when no Modbus request has come for the set time. **12000XP:** The time is in HR 229. **6000XP:** The time is in HR 229. | firmware trace |
+| HR 226 b7 | ParaSettingsSync | 18kPV, XR 60 | Parallel settings sync | Sends this unit's settings to the other units of a parallel system. The name is ours. **18kPV:** Sends this unit's settings to the other units of a parallel system, a few at a time. HR 0, 1, 21, 90, 91, 110 and 179 go whatever it says. No screen shows it. The name is ours. **XR 60:** Sends this unit's settings to the other units of a parallel system, as on the 18kPV. Read in the code, not run. | firmware trace |
 | HR 226 b10 | GridBossEnable | 18kPV, XR 60 | Smart port box, enable | Says that EG4's smart port box is connected, by the name EG4's apps give it. **18kPV:** EG4 Connect calls it GridBOSS Enable.  From App 0x1E it only stays on with DSP firmware 0x1D or later, on a single or master unit. It tells the DSP (0x1E and up) that a GridBOSS is there. Also a switch on the inverter's own screen (Advanced, page 2, Grid Boss). **XR 60:** EG4 Connect calls it GridBOSS Enable. What it switches isn't traced. | EG4 Connect app |
 | HR 226 b15 | GenQuickChargeStart | all | Generator quick charge, start | Starts a generator charge of 20 minutes, then clears itself. **12000XP:** Starts a 20-minute generator charge and clears itself. It isn't saved. **18kPV:** Stored. No screen shows it. **6000XP:** Starts a 20-minute generator charge and clears itself. It isn't saved. | firmware trace |
 
@@ -217,6 +218,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | yes | high | LCD 0-1; Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b7 | ParaSettingsSync | — | — | — | no | medium | Modbus 0-1 (1) |
 | HR 226 b10 | GridBossEnable | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
 
@@ -410,6 +412,7 @@ exception 3, illegal value):
 | HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b7 | ParaSettingsSync | — | — | — | no | low | Modbus 0-1 |
 | HR 226 b10 | GridBossEnable | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
 

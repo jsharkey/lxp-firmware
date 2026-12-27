@@ -26,6 +26,10 @@ public class EmuServer extends GhidraScript {
   final TreeMap<Long, Integer> hooks = new TreeMap<>();
   final TreeMap<String, Integer> others = new TreeMap<>();
 
+  // Used by tools/parlab: "seg FROM STOP MAX" runs part of a task body, "tap FN A N B M" logs RAM words A..A+N and B..B+M at each entry to FN, "taps" replies and clears the log
+  long tapFn = -1, tA, tN, tB, tM, stopAt = -1; final StringBuilder log = new StringBuilder();
+  void words(long a, long n) { byte[] b = emu.readMemory(at(a), (int) (2 * n)); for (int i = 0; i < b.length; i += 2) log.append(String.format("%02x%02x ", b[i + 1], b[i])); }
+
   Address at(long word) { return sp.getAddress(word * 2); }
 
   /** User ops the module leaves open. The TMU operand marker passes its input through. */
@@ -42,11 +46,12 @@ public class EmuServer extends GhidraScript {
   }
 
   String call(long fn, long max) throws Exception {
-    emu.writeRegister("SP", STACK); emu.writeRegister("RPC", STOP); emu.writeRegister("PC", fn);
+    emu.writeRegister("SP", stopAt < 0 ? STACK : STACK + 0x10); emu.writeRegister("RPC", STOP); emu.writeRegister("PC", fn);
     long n = 0;
     for (; n < max; n++) {
       long pc = emu.getExecutionAddress().getOffset() / 2;
-      if (pc == STOP) return String.format("%x %x", emu.readRegister("ACC").longValue() & 0xffffffffL, n);
+      if (pc == tapFn) { words(tA, tN); words(tB, tM); log.append("/ "); }
+      if (pc == STOP || (pc == stopAt && n > 0)) return String.format("%x %x", emu.readRegister("ACC").longValue() & 0xffffffffL, n);
       if (hooks.containsKey(pc) && pc != fn) {
         hooks.merge(pc, 1, Integer::sum);
         emu.writeRegister("PC", lretr.getOffset() / 2);
@@ -71,6 +76,9 @@ public class EmuServer extends GhidraScript {
       case "g": emu.writeRegister(a[1], new BigInteger(a[2], 16)); return "ok";
       case "q": return emu.readRegister(a[1]).toString(16);
       case "call": return call(x, Long.parseLong(a[2], 16));
+      case "seg": { stopAt = Long.parseLong(a[2], 16); try { return call(x, Long.parseLong(a[3], 16)); } finally { stopAt = -1; } }
+      case "tap": tapFn = x; tA = Long.parseLong(a[2], 16); tN = Long.parseLong(a[3], 16); tB = Long.parseLong(a[4], 16); tM = Long.parseLong(a[5], 16); return "ok";
+      case "taps": { String r = log.length() == 0 ? "none" : log.toString(); log.setLength(0); return r; }
       case "hook": hooks.put(x, 0); return "ok";
       case "hooks": return hooks + " " + others;
       case "snap": saved = emu.readMemory(at(0), (int) RAM * 2); return "ok";
