@@ -275,7 +275,7 @@ Traced register-exact through the ARM config builder in `ceaa-07xx_vE_260214.bin
   not a DSP "pull". The **AC-First** windows (HR 152-157) reach **block 5 `0x17…0x21`** the same way.
 - **HR 66/67, HR 74-81 and HR 82-89: not seen by this static trace.** They aren't in the `fn_ceaa` settings struct and no
   committer reads them. The method can't see register-indexed storage outside that struct, so this alone doesn't prove them
-  absent; a live USART3 capture would settle it. See also [HR 64-66](#hr-64-66-on-the-12000xp-no-consumer-prompted-by-the-18kpv)
+  absent; a live capture of the DSP link would settle it. See also [HR 64-66](#hr-64-66-on-the-12000xp-no-consumer-prompted-by-the-18kpv)
   and [Conflicts](#conflicts).
 
 #### Why these ratings

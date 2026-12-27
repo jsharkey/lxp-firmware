@@ -308,6 +308,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 233 b13-15 | 0x1E (0x1C is still old) | when it applies | Stored freely. | 1 or 2 here is refused when the port function that it needs is absent. | static |
 | HR 233 b4-7 | 0x1E (0x1C is still old) | another quantity | Stored, not used. | Mode field of the port/dry contact; 2 selects the low-battery load function. | static |
 | HR 233 b3 | 0x21 | another quantity | Stored, not used. | Selects the weekly schedule table (HR 500-723) in place of the daily windows. | static |
+| HR 233 b12 | 0x21 | what it does | Stored, not used. | Used: while AC charge runs, its power is capped at a new random value each minute, between 2 % and the set power (HR 66). | static |
 | HR 233 b4-9 | DSP 0x1E (0x1C is still old) | new | The DSP doesn't get HR 233. | Two fields that choose what the generator input is used for: bits 4-7 (value 2 is tested) and bits 8-9. | static |
 | HR 234 | 0x18 | new | write refused (exception), a read gives 0 or repeats the value before it. | Quick charge minutes; refused unless HR 233 b0 is set. | emulated |
 | HR 236 | 0x18 | new | write refused (exception), a read gives 0 or repeats the value before it. | 1-255, default 1; sent to the DSP. | emulated |
@@ -429,7 +430,6 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 226 b4 | 0x2A (0x27 is still old) | what it does | Stored, no ARM user. | Used by the ARM. | static |
 | HR 226 b4 | DSP 0x17 | new | The DSP doesn't get HR 226. | Closes a relay output on the master of a parallel system. | static |
 | HR 226 b11 | DSP 0x20 | new | Not tested. | With a GridBOSS, changes the off-grid handling. | static |
-| HR 233 b12 | 0x21 | what it does | Stored, not used. | Used: it varies the SOC at which discharge stops. | static |
 | HR 243 | 0x1E (0x1C is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | A write is acknowledged and not stored; no use. | emulated |
 | HR 244 | 0x2A (0x27 is still old) | when it applies | Reads 0. | Changes with HR 78, though no setting is behind it. Ignore it. | emulated |
 | HR 252 | 0x21 | accepted values | Under 50 acknowledged and not stored. | Under 50 refused. | emulated |

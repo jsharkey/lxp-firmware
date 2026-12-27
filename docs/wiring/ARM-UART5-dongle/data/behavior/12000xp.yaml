@@ -1,6 +1,12 @@
 # How registers behave on this model when read or written, apart from their value. See ../README.md.
 model: 12000XP
 firmware: App 0x07
+IR:
+  5003:
+    open: "On a real unit with two packs, pack 1's capacity once showed the whole bank's (IR 97) for one poll. The cause isn't known"
+    proof: unit
+    firmware: "App 0x02"
+    evidence: "Capture of a real 12000XP: 280 in 63 of 64 uploads and 560 once. Pack 2 (IR 5033) never did."
 HR:
   64-65:
     func10: stored

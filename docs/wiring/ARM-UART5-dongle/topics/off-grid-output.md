@@ -217,7 +217,7 @@ LineMode, [grid](grid.md)).
 
 - **Accepted values:** exactly the ones in the table, else exception 3. HR 90 is also rejected while status byte
   `0x2000d0e4+0xa0 == 2` (what that state means isn't identified).
-- **Persisted** to config flash, and **pushed to the DSP**, which generates the off-grid output, in the config snapshot over USART3
+- **Persisted** to config flash, and **pushed to the DSP**, which generates the off-grid output, in the config snapshot
   ([`docs/08`](../../../08-arm-dsp-config-protocol.md)). The push byte carries the stored code itself.
 - **In the DSP** (xx09; static, `FUN_0009c87e`) the HR 90 code selects the per-leg output-voltage setpoint `adf0` (0.1 V). The 208
   and 127 codes also select three-phase wye with a √3/2 factor. In a parallel system the master runs the output-voltage loop around
@@ -980,7 +980,7 @@ The Monitor Center documents above are silent on: IR 127 EPSVoltL1N, IR 128 EPSV
 
 #### DSP push byte `0x1E`
 
-The ARM → DSP type-1 push over USART3 ([`docs/08`](../../../08-arm-dsp-config-protocol.md),
+The ARM → DSP type-1 push ([`docs/08`](../../../08-arm-dsp-config-protocol.md),
 [`docs/10`](../../../10-dsp-config-field-map.md), [`ARM-USART3-DSP`](../../ARM-USART3-DSP/README.md)) carries an output
 priority at config block 0 frame offset `0x1E` → DSP `0xADA8`, but not HR 145:
 

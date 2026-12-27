@@ -257,7 +257,7 @@ also a term of the house figure VP `504D`, which is IR 114 ([IR 68-139](diagnost
 
 | field | basis |
 |---|---|
-| IR 18 | **low:** Modbus PDF only. The 18kPV manual is silent |
+| IR 18 | **medium:** firmware trace (leg 1 on split phase, times the grid voltage gives the apparent power, [docs/74](../../../74-18kpv-status-words.md)) + Modbus PDF. The 18kPV manual is silent |
 
 ### IR 19 — PF (power factor)
 

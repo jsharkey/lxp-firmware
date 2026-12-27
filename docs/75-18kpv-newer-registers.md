@@ -21,7 +21,7 @@ What the numbers mean that App 0x1B, the reference of our register map, doesn't 
 | HR 233 b3 | weekly schedule in place of the daily windows | – | 0-1 (0) | 0x21 | E | 08047aba, 0805e2dc |
 | HR 233 b4-7 | dry contact and port mode: 2 low-battery load, 3 smart load | – | 0-15 (0) | 0x1E | S | 080604e4, 08060e38 |
 | HR 233 b8-9 | what the generator input is used for (codes open) | – | 0-3 | 0x1E | V | DSP |
-| HR 233 b12 | "sporadic charge": varies the stop SOC of discharge (amount open) | – | 0-1 | 0x21 | V + L | |
+| HR 233 b12 | "sporadic charge": while AC charge runs, a new random cap on its power each minute, from 2 % of rated power to the set power | – | 0-1 | 0x21 | V + L | |
 | HR 236 | lead-acid: % of HR 204 under which charging goes to the float voltage ([docs/76](76-raising-confidence.md)) | – | 1-255 (1) | 0x18 | V | |
 | HR 238/239, 240 | low-battery load: window start/end, power threshold | h+min, 0.1 kW | time (0:00), 0-255 (0) | 0x1E | E range, S use | 080604e4 |
 | HR 241 | writes HR 110 b10: 1 sets it, 0 clears it | – | 0-1 stored (1) | 0x1B | V | |
@@ -144,7 +144,7 @@ Generator start codes: 1 by hand (HR 110 b7), 2 quick charge, 3 battery may not 
 Stop: 1 not allowed or needed, 2 no battery type or a fault, 3 grid back, 4 grid back after a start by hand, 5 by hand, 6 quick charge over, 7 stop level or end of window. (S, 080635f4)
 
 ## Open
-- HR 335 codes 1, 2 and b4-15; HR 233 b8-9 codes; how much HR 233 b12 changes; HR 236; the step of HR 261.
+- HR 335 codes 1, 2 and b4-15; HR 233 b8-9 codes; HR 236; the step of HR 261.
 - HR 229: requests are counted for one Modbus port of the ARM. Which connector that is wasn't traced.
 - HR 1004-1017 single words, and the signal numbers of HR 1100-1107: only the maker's lists would tell.
 - Self-test: only steps 1-5 ran in the bench, because nothing answers for the DSP. Steps 6-10 and all pass/fail limits are static.

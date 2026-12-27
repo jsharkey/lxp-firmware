@@ -188,7 +188,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 226 b2 | **high:** HMI checkbox, rendered when seeded (`0x2000c87f` bit 18) + Lux SNA-US 12K manual p.33 Application (3), which enables the CT function on the grid side. The 12000XP manual is silent: its Application tab has only 3 pages and no Hybrid page, and §16.2 has none either |
 | HR 226 b3 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): stored only: it isn't sent to the DSP and no App code reads it ([docs/76](../../../76-raising-confidence.md)) |
 | HR 226 b5 | **low:** run on the image: the run request drops while it is set. No document names it ([docs/76](../../../76-raising-confidence.md)) |
-| HR 226 b6 | **medium:** as HR 229 ([docs/76](../../../76-raising-confidence.md)) |
+| HR 226 b6 | **low:** as HR 229 ([docs/76](../../../76-raising-confidence.md)) |
 | HR 226 b4 | **high:** HMI checkbox, rendered when seeded + 12000XP manual p.54, p.67 |
 | HR 226 b15 | **medium:** HMI render only (✓ when `0x2000d192 = 1`). The 12000XP manual is silent: its Charge p3 text and Fig 14.24 (p.57) end at Max. Gen Input Power, and §16.3 (p.69) lists only Generator Boost |
 
@@ -381,7 +381,7 @@ exception 3, illegal value):
 | field | basis |
 |---|---|
 | HR 226 b2 | **high:** LCD setting 23 `CT SET`, icon follows the bit + Lux SNA-US 6000 manual p.33 setting 23 `External Grid CT`, disable (default) / enable. The EG4 manual is silent. Pushed to the DSP in block 0 `0x1b`. Was low, as the LCD view had been missed |
-| HR 226 b6 | **medium:** as on the 12000XP ([docs/76](../../../76-raising-confidence.md)) |
+| HR 226 b6 | **low:** as on the 12000XP ([docs/76](../../../76-raising-confidence.md)) |
 | HR 226 b3, b5, b15 | **low:** served, 6000XP manual silent |
 | HR 226 b4 | **high:** 6000XP manual p.47 setting 26 + its Monitor Center chapters: v1.1.7 p.21 (to v1.3.1) names the web setting `N-PE Connect (Inner)`; v1.6.0 on calls it `N-PE Bond`; Lux SNA-US 6000 manual p.35 setting 26 calls it `N-PE Connect Function`.<br>**Default disable:** the [factory restore](../provenance.md#6000xp-factory-restore-defaults) (`All to Default`) rebuilds the word at `0x200063cf` from zero, keeping only HR 226 bits 5-6, so bit 4 is clear on every grid-type selector. That agrees with Lux p.35, so Lux wins over the enable of the 6000XP manual p.47 ([Q32](../../../31-factory-quirks.md)) |
 

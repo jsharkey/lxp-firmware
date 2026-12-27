@@ -132,7 +132,7 @@ fields below. Check the device type before you write any of them.
 
 - Accepted from the higher of 10 and HR 125 up to 100, on the HMI (step 1) and over Modbus. With HR 125 at its default 15,
   a write of 10 is refused.
-- **End-of-discharge SOC cutoff:** persisted to config flash and pushed to the DSP in the config snapshot over USART3
+- **End-of-discharge SOC cutoff:** persisted to config flash and pushed to the DSP in the config snapshot
   ([`docs/08`](../../../08-arm-dsp-config-protocol.md)).
 - **SOC or Volt row:** chosen by Discharge Control (HR 120 bits 4-5) only. With HR 120 bit 6 (`OnGridEODType`) = 0 the HMI
   still shows the SOC row when DischgCtrlType = 1.

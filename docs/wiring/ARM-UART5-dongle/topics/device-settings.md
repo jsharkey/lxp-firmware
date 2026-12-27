@@ -90,7 +90,7 @@ The ranges are the Modbus PDF's (p.14); the write-side check isn't traced. The d
 - **Function codes:** `0x06` or `0x10`. This is one of only two blocks writable with `0x10`, the other being the SN
   ([HR 2-6](identity.md)).
 - **The ARM owns the clock and streams it to the DSP.** The DSP has no power-off RTC, so the ARM re-provisions it each boot
-  and pushes the time on the USART3 link as a dedicated frame (`0xA5 0xA5` preamble + y/m/d h:m:s, builder `sub_08021df8`):
+  and pushes the time on the internal DSP link as a dedicated frame (`0xA5 0xA5` preamble + y/m/d h:m:s, builder `sub_08021df8`):
   [`docs/08`](../../../08-arm-dsp-config-protocol.md), [`docs/09`](../../../09-dsp-persistence-and-clock.md),
   [`docs/wiring/ARM-USART3`](../../ARM-USART3-DSP/README.md).
 - **It drives the time-window settings:** AC charge, charge priority and forced discharge

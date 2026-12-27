@@ -1561,10 +1561,10 @@ changes:
     at: 0x21
     kind: effect
     before: "Stored, not used."
-    now: "Used: it varies the SOC at which discharge stops."
-    client: false
+    now: "Used: while AC charge runs, its power is capped at a new random value each minute, between 2 % and the set power (HR 66)."
+    client: true
     proof: static
-    evidence: "Code of both images read"
+    evidence: "Run on App 0x2A (0805c30c, called each minute by 0805c378). Both 0x21 images (0805539e, 08055416) and 0x23 have the same routine. EG4's release note says the same. Corrects an earlier reading as a stop SOC."
   - reg: "HR 500-723"
     at: 0x21
     kind: added

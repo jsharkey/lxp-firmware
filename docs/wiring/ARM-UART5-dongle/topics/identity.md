@@ -289,7 +289,7 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 
 - **HR 10 low is the only version read from another processor at runtime.** The USART2 parser `sub_080241a8` writes it, so
   the DSP's version reaches the dongle the same relayed way as its mode and telemetry: **over USART2 via the safety CPU**,
-  not on the direct USART3/DSP link ([`ARM-USART2`](../../ARM-USART2-safety.md)).
+  not on the direct DSP link ([`ARM-USART2`](../../ARM-USART2-safety.md)).
 - **HR 9 low = 0** is consistent with this build folding redundancy differently from the 18kPV.
 - **Writes** get exception 4 and store nothing.
 - **Related warning W008** compares model identity, not these version numbers

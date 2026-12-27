@@ -580,7 +580,7 @@ and the 6000XP manual v1.7.3 is silent.
 |---|---|
 | HR 177 | **high:** traced to the CAN frame; GridBOSS manual v2.0.8 §10.1 (its Monitor Center chapter) has `Gen Rated Power(kW)` 0-25.5, and the 0.1 kW scale is what makes the byte fit that range |
 | HR 179 b9, b10 | **high:** both controllers were run in emulation with each value, and §10.1 has the choice of control by voltage or SOC |
-| HR 179 b5 | **medium:** the ×10 is in both protection routines, and the Modbus PDF names the bit |
+| HR 179 b5 | **high:** the ×10 is in both protection routines, and the Modbus PDF names the bit |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 | the rest | **n/a (not served):** the settings serializer never fills this number in |
 

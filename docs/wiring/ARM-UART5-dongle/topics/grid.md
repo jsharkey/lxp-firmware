@@ -151,7 +151,7 @@ in [`diagnostics`](diagnostics.md).
 - **Served from:** bit 5 of the packed config byte `0x2000c86d`, shared with HR 90 (bits 0-2) and HR 91 (bit 3).
 - **Shown as:** `AC Input Range:`, Settings › Application p1/4 row 3, `APL` or `UPS` (both rendered). There is no GEN option.
 - **Writes:** 0-1 accepted; anything else gets exception 3. That is structural, not a precondition: the field is one bit wide.
-- **Side-effects:** persisted to config flash and pushed to the DSP in the config snapshot over USART3
+- **Side-effects:** persisted to config flash and pushed to the DSP in the config snapshot
   ([`docs/08`](../../../08-arm-dsp-config-protocol.md)). It governs the AC-input window and transfer timing, and relates to
   generator handling ([`ac-couple-smart-load`](ac-couple-smart-load.md)).
 

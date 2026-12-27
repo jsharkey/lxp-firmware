@@ -10,7 +10,7 @@ HR:
   233 b3: {since: 0x21, field: WeeklyScheduleEn, unit: "bool", rating: high, range: {write: "0-1"}, default: 0, note: "The weekly schedule is HR 500-723. Set it before turning this on: a day left empty means that the function is off that day."}
   233 b4-7: {since: 0x1E, field: DryContactMode, unit: "enum", rating: low, range: {write: "0-15"}, default: 0, note: "Only modes 2 and 3 were traced. The smart load mode was read in App 0x2A."}
   233 b8-9: {since: 0x1E, field: GenPortUse, unit: "enum", rating: low, range: {write: "0-3"}, default: 0, note: "The DSP uses it, by a read of its code."}
-  233 b12: {since: 0x21, field: SporadicCharge, unit: "bool", rating: medium, range: {write: "0-1"}, default: 0, note: "EG4's name for it is FUNC_SPORADIC_CHARGE. By how much the stop level varies isn't traced."}
+  233 b12: {since: 0x21, field: SporadicCharge, unit: "bool", rating: high, range: {write: "0-1"}, default: 0, note: "While AC charge runs, a new random cap on its power each minute, from 2 % up to the set power (HR 66). With HR 66 at 2 % or less it does nothing. EG4's page for this model calls it Sporadic Charge."}
   238 b0-7: {since: 0x1E, field: LowBatLoadStartHour, unit: "h", scale: 1, decimals: 0, rating: low, range: {write: "0-23"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
   238 b8-15: {since: 0x1E, field: LowBatLoadStartMinute, unit: "min", scale: 1, decimals: 0, rating: low, range: {write: "0-59"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
   239 b0-7: {since: 0x1E, field: LowBatLoadEndHour, unit: "h", scale: 1, decimals: 0, rating: low, range: {write: "0-23"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
@@ -53,7 +53,7 @@ HR:
   278: {since: 0x2A, field: ForcedDischgStopVoltP3, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "400-560"}, default: 400}
   279: {since: 0x2A, field: ForcedDischgStopSOCP2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, default: 20, note: "Not under HR 125. It starts again HR 253 higher."}
   280: {since: 0x2A, field: ForcedDischgStopSOCP3, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, default: 20, note: "Not under HR 125."}
-  335 b0-3: {since: 0x2A, field: MeterPortUse, unit: "enum", rating: medium, range: {write: "0-15"}, default: 0, note: "Codes 1 and 2 have no known use. As a production meter, only its energy totals are read (IR 252-255)."}
+  335 b0-3: {since: 0x2A, field: MeterPortUse, unit: "enum", rating: high, range: {write: "0-15"}, default: 0, values: {0: communication, 3: production meter}, note: "Codes 1 and 2 have no known use. As a production meter, only its energy totals are read (IR 252-255). EG4's page offers it only while the measurement (HR 1 bit 0) is set to CT."}
   335 b4-15: {since: 0x2A, field: HoldWord335_b4_15, rating: low, range: {write: "0-4095"}, default: 0, note: "Stored. A factory reset clears bits 4 and 5. No use was found."}
   336: {since: 0x27, field: NormalRampRate, unit: "%/s", scale: 0.1, decimals: 1, rating: low, range: {write: "1-1000"}, default: 1000, note: "Used with DSP 0x27 or later. The unit comes from reading its code. EG4's name for it is HOLD_NORMAL_RAMP_RATE."}
   337: {since: 0x2A, field: ChgFirstPowerP2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
@@ -203,9 +203,9 @@ fields:
     source: "firmware trace"
   SporadicCharge:
     name: "Sporadic charge"
-    description: "Varies the SOC at which discharging stops."
-    topic: "discharge-limits"
-    source: "EG4 Monitor Center label"
+    description: "Varies the power of AC charge at random, minute by minute, between 2 % and the set power."
+    topic: schedules
+    source: "EG4 Monitor Center label, firmware trace"
   LowBatLoadStartHour:
     name: "Low-battery load window start, hour"
     description: "The hour that the low-battery load window starts."

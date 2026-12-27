@@ -5798,7 +5798,7 @@
      "rating": "very high",
      "traced": true,
      "home": "area 4, battery V",
-     "note": "Lithium with BMS link: the pack voltage, rounded to 0.1 V. Lead-acid: the inverter's own sample, as IR 107. No battery: 0. A parallel slave that shares a battery serves the master's.",
+     "note": "Lithium with BMS link: the pack voltage as the battery sends it, in 0.1 V. It can be up to 0.1 V under the sum of the cells: the battery probably cuts it rather than rounding. Lead-acid: the inverter's own sample, as IR 107. No battery: 0. A parallel slave that shares a battery serves the master's.",
      "high": true
     },
     {
@@ -8925,7 +8925,15 @@
      "decimals": 0,
      "rating": "high",
      "note": "Rarely, the first pack shows the whole bank's capacity for one reading.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 5003,
+       "open": "On a real unit with two packs, pack 1's capacity once showed the whole bank's (IR 97) for one poll. The cause isn't known",
+       "proof": "unit",
+       "firmware": "App 0x02"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -24797,9 +24805,9 @@
      },
      "SporadicCharge": {
       "name": "Sporadic charge",
-      "description": "Varies the SOC at which discharging stops.",
-      "topic": "discharge-limits",
-      "source": "EG4 Monitor Center label"
+      "description": "Varies the power of AC charge at random, minute by minute, between 2 % and the set power.",
+      "topic": "schedules",
+      "source": "EG4 Monitor Center label, firmware trace"
      },
      "LowBatLoadStartHour": {
       "name": "Low-battery load window start, hour",
@@ -26108,12 +26116,12 @@
       "since": 33,
       "field": "SporadicCharge",
       "unit": "bool",
-      "rating": "medium",
+      "rating": "high",
       "range": {
        "write": "0-1"
       },
       "default": 0,
-      "note": "EG4's name for it is FUNC_SPORADIC_CHARGE. By how much the stop level varies isn't traced."
+      "note": "While AC charge runs, a new random cap on its power each minute, from 2 % up to the set power (HR 66). With HR 66 at 2 % or less it does nothing. EG4's page for this model calls it Sporadic Charge."
      },
      {
       "space": "HR",
@@ -26893,12 +26901,16 @@
       "since": 42,
       "field": "MeterPortUse",
       "unit": "enum",
-      "rating": "medium",
+      "rating": "high",
       "range": {
        "write": "0-15"
       },
       "default": 0,
-      "note": "Codes 1 and 2 have no known use. As a production meter, only its energy totals are read (IR 252-255)."
+      "values": {
+       "0": "communication",
+       "3": "production meter"
+      },
+      "note": "Codes 1 and 2 have no known use. As a production meter, only its energy totals are read (IR 252-255). EG4's page offers it only while the measurement (HR 1 bit 0) is set to CT."
      },
      {
       "space": "HR",
@@ -31991,8 +32003,8 @@
       "at": 33,
       "kind": "effect",
       "before": "Stored, not used.",
-      "now": "Used: it varies the SOC at which discharge stops.",
-      "client": false,
+      "now": "Used: while AC charge runs, its power is capped at a new random value each minute, between 2 % and the set power (HR 66).",
+      "client": true,
       "proof": "static"
      },
      {

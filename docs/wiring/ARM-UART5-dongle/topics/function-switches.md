@@ -152,7 +152,7 @@
 
 #### Writes and side-effects
 
-- **Persisted** to config flash and pushed to the DSP in the config snapshot over USART3
+- **Persisted** to config flash and pushed to the DSP in the config snapshot over the internal DSP link
   ([`docs/08`](../../../08-arm-dsp-config-protocol.md)). Only the live bits (1, 4, 6, 9-13, 15) reach it
   ([bit by bit](#which-bits-the-12000xp-uses-prompted-by-the-18kpv)).
 - **Bit 9:** Standby set over Modbus or on the panel **doesn't survive a reboot**. The boot sanitiser `sub_08013808` forces 0 → 1,
@@ -194,7 +194,7 @@ The defaults of the bits without a screen field are **medium** (firmware only).
 
 #### Writes and side-effects (HR 110)
 
-- **Persisted** to config flash and **pushed to the DSP** in the config snapshot over USART3
+- **Persisted** to config flash and **pushed to the DSP** in the config snapshot over the internal DSP link
   ([`docs/08`](../../../08-arm-dsp-config-protocol.md)). The CT ratios affect how metering currents are scaled.
 - **HR 112 changes bit 3:** writing SetSystemType 1 or 3 sets it, writing 0 clears it ([parallel](parallel.md)).
 - **A region/grid-code default routine** (`sub_08012f06`) sets or clears bit 0.
@@ -240,7 +240,7 @@ Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChar
 
 #### Writes and side-effects (HR 120)
 
-- **Persisted** to config flash and pushed to the DSP in the config snapshot over USART3
+- **Persisted** to config flash and pushed to the DSP in the config snapshot over the internal DSP link
   ([`docs/08`](../../../08-arm-dsp-config-protocol.md)). Bit 0 is masked out of the push; bit 6 is in it.
 - **The boot sanitiser rewrites invalid values:** ACChargeType 6 and 7 become 1; DischgCtrlType 2 and 3 become 0 or 1,
   depending on the battery type (`0x2000c867` bits 8-9).

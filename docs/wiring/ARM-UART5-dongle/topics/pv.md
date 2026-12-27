@@ -170,7 +170,7 @@
 - **Range:** the write path accepts up to 7 (black-box T04: 3 accepted, 8 rejected). At boot the sanitizer `sub_08013808` replaces
   any value other than 0, 3 or 4 with **4**, so 1, 2 and 5-7 don't last.
 - **Default:** 4 (`sub_0801319a`).
-- **Side-effects:** persisted to config flash and pushed to the DSP in the full config snapshot over USART3
+- **Side-effects:** persisted to config flash and pushed to the DSP in the full config snapshot
   ([`docs/08`](../../../08-arm-dsp-config-protocol.md), [`docs/10`](../../../10-dsp-config-field-map.md),
   [`docs/wiring/ARM-USART3`](../../ARM-USART3-DSP/README.md)), at block 0 @0x28 ([test](#test-coverage)). It tells the
   power stage how the PV inputs are wired.
@@ -193,7 +193,7 @@
 - **Writes:** every func-`0x06` write is refused with exception 2
   ([docs/31 Q7/Q11](../../../31-factory-quirks.md)), so nothing is stored or sent to the DSP through HR 22.
 - **What the Modbus PDF intends** is a DSP power-stage setting: persisted to config flash and pushed to the DSP in the config
-  snapshot over USART3 ([`docs/08`](../../../08-arm-dsp-config-protocol.md), [`docs/10`](../../../10-dsp-config-field-map.md),
+  snapshot over the internal DSP link ([`docs/08`](../../../08-arm-dsp-config-protocol.md), [`docs/10`](../../../10-dsp-config-field-map.md),
   [`docs/wiring/ARM-USART3`](../../ARM-USART3-DSP/README.md)). Whether the DSP has its own PV-start threshold, fed some
   other way, isn't traced.
 

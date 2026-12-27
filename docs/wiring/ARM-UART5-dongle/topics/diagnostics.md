@@ -387,7 +387,7 @@ The IR getter `sub_0801deec` serves IR 521-598 as a dense block. IR 236-520 and 
 
 | field | basis |
 |---|---|
-| HR 170 | **medium:** firmware trace only (relay-command bits; the pin→function names are medium in docs/18). The Modbus PDF row is blank, no HMI field shows it, and the 12000XP manual has no relay-override or AutoTest setting |
+| HR 170 | **low:** firmware trace only (relay-command bits; the pin→function names are medium in docs/18). The Modbus PDF row is blank, no HMI field shows it, and the 12000XP manual has no relay-override or AutoTest setting |
 | HR 171-175 | **n/a (not served):** constant 0. The names and units come only from the Modbus PDF; the HMI and the 12000XP manual have nothing |
 
 ### HR 199-200 — unnamed
@@ -428,8 +428,8 @@ the 12000XP's own Settings-menu features, the "appended 07-new block" of [`docs/
 | field | basis |
 |---|---|
 | HR 224, 225, 255 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): HR 224 and 255 refuse every write, HR 225 is only stored ([docs/76](../../../76-raising-confidence.md)) |
-| HR 229 | **medium:** EG4's own parameter name + run on the image: standby comes after that time without a request on the dongle port ([docs/76](../../../76-raising-confidence.md)) |
-| HR 234 | **low:** EG4's bare parameter name and a register that is served; what they do isn't traced |
+| HR 229 | **low:** EG4's own parameter name + run on the image: standby comes after that time without a request on the dongle port ([docs/76](../../../76-raising-confidence.md)) |
+| HR 234 | **high:** EG4's page for the 12000XP shows a quick charge's time left (IR 210), and a write to HR 234 starts it, by a run of the firmware |
 
 ### IR 154-231 — unnamed and internal
 
@@ -619,7 +619,7 @@ through `sub_0801c5a8`), so this whole block is absent. The 18kPV shows VbusN on
 
 | field | basis |
 |---|---|
-| HR 170 | **medium:** firmware trace, bit 3 run and the rest read ([docs/70](../../../70-18kpv-settings-traced.md#other-settings)). No LCD field, and the 18kPV manual has no such setting |
+| HR 170 | **low:** firmware trace, bit 3 run and the rest read ([docs/70](../../../70-18kpv-settings-traced.md#other-settings)). No LCD field, and the 18kPV manual has no such setting |
 | HR 171-175 | **n/a (not served):** constant 0, writes refused. The 18kPV manual has no SOC-curve settings (its lead-acid settings on p.48 are absorb/float/derate voltages) |
 
 ### HR 199-200 — unnamed
@@ -899,8 +899,8 @@ exception 3, illegal value):
 | field | basis |
 |---|---|
 | HR 224, HR 255 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): every write is refused ([docs/76](../../../76-raising-confidence.md)) |
-| HR 229 | **medium:** as on the 12000XP; the same code in every App from `0x0A` to `0x15` ([docs/76](../../../76-raising-confidence.md)) |
-| HR 234 | **low:** served, meaning unknown, 6000XP manual silent |
+| HR 229 | **low:** as on the 12000XP; the same code in every App from `0x0A` to `0x15` ([docs/76](../../../76-raising-confidence.md)) |
+| HR 234 | **high for now, waiting for a decision** ([docs/77](../../../77-write-test-and-rating-audit.md)): what it does was run on this image. No document for this model names it |
 | HR 225 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12) on ccaa-xx12xx: no ARM reader besides the getter and writer, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control) |
 
 ### IR 154-231 — unnamed and internal
@@ -1042,7 +1042,7 @@ exception 3, illegal value):
 | IR 68, IR 76 | **low:** firmware only (📖): flag words, with bits for battery updates and CAN among them. Not decoded |
 | IR 78 | **low:** firmware only (📖): hardware version straps, read from DSP pins (bits 0-1, 3-4, 6-8) and one ARM analog input (bits 12-14) |
 | IR 79 | **low:** firmware only (📖): low byte = battery groups on CAN, the highest battery number ÷ 3 rounded up; bit 8 is a flag |
-| IR 80 | **medium:** battery type and brand bits of HR 0, by firmware trace + battery firmware ([docs/76](../../../76-raising-confidence.md)) |
+| IR 80 | **low:** battery type and brand bits of HR 0, by firmware trace + battery firmware ([docs/76](../../../76-raising-confidence.md)) |
 | IR 114 | **low:** firmware only (📖): load power worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by the number of units. No XR 60 document names it |
 | IR 115-119 | **low:** proven to be the same RAM as HR 2-6, whose own rating is low |
 | IR 139 | **low:** not named by the Modbus PDF. Seeding 4000 W with a second power word of 5000 gives 3000, so it is √(S² − P²), a reactive power |

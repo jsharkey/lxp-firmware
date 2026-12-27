@@ -100,10 +100,10 @@ same unless a difference is named there.
 | field | basis |
 |---|---|
 | IR 400-403, 1000-1003, per record | **high:** the screen's Error Record and Alarm Record pages show the same date, time and code + 12000XP manual ([docs/76](../../../76-raising-confidence.md)) |
-| IR 404-405 and the like, up to 519; IR 1004-1005 and the like, up to 1119 | **medium:** firmware trace: table serve and writer emulated with injected events (`tools/hist_inject.py`). They read 0 on the real-unit capture, which polls only IR 0-380 and 5000+ |
-| IR 600-603 | **medium:** run from the DSP's builder to a Modbus read ([docs/73](../../../73-dsp-debug-table.md)) |
+| IR 404-405 and the like, up to 519; IR 1004-1005 and the like, up to 1119 | **low:** firmware trace: table serve and writer emulated with injected events (`tools/hist_inject.py`). They read 0 on the real-unit capture, which polls only IR 0-380 and 5000+ |
+| IR 600-603 | **low:** run from the DSP's builder to a Modbus read ([docs/73](../../../73-dsp-debug-table.md)) |
 | IR 604-899 | **low:** internal words of the DSP, most of them read in the code only ([docs/73](../../../73-dsp-debug-table.md)) |
-| HR 600 | **medium:** the write, the frame to the DSP and the clearing were run ([docs/73](../../../73-dsp-debug-table.md)). No vendor document names it |
+| HR 600 | **low:** the write, the frame to the DSP and the clearing were run ([docs/73](../../../73-dsp-debug-table.md)). No vendor document names it |
 
 ## 18kPV
 
@@ -180,8 +180,8 @@ history register reads 0.
 | field | basis |
 |---|---|
 | IR 400-403, 1000-1003, per record | **high:** the panel shows the same records + 6000XP manual ([docs/76](../../../76-raising-confidence.md)) |
-| IR 404-405 and the like, up to 519; IR 1004-1005 and the like, up to 1119 | **medium:** firmware trace + writer emulated with injected events (`tools/hist_inject.py`). The LCD history page isn't traced, and no manual or Modbus PDF entry exists |
-| IR 600-603, HR 600 | **medium:** as the 12000XP |
+| IR 404-405 and the like, up to 519; IR 1004-1005 and the like, up to 1119 | **low:** firmware trace + writer emulated with injected events (`tools/hist_inject.py`). The LCD history page isn't traced, and no manual or Modbus PDF entry exists |
+| IR 600-603, HR 600 | **low:** as the 12000XP |
 | IR 604-899 | **low:** as the 12000XP |
 
 ## XR 60

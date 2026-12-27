@@ -222,7 +222,7 @@ p3/p4 but not mapped here: `Generator Boost Enable`, `Gen Quick Charge Start` an
 | HR 197 | 20-100 | |
 | HR 198 | 1-250 | 0 is refused. Values of 6555-6803 are accepted too: the ×10 overflows 16 bits, so 6555 is stored as 14 (1.4 A). Don't write them |
 
-- **Persisted** to config flash and pushed to the DSP in the config snapshot over USART3
+- **Persisted** to config flash and pushed to the DSP in the config snapshot
   ([`docs/08`](../../../08-arm-dsp-config-protocol.md)). That is the DSP's copy for its own limiting; the start/stop decision is
   the ARM's ([gate](#the-generator-charge-startstop-gate-t16)).
 - **Related:** [`ac-couple-smart-load`](ac-couple-smart-load.md) and [`grid`](grid.md) (GEN mode).
@@ -863,7 +863,7 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 |---|---|
 | HR 177 | **high:** traced to the CAN frame; GridBOSS manual v2.0.8 §10.1 (its Monitor Center chapter) has `Gen Rated Power(kW)` 0-25.5, and the 0.1 kW scale is what makes the byte fit that range |
 | HR 179 b9, b10 | **high:** both controllers were run in emulation with each value, and §10.1 has the choice of control by voltage or SOC |
-| HR 179 b5 | **medium:** the ×10 is in both protection routines, and the Modbus PDF names the bit |
+| HR 179 b5 | **high:** the ×10 is in both protection routines, and the Modbus PDF names the bit |
 | the other served fields | **n/a (inherited):** no code acts on it ([how this was checked](../../../62-gridboss-iaab.md#which-shared-settings-does-the-gridboss-use)). A write is stored and read back |
 | the rest | **n/a (not served):** the settings serializer never fills this number in |
 

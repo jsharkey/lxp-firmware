@@ -12,6 +12,7 @@ Examined: App 0x07
 
 | register | what it does | 0x10 | restart | factory reset | proof |
 |---|---|---|---|---|---|
+| IR 5003 | Open: On a real unit with two packs, pack 1's capacity once showed the whole bank's (IR 97) for one poll. The cause isn't known. |  |  |  | unit, App 0x02: Capture of a real 12000XP: 280 in 63 of 64 uploads and 560 once. Pack 2 (IR 5033) never did. |
 | HR 64-65 |  | as 0x06 |  |  | emulated: One 0x10 write of 50 and 51 to HR 64-65 (100 and 100 before) was acknowledged, and both read back. |
 | HR 179 | A write also changes: bit 12 (PV arc detection) goes to 0, whatever the write is for. ⚠️ Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again. |  |  |  | emulated: docs/77. Not on Apps 0x03 to 0x06. |
 

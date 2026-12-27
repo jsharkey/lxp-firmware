@@ -245,7 +245,7 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 #### Writes and side-effects (HR 99-102, 144)
 
 - **All five are persisted** to config flash and pushed to the DSP, which runs the charge controller, in the config snapshot
-  over USART3 ([`docs/08`](../../../08-arm-dsp-config-protocol.md)). For BMS (lithium) packs the equivalent limits are read from the
+  over the internal DSP link ([`docs/08`](../../../08-arm-dsp-config-protocol.md)). For BMS (lithium) packs the equivalent limits are read from the
   pack over CAN1 ([`bms`](bms.md)).
 - **HR 99 also caps the BMS charge voltage:** `IR 83 = min(pack 0x351 limit, HR 99)`. The power-on default 574 is why an
   out-of-range pack limit seems to "clamp" at about 57.4 V; writing HR 99 moves that ceiling. See

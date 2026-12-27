@@ -183,7 +183,7 @@ First voltage limits are 211.2 / 264.0 V and the second high limit is 288 V for 
 | GridBOSS HR 4509 as the Dry 2 contacts | a meter on Dry 2, or a photo of the board |
 | Unit of IR 579 | a known resistance on the PV input |
 | 18kPV IR 252 and 254: which one is export | a unit with the production meter |
-| 18kPV HR 336, HR 233 b12 | the Monitor Center's page for a unit on App 0x27 or later |
+| 18kPV HR 336 | the Monitor Center's page for a unit on App 0x27 or later |
 | 18kPV IR 105 b5, IR 148 high code 12; GridBOSS IR 578 b9 | more tracing |
 | 6000XP: the words of the PV controller (IR 520-526, 577, 578, 588) | running that chip's code; there is no setup for it yet |
 
