@@ -5545,6 +5545,184 @@
    "source": "firmware trace"
   }
  },
+ "protocol": {
+  "serial_check": {
+   "question": "Does a request need the inverter's own serial number?",
+   "answers": {
+    "12000XP": {
+     "answer": "No. A request with another serial number, or with zeros, is answered like any other, writes included. The reply always carries the inverter's own serial number.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "open": "Not run yet."
+    },
+    "6000XP": {
+     "open": "Not run yet."
+    },
+    "XR 60": {
+     "open": "Not run yet."
+    },
+    "GridBOSS": {
+     "open": "Not run yet."
+    }
+   }
+  },
+  "address_0": {
+   "question": "What does a request to address 0 get?",
+   "answers": {
+    "12000XP": {
+     "answer": "A normal reply, sent from address 1.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "open": "Not run yet."
+    },
+    "6000XP": {
+     "open": "Not run yet."
+    },
+    "XR 60": {
+     "open": "Not run yet."
+    },
+    "GridBOSS": {
+     "open": "Not run yet."
+    }
+   }
+  },
+  "other_address": {
+   "question": "What does a request to another address get?",
+   "answers": {
+    "12000XP": {
+     "answer": "No reply.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "open": "Not run yet."
+    },
+    "6000XP": {
+     "open": "Not run yet."
+    },
+    "XR 60": {
+     "open": "Not run yet."
+    },
+    "GridBOSS": {
+     "open": "Not run yet."
+    }
+   }
+  },
+  "unknown_function": {
+   "question": "What does an unsupported function code get?",
+   "answers": {
+    "12000XP": {
+     "answer": "No reply, not an exception.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "open": "Not run yet."
+    },
+    "6000XP": {
+     "open": "Not run yet."
+    },
+    "XR 60": {
+     "open": "Not run yet."
+    },
+    "GridBOSS": {
+     "open": "Not run yet."
+    }
+   }
+  },
+  "plain_modbus": {
+   "question": "Does the dongle port answer standard Modbus, without the serial number?",
+   "answers": {
+    "12000XP": {
+     "answer": "No reply.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "open": "Not run yet."
+    },
+    "6000XP": {
+     "open": "Not run yet."
+    },
+    "XR 60": {
+     "open": "Not run yet."
+    },
+    "GridBOSS": {
+     "open": "Not run yet."
+    }
+   }
+  },
+  "read_zero": {
+   "question": "What does a read of 0 registers get?",
+   "answers": {
+    "12000XP": {
+     "answer": "A normal reply with no data.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "open": "Not run yet."
+    },
+    "6000XP": {
+     "open": "Not run yet."
+    },
+    "XR 60": {
+     "open": "Not run yet."
+    },
+    "GridBOSS": {
+     "open": "Not run yet."
+    }
+   }
+  },
+  "write_multiple": {
+   "question": "Does function 0x10 work on ordinary settings?",
+   "answers": {
+    "12000XP": {
+     "answer": "Yes. The Modbus PDF allows it only for the serial number and the time.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "open": "Not run yet."
+    },
+    "6000XP": {
+     "open": "Not run yet."
+    },
+    "XR 60": {
+     "open": "Not run yet."
+    },
+    "GridBOSS": {
+     "open": "Not run yet."
+    }
+   }
+  },
+  "read_limit": {
+   "question": "How many registers can one read ask for?",
+   "answers": {
+    "12000XP": {
+     "answer": "127. 128 gets exception 2. There is no rule about groups of 40.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "open": "Not run yet."
+    },
+    "6000XP": {
+     "open": "Not run yet."
+    },
+    "XR 60": {
+     "open": "Not run yet."
+    },
+    "GridBOSS": {
+     "open": "Not run yet."
+    }
+   }
+  }
+ },
  "models": {
   "12000XP": {
    "firmware": "ceaa-07xx",
@@ -10737,6 +10915,13 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": "64-65",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -10758,6 +10943,13 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": "64-65",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -12801,7 +12993,19 @@
      "options": {
       "0": "normal",
       "1": "reversed"
-     }
+     },
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -12825,7 +13029,19 @@
      "options": {
       "0": "normal",
       "1": "reversed"
-     }
+     },
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -12846,6 +13062,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -12866,6 +13094,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -12886,6 +13126,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -12906,6 +13158,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -12926,6 +13190,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -12946,6 +13222,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -12967,6 +13255,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -12992,7 +13292,19 @@
      "options": {
       "0": "SOC",
       "1": "battery voltage"
-     }
+     },
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -13017,7 +13329,19 @@
      "options": {
       "0": "SOC",
       "1": "battery voltage"
-     }
+     },
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -13037,6 +13361,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -13058,6 +13394,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -13078,6 +13426,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -13098,6 +13458,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -13118,6 +13490,18 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 179,
+       "on_write": [
+        {
+         "changes": "bit 12 (PV arc detection) goes to 0, whatever the write is for",
+         "warn": "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {

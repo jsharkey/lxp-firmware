@@ -1,0 +1,3 @@
+# How registers behave on this model when read or written, apart from their value. See ../README.md.
+model: XR 60
+firmware: App 0x07

@@ -14,6 +14,8 @@ own Daybreak blocks (IR and HR 10000-10039) aren't in the data: they keep a file
 | what a device keeps in a register: unit, scale, rating, range, default, a remark | its file in [`models/`](models) |
 | what differs on other firmware versions of a model | its file in [`versions/`](versions) |
 | a register that only newer firmware than the reference serves | its file in [`newer/`](newer), and a change in `versions/` |
+| what happens when a register is read or written: side effects, what is kept, stale values | its file in [`behavior/`](behavior) |
+| how requests are answered: addresses, functions, limits, errors | [`protocol.yaml`](protocol.yaml) |
 | which file explains a register | [`files.yaml`](files.yaml), then move the text yourself |
 | linked limits | [`write-order.md`](../write-order.md) and `limits` in `models/`, both for now |
 | evidence, behaviour, reasons for a rating, tests, history | the topic file, by hand |
@@ -38,6 +40,8 @@ make dongle-docs
 | [`by-field.md`](../generated/by-field.md) | every field, and where each device keeps it |
 | [`fault-codes.md`](../generated/fault-codes.md) | what each fault and warning bit means per model, with its rating |
 | [`settings.md`](../generated/settings.md) | each setting per device: ranges, default, options, write order; then the linked limits |
+| [`behavior.md`](../generated/behavior.md) | side effects of writes, what survives a restart, and what can go wrong with a read |
+| [`protocol.md`](../generated/protocol.md) | how each model answers requests |
 | [`registers.json`](../generated/registers.json) | the same, for lxp-esphome |
 
 ## How to write an entry
@@ -140,6 +144,37 @@ proven is in [docs/69](../../../69-registers-by-firmware.md).
 - **`--check` fails** if a register that the model uses is in none of the three lists, or if a version has no image listed.
 - **In `registers.json`** the changes are under `models.<model>.versions`, without the evidence.
 - **Limits and units in `models/` are the reference version's.** When a change matters for a setting, also put a short `note` there.
+
+## Behavior (`behavior/` and `protocol.yaml`)
+
+A rating says how well a *meaning* is documented, and a trace alone can't raise it. `proof` here says how a *behavior* was shown, so a
+register can be rated low and still have proven behavior. The two never change each other.
+
+```yaml
+179:
+  on_write:
+    - when: "HR 226 bit 2 is set"      # optional
+      changes: "HR 119 goes to 0"
+      warn: "Text for the user."       # optional: lxp-esphome needs a ⚠️ note on every control of this register
+  proof: emulated
+  evidence: "how it was run"
+```
+
+| key | says |
+|---|---|
+| `on_write` | other registers or bits that a write changes |
+| `ack_unstored` | which writes are acknowledged, but not stored |
+| `refused_when` | a state in which a write that is otherwise fine is refused |
+| `func10` | what a 0x10 write does: `stored`, `refused`, `ignored` or `no reply` |
+| `restart`, `factory_reset` | what becomes of a written value: `kept`, `default`, `lost` or `cleared` |
+| `read_hazard` | `split` (the words of one value from two moments), `stale`, `leftover` (what another read or write left behind), `changes_state`, `delayed` |
+| `open` | what isn't known, and what would settle it |
+| `proof`, `evidence` | `emulated`, `static`, `inferred` or `unit` (a real one); needed on every entry |
+| `firmware` | only when it isn't the version at the top of the file |
+
+- **Keys** are those of `models/`. An entry covers a register or some of its bits once.
+- **Ranges, defaults and preconditions** stay in `models/`, and version differences in `versions/`.
+- **In `registers.json`** a register carries its entries as `behavior`, and the answers of `protocol.yaml` are under `protocol`, both without the evidence.
 
 ## Leads for later
 

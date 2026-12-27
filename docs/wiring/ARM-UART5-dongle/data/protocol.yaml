@@ -1,0 +1,65 @@
+# How the factory firmware answers a request, whichever register it is about. See README.md.
+serial_check:
+  question: "Does a request need the inverter's own serial number?"
+  answers:
+    12000XP: {answer: "No. A request with another serial number, or with zeros, is answered like any other, writes included. The reply always carries the inverter's own serial number.", proof: emulated, firmware: App 0x07, evidence: "The unit was given a serial number first, then read and written with its own, a zero and a wrong one."}
+    18kPV: {open: "Not run yet."}
+    6000XP: {open: "Not run yet."}
+    XR 60: {open: "Not run yet."}
+    GridBOSS: {open: "Not run yet."}
+address_0:
+  question: "What does a request to address 0 get?"
+  answers:
+    12000XP: {answer: "A normal reply, sent from address 1.", proof: emulated, firmware: App 0x07, evidence: "A read of HR 0."}
+    18kPV: {open: "Not run yet."}
+    6000XP: {open: "Not run yet."}
+    XR 60: {open: "Not run yet."}
+    GridBOSS: {open: "Not run yet."}
+other_address:
+  question: "What does a request to another address get?"
+  answers:
+    12000XP: {answer: "No reply.", proof: emulated, firmware: App 0x07, evidence: "Reads sent to addresses 2 and 255."}
+    18kPV: {open: "Not run yet."}
+    6000XP: {open: "Not run yet."}
+    XR 60: {open: "Not run yet."}
+    GridBOSS: {open: "Not run yet."}
+unknown_function:
+  question: "What does an unsupported function code get?"
+  answers:
+    12000XP: {answer: "No reply, not an exception.", proof: emulated, firmware: App 0x07, evidence: "Functions 0x01, 0x05 and 0x17."}
+    18kPV: {open: "Not run yet."}
+    6000XP: {open: "Not run yet."}
+    XR 60: {open: "Not run yet."}
+    GridBOSS: {open: "Not run yet."}
+plain_modbus:
+  question: "Does the dongle port answer standard Modbus, without the serial number?"
+  answers:
+    12000XP: {answer: "No reply.", proof: emulated, firmware: App 0x07, evidence: "A standard 8-byte read of HR 0."}
+    18kPV: {open: "Not run yet."}
+    6000XP: {open: "Not run yet."}
+    XR 60: {open: "Not run yet."}
+    GridBOSS: {open: "Not run yet."}
+read_zero:
+  question: "What does a read of 0 registers get?"
+  answers:
+    12000XP: {answer: "A normal reply with no data.", proof: emulated, firmware: App 0x07, evidence: "Function 0x03, HR 0, count 0."}
+    18kPV: {open: "Not run yet."}
+    6000XP: {open: "Not run yet."}
+    XR 60: {open: "Not run yet."}
+    GridBOSS: {open: "Not run yet."}
+write_multiple:
+  question: "Does function 0x10 work on ordinary settings?"
+  answers:
+    12000XP: {answer: "Yes. The Modbus PDF allows it only for the serial number and the time.", proof: emulated, firmware: App 0x07, evidence: "HR 64 and 65 in one write; both read back."}
+    18kPV: {open: "Not run yet."}
+    6000XP: {open: "Not run yet."}
+    XR 60: {open: "Not run yet."}
+    GridBOSS: {open: "Not run yet."}
+read_limit:
+  question: "How many registers can one read ask for?"
+  answers:
+    12000XP: {answer: "127. 128 gets exception 2. There is no rule about groups of 40.", proof: emulated, firmware: App 0x07, evidence: "docs/31 Q12, run again."}
+    18kPV: {open: "Not run yet."}
+    6000XP: {open: "Not run yet."}
+    XR 60: {open: "Not run yet."}
+    GridBOSS: {open: "Not run yet."}

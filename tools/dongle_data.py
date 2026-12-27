@@ -3,11 +3,13 @@
 
 Reads docs/wiring/ARM-UART5-dongle/data/: fields.yaml (what each field means), models/*.yaml (which
 register holds it on each model, with that model's unit, scale, rating, range and linked limits),
-versions/*.yaml (what differs on other firmware of a model) and
+versions/*.yaml (what differs on other firmware of a model),
+behavior/*.yaml (how a register reacts to being read and written), protocol.yaml (how a model answers requests) and
 files.yaml (which topic file explains which registers). See data/README.md. It writes
 
   * the field and model tables inside each topic file, in place. The text around them is written by hand;
-  * generated/: by-register.md, by-firmware.md, newer-registers.md, by-field.md, fault-codes.md, settings.md and registers.json (for lxp-esphome).
+  * generated/: by-register.md, by-firmware.md, newer-registers.md, by-field.md, fault-codes.md, settings.md, behavior.md,
+    protocol.md and registers.json (for lxp-esphome).
 
     python3 tools/dongle_data.py                       # regenerate
     python3 tools/dongle_data.py --check               # check the data, the output, and the limits and fault bits in the docs
@@ -48,6 +50,13 @@ KINDS = {"meaning": "another quantity", "moved": "moved", "added": "new", "remov
          "range": "accepted values", "default": "default", "side effect": "side effect", "source": "where it comes from", "effect": "what it does"}
 PROOFS = {"emulated", "static", "inferred"}
 CHANGE_KEYS = {"reg", "at", "kind", "before", "now", "client", "proof", "evidence"}
+# behavior/: what a register does when it is read or written, apart from its value
+BEHAVIOR_KEYS = {"proof", "firmware", "evidence", "on_write", "ack_unstored", "refused_when", "func10", "restart", "factory_reset", "read_hazard", "open"}
+ON_WRITE_KEYS = {"when", "changes", "warn"}
+FUNC10 = {"stored": "as 0x06", "refused": "refused", "ignored": "acknowledged, not stored", "no reply": "no reply"}
+AFTER = {"kept": "kept", "default": "back to default", "lost": "lost", "cleared": "0"}
+HAZARDS = {"split": "the words of one value can come from two moments", "stale": "keeps an old value", "leftover": "returns what another read or write left behind",
+           "changes_state": "reading it changes something", "delayed": "shows a new value late"}
 ABSENT = {"not_served": "—", "always_0": "always 0", "not_assessed": "not assessed"}
 # ratings of a register that has nothing to rate: no code uses it on that model
 NOT_RATED = {"unused": "n/a (unused)", "inherited": "n/a (inherited)",
@@ -212,6 +221,7 @@ def options(f, e):
 
 
 FILES_YAML = read_yaml("files.yaml")
+PROTOCOL = read_yaml("protocol.yaml")
 
 
 @functools.lru_cache(maxsize=None)
@@ -412,6 +422,59 @@ def check_versions(name, data, held):
     return errors
 
 
+def check_behavior(name, data, held):
+    """Errors in what behavior/ says about one model. held: {space: registers in use, those of newer/ included}."""
+    b, errors = data["behavior"], []
+    if set(b) - {"model", "firmware", "IR", "HR"} or not b.get("firmware"):
+        errors.append(f"{name}: needs model and firmware, then IR and HR")
+    for space in SCOPE:
+        seen = {}
+        for key, e in entries(b, space):
+            where = f"{name}: {space} {key}"
+            if set(e) - BEHAVIOR_KEYS or not {"proof", "evidence"} <= set(e) or len(e) < 3:
+                errors.append(f"{where}: unknown keys, no proof or evidence, or nothing said")
+                continue
+            if e["proof"] not in PROOFS | {"unit"}:
+                errors.append(f"{where}: bad proof")
+            if space == "IR" and set(e) & {"on_write", "ack_unstored", "refused_when", "func10", "factory_reset"}:
+                errors.append(f"{where}: an input register can't be written")
+            if e.get("func10", "stored") not in FUNC10 or e.get("restart", "kept") not in AFTER or e.get("factory_reset", "kept") not in AFTER:
+                errors.append(f"{where}: func10, restart and factory_reset take a word from the list in data/README.md")
+            for w in e.get("on_write", []):
+                if set(w) - ON_WRITE_KEYS or "changes" not in w or not isinstance(w.get("warn", ""), str):
+                    errors.append(f"{where}: on_write needs changes, and may have when and warn (the text a user should see)")
+            if set(e.get("read_hazard", {})) - set(HAZARDS):
+                errors.append(f"{where}: unknown read_hazard")
+            regs, bits = parse_key(key)
+            if set(regs) - held[space]:
+                errors.append(f"{where}: the model has no {old.ranges(set(regs) - held[space])}")
+            for spot in ((r, n) for r in regs for n in bits or range(16)):
+                if spot in seen:
+                    errors.append(f"{where}: already described by {seen[spot]}")
+                seen[spot] = key
+    return errors
+
+
+def check_protocol(protocol):
+    """Errors in protocol.yaml: each question has one answer per model, or says that it is open."""
+    errors = []
+    for q, item in protocol.items():
+        if set(item) != {"question", "answers"} or set(item["answers"]) != set(MODELS):
+            errors.append(f"protocol.yaml: {q}: needs a question, and an answer for each model")
+            continue
+        for m, a in item["answers"].items():
+            if set(a) - {"answer", "proof", "firmware", "evidence", "open"} or ("answer" in a) == ("open" in a) \
+                    or "answer" in a and (a.get("proof") not in PROOFS | {"unit"} or not {"firmware", "evidence"} <= set(a)):
+                errors.append(f"protocol.yaml: {q}: {m}: needs answer, proof, firmware and evidence, or only open")
+    return errors
+
+
+def behavior_of(data, space, reg, bits=None):
+    """What behavior/ says about a register, or about any of these bits of it, without the evidence."""
+    return [{"on": key, **{k: v for k, v in e.items() if k != "evidence"}} for key, e in entries(data["behavior"], space)
+            for regs, b in [parse_key(key)] if reg in regs and (not bits or not b or set(bits) & set(b))]
+
+
 def check_newer(name, data, fields):
     """Errors in the registers that only newer firmware of a model serves. They stay out of its map, which describes one version."""
     newer, errors, used, seen = data["newer"], [], set(), {}
@@ -478,6 +541,9 @@ def load():
         if os.path.exists(os.path.join(DATA, "newer", f"{FILES[m]}.yaml")):
             data["newer"] = read_yaml(f"newer/{FILES[m]}.yaml")
             errors += check_newer(f"newer/{FILES[m]}.yaml", data, fields)
+        data["behavior"] = read_yaml(f"behavior/{FILES[m]}.yaml")
+        errors += check_behavior(f"behavior/{FILES[m]}.yaml", data, {space: {
+            r for source in (data, data.get("newer", {})) for key, _ in entries(source, space) for r in parse_key(key)[0]} for space in SCOPE})
         for space, scope in SCOPES[m].items():
             words, bits = {}, {}
             for key, e in entries(data, space):
@@ -524,6 +590,7 @@ def load():
             # write-order.md doesn't cover the GridBOSS
             if space == "HR" and m != old.GB and set(data.get("tranche", {})) != held:
                 errors.append(f"{name}: tranche must list every holding register in use, and no other")
+    errors += check_protocol(PROTOCOL)
     errors += [f"fields.yaml: {fid}: no model uses it" for fid in fields if fid not in used_fields]
     return fields, models, errors
 
@@ -897,6 +964,42 @@ EDIT_NOTE = "<!-- Generated from data/ by tools/dongle_data.py. Edit the data, n
 END_NOTE = "<!-- End of the generated part. -->"
 
 
+def behavior_text(e):
+    """What one entry of behavior/ says, as a list of sentences."""
+    out = [f"A write {'when ' + w['when'] + ' ' if 'when' in w else ''}also changes: {w['changes']}." + (f" ⚠️ {w['warn']}" if "warn" in w else "") for w in e.get("on_write", [])]
+    out += [f"Acknowledged but not stored: {e['ack_unstored']}."] if "ack_unstored" in e else []
+    out += [f"Refused {e['refused_when']}."] if "refused_when" in e else []
+    out += [f"{HAZARDS[k][0].upper()}{HAZARDS[k][1:]}: {v}." for k, v in e.get("read_hazard", {}).items()]
+    return out + ([f"Open: {e['open']}."] if "open" in e else [])
+
+
+def render_behavior(_fields, models):
+    out = ["# How registers behave", "",
+           "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py) from [`data/behavior/`](../data/README.md#behavior-behavior-and-protocolyaml). Do not edit by hand.", "",
+           "What happens when a register is read or written, apart from its value. A register that isn't listed hasn't been examined for this, or showed nothing special:",
+           "each model's *Examined* line says which. *0x10* is a write with the multiple-write function. *Restart* and *factory reset* say what becomes of a value that was written.",
+           "How requests themselves are answered is in [`protocol.md`](protocol.md)."]
+    for m in MODELS:
+        b = models[m]["behavior"]
+        out += ["", f"## {m}", "", f"Examined: {b['firmware']}", "",
+                "| register | what it does | 0x10 | restart | factory reset | proof |", "|" + "---|" * 6]
+        for space in SCOPE:
+            for key, e in sorted(entries(b, space), key=lambda x: parse_key(x[0])[0][0]):
+                out.append(f"| {space} {key} | " + " ".join(behavior_text(e)) + f" | {FUNC10.get(e.get('func10'), '')} | {AFTER.get(e.get('restart'), '')} | "
+                           f"{AFTER.get(e.get('factory_reset'), '')} | {e['proof']}{', ' + e['firmware'] if 'firmware' in e else ''}: {e['evidence']} |")
+    return "\n".join(out) + "\n"
+
+
+def render_protocol(_fields, _models):
+    out = ["# How requests are answered", "",
+           "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py) from [`data/protocol.yaml`](../data/README.md#behavior-behavior-and-protocolyaml). Do not edit by hand.", "",
+           "How each model's factory firmware answers a Modbus request, whichever register it is about. *Emulated* means that the image's own code ran; no real unit was used unless it says *unit*."]
+    for item in PROTOCOL.values():
+        out += ["", f"## {item['question']}", "", "| model | answer | proof |", "|---|---|---|"]
+        out += [f"| {m} | " + (f"{a['answer']} | {a['proof']}, {a['firmware']}: {a['evidence']} |" if "answer" in a else f"⚠️ open: {a['open']} | |") for m, a in item["answers"].items()]
+    return "\n".join(out) + "\n"
+
+
 def reg_cell(space, key, words, high_first=False):
     """The reg cell of a table row; a repeating block is "400+6k", and the file says how often it repeats."""
     regs, bits = parse_key(key)
@@ -1080,7 +1183,8 @@ def render_doc(name, fields, models):
 
 
 def render_json(fields, models):
-    out = {"fields": fields, "models": {}}
+    out = {"fields": fields, "protocol": {q: {"question": i["question"], "answers": {m: {k: v for k, v in a.items() if k != "evidence"} for m, a in i["answers"].items()}}
+                                          for q, i in PROTOCOL.items()}, "models": {}}
     for m, data in models.items():
         regs = []
         for space in SCOPE:
@@ -1102,6 +1206,8 @@ def render_json(fields, models):
                 r.pop("values", None), r.pop("more_values", None)
                 if options(fields[e["field"]], e):
                     r["options" if space == "HR" else "values"] = options(fields[e["field"]], e)
+                if behavior_of(data, space, reg, b):
+                    r["behavior"] = behavior_of(data, space, reg, b)
                 regs.append(r)
         out["models"][m] = {"firmware": data["firmware"], "registers": regs, "limits": data.get("limits", {})}
         if "renumbered" in data:
@@ -1190,6 +1296,22 @@ def check_since(item, since, subs):
     return out
 
 
+def warned(path, model, own):
+    """IDs in an lxp-esphome file whose comment block carries a ⚠️ for this model. own: the file belongs to the model alone."""
+    found, block = set(), []
+    with open(path, encoding="utf-8") as h:
+        for line in h:
+            if line.strip().startswith("#"):
+                block.append(line.strip("# \n"))
+                continue
+            at = re.match(r"\s+id: (\w+)", line)
+            # a note runs on until the next "note:" or "via:"
+            if at and any("⚠️" in n and (own or model in n) for n in re.split(r"(?:note|via|what): ", " ".join(block))):
+                found.add(at[1])
+            block = []
+    return found
+
+
 def compare_esphome(root, fields, models):
     """(checked, internal, errors, notes)."""
     def read(path):
@@ -1227,6 +1349,8 @@ def compare_esphome(root, fields, models):
         every = {**fields, **(newer.get("fields") or {})}
         since = {(s, r) for s in SCOPE for k, _ in entries(newer, s) for r in parse_key(k)[0]}
         published = set()
+        paths = [*glob.glob(os.path.join(root, "common", "*.yaml")), *glob.glob(os.path.join(d, "*.yaml"))]
+        told = set().union(*(warned(p, m, os.path.dirname(p) == d) for p in paths))
         for name, doc in docs.items():
             for section, items in doc.items():
                 for item in items if isinstance(items, list) else []:
@@ -1266,6 +1390,9 @@ def compare_esphome(root, fields, models):
                         errors.append(f"{where}: the data has no such field at that register")
                         continue
                     published.add((space, hit["field"]))
+                    warn = [w["warn"] for b in behavior_of(models[m], space, reg) for w in b.get("on_write", []) if "warn" in w]
+                    if section in ("switch", "number", "select") and warn and item["id"] not in told:
+                        errors.append(f"{where}: writing it needs a ⚠️ note for this model: {warn[0]}")
                     if "since" in hit and "older" not in hit:
                         errors += [f"{where}: {x}" for x in check_since(item, hit["since"], subs)]
                     if not is_high(hit):
@@ -1335,7 +1462,8 @@ def main():
     else:
         outputs = {os.path.join(GEN, name): render(fields, models) for name, render in (
             ("by-register.md", render_by_register), ("by-firmware.md", render_by_firmware), ("newer-registers.md", render_newer), ("by-field.md", render_by_field),
-            ("fault-codes.md", render_flags), ("settings.md", render_settings), ("registers.json", render_json))}
+            ("fault-codes.md", render_flags), ("settings.md", render_settings), ("behavior.md", render_behavior),
+            ("protocol.md", render_protocol), ("registers.json", render_json))}
         for name in FILES_YAML:
             outputs[os.path.join(old.TOPICS, name + ".md")], errs = render_doc(name, fields, models)
             errors += errs

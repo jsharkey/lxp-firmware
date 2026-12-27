@@ -53,6 +53,32 @@ def test_bad_limits_are_caught():
         assert d.check_limits("t", {"g": {**ok["g"], reg: limit}}), limit
 
 
+def test_behavior():
+    """behavior/ describes registers the model has, with proof, and reaches registers.json without its evidence."""
+    fields, models, _ = d.load()
+    data = models["12000XP"]
+    held = {"IR": {28, 29}, "HR": {179}}
+    ok = {"changes": "bit 12 goes to 0"}
+
+    def check(space, key, entry):
+        return d.check_behavior("t", {"behavior": {"model": "x", "firmware": "App 1", space: {key: entry}}}, held)
+    assert not check("HR", 179, {"on_write": [ok], "proof": "emulated", "evidence": "run"})
+    assert not check("IR", "28-29", {"read_hazard": {"stale": "after a restart"}, "proof": "static", "evidence": "read"})
+    assert check("HR", 180, {"on_write": [ok], "proof": "emulated", "evidence": "run"})  # the model has no such register
+    assert check("HR", 179, {"on_write": [ok], "evidence": "run"})  # no proof
+    assert check("HR", 179, {"proof": "emulated", "evidence": "run"})  # says nothing
+    assert check("IR", 28, {"func10": "stored", "proof": "emulated", "evidence": "run"})  # can't be written
+    out = d.json.loads(d.render_json(fields, models))
+    entry = next(r for r in out["models"]["12000XP"]["registers"] if r["space"] == "HR" and r["register"] == 179)["behavior"][0]
+    assert "warn" in entry["on_write"][0] and "evidence" not in entry
+    assert set(out["protocol"]["serial_check"]["answers"]) == set(d.MODELS)
+
+
+def test_protocol():
+    assert not d.check_protocol(d.PROTOCOL)
+    assert d.check_protocol({"q": {"question": "?", "answers": {"12000XP": {"open": "why"}}}})  # the other models are missing
+
+
 def test_newer_registers():
     """Registers of newer firmware stay out of the model's own map, and each needs a change in versions/."""
     fields, models, _ = d.load()

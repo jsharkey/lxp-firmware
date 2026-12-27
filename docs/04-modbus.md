@@ -19,6 +19,11 @@ EG4 18kPV-12LV protocol doc is the authority; the 12000XP shares it).
 
 ## Link
 
+> ⚠️ **Corrected 2026-12:** on the factory `ceaa-07xx` the register server is on **USART3 at 19200**, and UART5 (9600) is the battery's port
+> ([which port is it?](wiring/ARM-UART5-dongle/README.md#which-port-is-it)). The UART5 and 9600 statements below are the earlier reading, and
+> our own firmware still follows it. Function `0x10` also works on ordinary settings, and the request's serial number isn't checked
+> ([how requests are answered](wiring/ARM-UART5-dongle/generated/protocol.md)).
+
 RS-485, UART, **19200 bps, 8N1** (per the EG4 spec). Our port runs on **UART5**
 at 9600 — the rate the factory's UART5 reads post-boot; the dongle baud is
 field-configurable (see the baud note below). Min polling period 1 s. Register

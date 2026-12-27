@@ -18,8 +18,8 @@ different framing**, and only the first is in scope here:
 
 | link | wire | framing | documented in |
 |---|---|---|---|
-| **Dongle Modbus** ← *this tree* | ARM **UART5**, external RS-485 | **little-endian**, 10-byte **SN**, func `03/04/06/10`; ARM = **slave** | [`docs/wiring/ARM-UART5`](README.md), [`docs/04`](../../04-modbus.md) |
-| ARM↔DSP control | ARM **USART3**, internal TTL | **big-endian**, SN-less, **type-1 block** (not register-addressed) + `0x21/22/23` bootloader | [`docs/wiring/ARM-USART3`](../ARM-USART3-DSP/README.md) |
+| **Dongle Modbus** ← *this tree* | ARM **USART3** on the 12000XP, external RS-485 ([why the directory says UART5](README.md#which-port-is-it)) | **little-endian**, 10-byte **SN**, func `03/04/06/10`; ARM = **slave** | [`docs/wiring/ARM-UART5`](README.md), [`docs/04`](../../04-modbus.md) |
+| ARM↔DSP control | internal TTL; our notes called it USART3, which is the dongle's port ([correction](../README.md)) | **big-endian**, SN-less, **type-1 block** (not register-addressed) + `0x21/22/23` bootloader | [`docs/wiring/ARM-USART3`](../ARM-USART3-DSP/README.md) |
 | safety CPU→ARM | ARM **USART2**, internal RS-485 | big-endian type-1 telemetry bank | [`docs/wiring/ARM-USART2`](../ARM-USART2-safety.md) |
 | MPPT→DSP | MPPT **USART1**, internal | big-endian, `0x42` SOF | [`docs/wiring/MPPT-USART1`](../MPPT-USART1-DSP.md) |
 
@@ -32,11 +32,12 @@ is *"pushed to the DSP over USART3"*, that is the ARM forwarding a setting on a
 
 ## Dongle framing & encoding (from the spec)
 
-- **RS-485, 19200 bps (spec), 8N1.** *(Our ceaa-07xx image reads UART5 at 9600;
-  dongle baud is field-configurable — see [`docs/26`](../../26-dongle-firmware.md).)*
-- Function codes: `0x03` read holding, `0x04` read input, `0x06` write single
-  holding, `0x10` write multiple holding (**`0x10` only valid for serial number
-  and time**).
+- **RS-485, 19200 bps, 8N1**, on the 12000XP's USART3 as in the spec. (Earlier notes said 9600: that is UART5, the
+  battery's port.)
+- Function codes: `0x03` read holding, `0x04` read input, `0x06` write single holding, `0x10` write multiple holding.
+  The spec allows `0x10` only for the serial number and time, but the factory firmware may take it for ordinary settings too.
+- **How each model really answers** (addresses, serial number, limits, errors): [`protocol.md`](generated/protocol.md). What
+  reads and writes do besides their value: [`behavior.md`](generated/behavior.md).
 - **10-byte ASCII serial number** `SN[0..9]` immediately after the function code
   in every frame.
 - **16-bit value: byte order reversed** — bytes `0x01 0x02` → value `0x0201`.
@@ -240,7 +241,7 @@ getter returns a constant for that register.
 | **10000-10039** | **Daybreak capability / feature status** | — | **Daybreak-only** (block 0): `"DAYB"` magic, schema, SUPPORTED / ACTIVE / SAVED feature masks; ⬜ not implemented (T29) | [→](IR10000_10039-Daybreak-capability.md) |
 | 10040-10999 | Daybreak feature blocks 1-24 | — | **Daybreak-only**, exception 2 unless the owning feature is ACTIVE ([`docs/51`](../../51-daybreak-feature-flags.md)) | — |
 
-## Index — holding registers (func `0x03/0x06`, `0x10` SN+time only)
+## Index — holding registers (func `0x03/0x06/0x10`)
 
 | HR | name | unit / range | note | doc |
 |---|---|---|---|---|

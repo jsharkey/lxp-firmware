@@ -1,0 +1,14 @@
+# How registers behave on this model when read or written, apart from their value. See ../README.md.
+model: 12000XP
+firmware: App 0x07
+HR:
+  64-65:
+    func10: stored
+    proof: emulated
+    evidence: "One 0x10 write of 50 and 51 to HR 64-65 (100 and 100 before) was acknowledged, and both read back."
+  179:
+    on_write:
+      - changes: "bit 12 (PV arc detection) goes to 0, whatever the write is for"
+        warn: "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."
+    proof: emulated
+    evidence: "docs/77. Not on Apps 0x03 to 0x06."
