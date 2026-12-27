@@ -13162,10 +13162,17 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
+     "range": {
+      "write": "0-65535"
+     },
      "default": 0,
-     "note": "IR 210 counts it down, in seconds.",
+     "note": "Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds.",
      "high": true,
-     "tranche": 6
+     "tranche": 6,
+     "offer": [
+      0,
+      65535
+     ]
     },
     {
      "space": "HR",
@@ -14690,8 +14697,8 @@
       "at": 7,
       "kind": "added",
       "before": "Reads 0, writes are refused.",
-      "now": "A runtime word, any value; also readable as IR 210.",
-      "client": false,
+      "now": "Quick-charge minutes, any value: a write starts a quick charge. IR 210 has it in seconds.",
+      "client": true,
       "proof": "emulated"
      },
      {
@@ -38922,7 +38929,7 @@
       "write": "0-65535"
      },
      "default": 0,
-     "note": "IR 210 counts it down, in seconds.",
+     "note": "Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds.",
      "high": true,
      "tranche": 6,
      "offer": [

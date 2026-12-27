@@ -69,11 +69,12 @@ def test_newer_registers():
 
 def test_entities_of_newer_registers():
     """lxp-esphome has to hide a register, and refuse to write it, on firmware that doesn't have it."""
-    guard = "id(hr009_internal).state >= 0x2A00"
+    guard = "id(hr009_internal).state >= (0x2A << 8)"
     ok = {"lambda": f"return {guard} ? x : NAN;", "write_lambda": f"if ({guard}) return {{}};"}
     assert not d.check_since(ok, 0x2A, {})
-    assert not d.check_since({"lambda": "id(hr009_internal).state >= ${since}"}, 0x1F, {"since": 0x1F00})
-    assert len(d.check_since(ok, 0x26, {})) == 2
+    assert not d.check_since({"lambda": "id(hr009_internal).state >= (${since} << 8)"}, 0x1F, {"since": 0x1F})
+    assert not d.check_since(ok, 0x26, {})  # served earlier, but without an effect
+    assert len(d.check_since(ok, 0x2B, {})) == 2
     assert d.check_since({"write_lambda": ok["write_lambda"]}, 0x2A, {}) == ["shown on any firmware, but the data has it from 0x2A"]
 
 

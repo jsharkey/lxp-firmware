@@ -356,10 +356,10 @@ changes:
     at: 0x07
     kind: added
     before: "Reads 0, writes are refused."
-    now: "A runtime word, any value; also readable as IR 210."
-    client: false
+    now: "Quick-charge minutes, any value: a write starts a quick charge. IR 210 has it in seconds."
+    client: true
     proof: emulated
-    evidence: "Read and write sweep. Meaning open."
+    evidence: "Read and write sweep. That a write starts the charge: tools/statusxp.py."
   - reg: "HR 237"
     at: 0x07
     kind: added

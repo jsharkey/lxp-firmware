@@ -1176,13 +1176,16 @@ def for_port(doc, n):
 
 
 def check_since(item, since, subs):
-    """What an entity gets wrong about a register that only firmware from `since` on has: it has to be unknown before."""
-    code = re.sub(r"\$\{(\w+)\}", lambda t: str(subs[t[1]]), item.get("lambda") or "")
-    out = [] if any(int(x, 0) == since << 8 for x in re.findall(r"id\(hr009_internal\)\.state >= (\w+)", code)) else ["shown"]
-    if "write_lambda" in item:
-        code = re.sub(r"\$\{(\w+)\}", lambda t: str(subs[t[1]]), item["write_lambda"])
-        out += [] if any(int(x, 0) == since << 8 for x in re.findall(r"id\(hr009_internal\)\.state >= (\w+)", code)) else ["written"]
-    return [f"{x} on any firmware, but the data has it from 0x{since:02X}" for x in out]
+    """What an entity gets wrong about a register that only firmware from `since` on has: before it, the entity has to be
+    unknown and refuse a write. A later version is fine, for a register that did nothing at first."""
+    out = []
+    for key, what in (("lambda", "shown"), ("write_lambda", "written")):
+        if key == "lambda" or key in item:
+            code = re.sub(r"\$\{(\w+)\}", lambda t: str(subs[t[1]]), item.get(key) or "")
+            found = re.findall(r"id\(hr009_internal\)\.state >= \((\w+) << 8\)", code)
+            if not found or min(int(x, 0) for x in found) < since:
+                out.append(f"{what} on any firmware, but the data has it from 0x{since:02X}")
+    return out
 
 
 def compare_esphome(root, fields, models):

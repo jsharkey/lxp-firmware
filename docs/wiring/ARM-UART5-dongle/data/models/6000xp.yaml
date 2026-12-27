@@ -416,7 +416,7 @@ HR:
   227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 10-101, app: 10-101}, default: 101, note: "Setting 36 on the screen. Whether the limit is held isn't traced. The DSP never uses it."}
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, app: 400-595}, default: 595, note: "Setting 36 on the screen. Whether the limit is held isn't traced. The DSP never uses it."}
   229: {field: HoldWord229, scale: 1, decimals: 0, rating: low, range: {write: 1-65535}, default: 360}
-  234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-65535}, default: 0, note: "IR 210 counts it down, in seconds."}
+  234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-65535}, default: 0, note: "Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: low, override: high, range: {write: 0-255}, default: 0, note: "No screen shows it. What each timer holds off isn't traced. The DSP never uses it."}
   247 b0: {field: Fan5Slope, rating: not_served}
   247 b1-7: {field: Fan5MaxSpeed, rating: not_served}

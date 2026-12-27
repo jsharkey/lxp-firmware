@@ -18,7 +18,7 @@
 2. **IR 94 is the App's own request word**, sent to the DSP and echoed back.
 3. **IR 14 bit 12 = charging allowed, bit 13 = grid charging wanted**, which explains what two real units showed.
 4. **IR 125 bit 15 = inside a generator charging window.** HR 257 defaults to 23:59 on App 0x07, so it is set after a boot.
-5. **IR 210 is the quick-charge time left, in seconds.** HR 234 holds it in minutes.
+5. **IR 210 is the quick-charge time left, in seconds.** HR 234 holds it in minutes, and writing HR 234 starts a quick charge (0 ends it).
 6. **IR 564-567 are the battery maker's name** from the battery's CAN messages. **IR 19 has no writer.**
 
 ## IR 14 (both; bit 10 comes from the App, the rest from the DSP)

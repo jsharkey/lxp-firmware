@@ -32,14 +32,14 @@ ARM = {
         w125=0x2000D890, gen=0x2000D9CA, ir14=0x2000CF12, ir90=0x2000CF18, quick=0x2000D178,
         peer=0x2000CF26, mode=0x2000D810, thr_gen=0x2000DAEA, thr_ac=0x2000DAE8, quick_cnt=0x2000DAEC,
         flags=(0x2000DBB6, 0x2000DBC2), f_genwin=0x0803498C, f_quick=0x08034B24, f_emerg=0x08034B9C,
-        f_ac=0x08034E14, f_gen=0x08035050, f_full=0x08034158, f_pa12=0x080334FC, name=0x2000D868, ir_gen=598),
+        f_ac=0x08034E14, f_gen=0x08035050, f_full=0x08034158, f_pa12=0x080334FC, write=0x0801F438, refused=0x2000DB6D, name=0x2000D868, ir_gen=598),
     "6k": dict(
         img="ccaa-xx12xx_comm_250806.bin", ir=0x08035088, hr=0x0803468C, set1=0x200063AC, set2=0x200068AC,
         volt=0x20006A80, vok=(0x20007340, 1), soc=0x200070D0, hour=0x2000716A, req=0x200071D4,
         w125=0x200071A8, gen=0x200072CE, ir14=0x20006B0E, ir90=0x20006B14, quick=0x20006BC8,
         peer=0x20006B24, mode=0x20007110, thr_gen=0x2000740E, thr_ac=0x2000740C, quick_cnt=0x20007410,
         flags=(0x20007505, 0x20007511), f_genwin=0x0801A24C, f_quick=0x0801A3E8, f_emerg=0x0801A46C,
-        f_ac=0x0801A6E0, f_gen=0x0801A918, f_full=0x08019A44, f_pa12=0x08018054, name=0x20007180, ir_gen=583),
+        f_ac=0x0801A6E0, f_gen=0x0801A918, f_full=0x08019A44, f_pa12=0x08018054, write=0x08036524, refused=0x200074B6, name=0x20007180, ir_gen=583),
 }
 # offsets in the App's settings block, the same on both models
 HR120, HR68, HR100, HR125, HR158, HR160, HR194, HR196, HR0, HR1 = (
@@ -113,6 +113,15 @@ class Arm:
     def ir(self, n): return self.sim.call(self.c["ir"], (n,)) & 0xFFFF
     def bit(self, n, b): return self.ir(n) >> b & 1
     def req(self, b): return self.r16(self.c["req"]) >> b & 1
+    def write(self, reg, value):
+        """func 0x06 through the factory's own handler; True when it isn't refused"""
+        ask, reply = 0x2000E000, 0x2000E100
+        self.w8(self.c["refused"], self.r8(self.c["refused"]) & 0xFE)
+        self.sim.uc.mem_write(ask, bytes([1, 6]) + b"0123456789" + reg.to_bytes(2, "little") + value.to_bytes(2, "little") + b"\0\0")
+        self.sim.uc.mem_write(reply, b"\xee" * 32)
+        self.sim.call(self.c["write"], (0, ask, reply))
+        return not self.r8(reply + 1) & 0x80
+
     def volts(self, v): self.w16(self.c["volt"], round(v * 100))
 
     def battery(self, soc, flags):
@@ -158,6 +167,11 @@ def arm_part(model):
         show(text, a.bit(125, 15), want)
 
     print("Quick charge: IR 210 seconds left, IR 125 bit 12, request bit 3 (AC charge wanted)")
+    for minutes in (0, 1, 600, 65535):
+        a.fresh()
+        answer = a.write(234, minutes)
+        a.run("f_ac")
+        show("HR 234 = %d written: accepted, stored, AC charge wanted" % minutes, (answer, a.r16(c["quick"]), a.req(3)), (True, minutes, int(minutes > 0)))
     a.fresh()
     a.run("f_ac")
     show("not running: IR 125 b12, request b3", (a.bit(125, 12), a.req(3)), (0, 0))

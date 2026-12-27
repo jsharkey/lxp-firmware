@@ -3712,9 +3712,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 min | — | — | — | — | — | 0 | high | 6 | IR 210 counts it down, in seconds. |
+| 12000XP | 1 min | — | — | — | — | 0-65535 | 0 | high | 6 | Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds. |
 | 18kPV | 1 min | — | — | — | 0-65535 | 0-65535 | 0 | high | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A). |
-| 6000XP | 1 min | — | — | — | — | 0-65535 | 0 | high | 6 | IR 210 counts it down, in seconds. |
+| 6000XP | 1 min | — | — | — | — | 0-65535 | 0 | high | 6 | Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds. |
 | XR 60 | 1 min | — | — | — | 0-65535 | 0-65535 | 0 | high name, medium unit | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. |
 
 ## HR 234, 236, 238, 240: Smart load start voltage

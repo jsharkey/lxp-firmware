@@ -54,6 +54,7 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | HR 201 | 0x07 | new | Reads 0, writes are refused. | 400-595, default 595; also sent to the DSP. | emulated |
 | HR 226 b2 | 0x07 | side effect | Changes nothing else. | Setting it zeroes HR 119, clearing it sets HR 119 to 20. Refused while the grid code is 1 or 5. | emulated |
 | HR 228 | 0x07 | what it does | Faulty: an accepted write (400-595) stores only its low byte, so 595 reads back as 83. The battery is then above the limit, so lithium charging is blocked until the boot check puts 595 back. | The whole value is stored. | emulated |
+| HR 234 | 0x07 | new | Reads 0, writes are refused. | Quick-charge minutes, any value: a write starts a quick charge. IR 210 has it in seconds. | emulated |
 | HR 237 | 0x07 | new | Reads 0, writes are refused. | 0-255, sent to the DSP; generator cool-down time. | emulated |
 | HR 253 | 0x07 | new | Reads 0, writes are refused. | 2-100, default 10, sent to the DSP. | emulated |
 | HR 253 | DSP 0x09 | what it does | No effect. Discharging starts again at a fixed 10 % above the limit (HR 105, 125 and the warning at HR 164). | Sets that margin in %. The DSP starts with 10 %, so nothing changes until it is written. | static |
@@ -104,7 +105,6 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | HR 226 | 0x05 | default | Factory default 16384 (bit 14 set). | Factory default 0. | emulated |
 | HR 226 b15 | 0x07 | where it comes from | A stored bit. | Read from a separate runtime byte. | emulated |
 | HR 227-228 | 0x06 | when it applies | Reaching the limit stops lithium charging at once (IR 95 bit 0 clears). | The limit must hold for 100 passes first. | static |
-| HR 234 | 0x07 | new | Reads 0, writes are refused. | A runtime word, any value; also readable as IR 210. | emulated |
 | HR 255 | 0x05 | new | Reads 0. | Served, read-only (a write gets exception 3). | emulated |
 | HR 606-610 | 0x07 | new | Reads 0, writes are refused. | 606 0-255, 607 0-1 (= HR 17 bit 2), 608 0-200 (default 50), 609 0-1, 610 0-1. 606-609 go to the DSP. | emulated |
 

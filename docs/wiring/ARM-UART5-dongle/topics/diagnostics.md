@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 78-79, 114, 139, 174, 197-204, 210, 213, 521-598, HR 170, 229, 231, 233-234, 236, 238-242, 248-252, 601, 603-610; 6000XP IR 80, 174, 197-204, 210, 213, 555-557, 581-589, HR 170, 224-225, 233-235, 255, 603-609; XR 60 IR 80; GridBOSS IR 139, 521-554, 594.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 234; 18kPV IR 78-79, 114, 139, 174, 197-204, 210, 213, 521-598, HR 170, 229, 231, 233-234, 236, 238-242, 248-252, 601, 603-610; 6000XP IR 80, 174, 197-204, 210, 213, 555-557, 581-589, HR 170, 224-225, 233-235, 255, 603-609; XR 60 IR 80; GridBOSS IR 139, 521-554, 594.
 
 **Also on this subject:**
 
@@ -54,7 +54,7 @@
 | HR 229 | HoldWord229 | all | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced. **18kPV/XR 60:** Not served. | firmware trace |
 | HR 233 b0 | QuickChargeEnable | all | Quick charge, enable | Starts a quick charge of the battery. The time is in HR 234. **12000XP/6000XP:** Not served. | firmware trace |
 | HR 233 b1 | BatteryBackupCharge | 12000XP, 18kPV, 6000XP | Battery backup | Charges the battery from the grid at once, up to a full battery. **18kPV:** ⚠️ Turning it on also sets HR 67 to 100, or HR 159 to 57.6 V, and ends a quick charge. **12000XP/6000XP:** Not served. | firmware trace |
-| HR 234 | QuickChargeMinutes | all | Quick charge minutes | How many minutes of the quick charge are left, which also sets how long it lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** IR 210 counts it down, in seconds. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A). **6000XP:** IR 210 counts it down, in seconds. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
+| HR 234 | QuickChargeMinutes | all | Quick charge minutes | How many minutes of the quick charge are left, which also sets how long it lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A). **6000XP:** Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
 | HR 236 | HoldWord236 | all | Unknown setting 236 | A multiplier that the DSP uses together with the second battery capacity setting. What for is not known. The name is ours. **18kPV:** The DSP uses it only with HR 204. **12000XP/6000XP:** Not served. | firmware trace |
 | HR 241 | HoldWord241 | all | Unknown switch 241 | The opposite of one unnamed function switch. The name is ours. **18kPV:** 1 clears HR 110 bit 10 and 0 sets it. Higher values are answered but not stored. **12000XP/6000XP:** Not served. | firmware trace |
 | HR 242 | NeutralFaultVolt | all | Neutral fault voltage limit | The voltage at which the inverter reports a neutral fault (E023). **18kPV:** Used with DSP 0x1B or later; before, the limit was 30.0 V. ⚠️ A write is not checked. **12000XP/6000XP:** Not served. | firmware trace |
@@ -181,7 +181,7 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 | HR 229 | HoldWord229 | — | 1 | 0 | no | low | (360) |
 | HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
 | HR 233 b1 | BatteryBackupCharge | — | — | — | no | n/a (not served) | — |
-| HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | (0) |
+| HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 0-65535 (0) |
 | HR 236 | HoldWord236 | — | — | — | no | n/a (not served) | — |
 | HR 241 | HoldWord241 | — | — | — | no | n/a (not served) | — |
 | HR 242 | NeutralFaultVolt | — | — | — | no | n/a (not served) | — |
