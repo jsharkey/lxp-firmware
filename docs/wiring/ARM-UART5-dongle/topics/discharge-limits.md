@@ -21,7 +21,7 @@
 |---|---|---|---|---|
 | HR 104 | DischgChgSWCMD | Switch between charge and discharge (command) | Flips the direction of the battery power, by the Modbus PDF. No model takes a write or shows an effect. 0 = none; 1 = discharge to charge; 2 = charge to discharge. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 105 | EOD | On-grid discharge cut-off SOC | With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169. **12000XP:** HR 120 bits 4-5 choose between this and the voltage. App 0x03-0x04 accept at most 90. **18kPV:** HR 179 bit 10 chooses between this and the voltage. Up to 100 from App 0x1F. **6000XP:** HR 120 bits 4-5 choose between this and the voltage. | HMI trace |
-| HR 114 | ClearFunction | Clear parallel fault (command) | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear Function button. **XR 60:** It clears some fault and warning bits; which ones isn't worked out. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 114 | ClearFunction | Clear parallel fault (command) | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear Function button. **XR 60:** It clears the seven parallel-system faults (E008-E011, E015, E028, E029) and the three parallel warnings (W012-W014), and nothing else. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 115 | OVFDerateStartPoint | Over-frequency derating, start | Power falls above this grid frequency. **18kPV:** ⚠️ From App 0x25 the unit is 0.001 Hz, not 0.01 Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 116 | PtoUserStartdischg | Grid import that starts discharge | The battery starts discharging for the loads once the grid import is above this. **18kPV:** The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. **XR 60:** Discharge starts 50 W below it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 118 | VbatStartDerating | Discharge derating, start voltage | Below this voltage the discharge power of a lead-acid battery is reduced. **12000XP/6000XP:** Not served. | HMI trace |
@@ -674,7 +674,7 @@ exception 3, illegal value):
 
 | field | basis |
 |---|---|
-| HR 114 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): writing 1 clears some latched bits of the DSP fault and warning words. Which faults they are is not worked out |
+| HR 114 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): writing 1 clears bits 8-11, 15, 28 and 29 of the DSP's fault word and bits 12-14 of its warning word (`FUN_00097f1d`), which are exactly the parallel-system [faults and warnings](faults.md) |
 | HR 115 | **medium:** the write limits (50.01-51.99) are an over-frequency range in 0.01 Hz |
 | HR 116 | **high:** EG4 Connect (XR 60) has "Start Discharge Import" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py active`): discharge starts once the grid import is above this value less 50 W |
 | HR 118 | **medium:** limits 75.0-102.9 V fit the roughly 100 V battery |

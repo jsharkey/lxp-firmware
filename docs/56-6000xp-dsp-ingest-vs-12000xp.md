@@ -443,8 +443,8 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
   from TI's manual. Two things support it: the firmware computes one value two ways, and across five images the raw field runs 1-7 and
   is never 0, as it must if shifts 2-8 are stored less one.
 - **Two more fixes in that patch (2026-12):** `MOVIZ` kept the old low half of the register, and the emulator handed the module's floating-point helpers
-  their operands shifted by one, which turned divisions into NaN. Our XR 60 runs ([docs/61](61-xr60-dsp-emulator.md) and later) predate the `MOVIZ` fix. A constant in them can be off by
-  under 1 %; they weren't run again.
+  their operands shifted by one, which turned divisions into NaN. The XR 60 runs of [docs/61](61-xr60-dsp-emulator.md), 63 and 64 were repeated with both fixes (all ten
+  groups of `tools/xr60_behave.py`), and every result published there still holds.
 - **Earlier DSP results rechecked (2026-12):** each image was decompiled with and without the fixes, and every function that changed was
   compared with what these docs say about it. Changed functions: 12000XP `CEAA-xx09` 36 of 625, 6000XP `CCAA-xxxx12` 30 of 420 and
   `CCAA-xxxx15` 30 of 421, 18kPV `Para375` 37 of 562 and `Para075` 38 of 555, XR 60 `FCAA-xx09` 45 of 971.

@@ -36,6 +36,8 @@ class Rig:
         self.cur = self.w.bank()
         base = blocks(self.s)
         self.d = d = DspSim()
+        for a in range(0, 0x1000, 0x80):         # start-up copies the fast routines from flash 0x82800 to RAM 0xb000
+            d.w(0xb000 + a, *d.r(0x82800 + a, 0x80))
         d.hook(STUB)
         for _ in range(3):
             for b in base:

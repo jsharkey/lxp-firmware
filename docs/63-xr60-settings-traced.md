@@ -51,7 +51,7 @@ The manual's name for this is most likely the schedule's "Peak Limit" block.
 | HR 21 bit 9 | 0 = standby |
 | HR 110 bit 0 | off-grid from PV with no battery |
 | HR 110 bit 3 | marks the battery as shared between parallel units |
-| HR 114 | clears some latched fault and warning bits |
+| HR 114 | clears the parallel-system faults E008-E011, E015, E028 and E029, and the warnings W012-W014 |
 | HR 179 bit 0 | flips the sign of the measured grid power |
 
 ## Settings that change nothing
@@ -70,7 +70,6 @@ The manual's name for this is most likely the schedule's "Peak Limit" block.
 - HR 137 and 204: what they are for.
 - HR 21 bit 2, HR 179 bits 1-3: whether anything uses them.
 - HR 96: which grid standards set the DSP's system-type bit 3, and so which unit applies.
-- HR 114: which faults the cleared bits are.
 - HR 199-255: most names still come from other models only.
 
 ## Reproduce

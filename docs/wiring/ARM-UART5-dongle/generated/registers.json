@@ -41683,7 +41683,7 @@
       "write": "command"
      },
      "default": 0,
-     "note": "It clears some fault and warning bits; which ones isn't worked out.",
+     "note": "It clears the seven parallel-system faults (E008-E011, E015, E028, E029) and the three parallel warnings (W012-W014), and nothing else.",
      "high": false,
      "tranche": 6
     },

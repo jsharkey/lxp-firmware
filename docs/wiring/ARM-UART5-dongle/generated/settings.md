@@ -2102,7 +2102,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 18kPV | — | — | — | — | — | write-only command | — | high | — |  |
-| XR 60 | — | — | — | — | — | write-only command | 0 | medium | 6 | It clears some fault and warning bits; which ones isn't worked out. |
+| XR 60 | — | — | — | — | — | write-only command | 0 | medium | 6 | It clears the seven parallel-system faults (E008-E011, E015, E028, E029) and the three parallel warnings (W012-W014), and nothing else. |
 | GridBOSS | — | — | — | — | — | 0-0 | 0 | n/a (inherited) | — |  |
 
 ## HR 115: Over-frequency derating, start

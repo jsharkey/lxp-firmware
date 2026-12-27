@@ -366,7 +366,7 @@ HR:
   110 b15: {field: FunctionEn1_b15, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 1-4, app: 0-4}, default: 1, values: {1: "1-phase master", 2: "slave", 3: "3-phase master", 4: "2 x 208 master"}}
   113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: ignored}, default: 1}
-  114: {field: ClearFunction, scale: 1, decimals: 0, rating: medium, range: {write: command}, default: 0, note: "It clears some fault and warning bits; which ones isn't worked out."}
+  114: {field: ClearFunction, scale: 1, decimals: 0, rating: medium, range: {write: command}, default: 0, note: "It clears the seven parallel-system faults (E008-E011, E015, E028, E029) and the three parallel warnings (W012-W014), and nothing else."}
   115: {field: OVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6699}, default: 5025}
   116: {field: PtoUserStartdischg, unit: W, scale: 1, decimals: 0, rating: high, range: {write: 1-65535, app: 0-65535}, default: 100, note: "Discharge starts 50 W below it."}
   118: {field: VbatStartDerating, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 750-1159}, default: 750}
