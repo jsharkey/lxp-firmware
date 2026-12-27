@@ -361,7 +361,7 @@ Bits 7-15 reach no VP. That includes the Modbus PDF's PV CT ratio at bits 12-13;
 | bit 3 | **very high:** LCD `Share battery` + 18kPV manual p.51, p.31 (parallel set-up step 7) + Modbus PDF `ubBatShared` |
 | bit 4 | **very high:** LCD `Charge last` + 18kPV manual p.50 + Modbus PDF |
 | bits 5-6 | **very high:** LCD `CT ratio`, three values + 18kPV manual p.26 (CT Clamp Ratio: 1000:1, 2000:1 and 3000:1, with 3000:1 supplied; the p.50 figure shows the drop-down) + Modbus PDF 0/1. **Value 2 high:** the Modbus PDF omits it |
-| bit 14 | **high:** EG4 Connect (18KPV) has "Off-Grid Mode" here. Also firmware trace: DSP 0x12-0x25 treats the unit as one without a grid while it is set, and App 0x26 and later does so in the windows of HR 269-274. That is only for joining the grid: on DSP 0x1C a connected unit stayed connected, and with a good grid it still left battery off-grid ([docs/78](../../../78-simulating-a-grid-outage.md)). No LCD field |
+| bit 14 | **high:** EG4 Connect (18KPV) has "Off-Grid Mode" here. Also firmware trace: DSP 0x12-0x25 treats the unit as one without a grid while it is set, and App 0x26 and later does so in the windows of HR 269-274. That is only for joining the grid: on DSP 0x1C a connected unit stayed connected, and with a good grid it still left battery off-grid ([docs/79](../../../79-simulating-a-grid-outage.md)). No LCD field |
 | bits 7, 10, 15 | **low:** traced, but no document names them and no LCD field shows them ([docs/76](../../../76-raising-confidence.md)) |
 | bits 12-13 | **high:** the LCD's CT ratio (page 19) is one number made of these and bits 5-6, run on App `0x2A` + 18kPV manual ([docs/76](../../../76-raising-confidence.md)) |
 
