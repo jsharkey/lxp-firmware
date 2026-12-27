@@ -404,6 +404,8 @@ grid standard holds different ones. The 0.06 s trip-time default is short for a 
 | HR 61 | 100 | 0-80 (see [Conflicts](#conflicts-hr-25-62)) |
 | HR 62 | 1000 | 750-1000 |
 
+Putting HR 43 under 60 Hz makes the 18kPV and XR 60 leave a good grid, on purpose: [docs/78](../../../78-simulating-a-grid-outage.md).
+
 **Outer bounds** of the trip points: UV ≤ 229.9 V, OV 230.1-320.0 V, UF 45.00-59.99 Hz, OF 50.01-67.00 Hz.
 
 #### Why these ratings (18kPV, HR 25-62)

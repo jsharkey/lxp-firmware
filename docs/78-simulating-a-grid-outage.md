@@ -1,0 +1,129 @@
+# Simulating a grid outage: leaving a good grid on purpose
+
+Goal: make the inverter leave a normal 240 V / 60 Hz grid, so that everything behind it can be tested as if the grid were down, while its own output
+(EPS) stays at 240/120 V, 60 Hz. Then come back smoothly. It should take as few registers as possible.
+
+**Nothing here was tried on a real unit.** "Emulated" means that the factory DSP code ran, in Ghidra's p-code emulator. "Read" means static.
+
+## Answer
+
+| Model | Leave the grid | Come back | Basis |
+|---|---|---|---|
+| 18kPV | HR 43 (over-frequency trip point 1) to 58.00 Hz, with HR 45 (its trip time) short | restore HR 43, then HR 45 | emulated on DSP 1C with App 1B, and on DSP 2B alone |
+| XR 60 | the same | the same | emulated on DSP 09 with App 07 |
+| 12000XP, 6000XP | HR 105 (or HR 169 by voltage), the on-grid cut-off, under the battery's level, with AC First, AC charge and hybrid mode off | put it above the battery's level, or restore it | emulated from the Modbus write to the DSP's choice of state |
+
+The first idea, accepting only an odd frequency such as 55 Hz, works only through the **trip** point. The connect window (HR 27, 28) is
+checked before connecting: with 54.50-55.50 Hz, a connected 18kPV stayed on the grid for 150 passes.
+
+## 18kPV and XR 60
+
+A pass is one run of the grid check, one per mains cycle. The grid was 240 V and 60.00 Hz throughout.
+
+| Check | 18kPV DSP 1C | 18kPV DSP 2B | XR 60 DSP 09 |
+|---|---|---|---|
+| Battery on-grid `0x10` | to `0x40` | to `0x40` | to `0x40` |
+| PV and battery `0x14` | to `0x00`, then `0x40` | to `0x00`, then `0x40` | to `0xC0` |
+| PV on-grid `0x04` | to `0xC0` | to `0xC0` | to `0xC0` |
+| PV charge and on-grid `0x0C` | to `0x00`, then `0x40` | to `0x00`, then `0x40` | to `0x00`, then `0x40` |
+| Standby `0x00` | to `0x40` | to `0x40` | to `0x40` |
+| Stays off-grid at 60.00 Hz | 150 passes | yes | yes |
+| HR 43 restored, HR 24 = 1 and 2 | back after about 60 and 120 passes | the same | the same |
+
+- **The trip point is exact** (1C): with HR 43 = 59.00, 58.99 Hz stays and 59.01 Hz trips.
+- **The EPS isn't touched.** Changing HR 43 changes one DSP word (`0x10a07` on 1C, `0x11847` on 09), and HR 45 one other. The EPS voltage and frequency (HR 90,
+  91) are elsewhere. HR 91 itself must be left alone: it moves many limits.
+- **HR 45 is usually far too long.** The Rule 21 preset, seen on a real 18kPV's screen, is 30598, or 306 s
+  ([trip times](wiring/ARM-UART5-dongle/topics/grid-protection.md)). At 13 (0.13 s) it tripped in 13 to 16 passes. HR 179 bit 5 makes the unit 0.1 s on the XR 60.
+- **HR 24** is the wait before reconnecting. Rule 21 has 300 s.
+- **Limits:** HR 43 can't be above HR 47. App 1B, with US limits loaded, took 50.01 to 62.00 Hz, and it may be under HR 42.
+- **Warning:** the DSP's over-frequency warning is on while the trip holds, and clears after it. No fault.
+- **Grid relay** (1C, emulated): the DSP commands it open in the pass that enters `0x40`, and keeps it open. Its routine, `0x9b2df`, won't close it while the grid check
+  `0x90393` says no. The command to close again after a return wasn't reproduced: it also needs a voltage reading that the setup didn't provide.
+- **Smooth return** (1C, read): off-grid, `0x99b8c` brings the EPS into phase with the grid, and sets the synced flag after more than 10 passes within 5 degrees. The off-grid
+  states leave only with the grid accepted and that flag set. The emulation had to set the flag by hand.
+- **`0x00` on the way** lasts one pass, about 17 ms. Whether the output dips isn't known.
+
+### When the battery reaches its off-grid cut-off
+
+With HR 43 still low, taking away the battery's permission to discharge moved all three DSPs from `0x40` to `0x00`. On 1C the grid check still said no and the relay command stayed
+open, so **the loads would go dark although the grid is good**. Restoring HR 43 made the grid check pass again after HR 24.
+
+So on these models something must restore HR 43 before the cut-off. The setting is kept through a restart of the inverter, and nothing in the inverter undoes it.
+
+## 12000XP and 6000XP
+
+They ignore HR 43. The 12000XP's DSP (09) has a fixed 55-65 Hz window with a 60 Hz EPS, and on the 6000XP the DSP doesn't use it
+([trace](wiring/ARM-UART5-dongle/topics/grid-protection.md)). But they run from the battery on a good grid whenever nothing asks for the grid.
+
+Settings were written through the App's Modbus handler, and its frames given to the DSP's parser, battery limits and state choosers (12000XP `0x9a779`, `0x987d7`; 6000XP DSP 12 `0x3ef6a8`,
+`0x3ef726`). Grid good, battery 60 % and 53.0 V. Both models gave the same:
+
+| Setting | State chosen |
+|---|---|
+| by SOC, HR 105 = 20 | `0x40` off-grid |
+| the same, battery at 15 % | `0x10` on-grid |
+| by SOC, HR 105 = 90 | `0x10` |
+| by voltage, HR 169 = 42.0 V | `0x40` |
+| by voltage, HR 169 = 56.0 V | `0x10` |
+| HR 105 = 20, inside an AC First window | `0x10` |
+| HR 105 = 20, hybrid mode (HR 110 bit 10) on | `0x10` |
+
+- HR 120 bits 4-5 choose SOC or voltage.
+- AC charge must be off as well (read).
+- **At the cut-off they take the grid again**, unlike the 18kPV. That makes a forgotten test much less harmful.
+- Two real units went off-grid with a good grid when their AC First window ended, with the status bits for the AC relays clear ([docs/71](71-xp-status-words.md)).
+
+## What we didn't choose
+
+| Way | Why not |
+|---|---|
+| HR 27, 28 connect window | doesn't disconnect a connected unit |
+| HR 110 bit 14, off-grid mode (18kPV) | not an outage. On 1C it stops the unit from joining the grid, but a connected one stayed, and one in `0x40` left it for `0x00` with a good grid, as without the bit. The manual says it keeps the AC input as a backup source |
+| HR 18 test mode, HR 170 relay override | service functions with other effects |
+| HR 21 bit 9, HR 226 bit 5 | standby: stops the unit |
+| HR 91 | changes the EPS frequency |
+| a breaker on the grid input | needs no firmware. The right comparison for a bench test |
+
+## Does the 12 V output, and so a dongle on it, stay up?
+
+Mostly yes, until the battery itself gives out. The evidence is thin, and **no source says what the 12 V does at the cut-off**.
+
+| Source | What it says |
+|---|---|
+| 6000XP manual (EG4); SNA-US 6000 and 12K manuals (Luxpower) | the 12 V of the rapid-shutdown terminals: "Provide 12Vdc/1A output when inverter is on" (1.5 A in Luxpower's), and it is cut when the emergency stop is pressed |
+| 18kPV manual | ±12 V "reserved for customer to use", 500 mA at most. Nothing on when it is live |
+| 18kPV manual | idle use about 70 W, about 18 W in standby |
+| 6000XP manual | standby about 50 W from the battery, less than 30 W from PV, less than 50 W from AC |
+| 12000XP manual | standby under 70 W |
+| EG4 support, [12000XP thread](https://forum.eg4electronics.com/community/forum/xp12000-start-up-procedure-after-dead-battery/), 2026-02 | at the cut-off it "goes into standby, waiting for solar", and still draws a little from the battery. With the cut-off set too low the battery runs down in standby, the inverter shuts down completely, and it can't restart or let PV or AC-coupled sources back |
+| EG4 280 Ah battery manual | under its own low-voltage protection the BMS is in sleep mode, with no LED on |
+
+- **Two stages, then:** at the cut-off the AC output stops and the inverter stays on in standby. Later the BMS opens, or the battery is empty, and everything goes, the 12 V with it. The DSP
+  agrees with the first stage: `0x00` is an ordinary running state, and the return from it was emulated.
+- **How long:** (cut-off - BMS limit) × capacity / standby power. 10 % of a 14.3 kWh battery is about 20 h at 70 W, or 80 h at 18 W. This is arithmetic, not a measurement, and which of the two powers applies after a cut-off isn't known.
+- **Emergency stop:** where the 12 V is the rapid-shutdown supply, pressing it takes the dongle down too.
+- **Not known:** if the 12 V dips during a transfer; if the 12 V of each model is one supply or several; if a unit with an empty battery starts from the grid alone, with HR 43 still at 58.00 Hz.
+
+## Bench test
+
+1. Small load, battery well above the cut-off. Record HR 24, 43, 45 (XPs: HR 105, 120, 169). HR 21 bit 0, off-grid output, must be on.
+2. Scope on the EPS and on the 12 V.
+3. Leave the grid. Expect IR 0 = `0x40`, `0xC0`, `0x80` or `0x88`, IR 20 and 23 at 240 V and 60 Hz, and IR 15 still reading the grid. Compare with opening the breaker.
+4. Restore, and check IR 0 and the phase at the moment of closing.
+5. Later, on purpose: stay until the cut-off, and log the 12 V. Then try a start from the grid alone.
+
+Not covered at all: GridBOSS, parallel units, AC-coupled PV, generators, and other firmware versions.
+
+## How it was run
+
+`tools/dsp_emu.py` with the images below, one-off scripts on top. Each pass called the grid check and then the state machine, with the grid's voltage and frequency written to RAM.
+
+| Image | Grid check | State machine | State |
+|---|---|---|---|
+| 18kPV `fAAB-xx1C_Para375_20240619` | `0x8d3b6` | `0x929de` | `0x10428` |
+| 18kPV `fAAB-xx2B_Para375_20260928` | `0x8ec86` | `0x97c34` | `0x107e4` |
+| XR 60 `FCAA-xx09_DSP_260715` | `0x8e652` | the handler of each state, such as `0x9aa7b` for `0x10` | `0x12814` |
+
+Set by hand: the synced flag, the "DC bus ready" and insulation flags, and the battery's permission. Power-flow routines were skipped. On 2B the settings were written to the DSP's RAM, not
+sent through App 2A.

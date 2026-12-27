@@ -2071,7 +2071,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 ## HR 110 b14: Off-grid mode
 
-`OffGridMode`. Runs the inverter as if it had no grid. The Modbus PDF doesn't name this bit.
+`OffGridMode`. Runs from PV and battery, with the grid as a backup only. It isn't a grid outage. The Modbus PDF doesn't name this bit.
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|

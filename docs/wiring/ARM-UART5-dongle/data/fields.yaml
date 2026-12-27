@@ -2419,7 +2419,7 @@ FunctionEn1_b14:
   was: FunctionEn1 bit 14 (unnamed in the Modbus PDF)
 OffGridMode:
   name: Off-grid mode
-  description: Runs the inverter as if it had no grid. The Modbus PDF doesn't name this bit.
+  description: Runs from PV and battery, with the grid as a backup only. It isn't a grid outage. The Modbus PDF doesn't name this bit.
   topic: off-grid-output
   source: EG4 Connect app
 FunctionEn1_b15:
