@@ -1213,3 +1213,56 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Recovery:** set HR 179 bit 12 again; every version takes it over Modbus.
 - **Verdict:** check HR 179 bit 12 after every factory reset.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q67 — 6000XP updated from App 0x0A-0x0C keeps the old arc-detector channels
+
+- **What:** HR 602 picks the PV channels that can raise an arc alarm. Its default is 5 (channels 1 and 3) on App `0x0A`-`0x0C` and 10 (channels 2 and 4) from `0x0D`. An update keeps the stored 5, so an updated unit
+  watches the opposite pair from a new one.
+- **Expected:** the update moves the setting to the new default, if the default was changed to match the hardware.
+- **Evidence:** emulated: settings saved by `0x0C`, then a cold start of `0x0D`, `0x10`, `0x12`, `0x14` and `0x15`. HR 602 stays 5; an arc of 900 on channels 2 and 4 latches nothing, and on 1 and 3 it does. With HR 602 =
+  10 it is the other way round.
+- **Effect:** if the inputs are wired to channels 2 and 4, as the later default suggests, an updated unit misses every arc (inferred). Which channels are wired on a real unit isn't known.
+- **Recovery:** HR 602 = 10 (the new default), or 15 for all four channels. A factory reset (HR 11 bit 1) also sets 10.
+- **Verdict:** probably a bug. Read HR 602 on a 6000XP that was updated from one of these versions.
+- **Status:** confirmed in emulation; no real-unit check. See also [Q20](#q20--afci-pv-arc-cant-be-switched-on-over-modbus-default-mask-watches-ch2ch4-only-hr-180-unchecked-and-signed).
+
+## Q68 — 12000XP and 6000XP battery-voltage calibration (HR 4100) is unlocked and can't be read back
+
+- **What:** a single write to HR 4100, which isn't in the Modbus PDF, sets the gain of the battery-voltage reading. The value written is the true voltage in 0.1 V, and any that puts the gain within about ±10 % is taken.
+  No service code is needed, the register reads 0 afterwards, and the gain survives a restart and a factory reset (HR 11 bit 1).
+- **Versions:** all 12000XP and 6000XP images.
+- **Expected:** a lock, or at least a value that can be read back.
+- **Evidence:** emulated with a reading of 53.0 V: 12000XP App `0x07` takes 47.8-58.3 V and refuses 47.0 and 58.4 V; writing 48.0 V changes the gain from 1024 to 927. In 12000XP DSP `0x09` the gain (`0xac71`, limited to
+  922-1126) scales the battery voltage (`0xa95d`) that the 63 V and 38 V trips compare (static).
+- **Effect:** with the lowest gain the 63 V trip would act at about 70 V, and charging would overshoot in the same proportion (inferred).
+- **Recovery:** write HR 4100 again with the voltage from a meter.
+- **Verdict:** a client must not write HR 4097 and up, and a register scanner must not write there either.
+- **Status:** the write is confirmed in emulation, the DSP side is static; no real-unit check.
+
+## Q69 — 18kPV App 0x1E, 0x1F and 0x20 can't read their own settings backup
+
+- **What:** the App keeps a copy of the settings in its internal flash, for when the main copy in the SPI flash is bad. These versions save it at `0x0807c000` but look for it at `0x0803f800`, which is inside the App.
+- **Expected:** one address for both, as in `0x1C` and older (`0x0803f800`) and `0x21` and newer (`0x0807c000`).
+- **Evidence:** emulated cold start with a good copy at `0x0807c000`: all six images of these versions read only `0x0803f800` and load defaults, and all `0x21` images load the copy. The save address is static (`0x08040082` on
+  `0x1E` and `0x1F`, `0x08025a62` on `0x20`).
+- **Effect:** only when the main copy is bad. The unit then falls back to factory defaults, grid protection included.
+- **Verdict:** a bug, fixed in App `0x21`.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q70 — 18kPV and XR 60 never notice a lost BMS with battery brand 5
+
+- **What:** with brand 5 in HR 0 bits 10-14, the App accepts the battery's CAN frames but has no timeout for them. When they stop, the charge and discharge permissions and the SOC keep their last values and no loss is flagged.
+- **Versions:** 18kPV App `0x1B` and `0x2A`, XR 60 App `0x06` and `0x07`; other 18kPV versions weren't run.
+- **Expected:** permissions cleared, as with brand 1 on all four images.
+- **Evidence:** emulated on those four images: after more than 600 silent waits of the CAN task (about 60 s, inferred) both permissions stay on and the SOC stays at 50 %. When the frames return, the new values are taken.
+- **Verdict:** a bug. The DSP's own battery voltage limits aren't affected.
+- **Status:** confirmed in emulation; no real-unit check. Compare [Q59](#q59--xr-60-app-0x07-keeps-the-last-battery-limits-after-a-bms-silence-and-ignores-the-bms-until-reboot).
+
+## Q71 — 6000XP App 0x12 loses HR 176 and HR 177 at every restart
+
+- **What:** the grid input limit (HR 176) and the generator power limit (HR 177) go back to their maximum, 9.0 kW and 7370 W, at every start.
+- **Expected:** the saved values, as on every other version that has them.
+- **Evidence:** emulated save and cold start on all 6000XP and 12000XP images: HR 176 = 30 and HR 177 = 5000 come back as 90 and 7370 on `0x12` only.
+- **Effect:** a limit set for a small generator or a weak grid connection is silently gone after a restart.
+- **Verdict:** a bug, fixed in App `0x14`. On `0x12`, write both again after each restart.
+- **Status:** confirmed in emulation; no real-unit check.

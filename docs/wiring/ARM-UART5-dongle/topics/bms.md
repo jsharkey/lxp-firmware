@@ -68,6 +68,7 @@
   | IR 105 | DSP word ÷ 10, always 0 | status flags; bits 0-1 battery update | DSP word ÷ 10, probably a battery-side voltage | as on the 18kPV |
 - ⚠️ **XR 60 App `0x07`:** with battery brands 0, 2, 6, 8 and 18, a BMS silence of about a minute freezes the last limits until
   a reboot ([docs/31 Q59](../../../31-factory-quirks.md)).
+- ⚠️ **18kPV and XR 60, battery brand 5:** a lost BMS is never noticed ([docs/31 Q70](../../../31-factory-quirks.md)).
 - **"BMS status" is mostly a wrong label:** on the 12000XP IR 85-89 come from the battery (IR 85/86 only with some brands) and IR 90-94 are
   [state words of the inverter's own DSP](../../../71-xp-status-words.md). The 18kPV fills IR 85-95 [from the battery's messages](#ir-85-95-on-the-18kpv).
 - **What each bit means** with an EG4 battery: [docs/72](../../../72-battery-status-words.md). CAN and RS485 number the permit bits differently.

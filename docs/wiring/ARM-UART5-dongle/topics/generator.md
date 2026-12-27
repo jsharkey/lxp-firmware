@@ -98,6 +98,9 @@
 
 ### HR 177 — generator power cap, and generator boost
 
+- ⚠️ **6000XP App `0x12`: HR 177 (and HR 176) goes back to its maximum at every restart**
+  ([docs/31 Q71](../../../31-factory-quirks.md)).
+
 #### Rules a register map needs
 
 - **HR 177's unit depends on the model:** 1 W on the 12000XP and 6000XP, 0.1 kW on the 18kPV, like HR 66/74/82
