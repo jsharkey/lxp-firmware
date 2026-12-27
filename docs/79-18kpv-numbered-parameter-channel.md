@@ -129,11 +129,11 @@ their stubs toggle bits or write a hardware register according to `v`.
 Reading each target's consumers in the DSP 0x2B code groups the numbers as
 follows (the `FUN_…` cited are DSP word addresses in that image):
 
-- **Detection threshold + debounce count** — n 33, 41, 42, 50 (`0x11a5f`–`0x11a62`).
-  `FUN_0008b9ce` and its siblings read these as floats: n 33 is a level a computed
-  quantity is compared against, and n 41 is the number of consecutive windows it
-  must stay over before a status bit is set (n 33 is clamped ≤ 400). n 42 / 50 are
-  the matching pair for a second check (`FUN_00091442` / `FUN_00091874`).
+- **Regulator setpoint + gain + update cadence** — n 33, 41, 50 (`0x11a5f`–`0x11a61`),
+  with n 42 / 45 a sibling pair. `FUN_0008b9ce` reads these as floats and runs an
+  integrator: every n 41 windows it adds n 50 · (n 33 − input) to a clamped
+  accumulator, and also sets a status bit when the input passes n 33 (clamped
+  ≤ 400). `FUN_00091442` / `FUN_00091874` mirror it for a second loop.
 - **Scale / calibration factors** — n 27, 28 (`0x11a96/97`), n 19, 20, 29, 30
   (`0x12801`–`0x12804`) and n 21 (`0x127ae`): read with unsigned multiplies in
   `FUN_00089ddd` / `FUN_00089bfd` and `FUN_0009e9e9` / `FUN_0009e98a` — per-quantity
@@ -154,19 +154,44 @@ follows (the `FUN_…` cited are DSP word addresses in that image):
 - **Direct register / bit writes** — n 38, 39, 40, 48: these stubs set bits or
   write a hardware register according to the value, rather than storing a word.
 
-So the settable set is a factory calibration / service surface: detection
-thresholds and their debounce counts, scaling factors, control coefficients, a
-mode word, the sampling selectors, and one contiguous settings struct.
+So the settable set is a factory calibration / service surface: regulator
+setpoints with their gains and update cadence, scaling factors, control
+coefficients, a mode word, the sampling selectors, and one contiguous settings
+struct.
+
+## Best-effort names
+
+Inferred from each value's role in the control math and its consumers. Confidence
+is High / Medium / Low; exact physical channels (which voltage, current or power)
+are **not** claimed where the evidence doesn't support it.
+
+| n | best-effort name | conf. | basis |
+|---|---|---|---|
+| 19, 20, 29, 30, 21 | energy / charge accumulation scale factors | M | `FUN_0009e9e9` averages a term and multiplies by these into a wide running counter |
+| 33 | a regulator reference / setpoint | M | subtracted from a measured input in `FUN_0008b9ce` |
+| 50 | that regulator's gain | M | multiplies the error term |
+| 41 | that regulator's update cadence (windows per step) | M | gates the step counter |
+| 42, 45 | a second regulator's gain / limit | L–M | `FUN_00091442` / `FUN_00091874` mirror the pattern |
+| 5, 6, 9, 10 | fixed-point control coefficients | M | stored raw **and** as ÷32 / ÷1024 floats for the control math |
+| 27, 28 | multiplicative scale / gain factors | M | read with unsigned multiplies in `FUN_00089ddd` / `FUN_00089bfd` |
+| 22 | a control mode / enable word | H | ~280 bit tests; the value 1–11 selects which bits change |
+| 51 | the 14-word block read out by page `'T'` | H | reported by `FUN_00093c91`, cleared on write |
+| 96–99 | the four sampling-channel source selectors | H | read by the sampling engine |
+| 1–4, 7, 8, 11–18, 23–26, 31, 32, 35, 37, 44, 49 | fields of one contiguous settings struct (`0x155c`–`0x1574`) | H (struct) / L (per field) | read via a base pointer by the main control and report functions |
+| 38, 39, 40, 48 | direct register / bit controls | M | the stubs poke a hardware register or toggle bits by value |
+
+The parallel **read** surface helps anchor these: the getter table `0x0a3ad8`
+pulls its signals from two measurement blocks (≈ `0x14a8`–`0x14d6` and
+≈ `0x11b9a`–`0x11c1e`) — the live measured quantities the settable values act on.
 
 ## What is left
 
-The groupings and evidence above are verified. The remaining detail is the
-byte-by-byte role **inside** the `0x155c`–`0x1574` settings struct, and the exact
-physical quantity behind each threshold and coefficient. Both follow from reading
-each word's consumer further; several targets (e.g. `0x11a5f`, `0x127ae`,
-`0x12801`–`0x12804`) already name specific reader functions to start from. The
-getter table at `0x0a3ad8` and the ~20 dispatcher operations are the parallel
-read-out surface to label the same way.
+To turn the role-level names into exact physical channels (this voltage, that
+current), map the measurement variables the getters and regulators use to their
+output registers — the repo already has the method (`tools/xr60_dsp.py`-style
+emulation of the telemetry builder, now runnable against this image through the
+docs/56 environment). The byte-by-byte roles inside the `0x155c`–`0x1574` struct
+follow the same way, reading each field's consumer further.
 
 ## Rerun
 
