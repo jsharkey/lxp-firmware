@@ -3,18 +3,16 @@
 The 18kPV's holding registers HR 1100–1116 are a small text channel between the
 ARM and the DSP. This note is about the pair that **sets a value**: HR 1111
 picks a numbered DSP control value and HR 1112 supplies the new number for it.
-The question here is *which values these can reach and what they mean* — looked
-at from the DSP side.
+The question is *which values these can reach and what they mean* — looked at
+from the DSP side, where the numbering is actually resolved.
 
-Short version: we can pin down the **mechanism, the acceptance rules, and the
-wire format** exactly; we **cannot yet attach a meaning to each number** from
-within this working copy, because that mapping lives in the DSP's own code and
-reading it needs the C28x research environment described in
-[`docs/56`](56-6000xp-dsp-ingest-vs-12000xp.md) ("Ghidra setup used"), which is
-not set up here.
+Using the C28x research environment described in
+[`docs/56`](56-6000xp-dsp-ingest-vs-12000xp.md) ("Ghidra setup used"), the DSP
+0x2B image decompiles cleanly, so the number→target map below is read straight
+out of the DSP code.
 
-> **Static reads only.** Everything below was read out of the App and DSP code.
-> Nothing was run in an emulator and nothing was tried on a real unit.
+> **Static reads only.** Everything below was read out of the App and DSP code
+> (the DSP via the docs/56 environment). Nothing was run against a real unit.
 
 ## Images
 
@@ -23,119 +21,137 @@ not set up here.
 | ARM App | 0x2A | `FAAB-2Axx_20261012_App` | `tools/hex2bin.py` (STM32, true flash addresses) |
 | DSP | 0x2B | `FAAB-xx2B_Para075_20260928` | `tools/dsp_hex2bin.py --byte-addressed` (C28x, word addresses from `0x80000`) |
 
-ARM addresses below are STM32 flash addresses. DSP addresses are **word**
-addresses in the flat DSP image. The images stay out of this tree; only the
-facts read from them are recorded here.
+ARM addresses are STM32 flash addresses; DSP addresses are **word** addresses in
+the flat DSP image. The images stay out of this tree; only the facts read from
+them are recorded here.
 
-## What HR 1111/1112 do (ARM side, read in the App 0x2A code)
+## What HR 1111/1112 do (ARM side)
 
-The App exposes these two registers as a *staging pair* and then builds a short
-text message to the DSP from them.
+The App stages the pair and then builds a short **plain-text** message for the DSP.
 
 | register | role | accepts | staged at (RAM) | handler |
 |---|---|---|---|---|
-| HR 1111 | the **number** of the DSP control value to change | 0–99 | `0x2000f4ff` | `0x08021124` |
+| HR 1111 | the **number** of the DSP value to change | 0–99 | `0x2000f4ff` | `0x08021124` |
 | HR 1112 | the **new value** for it | 0–9999 | `0x2000f36e` | `0x0802114e` |
 
-- Both writes are **gated by HR 1115** (see below). A write to either register is
-  refused unless an accepted code is present in HR 1115.
-- The outbound message to the DSP packs the number as a **2-digit** text field
-  and the value as a **4-digit** text field. The App's formatter
-  (`0x08020e62` → `0x08020e0e`) converts each to zero-padded, right-justified
-  ASCII decimal, so the channel as a whole is a **plain-text** protocol, not a
-  binary one. The message is built at `0x080210a8` and handed to the ARM→DSP
-  link via the function pointer at `[0x2000ec94 + 0x14]`.
-- The DSP's answers for this channel come back over Modbus function `0x07`, and
-  HR 1116 reports the transfer state.
+- Both writes require an accepted code in HR 1115 (two accepted code values give
+  two acceptance modes; under the second mode, writing HR 1112 also performs the
+  send in one step). The code values are **not reproduced here.**
+- The message carries the number as a **2-digit** field and the value as a
+  **4-digit** field (zero-padded ASCII, formatter `0x08020e62`).
 
-### The HR 1115 code gate (`0x08020f58`)
+## DSP side — how the number is resolved
 
-HR 1115 is compared against **two accepted code values**. One yields acceptance
-mode 1, the other acceptance mode 2; any other value leaves the pair refused.
-The two code values are **not reproduced in this note.**
+A command-character dispatcher at DSP word `0x94fb0` routes each message by a
+leading character to one of ~20 operations. Two matter here:
 
-The two modes differ in one behaviour:
+- operation **`'3'`** (`FUN_00094a97`) — configures the sampling/recording set
+  (trigger source, four channels, divider, sample count);
+- operation **`'S'`** (`FUN_00094bf0`) — the **value-write** operation that
+  HR 1111/1112 drive.
 
-| mode | staging HR 1111 / HR 1112 | explicit send (HR 1114 = 4) | on writing HR 1112 |
-|---|---|---|---|
-| 1 | accepted | accepted | value is staged only |
-| 2 | accepted | accepted | the send is performed **immediately** |
+`FUN_00094bf0` parses the 2-digit number into `n` (0–99) and the 4-digit value
+into `v` (0–9999), then:
 
-So under mode 2, a single write to HR 1112 both stages the value **and** sends
-it to the DSP in one step (`0x08021172` → the send handler `0x08020f80`). Under
-mode 1 the value is staged and the send is a separate HR 1114 = 4 step.
+- **n = 1…54** → an indexed jump table at word `0x0a4a14` (entry `n−1`), each
+  entry a small stub that stores `v` into one specific DSP word;
+- **n = 94, 95** → two more words (`0x11ab9`, `0x11aba`);
+- **n = 96…99** → the four sampling-channel source selectors (`0x11aa6…0x11aa9`,
+  each clamped 0–99);
+- **n = 0 and n = 55…93** → no effect (no stub), and table slots 43, 52, 53 go to
+  a do-nothing default.
 
-Because these writes change live control-loop values on a running power stage,
-this is a factory calibration / service facility, not a register a normal
-monitoring client would touch.
+The read-back/sampling side uses a parallel **getter table at word `0x0a3ad8`**,
+indexed by the same 0–99 number: `(*(&table + n·2))()` returns signal `n`'s
+value. `FUN_00094ea0` is the sampling engine that walks it. So one 0–99 numbering
+serves both reading (`0x0a3ad8`) and writing (`0x0a4a14`).
 
-## DSP side (read in the DSP 0x2B code)
+## The write map (n → DSP word), read from the stubs
 
-The channel's DSP-side message handler is at word `0x94fb0`.
+Store type is a 16-bit word unless noted. "+scaled float" means the stub also
+writes a floating-point copy (the value divided by the noted constant), used by
+the control math.
 
-**The 0–99 index is shared.** The same "pick a number 0–99" range is used both
-by HR 1111 (the value to change) and by the channel's four read-back selectors
-(the four values you can ask the DSP to report, HR 1104–1107). The bound check
-`number ≤ 99` appears in exactly five places in the DSP image: the four
-read-back selectors at words `0x9223d / 0x9224d / 0x9225d / 0x9226d`, and once
-in the message handler at word `0x94e8f`. In other words, "which value" is one
-shared numbering for both reading and setting, routed through shared selection
-code. That selection is a computed/dispatched lookup inside a helper (it is
-**not** a flat table of addresses — a scan for one came back empty), which is
-the part that still needs the C28x environment to resolve.
+**Contiguous settings block (low RAM `0x155c`–`0x1574`)**
 
-**The read-out pages.** The handler also contains a 20-way dispatch (word
-`0x94fb6`) that selects a status read-out page by an ASCII character (this is
-what HR 1113 carries; its start value `49` is the character `1`). Each page has
-its own formatter. This is the channel's *observe* surface — the set of pages
-the DSP can print — and the signals these pages show very likely overlap the
-numbered values that can be set.
+| n | word | n | word | n | word | n | word |
+|---|---|---|---|---|---|---|---|
+| 1 | 0x155c | 12 | 0x1565 | 17 | 0x156c | 35 | 0x1570 |
+| 2 | 0x155d | 23 | 0x1566 | 18 | 0x156d | 36 | 0x1570 |
+| 4 | 0x155e | 25 | 0x1567 | 31 | 0x156e | 37 | 0x1571 |
+| 24 | 0x155f | 13 | 0x1568 | 32 | 0x156f | 49 | 0x1573 |
+| 3 | 0x1560 | 14 | 0x1569 |  |  | 44 | 0x1574 |
+| 26 | 0x1561 | 15 | 0x156a |  |  |  |  |
+| 7 | 0x1562 | 16 | 0x156b |  |  |  |  |
+| 8 | 0x1563 |  |  |  |  |  |  |
+| 11 | 0x1564 |  |  |  |  |  |  |
 
-| page char | formatter (word) | page char | formatter (word) |
-|---|---|---|---|
-| `1` | `0x082643` | `A` | `0x08322c` |
-| `2` | `0x0827c0` | `B` | `0x08326f` |
-| `3` | `0x084a97` | `C` | `0x08391d` |
-| `5` | `0x082968` | `D` | `0x084b56` |
-| `6` | `0x082adc` | `E` | `0x0833c0` |
-| `7` | `0x082c69` | `F` | `0x0834e7` |
-| `8` | `0x082de1` | `G` | `0x083622` |
-| `9` | `0x082f4d` | `M` | `0x083a5a` |
-| `Q` | `0x083dae` | `P` | `0x083762` |
-| `S` | `0x084bf0` | `T` | `0x083c91` |
+**Scaled-coefficient block (`0x12ba9`–`0x12bbe`)** — each writes a byte and a float copy
 
-(There is no `0` and no `4` page; 20 pages in all.)
+| n | word | scaled float |
+|---|---|---|
+| 9 | 0x12ba9 | ÷1024 → 0x12bb4 |
+| 10 | 0x12baa | ÷1024 → 0x12bb6 |
+| 5 | 0x12bab | ÷32 → 0x12bb8 |
+| 6 | 0x12bac | ÷1024 → 0x12bba |
+| 45 | 0x12baf | +scaled float |
+| 54 | 0x12bbe | +scaled float (also writes 0x11ab9) |
 
-## What we could not derive here
+**Other words**
 
-The **meaning of each number 0–99** — i.e. which control-loop value (a
-reference, a gain, a limit, …) each one reaches — is not recoverable from this
-working copy. It is decided inside the DSP's own selection code, and reading
-that needs the C28x research environment from
-[`docs/56`](56-6000xp-dsp-ingest-vs-12000xp.md).
+| n | word | note |
+|---|---|---|
+| 21 | 0x127ae | read by `FUN_0009e98a` / `FUN_0009e9e9` |
+| 34 | 0x127fe |  |
+| 30 | 0x12801 |  |
+| 29 | 0x12802 |  |
+| 20 | 0x12803 |  |
+| 19 | 0x12804 |  |
+| 22 | 0x11a56 | value 1–11 selects which bits of this word are set/cleared (a mode field) |
+| 33 | 0x11a5f | compared as a float threshold in `FUN_0008b9ce` / `FUN_0008c4ef` (clamped ≤ 400) |
+| 41 | 0x11a60 |  |
+| 50 | 0x11a61 |  |
+| 42 | 0x11a62 |  |
+| 27 | 0x11a96 |  |
+| 28 | 0x11a97 |  |
+| 46 | 0x11ea9 |  |
+| 47 | 0x11dda |  |
+| 51 | 0x12eb0 | also clears the 14-word block `0x12eb0`–`0x12ebd` |
+| 94 | 0x11ab9 |  |
+| 95 | 0x11aba |  |
+| 96–99 | 0x11aa6–0x11aa9 | the four sampling-channel source selectors (clamped 0–99) |
 
-What we can say generically: each number addresses one of the DSP's numbered
-control values, and the value is carried as a raw integer 0–9999 (the DSP
-applies its own scaling). These are power-stage control values, so they are a
-calibration/service surface rather than ordinary settings.
+**Value-gated / peripheral stubs** — n = 38, 39, 40, 48 don't store a plain word;
+their stubs toggle bits or write a hardware register according to `v`.
+
+## What is derived, and what is left
+
+- **Derived (verified):** the full routing above — which number reaches which DSP
+  word, the store type, and the float scaling where present. These are the
+  settable values; the numbers not listed have no effect.
+- **Left to label:** the *purpose* of each target word (what role it plays in the
+  control math). The addresses cluster into a contiguous settings block, a set of
+  scaled coefficients, and a handful of threshold/mode words — consistent with a
+  factory calibration / service surface — but attaching a specific functional
+  name to each word is the remaining step.
 
 ## Handoff
 
-With the C28x research environment of [`docs/56`](56-6000xp-dsp-ingest-vs-12000xp.md)
-set up against the DSP 0x2B image (`FAAB-xx2B_Para075`):
+With the docs/56 environment against DSP 0x2B:
 
-- **Resolve number → value.** Follow the message handler at word `0x94fb0` and
-  the read-back selector at word `0x92230` from the `number ≤ 99` check
-  (`0x94e8f`) through the shared selection helper to the DSP variable each number
-  reaches. Identify that variable by the other code that reads and writes it
-  (the method used elsewhere for DSP state).
-- **Read the pages.** Walk the 20 read-out formatters (`0x082643` … `0x084bf0`)
-  and recover the labels they print. Those labels name the observable signals
-  and are the most direct route to naming the settable numbers.
+- **Name each word.** For every target above, trace its *readers* in the
+  decompiled DSP (`FUN_…` that read it) to label its role, following the method
+  already used for DSP state elsewhere. Several (e.g. `0x127ae`, `0x11a5f`) already
+  point at specific reader functions.
+- **Label the read-out operations.** Walk the getter table at `0x0a3ad8` and the
+  ~20 dispatcher operations to name the signals the channel can report.
 
 ## Rerun
 
-Flatten the two images with the tools named in the Images table, then work them
-with the C28x setup of `docs/56`. The ARM App was read as STM32/Thumb with a
-disassembler; the DSP image is C28x. The addresses above are the entry points to
-start from.
+The docs/56 C28x environment builds here directly: fetch Ghidra 12.1.2 and the
+`outlandnish/ghidra-tms320c28x` module (the docs/56 recipe), compile Sleigh,
+apply `tools/ghidra/c28x-module-fixes.patch`, and import the DSP 0x2B image with
+`SetupF28377D.java CPU1` + `SeedFunctions.java`, base `0x80000`. Start from the
+dispatcher at word `0x94fb0`, the value-write handler `0x94bf0`, the write jump
+table at `0x0a4a14`, and the getter table at `0x0a3ad8`. The ARM App was read as
+STM32/Thumb for the HR 1111/1112 handlers named above.
