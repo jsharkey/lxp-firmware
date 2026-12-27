@@ -1400,7 +1400,7 @@ def compare_esphome(root, fields, models):
                         errors.append(f"{where}: the data has no such field at that register")
                         continue
                     published.add((space, hit["field"]))
-                    warn = [w["warn"] for b in behavior_of(models[m], space, reg) for w in b.get("on_write", []) if "warn" in w]
+                    warn = [w["warn"] for b in behavior_of(models[m], space, reg, want) for w in b.get("on_write", []) if "warn" in w]
                     if section in ("switch", "number", "select") and warn and item["id"] not in told:
                         errors.append(f"{where}: writing it needs a ⚠️ note for this model: {warn[0]}")
                     if "since" in hit and "older" not in hit:
