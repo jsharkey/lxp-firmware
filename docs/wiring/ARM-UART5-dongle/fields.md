@@ -12,13 +12,13 @@ Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual
 where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high
 to a very high.
 
-581 fields. 12000XP: 200 traced (an HMI attribute backed by a
+593 fields. 12000XP: 200 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 548 assessed, 253 traced (an LCD field backed by a
+18kPV: 559 assessed, 253 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 545 assessed, 105 traced (a segment-LCD field or setting whose
+6000XP: 556 assessed, 105 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
-XR 60: 537 assessed. It has no LCD, so nothing is traced, no home page exists
+XR 60: 548 assessed. It has no LCD, so nothing is traced, no home page exists
 and only a setting that the EG4 Connect app lists can be above medium
 (see provenance.md).
 Main overview (home) page: 24 fields on the 12000XP, 41 on the 18kPV,
@@ -215,10 +215,10 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 195 | GenVoltL1N | Generator L1 voltage | V | 0.1 | 1 | no | high | no | n/a (not served) | yes | high | no | n/a (not served) | HMI trace | no | no | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) | no | — | — | — | — | [generator](topics/generator.md) |
 | IR 196 | GenVoltL2N | Generator L2 voltage | V | 0.1 | 1 | no | high | no | n/a (not served) | yes | high | no | n/a (not served) | HMI trace | no | no | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) | no | — | — | — | — | [generator](topics/generator.md) |
 | IR 197-204 | PowerSlot | Internal power | W | 1 | 0 | no | low | no | n/a (not served) | no | low | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
-| IR 210 | Word210 | Quick charge time left | s; XR 60: — | 1; XR 60: — | 0; XR 60: — | no | high | no | n/a (not served) | no | high | no | low | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| IR 210 | QuickChargeRemaining | Quick charge time left | s; XR 60: — | 1; XR 60: — | 0; XR 60: — | no | high | no | n/a (not served) | no | high | no | low | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 211 | Peps_port | EPS port power | W | 1 | 0 | no | high | no | n/a (not served) | no | high | no | n/a (not served) | firmware trace + HMI label (untraced) | no | no | no | no | — | — | — | — | [load-power](topics/load-power.md) |
 | IR 212 | Pgrid_side | Grid-side load power | W | 1 | 0 | no | high | no | n/a (not served) | no | high | no | n/a (not served) | firmware trace + HMI label (untraced) | no | no | no | no | — | — | — | — | [load-power](topics/load-power.md) |
-| IR 213 | Word213 | Firmware update progress | bits | — | — | no | medium | no | n/a (not served) | no | medium | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| IR 213 | UpdateProgress | Firmware update progress | bits | — | — | no | medium | no | n/a (not served) | no | medium | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 232 | Psmart | Smart load power | W | 1 | 0 | yes | high | no | n/a (not served) | no | high (user override, provisional) | no | medium | HMI trace | no | no | no | no | — | — | — | — | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
 | IR 233 | Eaccouple_day | AC-couple energy today | kWh | 0.1 | 1 | no | high | no | n/a (not served) | no | high (user override, provisional) | no | low | firmware trace (placement only) | no | no | no | no | — | — | — | — | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
 | IR 234/235 | Eaccouple_all | AC-couple energy lifetime | kWh | 0.1 | 1 | no | high | no | n/a (not served) | no | high (user override, provisional) | no | low | firmware trace (placement only) | no | no | no | no | — | — | — | — | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
@@ -319,7 +319,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 21 b3 | FuncEn.LVRTEn | Low-voltage ride-through | bool | — | — | no | n/a (unused) | no | low | no | n/a (unused) | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
 | HR 21 b4 | FuncEn.AntiIslandEn | Anti-islanding | bool | — | — | no | low | no | low | no | low | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
 | HR 21 b5 | FuncEn.NeutralDetectEn | Neutral detection | bool | — | — | no | n/a (unused) | no | low | no | low | no | high | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
-| HR 21 b6 | FuncEn.GridOnPowerSSEn | Soft start on the grid | bool | — | — | no | low | no | low | no | low | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | Soft start on the grid | bool | — | — | no | low | no | medium | no | low | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
 | HR 21 b7 | FuncEn.ACChargeEn | AC charging | bool | — | — | no | n/a (unused) | yes | very high | no | n/a (unused) | no | high | HMI trace | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
 | HR 21 b8 | FuncEn.SWSeamlesslyEn | Seamless off-grid switching | bool | — | — | no | n/a (unused) | yes | very high | no | n/a (unused) | no | high | HMI trace | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
 | HR 21 b9 | FuncEn.SetToStandby | Normal or standby | enum | — | — | yes | very high | yes | very high | no | high | no | high | HMI trace | — | — | — | — | 6 | 3.4 | 6 | 3.4 | [function-switches](topics/function-switches.md) |
@@ -432,7 +432,8 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 110 b1 | FunctionEn1.ubFastZeroExport | Fast zero export | bool | — | — | no | low | yes | very high | no | n/a (unused) | no | high | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | Hybrid mode | bool | — | — | no | low (user override) | no | low | no | low (user override) | no | low | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
 | HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | PV CT ratio | enum | — | — | no | low | no | low | no | n/a (unused) | no | low | EG4-18KPV-12LV-Modbus-Protocol.pdf | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
-| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | Green function | bool | — | — | yes | high | no | low | no | high | no | low | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | Green function | bool | — | — | yes | high | no | n/a (other meaning) | no | high | no | low | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
+| HR 110 b14 | OffGridMode | Off-grid mode | bool | — | — | no | n/a (other meaning) | no | high | no | n/a (other meaning) | no | n/a (other meaning) | EG4 Connect app | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | Battery ECO | bool | — | — | yes | high | no | low | no | high | no | low | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | Micro-grid | bool | — | — | no | low | yes | very high | no | n/a (unused) | no | high | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
 | HR 110 b3 | FunctionEn1.ubBatShared | Shared battery | bool | — | — | yes | very high | yes | very high | no | high | no | medium | HMI trace | — | — | — | — | 3 | 3.3 | 3 | 3.3 | [function-switches](topics/function-switches.md) |
@@ -586,7 +587,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 232 | PeakShavingPower2 | Grid peak shaving, power 2 | kW | 0.1 | 1 | no | n/a (not served) | yes | high | no | n/a (not served) | no | high | HMI trace | — | — | — | — | — | 5 | — | 5 | [grid-power](topics/grid-power.md) |
 | HR 233 b0 | QuickChargeEnable | Quick charge, enable | bool | — | — | no | n/a (not served) | no | high | no | n/a (not served) | no | high | firmware trace | — | — | — | — | — | 3.5 | — | 3.5 | [diagnostics](topics/diagnostics.md) |
 | HR 233 b1 | BatteryBackupCharge | Battery backup | bool | — | — | no | n/a (not served) | no | high | no | n/a (not served) | no | n/a (other meaning) | firmware trace | — | — | — | — | — | 3.5 | — | 3.5 | [diagnostics](topics/diagnostics.md) |
-| HR 234 | HoldWord234 | Quick charge minutes | min | 1 | 0 | no | high | no | high | no | high | no | high name, medium unit | firmware trace | — | — | — | — | 6 | 5 | 6 | 5 | [diagnostics](topics/diagnostics.md) |
+| HR 234 | QuickChargeMinutes | Quick charge minutes | min | 1 | 0 | no | high | no | high | no | high | no | high name, medium unit | firmware trace | — | — | — | — | 6 | 5 | 6 | 5 | [diagnostics](topics/diagnostics.md) |
 | HR 235 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | HR 236 | HoldWord236 | Unknown setting 236 | — | 1 | 0 | no | n/a (not served) | no | low | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | 6 | — | 6 | [diagnostics](topics/diagnostics.md) |
 | HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | yes | high | no | high | no | high (user override) | no | high | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [generator](topics/generator.md) |
@@ -612,5 +613,16 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 258 b8-15 | GenT2StartMinute | Generator window 2 start, minute | min | 1 | 0 | no | medium | no | n/a (not served) | no | low | no | high | firmware trace | — | — | — | — | 6 | — | 6 | 6 | [generator](topics/generator.md) |
 | HR 259 b0-7 | GenT2EndHour | Generator window 2 end, hour | h | 1 | 0 | no | medium | no | n/a (not served) | no | low | no | high | firmware trace | — | — | — | — | 6 | — | 6 | 6 | [generator](topics/generator.md) |
 | HR 259 b8-15 | GenT2EndMinute | Generator window 2 end, minute | min | 1 | 0 | no | medium | no | n/a (not served) | no | low | no | high | firmware trace | — | — | — | — | 6 | — | 6 | 6 | [generator](topics/generator.md) |
+| HR 600 | ClearExitReasons | Clear the exit reasons | bool | — | — | no | medium | no | n/a (not served) | no | medium | no | — | firmware trace | — | — | — | — | — | — | — | — | [event-history](topics/event-history.md) |
+| HR 601 | BatVoltSampleDisable | Battery voltage sampling, disable | — | — | — | no | n/a (not served) | no | n/a (not served) | no | medium | no | — | Monitor Center | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| HR 602 | AFCIChannelMask | PV arc-fault channels | bits | — | — | no | medium | no | n/a (not served) | no | medium | no | — | firmware trace | — | — | — | — | — | — | — | — | [arc-fault](topics/arc-fault.md) |
+| HR 603 | FreqSelfAdaptEn | Frequency self-adaptation, enable | bool | — | — | no | low | no | n/a (not served) | no | medium | no | — | Monitor Center | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| HR 604 | HoldWord604 | Unknown setting 604 | —; 6000XP: % | —; 6000XP: 1 | —; 6000XP: 0 | no | low | no | n/a (not served) | no | low | no | — | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| HR 605 | HoldWord605 | Unknown switch 605 | —; 6000XP: bool | — | — | no | low | no | n/a (not served) | no | low | no | — | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| HR 606 | BatWarningBuzzerEn | Battery warning buzzer, enable | — | — | — | no | low | no | n/a (not served) | no | medium | no | — | Monitor Center | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| HR 607 | HoldWord607 | Unknown switch 607 | — | — | — | no | low | no | n/a (not served) | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| HR 608 | HoldWord608 | Unknown setting 608 | — | — | — | no | low | no | n/a (not served) | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| HR 609 | HoldWord609 | Unknown switch 609 | — | — | — | no | low | no | n/a (not served) | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| HR 610 | HoldWord610 | Unknown switch 610 | — | — | — | no | low | no | n/a (not served) | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | HR 10000-10007 | FEAT_EN[0..7] | running feature-enable mask | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | — | — | design (ours, not implemented) | — | — | — | — | — | — | — | — | [HR10000_10039-Daybreak-feature-control](HR10000_10039-Daybreak-feature-control.md) |
 | HR 10016 | FEAT_CMD | control-plane command (SAVE / RELOAD / CLEAR …) | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | — | — | design (ours, not implemented) | — | — | — | — | — | — | — | — | [HR10000_10039-Daybreak-feature-control](HR10000_10039-Daybreak-feature-control.md) |

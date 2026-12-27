@@ -5,7 +5,7 @@
 
 operating-state: IR 0
 faults: IR 6, IR 60-63
-event-history: IR 400-519, IR 600-899, IR 1000-1119
+event-history: IR 400-519, IR 600-899, IR 1000-1119, HR 600
 pv: IR 1-3, IR 7-9, HR 20, HR 22
 battery: IR 4-5, IR 10-11, IR 107
 battery-setup: HR 99-102, HR 106-109, HR 132-144, HR 147-151, HR 204, HR 227-228
@@ -26,14 +26,14 @@ ac-charge: HR 126-131, HR 158-161
 schedules: HR 64-89, HR 201
 discharge-limits: HR 104-105, HR 114-116, HR 118-119, HR 162-169, HR 202, HR 253-254
 ac-couple-smart-load: IR 77, IR 153, IR 232-235, HR 213-217, HR 220-223
-arc-fault: IR 140-152, HR 180
+arc-fault: IR 140-152, HR 180, HR 602
 parallel: IR 113, HR 112-113
 function-switches: HR 21, HR 110, HR 120
 function-switches-2: HR 179, HR 226
 identity: HR 0-10
 device-settings: HR 12-16
 commands: HR 11
-diagnostics: IR 68-70, IR 76, IR 78-80, IR 114-119, IR 139, IR 174, IR 197-204, IR 210, IR 213, IR 521-598, HR 170-175, HR 199-200, HR 224-225, HR 229-231, HR 233-236, HR 238-245, HR 248-252, HR 255
+diagnostics: IR 68-70, IR 76, IR 78-80, IR 114-119, IR 139, IR 174, IR 197-204, IR 210, IR 213, IR 521-598, HR 170-175, HR 199-200, HR 224-225, HR 229-231, HR 233-236, HR 238-245, HR 248-252, HR 255, HR 601, HR 603-610
 gridboss-smart-ports: IR 131, HR 20, HR 224-322, HR 2000-2107
 gridboss-voltages-powers: IR 1-41
 gridboss-energy: IR 42, IR 44, IR 46, IR 48, IR 50, IR 52, IR 54, IR 56, IR 58, IR 60, IR 62, IR 64, IR 66, IR 68-69, IR 72-73, IR 76-77, IR 80-81, IR 84-85, IR 88-89, IR 92-93, IR 96-97, IR 100-101, IR 104-105, IR 108-109, IR 112-113, IR 116-117

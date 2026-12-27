@@ -507,6 +507,16 @@ Not covered yet:
 | HR 320 | RestartRequest | Save and restart (command) | bool | 1 | 0 | no | low | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 321 | BusbarRating | Busbar current rating | A | 1 | 0 | no | high | Modbus 50-5000 (240) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 322 | PendingSaveMask | Settings waiting to be saved | bits | 1 | 0 | no | low | any value; not stored (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 601 | BatVoltSampleDisable | Battery voltage sampling, disable | — | — | — | no | n/a (not served) | — | Monitor Center | [diagnostics](topics/diagnostics.md) |
+| HR 602 | AFCIChannelMask | PV arc-fault channels | — | — | — | no | n/a (not served) | — | firmware trace | [arc-fault](topics/arc-fault.md) |
+| HR 603 | FreqSelfAdaptEn | Frequency self-adaptation, enable | — | — | — | no | n/a (not served) | — | Monitor Center | [diagnostics](topics/diagnostics.md) |
+| HR 604 | HoldWord604 | Unknown setting 604 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
+| HR 605 | HoldWord605 | Unknown switch 605 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
+| HR 606 | BatWarningBuzzerEn | Battery warning buzzer, enable | — | — | — | no | n/a (not served) | — | Monitor Center | [diagnostics](topics/diagnostics.md) |
+| HR 607 | HoldWord607 | Unknown switch 607 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
+| HR 608 | HoldWord608 | Unknown setting 608 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
+| HR 609 | HoldWord609 | Unknown switch 609 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
+| HR 610 | HoldWord610 | Unknown switch 610 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 2000-2001 | — | unnamed | — | — | — | no | — | — | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2002 | SmartPortMode_alias | Smart port modes (second address) | bits | 1 | 0 | no | high | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2003-2098 | SmartPort_alias | Smart port settings (second address) | — | — | — | no | medium | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |

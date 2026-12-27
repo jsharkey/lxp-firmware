@@ -3,6 +3,8 @@
 # Evidence: docs/75. A field that only these registers use is described under `fields` here.
 model: 18kPV
 HR:
+  226 b5: {since: 0x26, field: ForceStandby, unit: "bool", rating: low, range: {write: "0-1"}, note: "Read in the code, not run."}
+  226 b6: {since: 0x26, field: OfflineTimeoutEn, unit: "bool", rating: medium, range: {write: "0-1"}, note: "The time is in HR 229."}
   229: {since: 0x26, field: OfflineTimeout, unit: "h", scale: 0.1, decimals: 1, rating: high, range: {write: "1-65535"}, default: 360, needs: "HR 226 bit 6", note: "360 is 36 hours. EG4's name for it is HOLD_OFFLINE_TIMEOUT. Which port's requests count isn't traced."}
   231: {since: 0x2A, field: EPSVoltSet_copy, unit: "V", scale: 1, decimals: 0, rating: high, range: {write: "ignored"}, note: "Reads HR 90. From App 0x1C to 0x27 it is an internal word whose bit 0 is a command."}
   233 b3: {since: 0x21, field: WeeklyScheduleEn, unit: "bool", rating: high, range: {write: "0-1"}, default: 0, note: "The weekly schedule is HR 500-723. Set it before turning this on: a day left empty means that the function is off that day."}
@@ -53,7 +55,7 @@ HR:
   280: {since: 0x2A, field: ForcedDischgStopSOCP3, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, default: 20, note: "Not under HR 125."}
   335 b0-3: {since: 0x2A, field: MeterPortUse, unit: "enum", rating: medium, range: {write: "0-15"}, default: 0, note: "Codes 1 and 2 have no known use. As a production meter, only its energy totals are read (IR 252-255)."}
   335 b4-15: {since: 0x2A, field: HoldWord335_b4_15, rating: low, range: {write: "0-4095"}, default: 0, note: "Stored. A factory reset clears bits 4 and 5. No use was found."}
-  336: {since: 0x27, field: NormalRampRate, scale: 1, decimals: 0, rating: medium, range: {write: "1-1000"}, default: 1000, note: "Used with DSP 0x27 or later. A read of its code gives 0.1 % of the rated power per second. EG4's name for it is HOLD_NORMAL_RAMP_RATE."}
+  336: {since: 0x27, field: NormalRampRate, unit: "%/s", scale: 0.1, decimals: 1, rating: medium, range: {write: "1-1000"}, default: 1000, note: "Used with DSP 0x27 or later. The unit comes from reading its code. EG4's name for it is HOLD_NORMAL_RAMP_RATE."}
   337: {since: 0x2A, field: ChgFirstPowerP2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
   338: {since: 0x2A, field: ChgFirstPowerP3, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
   339: {since: 0x2A, field: ChgFirstStopVoltP2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "480-590"}, default: 560, note: "It starts again HR 254 lower."}
@@ -178,6 +180,8 @@ IR:
   1004-1026: {since: 0x2A, field: SelfTestValues, unit: "raw", rating: low, note: "Step 1 has the battery voltage and SOC, step 2 the grid voltages and frequency, step 3 and 4 the PV voltages."}
 # App 0x1B has these numbers already: better entries, or first ones for not_assessed. Not version-only, so drop `since` when merging.
 fields:
+  ForceStandby: {name: "Force standby", description: "Puts the inverter in standby.", topic: function-switches-2, source: "firmware trace"}
+  OfflineTimeoutEn: {name: "Offline timeout, enable", description: "Goes to standby when no Modbus request has come for the set time.", topic: function-switches-2, source: "firmware trace"}
   OfflineTimeout:
     name: "Offline timeout"
     description: "How long the inverter keeps running without a Modbus request before it goes to standby, when that is switched on. It starts again at the second request."
@@ -916,11 +920,6 @@ fields:
     name: "DSP debug console: transfer state"
     description: "How far the last message and its answer are."
     topic: "diagnostics"
-    source: "firmware trace"
-  QuickChargeRemaining:
-    name: "Quick charge, time left"
-    description: "Seconds until the running quick charge ends."
-    topic: "battery-setup"
     source: "firmware trace"
   GenStartReason:
     name: "Generator start reason"

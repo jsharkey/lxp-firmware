@@ -608,7 +608,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | bool | — | — | — | — | 0-1 | 0 | low | 6 | Reaches the DSP, which never tests it in any version we have. |
-| 18kPV | bool | — | — | — | — | 0-1 | 0 | low | 3.4 | The DSP ramps the power up (HR 63) only while it is set. |
+| 18kPV | bool | — | — | — | — | 0-1 | 0 | medium | 3.4 | The DSP ramps the power up (HR 63) only while it is set. |
 | 6000XP | bool | — | — | — | — | 0-1 | 0 | low | 6 |  |
 | XR 60 | bool | — | — | — | — | 0-1 | 1 | medium | 3.4 |  |
 | GridBOSS | — | — | — | — | — | 0-1 | 1 | n/a (inherited) | — |  |
@@ -2040,7 +2040,6 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | bool | — | — | — | — | 0-1 | 0 | high | 3 |  |
-| 18kPV | bool | — | — | — | — | 0-1 | 0 | low | 3.3 | Stored, but on no screen. EG4 Connect calls it Off-Grid Mode. The DSP uses it as an off-grid mode, only in versions 0x12-0x25. From 0x26 HR 226 bits 11-12 = 1 do that, and the App uses this bit with the windows in HR 269-274. |
 | 6000XP | bool | — | — | — | — | 0-1 | 0 | high | 3 |  |
 | XR 60 | bool | — | — | — | — | 0-1 | 0 | low | 3.3 | EG4 Connect calls it Off-Grid Mode. |
 | GridBOSS | — | — | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
@@ -2056,6 +2055,14 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 6000XP | bool | — | — | — | — | 0-1 | 0 | high | 3 |  |
 | XR 60 | bool | — | — | — | — | 0-1 | 0 | low | 3.3 |  |
 | GridBOSS | — | — | — | — | — | 0-1 | 0 | n/a (inherited) | — |  |
+
+## HR 110 b14: Off-grid mode
+
+`OffGridMode`. Runs the inverter as if it had no grid. The Modbus PDF doesn't name this bit.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 18kPV | bool | — | — | — | — | 0-1 | 0 | high | 3.3 | On no screen. With DSP 0x12-0x25 it works all day. From App 0x26 only in the time windows of HR 269-274, which cover the whole day by default. The other models have the green function here. |
 
 ## HR 111: Send stored history (command)
 
@@ -2225,13 +2232,13 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 ## HR 120 b1-3: AC charge waits for the start threshold
 
-`ACChargeWaitForStart`. Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning.
+`ACChargeWaitForStart`. Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158), at any hour, or follows the time windows. These are the Modbus PDF's ACChargeType bits, with another meaning.
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | option | 0-1 | — | — | 0-2 | 0-7 | 0 | high | 6 | 2-7 act as 0. HR 179 bit 9 picks SOC or voltage. |
+| 18kPV | option | 0-1 | — | — | 0-2 | 0-7 | 0 | high | 6 | With 0 the battery charges inside the time windows, HR 68-73. With 1 the windows don't count: it charges at any hour, once the start threshold is reached. 2-7 act as 0, but from App 0x20 2 means both, the windows and the start threshold. HR 179 bit 9 picks SOC or voltage. |
 
-- **18kPV:** 0 = charge whenever below the stop limit; 1 = wait for the start threshold
+- **18kPV:** 0 = in the time windows, whenever below the stop limit; 1 = at any time, once at the start threshold
 
 ## HR 121: Q(V) curve, Q2
 
@@ -3701,7 +3708,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 ## HR 234: Quick charge minutes
 
-`HoldWord234`. How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE.
+`QuickChargeMinutes`. How many minutes of the quick charge are left, which also sets how long it lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE.
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -4229,6 +4236,100 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | GridBOSS | 1 bits | — | — | — | — | any value; not stored | 0 | low | — |  |
+
+## HR 600: Clear the exit reasons
+
+`ClearExitReasons`. Clears both exit reasons, over and over, until 0 is written. Leave it at 0, as it removes what you need to find out why the inverter stopped. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | — | — | 0-1 | 0 | medium | — | IR 600-603 stay as they are. |
+| 6000XP | bool | — | — | — | — | 0-1 | 0 | medium | — | IR 600-603 stay as they are. |
+
+## HR 601: Battery voltage sampling, disable
+
+`BatVoltSampleDisable`. EG4's website calls it HOLD_BATT_VOLT_SAMPLE_DISABLE. What it does isn't traced.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 6000XP | — | — | — | 0-2 | — | — | 0 | medium | — |  |
+
+## HR 602: PV arc-fault channels
+
+`AFCIChannelMask`. Which PV inputs can raise the arc-fault alarm, one bit per channel. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12000XP | bits | — | — | — | — | 1-15 | 10 | medium | — | Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm. |
+| 6000XP | bits | — | — | — | — | 1-15 | 10 | medium | — | Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm. |
+
+## HR 603: Frequency self-adaptation, enable
+
+`FreqSelfAdaptEn`. EG4's website calls it FUNC_FREQUENCY_SELF_ADAPTATION_EN. What it does isn't traced.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12000XP | bool | — | — | — | — | — | — | low | — | The name is from the 6000XP's page. |
+| 6000XP | bool | — | — | — | — | 0-1 | 0 | medium | — |  |
+
+## HR 604: Unknown setting 604
+
+`HoldWord604`. A stored percentage. What for is not known. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | — | — | — | low | — |  |
+| 6000XP | 1 % | — | — | — | — | 0-100 | — | low | — | HR 24 held it before App 0x0D. |
+
+## HR 605: Unknown switch 605
+
+`HoldWord605`. A stored setting. What for is not known. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | — | — | — | low | — |  |
+| 6000XP | bool | — | — | — | — | 0-1 | — | low | — |  |
+
+## HR 606: Battery warning buzzer, enable
+
+`BatWarningBuzzerEn`. EG4's website calls it FUNC_BATTERY_WARNING_BUZZER_EN. What it does isn't traced.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | — | 0-255 | — | low | — | Goes to the DSP. The name is from the 6000XP's page. |
+| 6000XP | — | — | — | — | — | 0-255 | 0 | medium | — |  |
+
+## HR 607: Unknown switch 607
+
+`HoldWord607`. The same bit as HR 17 bit 2. What for is not known. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | — | 0-1 | — | low | — | Goes to the DSP. |
+
+## HR 608: Unknown setting 608
+
+`HoldWord608`. A stored setting that goes to the DSP. What for is not known. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | — | 0-200 | 50 | low | — |  |
+
+## HR 609: Unknown switch 609
+
+`HoldWord609`. A stored setting that goes to the DSP. What for is not known. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | — | 0-1 | — | low | — |  |
+
+## HR 610: Unknown switch 610
+
+`HoldWord610`. A stored setting. What for is not known. The name is ours.
+
+| model | unit | screen | manual | site | app | write | default | rating | order | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 12000XP | — | — | — | — | — | 0-1 | — | low | — |  |
 
 ## HR 2002: Smart port modes (second address)
 

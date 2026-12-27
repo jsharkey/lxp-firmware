@@ -46,7 +46,7 @@ Where it goes further, the firmware refuses the excess. Most are one step at the
 | register | what it is | how far we got |
 |---|---|---|
 | HR 256-259 | two generator run windows. Hour in the low byte, minute in the high byte | ✅ served on the XR 60, 12000XP and 6000XP, limits 0-23 h and 0-59 min. 📖 On the XR 60 the firmware compares them with its clock. ⚠️ The app lists them for the 18kPV, whose `FAAB-1Bxx` doesn't serve them ([generator](wiring/ARM-UART5-dongle/topics/generator.md)) |
-| HR 233 bit 0 | quick charge, enable | ✅ XR 60 and 18kPV: on sets HR 234 to 60, off sets it to 0. That a charge starts isn't shown |
+| HR 233 bit 0 | quick charge, enable | ✅ XR 60 and 18kPV: on sets HR 234 to 60, off sets it to 0. On the 18kPV it charges from the grid until HR 234 is 0; on the XR 60 that a charge starts isn't shown |
 | HR 234 | quick charge minutes | ✅ writable only while HR 233 bit 0 is on. We had said that the 18kPV refuses every write |
 | HR 226 bit 10 | GridBOSS enable, on the XR 60 and 18kPV | 📖 stored, and read in many places on the XR 60. What it switches isn't traced |
 
@@ -60,7 +60,8 @@ It also settled the XR 60's CT ratio codes (HR 110 bits 5-6): 0 = 1000:1, 1 = 30
 | HR 177 generator rated power, GridBOSS | ⚠️ whole W, up to 65535 | 0.1 kW, and only the low byte exists |
 | HR 179 bit 3, XR 60 and 18kPV | ⚠️ Export PV Only | battery wake-up, from the Modbus PDF. Nothing we traced settles it, so it is rated conflict |
 | HR 203 grid regulation, XR 60 and 18kPV | ⚠️ 3 Puerto Rico, 4 Kauai, 5 Brazil | 3 South Africa, 4 General, 5 Puerto Rico, 6 Kauai. The 18kPV's come from its screen |
-| HR 110 bit 14, XR 60 and 18kPV | 🟡 Off-Grid Mode | Green function, from the other models. Still low |
+| HR 110 bit 14, XR 60 | 🟡 Off-Grid Mode | Green function, from the other models. Still low |
+| HR 110 bit 14, 18kPV | ✅ Off-Grid Mode | the same: our trace of the DSP and of App 0x26 agrees, so it is high |
 | HR 67 end SOC and HR 145 output priority, 6000XP and 12000XP | ⚠️ lists them | not served |
 | HR 2102 bit 0, GridBOSS | 🟡 installation location: 0 at the meter, 1 at the main panel | `InverterCommBypass`. Still low |
 

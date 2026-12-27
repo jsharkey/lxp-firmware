@@ -213,6 +213,14 @@ changes:
     client: false
     proof: static
     evidence: "ind0034 against eu0308, writer list"
+  - reg: "HR 120 b1-3"
+    at: 0x20
+    kind: added
+    before: "2 acts as 0: charges in the time windows, whenever below the stop limit."
+    now: "2 charges in the time windows, once the battery is at the start threshold."
+    client: true
+    proof: static
+    evidence: "AC-charge task of 1E, 1F, 20, 21, 25 and 27 read; every value run at hours inside and outside the windows on 1B and 2A"
   - reg: "IR 77 b3-7"
     at: 0x20
     kind: added
@@ -2588,7 +2596,6 @@ open:
   - {reg: "IR 62 b2", why: "no ARM code sets it from 0x0D on by a constant; whether the DSP's state frame does isn't checked"}
   - {reg: "IR 79 b8-15, 105, 148, 149, 185", why: "The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte."}
   - {reg: "IR 80-84, 96-106", why: "new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that"}
-  - {reg: "IR 85-94", why: "served from the battery's messages, a different set per brand; their field meaning isn't traced"}
   - {reg: "IR 24, 114, 170", why: "the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load"}
   - {reg: "IR 186-499", why: "the words that the holding-register serializer leaves behind per version weren't measured here"}
   - {reg: "HR 225", why: "The password of a protected page of the screen (docs/75). The comparison was run on 0x2A and read on 0x1B and 0x27."}
@@ -2604,8 +2611,8 @@ open:
   - {reg: "HR 0 b5-7, 1 b3, 11, 17-19, 170", why: "The code depends on the unit serial number. Only the condition was established; the calculation was not reproduced and nothing was tried on a live unit."}
   - {reg: "HR 668-723", why: "With HR 233 b3 on, the daily windows are ignored (run for AC charge, charge first and forced discharge). For peak shaving this was only read."}
   - {reg: "HR 40000-41194, 50000-51014", why: "Accepted numbers proven per version; the mapping of each SunSpec number to a setting was only sampled."}
-  - {reg: "IR 90, 91, 92, 93, 94, 95, 96, 80, 83, 85, 86, 87, 88, 89, 77, 56, 57, 58, 59", why: "They get flag bytes and echoes of config words in record 5 bytes 0x14-0x19 through App code. The DSP side is the same except for bits added at 0x1E; the meaning of each bit isn't decoded."}
-  - {reg: "IR 14, 21, 22, 6", why: "The codes aren't decoded into text. They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed."}
+  - {reg: "IR 80, 83, 85-96, 77, 56-59", why: "The bits are listed for App 0x1B (docs/72, docs/74). The DSP side is the same except for bits added at 0x1E, which weren't listed one by one. IR 85-94 depend on the battery brand, and brands whose firmware we don't have stay open."}
+  - {reg: "IR 14, 21, 22", why: "They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed."}
   - {reg: "HR 231", why: "App 0x1C sends it in block 7; from App 0x1E the bytes are flags of the ARM. xx1C stores the word; what it does wasn't traced."}
   - {reg: "HR 21 b6", why: "From 0x1C the soft start is skipped under one more internal flag, whose source isn't traced."}
-  - {reg: "IR 62-63 b30", why: "Read as a connect timeout from the code. The exact texts in the vendor's lists weren't matched to it."}
+  - {reg: "IR 62-63 b30", why: "On DSP 0x2B: a GridBOSS didn't take the unit in time (docs/74, read only). DSP 0x1C never sets it. In which version it starts wasn't checked."}

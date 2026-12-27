@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 140-152, HR 180; 6000XP IR 144, HR 180; XR 60 IR 150-152; GridBOSS IR 140-152.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 140-152, HR 180, 602; 6000XP IR 144, HR 180, 602; XR 60 IR 150-152; GridBOSS IR 140-152.
 
 **Also on this subject:**
 
@@ -49,6 +49,7 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 180 | AFCIArcThreshold | Arc threshold | An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148. **12000XP:** A restart resets 0, and anything from 32768, to 150. **18kPV:** No effect on App 0x0D-0x23. On 0x2A it is read-only and follows the arc-fault board. **XR 60:** 0 until HR 1000 is set: then 40 for 1 and 10 for 2. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 602 | AFCIChannelMask | PV arc-fault channels | Which PV inputs can raise the arc-fault alarm, one bit per channel. The name is ours. **12000XP:** Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm. **6000XP:** Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm. **18kPV/GridBOSS:** Not served. | firmware trace |
 
 <!-- End of the generated part. -->
 
@@ -101,6 +102,7 @@
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 180 | AFCIArcThreshold | — | 1 | 0 | no | medium | Modbus 0-65535 (150) |
+| HR 602 | AFCIChannelMask | bits | — | — | no | medium | Modbus 1-15 (10) |
 
 <!-- End of the generated part. -->
 
@@ -226,6 +228,7 @@ board read against the dongle, with its datasheet for the unit.
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 180 | AFCIArcThreshold | — | 1 | 0 | no | n/a (unused) | Modbus 0-65535 (100) |
+| HR 602 | AFCIChannelMask | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
 
@@ -316,6 +319,7 @@ processor. Whether a bit left at 1 holds off a later arc fault is therefore unkn
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 180 | AFCIArcThreshold | — | 1 | 0 | no | low | Modbus 0-65535 (150) |
+| HR 602 | AFCIChannelMask | bits | — | — | no | medium | Modbus 1-15 (10) |
 
 <!-- End of the generated part. -->
 
@@ -412,6 +416,7 @@ The segment LCD (`tools/seg6k.py`) shows none of the values, only the warning co
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 180 | AFCIArcThreshold | — | — | — | no | low | any value; not stored (0) |
+| HR 602 | AFCIChannelMask | — | — | — | no | — | — |
 
 <!-- End of the generated part. -->
 
@@ -466,6 +471,7 @@ The segment LCD (`tools/seg6k.py`) shows none of the values, only the warning co
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 180 | AFCIArcThreshold | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 602 | AFCIChannelMask | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
 

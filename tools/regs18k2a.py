@@ -3,7 +3,7 @@
 Runs the settings that the 18kPV got after App 0x1B in the factory App 0x2A (read-only RE tool).
 
     REGVER_DIR=... python3 tools/regs18k2a.py [limits] [linked] [weekly] [windows] [quick] [password] [selftest]
-                         [readings] [offline] [meterct] [firststart]
+                         [readings] [offline] [meterct] [firststart] [types]
 
 With no argument it runs everything, in about 10 seconds. $REGVER_DIR is laid out as for tools/regver.py and must hold
 img/, refs/ and dec/ of lux0860 (App 0x1B, whose handlers are the starting point) and lux1452 (App 0x2A). The images
@@ -21,6 +21,7 @@ are proprietary: keep that directory outside the repo.
     offline   HR 229 with HR 226 b6: how long without a Modbus request until the unit goes to standby
     meterct   func 0x10 at HR 248-251: the accepted values, and the answer at each stage of passing them to the meter
     firststart  HR 264-266: filled from the clock when blank
+    types     HR 120 bits 1-3: when AC charge starts, inside a window and outside all of them, for each value
 
 The battery, clock and mode variables are written to RAM and each scheduler task is called by itself. So the
 decisions are the factory's, but what the DSP does with them is not part of this.
@@ -346,8 +347,17 @@ def firststart(app):
     app.reset()
 
 
+def types(app):
+    for kind in range(8):
+        app.reset()
+        app.put((21, app.get(21) | 0x80), (120, kind << 1), (67, 90), (160, 15), (351, 60), (349, 16), *((68 + i, t) for i, t in enumerate(TIMES)))
+        print(f"HR 120 b1-3 = {kind}, SOC falling:", "; ".join(
+            f"{name}: {app.sweep(AC_CHARGE, STATE, hour, down=True)}" for name, hour in (("no window", 0), ("window 1", 1), ("window 2", 3))))
+    app.reset()
+
+
 if __name__ == "__main__":
-    every = (limits, linked, weekly, windows, quick, password, selftest, readings, offline, meterct, firststart)
+    every = (limits, linked, weekly, windows, quick, password, selftest, readings, offline, meterct, firststart, types)
     wanted = sys.argv[1:] or [f.__name__ for f in every]
     if set(wanted) - {f.__name__ for f in every}:
         sys.exit(__doc__)

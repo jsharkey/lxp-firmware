@@ -123,6 +123,7 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | IR 125-126, 174 | The bits are listed for App 0x07 (docs/71). IR 125 bit 15 is the generator charging window, whose settings HR 256-259 are new on 07, and IR 174 bit 8, new on 07, copies an input contact. The other bits agree in the runs but weren't compared one by one. |
 | IR 577-578 | Constants 27 and 0 on App 0x07. Older versions weren't run. |
 | IR 14, 90-93, 532-535 | Flag words. The bits are listed for App 0x07 and DSP 0x09 (docs/71). Which of them older versions lack wasn't compared one by one. |
+| HR 600 | Run on App 0x07 with DSP 0x09 only (docs/73). Other versions weren't checked. |
 
 ## 18kPV
 
@@ -248,6 +249,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 119 | 0x16 (0x13 is still old) | default | 0. | -400 (65136). | emulated |
 | HR 120 | 0x0E | new | A write is acknowledged and not stored. | 0-255 stored. Bits 1-3 (AC charge type, generator charge type) are used. | emulated |
 | HR 120 | 0x18 | when it applies | Above 255 refused. | Accepted, and only the low byte is kept. | emulated |
+| HR 120 b1-3 | 0x20 | new | 2 acts as 0: charges in the time windows, whenever below the stop limit. | 2 charges in the time windows, once the battery is at the start threshold. | static |
 | HR 126-129 | 0x0E | new | A write is acknowledged and not stored. | Any word is stored and used (optimal charge time table). | emulated |
 | HR 126-131 | 0x0E | when it applies | A func 0x10 write is refused | Func 0x10 also takes these six registers in one write | emulated |
 | HR 130-131 | 0x0E | new | write refused (exception), a read gives 0 or repeats the value before it. | Any word is stored and used (optimal charge time table). | emulated |
@@ -451,7 +453,6 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 62 b2 | no ARM code sets it from 0x0D on by a constant; whether the DSP's state frame does isn't checked |
 | IR 79 b8-15, 105, 148, 149, 185 | The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte. |
 | IR 80-84, 96-106 | new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that |
-| IR 85-94 | served from the battery's messages, a different set per brand; their field meaning isn't traced |
 | IR 24, 114, 170 | the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load |
 | IR 186-499 | the words that the holding-register serializer leaves behind per version weren't measured here |
 | HR 225 | The password of a protected page of the screen (docs/75). The comparison was run on 0x2A and read on 0x1B and 0x27. |
@@ -467,11 +468,11 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 0 b5-7, 1 b3, 11, 17-19, 170 | The code depends on the unit serial number. Only the condition was established; the calculation was not reproduced and nothing was tried on a live unit. |
 | HR 668-723 | With HR 233 b3 on, the daily windows are ignored (run for AC charge, charge first and forced discharge). For peak shaving this was only read. |
 | HR 40000-41194, 50000-51014 | Accepted numbers proven per version; the mapping of each SunSpec number to a setting was only sampled. |
-| IR 90, 91, 92, 93, 94, 95, 96, 80, 83, 85, 86, 87, 88, 89, 77, 56, 57, 58, 59 | They get flag bytes and echoes of config words in record 5 bytes 0x14-0x19 through App code. The DSP side is the same except for bits added at 0x1E; the meaning of each bit isn't decoded. |
-| IR 14, 21, 22, 6 | The codes aren't decoded into text. They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed. |
+| IR 80, 83, 85-96, 77, 56-59 | The bits are listed for App 0x1B (docs/72, docs/74). The DSP side is the same except for bits added at 0x1E, which weren't listed one by one. IR 85-94 depend on the battery brand, and brands whose firmware we don't have stay open. |
+| IR 14, 21, 22 | They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed. |
 | HR 231 | App 0x1C sends it in block 7; from App 0x1E the bytes are flags of the ARM. xx1C stores the word; what it does wasn't traced. |
 | HR 21 b6 | From 0x1C the soft start is skipped under one more internal flag, whose source isn't traced. |
-| IR 62-63 b30 | Read as a connect timeout from the code. The exact texts in the vendor's lists weren't matched to it. |
+| IR 62-63 b30 | On DSP 0x2B: a GridBOSS didn't take the unit in time (docs/74, read only). DSP 0x1C never sets it. In which version it starts wasn't checked. |
 
 ## 6000XP
 
@@ -639,6 +640,7 @@ Reference: `ccaa-xx12xx_comm_250806`. Checked: App 0A, 0B, 0C, 0D, 10, 12, 14, 1
 | IR 210, 213, 583, 586-587 | same variable and transform (emulated); writers read as the same logic with field moves, not run on every pair |
 | IR 14, 90-93, 532-535, 585, 589 | Flag words. Their setters were compared, and the changes named above are the main ones. The bits are listed for App and DSP 0x12 (docs/71), not one by one for each version. IR 585 and 589 are frame header bytes 0x11-0x13: 0x11 holds one flag bit up to DSP 0x0D and a full byte from 0x0E, and 0x12 and 0x13 are sent from DSP 0x12 on. |
 | HR 23-24 | App 0x14 still sends single bytes and App 0x15 words, like the DSPs of the same number. That a unit always gets a matching pair is assumed |
+| HR 600 | Run on App 0x12 with DSP 0x12 only (docs/73). Other versions weren't checked. |
 
 ## XR 60
 

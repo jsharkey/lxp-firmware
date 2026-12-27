@@ -1170,3 +1170,4 @@ open:
   - {reg: "IR 210, 213, 583, 586-587", why: "same variable and transform (emulated); writers read as the same logic with field moves, not run on every pair"}
   - {reg: "IR 14, 90-93, 532-535, 585, 589", why: "Flag words. Their setters were compared, and the changes named above are the main ones. The bits are listed for App and DSP 0x12 (docs/71), not one by one for each version. IR 585 and 589 are frame header bytes 0x11-0x13: 0x11 holds one flag bit up to DSP 0x0D and a full byte from 0x0E, and 0x12 and 0x13 are sent from DSP 0x12 on."}
   - {reg: "HR 23-24", why: "App 0x14 still sends single bytes and App 0x15 words, like the DSPs of the same number. That a unit always gets a matching pair is assumed"}
+  - {reg: "HR 600", why: "Run on App 0x12 with DSP 0x12 only (docs/73). Other versions weren't checked."}

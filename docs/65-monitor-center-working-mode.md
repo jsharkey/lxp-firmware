@@ -357,7 +357,7 @@ Names for registers that were unknown to us, or that no EG4 source had named. Th
 | HR 163, 165 | `HOLD_BATTERY_WARNING_RECOVERY_VOLTAGE`, `..._SOC` | 0. Served on no model |
 | HR 166, 167 | `HOLD_BATTERY_LOW_TO_UTILITY_VOLTAGE`, `..._SOC` | 0. Served on no model |
 | HR 229 | `HOLD_OFFLINE_TIMEOUT` | our `HoldWord229`. Raw 360, shown as 36, so a scale of 0.1. The unit isn't given. On a GridBOSS HR 229 is the port switches |
-| HR 234 | `SNA_HOLD_QUICK_CHARGE_MINUTE` | our `HoldWord234`. 0. The firmware refuses writes, which would fit a count of minutes left |
+| HR 234 | `SNA_HOLD_QUICK_CHARGE_MINUTE` | our `QuickChargeMinutes`. 0. The firmware refuses writes, which would fit a count of minutes left |
 | HR 261 | `HOLD_DISCHG_RECOVERY_LAG_SOC`, `..._VOLT` | 0. Both names come from the one word |
 | HR 370-375 | `HOLD_SMART_LOAD_START_HOUR_1`, `..._MINUTE_1` and so on | three smart-load windows, start then end, hour and minute in one word. All zero |
 | HR 376 | `BIT_LITHIUM_TYPE_2` | a second lithium brand. 0 |

@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 78-79, 114, 139, 174, 197-204, 210, 213, 521-598, HR 170, 229, 231, 233-234, 236, 238-242, 248-252; 6000XP IR 80, 174, 197-204, 210, 213, 555-557, 581-589, HR 170, 224-225, 233-235, 255; XR 60 IR 80; GridBOSS IR 139, 521-554, 594.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 78-79, 114, 139, 174, 197-204, 210, 213, 521-598, HR 170, 229, 231, 233-234, 236, 238-242, 248-252, 601, 603-610; 6000XP IR 80, 174, 197-204, 210, 213, 555-557, 581-589, HR 170, 224-225, 233-235, 255, 603-609; XR 60 IR 80; GridBOSS IR 139, 521-554, 594.
 
 **Also on this subject:**
 
@@ -31,8 +31,8 @@
 | IR 174 | StatusBits174 | 12000XP, 18kPV (unconfirmed), 6000XP | Internal status bits | Internal status bits. Bit 8 copies an input contact, bit 9 is on while the generator start contact is closed, bit 15 is set at boot. The name is ours. **12000XP:** Bit 15 is set at boot. Bit 8 copies an internal flag. | firmware trace |
 | IR 174 | DspSettingsFail | XR 60 | DSP settings failures | How often the ARM gave up after sending its settings to the DSP 8 times without a match. Known from the code only. The name is ours. | firmware trace |
 | IR 197-204 | PowerSlot | all | Internal power | Power per leg, as the DSP sends it. 197-198: inverter output, L1 and L2. 199-200: the same while power flows in. 201-202: grid export. 203-204: grid import. That each pair is L1 and L2 is inferred. The name is ours. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 210 | Word210 | all | Quick charge time left | Quick-charge time left, in seconds. HR 234 holds it in minutes. **XR 60:** Always 0: nothing was found that writes it. **18kPV:** Not served. | firmware trace |
-| IR 213 | Word213 | all | Firmware update progress | Progress of a firmware update. Bits 0-3 the target, bits 4-7 the stage, bits 8-14 percent, bit 15 set while it runs. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 210 | QuickChargeRemaining | all | Quick charge time left | Quick-charge time left, in seconds. HR 234 holds it in minutes. **XR 60:** Always 0: nothing was found that writes it. **18kPV:** Not served. | firmware trace |
+| IR 213 | UpdateProgress | all | Firmware update progress | Progress of a firmware update. Bits 0-3 the target, bits 4-7 the stage, bits 8-14 percent, bit 15 set while it runs. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 521-553, 555-563, 577-581, 584-589, 594-597 | EngineeringWord | all | Internal engineering word | An internal word, for diagnosis only. The register file lists where each comes from. Two are understood: IR 583 is the signed Smart Load port power in W, and bit 2 of IR 597 says that the port has engaged. The name is ours. **18kPV:** Not served. | firmware trace |
 | IR 554 | VbusN | all | Negative half-bus voltage | Voltage of the negative half of the DC bus. **18kPV/XR 60:** Not served. | HMI trace |
 | IR 564-567 | BatMakerName | all | Battery maker's name | The first 8 characters of the name that the battery sends over CAN. Two ASCII characters per register, the first in the low byte. **18kPV:** Not served. | firmware trace |
@@ -54,11 +54,20 @@
 | HR 229 | HoldWord229 | all | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced. **18kPV/XR 60:** Not served. | firmware trace |
 | HR 233 b0 | QuickChargeEnable | all | Quick charge, enable | Starts a quick charge of the battery. The time is in HR 234. **12000XP/6000XP:** Not served. | firmware trace |
 | HR 233 b1 | BatteryBackupCharge | 12000XP, 18kPV, 6000XP | Battery backup | Charges the battery from the grid at once, up to a full battery. **18kPV:** ⚠️ Turning it on also sets HR 67 to 100, or HR 159 to 57.6 V, and ends a quick charge. **12000XP/6000XP:** Not served. | firmware trace |
-| HR 234 | HoldWord234 | all | Quick charge minutes | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** IR 210 counts it down, in seconds. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A). **6000XP:** IR 210 counts it down, in seconds. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
+| HR 234 | QuickChargeMinutes | all | Quick charge minutes | How many minutes of the quick charge are left, which also sets how long it lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** IR 210 counts it down, in seconds. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A). **6000XP:** IR 210 counts it down, in seconds. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
 | HR 236 | HoldWord236 | all | Unknown setting 236 | A multiplier that the DSP uses together with the second battery capacity setting. What for is not known. The name is ours. **18kPV:** The DSP uses it only with HR 204. **12000XP/6000XP:** Not served. | firmware trace |
 | HR 241 | HoldWord241 | all | Unknown switch 241 | The opposite of one unnamed function switch. The name is ours. **18kPV:** 1 clears HR 110 bit 10 and 0 sets it. Higher values are answered but not stored. **12000XP/6000XP:** Not served. | firmware trace |
 | HR 242 | NeutralFaultVolt | all | Neutral fault voltage limit | The voltage at which the inverter reports a neutral fault (E023). **18kPV:** Used with DSP 0x1B or later; before, the limit was 30.0 V. ⚠️ A write is not checked. **12000XP/6000XP:** Not served. | firmware trace |
 | HR 255 | HoldWord255 | all | Unknown setting 255 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime byte. **6000XP:** A runtime byte. Refuses every write. **18kPV/XR 60:** Not served. | firmware trace |
+| HR 601 | BatVoltSampleDisable | all | Battery voltage sampling, disable | EG4's website calls it HOLD_BATT_VOLT_SAMPLE_DISABLE. What it does isn't traced. **12000XP/18kPV/GridBOSS:** Not served. | Monitor Center |
+| HR 603 | FreqSelfAdaptEn | all | Frequency self-adaptation, enable | EG4's website calls it FUNC_FREQUENCY_SELF_ADAPTATION_EN. What it does isn't traced. **12000XP:** The name is from the 6000XP's page. **18kPV/GridBOSS:** Not served. | Monitor Center |
+| HR 604 | HoldWord604 | all | Unknown setting 604 | A stored percentage. What for is not known. The name is ours. **6000XP:** HR 24 held it before App 0x0D. **18kPV/GridBOSS:** Not served. | firmware trace |
+| HR 605 | HoldWord605 | all | Unknown switch 605 | A stored setting. What for is not known. The name is ours. **18kPV/GridBOSS:** Not served. | firmware trace |
+| HR 606 | BatWarningBuzzerEn | all | Battery warning buzzer, enable | EG4's website calls it FUNC_BATTERY_WARNING_BUZZER_EN. What it does isn't traced. **12000XP:** Goes to the DSP. The name is from the 6000XP's page. **18kPV/GridBOSS:** Not served. | Monitor Center |
+| HR 607 | HoldWord607 | all | Unknown switch 607 | The same bit as HR 17 bit 2. What for is not known. The name is ours. **12000XP:** Goes to the DSP. **18kPV/6000XP/GridBOSS:** Not served. | firmware trace |
+| HR 608 | HoldWord608 | all | Unknown setting 608 | A stored setting that goes to the DSP. What for is not known. The name is ours. **18kPV/6000XP/GridBOSS:** Not served. | firmware trace |
+| HR 609 | HoldWord609 | all | Unknown switch 609 | A stored setting that goes to the DSP. What for is not known. The name is ours. **18kPV/6000XP/GridBOSS:** Not served. | firmware trace |
+| HR 610 | HoldWord610 | all | Unknown switch 610 | A stored setting. What for is not known. The name is ours. **18kPV/6000XP/GridBOSS:** Not served. | firmware trace |
 | HR 171-175 | — | all | not served | Not served on any model: reads 0. | firmware trace |
 | HR 199-200 | — | all | unnamed | Nothing names it. **12000XP/6000XP/GridBOSS:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
 | HR 230-231 | — | all | unnamed | Nothing names it. **12000XP/6000XP:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
@@ -153,8 +162,8 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 | IR 139 | ReactivePower | — | — | — | no | n/a (not served) | no |
 | IR 174 | StatusBits174 | — | — | — | no | medium | no |
 | IR 197-204 | PowerSlot | W | 1 | 0 | no | low | no |
-| IR 210 | Word210 | s | 1 | 0 | no | high | no |
-| IR 213 | Word213 | bits | — | — | no | medium | no |
+| IR 210 | QuickChargeRemaining | s | 1 | 0 | no | high | no |
+| IR 213 | UpdateProgress | bits | — | — | no | medium | no |
 | IR 521-553, 555-563, 577-581, 584-589, 594-597 | EngineeringWord | — | — | — | no | low | no |
 | IR 554 | VbusN | V | 0.1 | 1 | yes | high | no |
 | IR 564-567 | BatMakerName | ASCII | — | — | no | medium | no |
@@ -172,11 +181,20 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 | HR 229 | HoldWord229 | — | 1 | 0 | no | low | (360) |
 | HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
 | HR 233 b1 | BatteryBackupCharge | — | — | — | no | n/a (not served) | — |
-| HR 234 | HoldWord234 | min | 1 | 0 | no | high | (0) |
+| HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | (0) |
 | HR 236 | HoldWord236 | — | — | — | no | n/a (not served) | — |
 | HR 241 | HoldWord241 | — | — | — | no | n/a (not served) | — |
 | HR 242 | NeutralFaultVolt | — | — | — | no | n/a (not served) | — |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | low | (0) |
+| HR 601 | BatVoltSampleDisable | — | — | — | no | n/a (not served) | — |
+| HR 603 | FreqSelfAdaptEn | bool | — | — | no | low | — |
+| HR 604 | HoldWord604 | — | — | — | no | low | — |
+| HR 605 | HoldWord605 | — | — | — | no | low | — |
+| HR 606 | BatWarningBuzzerEn | — | — | — | no | low | Modbus 0-255 |
+| HR 607 | HoldWord607 | — | — | — | no | low | Modbus 0-1 |
+| HR 608 | HoldWord608 | — | — | — | no | low | Modbus 0-200 (50) |
+| HR 609 | HoldWord609 | — | — | — | no | low | Modbus 0-1 |
+| HR 610 | HoldWord610 | — | — | — | no | low | Modbus 0-1 |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 | HR 230-231 | — | — | — | — | no | n/a (not served) | — |
@@ -372,8 +390,8 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | IR 139 | ReactivePower | — | — | — | no | low | no |
 | IR 174 | StatusBits174 | — | — | — | no | low | no |
 | IR 197-204 | PowerSlot | — | — | — | no | n/a (not served) | no |
-| IR 210 | Word210 | — | — | — | no | n/a (not served) | no |
-| IR 213 | Word213 | — | — | — | no | n/a (not served) | no |
+| IR 210 | QuickChargeRemaining | — | — | — | no | n/a (not served) | no |
+| IR 213 | UpdateProgress | — | — | — | no | n/a (not served) | no |
 | IR 521-553, 555-563, 577-581, 584-589, 594-597 | EngineeringWord | — | — | — | no | n/a (not served) | no |
 | IR 554 | VbusN | — | — | — | no | n/a (not served) | no |
 | IR 564-567 | BatMakerName | — | — | — | no | n/a (not served) | no |
@@ -391,11 +409,20 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | HR 229 | HoldWord229 | — | — | — | no | n/a (not served) | — |
 | HR 233 b0 | QuickChargeEnable | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 233 b1 | BatteryBackupCharge | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 234 | HoldWord234 | min | 1 | 0 | no | high | Modbus 0-65535; EG4 Connect 0-65535 (0) |
+| HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 0-65535; EG4 Connect 0-65535 (0) |
 | HR 236 | HoldWord236 | — | 1 | 0 | no | low | Modbus 1-255 (1) |
 | HR 241 | HoldWord241 | bool | — | — | no | low | Modbus 0-1 (1) |
 | HR 242 | NeutralFaultVolt | V | 0.1 | 1 | no | medium | Modbus 0-65535 (300) |
 | HR 255 | HoldWord255 | — | — | — | no | n/a (not served) | — |
+| HR 601 | BatVoltSampleDisable | — | — | — | no | n/a (not served) | — |
+| HR 603 | FreqSelfAdaptEn | — | — | — | no | n/a (not served) | — |
+| HR 604 | HoldWord604 | — | — | — | no | n/a (not served) | — |
+| HR 605 | HoldWord605 | — | — | — | no | n/a (not served) | — |
+| HR 606 | BatWarningBuzzerEn | — | — | — | no | n/a (not served) | — |
+| HR 607 | HoldWord607 | — | — | — | no | n/a (not served) | — |
+| HR 608 | HoldWord608 | — | — | — | no | n/a (not served) | — |
+| HR 609 | HoldWord609 | — | — | — | no | n/a (not served) | — |
+| HR 610 | HoldWord610 | — | — | — | no | n/a (not served) | — |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | — | — |
 | HR 230-231 | — | — | — | — | no | — | — |
@@ -518,7 +545,7 @@ the same label counts as manual agreement even when the text skips it.
 |---|---|
 | HR 224 | **low:** served, meaning unknown, writes refused |
 | HR 233 b0 | **high:** EG4 Connect (18KPV) has "Enable Quick Charge" here. Also black-box (`tools/write6k.py`): setting it starts HR 234 at 60 and lets it be written, and clearing it sets HR 234 back to 0. No LCD field |
-| HR 234 | **high name, medium unit:** EG4 Connect (18KPV) has "Quick Charge Time" here. Also black-box (`tools/write6k.py`): it can be written only while quick charge is on. The unit is the app's and the site's; that it counts down isn't shown |
+| HR 234 | **high:** EG4 Connect (18KPV) has "Quick Charge Time" here. Also black-box (`tools/write6k.py`): it can be written only while quick charge is on. It falls by 1 a minute, and at 0 quick charge ends (run on App 0x2A, `tools/regs18k2a.py quick`) |
 | HR 225 | **low:** stored, meaning unknown, no LCD field |
 | HR 229, 246, 247, 253-255 | **n/a (not served):** constant 0, writes refused |
 
@@ -569,8 +596,8 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | IR 139 | ReactivePower | — | — | — | no | n/a (not served) | no |
 | IR 174 | StatusBits174 | — | — | — | no | medium | no |
 | IR 197-204 | PowerSlot | W | 1 | 0 | no | low | no |
-| IR 210 | Word210 | s | 1 | 0 | no | high | no |
-| IR 213 | Word213 | bits | — | — | no | medium | no |
+| IR 210 | QuickChargeRemaining | s | 1 | 0 | no | high | no |
+| IR 213 | UpdateProgress | bits | — | — | no | medium | no |
 | IR 521-553, 555-563, 577-581, 584-589, 594-597 | EngineeringWord | — | — | — | no | low | no |
 | IR 554 | VbusN | V | 0.1 | 1 | no | high | no |
 | IR 564-567 | BatMakerName | ASCII | — | — | no | medium | no |
@@ -588,11 +615,20 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | HR 229 | HoldWord229 | — | 1 | 0 | no | low | Modbus 1-65535 (360) |
 | HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
 | HR 233 b1 | BatteryBackupCharge | — | — | — | no | n/a (not served) | — |
-| HR 234 | HoldWord234 | min | 1 | 0 | no | high | Modbus 0-65535 (0) |
+| HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 0-65535 (0) |
 | HR 236 | HoldWord236 | — | — | — | no | n/a (not served) | — |
 | HR 241 | HoldWord241 | — | — | — | no | n/a (not served) | — |
 | HR 242 | NeutralFaultVolt | — | — | — | no | n/a (not served) | — |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | low | read-only (0) |
+| HR 601 | BatVoltSampleDisable | — | — | — | no | medium | Monitor Center 0-2 (0) |
+| HR 603 | FreqSelfAdaptEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 604 | HoldWord604 | % | 1 | 0 | no | low | Modbus 0-100 |
+| HR 605 | HoldWord605 | bool | — | — | no | low | Modbus 0-1 |
+| HR 606 | BatWarningBuzzerEn | — | — | — | no | medium | Modbus 0-255 (0) |
+| HR 607 | HoldWord607 | — | — | — | no | n/a (not served) | — |
+| HR 608 | HoldWord608 | — | — | — | no | n/a (not served) | — |
+| HR 609 | HoldWord609 | — | — | — | no | n/a (not served) | — |
+| HR 610 | HoldWord610 | — | — | — | no | n/a (not served) | — |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 | HR 230-231 | — | — | — | — | no | n/a (not served) | — |
@@ -746,8 +782,8 @@ exception 3, illegal value):
 | IR 139 | ReactivePower | var | 1 | 0 | no | low | no |
 | IR 174 | DspSettingsFail | — | — | — | no | low | no |
 | IR 197-204 | PowerSlot | — | — | — | no | n/a (not served) | no |
-| IR 210 | Word210 | — | — | — | no | low | no |
-| IR 213 | Word213 | — | — | — | no | n/a (not served) | no |
+| IR 210 | QuickChargeRemaining | — | — | — | no | low | no |
+| IR 213 | UpdateProgress | — | — | — | no | n/a (not served) | no |
 | IR 521-553, 555-563, 577-581, 584-589, 594-597 | EngineeringWord | — | — | — | no | — | no |
 | IR 554 | VbusN | — | — | — | no | n/a (not served) | no |
 | IR 564-567 | BatMakerName | — | — | — | no | — | no |
@@ -764,11 +800,20 @@ exception 3, illegal value):
 | HR 225 | HoldWord225 | — | — | — | no | low | Modbus 0-65535 (0) |
 | HR 229 | HoldWord229 | — | — | — | no | n/a (not served) | — |
 | HR 233 b0 | QuickChargeEnable | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 234 | HoldWord234 | min | 1 | 0 | no | high name, medium unit | Modbus 0-65535; EG4 Connect 0-65535 (0) |
+| HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high name, medium unit | Modbus 0-65535; EG4 Connect 0-65535 (0) |
 | HR 236 | HoldWord236 | — | — | — | no | — | — |
 | HR 241 | HoldWord241 | — | — | — | no | — | — |
 | HR 242 | NeutralFaultVolt | — | — | — | no | — | — |
 | HR 255 | HoldWord255 | — | — | — | no | n/a (not served) | — |
+| HR 601 | BatVoltSampleDisable | — | — | — | no | — | — |
+| HR 603 | FreqSelfAdaptEn | — | — | — | no | — | — |
+| HR 604 | HoldWord604 | — | — | — | no | — | — |
+| HR 605 | HoldWord605 | — | — | — | no | — | — |
+| HR 606 | BatWarningBuzzerEn | — | — | — | no | — | — |
+| HR 607 | HoldWord607 | — | — | — | no | — | — |
+| HR 608 | HoldWord608 | — | — | — | no | — | — |
+| HR 609 | HoldWord609 | — | — | — | no | — | — |
+| HR 610 | HoldWord610 | — | — | — | no | — | — |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | — | — |
 | HR 230-231 | — | — | — | — | no | — | — |
@@ -916,6 +961,15 @@ exception 3, illegal value):
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 170 | RelayOverrideCmd | bits | — | — | no | low | Modbus 0-65535 (0) |
+| HR 601 | BatVoltSampleDisable | — | — | — | no | n/a (not served) | — |
+| HR 603 | FreqSelfAdaptEn | — | — | — | no | n/a (not served) | — |
+| HR 604 | HoldWord604 | — | — | — | no | n/a (not served) | — |
+| HR 605 | HoldWord605 | — | — | — | no | n/a (not served) | — |
+| HR 606 | BatWarningBuzzerEn | — | — | — | no | n/a (not served) | — |
+| HR 607 | HoldWord607 | — | — | — | no | n/a (not served) | — |
+| HR 608 | HoldWord608 | — | — | — | no | n/a (not served) | — |
+| HR 609 | HoldWord609 | — | — | — | no | n/a (not served) | — |
+| HR 610 | HoldWord610 | — | — | — | no | n/a (not served) | — |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
 

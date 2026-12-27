@@ -13,6 +13,8 @@ Reference: `FAAB-1Bxx_20240528_App`.
 
 | register | from App | field | name | what it is | unit | scale | write range (default) | confidence |
 |---|---|---|---|---|---|---|---|---|
+| HR 226 b5 | 0x26 | ForceStandby | Force standby | Puts the inverter in standby. Read in the code, not run. | bool | — | 0-1 | low |
+| HR 226 b6 | 0x26 | OfflineTimeoutEn | Offline timeout, enable | Goes to standby when no Modbus request has come for the set time. The time is in HR 229. | bool | — | 0-1 | medium |
 | HR 229 | 0x26 | OfflineTimeout | Offline timeout | How long the inverter keeps running without a Modbus request before it goes to standby, when that is switched on. It starts again at the second request. Needs HR 226 bit 6. 360 is 36 hours. EG4's name for it is HOLD_OFFLINE_TIMEOUT. Which port's requests count isn't traced. | h | 0.1 | 1-65535 (360) | high |
 | HR 231 | 0x2A | EPSVoltSet_copy | Off-grid voltage (copy) | A read-only copy of the off-grid output voltage setting. Reads HR 90. From App 0x1C to 0x27 it is an internal word whose bit 0 is a command. | V | 1 | any value; not stored | high |
 | HR 233 b3 | 0x21 | WeeklyScheduleEn | Weekly schedule, enable | Uses the weekly schedule in place of the daily windows for AC charge, PV charge priority, forced discharge and peak shaving. The weekly schedule is HR 500-723. Set it before turning this on: a day left empty means that the function is off that day. | bool | — | 0-1 (0) | high |
@@ -63,7 +65,7 @@ Reference: `FAAB-1Bxx_20240528_App`.
 | HR 280 | 0x2A | ForcedDischgStopSOCP3 | Forced discharge stop SOC, window 3 | Forced discharge in window 3 stops at this SOC, when it goes by SOC. Not under HR 125. | % | 1 | 0-100 (20) | high |
 | HR 335 b0-3 | 0x2A | MeterPortUse | Meter port use | What the RS-485 port for the external meter is used for. 0 = Modbus communication; 3 = production meter. Codes 1 and 2 have no known use. As a production meter, only its energy totals are read (IR 252-255). | enum | — | 0-15 (0) | medium |
 | HR 335 b4-15 | 0x2A | HoldWord335_b4_15 | Unknown bits of setting 335 | Bits of unknown meaning. The name is ours. Stored. A factory reset clears bits 4 and 5. No use was found. | — | — | 0-4095 (0) | low |
-| HR 336 | 0x27 | NormalRampRate | Normal ramp rate | How fast the inverter raises its power in normal running. A higher number is faster. Used with DSP 0x27 or later. A read of its code gives 0.1 % of the rated power per second. EG4's name for it is HOLD_NORMAL_RAMP_RATE. | — | 1 | 1-1000 (1000) | medium |
+| HR 336 | 0x27 | NormalRampRate | Normal ramp rate | How fast the inverter raises its power in normal running. A higher number is faster. Used with DSP 0x27 or later. The unit comes from reading its code. EG4's name for it is HOLD_NORMAL_RAMP_RATE. | %/s | 0.1 | 1-1000 (1000) | medium |
 | HR 337 | 0x2A | ChgFirstPowerP2 | PV charge priority power, window 2 | The PV charge priority power while window 2 is the active one. A write goes up to the rated power: 120 on the 12 kW model. The default is the rating. | kW | 0.1 | 0-120 | high |
 | HR 338 | 0x2A | ChgFirstPowerP3 | PV charge priority power, window 3 | The PV charge priority power while window 3 is the active one. A write goes up to the rated power: 120 on the 12 kW model. The default is the rating. | kW | 0.1 | 0-120 | high |
 | HR 339 | 0x2A | ChgFirstStopVoltP2 | PV charge priority stop voltage, window 2 | PV charge priority in window 2 stops at this battery voltage, when it goes by voltage. It starts again HR 254 lower. | V | 0.1 | 480-590 (560) | high |
@@ -176,7 +178,7 @@ Reference: `FAAB-1Bxx_20240528_App`.
 | register | from App | field | name | what it is | unit | scale | write range (default) | confidence |
 |---|---|---|---|---|---|---|---|---|
 | IR 152 | 0x2A | ArcEventCount | Arc events | How many arc events the arc-fault board has reported. On App 0x25-0x27 this register is the DSP's highest arc value of input 4 (AFCI_MaxArcCH4), as on 0x0A. | count | 1 | — | medium |
-| IR 210 | 0x26 | QuickChargeRemaining | Quick charge, time left | Seconds until the running quick charge ends. HR 234 falls by 1 a minute with it. At 0, HR 233 bit 0 turns itself off. | s | 1 | — | high |
+| IR 210 | 0x26 | QuickChargeRemaining | Quick charge time left | Quick-charge time left, in seconds. HR 234 holds it in minutes. HR 234 falls by 1 a minute with it. At 0, HR 233 bit 0 turns itself off. | s | 1 | — | high |
 | IR 231 b0-7 | 0x2A | GenStartReason | Generator start reason | Why the generator was last started. 1 = by hand; 2 = quick charge; 3 = the battery may not discharge; 4 = discharge is blocked; 5 = battery low; 6 = battery below the start level; 7 = the battery asks for charge; 8 = another charge request. | enum | — | — | medium |
 | IR 231 b8-15 | 0x2A | GenStopReason | Generator stop reason | Why the generator was last stopped. 1 = not allowed or not needed; 2 = no battery type, or a fault; 3 = the grid is back; 4 = the grid is back (started by hand); 5 = stopped by hand; 6 = the quick charge ended; 7 = the stop level was reached or the window ended. | enum | — | — | medium |
 | IR 232 | 0x1F | Psmart | Smart load power | Power out of the port that feeds the smart load. 0 on older firmware. | W | 1 | — | high |

@@ -67,6 +67,16 @@ def test_newer_registers():
     assert any(r["register"] == 500 for r in out["newer"]["registers"]) and not any(r["register"] == 500 for r in out["registers"])
 
 
+def test_entities_of_newer_registers():
+    """lxp-esphome has to hide a register, and refuse to write it, on firmware that doesn't have it."""
+    guard = "id(hr009_internal).state >= 0x2A00"
+    ok = {"lambda": f"return {guard} ? x : NAN;", "write_lambda": f"if ({guard}) return {{}};"}
+    assert not d.check_since(ok, 0x2A, {})
+    assert not d.check_since({"lambda": "id(hr009_internal).state >= ${since}"}, 0x1F, {"since": 0x1F00})
+    assert len(d.check_since(ok, 0x26, {})) == 2
+    assert d.check_since({"write_lambda": ok["write_lambda"]}, 0x2A, {}) == ["shown on any firmware, but the data has it from 0x2A"]
+
+
 def test_ranges():
     e = {"range": {"screen": "0-100", "manual": "0-90", "write": "5-255"}}
     assert d.offer(e) == (5, 90)

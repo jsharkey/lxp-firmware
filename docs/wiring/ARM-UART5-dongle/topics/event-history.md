@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 500-519, 600-899, 1000-1119.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 500-519, 600-899, 1000-1119, HR 600.
 
 <!-- End of the generated part. -->
 
@@ -26,6 +26,10 @@
 | IR 1002+6k | WarnHist time word 3 | Warning history: minute and second | When the warning started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 1003+6k | WarnHist code | Warning history: code | Which warning started: its bit number in WarningCode (IR 62/63). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 1004-1005+6k | WarnHist spare | Warning history: spare | Always 0. **18kPV/XR 60:** Not served. | firmware trace |
+
+| reg | field | name | description | metadata source |
+|---|---|---|---|---|
+| HR 600 | ClearExitReasons | Clear the exit reasons | Clears both exit reasons, over and over, until 0 is written. Leave it at 0, as it removes what you need to find out why the inverter stopped. The name is ours. **12000XP:** IR 600-603 stay as they are. **6000XP:** IR 600-603 stay as they are. **18kPV:** Not served. | firmware trace |
 
 <!-- End of the generated part. -->
 
@@ -80,6 +84,10 @@ shows as its 2-digit code ([docs/12](../../../12-6000xp.md)).
 | IR 1003+6k | WarnHist code | — | 1 | 0 | no | medium | no |
 | IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
 
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 600 | ClearExitReasons | bool | — | — | no | medium | Modbus 0-1 (0) |
+
 <!-- End of the generated part. -->
 
 > Firmware: `ceaa-07xx`.
@@ -114,6 +122,10 @@ same unless a difference is named there.
 | IR 1002+6k | WarnHist time word 3 | — | — | — | no | n/a (not served) | no |
 | IR 1003+6k | WarnHist code | — | — | — | no | n/a (not served) | no |
 | IR 1004-1005+6k | WarnHist spare | — | — | — | no | n/a (not served) | no |
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 600 | ClearExitReasons | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
 
@@ -150,6 +162,10 @@ The 18kPV keeps [its own history, for the LCD only](#the-18kpvs-own-history-lcd-
 | IR 1003+6k | WarnHist code | — | 1 | 0 | no | medium | no |
 | IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
 
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 600 | ClearExitReasons | bool | — | — | no | medium | Modbus 0-1 (0) |
+
 <!-- End of the generated part. -->
 
 > Firmware: `ccaa-xx12xx_comm_250806`.
@@ -184,6 +200,10 @@ history register reads 0.
 | IR 1002+6k | WarnHist time word 3 | — | — | — | no | n/a (not served) | no |
 | IR 1003+6k | WarnHist code | — | — | — | no | n/a (not served) | no |
 | IR 1004-1005+6k | WarnHist spare | — | — | — | no | n/a (not served) | no |
+
+| reg | field | unit | scale | decimals | traced | confidence | range (default) |
+|---|---|---|---|---|---|---|---|
+| HR 600 | ClearExitReasons | — | — | — | no | — | — |
 
 <!-- End of the generated part. -->
 

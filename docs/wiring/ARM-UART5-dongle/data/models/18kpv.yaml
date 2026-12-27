@@ -196,7 +196,7 @@ IR:
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: high}
   5019+30k x4: {field: PackName, unit: ASCII, rating: high}
 always_0: {IR: "109-112"}
-not_served: {IR: "193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 253-259"}
+not_served: {IR: "193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 253-259, 600-610"}
 not_assessed: {HR: "199-200, 230-231, 235, 238-240, 243-245, 248-252"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0xc0, note: "Writes are checked field by field."}
@@ -242,7 +242,7 @@ HR:
   21 b3: {field: FuncEn_LVRTEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "The DSP tests it in every version."}
   21 b4: {field: FuncEn_AntiIslandEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "The DSP tests it in every version."}
   21 b5: {field: FuncEn_NeutralDetectEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Off, the DSP skips the neutral check (E023, limit HR 242)."}
-  21 b6: {field: FuncEn_GridOnPowerSSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "The DSP ramps the power up (HR 63) only while it is set."}
+  21 b6: {field: FuncEn_GridOnPowerSSEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "The DSP ramps the power up (HR 63) only while it is set."}
   21 b7: {field: FuncEn_ACChargeEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   21 b8: {field: FuncEn_SWSeamlesslyEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   21 b9: {field: FuncEn_SetToStandby, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 1}
@@ -366,7 +366,7 @@ HR:
   110 b7: {field: FunctionEn1_b7, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen."}
   110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, range: {write: 0-1}, default: 1, note: "On no screen. From App 0x1B HR 241 drives it."}
   110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: low, range: {write: 0-3}, default: 0, note: "Not a PV CT ratio in the firmware. From DSP 0x1F it is the upper part of the CT ratio in bits 5-6; before, it has no effect."}
-  110 b14: {field: FunctionEn1_b14, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen. EG4 Connect calls it Off-Grid Mode. The DSP uses it as an off-grid mode, only in versions 0x12-0x25. From 0x26 HR 226 bits 11-12 = 1 do that, and the App uses this bit with the windows in HR 269-274."}
+  110 b14: {field: OffGridMode, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "On no screen. With DSP 0x12-0x25 it works all day. From App 0x26 only in the time windows of HR 269-274, which cover the whole day by default. The other models have the green function here."}
   110 b15: {field: FunctionEn1_b15, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "On no screen. The App uses it from 0x1E."}
   112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-4, screen: 0-3, site: 1-4, app: 0-4}, screen_wider: true, values: {0: "2 x 208 master", 1: "1-phase master", 2: "slave", 3: "3-phase master"}, note: "A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0."}
   113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: ignored, site: 1-3}, note: "The inverter finds its phase by itself."}
@@ -378,7 +378,7 @@ HR:
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   120 b1-3:
     {field: ACChargeWaitForStart, unit: enum, rating: high, traced: true, range: {screen: 0-1, write: 0-7, app: 0-2}, default: 0,
-     note: "2-7 act as 0. HR 179 bit 9 picks SOC or voltage."}
+     note: "With 0 the battery charges inside the time windows, HR 68-73. With 1 the windows don't count: it charges at any hour, once the start threshold is reached. 2-7 act as 0, but from App 0x20 2 means both, the windows and the start threshold. HR 179 bit 9 picks SOC or voltage."}
   120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: low, range: {write: 0-3}, default: 0, note: "Stored, not shown. HR 179 bit 10 is the discharge page's selector."}
   120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: low, range: {write: 0-1, app: 0-1}, default: 0, note: "Stored, but nothing acts on it. HR 179 bit 9 makes this choice."}
@@ -481,7 +481,7 @@ HR:
   232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-255}, needs: HR 179 bit 7, note: "Takes the place of HR 206 in window 2; the DSP gets whichever applies in the same byte."}
   233 b0: {field: QuickChargeEnable, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   233 b1: {field: BatteryBackupCharge, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "⚠️ Turning it on also sets HR 67 to 100, or HR 159 to 57.6 V, and ends a quick charge."}
-  234: {field: HoldWord234, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A)."}
+  234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A)."}
   236: {field: HoldWord236, scale: 1, decimals: 0, rating: low, range: {write: 1-255}, default: 1, note: "The DSP uses it only with HR 204."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, range: {write: 1-255, manual: 1-255, site: 1-255, app: 1-255}, default: 4, note: "Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it."}
   241: {field: HoldWord241, unit: bool, rating: low, range: {write: 0-1}, default: 1, note: "1 clears HR 110 bit 10 and 0 sets it. Higher values are answered but not stored."}

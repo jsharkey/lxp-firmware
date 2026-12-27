@@ -940,7 +940,7 @@
    "topic": "diagnostics",
    "source": "firmware trace"
   },
-  "Word210": {
+  "QuickChargeRemaining": {
    "name": "Quick charge time left",
    "description": "Quick-charge time left, in seconds. HR 234 holds it in minutes.",
    "topic": "diagnostics",
@@ -958,7 +958,7 @@
    "topic": "load-power",
    "source": "firmware trace + HMI label (untraced)"
   },
-  "Word213": {
+  "UpdateProgress": {
    "name": "Firmware update progress",
    "description": "Progress of a firmware update. Bits 0-3 the target, bits 4-7 the stage, bits 8-14 percent, bit 15 set while it runs.",
    "topic": "diagnostics",
@@ -2773,6 +2773,12 @@
    "source": "HMI trace",
    "was": "FunctionEn1 bit 14 (unnamed in the Modbus PDF)"
   },
+  "OffGridMode": {
+   "name": "Off-grid mode",
+   "description": "Runs the inverter as if it had no grid. The Modbus PDF doesn't name this bit.",
+   "topic": "off-grid-output",
+   "source": "EG4 Connect app"
+  },
   "FunctionEn1_b15": {
    "name": "Battery ECO",
    "description": "Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit.",
@@ -3683,9 +3689,9 @@
    "topic": "grid-power",
    "source": "HMI trace"
   },
-  "HoldWord234": {
+  "QuickChargeMinutes": {
    "name": "Quick charge minutes",
-   "description": "How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE.",
+   "description": "How many minutes of the quick charge are left, which also sets how long it lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -5100,10 +5106,10 @@
   },
   "ACChargeWaitForStart": {
    "name": "AC charge waits for the start threshold",
-   "description": "Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning.",
+   "description": "Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158), at any hour, or follows the time windows. These are the Modbus PDF's ACChargeType bits, with another meaning.",
    "values": {
-    "0": "charge whenever below the stop limit",
-    "1": "wait for the start threshold"
+    "0": "in the time windows, whenever below the stop limit",
+    "1": "at any time, once at the start threshold"
    },
    "topic": "ac-charge",
    "source": "HMI trace",
@@ -5170,6 +5176,72 @@
    "name": "Battery backup",
    "description": "Charges the battery from the grid at once, up to a full battery.",
    "topic": "battery-setup",
+   "source": "firmware trace"
+  },
+  "ClearExitReasons": {
+   "name": "Clear the exit reasons",
+   "description": "Clears both exit reasons, over and over, until 0 is written. Leave it at 0, as it removes what you need to find out why the inverter stopped. The name is ours.",
+   "topic": "event-history",
+   "source": "firmware trace"
+  },
+  "AFCIChannelMask": {
+   "name": "PV arc-fault channels",
+   "description": "Which PV inputs can raise the arc-fault alarm, one bit per channel. The name is ours.",
+   "topic": "arc-fault",
+   "source": "firmware trace"
+  },
+  "BatVoltSampleDisable": {
+   "name": "Battery voltage sampling, disable",
+   "description": "EG4's website calls it HOLD_BATT_VOLT_SAMPLE_DISABLE. What it does isn't traced.",
+   "topic": "diagnostics",
+   "source": "Monitor Center"
+  },
+  "FreqSelfAdaptEn": {
+   "name": "Frequency self-adaptation, enable",
+   "description": "EG4's website calls it FUNC_FREQUENCY_SELF_ADAPTATION_EN. What it does isn't traced.",
+   "topic": "diagnostics",
+   "source": "Monitor Center"
+  },
+  "BatWarningBuzzerEn": {
+   "name": "Battery warning buzzer, enable",
+   "description": "EG4's website calls it FUNC_BATTERY_WARNING_BUZZER_EN. What it does isn't traced.",
+   "topic": "diagnostics",
+   "source": "Monitor Center"
+  },
+  "HoldWord604": {
+   "name": "Unknown setting 604",
+   "description": "A stored percentage. What for is not known. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "HoldWord605": {
+   "name": "Unknown switch 605",
+   "description": "A stored setting. What for is not known. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "HoldWord607": {
+   "name": "Unknown switch 607",
+   "description": "The same bit as HR 17 bit 2. What for is not known. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "HoldWord608": {
+   "name": "Unknown setting 608",
+   "description": "A stored setting that goes to the DSP. What for is not known. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "HoldWord609": {
+   "name": "Unknown switch 609",
+   "description": "A stored setting that goes to the DSP. What for is not known. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "HoldWord610": {
+   "name": "Unknown switch 610",
+   "description": "A stored setting. What for is not known. The name is ours.",
+   "topic": "diagnostics",
    "source": "firmware trace"
   }
  },
@@ -7165,7 +7237,7 @@
      "space": "IR",
      "register": 210,
      "words": 1,
-     "field": "Word210",
+     "field": "QuickChargeRemaining",
      "unit": "s",
      "scale": 1,
      "decimals": 0,
@@ -7198,7 +7270,7 @@
      "space": "IR",
      "register": 213,
      "words": 1,
-     "field": "Word213",
+     "field": "UpdateProgress",
      "unit": "bits",
      "rating": "medium",
      "high": false
@@ -13085,7 +13157,7 @@
      "space": "HR",
      "register": 234,
      "words": 1,
-     "field": "HoldWord234",
+     "field": "QuickChargeMinutes",
      "unit": "min",
      "scale": 1,
      "decimals": 0,
@@ -13486,6 +13558,156 @@
      "note": "A runtime byte.",
      "high": false,
      "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 600,
+     "words": 1,
+     "field": "ClearExitReasons",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "IR 600-603 stay as they are.",
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 602,
+     "words": 1,
+     "field": "AFCIChannelMask",
+     "unit": "bits",
+     "rating": "medium",
+     "range": {
+      "write": "1-15"
+     },
+     "default": 10,
+     "note": "Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm.",
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      1,
+      15
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 603,
+     "words": 1,
+     "field": "FreqSelfAdaptEn",
+     "unit": "bool",
+     "rating": "low",
+     "note": "The name is from the 6000XP's page.",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 604,
+     "words": 1,
+     "field": "HoldWord604",
+     "rating": "low",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 605,
+     "words": 1,
+     "field": "HoldWord605",
+     "rating": "low",
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 606,
+     "words": 1,
+     "field": "BatWarningBuzzerEn",
+     "rating": "low",
+     "range": {
+      "write": "0-255"
+     },
+     "note": "Goes to the DSP. The name is from the 6000XP's page.",
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      255
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 607,
+     "words": 1,
+     "field": "HoldWord607",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "Goes to the DSP.",
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 608,
+     "words": 1,
+     "field": "HoldWord608",
+     "rating": "low",
+     "range": {
+      "write": "0-200"
+     },
+     "default": 50,
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      200
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 609,
+     "words": 1,
+     "field": "HoldWord609",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 610,
+     "words": 1,
+     "field": "HoldWord610",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      1
+     ]
     }
    ],
    "limits": {
@@ -13751,6 +13973,10 @@
      {
       "reg": "IR 14, 90-93, 532-535",
       "why": "Flag words. The bits are listed for App 0x07 and DSP 0x09 (docs/71). Which of them older versions lack wasn't compared one by one."
+     },
+     {
+      "reg": "HR 600",
+      "why": "Run on App 0x07 with DSP 0x09 only (docs/73). Other versions weren't checked."
      }
     ],
     "changes": [
@@ -17868,7 +18094,7 @@
      "mask": 64,
      "field": "FuncEn_GridOnPowerSSEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
@@ -20596,15 +20822,15 @@
      "register": 110,
      "words": 1,
      "mask": 16384,
-     "field": "FunctionEn1_b14",
+     "field": "OffGridMode",
      "unit": "bool",
-     "rating": "low",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "Stored, but on no screen. EG4 Connect calls it Off-Grid Mode. The DSP uses it as an off-grid mode, only in versions 0x12-0x25. From 0x26 HR 226 bits 11-12 = 1 do that, and the App uses this bit with the windows in HR 269-274.",
-     "high": false,
+     "note": "On no screen. With DSP 0x12-0x25 it works all day. From App 0x26 only in the time windows of HR 269-274, which cover the whole day by default. The other models have the green function here.",
+     "high": true,
      "tranche": 3.3,
      "offer": [
       0,
@@ -20822,7 +21048,7 @@
       "app": "0-2"
      },
      "default": 0,
-     "note": "2-7 act as 0. HR 179 bit 9 picks SOC or voltage.",
+     "note": "With 0 the battery charges inside the time windows, HR 68-73. With 1 the windows don't count: it charges at any hour, once the start threshold is reached. 2-7 act as 0, but from App 0x20 2 means both, the windows and the start threshold. HR 179 bit 9 picks SOC or voltage.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -20830,8 +21056,8 @@
       1
      ],
      "options": {
-      "0": "charge whenever below the stop limit",
-      "1": "wait for the start threshold"
+      "0": "in the time windows, whenever below the stop limit",
+      "1": "at any time, once at the start threshold"
      }
     },
     {
@@ -23074,7 +23300,7 @@
      "space": "HR",
      "register": 234,
      "words": 1,
-     "field": "HoldWord234",
+     "field": "QuickChargeMinutes",
      "unit": "min",
      "scale": 1,
      "decimals": 0,
@@ -23427,6 +23653,18 @@
    },
    "newer": {
     "fields": {
+     "ForceStandby": {
+      "name": "Force standby",
+      "description": "Puts the inverter in standby.",
+      "topic": "function-switches-2",
+      "source": "firmware trace"
+     },
+     "OfflineTimeoutEn": {
+      "name": "Offline timeout, enable",
+      "description": "Goes to standby when no Modbus request has come for the set time.",
+      "topic": "function-switches-2",
+      "source": "firmware trace"
+     },
      "OfflineTimeout": {
       "name": "Offline timeout",
       "description": "How long the inverter keeps running without a Modbus request before it goes to standby, when that is switched on. It starts again at the second request.",
@@ -24327,12 +24565,6 @@
       "topic": "diagnostics",
       "source": "firmware trace"
      },
-     "QuickChargeRemaining": {
-      "name": "Quick charge, time left",
-      "description": "Seconds until the running quick charge ends.",
-      "topic": "battery-setup",
-      "source": "firmware trace"
-     },
      "GenStartReason": {
       "name": "Generator start reason",
       "description": "Why the generator was last started.",
@@ -24650,6 +24882,38 @@
       "unit": "raw",
       "rating": "low",
       "note": "Step 1 has the battery voltage and SOC, step 2 the grid voltages and frequency, step 3 and 4 the PV voltages."
+     },
+     {
+      "space": "HR",
+      "register": 226,
+      "registers": [
+       226
+      ],
+      "mask": 32,
+      "since": 38,
+      "field": "ForceStandby",
+      "unit": "bool",
+      "rating": "low",
+      "range": {
+       "write": "0-1"
+      },
+      "note": "Read in the code, not run."
+     },
+     {
+      "space": "HR",
+      "register": 226,
+      "registers": [
+       226
+      ],
+      "mask": 64,
+      "since": 38,
+      "field": "OfflineTimeoutEn",
+      "unit": "bool",
+      "rating": "medium",
+      "range": {
+       "write": "0-1"
+      },
+      "note": "The time is in HR 229."
      },
      {
       "space": "HR",
@@ -25564,14 +25828,15 @@
       ],
       "since": 39,
       "field": "NormalRampRate",
-      "scale": 1,
-      "decimals": 0,
+      "unit": "%/s",
+      "scale": 0.1,
+      "decimals": 1,
       "rating": "medium",
       "range": {
        "write": "1-1000"
       },
       "default": 1000,
-      "note": "Used with DSP 0x27 or later. A read of its code gives 0.1 % of the rated power per second. EG4's name for it is HOLD_NORMAL_RAMP_RATE."
+      "note": "Used with DSP 0x27 or later. The unit comes from reading its code. EG4's name for it is HOLD_NORMAL_RAMP_RATE."
      },
      {
       "space": "HR",
@@ -28194,10 +28459,6 @@
       "why": "new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that"
      },
      {
-      "reg": "IR 85-94",
-      "why": "served from the battery's messages, a different set per brand; their field meaning isn't traced"
-     },
-     {
       "reg": "IR 24, 114, 170",
       "why": "the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load"
      },
@@ -28258,12 +28519,12 @@
       "why": "Accepted numbers proven per version; the mapping of each SunSpec number to a setting was only sampled."
      },
      {
-      "reg": "IR 90, 91, 92, 93, 94, 95, 96, 80, 83, 85, 86, 87, 88, 89, 77, 56, 57, 58, 59",
-      "why": "They get flag bytes and echoes of config words in record 5 bytes 0x14-0x19 through App code. The DSP side is the same except for bits added at 0x1E; the meaning of each bit isn't decoded."
+      "reg": "IR 80, 83, 85-96, 77, 56-59",
+      "why": "The bits are listed for App 0x1B (docs/72, docs/74). The DSP side is the same except for bits added at 0x1E, which weren't listed one by one. IR 85-94 depend on the battery brand, and brands whose firmware we don't have stay open."
      },
      {
-      "reg": "IR 14, 21, 22, 6",
-      "why": "The codes aren't decoded into text. They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed."
+      "reg": "IR 14, 21, 22",
+      "why": "They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed."
      },
      {
       "reg": "HR 231",
@@ -28275,7 +28536,7 @@
      },
      {
       "reg": "IR 62-63 b30",
-      "why": "Read as a connect timeout from the code. The exact texts in the vendor's lists weren't matched to it."
+      "why": "On DSP 0x2B: a GridBOSS didn't take the unit in time (docs/74, read only). DSP 0x1C never sets it. In which version it starts wasn't checked."
      }
     ],
     "changes": [
@@ -29899,6 +30160,15 @@
       "now": "Accepted, and only the low byte is kept.",
       "client": true,
       "proof": "emulated"
+     },
+     {
+      "reg": "HR 120 b1-3",
+      "at": 32,
+      "kind": "added",
+      "before": "2 acts as 0: charges in the time windows, whenever below the stop limit.",
+      "now": "2 charges in the time windows, once the battery is at the start threshold.",
+      "client": true,
+      "proof": "static"
      },
      {
       "reg": "HR 126-129",
@@ -32868,7 +33138,7 @@
      "space": "IR",
      "register": 210,
      "words": 1,
-     "field": "Word210",
+     "field": "QuickChargeRemaining",
      "unit": "s",
      "scale": 1,
      "decimals": 0,
@@ -32901,7 +33171,7 @@
      "space": "IR",
      "register": 213,
      "words": 1,
-     "field": "Word213",
+     "field": "UpdateProgress",
      "unit": "bits",
      "rating": "medium",
      "high": false
@@ -38643,7 +38913,7 @@
      "space": "HR",
      "register": 234,
      "words": 1,
-     "field": "HoldWord234",
+     "field": "QuickChargeMinutes",
      "unit": "min",
      "scale": 1,
      "decimals": 0,
@@ -38927,6 +39197,129 @@
      "note": "A runtime byte. Refuses every write.",
      "high": false,
      "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 600,
+     "words": 1,
+     "field": "ClearExitReasons",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "note": "IR 600-603 stay as they are.",
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 601,
+     "words": 1,
+     "field": "BatVoltSampleDisable",
+     "rating": "medium",
+     "range": {
+      "site": "0-2"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—"
+    },
+    {
+     "space": "HR",
+     "register": 602,
+     "words": 1,
+     "field": "AFCIChannelMask",
+     "unit": "bits",
+     "rating": "medium",
+     "range": {
+      "write": "1-15"
+     },
+     "default": 10,
+     "note": "Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm.",
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      1,
+      15
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 603,
+     "words": 1,
+     "field": "FreqSelfAdaptEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 604,
+     "words": 1,
+     "field": "HoldWord604",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "range": {
+      "write": "0-100"
+     },
+     "note": "HR 24 held it before App 0x0D.",
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      100
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 605,
+     "words": 1,
+     "field": "HoldWord605",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 606,
+     "words": 1,
+     "field": "BatWarningBuzzerEn",
+     "rating": "medium",
+     "range": {
+      "write": "0-255"
+     },
+     "default": 0,
+     "high": false,
+     "tranche": "—",
+     "offer": [
+      0,
+      255
+     ]
     }
    ],
    "limits": {
@@ -39228,6 +39621,10 @@
      {
       "reg": "HR 23-24",
       "why": "App 0x14 still sends single bytes and App 0x15 words, like the DSPs of the same number. That a unit always gets a matching pair is assumed"
+     },
+     {
+      "reg": "HR 600",
+      "why": "Run on App 0x12 with DSP 0x12 only (docs/73). Other versions weren't checked."
      }
     ],
     "changes": [
@@ -42427,7 +42824,7 @@
      "space": "IR",
      "register": 210,
      "words": 1,
-     "field": "Word210",
+     "field": "QuickChargeRemaining",
      "rating": "low",
      "note": "Always 0: nothing was found that writes it.",
      "high": false
@@ -48508,7 +48905,7 @@
      "space": "HR",
      "register": 234,
      "words": 1,
-     "field": "HoldWord234",
+     "field": "QuickChargeMinutes",
      "unit": "min",
      "scale": 1,
      "decimals": 0,

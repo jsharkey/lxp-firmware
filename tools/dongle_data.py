@@ -1175,6 +1175,16 @@ def for_port(doc, n):
     return int(text) if text != doc and text.isdigit() else text
 
 
+def check_since(item, since, subs):
+    """What an entity gets wrong about a register that only firmware from `since` on has: it has to be unknown before."""
+    code = re.sub(r"\$\{(\w+)\}", lambda t: str(subs[t[1]]), item.get("lambda") or "")
+    out = [] if any(int(x, 0) == since << 8 for x in re.findall(r"id\(hr009_internal\)\.state >= (\w+)", code)) else ["shown"]
+    if "write_lambda" in item:
+        code = re.sub(r"\$\{(\w+)\}", lambda t: str(subs[t[1]]), item["write_lambda"])
+        out += [] if any(int(x, 0) == since << 8 for x in re.findall(r"id\(hr009_internal\)\.state >= (\w+)", code)) else ["written"]
+    return [f"{x} on any firmware, but the data has it from 0x{since:02X}" for x in out]
+
+
 def compare_esphome(root, fields, models):
     """(checked, internal, errors, notes)."""
     def read(path):
@@ -1208,6 +1218,9 @@ def compare_esphome(root, fields, models):
             t = re.fullmatch(r"\$\{(not )?(\w+)\}", v) if isinstance(v, str) else None
             return v if not t else (not subs[t[2]]) if t[1] else subs[t[2]]
 
+        newer = models[m].get("newer", {"IR": {}, "HR": {}})
+        every = {**fields, **(newer.get("fields") or {})}
+        since = {(s, r) for s in SCOPE for k, _ in entries(newer, s) for r in parse_key(k)[0]}
         published = set()
         for name, doc in docs.items():
             for section, items in doc.items():
@@ -1215,7 +1228,7 @@ def compare_esphome(root, fields, models):
                     if not isinstance(item, dict) or item.get("platform") != "modbus_controller":
                         continue
                     space = "HR" if item["modbus_controller_id"].endswith("_hold") else "IR"
-                    if value(item["address"]) not in SCOPES[m][space]:
+                    if value(item["address"]) not in SCOPES[m][space] and (space, value(item["address"])) not in since:
                         continue
                     reg, eid, mask = value(item["address"]), item["id"], item.get("bitmask")
                     if section == "select":  # it has no bitmask: the lambda masks
@@ -1232,9 +1245,9 @@ def compare_esphome(root, fields, models):
                     port = re.search(r" port (\d)$", name)
                     if port:  # SmartLoadStartSOC_2: one field for all the ports, by register or by bit
                         eid = eid.removesuffix(f"_{port[1]}")
-                    for key, e in entries(models[m], space):
+                    for key, e in [*entries(models[m], space), *entries(newer, space)]:
                         regs, b = parse_key(key)
-                        f = fields[e["field"]]
+                        f = every[e["field"]]
                         if port and len(regs) > 1:
                             regs = (regs[int(port[1]) - 1],)
                         elif port and b and len(b) == 4 and e.get("unit") == "bits":
@@ -1246,6 +1259,8 @@ def compare_esphome(root, fields, models):
                         errors.append(f"{where}: the data has no such field at that register")
                         continue
                     published.add((space, hit["field"]))
+                    if "since" in hit and "older" not in hit:
+                        errors += [f"{where}: {x}" for x in check_since(item, hit["since"], subs)]
                     if not is_high(hit):
                         errors.append(f"{where}: published, but rated {rating_text(hit)}")
                     want = sum(1 << n for n in want) if want else None
@@ -1264,7 +1279,7 @@ def compare_esphome(root, fields, models):
                         errors += [f"{where}: {x}" for x in check_number(item, hit, value, subs, m)]
                     if section == "select":
                         added, left_out = FITTED.get((m, eid), ({}, ()))
-                        offers = {k: v for k, v in options(fields[hit["field"]], hit).items() if k not in left_out} | added
+                        offers = {k: v for k, v in options(every[hit["field"]], hit).items() if k not in left_out} | added
                         shown = {code: text for text, code in value(item["optionsmap"]).items()}
                         got = set(shown)
                         for code in got & set(offers):  # the wording differs, but not a number or a key word in it
@@ -1283,13 +1298,13 @@ def compare_esphome(root, fields, models):
                            "words": 2 if "DWORD" in item.get("value_type", "") else 1,
                            "signed": item.get("value_type", "").startswith("S_")}
                     data = {"unit": hit.get("unit"), "decimals": hit.get("decimals"), "scale": hit.get("scale", 1),
-                            "words": fields[hit["field"]].get("words", 1), "signed": fields[hit["field"]].get("signed", False)}
+                            "words": every[hit["field"]].get("words", 1), "signed": every[hit["field"]].get("signed", False)}
                     if data["unit"] in ("raw", "enum", "count", "bits"):
                         data["unit"] = None
                     errors += [f"{where}: {c} {got[c]}, the data says {data[c]}" for c in got
                                if got[c] != data[c] and (c != "decimals" or data[c] is not None)]
         notes += [f"{m}: {s} {k} {e['field']} is rated {rating_text(e)} but isn't published"
-                  for s in SCOPE for k, e in entries(models[m], s) if is_high(e) and (s, e["field"]) not in published]
+                  for s in SCOPE for k, e in [*entries(models[m], s), *entries(newer, s)] if is_high(e) and (s, e["field"]) not in published]
     return checked, hidden, errors, notes
 
 

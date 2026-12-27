@@ -148,10 +148,10 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `GenVoltL1N` | Generator voltage, L1 to neutral. Reads 0 under 10.0 V. | **IR 195** | — | **IR 195** | — | — | [generator](../topics/generator.md) |
 | `GenVoltL2N` | Generator voltage, L2 to neutral. Reads 0 under 10.0 V. | **IR 196** | — | **IR 196** | — | — | [generator](../topics/generator.md) |
 | `PowerSlot` | Power per leg, as the DSP sends it. 197-198: inverter output, L1 and L2. 199-200: the same while power flows in. 201-202: grid export. 203-204: grid import. That each pair is L1 and L2 is inferred. The name is ours. | IR 197-204 | — | IR 197-204 | — | — | [diagnostics](../topics/diagnostics.md) |
-| `Word210` | Quick-charge time left, in seconds. HR 234 holds it in minutes. | **IR 210** | — | **IR 210** | IR 210 | — | [diagnostics](../topics/diagnostics.md) |
+| `QuickChargeRemaining` | Quick-charge time left, in seconds. HR 234 holds it in minutes. | **IR 210** | — | **IR 210** | IR 210 | — | [diagnostics](../topics/diagnostics.md) |
 | `Peps_port` | Power out of the backup (EPS) port, on-grid and off-grid. | **IR 211** | — | **IR 211** | — | — | [load-power](../topics/load-power.md) |
 | `Pgrid_side` | Load on the grid side: the on-grid load without the smart load (Psmart) and the EPS port (Peps_port). Never negative. | **IR 212** | — | **IR 212** | — | — | [load-power](../topics/load-power.md) |
-| `Word213` | Progress of a firmware update. Bits 0-3 the target, bits 4-7 the stage, bits 8-14 percent, bit 15 set while it runs. | IR 213 | — | IR 213 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `UpdateProgress` | Progress of a firmware update. Bits 0-3 the target, bits 4-7 the stage, bits 8-14 percent, bit 15 set while it runs. | IR 213 | — | IR 213 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `Psmart` | Power out of the port that feeds the smart load. | **IR 232** | — | **IR 232** | IR 232 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `Eaccouple_day` | Energy from the AC-coupled PV inverter today. The inverter's own sum of Paccouple. The name is ours. | **IR 233** | — | **IR 233** | IR 233 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `Eaccouple_all` | Energy from the AC-coupled PV inverter over the unit's life. The inverter's own sum of Paccouple. The name is ours. | **IR 234** | — | **IR 234** | IR 234 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
@@ -395,7 +395,8 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `FunctionEn1_b7` | Enables the buzzer. The Modbus PDF doesn't name this bit. | **HR 110 b7** | HR 110 b7 | **HR 110 b7** | HR 110 b7 | HR 110 b7 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_b10` | Enables hybrid mode. The Modbus PDF doesn't name this bit. | HR 110 b10 | HR 110 b10 | HR 110 b10 | HR 110 b10 | HR 110 b10 | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_PVCTSampleRatio` | The winding ratio of a CT on the PV side, by the Modbus PDF. | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | HR 110 b12-13 | [function-switches](../topics/function-switches.md) |
-| `FunctionEn1_b14` | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. | **HR 110 b14** | HR 110 b14 | **HR 110 b14** | HR 110 b14 | HR 110 b14 | [function-switches](../topics/function-switches.md) |
+| `FunctionEn1_b14` | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. | **HR 110 b14** | — | **HR 110 b14** | HR 110 b14 | HR 110 b14 | [function-switches](../topics/function-switches.md) |
+| `OffGridMode` | Runs the inverter as if it had no grid. The Modbus PDF doesn't name this bit. | — | **HR 110 b14** | — | — | — | [function-switches](../topics/function-switches.md) |
 | `FunctionEn1_b15` | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. | **HR 110 b15** | HR 110 b15 | **HR 110 b15** | HR 110 b15 | HR 110 b15 | [function-switches](../topics/function-switches.md) |
 | `SetSystemType` | This unit's role in a parallel system. The codes depend on the model. | **HR 112** | **HR 112** | **HR 112** | **HR 112** | HR 112 | [parallel](../topics/parallel.md) |
 | `SetComposedPhase` | This unit's output phase in a three-phase parallel system. 0 is unset. | **HR 113** | **HR 113** | **HR 113** | **HR 113** | HR 113 | [parallel](../topics/parallel.md) |
@@ -535,7 +536,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | **HR 228** | **HR 228** | **HR 228** | — | [battery-setup](../topics/battery-setup.md) |
 | `HoldWord229` | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. | HR 229 | — | HR 229 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `PeakShavingPower2` | The most power to take from the grid while peak shaving, set 2. | — | **HR 232** | — | **HR 232** | — | [grid-power](../topics/grid-power.md) |
-| `HoldWord234` | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. | **HR 234** | **HR 234** | **HR 234** | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
+| `QuickChargeMinutes` | How many minutes of the quick charge are left, which also sets how long it lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. | **HR 234** | **HR 234** | **HR 234** | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
 | `GenCoolTime` | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. | **HR 237** | **HR 237** | **HR 237** | **HR 237** | — | [generator](../topics/generator.md) |
 | `Fan3Slope` | Holds fan 3 to its speed limit. While it is off, the limit is 100 %. | HR 246 b0 | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan3MaxSpeed` | The highest speed of fan 3, while its custom limit is on. | HR 246 b1-7 | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
@@ -757,7 +758,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `MaxGridInputPower` | Cap on the power drawn from the grid. How the firmware keeps to it is not traced. | **HR 176** | **HR 176** | **HR 176** | **HR 176** | HR 176 | [grid-power](../topics/grid-power.md) |
 | `stSysEnable_HalfHourACChrStartEn` | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | HR 120 b0 | [function-switches](../topics/function-switches.md) |
 | `stSysEnable_ACChargeType` | What decides when the battery charges from the grid. | **HR 120 b1-3** | — | **HR 120 b1-3** | **HR 120 b1-3** | HR 120 b1-3 | [function-switches](../topics/function-switches.md) |
-| `ACChargeWaitForStart` | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning. | — | **HR 120 b1-3** | — | — | — | [function-switches](../topics/function-switches.md) |
+| `ACChargeWaitForStart` | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158), at any hour, or follows the time windows. These are the Modbus PDF's ACChargeType bits, with another meaning. | — | **HR 120 b1-3** | — | — | — | [function-switches](../topics/function-switches.md) |
 | `stSysEnable_DischgCtrlType` | Whether the discharge limits are read as battery voltage or as SOC. | **HR 120 b4-5** | HR 120 b4-5 | **HR 120 b4-5** | HR 120 b4-5 | HR 120 b4-5 | [function-switches](../topics/function-switches.md) |
 | `stSysEnable_OnGridEODType` | By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it. | HR 120 b6 | HR 120 b6 | HR 120 b6 | HR 120 b6 | HR 120 b6 | [function-switches](../topics/function-switches.md) |
 | `stSysEnable_GenChargeType` | Whether generator charging starts and stops on battery voltage or on SOC (HR 194-197). | **HR 120 b7** | HR 120 b7 | **HR 120 b7** | HR 120 b7 | HR 120 b7 | [function-switches](../topics/function-switches.md) |
@@ -766,3 +767,14 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `HoldWord236` | A multiplier that the DSP uses together with the second battery capacity setting. What for is not known. The name is ours. | — | HR 236 | — | — | — | [diagnostics](../topics/diagnostics.md) |
 | `NeutralFaultVolt` | The voltage at which the inverter reports a neutral fault (E023). | — | HR 242 | — | — | — | [diagnostics](../topics/diagnostics.md) |
 | `BatteryBackupCharge` | Charges the battery from the grid at once, up to a full battery. | — | **HR 233 b1** | — | — | — | [diagnostics](../topics/diagnostics.md) |
+| `ClearExitReasons` | Clears both exit reasons, over and over, until 0 is written. Leave it at 0, as it removes what you need to find out why the inverter stopped. The name is ours. | HR 600 | — | HR 600 | — | — | [event-history](../topics/event-history.md) |
+| `AFCIChannelMask` | Which PV inputs can raise the arc-fault alarm, one bit per channel. The name is ours. | HR 602 | — | HR 602 | — | — | [arc-fault](../topics/arc-fault.md) |
+| `BatVoltSampleDisable` | EG4's website calls it HOLD_BATT_VOLT_SAMPLE_DISABLE. What it does isn't traced. | — | — | HR 601 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `FreqSelfAdaptEn` | EG4's website calls it FUNC_FREQUENCY_SELF_ADAPTATION_EN. What it does isn't traced. | HR 603 | — | HR 603 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `BatWarningBuzzerEn` | EG4's website calls it FUNC_BATTERY_WARNING_BUZZER_EN. What it does isn't traced. | HR 606 | — | HR 606 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord604` | A stored percentage. What for is not known. The name is ours. | HR 604 | — | HR 604 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord605` | A stored setting. What for is not known. The name is ours. | HR 605 | — | HR 605 | — | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord607` | The same bit as HR 17 bit 2. What for is not known. The name is ours. | HR 607 | — | — | — | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord608` | A stored setting that goes to the DSP. What for is not known. The name is ours. | HR 608 | — | — | — | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord609` | A stored setting that goes to the DSP. What for is not known. The name is ours. | HR 609 | — | — | — | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord610` | A stored setting. What for is not known. The name is ours. | HR 610 | — | — | — | — | [diagnostics](../topics/diagnostics.md) |

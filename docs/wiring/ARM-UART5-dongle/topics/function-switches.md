@@ -43,11 +43,12 @@
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | all | Buzzer | Enables the buzzer. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. **GridBOSS:** Cleared at every start. | HMI trace |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | all | Hybrid mode | Enables hybrid mode. The Modbus PDF doesn't name this bit. **12000XP:** Never published: the owner's decision. Exporting also needs HR 21 bit 15. **18kPV:** On no screen. From App 0x1B HR 241 drives it. **6000XP:** Never published: the owner's decision. **XR 60:** While it is clear, the inverter doesn't connect to the grid. | HMI trace |
 | HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | all | PV CT ratio | The winding ratio of a CT on the PV side, by the Modbus PDF. 0 = 1000:1; 1 = 3000:1. **18kPV:** Not a PV CT ratio in the firmware. From DSP 0x1F it is the upper part of the CT ratio in bits 5-6; before, it has no effect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | all | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. EG4 Connect calls it Off-Grid Mode. The DSP uses it as an off-grid mode, only in versions 0x12-0x25. From 0x26 HR 226 bits 11-12 = 1 do that, and the App uses this bit with the windows in HR 269-274. **XR 60:** EG4 Connect calls it Off-Grid Mode. | HMI trace |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | 12000XP, 6000XP, XR 60 | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. **XR 60:** EG4 Connect calls it Off-Grid Mode. | HMI trace |
+| HR 110 b14 | OffGridMode | 18kPV | Off-grid mode | Runs the inverter as if it had no grid. The Modbus PDF doesn't name this bit. **18kPV:** On no screen. With DSP 0x12-0x25 it works all day. From App 0x26 only in the time windows of HR 269-274, which cover the whole day by default. The other models have the green function here. | EG4 Connect app |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | all | Battery ECO | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. **18kPV:** On no screen. The App uses it from 0x1E. | HMI trace |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | all | Half-hour AC-charge start enable | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 120 b1-3 | stSysEnable.ACChargeType | 12000XP, 6000XP, XR 60 | AC charge based on | What decides when the battery charges from the grid. 0 = off; 1 = time windows (HR 68-73); 2 = battery voltage (HR 158/159); 3 = SOC (HR 160/161); 4 = voltage and time; 5 = SOC and time. **12000XP:** 6 and 7 become 1 at boot. **6000XP:** The screen shows 6 and 7 as time windows. **XR 60:** 0 = time; 1 = SOC or voltage; 2 = time and SOC or voltage. Some values stop the AC-charge time windows from applying, which fits 1. EG4 Connect offers only 0-2. | HMI trace |
-| HR 120 b1-3 | ACChargeWaitForStart | 18kPV | AC charge waits for the start threshold | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These are the Modbus PDF's ACChargeType bits, with another meaning. 0 = charge whenever below the stop limit; 1 = wait for the start threshold. **18kPV:** 2-7 act as 0. HR 179 bit 9 picks SOC or voltage. | HMI trace |
+| HR 120 b1-3 | ACChargeWaitForStart | 18kPV | AC charge waits for the start threshold | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158), at any hour, or follows the time windows. These are the Modbus PDF's ACChargeType bits, with another meaning. 0 = in the time windows, whenever below the stop limit; 1 = at any time, once at the start threshold. **18kPV:** With 0 the battery charges inside the time windows, HR 68-73. With 1 the windows don't count: it charges at any hour, once the start threshold is reached. 2-7 act as 0, but from App 0x20 2 means both, the windows and the start threshold. HR 179 bit 9 picks SOC or voltage. | HMI trace |
 | HR 120 b4-5 | stSysEnable.DischgCtrlType | all | Discharge control | Whether the discharge limits are read as battery voltage or as SOC. 0 = voltage; 1 = SOC. **12000XP:** 2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen. **18kPV:** Stored, not shown. HR 179 bit 10 is the discharge page's selector. **6000XP:** The screen follows bit 4 only. | HMI trace |
 | HR 120 b6 | stSysEnable.OnGridEODType | all | On-grid end of discharge based on | By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it. 0 = voltage; 1 = SOC. **12000XP:** Reaches the DSP; what it changes there isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 120 b7 | stSysEnable.GenChargeType | all | Generator charge based on | Whether generator charging starts and stops on battery voltage or on SOC (HR 194-197). 0 = voltage; 1 = SOC. **18kPV:** Stored, but nothing acts on it. HR 179 bit 9 makes this choice. **6000XP:** The default is the emulated code's; the manual says voltage. **GridBOSS:** HR 179 bit 9 makes this choice. | HMI trace |
@@ -87,7 +88,7 @@
   charging decide their thresholds, i.e. whether the voltage or the SOC threshold registers are active.
 - **ACChargeType (bits 1-3) has six values on the 12000XP and 6000XP.** 4 (voltage and time) and 5 (SOC and time) aren't in
   the Modbus PDF, so a downstream enum should carry 0-5.
-- **On the 18kPV ACChargeType is one bit.** 1 means "start from the SOC/voltage start threshold", not "by time", and 2-7 act as 0.
+- **On the 18kPV ACChargeType is one bit.** 1 means "start from the SOC/voltage start threshold, at any hour", not "by time", and 2-7 act as 0. Newer firmware adds 2, for both.
 - **DischgCtrlType 2 ("both") exists only in the Modbus PDF.** Offer 0 and 1.
 - **Bit 6 has no control on any model's screen, and bit 0 has no reader on the 12000XP.**
 - **On the 18kPV only bits 1-3 have a traced use.** The register is stored as one byte, so the high byte of a write is dropped.
@@ -264,7 +265,7 @@ Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChar
 | HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b9 | FuncEn.SetToStandby | enum | — | — | yes | very high | Modbus 0-1 (1) |
@@ -283,7 +284,7 @@ Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChar
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (1) |
 | HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | Modbus 0-3 (0) |
-| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 110 b14 | OffGridMode | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 120 b1-3 | ACChargeWaitForStart | enum | — | — | yes | high | LCD 0-1; Modbus 0-7; EG4 Connect 0-2 (0) |
@@ -327,7 +328,8 @@ the settings filler `sub_08035600` copies single bits into LCD variables. Each b
 | bit 10 | **very high:** LCD + 18kPV manual p.48 text and Discharge figure + Modbus PDF |
 | bit 11 | **high:** LCD + 18kPV manual p.48 text and Charge figure `Charge first (PV)`. The Modbus PDF's "force charge" wording doesn't clearly mean PV-first charging, so it adds nothing |
 | bit 15 | **very high:** LCD + 18kPV manual p.51 text and Advanced figure + Modbus PDF `FeedInGridEn` |
-| bits 1-6, 12-14 | **low:** Modbus PDF only. No LCD field; the 18kPV manual is silent |
+| bit 6 | **medium:** firmware trace + Modbus PDF. The DSP was run: the power ramp of HR 63 works only while it is set ([docs/70](../../../70-18kpv-settings-traced.md)). No LCD field; the 18kPV manual is silent |
+| bits 1-5, 12-14 | **low:** Modbus PDF only. No LCD field; the 18kPV manual is silent |
 
 ### HR 110 — FunctionEn1 (bitfield)
 
@@ -356,7 +358,8 @@ Bits 7-15 reach no VP. That includes the Modbus PDF's PV CT ratio at bits 12-13;
 | bit 3 | **very high:** LCD `Share battery` + 18kPV manual p.51, p.31 (parallel set-up step 7) + Modbus PDF `ubBatShared` |
 | bit 4 | **very high:** LCD `Charge last` + 18kPV manual p.50 + Modbus PDF |
 | bits 5-6 | **very high:** LCD `CT ratio`, three values + 18kPV manual p.26 (CT Clamp Ratio: 1000:1, 2000:1 and 3000:1, with 3000:1 supplied; the p.50 figure shows the drop-down) + Modbus PDF 0/1. **Value 2 high:** the Modbus PDF omits it |
-| bits 7, 10, 14, 15 | **low:** stored; no LCD field |
+| bit 14 | **high:** EG4 Connect (18KPV) has "Off-Grid Mode" here. Also firmware trace: DSP 0x12-0x25 treats the unit as one without a grid while it is set, and App 0x26 and later does so in the windows of HR 269-274. No LCD field |
+| bits 7, 10, 15 | **low:** stored; no LCD field |
 | bits 12-13 | **low:** stored; no LCD field; 18kPV manual silent |
 
 ### HR 120 — stSysEnable (bitfield)
@@ -377,7 +380,12 @@ Bits 7-15 reach no VP. That includes the Modbus PDF's PV CT ratio at bits 12-13;
 | 1, voltage | starts at HR 158 `ACChgStartVolt` | starts at HR 159 `ACChgEndVolt` − 2.0 V | HR 159 |
 
 So 1 means "start AC charging from the SOC/voltage start threshold", and 0 charges whenever the battery is below the stop
-limit. Values 2-7 can only arrive over Modbus. Where the time windows gate AC charging isn't traced.
+limit. Values 2-7 can only arrive over Modbus.
+
+**The time windows (HR 68-73) don't count with value 1:** the battery then charges at any hour. With any other value it charges only
+inside a window. From App 0x20, **2** means both: inside a window, and from the start threshold. Proof: the AC-charge task run at hours
+inside and outside a window with each value, on App `0x1B` (`0800fe50`) and `0x2A` (`0805f30c`, `tools/regs18k2a.py types`). The versions between were only read:
+`0x1E` and `0x1F` test for 1 alone, and `0x21`, `0x25` and `0x27` for 1 or 2.
 
 **Bits 4-5 aren't the LCD's `Operating Mode: Use SOC % / Use Bat V` selector** (18kPV manual p.47, p.48), though the name sounds
 like it. The selectors are HR 179 bits: b9 on the charge page (VP `510E` bit 0) and b10 on the discharge page (VP `510F`
@@ -387,7 +395,7 @@ bit 0) ([trace](function-switches-2.md#18kpv)). Seeding HR 120 moves neither.
 
 | field | basis |
 |---|---|
-| bits 1-3 | **high** (values 0, 1): LCD checkbox + 18kPV manual p.47 figure (Charge page), the same checkbox next to `AC charge`, with no text for it. The firmware uses value 1 the way the label says. The Modbus PDF's 1 = by time doesn't apply on this image ([scale](../provenance.md#confidence-scale)). The Monitor Center chapter (p.56) offers "AC Charge Based On (SOC/Volt/Time)", but that is the web portal, not this register. **Values 2-7 low:** not offered, act as 0 |
+| bits 1-3 | **high** (values 0, 1): LCD checkbox + 18kPV manual p.47 figure (Charge page), the same checkbox next to `AC charge`, with no text for it. The firmware uses value 1 the way the label says. The Modbus PDF's 1 = by time doesn't apply on this image ([scale](../provenance.md#confidence-scale)). The Monitor Center chapter (p.56) offers "AC Charge Based On (SOC/Volt/Time)", but that is the web portal, not this register. **Values 2-7 low:** not offered on the LCD, act as 0. From App 0x20 value 2 works, as EG4 Connect lists it for the 18kPV |
 | bits 0, 4-5, 6 | **low:** stored, but on no LCD field. The 18kPV manual has nothing on on-grid EOD type or half-hour AC charge |
 | bit 7 | **low:** stored, but nothing acts on it ([trace](#generator-charge-type-on-the-18kpv)). It can't be raised as a generator charge type, because the 18kPV makes that choice with HR 179 bit 9. n/a (unused) isn't claimed: the byte is copied for settings sync, and the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12) counts copies as readers |
 

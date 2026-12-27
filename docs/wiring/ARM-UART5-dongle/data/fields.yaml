@@ -790,7 +790,7 @@ PowerSlot:
   description: "Power per leg, as the DSP sends it. 197-198: inverter output, L1 and L2. 199-200: the same while power flows in. 201-202: grid export. 203-204: grid import. That each pair is L1 and L2 is inferred. The name is ours."
   topic: diagnostics
   source: firmware trace
-Word210:
+QuickChargeRemaining:
   name: Quick charge time left
   description: "Quick-charge time left, in seconds. HR 234 holds it in minutes."
   topic: diagnostics
@@ -806,7 +806,7 @@ Pgrid_side:
     negative."
   topic: load-power
   source: firmware trace + HMI label (untraced)
-Word213:
+UpdateProgress:
   name: Firmware update progress
   description: "Progress of a firmware update. Bits 0-3 the target, bits 4-7 the stage, bits 8-14 percent, bit 15 set while it runs."
   topic: diagnostics
@@ -2242,6 +2242,11 @@ FunctionEn1_b14:
   topic: off-grid-output
   source: HMI trace
   was: FunctionEn1 bit 14 (unnamed in the Modbus PDF)
+OffGridMode:
+  name: Off-grid mode
+  description: Runs the inverter as if it had no grid. The Modbus PDF doesn't name this bit.
+  topic: off-grid-output
+  source: EG4 Connect app
 FunctionEn1_b15:
   name: Battery ECO
   description: Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF
@@ -3028,9 +3033,10 @@ PeakShavingPower2:
   description: The most power to take from the grid while peak shaving, set 2.
   topic: grid-power
   source: HMI trace
-HoldWord234:
+QuickChargeMinutes:
   name: Quick charge minutes
-  description: How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE.
+  description: How many minutes of the quick charge are left, which also sets how long it lasts. EG4's website calls it
+    SNA_HOLD_QUICK_CHARGE_MINUTE.
   topic: diagnostics
   source: firmware trace
 GenCoolTime:
@@ -4246,9 +4252,9 @@ stSysEnable_ACChargeType:
   was: stSysEnable.ACChargeType
 ACChargeWaitForStart:
   name: AC charge waits for the start threshold
-  description: Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158). These
-    are the Modbus PDF's ACChargeType bits, with another meaning.
-  values: {0: charge whenever below the stop limit, 1: wait for the start threshold}
+  description: Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158), at any
+    hour, or follows the time windows. These are the Modbus PDF's ACChargeType bits, with another meaning.
+  values: {0: "in the time windows, whenever below the stop limit", 1: "at any time, once at the start threshold"}
   topic: ac-charge
   source: HMI trace
   aka: stSysEnable_ACChargeType
@@ -4298,3 +4304,59 @@ BatteryBackupCharge:
   description: "Charges the battery from the grid at once, up to a full battery."
   topic: "battery-setup"
   source: "firmware trace"
+ClearExitReasons:
+  name: Clear the exit reasons
+  description: Clears both exit reasons, over and over, until 0 is written. Leave it at 0, as it removes what you need to
+    find out why the inverter stopped. The name is ours.
+  topic: event-history
+  source: firmware trace
+AFCIChannelMask:
+  name: PV arc-fault channels
+  description: Which PV inputs can raise the arc-fault alarm, one bit per channel. The name is ours.
+  topic: arc-fault
+  source: firmware trace
+BatVoltSampleDisable:
+  name: Battery voltage sampling, disable
+  description: EG4's website calls it HOLD_BATT_VOLT_SAMPLE_DISABLE. What it does isn't traced.
+  topic: diagnostics
+  source: Monitor Center
+FreqSelfAdaptEn:
+  name: Frequency self-adaptation, enable
+  description: EG4's website calls it FUNC_FREQUENCY_SELF_ADAPTATION_EN. What it does isn't traced.
+  topic: diagnostics
+  source: Monitor Center
+BatWarningBuzzerEn:
+  name: Battery warning buzzer, enable
+  description: EG4's website calls it FUNC_BATTERY_WARNING_BUZZER_EN. What it does isn't traced.
+  topic: diagnostics
+  source: Monitor Center
+HoldWord604:
+  name: Unknown setting 604
+  description: A stored percentage. What for is not known. The name is ours.
+  topic: diagnostics
+  source: firmware trace
+HoldWord605:
+  name: Unknown switch 605
+  description: A stored setting. What for is not known. The name is ours.
+  topic: diagnostics
+  source: firmware trace
+HoldWord607:
+  name: Unknown switch 607
+  description: The same bit as HR 17 bit 2. What for is not known. The name is ours.
+  topic: diagnostics
+  source: firmware trace
+HoldWord608:
+  name: Unknown setting 608
+  description: A stored setting that goes to the DSP. What for is not known. The name is ours.
+  topic: diagnostics
+  source: firmware trace
+HoldWord609:
+  name: Unknown switch 609
+  description: A stored setting that goes to the DSP. What for is not known. The name is ours.
+  topic: diagnostics
+  source: firmware trace
+HoldWord610:
+  name: Unknown switch 610
+  description: A stored setting. What for is not known. The name is ours.
+  topic: diagnostics
+  source: firmware trace

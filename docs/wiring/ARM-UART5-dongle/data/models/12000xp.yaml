@@ -162,10 +162,10 @@ IR:
   195: {field: GenVoltL1N, unit: V, scale: 0.1, decimals: 1, rating: high, note: "No screen shows it."}
   196: {field: GenVoltL2N, unit: V, scale: 0.1, decimals: 1, rating: high, note: "No screen shows it."}
   197-204: {field: PowerSlot, unit: W, scale: 1, decimals: 0, rating: low}
-  210: {field: Word210, unit: s, scale: 1, decimals: 0, rating: high}
+  210: {field: QuickChargeRemaining, unit: s, scale: 1, decimals: 0, rating: high}
   211: {field: Peps_port, unit: W, scale: 1, decimals: 0, rating: high}
   212: {field: Pgrid_side, unit: W, scale: 1, decimals: 0, rating: high}
-  213: {field: Word213, unit: bits, rating: medium}
+  213: {field: UpdateProgress, unit: bits, rating: medium}
   232: {field: Psmart, unit: W, scale: 1, decimals: 0, rating: high, traced: true, note: "Filtered. 0 unless Smart Load is engaged (IR 77 bit 4). Never more than the total port output."}
   233: {field: Eaccouple_day, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Not checked on a real unit yet."}
   234: {field: Eaccouple_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Not checked on a real unit yet."}
@@ -209,7 +209,7 @@ IR:
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: high}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: high}
   5019+30k x4: {field: PackName, unit: ASCII, rating: high}
-not_served: {IR: "3, 9, 30, 44-45, 64, 67, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58, 67, 74, 76-89, 92-97, 104, 114-116, 118, 121, 124, 132, 134-143, 145, 163, 165-167, 171-175, 181-193, 199-200, 202-203, 205-212, 218-219, 230-233, 235-236, 238-245, 248-252"}
+not_served: {IR: "3, 9, 30, 44-45, 64, 67, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58, 67, 74, 76-89, 92-97, 104, 114-116, 118, 121, 124, 132, 134-143, 145, 163, 165-167, 171-175, 181-193, 199-200, 202-203, 205-212, 218-219, 230-233, 235-236, 238-245, 248-252, 601"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0x9ac0, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: medium, range: {write: 0-16}, default: 0, values: {0: "EU, 50 Hz", 1: "US off-grid, 60 Hz", 2: "US, 60 Hz", 5: "EU off-grid, 50 Hz", 8: "CEI 0-21 (Italy)"}, note: "8 loads set A, anything else set B. Listed are the Monitor Center's names that this firmware bears out. App 0x05-0x06 accept 0-5, 0x03-0x04 0-3."}
@@ -434,7 +434,7 @@ HR:
   227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 10-101, screen: 10-101, site: 10-101, app: 10-101}, default: 101, note: "On lithium the App stops charging at the limit (IR 95 bit 0 goes off)."}
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, screen: 400-595, site: 400-595, app: 400-595}, default: 595, note: "On lithium the App stops charging at the limit (IR 95 bit 0 goes off). Don't write it before App 0x07: only the low byte is stored, and that blocks charging until the next start."}
   229: {field: HoldWord229, scale: 1, decimals: 0, rating: low, default: 360, note: "A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced."}
-  234: {field: HoldWord234, unit: min, scale: 1, decimals: 0, rating: high, default: 0, note: "IR 210 counts it down, in seconds."}
+  234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: high, default: 0, note: "IR 210 counts it down, in seconds."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, screen: 0-999, site: 1-255}, default: 0, screen_wider: true, note: "The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. The DSP never uses it."}
   246 b0: {field: Fan3Slope, unit: bool, rating: unused, range: {write: 0-1}, default: 1, note: "The fan task never reads it, and no screen shows it."}
   246 b1-7: {field: Fan3MaxSpeed, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 10-100}, default: 70, note: "As its enable bit: no effect. HR 246 is refused unless both of its bytes hold a speed of 10-100 %."}
@@ -453,6 +453,16 @@ HR:
   259 b0-7: {field: GenT2EndHour, unit: h, scale: 1, decimals: 0, rating: medium, range: {write: 0-23}, default: 0}
   259 b8-15: {field: GenT2EndMinute, unit: min, scale: 1, decimals: 0, rating: medium, range: {write: 0-59}, default: 0}
   255: {field: HoldWord255, scale: 1, decimals: 0, rating: low, default: 0, note: "A runtime byte."}
+  600: {field: ClearExitReasons, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "IR 600-603 stay as they are."}
+  602: {field: AFCIChannelMask, unit: bits, rating: medium, range: {write: 1-15}, default: 10, note: "Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm."}
+  603: {field: FreqSelfAdaptEn, unit: bool, rating: low, note: "The name is from the 6000XP's page."}
+  604: {field: HoldWord604, rating: low}
+  605: {field: HoldWord605, rating: low}
+  606: {field: BatWarningBuzzerEn, rating: low, range: {write: 0-255}, note: "Goes to the DSP. The name is from the 6000XP's page."}
+  607: {field: HoldWord607, rating: low, range: {write: 0-1}, note: "Goes to the DSP."}
+  608: {field: HoldWord608, rating: low, range: {write: 0-200}, default: 50}
+  609: {field: HoldWord609, rating: low, range: {write: 0-1}}
+  610: {field: HoldWord610, rating: low, range: {write: 0-1}}
 tranche: {0: 1, 1: 1, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6,
   14: 6, 15: 6, 16: "—", 20: 6, 21: 6, 23: 6, 24: 6, 25: 6, 26: 6, 27: 6, 28: 6, 29: 6, 30: 6, 31: 6, 32: 6, 33: 6, 34: 6,
   35: 6, 36: 6, 37: 6, 38: 6, 39: 6, 40: 6, 42: 6, 43: 6, 44: 6, 45: 6, 46: 6, 47: 6, 48: 6, 49: 6, 50: "—", 51: "—", 52: 6,
@@ -465,7 +475,7 @@ tranche: {0: 1, 1: 1, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "—"
   196: "4 gen-chg-soc", 197: "4 gen-chg-soc", 198: 6, 201: 6, 204: 6, 213: "4 smart-load-volt", 214: "4 smart-load-volt",
   215: "4 smart-load-soc", 216: "4 smart-load-soc", 217: 6, 220: "4 ac-couple-soc", 221: "4 ac-couple-soc",
   222: "4 ac-couple-volt", 223: "4 ac-couple-volt", 224: "—", 225: 6, 226: 3, 227: 6, 228: 6, 229: 6, 234: 6, 237: 6,
-  246: 6, 247: 6, 253: 6, 254: 6, 255: "—", 256: 6, 257: 6, 258: 6, 259: 6}
+  246: 6, 247: 6, 253: 6, 254: 6, 255: "—", 256: 6, 257: 6, 258: 6, 259: 6, 600: "—", 602: "—", 603: "—", 604: "—", 605: "—", 606: "—", 607: "—", 608: "—", 609: "—", 610: "—"}
 limits:
   soc-cutoff:
     125: {min: 0, max: [HR 105, HR 164]}

@@ -167,7 +167,7 @@ IR:
   172: {field: Eload_all, unit: kWh, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
   174: {field: DspSettingsFail, rating: low}
   175: {field: EpsRetryCountdown, unit: s, scale: 1, decimals: 0, rating: low, note: "Runs only while warning 28 is set."}
-  210: {field: Word210, rating: low, note: "Always 0: nothing was found that writes it."}
+  210: {field: QuickChargeRemaining, rating: low, note: "Always 0: nothing was found that writes it."}
   232: {field: Psmart, unit: W, scale: 1, decimals: 0, rating: medium, note: "The power flowing out of the generator port. It shows with Smart Load off too, so check IR 77 bit 4 first."}
   233: {field: Eaccouple_day, unit: kWh, scale: 0.1, decimals: 1, rating: low, note: "Always 0 as far as found: this model doesn't count AC-coupled energy."}
   234: {field: Eaccouple_all, unit: kWh, scale: 0.1, decimals: 1, rating: low, note: "Always 0 as far as found: this model doesn't count AC-coupled energy."}
@@ -193,7 +193,7 @@ IR:
   5019+30k x4: {field: PackName, rating: low}
 not_served: {IR: "109-112, 193-204, 211-213, 400-519, 554, 568-576, 582, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 255"}
 always_0: {IR: 147}
-not_assessed: {IR: "521-553, 555-567, 577-581, 583-598", HR: "199-200, 230-231, 235-236, 238-245, 248-252"}
+not_assessed: {IR: "521-553, 555-567, 577-581, 583-598", HR: "199-200, 230-231, 235-236, 238-245, 248-252, 600-610"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, default: 0x0}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: low, range: {write: 0-31}, default: 0}
@@ -474,7 +474,7 @@ HR:
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 750-1180, site: 750-1180}, default: 1180, note: "Used with HR 179 bit 9 set. Charging starts again 2.0 V below it."}
   232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, site: 0-540, app: 0-255}, default: 0, needs: HR 179 bit 7}
   233 b0: {field: QuickChargeEnable, unit: bool, rating: high, range: {write: 0-1}, default: 0}
-  234: {field: HoldWord234, unit: min, scale: 1, decimals: 0, rating: {name: high, unit: medium}, range: {write: 0-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested."}
+  234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: {name: high, unit: medium}, range: {write: 0-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, range: {write: 1-255, app: 1-255}, default: 4, note: "Values under 4 act as 4 (0.4 min)."}
   247 b0: {field: Fan5Slope, rating: not_served}
   247 b1-7: {field: Fan5MaxSpeed, rating: not_served}

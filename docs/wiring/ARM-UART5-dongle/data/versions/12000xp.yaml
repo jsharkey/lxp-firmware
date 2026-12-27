@@ -732,3 +732,4 @@ open:
   - {reg: "IR 125-126, 174", why: "The bits are listed for App 0x07 (docs/71). IR 125 bit 15 is the generator charging window, whose settings HR 256-259 are new on 07, and IR 174 bit 8, new on 07, copies an input contact. The other bits agree in the runs but weren't compared one by one."}
   - {reg: "IR 577-578", why: "Constants 27 and 0 on App 0x07. Older versions weren't run."}
   - {reg: "IR 14, 90-93, 532-535", why: "Flag words. The bits are listed for App 0x07 and DSP 0x09 (docs/71). Which of them older versions lack wasn't compared one by one."}
+  - {reg: "HR 600", why: "Run on App 0x07 with DSP 0x09 only (docs/73). Other versions weren't checked."}
