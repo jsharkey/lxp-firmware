@@ -5010,7 +5010,7 @@
   },
   "SmartPort_alias": {
    "name": "Smart port settings (second address)",
-   "description": "The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written.",
+   "description": "The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 checks its limit against HR 252 the wrong way round, so write HR 253 instead.",
    "topic": "gridboss-smart-ports",
    "source": "black-box test"
   },
@@ -11408,7 +11408,7 @@
       "app": "0-250"
      },
      "default": 250,
-     "note": "With a shared battery, the master's value is for the whole system.",
+     "note": "With a shared battery, the master's value is for the whole system. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -11434,7 +11434,7 @@
       "app": "0-250"
      },
      "default": 250,
-     "note": "With a shared battery, the master's value is for the whole system.",
+     "note": "With a shared battery, the master's value is for the whole system. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -12778,7 +12778,7 @@
       "app": "0-140"
      },
      "default": 30,
-     "note": "The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once.",
+     "note": "The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -13650,7 +13650,7 @@
       "app": "0-4000"
      },
      "default": 30,
-     "note": "The 250 A is worked out as it runs.",
+     "note": "The 250 A is worked out as it runs. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -14130,7 +14130,7 @@
      "decimals": 1,
      "rating": "low",
      "default": 360,
-     "needs": "HR 226 bit 6",
+     "used_with": "HR 226 bit 6",
      "note": "How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours.",
      "high": false,
      "tranche": 6
@@ -15352,6 +15352,15 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 0 b0-4",
+      "at": 7,
+      "kind": "condition",
+      "before": "Code 5 blocks nothing.",
+      "now": "Code 5 also refuses HR 179 b0 and HR 226 b2, as code 1 does.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 0 b5-7",
       "at": {
        "dsp": 7
@@ -15504,6 +15513,15 @@
       "now": "The DSP no longer does this and uses the voltage that the App sends.",
       "client": false,
       "proof": "static"
+     },
+     {
+      "reg": "HR 101, 102, 168, 198",
+      "at": 7,
+      "kind": "range",
+      "before": "0-250 A at every rating.",
+      "now": "Highest value follows the rating (HR 0 b5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A.",
+      "client": true,
+      "proof": "emulated"
      },
      {
       "reg": "HR 105",
@@ -19476,6 +19494,7 @@
       "write": "0-2299"
      },
      "default": 1920,
+     "note": "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -19496,6 +19515,7 @@
       "write": "2301-3200"
      },
      "default": 2600,
+     "note": "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -19557,6 +19577,7 @@
       "write": "0-2299"
      },
      "default": 1840,
+     "note": "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5.",
      "high": true,
      "tranche": "4 grid-uv",
      "offer": [
@@ -19578,6 +19599,7 @@
       "write": "2301-3200"
      },
      "default": 2645,
+     "note": "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5.",
      "high": true,
      "tranche": "4 grid-ov",
      "offer": [
@@ -19808,7 +19830,7 @@
       "write": "2301-3200"
      },
      "default": 2600,
-     "note": "Compared with the average grid voltage over 30,000 mains cycles: 10 minutes at 50 Hz, a bit over 8 at 60 Hz. The unit disconnects when the average reaches it.",
+     "note": "Compared with the average grid voltage over 30,000 mains cycles: 10 minutes at 50 Hz, a bit over 8 at 60 Hz. The unit disconnects when the average reaches it. On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -20122,7 +20144,7 @@
       "write": "0-2299"
      },
      "default": 1920,
-     "note": "Q(V) curve (HR 59 = 6): at and below this voltage reactive power is HR 54 %.",
+     "note": "Q(V) curve (HR 59 = 6): at and below this voltage reactive power is HR 54 %. On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20164,7 +20186,7 @@
       "write": "2301-3200"
      },
      "default": 2600,
-     "note": "Q(V) curve (HR 59 = 6): at and above this voltage reactive power is HR 54 %, with the opposite sign to the low side.",
+     "note": "Q(V) curve (HR 59 = 6): at and above this voltage reactive power is HR 54 %, with the opposite sign to the low side. On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -21611,6 +21633,7 @@
       "write": "none"
      },
      "default": 0,
+     "note": "Refused unless HR 0 bits 0-4 are 8 (Italy); then 0-2.",
      "high": false,
      "tranche": "—",
      "options": {
@@ -24118,7 +24141,7 @@
      "default": 255,
      "note": "Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90.",
      "high": true,
-     "tranche": 5,
+     "tranche": "4 ac-couple-soc",
      "offer": [
       1,
       100
@@ -24168,7 +24191,7 @@
      "default": 800,
      "note": "A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V.",
      "high": true,
-     "tranche": 5,
+     "tranche": "4 ac-couple-volt",
      "offer": [
       420,
       560
@@ -24646,6 +24669,32 @@
       "max": 100
      }
     },
+    "ac-couple-soc": {
+     "220": {
+      "min": 0,
+      "max": [
+       "HR 221 - 1",
+       100
+      ]
+     },
+     "221": {
+      "min": "HR 220 + 1",
+      "max": 255
+     }
+    },
+    "ac-couple-volt": {
+     "222": {
+      "min": 400,
+      "max": [
+       "HR 223 - 20",
+       595
+      ]
+     },
+     "223": {
+      "min": "HR 222 + 20",
+      "max": 800
+     }
+    },
     "grid-uv": {
      "37": {
       "min": 0,
@@ -24759,16 +24808,8 @@
       "min": "HR 169 + 1",
       "max": 590
      },
-     "221": {
-      "min": "HR 220 + 1",
-      "max": 255
-     },
-     "223": {
-      "min": "HR 222 + 20",
-      "max": 800
-     },
      "118": {
-      "min": 400,
+      "min": "HR 100",
       "max": "HR 99 - 21"
      }
     }
@@ -26035,7 +26076,7 @@
        "write": "1-65535"
       },
       "default": 360,
-      "needs": "HR 226 bit 6",
+      "used_with": "HR 226 bit 6",
       "note": "360 is 36 hours. EG4's name for it is HOLD_OFFLINE_TIMEOUT. Which port's requests count isn't traced."
      },
      {
@@ -26140,7 +26181,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 233 bits 4-7 = 2"
+      "used_with": "HR 233 bits 4-7 = 2"
      },
      {
       "space": "HR",
@@ -26159,7 +26200,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 233 bits 4-7 = 2"
+      "used_with": "HR 233 bits 4-7 = 2"
      },
      {
       "space": "HR",
@@ -26178,7 +26219,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 233 bits 4-7 = 2"
+      "used_with": "HR 233 bits 4-7 = 2"
      },
      {
       "space": "HR",
@@ -26197,7 +26238,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 233 bits 4-7 = 2"
+      "used_with": "HR 233 bits 4-7 = 2"
      },
      {
       "space": "HR",
@@ -26215,7 +26256,7 @@
        "write": "0-255"
       },
       "default": 0,
-      "needs": "HR 233 bits 4-7 = 2"
+      "used_with": "HR 233 bits 4-7 = 2"
      },
      {
       "space": "HR",
@@ -26234,7 +26275,7 @@
       "range": {
        "write": "0-6000"
       },
-      "needs": "HR 1 bits 1-2 = 1",
+      "used_with": "HR 1 bits 1-2 = 1",
       "note": "Phases A, B and C. Write HR 248-251 together with function 0x10. The inverter passes them on to the meter and answers with an error until the meter has taken them, so send the same write again. A read gives 0."
      },
      {
@@ -26250,7 +26291,7 @@
       "range": {
        "write": "32-39"
       },
-      "needs": "HR 1 bits 1-2 = 1",
+      "used_with": "HR 1 bits 1-2 = 1",
       "note": "Bits 0-2 are phases A-C, and bit 5 must be set, so 32 to 39. Written together with HR 248-250. A read gives 0."
      },
      {
@@ -26574,7 +26615,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 110 bit 14",
+      "used_with": "HR 110 bit 14",
       "note": "Inside a window the unit runs off-grid. With the default it does so all day as soon as HR 110 bit 14 is on."
      },
      {
@@ -26594,7 +26635,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -26613,7 +26654,7 @@
        "write": "0-23"
       },
       "default": 23,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -26632,7 +26673,7 @@
        "write": "0-59"
       },
       "default": 59,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -26651,7 +26692,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -26670,7 +26711,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -26689,7 +26730,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -26708,7 +26749,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -26727,7 +26768,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -26746,7 +26787,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -26765,7 +26806,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -26784,7 +26825,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 110 bit 14"
+      "used_with": "HR 110 bit 14"
      },
      {
       "space": "HR",
@@ -27244,7 +27285,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 179 bit 13",
+      "used_with": "HR 179 bit 13",
       "note": "The smart load can be on only inside a window. HR 179 bit 15 (always on with the grid) goes before it."
      },
      {
@@ -27264,7 +27305,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -27283,7 +27324,7 @@
        "write": "0-23"
       },
       "default": 23,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -27302,7 +27343,7 @@
        "write": "0-59"
       },
       "default": 59,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -27321,7 +27362,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -27340,7 +27381,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -27359,7 +27400,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -27378,7 +27419,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -27397,7 +27438,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -27416,7 +27457,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -27435,7 +27476,7 @@
        "write": "0-23"
       },
       "default": 0,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -27454,7 +27495,7 @@
        "write": "0-59"
       },
       "default": 0,
-      "needs": "HR 179 bit 13"
+      "used_with": "HR 179 bit 13"
      },
      {
       "space": "HR",
@@ -30705,6 +30746,15 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 0 b8-9",
+      "at": 42,
+      "kind": "condition",
+      "before": "The battery type blocks nothing.",
+      "now": "With a battery type chosen, HR 110 b0 (no battery) can't be set.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 1 b3, b8, b14, b15",
       "at": 30,
       "kind": "condition",
@@ -31020,6 +31070,15 @@
       "kind": "default",
       "before": "56.0 V.",
       "now": "55.0 V.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 100, 125",
+      "at": 42,
+      "kind": "condition",
+      "before": "HR 100 ends at HR 169, and HR 125 at HR 105.",
+      "now": "HR 100 ends at the lowest of HR 169, 202, 277 and 278, and HR 125 at the lowest of HR 105, 83, 279 and 280. Those can't go below them either.",
       "client": true,
       "proof": "emulated"
      },
@@ -31699,6 +31758,15 @@
       "kind": "range",
       "before": "0-89, default 50 (AC couple start SOC).",
       "now": "0-100, default 100. Same stored byte and same use, not a new meaning.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 220, 222",
+      "at": 42,
+      "kind": "condition",
+      "before": "They follow only HR 221 and 223.",
+      "now": "They must also stay below HR 227 and 228.",
       "client": true,
       "proof": "emulated"
      },
@@ -40245,7 +40313,7 @@
       "write": "1-65535"
      },
      "default": 360,
-     "needs": "HR 226 bit 6",
+     "used_with": "HR 226 bit 6",
      "note": "How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours.",
      "high": false,
      "tranche": 6,
@@ -41741,6 +41809,15 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 83, 202",
+      "at": 20,
+      "kind": "condition",
+      "before": "HR 83 doesn't check HR 105.",
+      "now": "HR 83 starts at HR 105 and HR 202 at HR 169.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 90",
       "at": 13,
       "kind": "range",
@@ -41885,6 +41962,15 @@
       "kind": "range",
       "before": "any word",
       "now": "refused when b5 and b6 are both 1",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 110 b5-6",
+      "at": 13,
+      "kind": "condition",
+      "before": "Any mix is accepted.",
+      "now": "Both can't be set at once.",
       "client": true,
       "proof": "emulated"
      },
@@ -42075,6 +42161,15 @@
       "kind": "range",
       "before": "any word",
       "now": "refused when b11 and b13 (AC couple and smart load) are both 1",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 179 b11, b13",
+      "at": 13,
+      "kind": "condition",
+      "before": "Any mix is accepted.",
+      "now": "Both can't be set at once.",
       "client": true,
       "proof": "emulated"
      },
@@ -45607,6 +45702,7 @@
       "write": "0-2299"
      },
      "default": 1920,
+     "note": "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -45627,6 +45723,7 @@
       "write": "2301-3200"
      },
      "default": 2600,
+     "note": "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -45688,6 +45785,7 @@
       "write": "0-2299"
      },
      "default": 1840,
+     "note": "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5.",
      "high": false,
      "tranche": "4 grid-uv",
      "offer": [
@@ -45708,6 +45806,7 @@
       "write": "2301-3200"
      },
      "default": 2645,
+     "note": "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5.",
      "high": false,
      "tranche": "4 grid-ov",
      "offer": [
@@ -45934,6 +46033,7 @@
       "write": "2301-3200"
      },
      "default": 2600,
+     "note": "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -46240,6 +46340,7 @@
       "write": "0-2299"
      },
      "default": 1920,
+     "note": "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -46280,6 +46381,7 @@
       "write": "2301-3200"
      },
      "default": 2600,
+     "note": "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -47614,6 +47716,7 @@
       "write": "none"
      },
      "default": 0,
+     "note": "Refused unless HR 0 bits 0-4 are 8 (Italy); then 0-2.",
      "high": false,
      "tranche": "—",
      "options": {
@@ -50014,7 +50117,7 @@
      },
      "default": 255,
      "high": true,
-     "tranche": 5,
+     "tranche": "4 ac-couple-soc",
      "offer": [
       1,
       255
@@ -50641,6 +50744,19 @@
       "max": 100
      }
     },
+    "ac-couple-soc": {
+     "220": {
+      "min": 0,
+      "max": [
+       "HR 221 - 1",
+       100
+      ]
+     },
+     "221": {
+      "min": "HR 220 + 1",
+      "max": 255
+     }
+    },
     "ac-couple-volt": {
      "222": {
       "min": 750,
@@ -50767,10 +50883,6 @@
      "219": {
       "min": "HR 169 + 1",
       "max": 1180
-     },
-     "221": {
-      "min": "HR 220 + 1",
-      "max": 255
      }
     }
    },

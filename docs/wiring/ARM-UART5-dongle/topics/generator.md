@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 177, 237, 256-259; 18kPV IR 121-126, 195-196, HR 177, 194-195, 198, 237, 256-259; 6000XP IR 195-196, HR 194, 198, 237, 256-259; XR 60 IR 123.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 177, 198, 237, 256-259; 18kPV IR 121-126, 195-196, HR 177, 194-195, 198, 237, 256-259; 6000XP IR 195-196, HR 194, 198, 237, 256-259; XR 60 IR 123.
 
 **Also on this subject:**
 
@@ -42,7 +42,7 @@
 | HR 195 | GenChgEndVolt | Generator charge end voltage | Generator charging stops at or above this battery voltage, when it goes by voltage. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 194. | HMI trace |
 | HR 196 | GenChgStartSOC | Generator charge start SOC | Generator charging starts below this SOC, when it goes by SOC. **GridBOSS:** Must stay below HR 197. | HMI trace |
 | HR 197 | GenChgEndSOC | Generator charge end SOC | Generator charging stops at or above this SOC, when it goes by SOC. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 196. | HMI trace |
-| HR 198 | MaxGenChgBatCurr | Generator charge current | The most battery current while charging from the generator. **12000XP:** The 250 A is worked out as it runs. **18kPV:** The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. **XR 60:** Does nothing on the grid. **GridBOSS:** Sent to the inverters. | HMI trace |
+| HR 198 | MaxGenChgBatCurr | Generator charge current | The most battery current while charging from the generator. **12000XP:** The 250 A is worked out as it runs. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. **18kPV:** The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. **XR 60:** Does nothing on the grid. **GridBOSS:** Sent to the inverters. | HMI trace |
 | HR 237 | GenCoolTime | Generator cool-down time | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. **12000XP:** The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. The DSP never uses it. **18kPV:** Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it. **6000XP:** No screen shows it. What each timer holds off isn't traced. The DSP never uses it. **XR 60:** Values under 4 act as 4 (0.4 min). | HMI trace |
 | HR 256 b0-7 | GenT1StartHour | Generator window 1 start, hour | The hour that generator run window 1 starts. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
 | HR 256 b8-15 | GenT1StartMinute | Generator window 1 start, minute | The minute that generator run window 1 starts. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |

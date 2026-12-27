@@ -447,6 +447,22 @@ changes:
     client: true
     proof: static
     evidence: "0C 0803a71c against 0D 08021986 read; which bit that is was not traced"
+  - reg: "HR 110 b5-6"
+    at: 0x0D
+    kind: condition
+    before: "Any mix is accepted."
+    now: "Both can't be set at once."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
+  - reg: "HR 179 b11, b13"
+    at: 0x0D
+    kind: condition
+    before: "Any mix is accepted."
+    now: "Both can't be set at once."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
   - reg: "IR 170, 174, 213, 582"
     at: 0x10
     kind: added
@@ -791,6 +807,14 @@ changes:
     client: true
     proof: emulated
     evidence: "HR 0 writes, 14 write handler"
+  - reg: "HR 83, 202"
+    at: 0x14
+    kind: condition
+    before: "HR 83 doesn't check HR 105."
+    now: "HR 83 starts at HR 105 and HR 202 at HR 169."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
   - reg: "IR 238"
     at: 0x15
     kind: added

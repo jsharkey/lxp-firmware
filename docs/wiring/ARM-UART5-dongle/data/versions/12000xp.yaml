@@ -552,6 +552,22 @@ changes:
     client: false
     proof: emulated
     evidence: "Differential runs and bit sweep. Meaning of the bits open."
+  - reg: "HR 101, 102, 168, 198"
+    at: 0x07
+    kind: range
+    before: "0-250 A at every rating."
+    now: "Highest value follows the rating (HR 0 b5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
+  - reg: "HR 0 b0-4"
+    at: 0x07
+    kind: condition
+    before: "Code 5 blocks nothing."
+    now: "Code 5 also refuses HR 179 b0 and HR 226 b2, as code 1 does."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
   - reg: "HR 253"
     at: {dsp: 0x09}
     kind: effect

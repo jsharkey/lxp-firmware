@@ -5,19 +5,19 @@ model: 18kPV
 HR:
   226 b5: {since: 0x26, field: ForceStandby, unit: "bool", rating: low, range: {write: "0-1"}, note: "Read in the code, not run."}
   226 b6: {since: 0x26, field: OfflineTimeoutEn, unit: "bool", rating: low, range: {write: "0-1"}, note: "The time is in HR 229."}
-  229: {since: 0x26, field: OfflineTimeout, unit: "h", scale: 0.1, decimals: 1, rating: low, range: {write: "1-65535"}, default: 360, needs: "HR 226 bit 6", note: "360 is 36 hours. EG4's name for it is HOLD_OFFLINE_TIMEOUT. Which port's requests count isn't traced."}
+  229: {since: 0x26, field: OfflineTimeout, unit: "h", scale: 0.1, decimals: 1, rating: low, range: {write: "1-65535"}, default: 360, used_with: "HR 226 bit 6", note: "360 is 36 hours. EG4's name for it is HOLD_OFFLINE_TIMEOUT. Which port's requests count isn't traced."}
   231: {since: 0x2A, field: EPSVoltSet_copy, unit: "V", scale: 1, decimals: 0, rating: high, range: {write: "ignored"}, note: "Reads HR 90. From App 0x1C to 0x27 it is an internal word whose bit 0 is a command."}
   233 b3: {since: 0x21, field: WeeklyScheduleEn, unit: "bool", rating: high, range: {write: "0-1"}, default: 0, note: "The weekly schedule is HR 500-723. Set it before turning this on: a day left empty means that the function is off that day."}
   233 b4-7: {since: 0x1E, field: DryContactMode, unit: "enum", rating: low, range: {write: "0-15"}, default: 0, note: "Only modes 2 and 3 were traced. The smart load mode was read in App 0x2A."}
   233 b8-9: {since: 0x1E, field: GenPortUse, unit: "enum", rating: low, range: {write: "0-3"}, default: 0, note: "The DSP uses it, by a read of its code."}
   233 b12: {since: 0x21, field: SporadicCharge, unit: "bool", rating: high, range: {write: "0-1"}, default: 0, note: "While AC charge runs, a new random cap on its power each minute, from 2 % up to the set power (HR 66). With HR 66 at 2 % or less it does nothing. EG4's page for this model calls it Sporadic Charge."}
-  238 b0-7: {since: 0x1E, field: LowBatLoadStartHour, unit: "h", scale: 1, decimals: 0, rating: low, range: {write: "0-23"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
-  238 b8-15: {since: 0x1E, field: LowBatLoadStartMinute, unit: "min", scale: 1, decimals: 0, rating: low, range: {write: "0-59"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
-  239 b0-7: {since: 0x1E, field: LowBatLoadEndHour, unit: "h", scale: 1, decimals: 0, rating: low, range: {write: "0-23"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
-  239 b8-15: {since: 0x1E, field: LowBatLoadEndMinute, unit: "min", scale: 1, decimals: 0, rating: low, range: {write: "0-59"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
-  240: {since: 0x1E, field: LowBatLoadPower, unit: "kW", scale: 0.1, decimals: 1, rating: low, range: {write: "0-255"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
-  248-250: {since: 0x1E, field: MeterCTAmps, unit: "A", scale: 1, decimals: 0, rating: high, range: {write: "0-6000"}, needs: "HR 1 bits 1-2 = 1", note: "Phases A, B and C. Write HR 248-251 together with function 0x10. The inverter passes them on to the meter and answers with an error until the meter has taken them, so send the same write again. A read gives 0."}
-  251: {since: 0x1E, field: MeterCTDirection, unit: "bits", rating: high, range: {write: "32-39"}, needs: "HR 1 bits 1-2 = 1", note: "Bits 0-2 are phases A-C, and bit 5 must be set, so 32 to 39. Written together with HR 248-250. A read gives 0."}
+  238 b0-7: {since: 0x1E, field: LowBatLoadStartHour, unit: "h", scale: 1, decimals: 0, rating: low, range: {write: "0-23"}, default: 0, used_with: "HR 233 bits 4-7 = 2"}
+  238 b8-15: {since: 0x1E, field: LowBatLoadStartMinute, unit: "min", scale: 1, decimals: 0, rating: low, range: {write: "0-59"}, default: 0, used_with: "HR 233 bits 4-7 = 2"}
+  239 b0-7: {since: 0x1E, field: LowBatLoadEndHour, unit: "h", scale: 1, decimals: 0, rating: low, range: {write: "0-23"}, default: 0, used_with: "HR 233 bits 4-7 = 2"}
+  239 b8-15: {since: 0x1E, field: LowBatLoadEndMinute, unit: "min", scale: 1, decimals: 0, rating: low, range: {write: "0-59"}, default: 0, used_with: "HR 233 bits 4-7 = 2"}
+  240: {since: 0x1E, field: LowBatLoadPower, unit: "kW", scale: 0.1, decimals: 1, rating: low, range: {write: "0-255"}, default: 0, used_with: "HR 233 bits 4-7 = 2"}
+  248-250: {since: 0x1E, field: MeterCTAmps, unit: "A", scale: 1, decimals: 0, rating: high, range: {write: "0-6000"}, used_with: "HR 1 bits 1-2 = 1", note: "Phases A, B and C. Write HR 248-251 together with function 0x10. The inverter passes them on to the meter and answers with an error until the meter has taken them, so send the same write again. A read gives 0."}
+  251: {since: 0x1E, field: MeterCTDirection, unit: "bits", rating: high, range: {write: "32-39"}, used_with: "HR 1 bits 1-2 = 1", note: "Bits 0-2 are phases A-C, and bit 5 must be set, so 32 to 39. Written together with HR 248-250. A read gives 0."}
   252: {since: 0x1E, field: BreakerRating, unit: "A", scale: 1, decimals: 0, rating: low, range: {write: "50-5000"}, default: 5000, note: "Only the parallel master uses it, with DSP 0x1E or later. The default was 240 before App 0x23, and up to 65535 was taken before 0x25. ⚠️ Set it on an upgraded unit by the real breaker: the default never limits."}
   253: {since: 0x1E, field: RecoveryThresholdSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "5-80"}, default: 5, note: "Used from App 0x2A; before it is only stored, and the margin is 5 %. It applies to forced discharge, the off-grid cutoff, AC charge and the system charge limit."}
   254: {since: 0x1E, field: RecoveryThresholdVolt, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "20-100"}, default: 20, note: "Used from App 0x2A; before it is only stored, and the margin is 2.0 V. From 0x2A it also sets how far the start and stop voltages of AC charge must be apart."}
@@ -35,18 +35,18 @@ HR:
   263: {since: 0x2A, field: SelfTestPage, unit: "enum", rating: low, range: {write: "0-11"}, default: 0, more_values: {0: "off"}, note: "⚠️ Some steps switch relays and the power stage. 11 shows no page."}
   264-266: {since: 0x27, field: FirstStartDate, rating: low, range: {write: "ignored"}, note: "Filled from the clock at the first start with blank memory. HR 11 bit 8 clears it, after a check that we haven't traced. App 0x26 answers and reads 0."}
   268: {since: 0x25, field: MaxBackFlowCeiling, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "1-255"}, default: 255, note: "A write lowers HR 103 when that is higher."}
-  269 b0-7: {since: 0x26, field: OffGridT1StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14", note: "Inside a window the unit runs off-grid. With the default it does so all day as soon as HR 110 bit 14 is on."}
-  269 b8-15: {since: 0x26, field: OffGridT1StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
-  270 b0-7: {since: 0x26, field: OffGridT1EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 23, needs: "HR 110 bit 14"}
-  270 b8-15: {since: 0x26, field: OffGridT1EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 59, needs: "HR 110 bit 14"}
-  271 b0-7: {since: 0x26, field: OffGridT2StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14"}
-  271 b8-15: {since: 0x26, field: OffGridT2StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
-  272 b0-7: {since: 0x26, field: OffGridT2EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14"}
-  272 b8-15: {since: 0x26, field: OffGridT2EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
-  273 b0-7: {since: 0x26, field: OffGridT3StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14"}
-  273 b8-15: {since: 0x26, field: OffGridT3StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
-  274 b0-7: {since: 0x26, field: OffGridT3EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14"}
-  274 b8-15: {since: 0x26, field: OffGridT3EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
+  269 b0-7: {since: 0x26, field: OffGridT1StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 110 bit 14", note: "Inside a window the unit runs off-grid. With the default it does so all day as soon as HR 110 bit 14 is on."}
+  269 b8-15: {since: 0x26, field: OffGridT1StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 110 bit 14"}
+  270 b0-7: {since: 0x26, field: OffGridT1EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 23, used_with: "HR 110 bit 14"}
+  270 b8-15: {since: 0x26, field: OffGridT1EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 59, used_with: "HR 110 bit 14"}
+  271 b0-7: {since: 0x26, field: OffGridT2StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 110 bit 14"}
+  271 b8-15: {since: 0x26, field: OffGridT2StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 110 bit 14"}
+  272 b0-7: {since: 0x26, field: OffGridT2EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 110 bit 14"}
+  272 b8-15: {since: 0x26, field: OffGridT2EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 110 bit 14"}
+  273 b0-7: {since: 0x26, field: OffGridT3StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 110 bit 14"}
+  273 b8-15: {since: 0x26, field: OffGridT3StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 110 bit 14"}
+  274 b0-7: {since: 0x26, field: OffGridT3EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 110 bit 14"}
+  274 b8-15: {since: 0x26, field: OffGridT3EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 110 bit 14"}
   275: {since: 0x2A, field: ForcedDischgPowerP2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating. On older firmware HR 82 serves all three windows."}
   276: {since: 0x2A, field: ForcedDischgPowerP3, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
   277: {since: 0x2A, field: ForcedDischgStopVoltP2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "400-560"}, default: 400, note: "It starts again HR 254 higher."}
@@ -72,18 +72,18 @@ HR:
   350: {since: 0x2A, field: ACChgStartSOCP3, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-90"}, default: 5, note: "Must be under HR 352."}
   351: {since: 0x2A, field: ACChgEndSOCP2, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "6-101"}, default: 100, note: "Must be above HR 349."}
   352: {since: 0x2A, field: ACChgEndSOCP3, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "6-101"}, default: 100, note: "Must be above HR 350."}
-  370 b0-7: {since: 0x2A, field: SmartLoadWin1StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 179 bit 13", note: "The smart load can be on only inside a window. HR 179 bit 15 (always on with the grid) goes before it."}
-  370 b8-15: {since: 0x2A, field: SmartLoadWin1StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 179 bit 13"}
-  371 b0-7: {since: 0x2A, field: SmartLoadWin1EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 23, needs: "HR 179 bit 13"}
-  371 b8-15: {since: 0x2A, field: SmartLoadWin1EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 59, needs: "HR 179 bit 13"}
-  372 b0-7: {since: 0x2A, field: SmartLoadWin2StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 179 bit 13"}
-  372 b8-15: {since: 0x2A, field: SmartLoadWin2StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 179 bit 13"}
-  373 b0-7: {since: 0x2A, field: SmartLoadWin2EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 179 bit 13"}
-  373 b8-15: {since: 0x2A, field: SmartLoadWin2EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 179 bit 13"}
-  374 b0-7: {since: 0x2A, field: SmartLoadWin3StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 179 bit 13"}
-  374 b8-15: {since: 0x2A, field: SmartLoadWin3StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 179 bit 13"}
-  375 b0-7: {since: 0x2A, field: SmartLoadWin3EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 179 bit 13"}
-  375 b8-15: {since: 0x2A, field: SmartLoadWin3EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 179 bit 13"}
+  370 b0-7: {since: 0x2A, field: SmartLoadWin1StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 179 bit 13", note: "The smart load can be on only inside a window. HR 179 bit 15 (always on with the grid) goes before it."}
+  370 b8-15: {since: 0x2A, field: SmartLoadWin1StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 179 bit 13"}
+  371 b0-7: {since: 0x2A, field: SmartLoadWin1EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 23, used_with: "HR 179 bit 13"}
+  371 b8-15: {since: 0x2A, field: SmartLoadWin1EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 59, used_with: "HR 179 bit 13"}
+  372 b0-7: {since: 0x2A, field: SmartLoadWin2StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 179 bit 13"}
+  372 b8-15: {since: 0x2A, field: SmartLoadWin2StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 179 bit 13"}
+  373 b0-7: {since: 0x2A, field: SmartLoadWin2EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 179 bit 13"}
+  373 b8-15: {since: 0x2A, field: SmartLoadWin2EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 179 bit 13"}
+  374 b0-7: {since: 0x2A, field: SmartLoadWin3StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 179 bit 13"}
+  374 b8-15: {since: 0x2A, field: SmartLoadWin3StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 179 bit 13"}
+  375 b0-7: {since: 0x2A, field: SmartLoadWin3EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 179 bit 13"}
+  375 b8-15: {since: 0x2A, field: SmartLoadWin3EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 179 bit 13"}
   500+8k x7 b0-7: {since: 0x21, field: WeekACChgPower1, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, needs: "HR 233 bit 3", note: "One copy per day, Monday first. Write the 8 registers of a day together with function 0x10. ⚠️ A read gives another order: each field for all 7 days in turn."}
   500+8k x7 b8-15: {since: 0x21, field: WeekACChgSOC1, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "6-100"}, needs: "HR 233 bit 3", note: "Above HR 160, the start SOC of every day."}
   501+8k x7: {since: 0x21, field: WeekACChgVolt1, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "420-590"}, needs: "HR 233 bit 3"}

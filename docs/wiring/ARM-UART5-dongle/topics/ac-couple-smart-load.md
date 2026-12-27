@@ -268,9 +268,9 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 5-100; follows HR 216; Monitor Center 0-100; EG4 Connect 0-100 |
 | HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-95; follows HR 215; Monitor Center 0-100; EG4 Connect 0-100 |
 | HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-120 |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-100; Monitor Center 0-100; EG4 Connect 0-99 (100) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-100; follows HR 221; Monitor Center 0-100; EG4 Connect 0-99 (100) |
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-255; follows HR 220; Monitor Center 0-255; EG4 Connect 0-100 (255) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-520; Modbus 400-595; Monitor Center 400-595; EG4 Connect 400-595 (595) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-520; Modbus 400-595; follows HR 223; Monitor Center 400-595; EG4 Connect 400-595 (595) |
 | HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 420-800; follows HR 222; Monitor Center 420-800; EG4 Connect 420-800 (800) |
 
 <!-- End of the generated part. -->
@@ -515,7 +515,7 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 | HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | high | Modbus 5-100; follows HR 216; EG4 Connect 0-100 (90) |
 | HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | high | Modbus 0-95; follows HR 215; EG4 Connect 0-100 (60) |
 | HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | high | Modbus 0-255; EG4 Connect 0-120 (5) |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-100; Monitor Center 0-80; EG4 Connect 0-99 (100) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-100; follows HR 221; Monitor Center 0-80; EG4 Connect 0-99 (100) |
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | high | Modbus 1-255; follows HR 220; Monitor Center 0-100; EG4 Connect 0-100 (255) |
 | HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | Modbus 750-1130; follows HR 223; Monitor Center 750-1180 (750) |
 | HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 222; Monitor Center 750-1180 (1180) |

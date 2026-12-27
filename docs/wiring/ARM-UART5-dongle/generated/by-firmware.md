@@ -32,6 +32,7 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | HR 0 | 0x07 | accepted values | Grid code 0-5, power code 4-7. | Grid code 0-16, power code 1-7. | emulated |
 | HR 0 | 0x07 | default | Factory default 35520 (battery brand 2). | Factory default 39616 (battery brand 6). | emulated |
 | HR 0 | 0x07 | side effect | A new grid or power code rewrites HR 21, 23-45, 59-66, 90 and 91. | It also rewrites HR 46-53. Codes 1 and 5 also clear HR 21 b15, HR 110 b10 and HR 103; code 8 loads its own (Italian) set. A new power code also sets HR 101 and 102 (code 1: 180, 3: 230, 5: 270, others 250), HR 176 = 240 and HR 177 = 15000 (not for code 2). | emulated |
+| HR 0 b0-4 | 0x07 | when it applies | Code 5 blocks nothing. | Code 5 also refuses HR 179 b0 and HR 226 b2, as code 1 does. | emulated |
 | HR 19 | 0x05 | another quantity | Always reads 54. A write is accepted and ignored. | A stored word that is also sent to the DSP. Writes are checked field by field (bits 0-4 one of 0, 4, 16, 20; bits 5-7 one of 0, 1, 4, 5) and land in other bit positions than written (4 reads back as 0x0836). Boot puts it back to 54. | emulated |
 | HR 21 | 0x04 | when it applies | A write with bit 15 (feed-in) set is refused (exception 3) while the grid code in HR 0 bits 0-4 is 1. | Accepted. | emulated |
 | HR 21 | 0x07 | when it applies | Bit 15 is accepted with every grid code (04-06). | Bit 15 is refused while the grid code is 1 or 5. | emulated |
@@ -39,6 +40,7 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | HR 46-53 | 0x07 | new | Reads 0, writes are refused. | Grid protection levels 2 and 3 for frequency: HR 46/50 accept 4501-5999, 47/51 5001-6499, 48/49/52/53 anything. | emulated |
 | HR 75 | 0x07 | new | Reads 0, writes are refused. | 1-101, default 101; also sent to the DSP. | emulated |
 | HR 99 | 0x07 | accepted values | Accepts 500 and up. | Accepts 480 and up. The maximum is unchanged. | emulated |
+| HR 101, 102, 168, 198 | 0x07 | accepted values | 0-250 A at every rating. | Highest value follows the rating (HR 0 b5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. | emulated |
 | HR 105 | 0x05 | accepted values | Accepts up to 90. A stored value outside 10-90 becomes 15 at boot. | Accepts up to 100, also at boot. | emulated |
 | HR 110 | 0x07 | when it applies | Bit 10 is accepted with every grid code. | Bit 10 is refused while the grid code is 1 or 5. | emulated |
 | HR 112 | 0x07 | side effect | A change to parallel only changes HR 110 b3 and HR 113. | It also sets HR 176 = 9990 and HR 177 = 65534; back to 0 sets 240 and 15000. | emulated |
@@ -205,6 +207,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 0 b5-7 | 0x1E (0x1C is still old) | when it applies | Writable (rating code). | The write is acknowledged but these bits keep their old value without the service code. The other bits of the same write are stored. | emulated |
 | HR 0 b0-4 | 0x1F | accepted values | With HR 1 b3 set, codes 0-4. | Codes 0-5. | emulated |
 | HR 0 b0-4 | 0x27 | accepted values | With HR 1 b3 set, codes 0-5. | Codes 0-6. | emulated |
+| HR 0 b8-9 | 0x2A (0x27 is still old) | when it applies | The battery type blocks nothing. | With a battery type chosen, HR 110 b0 (no battery) can't be set. | emulated |
 | HR 1 b3, b8, b14, b15 | 0x1E (0x1C is still old) | when it applies | Writable. b8 has no effect. | Acknowledged but unchanged without the service code; the other bits are stored. HR 19 therefore no longer follows such a write. | emulated |
 | HR 1 b8 | 0x1E (0x1C is still old) | another quantity | Not used. | Fourth bit of the rating code (code 8 and up). | emulated |
 | HR 2-6 | 0x1E (0x1C is still old) | when it applies | A single write is stored (the serial number changes). | Acknowledged and not stored with 0x06. Func 0x10 with 5 registers from HR 2 is still answered as accepted. | emulated |
@@ -232,6 +235,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 90 | 0x0E | accepted values | 230-240. | 220-240. | emulated |
 | HR 91 | 0x18 | side effect | A write sets the nominal frequency only. | A write reloads the frequency limits and times (HR 27, 28, 31, 32, 35, 36, 39, 40, 42-53, 115, 124; with HR 1 b3 set the whole grid table). Values that a client had set are lost. | emulated |
 | HR 99 | 0x13 (0x11 is still old) | default | 56.0 V. | 55.0 V. | emulated |
+| HR 100, 125 | 0x2A (0x27 is still old) | when it applies | HR 100 ends at HR 169, and HR 125 at HR 105. | HR 100 ends at the lowest of HR 169, 202, 277 and 278, and HR 125 at the lowest of HR 105, 83, 279 and 280. Those can't go below them either. | emulated |
 | HR 101-102 | 0x0D (0x0A is still old) | accepted values | 0-250 (A) whatever the rating. | Highest value follows the rating: codes 0-7 give 104, 158, 167, 188, 208, 229, 250, 208 A. | emulated |
 | HR 101-102 | 0x1E (0x1C is still old) | accepted values | Highest value by rating, up to 250. | 0-4000 at every rating; the default still follows the rating. | emulated |
 | HR 105 | 0x1F | accepted values | 0-90. | 0-100. | emulated |
@@ -283,6 +287,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 206 | DSP 0x10 (0x0E is still old) | what it does | With peak shaving on, the DSP regulates the grid power to 500 W below the limit. | It regulates to 1000 W below the limit. Separately, a status flag of the DSP now depends on the grid power reaching 3000 W and 1000 W below the limit. | static |
 | HR 206 | DSP 0x12 (0x10 is still old) | accepted values | No lower limit in the DSP. | A value under 2 kW acts as 2 kW. | static |
 | HR 220 | 0x17 | accepted values | 0-89, default 50 (AC couple start SOC). | 0-100, default 100. Same stored byte and same use, not a new meaning. | emulated |
+| HR 220, 222 | 0x2A (0x27 is still old) | when it applies | They follow only HR 221 and 223. | They must also stay below HR 227 and 228. | emulated |
 | HR 221 | 0x0E | accepted values | 0-100. | Must be above HR 220 (51-100 with the default). | emulated |
 | HR 221 | 0x17 | accepted values | Up to 100, default 90 (AC couple end SOC). | Up to 255, default 255, still above HR 220. Same meaning. | emulated |
 | HR 222 | 0x16 (0x13 is still old) | accepted values | Top 53.9 V. | Top 52.0 V: 2.0 V below HR 223. | emulated |
@@ -534,6 +539,7 @@ Reference: `ccaa-xx12xx_comm_250806`. Checked: App 0A, 0B, 0C, 0D, 10, 12, 14, 1
 | HR 74-89 | 0x0C | accepted values | writable (percent limits 74, 75, 82, 83 and time words 76-81, 84-89), stored, but nothing uses them | writes get exception 2; still readable | emulated |
 | HR 75, 98, 201, 234, 237, 253, 254, 256-259, 606 | 0x12 (0x10 is still old) | new | not served: reads 0, writes get exception 2 | 75 1-101 (101), 98 read-only, 201 400-595 (595), 234 any, 237 0-255, 253 2-100 (10), 254 10-250 (30), 256-259 time words, 606 0-255 | emulated |
 | HR 82-89 | 0x14 (0x12 is still old) | new | not served: reads 0, writes get exception 2 | 82 0-50 (at most a hundredth of the rating), 83 15-100 (15, not below HR 105), 84-89 time words | emulated |
+| HR 83, 202 | 0x14 (0x12 is still old) | when it applies | HR 83 doesn't check HR 105. | HR 83 starts at HR 105 and HR 202 at HR 169. | emulated |
 | HR 90 | 0x0D | accepted values | 200, 208, 220, 230-240 | 127 as well | emulated |
 | HR 99, 149 | 0x12 (0x10 is still old) | accepted values | 50.0-59.0 V | 48.0-59.0 V | emulated |
 | HR 100 | 0x0B | accepted values | up to 50.0 V (also in 0x0B build com_2) | up to 56.0 V, in 0x0B build 6 and later | emulated |
@@ -546,6 +552,7 @@ Reference: `ccaa-xx12xx_comm_250806`. Checked: App 0A, 0B, 0C, 0D, 10, 12, 14, 1
 | HR 110 b0 | 0x0B | default | default 0 | default 1. Writing grid standard 1 in HR 0 clears it. | emulated |
 | HR 110 b2 | 0x0C | side effect | writing HR 110 b2 also changed HR 21 | no side effect | emulated |
 | HR 110 | 0x0D | accepted values | any word | refused when b5 and b6 are both 1 | emulated |
+| HR 110 b5-6 | 0x0D | when it applies | Any mix is accepted. | Both can't be set at once. | emulated |
 | HR 110 b0 | 0x10 (0x0D is still old) | default | default 1 | default 0 | emulated |
 | HR 179 b0, 110 b5-6 | DSP 0x0E | what it does | No effect on the measured CT power. | With an external CT (HR 226 bit 2) the CT power is multiplied by 1, 3 or 2 (1000:1, 3000:1, 2000:1) and by -1 for the reversed direction. | static |
 | HR 120 b8-15 | 0x10 (0x0D is still old) | what it does | the high byte is acknowledged and dropped | stored | emulated |
@@ -563,6 +570,7 @@ Reference: `ccaa-xx12xx_comm_250806`. Checked: App 0A, 0B, 0C, 0D, 10, 12, 14, 1
 | HR 176 | 0x12 (0x10 is still old) | unit or scale | W (0-8000, rating codes 6 and 7: 9000; default 9000) | 0.1 kW (0-80, rating code 6: 90, code 7: 95; default 80); no limit in parallel on either | emulated |
 | HR 176 | DSP 0x12 | what it does | The DSP doesn't get it. It holds the AC input at a fixed limit: 8000 W up to DSP 0x0D, the unit's rated power plus 3000 W from DSP 0x0E. | The DSP holds the AC charging power so that the AC input stays below HR 176, in 0.1 kW, up to the same ceiling. In a parallel system it uses each unit's share. | static |
 | HR 179 | 0x0D | accepted values | any word | refused when b11 and b13 (AC couple and smart load) are both 1 | emulated |
+| HR 179 b11, b13 | 0x0D | when it applies | Any mix is accepted. | Both can't be set at once. | emulated |
 | HR 179 b8 | DSP 0x0D | what it does | The DSP gets the bit and never reads it. | The DSP acts on it, in the generator power limit and the charging power. | static |
 | HR 179 b11, b13, b15 | DSP 0x0E | what it does | No effect: the DSP doesn't read the word that carries them. | Act as described in the docs. | static |
 | HR 180 | 0x0D | default | default 100 | default 150 | emulated |

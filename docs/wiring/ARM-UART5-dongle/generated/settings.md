@@ -765,9 +765,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 0.1 V | — | — | — | — | 0-2299 | 1955 | n/a (unused) | 6 |  |
-| 18kPV | 0.1 V | — | — | — | — | 0-2299 | 1920 | high | 6 |  |
+| 18kPV | 0.1 V | — | — | — | — | 0-2299 | 1920 | high | 6 | On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5. |
 | 6000XP | 0.1 V | — | — | — | — | 0-2299 | 1955 | n/a (unused) | 6 |  |
-| XR 60 | 0.1 V | — | — | — | — | 0-2299 | 1920 | medium | 6 |  |
+| XR 60 | 0.1 V | — | — | — | — | 0-2299 | 1920 | medium | 6 | On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5. |
 | GridBOSS | — | — | — | — | — | 0-2399 | 2200 | n/a (inherited) | — |  |
 
 ## HR 26: Grid connect voltage, high
@@ -777,9 +777,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 0.1 V | — | — | — | — | 2301-2999 | 2530 | n/a (unused) | 6 |  |
-| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2600 | high | 6 |  |
+| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2600 | high | 6 | On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5. |
 | 6000XP | 0.1 V | — | — | — | — | 2301-2999 | 2530 | n/a (unused) | 6 |  |
-| XR 60 | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 |  |
+| XR 60 | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 | On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5. |
 | GridBOSS | — | — | — | — | — | 2401-3200 | 2520 | n/a (inherited) | — |  |
 
 ## HR 27: Grid connect frequency, low
@@ -813,9 +813,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 0.1 V | — | — | — | — | 0-2299 | 1955 | n/a (unused) | 6 |  |
-| 18kPV | 0.1 V | — | — | — | — | 0-2299 | 1840 | very high | 4 grid-uv | Follows HR 33: see Linked limits. |
+| 18kPV | 0.1 V | — | — | — | — | 0-2299 | 1840 | very high | 4 grid-uv | On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5. Follows HR 33: see Linked limits. |
 | 6000XP | 0.1 V | — | — | — | — | 0-2299 | 1955 | n/a (unused) | 6 |  |
-| XR 60 | 0.1 V | — | — | — | — | 0-2299 | 1840 | medium | 4 grid-uv | Follows HR 33: see Linked limits. |
+| XR 60 | 0.1 V | — | — | — | — | 0-2299 | 1840 | medium | 4 grid-uv | On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5. Follows HR 33: see Linked limits. |
 | GridBOSS | 0.1 V | — | — | — | — | 1200-2399 | 2112 | medium | — | The range is with the defaults loaded. |
 
 ## HR 30: Grid over-voltage trip point, level 1
@@ -825,9 +825,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 0.1 V | — | — | — | — | 2301-2999 | 2530 | n/a (unused) | 6 |  |
-| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2645 | very high | 4 grid-ov | Follows HR 34: see Linked limits. |
+| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2645 | very high | 4 grid-ov | On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5. Follows HR 34: see Linked limits. |
 | 6000XP | 0.1 V | — | — | — | — | 2301-2999 | 2530 | n/a (unused) | 6 |  |
-| XR 60 | 0.1 V | — | — | — | — | 2301-3200 | 2645 | medium | 4 grid-ov | Follows HR 34: see Linked limits. |
+| XR 60 | 0.1 V | — | — | — | — | 2301-3200 | 2645 | medium | 4 grid-ov | On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5. Follows HR 34: see Linked limits. |
 | GridBOSS | 0.1 V | — | — | — | — | 2401-2880 | 2640 | medium | — | The range is with the defaults loaded. |
 
 ## HR 31: Grid under-voltage trip time, level 1
@@ -956,8 +956,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2600 | high | 6 | Compared with the average grid voltage over 30,000 mains cycles: 10 minutes at 50 Hz, a bit over 8 at 60 Hz. The unit disconnects when the average reaches it. |
-| XR 60 | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 |  |
+| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2600 | high | 6 | Compared with the average grid voltage over 30,000 mains cycles: 10 minutes at 50 Hz, a bit over 8 at 60 Hz. The unit disconnects when the average reaches it. On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5. |
+| XR 60 | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 | On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5. |
 | GridBOSS | 0.1 V | — | — | — | — | 2401-3200 | 2640 | medium | — |  |
 
 ## HR 42: Grid under-frequency trip point, level 1
@@ -1130,8 +1130,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 V | — | — | — | — | 0-2299 | 1920 | medium | 6 | Q(V) curve (HR 59 = 6): at and below this voltage reactive power is HR 54 %. |
-| XR 60 | 0.1 V | — | — | — | — | 0-2299 | 1920 | medium | 6 |  |
+| 18kPV | 0.1 V | — | — | — | — | 0-2299 | 1920 | medium | 6 | Q(V) curve (HR 59 = 6): at and below this voltage reactive power is HR 54 %. On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5. |
+| XR 60 | 0.1 V | — | — | — | — | 0-2299 | 1920 | medium | 6 | On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5. |
 | GridBOSS | — | — | — | — | — | 0-2399 | 2208 | n/a (inherited) | — |  |
 
 ## HR 57: Q(V) curve, high voltage 1
@@ -1150,8 +1150,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 | Q(V) curve (HR 59 = 6): at and above this voltage reactive power is HR 54 %, with the opposite sign to the low side. |
-| XR 60 | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 |  |
+| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 | Q(V) curve (HR 59 = 6): at and above this voltage reactive power is HR 54 %, with the opposite sign to the low side. On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5. |
+| XR 60 | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 | On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5. |
 | GridBOSS | — | — | — | — | — | 2401-3200 | 2592 | n/a (inherited) | — |  |
 
 ## HR 59: Reactive power mode
@@ -1818,7 +1818,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 A | — | 0-250 | 0-250 | 0-250 | 0-250 (0-3520 in parallel) | 250 | very high | 6 | With a shared battery, the master's value is for the whole system. |
+| 12000XP | 1 A | — | 0-250 | 0-250 | 0-250 | 0-250 (0-3520 in parallel) | 250 | very high | 6 | With a shared battery, the master's value is for the whole system. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. |
 | 18kPV | 1 A | — | 0-250 | 0-4000 | 0-250 | 0-250 | — | very high | 6 | Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000. |
 | 6000XP | 1 A | — | 0-125 | 0-140 | 0-250 | 0-110 | 110 | very high | 6 | Up to 125 A on rating codes 6 and 7 (HR 0 bits 5-7), and up to 3520 A in parallel. |
 | XR 60 | 1 A | — | — | 0-160 | 0-250 | 0-2240 | 120 | high | 6 | The inverter and battery limits are far below the write range. |
@@ -1830,7 +1830,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 A | — | 1-250 | 0-250 | 0-250 | 0-250 (0-3520 in parallel) | 250 | very high | 6 | With a shared battery, the master's value is for the whole system. |
+| 12000XP | 1 A | — | 1-250 | 0-250 | 0-250 | 0-250 (0-3520 in parallel) | 250 | very high | 6 | With a shared battery, the master's value is for the whole system. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. |
 | 18kPV | 1 A | — | 0-250 | 0-4000 | 0-250 | 0-250 | — | very high | 6 | Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000. |
 | 6000XP | 1 A | — | 10-140 | 0-140 | 0-250 | 0-110 | 110 | very high | 6 | EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused on rating codes 1-5. Codes 6 and 7 accept 140 A, and a parallel system up to 3520 A. |
 | XR 60 | 1 A | — | — | 0-655 | 0-250 | 0-2240 | 120 | high | 6 | The inverter and battery limits are far below the write range. |
@@ -1854,8 +1854,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | option | — | — | — | — | read-only | 0 | low | — |  |
-| XR 60 | — | — | — | — | — | read-only | 0 | low | — |  |
+| 18kPV | option | — | — | — | — | read-only | 0 | low | — | Refused unless HR 0 bits 0-4 are 8 (Italy); then 0-2. |
+| XR 60 | — | — | — | — | — | read-only | 0 | low | — | Refused unless HR 0 bits 0-4 are 8 (Italy); then 0-2. |
 | GridBOSS | — | — | — | — | — | 0-0 | 0 | n/a (inherited) | — |  |
 
 - **18kPV, XR 60:** 0 = none; 1 = discharge to charge; 2 = charge to discharge
@@ -2160,7 +2160,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 V | — | — | 0-1000 | — | 400-569 | — | very high | 5 | Follows HR 99: see Linked limits. |
+| 18kPV | 0.1 V | — | — | 0-1000 | — | 400-569 | — | very high | 5 | Follows HR 99, HR 100: see Linked limits. |
 | XR 60 | 0.1 V | — | — | — | — | 750-1159 | 750 | medium | 5 | Follows HR 99, HR 100: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 400-529 | 0 | n/a (inherited) | — |  |
 
@@ -2702,7 +2702,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 A | 0-250 | 0-250 | 0-250 | 0-140 | 0-250 | 30 | very high | 6 | The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once. |
+| 12000XP | 1 A | 0-250 | 0-250 | 0-250 | 0-140 | 0-250 | 30 | very high | 6 | The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. |
 | 6000XP | 1 A | — | 0-125 | 0-125 | 0-140 | 0-110 | 30 | very high | 6 | Same limit as HR 101. |
 
 ## HR 169: On-grid discharge cut-off voltage
@@ -3203,7 +3203,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 A | — | 0-250 | 0-250 | 0-4000 | 1-250 | 30 | very high | 6 | The 250 A is worked out as it runs. |
+| 12000XP | 1 A | — | 0-250 | 0-250 | 0-4000 | 1-250 | 30 | very high | 6 | The 250 A is worked out as it runs. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. |
 | 18kPV | 1 A | — | 0-250 | 0-4000 | 0-4000 | 0-4000 | 60 | very high | 6 | The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. |
 | 6000XP | 1 A | — | 0-110 | 0-110 | 0-4000 | 1-110 | 30 | very high | 6 |  |
 | XR 60 | 1 A | — | — | — | 0-4000 | 0-2240 | 60 | high | 6 | Does nothing on the grid. |
@@ -3468,9 +3468,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | — | 0-99 | 0-80 | 0-99 | 0-101 | 50 | high | 4 ac-couple-soc | Works only in Battery off-grid, unless HR 21 bit 15 (export) is on. The 99 % is the manual's advice; its portal picture shows a range that ends at 80 %. Follows HR 221: see Linked limits. |
-| 18kPV | 1 % | — | 0-99 | 0-100 | 0-99 | 0-100 | 100 | high | 4 ac-couple-soc | The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %. Before App 0x17: 0-89, default 50. |
+| 18kPV | 1 % | — | 0-99 | 0-100 | 0-99 | 0-100 | 100 | high | 4 ac-couple-soc | The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %. Before App 0x17: 0-89, default 50. Follows HR 221: see Linked limits. |
 | 6000XP | 1 % | — | 0-101 | — | 0-99 | 0-101 | 50 | high | 4 ac-couple-soc | Follows HR 221: see Linked limits. |
-| XR 60 | 1 % | — | — | 0-80 | 0-99 | 0-100 | 100 | high | 4 ac-couple-soc |  |
+| XR 60 | 1 % | — | — | 0-80 | 0-99 | 0-100 | 100 | high | 4 ac-couple-soc | Follows HR 221: see Linked limits. |
 | GridBOSS | — | — | — | — | — | — | 0 | n/a (inherited) | — |  |
 
 ## HR 221: AC couple end SOC
@@ -3480,9 +3480,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | — | 0-100 | 0-100 | 0-100 | 0-101 | 90 | high | 4 ac-couple-soc | Follows HR 220: see Linked limits. |
-| 18kPV | 1 % | — | 0-100 | 0-255 | 0-100 | 1-255 | 255 | high | 5 | Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90. Follows HR 220: see Linked limits. |
+| 18kPV | 1 % | — | 0-100 | 0-255 | 0-100 | 1-255 | 255 | high | 4 ac-couple-soc | Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90. Follows HR 220: see Linked limits. |
 | 6000XP | 1 % | — | 0-101 | — | 0-100 | 0-101 | 90 | high | 4 ac-couple-soc | What 101 means isn't traced. Follows HR 220: see Linked limits. |
-| XR 60 | 1 % | — | — | 0-100 | 0-100 | 1-255 | 255 | high | 5 | Follows HR 220: see Linked limits. |
+| XR 60 | 1 % | — | — | 0-100 | 0-100 | 1-255 | 255 | high | 4 ac-couple-soc | Follows HR 220: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 0-100 | 0 | n/a (inherited) | — |  |
 
 ## HR 222: AC couple start voltage
@@ -3492,7 +3492,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 0.1 V | — | 400-595 | 400-520 | 400-595 | 400-590 | 500 | high | 4 ac-couple-volt | Follows HR 223: see Linked limits. |
-| 18kPV | 0.1 V | — | 400-520 | 400-595 | 400-595 | 400-595 | 595 | high | 4 ac-couple-volt | The factory default is 59.5 V. Before App 0x17: default 50.0 V. |
+| 18kPV | 0.1 V | — | 400-520 | 400-595 | 400-595 | 400-595 | 595 | high | 4 ac-couple-volt | The factory default is 59.5 V. Before App 0x17: default 50.0 V. Follows HR 223: see Linked limits. |
 | 6000XP | 0.1 V | — | 400-590 | — | 400-595 | 400-590 | 500 | high | 4 ac-couple-volt | Follows HR 223: see Linked limits. |
 | XR 60 | 0.1 V | — | — | 750-1180 | — | 750-1130 | 750 | high | 4 ac-couple-volt | Follows HR 223: see Linked limits. |
 | GridBOSS | — | — | — | — | — | — | 0 | n/a (inherited) | — |  |
@@ -3504,7 +3504,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 0.1 V | — | 420-800 | 400-560 | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
-| 18kPV | 0.1 V | — | 400-560 | 420-800 | 420-800 | 420-800 | 800 | high | 5 | A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. Follows HR 222: see Linked limits. |
+| 18kPV | 0.1 V | — | 400-560 | 420-800 | 420-800 | 420-800 | 800 | high | 4 ac-couple-volt | A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. Follows HR 222: see Linked limits. |
 | 6000XP | 0.1 V | — | 400-590 | — | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
 | XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1180 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 0-590 | 0 | n/a (inherited) | — |  |
@@ -3677,8 +3677,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 0.1 h | — | — | — | — | — | 360 | low | 6 | Needs HR 226 bit 6. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. |
-| 6000XP | 0.1 h | — | — | — | — | 1-65535 | 360 | low | 6 | Needs HR 226 bit 6. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. |
+| 12000XP | 0.1 h | — | — | — | — | — | 360 | low | 6 | Used only with HR 226 bit 6. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. |
+| 6000XP | 0.1 h | — | — | — | — | 1-65535 | 360 | low | 6 | Used only with HR 226 bit 6. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. |
 
 ## HR 229 b0-3: Smart load enable (ports 1-4)
 
@@ -4391,7 +4391,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 ## HR 2003-2097: Smart port settings (second address)
 
-`SmartPort_alias`. The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written.
+`SmartPort_alias`. The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 checks its limit against HR 252 the wrong way round, so write HR 253 instead.
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -4399,7 +4399,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 ## HR 2098: Smart port settings (second address)
 
-`SmartPort_alias`. The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written.
+`SmartPort_alias`. The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 checks its limit against HR 252 the wrong way round, so write HR 253 instead.
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -4600,10 +4600,10 @@ refused until its neighbour moves: [`write-order.md`](../write-order.md#how-a-wr
 | smart-load-volt | HR 213 | HR 214 + 20 … 590 | HR 214 + 20 … 590 | HR 214 + 20 … 590 | HR 214 + 50 … 1180 | — |
 | smart-load-soc | HR 216 | 0 … HR 215 - 5 | 0 … HR 215 - 5 | 0 … HR 215 - 5 | 0 … HR 215 - 5 | — |
 | smart-load-soc | HR 215 | HR 216 + 5 … 100 | HR 216 + 5 … 100 | HR 216 + 5 … 100 | HR 216 + 5 … 100 | — |
-| ac-couple-soc | HR 220 | 0 … HR 221, 101 | — | 0 … HR 221, 101 | — | — |
-| ac-couple-soc | HR 221 | HR 220 … 101 | — | HR 220 … 101 | — | — |
-| ac-couple-volt | HR 222 | 400 … HR 223, 590 | — | 400 … HR 223, 590 | 750 … HR 223 - 50 | — |
-| ac-couple-volt | HR 223 | HR 222 … 590 | — | HR 222 … 590 | HR 222 + 50 … 1180 | — |
+| ac-couple-soc | HR 220 | 0 … HR 221, 101 | 0 … HR 221 - 1, 100 | 0 … HR 221, 101 | 0 … HR 221 - 1, 100 | — |
+| ac-couple-soc | HR 221 | HR 220 … 101 | HR 220 + 1 … 255 | HR 220 … 101 | HR 220 + 1 … 255 | — |
+| ac-couple-volt | HR 222 | 400 … HR 223, 590 | 400 … HR 223 - 20, 595 | 400 … HR 223, 590 | 750 … HR 223 - 50 | — |
+| ac-couple-volt | HR 223 | HR 222 … 590 | HR 222 + 20 … 800 | HR 222 … 590 | HR 222 + 50 … 1180 | — |
 | float | HR 144 | — | 500 … HR 99 | — | 800 … HR 99 | — |
 | float | HR 99 | — | 500, HR 144 … 590 | — | HR 144 … 1180 | — |
 | ac-chg-soc | HR 67 | — | HR 160 + 1 … 100 | — | HR 160 + 1 … 100 | — |
@@ -4656,6 +4656,4 @@ refused until its neighbour moves: [`write-order.md`](../write-order.md#how-a-wr
 | one-sided | HR 218 | — | HR 105 + 1 … 100 | — | HR 105 … 100 | — |
 | one-sided | HR 208 | — | HR 169 + 1 … 590 | — | HR 169 + 1 … 1180 | — |
 | one-sided | HR 219 | — | HR 169 + 1 … 590 | — | HR 169 + 1 … 1180 | — |
-| one-sided | HR 221 | — | HR 220 + 1 … 255 | — | HR 220 + 1 … 255 | — |
-| one-sided | HR 223 | — | HR 222 + 20 … 800 | — | — | — |
-| one-sided | HR 118 | — | 400 … HR 99 - 21 | — | HR 100 … HR 99 - 21 | — |
+| one-sided | HR 118 | — | HR 100 … HR 99 - 21 | — | HR 100 … HR 99 - 21 | — |

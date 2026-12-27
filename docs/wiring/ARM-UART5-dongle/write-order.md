@@ -69,8 +69,8 @@ Not yet checked on a unit.
 | `1` / `1.x` | identity and region: ranges, gates and presets hang on these | HR 0, HR 1 | 1.1 HR 1 (bit 3), 1.2 HR 0 | 1.1 HR 0; HR 1 is in 6 |
 | `2` / `2.x` | presets: one write reloads a block of other registers | HR 112 | 2.1 HR 205, 2.2 HR 203, 2.3 HR 133, 2.4 HR 204 | 2.1 HR 205, 2.2 HR 203, 2.3 HR 133 |
 | `3` / `3.x` | feature words that gate, or flip bits in, later registers | HR 110, 113, 179, 226 | 3.1 HR 241, 3.2 HR 179, 3.3 HR 110, 3.4 HR 21, 3.5 HR 233 | the same as the 18kPV |
-| `4 <group>` | coupled limits; value-dependent order inside the group | 10 groups, 22 registers | 17 groups, 40 registers | 19 groups, 41 registers |
-| `5` | checked against a register of an earlier tranche, or gated by one | HR 119 (12000XP), 144, 176, 177 | HR 103, 118, 206, 207, 208, 218, 219, 221, 223, 232, 234 | HR 103, 118, 206, 207, 208, 218, 219, 221, 232, 234 |
+| `4 <group>` | coupled limits; value-dependent order inside the group | 10 groups, 22 registers | 19 groups, 42 registers | 20 groups, 43 registers |
+| `5` | checked against a register of an earlier tranche, or gated by one | HR 119 (12000XP), 144, 176, 177 | HR 103, 118, 206, 207, 208, 218, 219, 232, 234 | HR 103, 118, 206, 207, 208, 218, 219, 232, 234 |
 | `6` | no cross-register write rule found | the rest | the rest | the rest |
 | `—` | not writable | | | |
 
@@ -123,6 +123,8 @@ write of 10 is refused ([discharge-limits](topics/discharge-limits.md)).
 | `gen-chg-soc` | HR 196 → HR 197 | HR 196: 0 .. HR 197 − 1 · HR 197: HR 196 + 1 .. 100 | both |
 | `smart-load-volt` | HR 214 → HR 213 | as the 12000XP | both |
 | `smart-load-soc` | HR 216 → HR 215 | as the 12000XP | both |
+| `ac-couple-soc` | HR 220 → HR 221 | HR 220: 0 .. min(HR 221 − 1, 100) · HR 221: HR 220 + 1 .. 255 | both |
+| `ac-couple-volt` | HR 222 → HR 223 | HR 222: 400 .. min(HR 223 − 20, 595) · HR 223: HR 222 + 20 .. 800 (gap 2.0 V) | both |
 | `grid-uv` | HR 37 → HR 33 → HR 29 | stage 3 ≤ stage 2 ≤ stage 1: HR 37: 0 .. HR 33 · HR 33: HR 37 .. HR 29 · HR 29: HR 33 .. 2299 | both |
 | `grid-ov` | HR 30 → HR 34 → HR 38 | stage 1 ≤ stage 2 ≤ stage 3: HR 30: 2301 .. HR 34 · HR 34: HR 30 .. HR 38 · HR 38: HR 34 .. 3200 | both |
 | `grid-uf` | HR 50 → HR 46 → HR 42 | HR 50: 4500 .. HR 46 · HR 46: HR 50 .. HR 42 · HR 42: HR 46 .. 5999 | both |
@@ -132,8 +134,14 @@ write of 10 is refused ([discharge-limits](topics/discharge-limits.md)).
 | `dischg-start` | HR 117 → HR 116 | HR 117: 0 .. HR 116 − 1 · HR 116: HR 117 + 1 .. 65535 | both |
 | `volt-watt` | HR 181 → HR 182 | HR 181: 2520 .. HR 182 − 24 · HR 182: HR 181 + 24 .. 2640 (gap 2.4 V) | both |
 
-HR 220 and HR 222 are also in tranche 4 (`ac-couple-soc` / `ac-couple-volt`), as the
-references of the one-sided HR 221 / HR 223 below. On the 18kPV the three grid stages share
+**Correction (2026-12):** HR 220/221 and HR 222/223 check each other. Up to then this page called HR 221 and 223
+one-sided, because their defaults (255 and 80.0 V) are too high to limit HR 220 and 222. The gaps differ before App 0x17
+([docs/78](../../78-setting-dependencies.md#18kpv)).
+
+⚠️ The ends of `grid-uv` and `grid-ov` above (2299 and 2301) are for HR 1 bit 3 clear (not a US unit). On a US unit they are 2399 and 2401, or
+lower at 208 V: see [below](#ranges-that-a-setting-moves).
+
+On the 18kPV the three grid stages share
 one boot value (e.g. HR 29 = HR 33 = HR 37 = 184.0 V), so at boot HR 33, 34, 46 and 47 accept
 only their current value until a neighbour moves.
 
@@ -144,8 +152,8 @@ HR 214 = 480). The rule here wins; those files point back to this one.
 
 ### XR 60
 
-Taken from its own image (2026-12). Voltages are in 0.1 V for its roughly 100 V battery. HR 220 and HR 222 / 223 are
-listed as on the 18kPV, but HR 222 and 223 check each other here.
+Taken from its own image (2026-12). Voltages are in 0.1 V for its roughly 100 V battery. The ends of `grid-uv` and
+`grid-ov` are for HR 1 bit 3 clear, as on the 18kPV.
 
 | group | chain (low → high) | rule | checked |
 |---|---|---|---|
@@ -158,6 +166,7 @@ listed as on the 18kPV, but HR 222 and 223 check each other here.
 | `gen-chg-soc` | HR 196 → HR 197 | HR 196: 0 .. HR 197 − 1 · HR 197: HR 196 + 1 .. 100 | both |
 | `smart-load-volt` | HR 214 → HR 213 | HR 214: 750 .. HR 213 − 50 · HR 213: HR 214 + 50 .. 1180 (gap 5.0 V) | both |
 | `smart-load-soc` | HR 216 → HR 215 | HR 216: 0 .. HR 215 − 5 · HR 215: HR 216 + 5 .. 100 (gap 5 %) | both |
+| `ac-couple-soc` | HR 220 → HR 221 | HR 220: 0 .. min(HR 221 − 1, 100) · HR 221: HR 220 + 1 .. 255 | both |
 | `ac-couple-volt` | HR 222 → HR 223 | HR 222: 750 .. HR 223 − 50 · HR 223: HR 222 + 50 .. 1180 (gap 5.0 V) | both |
 | `grid-uv` | HR 37 → HR 33 → HR 29 | HR 37: 0 .. HR 33 · HR 33: HR 37 .. HR 29 · HR 29: HR 33 .. 2299 | both |
 | `grid-ov` | HR 30 → HR 34 → HR 38 | HR 30: 2301 .. HR 34 · HR 34: HR 30 .. HR 38 · HR 38: HR 34 .. 3200 | both |
@@ -181,16 +190,13 @@ by default, a value the write handler itself refuses.
 | 12000XP | HR 119 | setting HR 226 bit 2 (Grid CT connection) writes HR 119 = 0 | HR 226 |
 | 18kPV | HR 207, HR 218 PeakShavingStartSOC1/2 | HR 105 + 1 .. 100; checked only when these are written | HR 105 |
 | 18kPV | HR 208, HR 219 PeakShavingStartVolt1/2 | HR 169 + 1 .. 590; checked only when these are written | HR 169 |
-| 18kPV | HR 221 ACCoupleEndSOC | HR 220 + 1 .. 255; checked only here | HR 220 |
-| 18kPV | HR 223 ACCoupleEndVolt | HR 222 + 20 .. 800; checked only here | HR 222 |
-| 18kPV | HR 118 VbatStartDerating | 400 .. HR 99 − 21; checked only here | HR 99 |
+| 18kPV | HR 118 VbatStartDerating | HR 100 .. HR 99 − 21; checked only here | HR 99, HR 100 |
 | 18kPV | HR 103 MaxBackFlow | refused unless HR 21 bit 15 is set; zeroed when bit 15 is cleared ([side-effects](#side-effects)) | HR 21, HR 110 |
 | 18kPV | HR 206, HR 232 PeakShavingPower1/2 | refused unless HR 179 bit 7 (peak shaving) is set ([docs/31 Q19](../../31-factory-quirks.md)) | HR 179 |
 | XR 60 | HR 118 VbatStartDerating | HR 100 .. HR 99 − 21; checked only here | HR 99, HR 100 |
 | XR 60 | HR 103 MaxBackFlow | refused unless HR 21 bit 15 is set; zeroed when bit 15 is cleared | HR 21, HR 110 |
 | XR 60 | HR 207 / HR 218 | HR 105 + 1 .. 100 / HR 105 .. 100; checked only when these are written | HR 105 |
 | XR 60 | HR 208, HR 219 | HR 169 + 1 .. 1180; checked only when these are written | HR 169 |
-| XR 60 | HR 221 ACCoupleEndSOC | HR 220 + 1 .. 255; checked only here | HR 220 |
 | XR 60 | HR 206, HR 232 | refused unless HR 179 bit 7 is set | HR 179 |
 | 18kPV, XR 60 | HR 234 | refused unless HR 233 bit 0 is set (`tools/write6k.py`) | HR 233 |
 
@@ -200,6 +206,34 @@ Bit gates inside earlier tranches:
 |---|---|---|
 | 12000XP, 6000XP | HR 0 bits 0-4 (grid-default selector) = 1 | setting HR 110 bit 10 (Hybrid mode), HR 179 bit 0 (CT direction reversed) or HR 226 bit 2 (Grid CT connection) is refused (exception 3). A real 12000XP reads HR 0 = `0x1ac1`, i.e. selector 1 ([identity](topics/identity.md)) |
 | 18kPV | HR 1 bit 3 | set: HR 0 bits 0-4 accept 0-4 only (else 0-20), HR 203 accepts 0-2 and 5-6, HR 205 0-1; clear: HR 203 accepts 3-4 and every value from 7 up (no upper bound; the LCD lists 0-31), HR 205 3-4 ([docs/31 Q19](../../31-factory-quirks.md)) |
+
+| 18kPV, XR 60, GridBOSS | IR 0 above 1 (the unit runs) | HR 0, 1, 112 and 113 are refused, and so is a write that sets HR 110 bit 0 or 15. Write them in standby or fault (IR 0 = 0 or 1) |
+| 12000XP, 6000XP | IR 0 = 2 (firmware update) | HR 0, 1, 90, 91 and 111 are refused |
+| 12000XP, 6000XP | a settings save is pending | every write gets exception 6 (busy): send it again |
+| 12000XP, 6000XP | two bits of one register | refused together: HR 110 bits 5 and 6, HR 179 bits 11 and 13, and on the 6000XP HR 226 bits 0 and 1 |
+| 18kPV from App 0x16, XR 60 | HR 110 bit 1 (zero export) set | HR 21 bit 15 can't be set, so HR 103 stays refused |
+| XR 60, 18kPV from App 0x2A | HR 0 bits 8-9 not 0 (a battery type is chosen) | HR 110 bit 0 (no battery) can't be set |
+| XR 60 | HR 21 bit 15 clear or HR 103 = 0 | HR 179 bit 3 can't be set |
+| 18kPV, XR 60 | HR 0 bits 0-4 other than 8 (Italy) | HR 104 is refused; with 8 it takes 0-2 |
+
+## Ranges that a setting moves
+
+The windows above hold at the settings of a freshly booted reference image. These settings move them. The full list, for every archived
+version, is in [docs/78](../../78-setting-dependencies.md). Read the setting before you offer a range.
+
+| model | setting | what moves |
+|---|---|---|
+| 18kPV, XR 60 | HR 1 bit 3 (US) and HR 205 | the middle of the grid voltage range, which ends HR 25, 29 and 56 (0.1 below it) and starts HR 26, 30, 41 and 58 (0.1 above it): 230.0 V with bit 3 clear; with it set 240.0 V at HR 205 = 0, 208.0 V at 1, 220.0 V at 5. HR 323 on the XR 60 App 0x07 too |
+| 18kPV from App 0x23, XR 60 App 0x07 | HR 91 | HR 27 ends 0.01 Hz below 50 or 60 Hz, HR 28 starts 0.01 Hz above it. The other frequency limits move because HR 91 reloads them |
+| 18kPV, XR 60 | HR 0 bits 5-7 (rating), at the next start | the top of HR 66, 74 and 82 for codes 0-7: 50, 76, 80, 114, 100, 96, 120, 70. On the 18kPV up to App 0x1C also HR 101 and 102, from 0x2A also HR 275, 276, 337, 338, 343 and 344 |
+| 18kPV, XR 60 | HR 110 bit 2 (micro-grid) | HR 42, 43, 46, 47, 50 and 51 go to 45 and 65 Hz |
+| 18kPV from App 0x2A, XR 60 | HR 1000 | HR 180 takes 1-126 at 1 and 1-20 at 2 |
+| 12000XP App 0x07 | HR 0 bits 5-7 (rating) | the top of HR 101, 102, 168 and 198: 180 A at 7.5 kW, 230 at 10, 270 at 14, else 250 |
+| 6000XP | HR 0 bits 5-7 (rating) | the top of HR 101 / 102 / 168: 110 A each, or 125 / 140 / 125 A for codes 6 and 7. HR 176 (App 0x12): 8.0, 9.0 (6) or 9.5 kW (7) |
+| 12000XP, 6000XP | HR 112 = 1 or 3 | HR 101 and 102 up to 3520 A (while HR 110 bit 3 is set), HR 176 up to 9990, HR 177 up to 65534. HR 18 = 6 lifts HR 176 and 177 the same way |
+| 12000XP, 6000XP | HR 0 bits 8-9 (battery type) | HR 144 only with lead-acid (1) |
+
+**No numeric range on the 18kPV or XR 60 depends on the battery type or brand.** The battery type only rewrites values and gates HR 110 bit 0.
 
 ## Side-effects
 
@@ -526,9 +560,9 @@ was not measured on it.
 | HR 218 | — | 5 | — | 5 |
 | HR 219 | — | 5 | — | 5 |
 | HR 220 | 4 ac-couple-soc | 4 ac-couple-soc | 4 ac-couple-soc | 4 ac-couple-soc |
-| HR 221 | 4 ac-couple-soc | 5 | 4 ac-couple-soc | 5 |
+| HR 221 | 4 ac-couple-soc | 4 ac-couple-soc | 4 ac-couple-soc | 4 ac-couple-soc |
 | HR 222 | 4 ac-couple-volt | 4 ac-couple-volt | 4 ac-couple-volt | 4 ac-couple-volt |
-| HR 223 | 4 ac-couple-volt | 5 | 4 ac-couple-volt | 4 ac-couple-volt |
+| HR 223 | 4 ac-couple-volt | 4 ac-couple-volt | 4 ac-couple-volt | 4 ac-couple-volt |
 | HR 224 | — | — | — | — |
 | HR 225 | 6 | 6 | 6 | 6 |
 | HR 226 | 3 | 6 | 3 | 6 |

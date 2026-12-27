@@ -4155,7 +4155,7 @@ PendingSaveMask:
   source: firmware trace
 SmartPort_alias:
   name: Smart port settings (second address)
-  description: "The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written."
+  description: "The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 checks its limit against HR 252 the wrong way round, so write HR 253 instead."
   topic: gridboss-smart-ports
   source: black-box test
 BusbarRating_alias:
