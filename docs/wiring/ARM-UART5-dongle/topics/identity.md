@@ -54,6 +54,10 @@
 - **Writing HR 0 rewrites other settings** on the 12000XP and 6000XP. Changing the battery type reloads battery defaults there,
   but no other register on the 18kPV. So write HR 0 and HR 1 [first](../write-order.md).
 - **Battery type 3 is refused on every model.** HR 1 accepts any word.
+- ⚠️ **18kPV, XR 60, GridBOSS: never write HR 0 alone with function `0x10`.** It puts the frame's CRC into HR 1
+  ([docs/31 Q58](../../../31-factory-quirks.md)). Function `0x06` is fine.
+- ⚠️ **6000XP App `0x0A`-`0x0D`: any HR 0 write resets the battery limits**, even with an unchanged value
+  ([docs/31 Q61](../../../31-factory-quirks.md)).
 
 ### HR 2-6 — SN (device serial number)
 

@@ -293,6 +293,8 @@ The gates were found by diffing the write handler's executed path for an accepte
 
   Grid type 2 (`240V`) is accepted with neither. The emulator boots with the flag clear. A US 18kPV would normally have it
   set, and the Monitor Center agrees: it calls this part of the model code the US version, and lists a real EG4 18kPV as one.
+- ⚠️ **Only write a code from the list.** With HR 1 bit 3 = 0, HR 203 also takes some codes past the end of the table, and
+  the next power cycle then wipes every setting ([docs/31 Q57](../../../31-factory-quirks.md)). The XR 60 does the same.
 - **Writing HR 203 also sets HR 0 bits 0-4**, the [grid rule](identity.md#the-grid-rule-hr-0-bits-0-4-on-the-18kpv). A write to HR 0 bits 0-4
   doesn't change HR 203.
 - **`Regulation1` to `Regulation5` have names** in the Monitor Center: 26 Poland (type A), 27 Spain, 28 C10/11, 29 TOR and 30 Denmark DK2. It

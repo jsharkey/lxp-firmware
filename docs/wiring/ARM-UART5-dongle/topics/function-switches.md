@@ -70,6 +70,8 @@
 - **Bits 10 and 11 can't both stay set** on the 12000XP: the boot check clears both.
 - **Bit 11 is PV-first charging** on the 18kPV LCD (`Charge first(PV)`), despite the Modbus PDF's "force charge" name.
 - **HR 21 and HR 110 share one 32-bit RAM word** on the 12000XP, HR 21 being the low half.
+- ⚠️ **Bit 4 (anti-islanding), 18kPV and XR 60:** it can read on while the disturbance has faded to nothing
+  ([docs/31 Q64](../../../31-factory-quirks.md)).
 
 ### HR 110 — FunctionEn1 (bitfield)
 
@@ -83,6 +85,8 @@
   6000XP. Bits 7, 14 and 15 are named only on the 12000XP and 6000XP, and bit 10 only on the 12000XP. No model shows the PV CT ratio (bits
   12-13).
 - The further feature word `uFunctionEn2` is HR 179 ([function-switches-2](function-switches-2.md)).
+- ⚠️ **Bit 2 (micro-grid), 18kPV, XR 60 and GridBOSS:** turning it off doesn't restore the frequency limits or the
+  HR 21 bits it changed ([docs/31 Q54](../../../31-factory-quirks.md)).
 
 ### HR 120 — stSysEnable (bitfield)
 

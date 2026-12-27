@@ -112,6 +112,10 @@
 - **On the 18kPV the trip points of one kind bound each other** (UV1 ≥ UV2 ≥ UV3, OV1 ≤ OV2 ≤ OV3, the same for frequency), so the write order
   matters: see [write-order.md](../write-order.md).
 - **Related:** HR 92-97 are the reactive curve's lock-in/out points.
+- ⚠️ **18kPV, XR 60: the frequency limits can be left at 45/65 Hz**, by a generator run behind a GridBOSS or by
+  turning micro-grid (HR 110 bit 2) on and off; the latter also on the GridBOSS ([docs/31 Q53, Q54](../../../31-factory-quirks.md)).
+- ⚠️ **18kPV, XR 60: the trips themselves stay off** if the GridBOSS link is lost during an outage
+  ([docs/31 Q55](../../../31-factory-quirks.md)).
 
 ### IR 71-75 — AutoTest (grid-protection self-test)
 

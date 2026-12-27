@@ -79,6 +79,10 @@
 - **IR 144 bits 0-3 are latched alarms, and warning only.** They compare IR 145-148 with HR 180. Bits 8-15 are reserved in the
   Modbus PDF.
 - **By default only CH2 and CH4 can raise an alarm** on the 12000XP and 6000XP (mask in the unpublished HR 602).
+- ⚠️ **12000XP, and 6000XP from App `0x0D`: HR 17 = 1 stops arcs from latching**, with no sign of it
+  ([docs/31 Q62](../../../31-factory-quirks.md)).
+- ⚠️ **18kPV and XR 60: a factory reset (HR 11 = 2) turns PV arc-fault detection off**, except on 18kPV App `0x25`
+  ([docs/31 Q66](../../../31-factory-quirks.md)).
 
 ## 12000XP
 

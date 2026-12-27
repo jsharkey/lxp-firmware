@@ -99,6 +99,7 @@
 - **HR 149 can't be set to 0.** The manuals say to zero all three for a lithium pack in lead-acid mode, but only HR 150 and
   HR 151 take 0 ([Conflicts](#conflicts-hr-149-151)).
 - **Not served on the 18kPV.**
+- ⚠️ **12000XP and 6000XP: the HR 151 timer never ends equalization** ([docs/31 Q63](../../../31-factory-quirks.md)).
 
 ### HR 132-143 — BatCell params / under-frequency derate / 0.1 % power commands
 

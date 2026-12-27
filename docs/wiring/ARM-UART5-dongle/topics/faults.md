@@ -45,6 +45,8 @@
   [IR 64-67, who raises them](temperatures-fans.md#over-temperature-warning-and-fault-who-raises-them).
 - **Separate from** the internal DTC ([IR 6](#ir-6--internalfault-internal-dtc)) and the BMS fault/warn words ([IR 99/100](bms.md)). The
   firmware's own enum is in [`include/inv/faults.h`](../../../../include/inv/faults.h).
+- ⚠️ **E025 can't clear below 0 °C** on 18kPV DSP `0x1E`-`0x2B` and the XR 60 ([docs/31 Q60](../../../31-factory-quirks.md)), and **E020 never
+  fires** on the 12000XP ([docs/31 Q65](../../../31-factory-quirks.md)).
 
 #### Fault codes (E000-E031), spec Table 10
 
@@ -96,6 +98,8 @@
 - **Not the fault bitfield:** that is IR 60/61 ([IR 60-63](#ir-60-63--faultcode--warningcode-32-bit-bitfields)). The `E026 Internal Fault`
   code is one of its bits, not this register.
 - **No model shows it** on a screen.
+- ⚠️ **18kPV, XR 60: a failed GFCI self-test shows only here**, and leakage protection is then off until a restart
+  ([docs/31 Q56](../../../31-factory-quirks.md)).
 
 ## 12000XP
 

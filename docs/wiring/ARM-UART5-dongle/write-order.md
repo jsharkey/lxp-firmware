@@ -244,6 +244,7 @@ A write that rewrites other registers. Write the source first, then re-read its 
 | 12000XP, 6000XP | HR 0 bits 0-4 (grid-default selector) | grid protection HR 27, 28, 31-33, 36, 42-49 (default set A or B) and HR 90/91 (output V/Hz). 12000XP: selector 1 also clears HR 110 bit 0 |
 | 12000XP, 6000XP | HR 0 bits 5-7 (power rating) | HR 101/102 (rating-derived current limits); 6000XP also HR 176 |
 | 12000XP, 6000XP | HR 0 bits 8-9 (battery type) | HR 99, HR 120, HR 147 (= HR 204) — the lead-acid / no-battery preset |
+| 6000XP App `0x0A`-`0x0D` | HR 0, any write, even unchanged | HR 99, 101, 102, 105, 168 and 198; also HR 147 (`0x0A`, `0x0B`) or HR 227 and 228 (`0x0D`) ([docs/31 Q61](../../31-factory-quirks.md)) |
 | 12000XP, 6000XP | HR 112 (system type) | HR 113 forced to 1 for types 0/1 ([parallel](topics/parallel.md)); types 1/3 set HR 110 bit 3 and HR 176 = 9990, HR 177 = 65534 |
 | 12000XP | HR 226 bit 2 set | HR 119 = 0 |
 | 12000XP, 6000XP | HR 147 / HR 204 | the same RAM: each write shows in both, so write only one |
@@ -255,7 +256,7 @@ A write that rewrites other registers. Write the source first, then re-read its 
 | 18kPV | HR 241 bit 0 cleared | HR 110 bit 10 cleared |
 | 18kPV | HR 179 bit 11 set (AC couple) | HR 110 bit 9 set |
 | 18kPV | HR 110 bit 1 set (Zero export) | HR 21 bit 15 cleared and HR 103 = 0 |
-| 18kPV | HR 110 bit 2 set (Micro-grid) | grid frequency limits HR 27, 42, 46, 50 = 45.00 Hz and HR 28, 43, 47, 51 = 65.00 Hz |
+| 18kPV | HR 110 bit 2 set (Micro-grid) | grid frequency limits HR 27, 42, 46, 50 = 45.00 Hz and HR 28, 43, 47, 51 = 65.00 Hz; also HR 21 bits 2, 4 and 15, at once or at the next start. Clearing it restores none of them ([docs/31 Q54](../../31-factory-quirks.md)) |
 | 18kPV | HR 21 bit 15 cleared | HR 103 = 0 |
 | 18kPV | HR 233 | HR 234 = 60 with bit 0 set. Bit 1 alone, or 0, sets it to 0 |
 | XR 60 | HR 203 (grid regulation) | the grid table HR 23-58, HR 63 and 115, and HR 0; which ones depends on the value |
@@ -264,7 +265,7 @@ A write that rewrites other registers. Write the source first, then re-read its 
 | XR 60 | HR 241 bit 0 cleared | HR 110 bit 10 cleared |
 | XR 60 | HR 179 bit 11 set | HR 110 bit 9 set |
 | XR 60 | HR 110 bit 1 set | HR 21 bit 15 cleared and HR 103 = 0 |
-| XR 60 | HR 110 bit 2 set | HR 27, 42, 46, 50 = 45.00 Hz and HR 28, 43, 47, 51 = 65.00 Hz; HR 103 = 0 |
+| XR 60 | HR 110 bit 2 set | HR 27, 42, 46, 50 = 45.00 Hz and HR 28, 43, 47, 51 = 65.00 Hz; HR 103 = 0; at the next start also HR 21 bits 2, 4 and 15. Clearing it restores none of them ([docs/31 Q54](../../31-factory-quirks.md)) |
 | XR 60 | HR 21 bit 15 cleared | HR 103 = 0 |
 | XR 60 | HR 233 | the same as the 18kPV |
 | all | HR 11 | reset / defaults: many registers ([commands](topics/commands.md)) |
