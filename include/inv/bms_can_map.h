@@ -92,10 +92,9 @@ typedef struct {
 
 /*
  * 0x359 / 0x35A — protection & alarm bitfields.  PARTIAL (positions recovered
- * from the FUN_0002a0bc OR-mask sequence; exact standard-bit assignment TBC).
- * Byte 0 collects protection bits (over/under V, over-current, over-temp),
- * byte 1 collects warning bits; a module/pack count and the ASCII marker "PN"
- * follow per the standard 0x359 layout.
+ * from the FUN_0002a0bc OR-mask sequence; bit tables in docs/72).
+ * 0x359 bytes 0-1 are protection bits, bytes 2-3 the same kinds as warnings,
+ * byte 4 is the pack count, and the ASCII marker "PN" follows.
  */
 
 #endif /* INV_BMS_CAN_MAP_H */
