@@ -23,7 +23,7 @@
 | IR 76 | StatusBits76 | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 (unconfirmed) | Internal status bits | Internal status bits. Bits 2 and 3: the grid self-test has finished and passed. Bits 0 and 1 are set by a register write or the screen. The name is ours. **XR 60:** Flag words, with bits for battery updates and CAN among them. Not decoded. | firmware trace |
 | IR 78 | Word78 | 12000XP, 18kPV, 6000XP | Unknown word 78 | A word of unknown meaning. The name is ours. **18kPV:** A 16-bit word from App 0x17, one byte before. **12000XP/6000XP:** Not served. | firmware trace |
 | IR 78 | HardwareStraps | XR 60 | Hardware version straps | Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input. | firmware trace |
-| IR 79 | BatPackGroups | 12000XP, 18kPV (unconfirmed), 6000XP (unconfirmed), XR 60 | BMS pack groups | Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. **12000XP:** Groups of four: the highest CAN pack index divided by 4, plus 1. **18kPV:** From App 0x0E the low byte is the number of battery pack groups. **XR 60:** Groups of three: the highest battery number divided by 3, rounded up. What bit 8 means isn't known. | firmware trace |
+| IR 79 | BatPackGroups | 12000XP, 18kPV, 6000XP (unconfirmed), XR 60 | BMS pack groups | Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. **12000XP:** Groups of four: the highest CAN pack index divided by 4, plus 1. **18kPV:** The groups are of three packs. Bit 8: the battery gave a known name on CAN. **XR 60:** Groups of three: the highest battery number divided by 3, rounded up. What bit 8 means isn't known. | firmware trace |
 | IR 80 | BatTypeEcho | all | Battery type copy | Battery type (bits 0-1) and brand (bits 2-6), a copy of the settings in HR 0. Bit 8 is set when the inverter talks to the battery over RS485. The name is ours. **12000XP:** Bit 9 is part of the RS485 flag too. **XR 60:** The other fields are a few version bits. | firmware trace |
 | IR 114 | Pload_home | all | Load power on the home page | The load power that the home page shows, without the EPS output. The name is ours. **18kPV:** From App 0x21, with two or more units in parallel: the group's load divided by the number of units. **XR 60:** Worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by their number. **12000XP/6000XP:** Not served. | HMI trace |
 | IR 115-119 | SerialNumber | all | Serial number | The 10-character serial number, a copy of HR 2-6. Two ASCII characters per register, the first in the low byte. | HMI trace |
@@ -52,7 +52,7 @@
 | HR 225 | HoldWord225 | Unknown setting 225 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **18kPV:** Stores any word. **6000XP:** Stores any word. Nothing reads it. **XR 60:** Stores any word. | firmware trace |
 | HR 229 | HoldWord229 | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced. **18kPV/XR 60:** Not served. | firmware trace |
 | HR 233 b0 | QuickChargeEnable | Quick charge, enable | Starts a quick charge of the battery. The time is in HR 234. **12000XP/6000XP:** Not served. | firmware trace |
-| HR 234 | HoldWord234 | Quick charge minutes | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** A runtime word. EG4's site calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
+| HR 234 | HoldWord234 | Quick charge minutes | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** IR 210 counts it down, in seconds. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. **6000XP:** IR 210 counts it down, in seconds. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
 | HR 255 | HoldWord255 | Unknown setting 255 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime byte. **6000XP:** A runtime byte. Refuses every write. **18kPV/XR 60:** Not served. | firmware trace |
 | HR 171-175 | — | not served | Not served on any model: reads 0. | firmware trace |
 | HR 199-200 | — | unnamed | Nothing names it. **12000XP/6000XP/GridBOSS:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
@@ -165,7 +165,7 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 | HR 225 | HoldWord225 | — | 1 | 0 | no | low | (0) |
 | HR 229 | HoldWord229 | — | 1 | 0 | no | low | (360) |
 | HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
-| HR 234 | HoldWord234 | — | 1 | 0 | no | low | (0) |
+| HR 234 | HoldWord234 | min | 1 | 0 | no | high | (0) |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | low | (0) |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |
@@ -354,7 +354,7 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | IR 69/70 | RunningTime | s | 1 | 0 | no | low | no |
 | IR 76 | StatusBits76 | — | — | — | no | low | no |
 | IR 78 | Word78 | — | — | — | no | low | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`) |
-| IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
+| IR 79 | BatPackGroups | — | 1 | 0 | no | medium | no |
 | IR 80 | BatTypeEcho | — | — | — | no | medium | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`) |
 | IR 114 | Pload_home | W | 1 | 0 | yes | high | yes (house W, VP `504D`) |
 | IR 115-119 | SerialNumber | ASCII | — | — | yes | high | no |
@@ -571,7 +571,7 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | HR 225 | HoldWord225 | — | 1 | 0 | no | n/a (unused) | Modbus 0-65535 (0) |
 | HR 229 | HoldWord229 | — | 1 | 0 | no | low | Modbus 1-65535 (360) |
 | HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
-| HR 234 | HoldWord234 | — | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 234 | HoldWord234 | min | 1 | 0 | no | high | Modbus 0-65535 (0) |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | low | read-only (0) |
 | HR 171-175 | — | — | — | — | no | n/a (not served) | — |
 | HR 199-200 | — | — | — | — | no | n/a (not served) | — |

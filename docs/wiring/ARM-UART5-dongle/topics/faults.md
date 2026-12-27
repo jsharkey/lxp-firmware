@@ -18,7 +18,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 6 | InternalFault | Internal diagnostic word | A raw internal diagnostic word. No source defines its codes. **12000XP:** Sent by the safety CPU and copied unchanged. Reads 0 while the undocumented HR 18 isn't 0. **18kPV:** Its source isn't traced. **6000XP:** The same value as the 12000XP from the same inputs. | firmware trace |
+| IR 6 | InternalFault | Internal diagnostic word | A raw internal diagnostic word. No source defines its codes. **12000XP:** Sent by the safety CPU and copied unchanged. Reads 0 while the undocumented HR 18 isn't 0. **18kPV:** Low byte: bit 0 GFCI module fault (W024), bit 1 hardware over-current (E022), bit 5 bus short circuit (E014). These three show only here, not in IR 60-63, and the unit then looks like it is in standby. High byte: a code for why the unit stays in its present state. **6000XP:** The same value as the 12000XP from the same inputs. | firmware trace |
 | IR 60/61 | FaultCode | Active faults | One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. **12000XP:** Bits 0 and 17 are set by the ARM. The rest come from the safety CPU. **6000XP:** The bits are the codes in the manual's fault table (13.3). They aren't rated one by one yet. **XR 60:** Bits 14 and 22 never show here: the ARM moves them to a flag byte. | HMI trace |
 | IR 62/63 | WarningCode | Active warnings | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. **12000XP:** Bits 0-9 are set by the ARM. The rest come from the safety CPU. **6000XP:** The bits are the codes in the manual's warning table (13.2). They aren't rated one by one yet. **XR 60:** Bit 24 never shows here: the ARM moves it to a flag byte. Bits 16-18 are removed while HR 226 bit 3 is on. | HMI trace |
 
@@ -271,11 +271,14 @@ sources mean the same 32-bit word.
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | raw | 1 | 0 | no | low | no |
+| IR 6 | InternalFault | bits | 1 | 0 | no | medium | no |
 | IR 60/61 | FaultCode | bits | 1 | 0 | yes | very high | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
 | IR 62/63 | WarningCode | bits | 1 | 0 | yes | very high | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
 
 <!-- End of the generated part. -->
+
+> ⚠️ **E014, E022 and W024 don't show in IR 60-63 on App 0x1B.** The App moves them to IR 6 bits 5, 1 and 0. With E014 or E022 alone, IR 0 reads 0 as well, so
+> the unit looks like it is in standby with no fault ✅ (App 0x2A: the same code, read only 📖). See [docs/74](../../../74-18kpv-status-words.md).
 
 ### IR 60-63 — FaultCode / WarningCode (32-bit bitfields)
 
@@ -415,6 +418,8 @@ can't be above medium, however well the LCD and the Modbus PDF agree. Searched f
 hits were *Trip by GFCI high* / *Trip by dci high* (bits 21/22) and "Meter reversed" (bit 30).
 
 ### IR 6 — InternalFault (internal DTC)
+
+Low byte: the three faults above. High byte: a code for why the unit stays in its present state. All 68 codes: [docs/74](../../../74-18kpv-status-words.md#ir-6).
 
 - **Served from:** bytes `0x20009b2a` and `0x20009628`. What fills them isn't traced.
 - **Shown as:** nothing. `tools/trace18k.py ir 6 60` finds no DWIN VP filled from them.

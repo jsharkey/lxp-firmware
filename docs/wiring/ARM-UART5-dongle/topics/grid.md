@@ -21,7 +21,7 @@
 | IR 12 | VacR | all | Grid voltage | Grid voltage. L1-L2 on a split-phase unit. **12000XP:** The safety CPU's own sample. **6000XP:** The LCD shows only the two legs (IR 193 and 194). | HMI trace |
 | IR 13 | GenVoltMirror | 12000XP, 6000XP | Generator voltage (copy) | The same word as GenVolt (IR 121), so publish only one of them. | HMI trace |
 | IR 13 | NoDisChgReason | XR 60 | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **XR 60:** Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file. | HMI trace |
-| IR 13 b0-7 | NoDisChgReason | 18kPV | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **18kPV:** Both reasons are here, as the two decimal digits that the LCD shows. No screen shows the high byte, so it has no name. The codes aren't decoded. Before App 0x17 the two bytes of IR 13 are the other way round. | HMI trace |
+| IR 13 b0-7 | NoDisChgReason | 18kPV | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **18kPV:** The last reason why the battery wasn't allowed to discharge, which the LCD shows as two digits. The high byte is the last reason why it wasn't allowed to charge. Neither is cleared when the reason has gone. 1 = not permitted, 5 = the on-grid cut-off. Before App 0x17 the two bytes are the other way round. | HMI trace |
 | IR 14 | StatusFlags | 12000XP, 6000XP | Status flags | Battery and charging flags from the DSP. Bit 0 battery present, bits 1 and 5 battery low by voltage and SOC, bits 2 and 3 cut-off by voltage and SOC, bits 4 and 6 battery voltage too high, bit 10 generator charging wanted, bit 11 discharging allowed, bit 12 charging allowed, bit 13 grid charging wanted, bit 14 generator charging wanted, bit 15 on-grid discharge ended. **12000XP:** Bit 12 usually equals IR 95 bit 0, because charging needs the battery's permission. **6000XP:** The same bits as on the 12000XP. A flag word, not a voltage. | firmware trace |
 | IR 14 | GridOnOffCount | 18kPV, XR 60 | Grid on/off count | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. | HMI trace |
 | IR 15 | Fac | all | Grid frequency | Grid frequency. **12000XP:** The safety CPU's own sample. | HMI trace |
@@ -219,8 +219,9 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | IR 13 | low byte `0x20009b27`, high byte `0x20009b28` | `5083` (low byte only, split into decimal digits) | Data › Other (p16) `NoDis/chgReason`: first value (x 660) = low byte % 10, second value (x 730) = low byte ÷ 10, u8 5.0 each |
 | IR 14 | u16 `0x20009a34` | `5081` | Data › Other (p16) `OCP/Grid OnOff Cnt`, **second** value (x 436; the first, VP `5080`, is the OCP count, [IR 67](temperatures-fans.md#dsp-source-ir-67-is-one-16-bit-ocp-trip-counter)), u16 5.0 |
 
-- **IR 13:** by label order, the units digit is the no-discharge reason and the tens digit the no-charge reason. The codes aren't
-  decoded, and the high byte reaches no LCD field ([trace](#ir-13-on-the-18kpv-the-no-discharge--no-charge-reason)).
+- **IR 13:** the low byte is the last reason why the battery wasn't allowed to discharge, the high byte the last reason why it wasn't allowed to charge
+  ([codes](../../../74-18kpv-status-words.md#ir-13)). **Corrected 2026-12:** this read the LCD's two digits as the two reasons, by label order. Both come from the low
+  byte, and the high byte reaches no LCD field ([trace](#ir-13-on-the-18kpv-the-no-discharge--no-charge-reason)).
 - **IR 14** goes up by 1 each time the DSP's operating state switches between grid-tied and off-grid, in either direction. It
   wraps at 65535, and no code clears it ([DSP source](#dsp-source-ir-14-is-one-16-bit-grid-onoff-counter)).
 - **The home-page grid voltage is IR 12** ([trace](#the-18kpv-home-page-grid-voltage-is-ir-12)). It is blanked while the AC input
@@ -654,10 +655,11 @@ which also covers the DSP setup). DSP addresses are Ghidra word addresses for `f
 | 200 | 7 | `0x07c8` | 20, 0 |
 
 - **IR 13 = `0x20009b28` << 8 | `0x20009b27`.** Both bytes are stored one after the other by the frame parser `sub_08021b9c`
-  (`0x08022cea`, `0x08022cf6`), which copies them from a received frame. The sender isn't traced here.
+  (`0x08022cea`, `0x08022cf6`), which copies them from record 6 of the DSP's frame.
 - **The LCD shows only the low byte,** as two decimal digits. The filler stores `b27 ÷ 10` in VP `5083`'s high byte and `b27 % 10` in
   its low byte (`0x08035270`-`0x0803528e`, `sdiv`/`mls` by 10). Data › Other (p16) draws the low half at x 660 and the high half at
-  x 730, on the row labelled `NoDis/chgReason`. Which digit is which reason follows the label order only.
+  x 730, on the row labelled `NoDis/chgReason`. Both digits are the no-discharge code
+  ([docs/74](../../../74-18kpv-status-words.md#ir-13)).
 
 #### The 18kPV home page grid voltage is IR 12
 
@@ -674,10 +676,10 @@ same values as `5032`/`5033`. With the gate non-zero both home VPs read 0.
 - ✅ **IR 13 (Vgen) reads 0 all day**, as expected with no generator connected.
 - ✅ **IR 14 is a flags word on real hardware, not a voltage.** The server shows it as a
   "voltage" of 204.9, 614.5 or 1433.7 V. Those are the words `0x0801`, `0x1801` and `0x3801`.
-  - **Bit 11** (the DSP/safety confirmation flag `sub_08035050` tests) is set on every sample.
+  - **Bit 11** (discharging allowed, which `sub_08035050` tests) is set on every sample.
   - **Bit 10** (generator charging active) is **never** set, which is right with no generator.
-  - **Bit 0** is always set; its meaning is open.
-  - **Bits 12 and 13** move. Their meaning is **inferred only** (one day, no trace):
+  - **Bit 0** is always set: battery present.
+  - **Bits 12 and 13** move. They are charging allowed and grid charging wanted ([docs/71](../../../71-xp-status-words.md)), which fits:
 
   | IR 14 | from | what changed on the unit |
   |---|---|---|

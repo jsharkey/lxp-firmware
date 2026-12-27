@@ -1113,9 +1113,15 @@
    "topic": "event-history",
    "source": "firmware trace"
   },
-  "UnknownTable": {
-   "name": "Unknown table",
-   "description": "300 words that are cleared at boot. The name is ours.",
+  "StopBits": {
+   "name": "Bits behind the last stop",
+   "description": "Which conditions made the inverter last stop, one byte per register, low byte first. The first digit of the exit reason says which bits they are: 2 DSP fault, 3 hardware trip (IR 600-601 only), 4 fault bits from the App. They stay until the next such stop. The name is ours.",
+   "topic": "event-history",
+   "source": "firmware trace"
+  },
+  "DspDebugTable": {
+   "name": "DSP debug words",
+   "description": "Internal words that the DSP sends over and over, for diagnosis only. It isn't a recording. The name is ours.",
    "topic": "event-history",
    "source": "firmware trace"
   },
@@ -7201,7 +7207,7 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "note": "IR 210 counts it down, in seconds.",
+     "note": "Not checked on a real unit yet.",
      "high": true
     },
     {
@@ -7550,7 +7556,18 @@
       600,
       601,
       602,
-      603,
+      603
+     ],
+     "field": "StopBits",
+     "unit": "bits",
+     "rating": "medium",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 604,
+     "words": 1,
+     "registers": [
       604,
       605,
       606,
@@ -7848,9 +7865,9 @@
       898,
       899
      ],
-     "field": "UnknownTable",
+     "field": "DspDebugTable",
      "rating": "low",
-     "note": "Three pages of 100 words, which the DSP fills with its tag 5 message. What it puts in them isn't known.",
+     "note": "IR 604 counts faults since the DSP started. IR 628-631 are inverter and battery power in 0.1 W. The words are refreshed every 16 s, and IR 700-899 are always 0.",
      "high": false
     },
     {
@@ -9396,6 +9413,7 @@
       "write": "1-255"
      },
      "default": 30,
+     "note": "Not used: the DSP in this firmware never takes the value.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -9416,6 +9434,7 @@
       "write": "1-255"
      },
      "default": 60,
+     "note": "Not used: the DSP in this firmware never takes the value.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -11885,7 +11904,7 @@
       "app": "0-90"
      },
      "default": 20,
-     "note": "Raises the low-battery warning, IR 14 bit 1. App 0x03-0x04 accept at most 90.",
+     "note": "Raises the low-battery warning, IR 14 bit 5. App 0x03-0x04 accept at most 90.",
      "high": true,
      "tranche": "4 soc-cutoff",
      "offer": [
@@ -13037,12 +13056,13 @@
      "register": 234,
      "words": 1,
      "field": "HoldWord234",
+     "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "high",
      "default": 0,
-     "note": "A runtime word. EG4's site calls it SNA_HOLD_QUICK_CHARGE_MINUTE.",
-     "high": false,
+     "note": "IR 210 counts it down, in seconds.",
+     "high": true,
      "tranche": 6
     },
     {
@@ -13684,11 +13704,11 @@
      },
      {
       "reg": "HR 0 b0-4",
-      "why": "What grid codes 6-16 mean in the DSP."
+      "why": "DSP 0x09 treats all codes alike, except that 8 and 16 have a wait before going on grid (emulated, docs/73). What codes 6-16 set in the App isn't traced."
      },
      {
       "reg": "HR 23, 24",
-      "why": "DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. So the delay stays at its start value, which wasn't read."
+      "why": "DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. No start value was found either, so the delay is 0 if the start-up clears RAM, which wasn't checked (docs/73)."
      },
      {
       "reg": "IR 125-126, 174",
@@ -14616,11 +14636,11 @@
      "register": 6,
      "words": 1,
      "field": "InternalFault",
-     "unit": "raw",
+     "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Its source isn't traced.",
+     "rating": "medium",
+     "note": "Low byte: bit 0 GFCI module fault (W024), bit 1 hardware over-current (E022), bit 5 bus short circuit (E014). These three show only here, not in IR 60-63, and the unit then looks like it is in standby. High byte: a code for why the unit stays in its present state.",
      "high": false
     },
     {
@@ -14714,7 +14734,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "note": "Both reasons are here, as the two decimal digits that the LCD shows. No screen shows the high byte, so it has no name. The codes aren't decoded. Before App 0x17 the two bytes of IR 13 are the other way round.",
+     "note": "The last reason why the battery wasn't allowed to discharge, which the LCD shows as two digits. The high byte is the last reason why it wasn't allowed to charge. Neither is cleared when the reason has gone. 1 = not permitted, 5 = the on-grid cut-off. Before App 0x17 the two bytes are the other way round.",
      "high": true
     },
     {
@@ -14777,8 +14797,8 @@
      "unit": "A",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "low",
-     "note": "Its source isn't traced.",
+     "rating": "medium",
+     "note": "Leg 1 on split phase.",
      "high": false
     },
     {
@@ -15680,9 +15700,9 @@
      "mask": 2,
      "field": "ACCoupleFlow",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "home": "AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`",
-     "note": "The LCD draws its AC-couple arrow from this bit. What sets it isn't traced.",
+     "note": "More than 135 W from the AC couple, and the settings allow it. Off-grid only while the battery may take it (HR 220-223).",
      "high": false
     },
     {
@@ -15760,9 +15780,8 @@
      "field": "BatPackGroups",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "unconfirmed": true,
-     "note": "From App 0x0E the low byte is the number of battery pack groups.",
+     "rating": "medium",
+     "note": "The groups are of three packs. Bit 8: the battery gave a known name on CAN.",
      "high": false
     },
     {
@@ -16060,7 +16079,7 @@
      "field": "BMSFWUpdateState",
      "decimals": 0,
      "rating": "medium",
-     "note": "Bits 4-7 are the dongle module type, bits 8-15 four input pins. One update-state byte before App 0x13.",
+     "note": "Bit 4 is the flash type. Bits 8-11: fan 1-4 doesn't turn. Bits 12-15: fan 1-4 reads as turning while it should be off. One update-state byte before App 0x13.",
      "high": false
     },
     {
@@ -16497,7 +16516,7 @@
      "decimals": 0,
      "rating": "low",
      "unconfirmed": true,
-     "note": "The name is true only on App 0x0A. Then 0, and from App and DSP 0x20 two reason codes: the relay sequence (high byte), and why the generator or GridBOSS side isn't taken (low byte).",
+     "note": "The name is true only on App 0x0A. Then 0, and from App and DSP 0x20 two reason codes. High byte: why the grid or generator wasn't accepted last (1 voltage or frequency trip, 6 generator not ready, 9 still waiting to reconnect). Low byte: a code for the generator relay.",
      "high": false
     },
     {
@@ -16510,7 +16529,7 @@
      "decimals": 0,
      "rating": "low",
      "unconfirmed": true,
-     "note": "The name is true only on App 0x0A. Then 0, and from 0x21 the result flags of firmware updates.",
+     "note": "The name is true only on App 0x0A. Then 0, and from 0x21 the result of the last update of the LCD's own files.",
      "high": false
     },
     {
@@ -23696,7 +23715,7 @@
     "open": [
      {
       "reg": "IR 6",
-      "why": "its bits come from the DSP (record 5 bytes 8-9) plus ARM bits; their meaning isn't traced"
+      "why": "The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found, and the code list wasn't redone on DSP 0x2B."
      },
      {
       "reg": "IR 62 b2",
@@ -23704,7 +23723,7 @@
      },
      {
       "reg": "IR 79 b8-15, 105, 148, 149, 185",
-      "why": "which variable they come from is proven, the meaning of each bit isn't"
+      "why": "The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte."
      },
      {
       "reg": "IR 80-84, 96-106",
@@ -24517,7 +24536,7 @@
       },
       "kind": "meaning",
       "before": "Low word of an internal 32-bit state word. No App up to 0x1F serves it.",
-      "now": "High byte: reason code 1-6 from the relay sequence. Low byte: reason code 1-12 why the unit doesn't take the generator or the GridBOSS side.",
+      "now": "High byte: reason code 1-12 why the unit doesn't accept the grid or the generator. Low byte: code 1-6 from the relay sequence.",
       "client": false,
       "proof": "static"
      },
@@ -24526,7 +24545,7 @@
       "at": 33,
       "kind": "added",
       "before": "0",
-      "now": "result flags of firmware updates, one per device; a holding-register write clears them (b13 from 23, b10 and b14 from 2A)",
+      "now": "result flags for the update of the LCD's own files, one per file; a holding-register write clears them (b13 from 23, b10 and b14 from 2A)",
       "client": false,
       "proof": "emulated"
      },
@@ -24721,7 +24740,7 @@
       "at": 30,
       "kind": "added",
       "before": "0",
-      "now": "a second status byte",
+      "now": "b8: the fifth fan doesn't turn (some models only)",
       "client": false,
       "proof": "emulated"
      },
@@ -28458,10 +28477,10 @@
      "unit": "kWh",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "high",
+     "rating": "low",
      "override": "high",
      "provisional": true,
-     "note": "IR 210 counts it down, in seconds.",
+     "note": "The rating waits for a test on a real unit.",
      "high": true
     },
     {
@@ -28805,7 +28824,19 @@
       600,
       601,
       602,
-      603,
+      603
+     ],
+     "field": "StopBits",
+     "unit": "bits",
+     "rating": "medium",
+     "note": "For exit reason 2 only.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 604,
+     "words": 1,
+     "registers": [
       604,
       605,
       606,
@@ -29103,8 +29134,9 @@
       898,
       899
      ],
-     "field": "UnknownTable",
+     "field": "DspDebugTable",
      "rating": "low",
+     "note": "Holds nothing: IR 604 is always 255 and the others are 0.",
      "high": false
     },
     {
@@ -33028,7 +33060,7 @@
       "app": "0-90"
      },
      "default": 20,
-     "note": "Raises the low-battery warning, IR 14 bit 1.",
+     "note": "Raises the low-battery warning, IR 14 bit 5.",
      "high": true,
      "tranche": "4 soc-cutoff",
      "offer": [
@@ -34147,14 +34179,16 @@
      "register": 234,
      "words": 1,
      "field": "HoldWord234",
+     "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "high",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "high": false,
+     "note": "IR 210 counts it down, in seconds.",
+     "high": true,
      "tranche": 6,
      "offer": [
       0,

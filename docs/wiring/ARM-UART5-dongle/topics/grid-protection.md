@@ -29,8 +29,8 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 23 | ConnectTime | Grid connect delay | How long the grid must stay within its limits (HR 25-28) before the unit first connects. **6000XP:** From App 0x0D. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 24 | ReconnectTime | Grid reconnect delay | How long the unit waits after a grid trip before it connects again. **6000XP:** Up to App 0x0C this register is another setting, 0-100 %. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. | HMI trace |
+| HR 23 | ConnectTime | Grid connect delay | How long the grid must stay within its limits (HR 25-28) before the unit first connects. **12000XP:** Not used: the DSP in this firmware never takes the value. **6000XP:** From App 0x0D. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 24 | ReconnectTime | Grid reconnect delay | How long the unit waits after a grid trip before it connects again. **12000XP:** Not used: the DSP in this firmware never takes the value. **6000XP:** Up to App 0x0C this register is another setting, 0-100 %. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. | HMI trace |
 | HR 25 | GridVoltConnLow | Grid connect voltage, low | The grid voltage must be above this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 26 | GridVoltConnHigh | Grid connect voltage, high | The grid voltage must be below this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 27 | GridFreqConnLow | Grid connect frequency, low | The grid frequency must be above this for the unit to connect. **XR 60:** App 0x06 accepts up to 5999. | EG4-18KPV-12LV-Modbus-Protocol.pdf |

@@ -908,9 +908,15 @@ WarnHistSpare:
   was: WarnHist spare
   topic: event-history
   source: firmware trace
-UnknownTable:
-  name: Unknown table
-  description: 300 words that are cleared at boot. The name is ours.
+StopBits:
+  name: Bits behind the last stop
+  description: "Which conditions made the inverter last stop, one byte per register, low byte first. The first digit of the exit reason says which bits they
+    are: 2 DSP fault, 3 hardware trip (IR 600-601 only), 4 fault bits from the App. They stay until the next such stop. The name is ours."
+  topic: event-history
+  source: firmware trace
+DspDebugTable:
+  name: DSP debug words
+  description: Internal words that the DSP sends over and over, for diagnosis only. It isn't a recording. The name is ours.
   topic: event-history
   source: firmware trace
 VbusN:

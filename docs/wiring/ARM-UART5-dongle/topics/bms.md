@@ -42,7 +42,7 @@
 | IR 103 | MaxCellTemp_BMS | all | Highest cell temperature | Highest cell temperature in the battery bank. | HMI trace |
 | IR 104 | MinCellTemp_BMS | all | Lowest cell temperature | Lowest cell temperature in the battery bank. | HMI trace |
 | IR 105 | DspWord105 | 12000XP, 6000XP | Unidentified DSP word | A telemetry word divided by 10. Not a BMS update state, whatever the Modbus PDF says. **12000XP:** Reads 0; nothing was found that writes it. **6000XP:** Live. Probably a second battery-side voltage, in the unit of IR 107. | firmware trace |
-| IR 105 | BMSFWUpdateState | 18kPV, XR 60 | BMS firmware update state | Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. Bits 2 and 3 belong to the generator: cooling down, and start wanted. **18kPV:** Bits 4-7 are the dongle module type, bits 8-15 four input pins. One update-state byte before App 0x13. **XR 60:** The same layout as on the 18kPV, read in the code only. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 105 | BMSFWUpdateState | 18kPV, XR 60 | BMS firmware update state | Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. Bits 2 and 3 belong to the generator: cooling down, and start wanted. **18kPV:** Bit 4 is the flash type. Bits 8-11: fan 1-4 doesn't turn. Bits 12-15: fan 1-4 reads as turning while it should be off. One update-state byte before App 0x13. **XR 60:** The same layout as on the 18kPV, read in the code only. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 106 | CycleCnt_BMS | all | Battery cycle count | Charge and discharge cycles, from the BMS. **12000XP:** The highest count of all packs. **18kPV:** From App 0x13. Before, it is packed status bits. | HMI trace |
 
 <!-- End of the generated part. -->

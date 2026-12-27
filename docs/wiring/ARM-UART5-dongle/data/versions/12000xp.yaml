@@ -727,8 +727,8 @@ open:
   - {reg: "IR 232", why: "The formula on 07 is only read, not run with Smart Load carrying power."}
   - {reg: "HR 178, 246-247", why: "Limits, defaults and storage are the same (emulated), but the fan and display code that uses them was rebuilt at 05. The effect wasn't compared."}
   - {reg: "HR 225, 255", why: "No use found."}
-  - {reg: "HR 0 b0-4", why: "What grid codes 6-16 mean in the DSP."}
-  - {reg: "HR 23, 24", why: "DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. So the delay stays at its start value, which wasn't read."}
+  - {reg: "HR 0 b0-4", why: "DSP 0x09 treats all codes alike, except that 8 and 16 have a wait before going on grid (emulated, docs/73). What codes 6-16 set in the App isn't traced."}
+  - {reg: "HR 23, 24", why: "DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. No start value was found either, so the delay is 0 if the start-up clears RAM, which wasn't checked (docs/73)."}
   - {reg: "IR 125-126, 174", why: "The bits are listed for App 0x07 (docs/71). IR 125 bit 15 is the generator charging window, whose settings HR 256-259 are new on 07, and IR 174 bit 8, new on 07, copies an input contact. The other bits agree in the runs but weren't compared one by one."}
   - {reg: "IR 577-578", why: "Constants 27 and 0 on App 0x07. Older versions weren't run."}
   - {reg: "IR 14, 90-93, 532-535", why: "Flag words. The bits are listed for App 0x07 and DSP 0x09 (docs/71). Which of them older versions lack wasn't compared one by one."}

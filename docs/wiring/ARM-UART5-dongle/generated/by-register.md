@@ -20,7 +20,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 3 | ⚠️ | — | `Vpv3`, 0.1 V, very high | `Vpv3`, 0.1 V, low | `Vpv3`, 0.1 V, high | `GenVolt`, 0.1 V, high |
 | IR 4 | ⚠️ | `Vbat`, 0.1 V, very high | `Vbat`, 0.1 V, very high | `Vbat`, 0.1 V, very high | `Vbat`, 0.1 V, high | `Vgrid_L1`, 0.1 V, high |
 | IR 5 | ⚠️ | b0-7 `SOC`, 1 %, very high<br>b8-15 `SOH`, 1 %, very high | b0-7 `SOC`, 1 %, very high<br>b8-15 `SOH`, 1 %, very high | b0-7 `SOC`, 1 %, very high<br>b8-15 `SOH`, 1 %, very high | b0-7 `SOC`, 1 %, high<br>b8-15 `SOH`, 1 %, high | `Vgrid_L2`, 0.1 V, high |
-| IR 6 | ⚠️ | `InternalFault`, raw, medium | `InternalFault`, raw, low | `InternalFault`, raw, medium | `InternalFault`, raw, low | `Vups_L1`, 0.1 V, high |
+| IR 6 | ⚠️ | `InternalFault`, raw, medium | `InternalFault`, bits, medium | `InternalFault`, raw, medium | `InternalFault`, raw, low | `Vups_L1`, 0.1 V, high |
 | IR 7 | ⚠️ | `Ppv1`, 1 W, very high | `Ppv1`, 1 W, very high | `Ppv1`, 1 W, very high | `Ppv1`, 1 W, high | `Vups_L2`, 0.1 V, high |
 | IR 8 | ⚠️ | `Ppv2`, 1 W, very high | `Ppv2`, 1 W, very high | `Ppv2`, 1 W, very high | `Ppv2`, 1 W, high | `Vgen_L1`, 0.1 V, high |
 | IR 9 | ⚠️ | — | `Ppv3`, 1 W, very high | — | `Ppv3`, 1 W, high | `Vgen_L2`, 0.1 V, high |
@@ -32,7 +32,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 15 | ⚠️ | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, high | `Igen_L2`, 0.1 A, high |
 | IR 16 | ⚠️ | `Pinv`, 1 W, very high | `Pinv`, 1 W, very high | `Pinv`, 1 W, very high | `Pinv`, 1 W, high | `Iups_L1`, 0.1 A, high |
 | IR 17 | ⚠️ | `Prec`, 1 W, very high | `Prec`, 1 W, very high | `Prec`, 1 W, very high | `Prec`, 1 W, high | `Iups_L2`, 0.1 A, high |
-| IR 18 | ⚠️ | `IinvRMS`, 0.01 A, medium | `IinvRMS`, 0.01 A, low | `IinvRMS`, 0.01 A, medium | `IinvRMS`, 0.01 A, medium | `Iport1_L1`, 0.1 A, high |
+| IR 18 | ⚠️ | `IinvRMS`, 0.01 A, medium | `IinvRMS`, 0.01 A, medium | `IinvRMS`, 0.01 A, medium | `IinvRMS`, 0.01 A, medium | `Iport1_L1`, 0.1 A, high |
 | IR 19 | ⚠️ | `PF`, 0.001 , high name, low scale | `PF`, 0.001 , low | `PF`, 0.001 , low | `PF`, 0.001 , high | `Iport1_L2`, 0.1 A, high |
 | IR 20 | ⚠️ | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, very high | `VepsR`, 0.1 V, high | `Iport2_L1`, 0.1 A, high |
 | IR 21 | ⚠️ | `RunTrace_NextStatus`, 1 , high | `ExitReason1`, 1 , high | `RunTrace_NextStatus`, 1 , high | `ExitReason1`, low | `Iport2_L2`, 0.1 A, high |
@@ -91,9 +91,9 @@ codes on some model or firmware. A `—` isn't served.
 | IR 74 |  | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), low | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), medium | — |
 | IR 75 |  | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, low | `uwAutoTestTripTime`, 1 ms, medium | — |
 | IR 76 | ⚠️ | `StatusBits76`, medium | `StatusBits76` (unconfirmed), low | `StatusBits76`, medium | `StatusBits76` (unconfirmed), low | `Eexport_all` low word, 0.1 kWh, high |
-| IR 77 | ⚠️ | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, high<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow` (unconfirmed), low<br>b4 `SmartLoadActive` (unconfirmed), low<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, high<br>b2 `ACCoupleActive`, medium<br>b3 `SmartLoadFlow`, medium<br>b4 `SmartLoadActive`, medium<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | `Eexport_all` high word, 0.1 kWh, high |
+| IR 77 | ⚠️ | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, high<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, medium<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow` (unconfirmed), low<br>b4 `SmartLoadActive` (unconfirmed), low<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, high<br>b2 `ACCoupleActive`, medium<br>b3 `SmartLoadFlow`, medium<br>b4 `SmartLoadActive`, medium<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | `Eexport_all` high word, 0.1 kWh, high |
 | IR 78 | ⚠️ | — | `Word78`, low | — | `HardwareStraps`, low | — |
-| IR 79 |  | `BatPackGroups`, 1 , low | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups`, 1 , low | — |
+| IR 79 |  | `BatPackGroups`, 1 , low | `BatPackGroups`, 1 , medium | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups`, 1 , low | — |
 | IR 80 | ⚠️ | `BatTypeEcho`, low | `BatTypeEcho`, medium | `BatTypeEcho`, medium | `BatTypeEcho`, low | `Eimport_all` low word, 0.1 kWh, high |
 | IR 81 | ⚠️ | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, high | `Eimport_all` high word, 0.1 kWh, high |
 | IR 82 |  | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, very high | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, high | — |
@@ -233,7 +233,8 @@ codes on some model or firmware. A `—` isn't served.
 | IR 597 | ⚠️ | `EngineeringWord`, low | — | `EngineeringWord`, low | not assessed | `UpdateReady`, 1 , low |
 | IR 598 | ⚠️ | `GenChargeFlags`, bits, medium | — | `EngineeringWord`, low | not assessed | `UpdateState`, code, low |
 | IR 599 |  | … | … | … | … | `BusbarOverLimit`, bits, low |
-| IR 600-899 |  | `UnknownTable`, low | — | `UnknownTable`, low | — | — |
+| IR 600-603 |  | `StopBits`, bits, medium | — | `StopBits`, bits, medium | — | — |
+| IR 604-899 |  | `DspDebugTable`, low | — | `DspDebugTable`, low | — | — |
 | IR 1000+6k x20 |  | `WarnHistTime1`, 1 , medium | — | `WarnHistTime1`, 1 , medium | — | — |
 | IR 1001+6k x20 |  | `WarnHistTime2`, 1 , medium | — | `WarnHistTime2`, 1 , medium | — | — |
 | IR 1002+6k x20 |  | `WarnHistTime3`, 1 , medium | — | `WarnHistTime3`, 1 , medium | — | — |
@@ -488,7 +489,7 @@ codes on some model or firmware. A `—` isn't served.
 | HR 230-231 |  | — | not assessed | — | not assessed | b0-7 `SmartLoadStartSOC`, 1 %, high<br>b8-15 `SmartLoadEndSOC`, 1 %, high |
 | HR 232 | ⚠️ | — | `PeakShavingPower2`, 0.1 kW, high | — | `PeakShavingPower2`, 0.1 kW, high | b0-7 `SmartLoadStartSOC`, 1 %, high<br>b8-15 `SmartLoadEndSOC`, 1 %, high |
 | HR 233 | ⚠️ | — | b0 `QuickChargeEnable`, high | — | b0 `QuickChargeEnable`, high | b0-7 `SmartLoadStartSOC`, 1 %, high<br>b8-15 `SmartLoadEndSOC`, 1 %, high |
-| HR 234 | ⚠️ | `HoldWord234`, 1 , low | `HoldWord234`, 1 min, high name, medium unit | `HoldWord234`, 1 , low | `HoldWord234`, 1 min, high name, medium unit | `SmartLoadStartVolt`, 0.1 V, high |
+| HR 234 | ⚠️ | `HoldWord234`, 1 min, high | `HoldWord234`, 1 min, high name, medium unit | `HoldWord234`, 1 min, high | `HoldWord234`, 1 min, high name, medium unit | `SmartLoadStartVolt`, 0.1 V, high |
 | HR 235 |  | — | not assessed | — | not assessed | `SmartLoadEndVolt`, 0.1 V, high |
 | HR 236 |  | — | not assessed | — | not assessed | `SmartLoadStartVolt`, 0.1 V, high |
 | HR 237 | ⚠️ | `GenCoolTime`, 0.1 min, high | `GenCoolTime`, 0.1 min, high | `GenCoolTime`, 0.1 min, high (user override) | `GenCoolTime`, 0.1 min, high | `SmartLoadEndVolt`, 0.1 V, high |

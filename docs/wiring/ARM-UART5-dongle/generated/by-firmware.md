@@ -118,8 +118,8 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | IR 232 | The formula on 07 is only read, not run with Smart Load carrying power. |
 | HR 178, 246-247 | Limits, defaults and storage are the same (emulated), but the fan and display code that uses them was rebuilt at 05. The effect wasn't compared. |
 | HR 225, 255 | No use found. |
-| HR 0 b0-4 | What grid codes 6-16 mean in the DSP. |
-| HR 23, 24 | DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. So the delay stays at its start value, which wasn't read. |
+| HR 0 b0-4 | DSP 0x09 treats all codes alike, except that 8 and 16 have a wait before going on grid (emulated, docs/73). What codes 6-16 set in the App isn't traced. |
+| HR 23, 24 | DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. No start value was found either, so the delay is 0 if the start-up clears RAM, which wasn't checked (docs/73). |
 | IR 125-126, 174 | The bits are listed for App 0x07 (docs/71). IR 125 bit 15 is the generator charging window, whose settings HR 256-259 are new on 07, and IR 174 bit 8, new on 07, copies an input contact. The other bits agree in the runs but weren't compared one by one. |
 | IR 577-578 | Constants 27 and 0 on App 0x07. Older versions weren't run. |
 | IR 14, 90-93, 532-535 | Flag words. The bits are listed for App 0x07 and DSP 0x09 (docs/71). Which of them older versions lack wasn't compared one by one. |
@@ -381,15 +381,15 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 145 | DSP 0x17 | another quantity | Bit 7 only. | Bits 0-6 are the sub-state digits again and bit 7 the flag, in all images from here on (and in the xx04 line). | static |
 | IR 146 | DSP 0x20 | another quantity | An internal flag word of the DSP (0x17-0x1F). | A counter. It goes up by one each time one status input pin of the DSP changes. | static |
 | IR 148 | 0x20 | new | 0 | record 5 bytes 16-17 | emulated |
-| IR 148 | DSP 0x20 | another quantity | Low word of an internal 32-bit state word. No App up to 0x1F serves it. | High byte: reason code 1-6 from the relay sequence. Low byte: reason code 1-12 why the unit doesn't take the generator or the GridBOSS side. | static |
-| IR 149 | 0x21 | new | 0 | result flags of firmware updates, one per device; a holding-register write clears them (b13 from 23, b10 and b14 from 2A) | emulated |
+| IR 148 | DSP 0x20 | another quantity | Low word of an internal 32-bit state word. No App up to 0x1F serves it. | High byte: reason code 1-12 why the unit doesn't accept the grid or the generator. Low byte: code 1-6 from the relay sequence. | static |
+| IR 149 | 0x21 | new | 0 | result flags for the update of the LCD's own files, one per file; a holding-register write clears them (b13 from 23, b10 and b14 from 2A) | emulated |
 | IR 150 | 0x25 (0x23 is still old) | new | 0 | trouble flags of a firmware update | emulated |
 | IR 171-173 | 0x1E (0x1C is still old) | where it comes from | load energy from the older IR 170 formula | follows the new IR 170 formula; the counting code is the same | inferred |
 | IR 174-183 | 0x1E (0x1C is still old) | gone | debug view (switched on by a holding-register write): ten words of record 7 | debug view reads 0; the words are now parallel-group powers for the display, the cloud, IR 24 and later IR 114 and 170 | emulated |
 | IR 174-185 | DSP 0x0E (0x09 is still old) | another quantity | Record 7 is a snapshot of measured values, taken when one event of the relay code happens. | Record 7 holds the voltage pairs and the step number of the relay self-test. | static |
 | IR 183 | 0x2A (0x27 is still old) | another quantity | debug view: 0 | debug view: a generator start flag word | emulated |
 | IR 184, 185 | 0x2A (0x27 is still old) | gone | debug view: record 7 bytes 21-24 | debug view has no writer: 0 | emulated |
-| IR 185 b8-15 | 0x1E (0x1C is still old) | new | 0 | a second status byte | emulated |
+| IR 185 b8-15 | 0x1E (0x1C is still old) | new | 0 | b8: the fifth fan doesn't turn (some models only) | emulated |
 | HR 1 b9 | 0x1E (0x1C is still old) | what it does | Stored, not used by the ARM. | Used by the ARM. | static |
 | HR 1 b0-2 | DSP 0x2B (0x28 is still old) | accepted values | Values 0-3. | Value 4 is known too. | static |
 | HR 11 b1 | 0x2A (0x27 is still old) | side effect | Factory reset. | Also restores the new period 2/3 settings. | emulated |
@@ -446,9 +446,9 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 
 | register | what is missing |
 |---|---|
-| IR 6 | its bits come from the DSP (record 5 bytes 8-9) plus ARM bits; their meaning isn't traced |
+| IR 6 | The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found, and the code list wasn't redone on DSP 0x2B. |
 | IR 62 b2 | no ARM code sets it from 0x0D on by a constant; whether the DSP's state frame does isn't checked |
-| IR 79 b8-15, 105, 148, 149, 185 | which variable they come from is proven, the meaning of each bit isn't |
+| IR 79 b8-15, 105, 148, 149, 185 | The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte. |
 | IR 80-84, 96-106 | new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that |
 | IR 85-94 | served from the battery's messages, a different set per brand; their field meaning isn't traced |
 | IR 24, 114, 170 | the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load |

@@ -449,7 +449,7 @@ changes:
     at: 0x21
     kind: added
     before: "0"
-    now: "result flags of firmware updates, one per device; a holding-register write clears them (b13 from 23, b10 and b14 from 2A)"
+    now: "result flags for the update of the LCD's own files, one per file; a holding-register write clears them (b13 from 23, b10 and b14 from 2A)"
     client: false
     proof: emulated
     evidence: "20 against 21, 21 against 23, 27 against 2A"
@@ -593,10 +593,10 @@ changes:
     at: 0x1E
     kind: added
     before: "0"
-    now: "a second status byte"
+    now: "b8: the fifth fan doesn't turn (some models only)"
     client: false
     proof: emulated
-    evidence: "1C against 1E serializers; meaning not traced"
+    evidence: "1C against 1E serializers; meaning read in 2A 0806495c"
   - reg: "IR 186-210"
     at: 0x1E
     kind: added
@@ -2161,10 +2161,10 @@ changes:
     at: {dsp: 0x20}
     kind: meaning
     before: "Low word of an internal 32-bit state word. No App up to 0x1F serves it."
-    now: "High byte: reason code 1-6 from the relay sequence. Low byte: reason code 1-12 why the unit doesn't take the generator or the GridBOSS side."
+    now: "High byte: reason code 1-12 why the unit doesn't accept the grid or the generator. Low byte: code 1-6 from the relay sequence."
     client: false
     proof: static
-    evidence: "Record 5 bytes 0x10-0x11; xx2B a0453 and 951b0. The code list isn't decoded further."
+    evidence: "Record 5 bytes 0x10-0x11; xx2B 9d3de, 951b0 and 9fec7. The byte order was run on App 2A. Codes: docs/74."
   - reg: "IR 129, 130"
     at: {dsp: 0x20}
     kind: condition
@@ -2576,9 +2576,9 @@ same:
   - {reg: "HR 179 b0, b4, b5, b11, b13", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Tested in every version."}
   - {reg: "HR 204, 236", from: {dsp: 0x18}, to: {dsp: 0x2B}, how: "Stored, and used only to work out one product in the parser."}
 open:
-  - {reg: "IR 6", why: "its bits come from the DSP (record 5 bytes 8-9) plus ARM bits; their meaning isn't traced"}
+  - {reg: "IR 6", why: "The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found, and the code list wasn't redone on DSP 0x2B."}
   - {reg: "IR 62 b2", why: "no ARM code sets it from 0x0D on by a constant; whether the DSP's state frame does isn't checked"}
-  - {reg: "IR 79 b8-15, 105, 148, 149, 185", why: "which variable they come from is proven, the meaning of each bit isn't"}
+  - {reg: "IR 79 b8-15, 105, 148, 149, 185", why: "The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte."}
   - {reg: "IR 80-84, 96-106", why: "new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that"}
   - {reg: "IR 85-94", why: "served from the battery's messages, a different set per brand; their field meaning isn't traced"}
   - {reg: "IR 24, 114, 170", why: "the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load"}

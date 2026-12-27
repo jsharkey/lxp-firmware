@@ -128,7 +128,8 @@ The second counter, `0x1034e`, goes up in the same places. It leads to a fault w
 
 1. Over 10,000 (path 1), over 100 (path 2), or one one-shot trip on GPIO24: bit 7 of `0x10349` is set.
 2. `0x92a7d` turns that into fault bit 22 (`0x10433` bit 6).
-3. The frame to the ARM carries the fault word, and the ARM serves it at IR 60/61 (static). Bit 22 is E022: `Hard over curr` on the 18kPV's LCD,
+3. The frame to the ARM carries the fault word, and the ARM takes it in. ⚠️ **Corrected 2026-12:** App 0x1B doesn't serve
+   it at IR 60/61, as this said, but at IR 6 bit 1, and IR 0 then reads 0 ([docs/74](74-18kpv-status-words.md)). Bit 22 is E022: `Hard over curr` on the 18kPV's LCD,
    over-current protection in the Modbus PDF, over-current at hardware level in the 18kPV manual.
 4. The fault is cleared after 120 s. The second counter alone is cleared after 30 minutes without the fault (3,600 passes of a 0.5 s task). The OCP
    count is left alone both times.

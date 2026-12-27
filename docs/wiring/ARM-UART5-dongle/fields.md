@@ -12,13 +12,13 @@ Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual
 where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high
 to a very high.
 
-574 fields. 12000XP: 200 traced (an HMI attribute backed by a
+575 fields. 12000XP: 200 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 542 assessed, 253 traced (an LCD field backed by a
+18kPV: 543 assessed, 253 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 539 assessed, 105 traced (a segment-LCD field or setting whose
+6000XP: 540 assessed, 105 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
-XR 60: 532 assessed. It has no LCD, so nothing is traced, no home page exists
+XR 60: 533 assessed. It has no LCD, so nothing is traced, no home page exists
 and only a setting that the EG4 Connect app lists can be above medium
 (see provenance.md).
 Main overview (home) page: 24 fields on the 12000XP, 41 on the 18kPV,
@@ -40,7 +40,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 4 | Vbat | Battery voltage | V | 0.1 | 1 | yes | very high | yes | very high | yes | very high | no | high | HMI trace | yes (area 4, battery V) | yes (battery V, VP `5013`) | yes (area 3 (battery), page 1; LCD traced) | no | — | — | — | — | [battery](topics/battery.md) |
 | IR 5 b0-7 | SOC | Battery state of charge | % | 1 | 0 | yes | very high | yes | very high | yes | very high | no | high | HMI trace | yes (area 4, battery %) | yes (battery %, VP `5012`; SOC icon VP `5015`) | yes (area 3 (battery), page 2; LCD traced) | no | — | — | — | — | [battery](topics/battery.md) |
 | IR 5 b8-15 | SOH | Battery state of health | % | 1 | 0 | yes | very high | yes | very high | no | very high | no | high | HMI trace | no | no | no | no | — | — | — | — | [battery](topics/battery.md) |
-| IR 6 | InternalFault | Internal diagnostic word | raw | 1 | 0 | no | medium | no | low | no | medium | no | low | firmware trace | no | no | no | no | — | — | — | — | [faults](topics/faults.md) |
+| IR 6 | InternalFault | Internal diagnostic word | raw; 18kPV: bits | 1 | 0 | no | medium | no | medium | no | medium | no | low | firmware trace | no | no | no | no | — | — | — | — | [faults](topics/faults.md) |
 | IR 7 | Ppv1 | PV1 power | W | 1 | 0 | yes | very high | yes | very high | yes | very high | no | high | HMI trace | yes (area 2, PV line 1 W) | yes (PV line 1 W, VP `5002`) | yes (area 2 (PV), page 3; LCD traced) | no | — | — | — | — | [pv](topics/pv.md) |
 | IR 8 | Ppv2 | PV2 power | W | 1 | 0 | yes | very high | yes | very high | yes | very high | no | high | HMI trace | yes (area 2, PV line 2 W) | yes (PV line 2 W, VP `5003`) | yes (area 2 (PV), page 4; LCD traced) | no | — | — | — | — | [pv](topics/pv.md) |
 | IR 9 | Ppv3 | PV3 power | W | 1 | 0 | no | n/a (not served) | yes | very high | no | n/a (not served) | no | high | HMI trace | no | yes (PV line 3 W, VP `5021`) | no | no | — | — | — | — | [pv](topics/pv.md) |
@@ -55,7 +55,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 15 | Fac | Grid frequency | Hz | 0.01 | 2 (HMI shows 1); 18kPV: 2; 6000XP: 2 (LCD shows 1); XR 60: 2 | yes | very high | yes | very high | yes | very high | no | high | HMI trace | yes (area 6, grid Hz (grid branch)) | yes (grid Hz, VP `5035`) | yes (area 8 (grid/generator), page 3; LCD traced) | no | — | — | — | — | [grid](topics/grid.md) |
 | IR 16 | Pinv | Inverter output power | W | 1 | 0 | yes | very high | yes | very high | no | very high | no | high | HMI trace | no (user override: never on home; evidence alone: yes, area 6 flow-arrow choice) | no (user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`) | no | no | — | — | — | — | [inverter-power](topics/inverter-power.md) |
 | IR 17 | Prec | AC-charging power | W | 1 | 0 | yes | very high | yes | very high | no | very high | no | high | HMI trace | no (user override: never on home; evidence alone: yes, area 6 flow-arrow choice) | no (user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`) | no | no | — | — | — | — | [inverter-power](topics/inverter-power.md) |
-| IR 18 | IinvRMS | Inverter output current | A | 0.01 | 2 | no | medium | no | low | no | medium | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | no | — | — | — | — | [inverter-power](topics/inverter-power.md) |
+| IR 18 | IinvRMS | Inverter output current | A | 0.01 | 2 | no | medium | no | medium | no | medium | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | no | — | — | — | — | [inverter-power](topics/inverter-power.md) |
 | IR 19 | PF | Power factor | — | 0.001 | 3 | no | high name, low scale | no | low | no | low | no | high | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | no | — | — | — | — | [inverter-power](topics/inverter-power.md) |
 | IR 20 | VepsR | EPS output voltage | V | 0.1 | 1 | yes | very high | yes | very high | yes (per-leg rule: IR 127 + IR 128 (`UPS1`/`UPS2 V`, LCD area 5, 6000XP manual p.38; UPS = EPS) equal IR 20 within 0.46% on the real-unit captures (`tools/parity6k.py legs`)) | very high | no | high | HMI trace | yes (area 5, EPS V) | yes (UPS V, VP `505B`) | no | no | — | — | — | — | [off-grid-output](topics/off-grid-output.md) |
 | IR 21 | RunTrace_NextStatus | Run trace and next status | — | 1 | 0 | yes | high | no | n/a (other meaning) | no | high | no | n/a (other meaning) | HMI trace | no | no | no | no | — | — | — | — | [off-grid-output](topics/off-grid-output.md) |
@@ -107,7 +107,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 75 | uwAutoTestTripTime | Self-test trip time | ms | 1 | 0 | no | low | no | low | no | low | no | medium | EG4-18KPV-12LV-Modbus-Protocol.pdf | no | no | no | no | — | — | — | — | [grid-protection](topics/grid-protection.md) |
 | IR 76 | StatusBits76 | Internal status bits | — | — | — | no | medium | no | low | no | medium | no | low | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 77 b0 | ACInputType | AC input source | enum | 1 | 0 | yes | high | no | high | yes | high | no | high | HMI trace | yes (area 6, pylon / generator icon) | yes (pylon / generator icon, VP `5031`) | yes (area 8: icon 34.04 / 34.08, traced; GRIDA/GRIDB p.39) | no | — | — | — | — | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
-| IR 77 b1 | ACCoupleFlow | AC-couple power present | bool | — | — | no | high | no | low | no | low | no | high | firmware trace | no | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) | no | no | — | — | — | — | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
+| IR 77 b1 | ACCoupleFlow | AC-couple power present | bool | — | — | no | high | no | medium | no | low | no | high | firmware trace | no | yes (AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`) | no | no | — | — | — | — | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
 | IR 77 b2 | ACCoupleActive | AC couple active | bool | — | — | yes | high | yes | high | yes | high | no | medium | HMI trace | yes (shows the AC-couple block) | yes (AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3) | yes (area 8: adds the AC-couple power page, page 10; LCD traced) | no | — | — | — | — | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
 | IR 77 b3 | SmartLoadFlow | Smart-load power present | bool | — | — | no | low | no | low | no | low | no | medium | firmware trace | no | no | no | no | — | — | — | — | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
 | IR 77 b4 | SmartLoadActive | Smart Load active | bool | — | — | no | high (user override, provisional) | no | low | no | high (user override, provisional) | no | medium | firmware trace | no | no | no | no | — | — | — | — | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
@@ -115,7 +115,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 77 b6-15 | StatusBits77_6 | Status bits 6-15 | bits | — | — | no | low | no | low | no | low | no | low | firmware trace | no | no | no | no | — | — | — | — | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
 | IR 78 | Word78 | Unknown word 78 | — | — | — | no | n/a (not served) | no | low | no | n/a (not served) | no | n/a (other meaning) | firmware trace | no | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`) | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 78 | HardwareStraps | Hardware version straps | — | — | — | no | n/a (other meaning) | no | n/a (other meaning) | no | n/a (other meaning) | no | low | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
-| IR 79 | BatPackGroups | BMS pack groups | — | 1 | 0 | no | low | no | low | no | low | no | low | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
+| IR 79 | BatPackGroups | BMS pack groups | — | 1 | 0 | no | low | no | medium | no | low | no | low | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 80 | BatTypeEcho | Battery type copy | — | — | — | no | low | no | medium | no | medium | no | low | firmware trace | no (Bit 9 is part of the RS485 flag too.) | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`) | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 81 | MaxChgCurr | Battery charge-current limit | A | 0.1 | 1 | yes | very high | yes | very high | no | very high | no | high | HMI trace | no | no | no | no | — | — | — | — | [bms](topics/bms.md) |
 | IR 82 | MaxDischgCurr | Battery discharge-current limit | A | 0.1 | 1 | yes | high | yes | very high | no | high | no | high | HMI trace | no | no | no | no | — | — | — | — | [bms](topics/bms.md) |
@@ -238,7 +238,8 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 590-593 | EngineeringWord | Internal engineering word | — | — | — | no | n/a (other meaning) | no | n/a (other meaning) | no | low | no | n/a (other meaning) | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 598 | GenChargeFlags | Generator charging flags | bits | — | — | no | medium | no | n/a (not served) | no | n/a (other meaning) | no | — | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 598 | EngineeringWord | Internal engineering word | — | — | — | no | n/a (other meaning) | no | n/a (other meaning) | no | low | no | n/a (other meaning) | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
-| IR 600-899 | UnknownTable | Unknown table | — | — | — | no | low | no | n/a (not served) | no | low | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 600-603 | StopBits | Bits behind the last stop | bits | — | — | no | medium | no | n/a (not served) | no | medium | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 604-899 | DspDebugTable | DSP debug words | — | — | — | no | low | no | n/a (not served) | no | low | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
 | IR 1000+6k | WarnHist time word 1 | Warning history: year and month | — | 1 | 0 | no | medium | no | n/a (not served) | no | medium | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
 | IR 1001+6k | WarnHist time word 2 | Warning history: day and hour | — | 1 | 0 | no | medium | no | n/a (not served) | no | medium | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
 | IR 1002+6k | WarnHist time word 3 | Warning history: minute and second | — | 1 | 0 | no | medium | no | n/a (not served) | no | medium | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
@@ -583,7 +584,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 230-231 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — | — | — / 6 | [diagnostics](topics/diagnostics.md) |
 | HR 232 | PeakShavingPower2 | Grid peak shaving, power 2 | kW | 0.1 | 1 | no | n/a (not served) | yes | high | no | n/a (not served) | no | high | HMI trace | — | — | — | — | — | 5 | — | 5 | [grid-power](topics/grid-power.md) |
 | HR 233 b0 | QuickChargeEnable | Quick charge, enable | bool | — | — | no | n/a (not served) | no | high | no | n/a (not served) | no | high | firmware trace | — | — | — | — | — | 3.5 | — | 3.5 | [diagnostics](topics/diagnostics.md) |
-| HR 234 | HoldWord234 | Quick charge minutes | —; 18kPV: min; XR 60: min | 1 | 0 | no | low | no | high name, medium unit | no | low | no | high name, medium unit | firmware trace | — | — | — | — | 6 | 5 | 6 | 5 | [diagnostics](topics/diagnostics.md) |
+| HR 234 | HoldWord234 | Quick charge minutes | min | 1 | 0 | no | high | no | high name, medium unit | no | high | no | high name, medium unit | firmware trace | — | — | — | — | 6 | 5 | 6 | 5 | [diagnostics](topics/diagnostics.md) |
 | HR 235-236 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — / 6 | — | — / 6 | [diagnostics](topics/diagnostics.md) |
 | HR 237 | GenCoolTime | Generator cool-down time | min | 0.1 | 1 | yes | high | no | high | no | high (user override) | no | high | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [generator](topics/generator.md) |
 | HR 238-245 | — | unnamed | — | — | — | no | n/a (not served) | no | — | no | n/a (not served) | no | — | firmware trace | — | — | — | — | — | — / 3.1 / 6 | — | 6 / 3.1 / — | [diagnostics](topics/diagnostics.md) |

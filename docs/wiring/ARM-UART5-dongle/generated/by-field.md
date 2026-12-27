@@ -82,7 +82,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `SmartLoadActive` | Whether Smart Load is on. The name is ours. | **IR 77 b4** | IR 77 b4? | **IR 77 b4** | IR 77 b4 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `StatusBit77_5` | Set on every pass of the status routine. Its meaning isn't known. The name is ours. | IR 77 b5 | IR 77 b5? | IR 77 b5 | IR 77 b5? | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
 | `StatusBits77_6` | Not traced on any model. The name is ours. | IR 77 b6-15 | IR 77 b6-15 | IR 77 b6-15 | IR 77 b6-15 | — | [ac-couple-smart-load](../topics/ac-couple-smart-load.md) |
-| `BatPackGroups` | Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. | IR 79 | IR 79? | IR 79? | IR 79 | — | [diagnostics](../topics/diagnostics.md) |
+| `BatPackGroups` | Low byte: how many groups of packs the per-pack registers (IR 5000 up) hold. Bit 8: set once the packs have been counted. The name is ours. | IR 79 | IR 79 | IR 79? | IR 79 | — | [diagnostics](../topics/diagnostics.md) |
 | `BatTypeEcho` | Battery type (bits 0-1) and brand (bits 2-6), a copy of the settings in HR 0. Bit 8 is set when the inverter talks to the battery over RS485. The name is ours. | IR 80 | IR 80 | IR 80 | IR 80 | — | [diagnostics](../topics/diagnostics.md) |
 | `MaxChgCurr` | The most current the battery may be charged with. | **IR 81** | **IR 81** | **IR 81** | **IR 81** | — | [bms](../topics/bms.md) |
 | `MaxDischgCurr` | The most current the battery may deliver. | **IR 82** | **IR 82** | **IR 82** | **IR 82** | — | [bms](../topics/bms.md) |
@@ -165,7 +165,8 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `WarnHistTime3` | When the warning started: minute and second, packed as in HR 14. Entry 0 is the newest. | IR 1002+6k x20 | — | IR 1002+6k x20 | — | — | [event-history](../topics/event-history.md) |
 | `WarnHistCode` | Which warning started: its bit number in WarningCode (IR 62/63). An empty entry is all zeros, and 0 is also a valid code, so test the time words. | IR 1003+6k x20 | — | IR 1003+6k x20 | — | — | [event-history](../topics/event-history.md) |
 | `WarnHistSpare` | Always 0. | IR 1004-1005+6k x20 | — | IR 1004-1005+6k x20 | — | — | [event-history](../topics/event-history.md) |
-| `UnknownTable` | 300 words that are cleared at boot. The name is ours. | IR 600-899 | — | IR 600-899 | — | — | [event-history](../topics/event-history.md) |
+| `StopBits` | Which conditions made the inverter last stop, one byte per register, low byte first. The first digit of the exit reason says which bits they are: 2 DSP fault, 3 hardware trip (IR 600-601 only), 4 fault bits from the App. They stay until the next such stop. The name is ours. | IR 600-603 | — | IR 600-603 | — | — | [event-history](../topics/event-history.md) |
+| `DspDebugTable` | Internal words that the DSP sends over and over, for diagnosis only. It isn't a recording. The name is ours. | IR 604-899 | — | IR 604-899 | — | — | [event-history](../topics/event-history.md) |
 | `VbusN` | Voltage of the negative half of the DC bus. | **IR 554** | — | **IR 554** | — | — | [diagnostics](../topics/diagnostics.md) |
 | `MeterRaw` | Raw values from the meter on UART4, the low word of each. Which quantity each one holds isn't traced. The name is ours. | IR 568-576 | — | IR 568-576 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `BatMakerName` | The first 8 characters of the name that the battery sends over CAN. Two ASCII characters per register, the first in the low byte. | IR 564-567 | — | IR 564-567 | — | — | [diagnostics](../topics/diagnostics.md) |
@@ -534,7 +535,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `SystemChargeVoltLimit` | Charging stops at this battery voltage, whatever the source, when it goes by voltage. | **HR 228** | **HR 228** | **HR 228** | **HR 228** | — | [battery-setup](../topics/battery-setup.md) |
 | `HoldWord229` | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. | HR 229 | — | HR 229 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `PeakShavingPower2` | The most power to take from the grid while peak shaving, set 2. | — | **HR 232** | — | **HR 232** | — | [grid-power](../topics/grid-power.md) |
-| `HoldWord234` | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. | HR 234 | HR 234 | HR 234 | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
+| `HoldWord234` | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. | **HR 234** | HR 234 | **HR 234** | HR 234 | — | [diagnostics](../topics/diagnostics.md) |
 | `GenCoolTime` | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. | **HR 237** | **HR 237** | **HR 237** | **HR 237** | — | [generator](../topics/generator.md) |
 | `Fan3Slope` | Holds fan 3 to its speed limit. While it is off, the limit is 100 %. | HR 246 b0 | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan3MaxSpeed` | The highest speed of fan 3, while its custom limit is on. | HR 246 b1-7 | — | — | — | — | [temperatures-fans](../topics/temperatures-fans.md) |

@@ -168,7 +168,7 @@ IR:
   213: {field: Word213, unit: bits, rating: medium}
   232: {field: Psmart, unit: W, scale: 1, decimals: 0, rating: high, traced: true, note: "Filtered. 0 unless Smart Load is engaged (IR 77 bit 4). Never more than the total port output."}
   233: {field: Eaccouple_day, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Not checked on a real unit yet."}
-  234: {field: Eaccouple_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "IR 210 counts it down, in seconds."}
+  234: {field: Eaccouple_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Not checked on a real unit yet."}
   400+6k x20: {field: FaultHistTime1, scale: 1, decimals: 0, rating: medium}
   401+6k x20: {field: FaultHistTime2, scale: 1, decimals: 0, rating: medium}
   402+6k x20: {field: FaultHistTime3, scale: 1, decimals: 0, rating: medium}
@@ -182,7 +182,8 @@ IR:
   554: {field: VbusN, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
   568-576: {field: MeterRaw, rating: low}
   582: {field: ExitReason1, scale: 1, decimals: 0, rating: high, traced: true}
-  600-899: {field: UnknownTable, rating: low, note: "Three pages of 100 words, which the DSP fills with its tag 5 message. What it puts in them isn't known."}
+  600-603: {field: StopBits, unit: bits, rating: medium}
+  604-899: {field: DspDebugTable, rating: low, note: "IR 604 counts faults since the DSP started. IR 628-631 are inverter and battery power in 0.1 W. The words are refreshed every 16 s, and IR 700-899 are always 0."}
   1000+6k x20: {field: WarnHistTime1, scale: 1, decimals: 0, rating: medium}
   1001+6k x20: {field: WarnHistTime2, scale: 1, decimals: 0, rating: medium}
   1002+6k x20: {field: WarnHistTime3, scale: 1, decimals: 0, rating: medium}
@@ -263,8 +264,8 @@ HR:
   21 b13: {field: FuncEn_GFCIEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP from App 0x07. Its effect isn't traced."}
   21 b14: {field: FuncEn_DCIEn, unit: bool, rating: unused}
   21 b15: {field: FuncEn_FeedInGridEn, unit: bool, rating: very high, override: low, traced: true, range: {write: 0-1}, default: 0, note: "Not published: the owner's decision. Grid defaults 1 and 5 clear it."}
-  23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: unused, range: {write: 1-255}, default: 30}
-  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: unused, range: {write: 1-255}, default: 60}
+  23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: unused, range: {write: 1-255}, default: 30, note: "Not used: the DSP in this firmware never takes the value."}
+  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: unused, range: {write: 1-255}, default: 60, note: "Not used: the DSP in this firmware never takes the value."}
   25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 0-2299}, default: 1955}
   26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 2301-2999}, default: 2530}
   27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: unused, range: {write: 4501-5999}, default: 4700}
@@ -378,7 +379,7 @@ HR:
   160: {field: ACChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 1-90, manual: 1-90, write: 1-90, site: 1-90, app: 0-90}, default: 20}
   161: {field: ACChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 20-100, manual: 20-100, write: 20-100, site: 20-101}, default: 100}
   162: {field: BatLowVoltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {screen: 400-560, manual: 400-560, write: 400-560, site: 400-560, app: 400-500}, default: 440, note: "Raises the low-battery warning, IR 14 bit 1."}
-  164: {field: BatLowSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-100, manual: 0-90, write: 0-100, site: 0-90, app: 0-90}, default: 20, note: "Raises the low-battery warning, IR 14 bit 1. App 0x03-0x04 accept at most 90."}
+  164: {field: BatLowSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-100, manual: 0-90, write: 0-100, site: 0-90, app: 0-90}, default: 20, note: "Raises the low-battery warning, IR 14 bit 5. App 0x03-0x04 accept at most 90."}
   168: {field: ACChgBatCurrent, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-250, manual: 0-250, write: 0-250, site: 0-250, app: 0-140}, default: 30, note: "The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once."}
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {screen: 400-580, write: 400-580, site: 400-560, app: 400-560}, default: 420, note: "The manual gives no range."}
   170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: medium, default: 0, note: "Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6."}
@@ -433,7 +434,7 @@ HR:
   227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 10-101, screen: 10-101, site: 10-101, app: 10-101}, default: 101, note: "On lithium the App stops charging at the limit (IR 95 bit 0 goes off)."}
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, screen: 400-595, site: 400-595, app: 400-595}, default: 595, note: "On lithium the App stops charging at the limit (IR 95 bit 0 goes off). Don't write it before App 0x07: only the low byte is stored, and that blocks charging until the next start."}
   229: {field: HoldWord229, scale: 1, decimals: 0, rating: low, default: 360, note: "A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced."}
-  234: {field: HoldWord234, scale: 1, decimals: 0, rating: low, default: 0, note: "A runtime word. EG4's site calls it SNA_HOLD_QUICK_CHARGE_MINUTE."}
+  234: {field: HoldWord234, unit: min, scale: 1, decimals: 0, rating: high, default: 0, note: "IR 210 counts it down, in seconds."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, screen: 0-999, site: 1-255}, default: 0, screen_wider: true, note: "The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. The DSP never uses it."}
   246 b0: {field: Fan3Slope, unit: bool, rating: unused, range: {write: 0-1}, default: 1, note: "The fan task never reads it, and no screen shows it."}
   246 b1-7: {field: Fan3MaxSpeed, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 10-100}, default: 70, note: "As its enable bit: no effect. HR 246 is refused unless both of its bytes hold a speed of 10-100 %."}

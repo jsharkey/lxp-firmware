@@ -740,7 +740,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 s | — | — | — | — | 1-255 | 30 | n/a (unused) | 6 |  |
+| 12000XP | 1 s | — | — | — | — | 1-255 | 30 | n/a (unused) | 6 | Not used: the DSP in this firmware never takes the value. |
 | 18kPV | 1 s | — | 30-600 | — | — | 0-600; pdf 30-600 | — | high | 6 |  |
 | 6000XP | 1 s | — | — | — | — | 1-255 | 30 | low (user override) | 6 | From App 0x0D. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. |
 | XR 60 | 1 s | — | — | — | — | 0-600 | 30 | medium | 6 |  |
@@ -752,7 +752,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 s | — | — | — | — | 1-255 | 60 | n/a (unused) | 6 |  |
+| 12000XP | 1 s | — | — | — | — | 1-255 | 60 | n/a (unused) | 6 | Not used: the DSP in this firmware never takes the value. |
 | 18kPV | 1 s | — | 0-600 | — | — | 0-3600; pdf 0-900 | — | very high | 6 |  |
 | 6000XP | 1 s | — | — | — | — | 1-255 | 60 | low (user override) | 6 | Up to App 0x0C this register is another setting, 0-100 %. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. |
 | XR 60 | 1 s | — | — | — | — | 0-3600 | 30 | medium | 6 |  |
@@ -2672,8 +2672,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 % | 0-100 | 0-90 | 0-90 | 0-90 | 0-100 | 20 | very high | 4 soc-cutoff | Raises the low-battery warning, IR 14 bit 1. App 0x03-0x04 accept at most 90. Follows HR 125: see Linked limits. |
-| 6000XP | 1 % | — | 0-90 | — | 0-90 | 0-100 | 20 | very high | 4 soc-cutoff | Raises the low-battery warning, IR 14 bit 1. Follows HR 125: see Linked limits. |
+| 12000XP | 1 % | 0-100 | 0-90 | 0-90 | 0-90 | 0-100 | 20 | very high | 4 soc-cutoff | Raises the low-battery warning, IR 14 bit 5. App 0x03-0x04 accept at most 90. Follows HR 125: see Linked limits. |
+| 6000XP | 1 % | — | 0-90 | — | 0-90 | 0-100 | 20 | very high | 4 soc-cutoff | Raises the low-battery warning, IR 14 bit 5. Follows HR 125: see Linked limits. |
 
 ## HR 168: AC charge current
 
@@ -3690,9 +3690,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | — | — | — | — | — | — | 0 | low | 6 | A runtime word. EG4's site calls it SNA_HOLD_QUICK_CHARGE_MINUTE. |
+| 12000XP | 1 min | — | — | — | — | — | 0 | high | 6 | IR 210 counts it down, in seconds. |
 | 18kPV | 1 min | — | — | — | 0-65535 | 0-65535 | 0 | high name, medium unit | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. |
-| 6000XP | — | — | — | — | — | 0-65535 | 0 | low | 6 |  |
+| 6000XP | 1 min | — | — | — | — | 0-65535 | 0 | high | 6 | IR 210 counts it down, in seconds. |
 | XR 60 | 1 min | — | — | — | 0-65535 | 0-65535 | 0 | high name, medium unit | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. |
 
 ## HR 234, 236, 238, 240: Smart load start voltage

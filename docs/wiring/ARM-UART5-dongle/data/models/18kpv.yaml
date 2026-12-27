@@ -9,19 +9,19 @@ IR:
   4: {field: Vbat, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "battery V, VP `5013`", note: "The LCD Menu Map describes the BMS and lead-acid split; the switch isn't traced."}
   5 b0-7: {field: SOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, home: "battery %, VP `5012`; SOC icon VP `5015`"}
   5 b8-15: {field: SOH, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true}
-  6: {field: InternalFault, unit: raw, scale: 1, decimals: 0, rating: low, note: "Its source isn't traced."}
+  6: {field: InternalFault, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Low byte: bit 0 GFCI module fault (W024), bit 1 hardware over-current (E022), bit 5 bus short circuit (E014). These three show only here, not in IR 60-63, and the unit then looks like it is in standby. High byte: a code for why the unit stays in its present state."}
   7: {field: Ppv1, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "PV line 1 W, VP `5002`", note: "A negative value reads as 65535."}
   8: {field: Ppv2, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "PV line 2 W, VP `5003`", note: "A negative value reads as 65535."}
   9: {field: Ppv3, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "PV line 3 W, VP `5021`"}
   10: {field: Pcharge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "battery W, VP `5018`", note: "Non-zero only in states that charge."}
   11: {field: Pdischarge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "battery W, VP `5018`", note: "Non-zero only in states that discharge."}
   12: {field: VacR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "grid V, VP `5034`"}
-  13 b0-7: {field: NoDisChgReason, scale: 1, decimals: 0, rating: high, note: "Both reasons are here, as the two decimal digits that the LCD shows. No screen shows the high byte, so it has no name. The codes aren't decoded. Before App 0x17 the two bytes of IR 13 are the other way round."}
+  13 b0-7: {field: NoDisChgReason, scale: 1, decimals: 0, rating: high, note: "The last reason why the battery wasn't allowed to discharge, which the LCD shows as two digits. The high byte is the last reason why it wasn't allowed to charge. Neither is cleared when the reason has gone. 1 = not permitted, 5 = the on-grid cut-off. Before App 0x17 the two bytes are the other way round."}
   14: {field: GridOnOffCount, scale: 1, decimals: 0, rating: high, traced: true}
   15: {field: Fac, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, home: "grid Hz, VP `5035`"}
   16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`", note: "Non-zero only in states that invert."}
   17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`", note: "Non-zero only in states that charge from AC."}
-  18: {field: IinvRMS, unit: A, scale: 0.01, decimals: 2, rating: low, note: "Its source isn't traced."}
+  18: {field: IinvRMS, unit: A, scale: 0.01, decimals: 2, rating: medium, note: "Leg 1 on split phase."}
   19: {field: PF, scale: 0.001, decimals: 3, rating: low, note: "Not a measurement: the DSP sends a fixed 2000 from version 0x0E on. Only DSP 0x09 sends a real value, the power factor it was told to keep."}
   20: {field: VepsR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "UPS V, VP `505B`"}
   21: {field: ExitReason1, scale: 1, decimals: 0, rating: high, traced: true}
@@ -94,14 +94,14 @@ IR:
   75: {field: uwAutoTestTripTime, unit: ms, scale: 1, decimals: 0, rating: low, note: "Latched from a 1 ms counter at the trip."}
   76: {field: StatusBits76, rating: low, unconfirmed: true}
   77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: high, home: "pylon / generator icon, VP `5031`"}
-  77 b1: {field: ACCoupleFlow, unit: bool, rating: low, home: "AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`", note: "The LCD draws its AC-couple arrow from this bit. What sets it isn't traced."}
+  77 b1: {field: ACCoupleFlow, unit: bool, rating: medium, home: "AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`", note: "More than 135 W from the AC couple, and the settings allow it. Off-grid only while the battery may take it (HR 220-223)."}
   77 b2: {field: ACCoupleActive, unit: bool, rating: high, traced: true, home: "AC-couple block icon VP `505A`, icon 382, from the same setting bit `0x200089b7` bit 3", note: "A copy of the enable setting (HR 179 bit 11) only."}
   77 b3: {field: SmartLoadFlow, unit: bool, rating: low, unconfirmed: true, note: "Always 0 before App 0x20. From then on: the smart load draws more than 135 W."}
   77 b4: {field: SmartLoadActive, unit: bool, rating: low, unconfirmed: true, note: "Always 0 before App 0x20. From then on: a copy of the enable setting (HR 179 bit 13)."}
   77 b5: {field: StatusBit77_5, unit: bool, rating: low, unconfirmed: true}
   77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
   78: {field: Word78, rating: low, home_note: "user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`", note: "A 16-bit word from App 0x17, one byte before."}
-  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "From App 0x0E the low byte is the number of battery pack groups."}
+  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: medium, note: "The groups are of three packs. Bit 8: the battery gave a known name on CAN."}
   80: {field: BatTypeEcho, rating: medium, home_note: "user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`"}
   81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
   82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
@@ -127,7 +127,7 @@ IR:
   102: {field: MinCellVolt_BMS, unit: V, scale: 0.001, decimals: 3, rating: very high, traced: true}
   103: {field: MaxCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
   104: {field: MinCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
-  105: {field: BMSFWUpdateState, decimals: 0, rating: medium, note: "Bits 4-7 are the dongle module type, bits 8-15 four input pins. One update-state byte before App 0x13."}
+  105: {field: BMSFWUpdateState, decimals: 0, rating: medium, note: "Bit 4 is the flash type. Bits 8-11: fan 1-4 doesn't turn. Bits 12-15: fan 1-4 reads as turning while it should be off. One update-state byte before App 0x13."}
   106: {field: CycleCnt_BMS, unit: count, scale: 1, decimals: 0, rating: very high, traced: true, note: "From App 0x13. Before, it is packed status bits."}
   107: {field: BatVoltSample_INV, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
   108: {field: T1, unit: °C, scale: 0.1, decimals: 1, rating: high, traced: true, note: "The LCD's T3: the high-voltage DC board, BDC(H)."}
@@ -162,8 +162,8 @@ IR:
   # Served, but the name is only the Modbus PDF's and nothing confirms it here.
   146: {field: AFCI_ArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. From App 0x17 it is internal DSP flags, and from DSP 0x20 a counter of changes on one input pin. 0 on App 0x0D-0x16."}
   147: {field: AFCI_ArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. From App 0x17 the low byte is the DSP's build number and the high byte the App's. They tell apart builds with the same version number."}
-  148: {field: AFCI_ArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. Then 0, and from App and DSP 0x20 two reason codes: the relay sequence (high byte), and why the generator or GridBOSS side isn't taken (low byte)."}
-  149: {field: AFCI_MaxArcCH1, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. Then 0, and from 0x21 the result flags of firmware updates."}
+  148: {field: AFCI_ArcCH4, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. Then 0, and from App and DSP 0x20 two reason codes. High byte: why the grid or generator wasn't accepted last (1 voltage or frequency trip, 6 generator not ready, 9 still waiting to reconnect). Low byte: a code for the generator relay."}
+  149: {field: AFCI_MaxArcCH1, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. Then 0, and from 0x21 the result of the last update of the LCD's own files."}
   150: {field: AFCI_MaxArcCH2, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, note: "The name is true only on App 0x0A. Then 0, and from 0x25 trouble flags of a firmware update."}
   151:
     - {field: AFCI_MaxArcCH3, unit: raw, scale: 1, decimals: 0, rating: low, unconfirmed: true, when: the firmware is older than FAAB-26xx (HR 9 high byte below 0x26), note: "Only on App 0x0A and 0x25; 0 on the others."}

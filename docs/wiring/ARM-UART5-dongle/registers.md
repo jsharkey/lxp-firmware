@@ -234,7 +234,7 @@ getter returns a constant for that register.
 | 153-235 | *(beyond the PDF)* | various | served on ceaa-07xx: IR 154-169 from a RAM struct (read 0 live), AC-couple power IR 153, grid legs IR 193/194, LOAD tab IR 170/211/212/232, … | [grid](topics/grid.md), [off-grid-output](topics/off-grid-output.md), [load-power](topics/load-power.md), [generator](topics/generator.md), [ac-couple-smart-load](topics/ac-couple-smart-load.md), [diagnostics](topics/diagnostics.md) |
 | 400-519 | FaultHist[0..19] | — | **fault history**: 20 entries × (HR 12-14 time copy, fault bit, 0, 0), newest first | [→](topics/event-history.md) |
 | 521-598 | *(beyond the PDF)* | various | extended block (e.g. IR 554 VbusN, IR 582 ExitReason1) | [→](topics/diagnostics.md) |
-| 600-899 | — | | 300-word table, cleared at boot; writer not found | [→](topics/event-history.md) |
+| 600-899 | — | | the DSP's debug array; 600-603 = bits behind the last stop ([docs/73](../../73-dsp-debug-table.md)) | [→](topics/event-history.md) |
 | 1000-1119 | WarnHist[0..19] | — | **warning history**, same layout with the warning bit | [→](topics/event-history.md) |
 | **5000-5126** | **per-pack battery bank** | — | **undocumented**; filled by EG4 batteries over CAN `0x4xx`; HR 5000-5017 is a separate block on the XR 60 and 18kPV | [→](topics/battery-packs.md) |
 | **10000-10039** | **Daybreak capability / feature status** | — | **Daybreak-only** (block 0): `"DAYB"` magic, schema, SUPPORTED / ACTIVE / SAVED feature masks; ⬜ not implemented (T29) | [→](IR10000_10039-Daybreak-capability.md) |

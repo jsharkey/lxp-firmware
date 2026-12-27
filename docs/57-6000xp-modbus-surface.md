@@ -54,7 +54,7 @@ everything else to the getter. The 12000XP handler has the same ranges (`0x0801f
 | 240-399 | no | constant 0 |
 | **400-519** | yes, by the handler | **fault history**, 20 × 6 ([IR 400-1119](wiring/ARM-UART5-dongle/topics/event-history.md)) |
 | 520-556, 558-589 | yes, by the getter | extended block (12000XP: 521-523, 525-576, 579-598, [IR 521-598](wiring/ARM-UART5-dongle/topics/diagnostics.md)) |
-| 600-899 | yes, by the handler | 300-word table, cleared at boot; no writer found |
+| 600-899 | yes, by the handler | 300-word table, cleared at boot; filled by the DSP ([docs/73](73-dsp-debug-table.md), corrected 2026-12) |
 | 900-999, 1120-4999 | no | constant 0 |
 | **1000-1119** | yes, by the handler | **warning history**, 20 × 6 |
 | 5000-5126 | yes, by the handler | per-pack bank (`sub_0803a288`, [IR 5000-5126](wiring/ARM-UART5-dongle/topics/battery-packs.md)) |

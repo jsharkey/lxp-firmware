@@ -86,8 +86,8 @@ The inverters copy these bits; no use of a single `0x359` bit by an inverter was
 | 12000XP, 6000XP | IR 80 b8-9 | battery is on RS485 | static |
 | 18kPV | IR 105 b0-1 | battery firmware update over CAN: 1 running, 2 done, 3 failed | emulated (position), static (codes) |
 | 18kPV | IR 105 b2 / b3 | generator cool-down run / generator start request | emulated (position), static (meaning) |
-| 18kPV | IR 105 b4-7 | dongle module type | same |
-| 18kPV | IR 105 high byte | four debounced input pins (GPIOD 12-15); purpose open | emulated (position), static |
+| 18kPV | IR 105 b4 | flash type of the App's memory chip ([docs/74](74-18kpv-status-words.md#ir-105-and-ir-185)) | static |
+| 18kPV | IR 105 high byte | the four fan inputs (GPIOD 12-15): fan not turning, or turning while off ([docs/74](74-18kpv-status-words.md#ir-105-and-ir-185)) | emulated |
 | XR 60 | IR 105 | same layout: update state in b0-1, other RAM flags above | static |
 
 ## Evidence
@@ -139,7 +139,6 @@ The 12000XP's `0xC003` in IR 87 with IR 95 moving between 2 and 3 fits too: IR 9
 - XR 60: which code feeds IR 90 on RS485 (it serves `0x2000c300` then; no writer found).
 - Bits of IR 85-93 for brands 14, 20, 21, 28 and 7, 12: their batteries' firmware isn't here. For 21 the layout is the Victron-style `0x35A` two-bit code (01 alarm, 10 OK), as the EG4 presets that send `0x35A` do (emulated on the battery side).
 - Pylontech ASCII status 1-5: byte positions are emulated, bit names known only from the public protocol, except the ones the App uses.
-- GPIOD 12-15 in the 18kPV's IR 105.
 - What the App does with "forced charge" when the RS485 battery reports 100 % (word 7 bit 3).
 - Fault bits 1, 2, 4 of the new family have no proven names (4 sits at the public "cell imbalance" place in the old family's SMA preset).
 

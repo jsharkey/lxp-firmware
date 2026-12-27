@@ -19,7 +19,8 @@
 | IR 402+6k | FaultHist time word 3 | Fault history: minute and second | When the fault started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 403+6k | FaultHist code | Fault history: code | Which fault started: its bit number in FaultCode (IR 60/61). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 404-405+6k | FaultHist spare | Fault history: spare | Always 0. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 600-899 | UnknownTable | Unknown table | 300 words that are cleared at boot. The name is ours. **12000XP:** Three pages of 100 words, which the DSP fills with its tag 5 message. What it puts in them isn't known. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 600-603 | StopBits | Bits behind the last stop | Which conditions made the inverter last stop, one byte per register, low byte first. The first digit of the exit reason says which bits they are: 2 DSP fault, 3 hardware trip (IR 600-601 only), 4 fault bits from the App. They stay until the next such stop. The name is ours. **6000XP:** For exit reason 2 only. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 604-899 | DspDebugTable | DSP debug words | Internal words that the DSP sends over and over, for diagnosis only. It isn't a recording. The name is ours. **12000XP:** IR 604 counts faults since the DSP started. IR 628-631 are inverter and battery power in 0.1 W. The words are refreshed every 16 s, and IR 700-899 are always 0. **6000XP:** Holds nothing: IR 604 is always 255 and the others are 0. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 1000+6k | WarnHist time word 1 | Warning history: year and month | When the warning started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 1001+6k | WarnHist time word 2 | Warning history: day and hour | When the warning started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 1002+6k | WarnHist time word 3 | Warning history: minute and second | When the warning started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **18kPV/XR 60:** Not served. | firmware trace |
@@ -71,7 +72,8 @@ shows as its 2-digit code ([docs/12](../../../12-6000xp.md)).
 | IR 402+6k | FaultHist time word 3 | — | 1 | 0 | no | medium | no |
 | IR 403+6k | FaultHist code | — | 1 | 0 | no | medium | no |
 | IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
-| IR 600-899 | UnknownTable | — | — | — | no | low | no |
+| IR 600-603 | StopBits | bits | — | — | no | medium | no |
+| IR 604-899 | DspDebugTable | — | — | — | no | low | no |
 | IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | no | medium | no |
 | IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | no | medium | no |
 | IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | no | medium | no |
@@ -90,7 +92,9 @@ same unless a difference is named there.
 | field | basis |
 |---|---|
 | IR 400-519, 1000-1119 | **medium:** firmware trace: table serve and writer emulated with injected events (`tools/hist_inject.py`). They read 0 on the real-unit capture, which polls only IR 0-380 and 5000+ |
-| IR 600-899 | **low:** the DSP fills them ([tag 5](#where-the-data-comes-from)), but the content isn't known; read 0 in emulation |
+| IR 600-603 | **medium:** run from the DSP's builder to a Modbus read ([docs/73](../../../73-dsp-debug-table.md)) |
+| IR 604-899 | **low:** internal words of the DSP, most of them read in the code only ([docs/73](../../../73-dsp-debug-table.md)) |
+| HR 600 | **medium:** the write, the frame to the DSP and the clearing were run ([docs/73](../../../73-dsp-debug-table.md)). No vendor document names it |
 
 ## 18kPV
 
@@ -103,7 +107,8 @@ same unless a difference is named there.
 | IR 402+6k | FaultHist time word 3 | — | — | — | no | n/a (not served) | no |
 | IR 403+6k | FaultHist code | — | — | — | no | n/a (not served) | no |
 | IR 404-405+6k | FaultHist spare | — | — | — | no | n/a (not served) | no |
-| IR 600-899 | UnknownTable | — | — | — | no | n/a (not served) | no |
+| IR 600-603 | StopBits | — | — | — | no | n/a (not served) | no |
+| IR 604-899 | DspDebugTable | — | — | — | no | n/a (not served) | no |
 | IR 1000+6k | WarnHist time word 1 | — | — | — | no | n/a (not served) | no |
 | IR 1001+6k | WarnHist time word 2 | — | — | — | no | n/a (not served) | no |
 | IR 1002+6k | WarnHist time word 3 | — | — | — | no | n/a (not served) | no |
@@ -137,7 +142,8 @@ The 18kPV keeps [its own history, for the LCD only](#the-18kpvs-own-history-lcd-
 | IR 402+6k | FaultHist time word 3 | — | 1 | 0 | no | medium | no |
 | IR 403+6k | FaultHist code | — | 1 | 0 | no | medium | no |
 | IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
-| IR 600-899 | UnknownTable | — | — | — | no | low | no |
+| IR 600-603 | StopBits | bits | — | — | no | medium | no |
+| IR 604-899 | DspDebugTable | — | — | — | no | low | no |
 | IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | no | medium | no |
 | IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | no | medium | no |
 | IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | no | medium | no |
@@ -157,7 +163,8 @@ history register reads 0.
 | field | basis |
 |---|---|
 | IR 400-519, 1000-1119 | **medium:** firmware trace + writer emulated with injected events (`tools/hist_inject.py`). The LCD history page isn't traced, and no manual or Modbus PDF entry exists |
-| IR 600-899 | **low:** as the 12000XP |
+| IR 600-603, HR 600 | **medium:** as the 12000XP |
+| IR 604-899 | **low:** as the 12000XP |
 
 ## XR 60
 
@@ -170,7 +177,8 @@ history register reads 0.
 | IR 402+6k | FaultHist time word 3 | — | — | — | no | n/a (not served) | no |
 | IR 403+6k | FaultHist code | — | — | — | no | n/a (not served) | no |
 | IR 404-405+6k | FaultHist spare | — | — | — | no | n/a (not served) | no |
-| IR 600-899 | UnknownTable | — | — | — | no | n/a (not served) | no |
+| IR 600-603 | StopBits | — | — | — | no | n/a (not served) | no |
+| IR 604-899 | DspDebugTable | — | — | — | no | n/a (not served) | no |
 | IR 1000+6k | WarnHist time word 1 | — | — | — | no | n/a (not served) | no |
 | IR 1001+6k | WarnHist time word 2 | — | — | — | no | n/a (not served) | no |
 | IR 1002+6k | WarnHist time word 3 | — | — | — | no | n/a (not served) | no |
@@ -218,13 +226,14 @@ The function-`0x04` read handler checks these ranges **before** it calls the per
 |---|---|---|
 | IR 154-169 | struct `0x200068ac` / `0x2000cd5c`, +0x44..+0x63 | see [IR 153-235](diagnostics.md) |
 | **IR 400-519** | `0x200066ac` / `0x2000cb5c` | **fault history**, 20 entries × 6 registers |
-| IR 600-899 | `0x20005804` / `0x2000b910` | 300 words (3 pages of 100), cleared at boot, filled by the DSP's tag 5 message |
+| IR 600-899 | `0x20005804` / `0x2000b910` | 300 words, cleared at boot. The DSP's tag 5 message fills only IR 600-699 on the 12000XP and IR 600-604 on the 6000XP |
 | **IR 1000-1119** | `0x200067ac` / `0x2000cc5c` | **warning history**, 20 entries × 6 registers |
 | IR 5000-5126 | `sub_0803a288` / per-pack path | [per-pack bank](battery-packs.md) |
 
 **IR 600-899 come from the DSP** (📖, 2026-12; this file used to say that nothing writes them). The parser of frame tag 5 takes a page, a start and a
 count, then that many words, and stores them at page × 100 + start: 12000XP App 07 `0x08025f0c`-`0x0802602c`, 6000XP `ccaa-xx12xx`
-`0x080202aa`-`0x080203a6`. A page of 3 or more counts as page 0. It looks like a waveform buffer; what the DSP puts in it, and when, is open.
+`0x080202aa`-`0x080203a6`. A page of 3 or more counts as page 0. ✅ **What they hold (2026-12):** not a
+waveform, as this file guessed, but a debug array that the DSP sends over and over. IR 600-603 are the bits behind the last stop ([docs/73](../../../73-dsp-debug-table.md)).
 
 **Proven by emulation on both images:** each table's RAM was seeded with a pattern and read back through
 Modbus (`tests/arm_sim_modbus.py` `ModbusDsp`). Every range maps one register to one word, in order.
