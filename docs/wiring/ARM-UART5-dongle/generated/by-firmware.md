@@ -380,7 +380,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 95 | 0x18 | when it applies | one source | another source for battery brand 0x1E and up | emulated |
 | IR 139, 95 | DSP 0x17 | gone | Record 4 bytes 0x18-0x19 hold an echo of a config byte and a status byte. | The two bytes aren't sent (0x17-0x1C). From 0x1E they are back, byte 0x19 with other flags of the parallel system in its top bits. | static |
 | IR 105 | 0x0E | another quantity | state of a battery update as the ARM's remote module reports it (codes 2, 4, 6) | result code of a battery firmware update (1, 3, 4) | static |
-| IR 105 b5 | 0x2A (0x27 is still old) | new | 0 | set while a state byte is neither 0 nor 3 | emulated |
+| IR 105 b5 | 0x2A (0x27 is still old) | new | 0 | set while the inverter is changing over to or from the grid | emulated |
 | IR 113 b4-5 | 0x16 (0x13 is still old) | new | always 0 | copy of HR 112 | emulated |
 | IR 131, 132 | 0x10 (0x0E is still old) | when it applies | split per leg for the two-leg versions only | single-leg form when HR 1 bit 3 = 0 and HR 0 bits 0-4 are not 11 | static |
 | IR 142 | DSP 0x26 | accepted values | Can go down to 0. | At least 6 A for charging and 10 for discharging while the unit runs; from 0x27 the second byte is at least 4. | static |
@@ -455,14 +455,12 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 
 | register | what is missing |
 |---|---|
-| IR 6 | The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found, and the code list wasn't redone on DSP 0x2B. |
-| IR 62 b2 | no ARM code sets it from 0x0D on by a constant; whether the DSP's state frame does isn't checked |
-| IR 79 b8-15, 105, 148, 149, 185 | The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte. |
+| IR 6 | The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found. On DSP 0x2B, 1881 of 1950 random cases gave the same code as on 0x1C and none a new one. |
+| IR 79 b8-15, 105, 148, 149, 185 | The bits are listed in docs/74, partly on App 0x2A only. docs/76 has the codes of IR 148. |
 | IR 80-84, 96-106 | new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that |
 | IR 24, 114, 170 | the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load |
 | HR 225 | The password of a protected page of the screen (docs/75). The comparison was run on 0x2A and read on 0x1B and 0x27. |
 | HR 231 | Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part. |
-| HR 236 | 1-255, default 1. The DSP uses it only with HR 204, in one product in its parser; what that product is for isn't traced. |
 | HR 335 b4-15 | Stored; a factory reset clears b4 and b5. No use found. b0-3 choose what the meter port is for (docs/75), codes 1 and 2 open. |
 | HR 226 b11-12 | On 0x2A a two-bit field that matters with a GridBOSS: 0 = AC couple follows the GridBOSS, not 0 = it uses this unit's own HR 220-223. The names of 1-3 aren't known. |
 | HR 226 b13 | On 0x2A, with lead-acid, the charge voltage follows the battery temperature instead of the setting (read). In which version it starts wasn't checked. |

@@ -34,7 +34,7 @@ HR:
   262: {since: 0x21, field: ReservedZero, scale: 1, decimals: 0, rating: low, range: {write: "ignored"}, note: "Any value but 0 is refused. Nothing uses it."}
   263: {since: 0x2A, field: SelfTestPage, unit: "enum", rating: low, range: {write: "0-11"}, default: 0, more_values: {0: "off"}, note: "⚠️ Some steps switch relays and the power stage. 11 shows no page."}
   264-266: {since: 0x27, field: FirstStartDate, rating: low, range: {write: "ignored"}, note: "Filled from the clock at the first start with blank memory. HR 11 bit 8 clears it, after a check that we haven't traced. App 0x26 answers and reads 0."}
-  268: {since: 0x25, field: MaxBackFlowCeiling, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "1-255"}, default: 255, note: "A write lowers HR 103 when that is higher."}
+  268: {since: 0x25, field: MaxBackFlowCeiling, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "1-255"}, default: 255, note: "A write lowers HR 103 when that is higher. The DSP holds its export limit under it."}
   269 b0-7: {since: 0x26, field: OffGridT1StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, used_with: "HR 110 bit 14", note: "Inside a window the unit runs off-grid. With the default it does so all day as soon as HR 110 bit 14 is on."}
   269 b8-15: {since: 0x26, field: OffGridT1StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, used_with: "HR 110 bit 14"}
   270 b0-7: {since: 0x26, field: OffGridT1EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 23, used_with: "HR 110 bit 14"}

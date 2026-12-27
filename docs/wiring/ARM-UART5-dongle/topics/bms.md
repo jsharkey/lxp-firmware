@@ -35,7 +35,7 @@
 | IR 95 b0, 2-3, 5-15 | BatStatus_INV | 6000XP | Battery state | The inverter's own summary of the battery state, as bits. Bit 0: charging allowed; Bit 1: discharging allowed; Bit 4: the battery asks for a forced charge. **6000XP:** Bit 0 also needs SOC below 100 and the system charge limits (HR 227, 228) not reached. App 0x12 keeps it off until the first DSP battery reading and applies the limits at once. App 0x15 does both as the 12000XP does. | HMI trace |
 | IR 95 b1, 4 | BatStatus_INV | 6000XP | Battery state | The inverter's own summary of the battery state, as bits. Bit 0: charging allowed; Bit 1: discharging allowed; Bit 4: the battery asks for a forced charge. **6000XP:** The same as on the 12000XP in every run. | HMI trace |
 | IR 96 | BatParallelNum | all | Battery packs in parallel | How many packs the BMS reports in parallel. **12000XP:** From the battery's CAN frame 0x359. **18kPV:** From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21. **XR 60:** From the battery's CAN frame 0x359. 0 with brand codes 3, 5, 14, 17, 20 and 21; a real unit uses 3. | black-box test |
-| IR 97 | BatCapacity | all | Battery capacity | Capacity of the whole battery bank. **12000XP:** Lead-acid: the HR 147 setting. | HMI trace |
+| IR 97 | BatCapacity | all | Battery capacity | Capacity of the whole battery bank. **12000XP:** Lead-acid: the HR 147 setting. **18kPV:** Only from the BMS. With lead-acid it isn't HR 204: it is 0, or the last lithium battery's value until a restart. **6000XP:** Lead-acid: the HR 147 setting. No battery: 0. | HMI trace |
 | IR 98 | BatCurrent_BMS | all | Battery current (BMS) | Battery current as the BMS reports it. Positive is charging. The Modbus PDF's 0.01 A is wrong. **12000XP:** Reads 0 with some battery protocols. **6000XP:** Reads 0 with some battery protocols. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 99 | FaultCode_BMS | all | BMS fault bits | The BMS's own fault and protection bits, passed on raw. Screens call it BMSEvent1. **12000XP:** The protection bits of the battery's 0x359 frame. **XR 60:** The protection bits of the battery's 0x359 frame. | HMI trace |
 | IR 100 | WarningCode_BMS | all | BMS warning bits | The BMS's own warning and alarm bits, passed on raw. Screens call it BMSEvent2. **12000XP:** The alarm bits of the battery's 0x359 frame. **XR 60:** The alarm bits of the battery's 0x359 frame. | HMI trace |
@@ -46,7 +46,7 @@
 | IR 105 | Vbat2 | 6000XP | Battery voltage, second reading | A second measurement of the battery voltage. Compare IR 107. The name is ours. | firmware trace |
 | IR 105 | BMSFWUpdateState | XR 60 | BMS firmware update state | Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. **XR 60:** The same layout as on the 18kPV, read in the code only. A real unit reads 1 all the time, so 1 doesn't prove that an update is running. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 105 b0-1 | BMSFWUpdateState | 12000XP, 18kPV | BMS firmware update state | Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. **18kPV:** One update-state byte before App 0x13. **12000XP:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 105 b2-15 | GeneratorFanFlags | 12000XP, 18kPV | Generator and fan flags | Bit 2: the generator charges the battery. Bit 3: the generator start contact is closed. Bit 4: the flash type. Bits 8-11: fan 1-4 doesn't turn. Bits 12-15: fan 1-4 turns while it should be off. The name is ours. **18kPV:** Bit 5 is on when a DSP value is 1 or 2, from App 0x2A; its meaning is open. **12000XP:** Always 0. | firmware trace |
+| IR 105 b2-15 | GeneratorFanFlags | 12000XP, 18kPV | Generator and fan flags | Bit 2: the generator charges the battery. Bit 3: the generator start contact is closed. Bit 4: the flash type. Bits 8-11: fan 1-4 doesn't turn. Bits 12-15: fan 1-4 turns while it should be off. The name is ours. **18kPV:** Bit 5, from App 0x2A: the inverter is changing over to or from the grid. **12000XP:** Always 0. | firmware trace |
 | IR 106 | CycleCnt_BMS | all | Battery cycle count | Charge and discharge cycles, from the BMS. **12000XP:** The highest count of all packs. **18kPV:** From App 0x13. Before, it is packed status bits. | HMI trace |
 
 <!-- End of the generated part. -->
@@ -703,7 +703,7 @@ for VP `5092`, because the cold boot has Battery type 0 (HR 0 bits 8-9).
 **IR 97:**
 
 - `0x080343c6`-`0x080343e6`: if `0x200088ed` bits 0-1 (HR 0 bits 8-9) = 2, it stores u32 `0x200077b0` ÷ 100 into `0x200098e4`. Otherwise it
-  branches to `0x08034460`, the lead-acid source (not traced here; whether the LCD's figure then differs from IR 97 is not checked).
+  branches to `0x08034460`, the lead-acid source. ✅ With lead-acid the screen shows HR 204, but IR 97 still comes from the BMS store: 0, or the last lithium battery's value until a restart (emulated, App `0x1B`).
 - `0x080344e2`-`0x08034506`: `0x200098e4` goes byte-swapped into the shadow word for VP `5092`.
 - Seeded with Battery type 2: `0x200077b0` = 28000 / 56000 / 123456 gives IR 97 = VP `5092` = 280 / 560 / 1234. With Battery type 0 or 1, VP
   `5092` stays 0 while IR 97 still serves the same RAM.

@@ -3129,7 +3129,7 @@ RunWithoutGrid:
   source: HMI trace
 NPEConnectInner:
   name: Neutral-ground bond
-  description: Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals.
+  description: Bonds neutral to ground inside the inverter while it runs off grid. The relay opens as soon as the grid or the generator is connected.
   topic: off-grid-output
   source: HMI trace
 GenQuickChargeStart:

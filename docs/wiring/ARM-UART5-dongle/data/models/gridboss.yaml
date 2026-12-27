@@ -33,8 +33,8 @@ IR:
   29: {field: Pload_L2, unit: W, scale: 1, decimals: 0, rating: high}
   30: {field: Pgen_L1, unit: W, scale: 1, decimals: 0, rating: high}
   31: {field: Pgen_L2, unit: W, scale: 1, decimals: 0, rating: high}
-  32: {field: Pups_L1, unit: W, scale: 1, decimals: 0, rating: high}
-  33: {field: Pups_L2, unit: W, scale: 1, decimals: 0, rating: high}
+  32: {field: Pups_L1, unit: W, scale: 1, decimals: 0, rating: high, note: "Without the smart ports: the unit adds those to get the house load."}
+  33: {field: Pups_L2, unit: W, scale: 1, decimals: 0, rating: high, note: "Without the smart ports: the unit adds those to get the house load."}
   34: {field: Pport1_L1, unit: W, scale: 1, decimals: 0, rating: high}
   35: {field: Pport1_L2, unit: W, scale: 1, decimals: 0, rating: high}
   36: {field: Pport2_L1, unit: W, scale: 1, decimals: 0, rating: high}

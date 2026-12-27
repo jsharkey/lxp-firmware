@@ -6,9 +6,9 @@ IR:
   1: {field: Vpv1, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 2 (PV), page 1; LCD traced"}
   2: {field: Vpv2, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 2 (PV), page 2; LCD traced"}
   3: {field: VbusPvController, unit: V, scale: 0.1, decimals: 1, rating: low, note: "There is no third PV input."}
-  4: {field: Vbat, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 3 (battery), page 1; LCD traced", note: "The switch by battery type isn't traced."}
-  5 b0-7: {field: SOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 2; LCD traced"}
-  5 b8-15: {field: SOH, unit: "%", scale: 1, decimals: 0, rating: very high}
+  4: {field: Vbat, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "area 3 (battery), page 1; LCD traced", note: "Lithium: the battery's own value. Lead-acid: the inverter's own sample. No battery: 0. Lithium brands 30 and 31 use the inverter's sample too."}
+  5 b0-7: {field: SOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 2; LCD traced", note: "Lead-acid: estimated from the battery voltage. No battery: 0."}
+  5 b8-15: {field: SOH, unit: "%", scale: 1, decimals: 0, rating: very high, note: "Lithium with a BMS link only. 0 with lead-acid or no battery."}
   6: {field: InternalFault, unit: raw, scale: 1, decimals: 0, rating: medium, note: "The same value as the 12000XP from the same inputs."}
   7: {field: Ppv1, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 2 (PV), page 3; LCD traced"}
   8: {field: Ppv2, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 2 (PV), page 4; LCD traced"}
@@ -82,7 +82,7 @@ IR:
   95 b0, 2-3, 5-15: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Bit 0 also needs SOC below 100 and the system charge limits (HR 227, 228) not reached. App 0x12 keeps it off until the first DSP battery reading and applies the limits at once. App 0x15 does both as the 12000XP does."}
   95 b1, 4: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high, note: "The same as on the 12000XP in every run."}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: high}
-  97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 4; LCD traced"}
+  97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 4; LCD traced", note: "Lead-acid: the HR 147 setting. No battery: 0."}
   98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: high, since: 0x0C, older: {versions: "0x0A, 0x0B", unit: A, scale: 0.01}, note: "Reads 0 with some battery protocols."}
   99: {field: FaultCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high}
   100: {field: WarningCode_BMS, unit: bits, scale: 1, decimals: 0, rating: high}
@@ -340,7 +340,7 @@ HR:
   110 b7: {field: FunctionEn1_b7, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 1}
   110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, override: low, range: {write: 0-1}, default: 0, note: "Never published: the owner's decision."}
   110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: unused}
-  110 b14: {field: FunctionEn1_b14, unit: bool, rating: high, range: {write: 0-1}, default: 0}
+  110 b14: {field: FunctionEn1_b14, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Off grid, the output goes off after 10 s under 1.0 W, then tests for a load for 0.2 s every 3 s. The 60 W and 10 minutes in the manual aren't in the firmware."}
   110 b15: {field: FunctionEn1_b15, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "0, 1, 3", manual: "0, 1, 3", write: "0, 1, 3", app: 0-4}, default: 0, values: {0: "not parallel", 1: "single-phase", 3: "three-phase"}}
   113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-3}, default: 1, note: "A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted."}
@@ -382,10 +382,10 @@ HR:
   159: {field: ACChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 480-590, manual: 480-590, app: 480-590}, default: 480}
   160: {field: ACChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 1-90, write: 1-90, app: 0-90}, default: 20}
   161: {field: ACChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, manual: 20-100}, default: 100}
-  162: {field: BatLowVoltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-560, write: 400-560, app: 400-500}, default: 440, note: "Raises the low-battery warning, IR 14 bit 1."}
-  164: {field: BatLowSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 0-90, write: 0-100, app: 0-90}, default: 20, note: "Raises the low-battery warning, IR 14 bit 5."}
+  162: {field: BatLowVoltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-560, write: 400-560, app: 400-500}, default: 440, note: "Raises the low-battery warning, IR 14 bit 1. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 254 above the value."}
+  164: {field: BatLowSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 0-90, write: 0-100, app: 0-90}, default: 20, note: "Raises the low-battery warning, IR 14 bit 5. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 253 above the value."}
   168: {field: ACChgBatCurrent, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-110, manual: 0-125, site: 0-125, app: 0-140}, default: 30, note: "Same limit as HR 101."}
-  169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-580, manual: 400-580, app: 400-560}, default: 420}
+  169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-580, manual: 400-580, app: 400-560}, default: 420, note: "Works whether or not the inverter runs beside the grid."}
   170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "⚠️ Don't write it. Any value but 0 switches the manual test mode on by itself, and it stays on until a restart, even after 0 is written. Bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6 (the fans)."}
   176:
     {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: medium, override: high, range: {manual: 0-90, write: 0-80}, default: 80, since: 0x12,
@@ -413,10 +413,10 @@ HR:
   179 b14: {field: RSDDisable, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "The DSP gets it and never uses it."}
   179 b15: {field: GridAlwaysOn, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Works from DSP 0x0E."}
   180: {field: AFCIArcThreshold, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 150, note: "An arc reading above it raises the alarm (IR 144), for the channels in HR 602."}
-  194: {field: GenChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 384-520, write: 384-570, app: 384-520}, default: 464}
-  195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 480-590, manual: 480-590, app: 480-590}, default: 480}
-  196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 1-90, write: 1-90, app: 0-90}, default: 20}
-  197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, manual: 20-100, app: 20-100}, default: 100}
+  194: {field: GenChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 384-520, write: 384-570, app: 384-520}, default: 464, note: "Also closes the generator's start contact, in a generator window and without a good grid."}
+  195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 480-590, manual: 480-590, app: 480-590}, default: 480, note: "Also ends the start contact, after 2 minutes of unloaded run."}
+  196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 1-90, write: 1-90, app: 0-90}, default: 20, note: "Also closes the generator's start contact, in a generator window and without a good grid."}
+  197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 20-100, manual: 20-100, app: 20-100}, default: 100, note: "Also ends the start contact, after 2 minutes of unloaded run."}
   198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-110, manual: 0-110, site: 0-110, app: 0-4000}, default: 30}
   201: {field: PVChgFirstStopVolt, unit: V, scale: 0.1, decimals: 1, rating: low, override: low, range: {write: 400-595}, default: 595, note: "Acts only inside an AC First window (HR 152-157) and in hybrid mode. There, PV above this voltage supplies the loads instead of the battery."}
   204: {field: BatCapacityMirror, unit: Ah, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-65535, app: 50-5000}, default: 150, note: "The same store as HR 147."}
@@ -426,14 +426,14 @@ HR:
   216: {field: SmartLoadEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {manual: 0-100, write: 0-95, app: 0-100}, default: 60}
   217: {field: SmartLoadStartPVPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, manual: 0-255, app: 0-120}, default: 5, note: "The manual prints the default as .05 kW, a misprint."}
   220: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {manual: 0-101, write: 0-101, app: 0-99}, default: 50}
-  221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {manual: 0-101, write: 0-101, app: 0-100}, default: 90, note: "What 101 means isn't traced."}
+  221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {manual: 0-101, write: 0-101, app: 0-100}, default: 90, note: "101 means never."}
   222: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {manual: 400-590, write: 400-590, app: 400-595}, default: 500}
   223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {manual: 400-590, write: 400-590, app: 420-800}, default: 540}
   224: {field: HoldWord224, scale: 1, decimals: 0, rating: unused, range: {write: none}, default: 0, note: "Refuses every write, and nothing reads it."}
   225: {field: HoldWord225, scale: 1, decimals: 0, rating: unused, range: {write: 0-65535}, default: 0, note: "Stores any word. Nothing reads it."}
   226 b2: {field: GridCTConnection, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0, note: "Setting 23 on the screen."}
   226 b3: {field: RunWithoutGrid, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "No screen shows it."}
-  226 b4: {field: NPEConnectInner, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable."}
+  226 b4: {field: NPEConnectInner, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable. A dynamic bond: the relay closes only while the inverter makes its own output, on the parallel master."}
   226 b5: {field: ForceStandby, unit: bool, rating: low, range: {write: 0-1}}
   226 b6: {field: OfflineTimeoutEn, unit: bool, rating: low, range: {write: 0-1}, note: "The time is in HR 229."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Starts a 20-minute generator charge and clears itself. It isn't saved."}
@@ -441,7 +441,7 @@ HR:
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, app: 400-595}, default: 595, note: "Setting 36 on the screen. Whether the limit is held isn't traced. The DSP never uses it."}
   229: {field: OfflineTimeout, unit: h, scale: 0.1, decimals: 1, rating: low, range: {write: 1-65535}, default: 360, used_with: HR 226 bit 6, note: "How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours."}
   234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-65535}, default: 0, note: "Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds."}
-  237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: low, override: high, range: {write: 0-255}, default: 0, note: "No screen shows it. What each timer holds off isn't traced. The DSP never uses it."}
+  237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: low, override: high, range: {write: 0-255}, default: 0, note: "No screen shows it. The DSP never uses it. Starts when the generator's start contact opens: for this time the inverter refuses the generator's input. The unloaded warm-up and cool-down runs, with the contact closed, are fixed at 2 minutes each."}
   247 b0: {field: Fan5Slope, rating: not_served}
   247 b1-7: {field: Fan5MaxSpeed, rating: not_served}
   253: {field: RecoveryThresholdSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 2-100}, default: 10, note: "The manual gives the same 10 % as a fixed margin, not as a setting. Works only from DSP 0x12. Before, the margin is fixed at 10 %."}

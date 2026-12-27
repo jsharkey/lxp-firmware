@@ -228,8 +228,10 @@ HR:
     on_write:
       - when: "the DSP is 0x08"
         changes: "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+      - when: "the battery type changes"
+        changes: "IR 4, 5 and 97 are cleared, or taken from the new source, at once"
     proof: emulated
-    evidence: "exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known."
+    evidence: "exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known. IR 4, 5, 97: the App's battery task 080359dc run with each type."
   2:
     func10: stored
     proof: emulated
@@ -242,6 +244,13 @@ HR:
     func10: stored
     proof: emulated
     evidence: "One 0x10 write of 50 and 51 to HR 64-65 (100 and 100 before) was acknowledged, and both read back."
+  110 b14:
+    on_write:
+      - when: "off grid, load under 2.5 W for 10 s"
+        changes: "the output goes off, and on for 0.2 s every 3 s to look for a load"
+        warn: "Small loads such as chargers or a router on standby can lose power."
+    proof: emulated
+    evidence: "dsp_xp.py; DSP 0x09"
   179:
     on_write:
       - changes: "bit 12 (PV arc detection) goes to 0, whatever the write is for"

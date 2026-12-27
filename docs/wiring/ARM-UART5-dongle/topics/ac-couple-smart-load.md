@@ -34,12 +34,12 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 213 | SmartLoadStartVolt | Smart load start voltage | The smart load goes on at or above this battery voltage, when it goes by voltage. | HMI trace |
-| HR 214 | SmartLoadEndVolt | Smart load end voltage | The smart load goes off below this battery voltage, when it goes by voltage. **12000XP:** At exactly this voltage it stays on. | HMI trace |
+| HR 214 | SmartLoadEndVolt | Smart load end voltage | The smart load goes off below this battery voltage, when it goes by voltage. **12000XP:** At exactly this voltage it stays on. **18kPV:** Goes off at the value itself, not only below it. | HMI trace |
 | HR 215 | SmartLoadStartSOC | Smart load start SOC | The smart load goes on at or above this SOC, when it goes by SOC. | HMI trace |
-| HR 216 | SmartLoadEndSOC | Smart load end SOC | The smart load goes off below this SOC, when it goes by SOC. **12000XP:** At exactly this SOC it stays on. | HMI trace |
+| HR 216 | SmartLoadEndSOC | Smart load end SOC | The smart load goes off below this SOC, when it goes by SOC. **12000XP:** At exactly this SOC it stays on. **18kPV:** Goes off at the value itself, not only below it. | HMI trace |
 | HR 217 | SmartLoadStartPVPower | Smart load start PV power | The smart load also needs this much PV power. **12000XP:** Stays on while the PV power, in whole steps of 100 W, is above it: 600 W is on and 599 W off at the default. Not checked in Battery or PV off-grid. **6000XP:** The manual prints the default as .05 kW, a misprint. | HMI trace |
 | HR 220 | ACCoupleStartSOC | AC couple start SOC | AC coupling goes on at or below this SOC, when it goes by SOC. **12000XP:** Works only in Battery off-grid, unless HR 21 bit 15 (export) is on. The 99 % is the manual's advice; its portal picture shows a range that ends at 80 %. **18kPV:** The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %. Before App 0x17: 0-89, default 50. | HMI trace |
-| HR 221 | ACCoupleEndSOC | AC couple end SOC | AC coupling goes off at or above this SOC, when it goes by SOC. **18kPV:** Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90. **6000XP:** What 101 means isn't traced. | HMI trace |
+| HR 221 | ACCoupleEndSOC | AC couple end SOC | AC coupling goes off at or above this SOC, when it goes by SOC. **12000XP:** 101 means never. **18kPV:** Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90. **6000XP:** 101 means never. | HMI trace |
 | HR 222 | ACCoupleStartVolt | AC couple start voltage | AC coupling goes on at or below this battery voltage, when it goes by voltage. **18kPV:** The factory default is 59.5 V. Before App 0x17: default 50.0 V. | HMI trace |
 | HR 223 | ACCoupleEndVolt | AC couple end voltage | AC coupling goes off at or above this battery voltage, when it goes by voltage. **18kPV:** A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. | HMI trace |
 
@@ -158,7 +158,7 @@ Both controllers were driven through their real thresholds over Modbus
 | | AC Couple (bit 2) | Smart Load (bit 4) |
 |---|---|---|
 | on | ≤ HR 222 / HR 220 start | ≥ HR 213 / HR 215 start, and on-grid PV > HR 217 at each pass (bypassed in states `0x40`/`0x80`); or HR 179 b15 Grid Always On while on-grid |
-| off | ≥ HR 223 / HR 221 end | below HR 214 / HR 216 end |
+| off | ≥ HR 223 / HR 221 end | below HR 214 / HR 216 end (18kPV: at or below) |
 | states | battery off-grid, or on-grid with HR 21 b15 | — |
 
 - HR 120 DischgCtrlType chooses voltage or SOC limits.

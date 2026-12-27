@@ -6,9 +6,9 @@ IR:
   1: {field: Vpv1, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "PV line 1 V, VP `5000`"}
   2: {field: Vpv2, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "PV line 2 V, VP `5001`"}
   3: {field: Vpv3, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "PV line 3 V, VP `500F`"}
-  4: {field: Vbat, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "battery V, VP `5013`", note: "The LCD Menu Map describes the BMS and lead-acid split; the switch isn't traced."}
+  4: {field: Vbat, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "battery V, VP `5013`", note: "Lithium: the battery's own value. Lead-acid, and lithium brands 30 and 31: the inverter's own sample. No battery: 0."}
   5 b0-7: {field: SOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, home: "battery %, VP `5012`; SOC icon VP `5015`"}
-  5 b8-15: {field: SOH, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true}
+  5 b8-15: {field: SOH, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, note: "Only from the BMS. With lead-acid it is 0, or the last lithium battery's value until a restart."}
   6 b0-7: {field: InternalFault, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Bit 0 GFCI module fault (W024), bit 1 hardware over-current (E022), bit 5 bus short circuit (E014). These three show only here, not in IR 60-63, and the unit then looks like it is in standby. Bits 2-4: a hardware trip input 1-3 shut the output off, only with DSP 0x09-0x10."}
   6 b8-15: {field: RunTrace, scale: 1, decimals: 0, rating: high, traced: true, note: "Listed as Run Trace on the screen (Data > Other)."}
   7: {field: Ppv1, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "PV line 1 W, VP `5002`", note: "A negative value reads as 65535."}
@@ -120,7 +120,7 @@ IR:
   94: {field: BatStatus9_BMS, scale: 1, decimals: 0, rating: medium, note: "Battery warnings, second byte. Bit 0 charge current high. Same as the high byte of IR 100."}
   95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: high}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: high, note: "From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21."}
-  97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true}
+  97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true, note: "Only from the BMS. With lead-acid it isn't HR 204: it is 0, or the last lithium battery's value until a restart."}
   98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
   99: {field: FaultCode_BMS, unit: bits, scale: 1, decimals: 0, rating: very high, traced: true}
   100: {field: WarningCode_BMS, unit: bits, scale: 1, decimals: 0, rating: very high, traced: true}
@@ -129,7 +129,7 @@ IR:
   103: {field: MaxCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
   104: {field: MinCellTemp_BMS, unit: °C, scale: 0.1, decimals: 1, rating: very high, traced: true}
   105 b0-1: {field: BMSFWUpdateState, unit: enum, scale: 1, decimals: 0, rating: high, note: "One update-state byte before App 0x13."}
-  105 b2-15: {field: GeneratorFanFlags, unit: bits, rating: medium, note: "Bit 5 is on when a DSP value is 1 or 2, from App 0x2A; its meaning is open."}
+  105 b2-15: {field: GeneratorFanFlags, unit: bits, rating: medium, note: "Bit 5, from App 0x2A: the inverter is changing over to or from the grid."}
   106: {field: CycleCnt_BMS, unit: count, scale: 1, decimals: 0, rating: very high, traced: true, note: "From App 0x13. Before, it is packed status bits."}
   107: {field: BatVoltSample_INV, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
   108: {field: T1, unit: °C, scale: 0.1, decimals: 1, rating: high, traced: true, note: "The LCD's T3: the high-voltage DC board, BDC(H)."}
@@ -263,10 +263,10 @@ HR:
   22: {field: StartPVVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 1400-4500, pdf: 900-5000, site: 900-3700, app: 900-5000}}
   23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 0-600, manual: 30-600, pdf: 30-600}}
   24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-3600, manual: 0-600, pdf: 0-900}}
-  25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 0-2299}, default: 1920, note: "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5."}
-  26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 2301-3200}, default: 2600, note: "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5."}
-  27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: high, range: {write: 4500-5999}, default: 4750}
-  28: {field: GridFreqConnHigh, unit: Hz, scale: 0.01, decimals: 2, rating: high, range: {write: 5001-6700}, default: 5150}
+  25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 0-2299}, default: 1920, note: "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5. Only for connecting; the value itself is refused."}
+  26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 2301-3200}, default: 2600, note: "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5. Only for connecting; the value itself is refused."}
+  27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: high, range: {write: 4500-5999}, default: 4750, note: "Only for connecting; the value itself is accepted."}
+  28: {field: GridFreqConnHigh, unit: Hz, scale: 0.01, decimals: 2, rating: high, range: {write: 5001-6700}, default: 5150, note: "Only for connecting; the value itself is accepted."}
   29: {field: GridVoltLimit1Low, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-2299}, default: 1840, note: "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5."}
   30: {field: GridVoltLimit1High, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 2301-3200}, default: 2645, note: "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5."}
   31: {field: GridVoltLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
@@ -299,8 +299,8 @@ HR:
   58: {field: V2H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600, note: "Q(V) curve (HR 59 = 6): at and above this voltage reactive power is HR 54 %, with the opposite sign to the low side. On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5."}
   59: {field: ReactivePowerCMDType, unit: enum, rating: high, range: {write: 0-7}, default: 0, values: {0: "Unity power factor", 1: "Fixed power factor (HR 62)", 2: "Watt-var curve", 4: "Capacitive reactive power (HR 61)", 5: "Inductive reactive power (HR 61)", 6: "Volt-var curve", 7: "Dynamic volt-var curve"}, note: "A write of 3 is accepted, but the DSP ignores it."}
   60: {field: ActivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, manual: 0-100}, default: 100, note: "With grid type 2 and soft start on (HR 21 bit 6), lowering it brings the power down at the speed of HR 63. Otherwise it acts at once."}
-  61: {field: ReactivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-80, manual: 0-60, pdf: 0-60}, default: 100, note: "The default is outside the range that a write accepts."}
-  62: {field: PFCMD, scale: 0.001, decimals: 3, rating: high, range: {write: 750-1000, manual: "750-1000, 1750-2000"}, default: 1000, note: "The other direction was refused with the defaults loaded."}
+  61: {field: ReactivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-80, manual: 0-60, pdf: 0-60}, default: 100, note: "The default is outside the range that a write accepts. In % of rated power. Works from 1 to 80 and above about 5 % load, so the default gives none."}
+  62: {field: PFCMD, scale: 0.001, decimals: 3, rating: high, range: {write: 750-1000, manual: "750-1000, 1750-2000"}, default: 1000, note: "The other direction was refused with the defaults loaded. Used only with HR 59 = 1."}
   63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: high, range: {write: 0-60000}, default: 1000, note: "1000 means from zero to full power in one minute. Works only with HR 21 bit 6 on. Some grid standards set another default, 100 to 200. The Modbus PDF's 1-4000 doesn't hold."}
   64: {field: ChargePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, note: "Stored and copied to parallel units, but nothing uses it."}
   65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, note: "Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit."}
@@ -346,7 +346,7 @@ HR:
   88 b8-15: {field: ForcedDischgStartMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
   89 b0-7: {field: ForcedDischgEndHour2, unit: h, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-23, manual: 0-23, site: 0-23}}
   89 b8-15: {field: ForcedDischgEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
-  90: {field: EPSVoltageSet, unit: V, scale: 1, decimals: 0, rating: high, range: {write: "202, 208, 220, 230, 240", app: "208, 220, 230, 240, 277"}, default: 230, values: {202: "202 V", 208: "208 V", 220: "220 V", 230: "230 V", 240: "240 V"}}
+  90: {field: EPSVoltageSet, unit: V, scale: 1, decimals: 0, rating: high, range: {write: "202, 208, 220, 230, 240", app: "208, 220, 230, 240, 277"}, default: 230, values: {202: "202 V", 208: "208 V", 220: "220 V", 230: "230 V", 240: "240 V"}, note: "Off grid, below 70 % of it the output is taken as failed."}
   91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "50, 60", write: "50, 60"}, default: 50, note: "⚠️ Writing 60 also reloads the 60 Hz grid protection (HR 25-62) and HR 21. The screen calls it Grid Freq. ⚠️ From App 0x18 a write also resets the grid frequency limits and times to their defaults."}
   92: {field: LockInGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000, pdf: 2300-3000}, default: 2415, note: "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power starts above this voltage."}
   93: {field: LockOutGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000, pdf: 1500-3000}, default: 2300, note: "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power stops below this voltage."}
@@ -366,10 +366,10 @@ HR:
   108: {field: TemprLowerLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: 0, note: "Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops below it and is allowed again 5 °C above."}
   109: {field: TemprUpperLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 400, note: "Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops above it and is allowed again 5 °C below."}
   110 b0: {field: FunctionEn1_ubPVGridOffEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "The screen calls it No Battery."}
-  110 b1: {field: FunctionEn1_ubFastZeroExport, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
-  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  110 b1: {field: FunctionEn1_ubFastZeroExport, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "The DSP's export limit goes to 0 W."}
+  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "Exports nothing, takes 45-65 Hz, caps the input at HR 177 and charges to HR 197 or HR 195, after about 5 minutes."}
   110 b3: {field: FunctionEn1_ubBatShared, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
-  110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
+  110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "The battery gets PV only when the inverter can't put out more: its output is within about 50 W of its limit."}
   110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: very high, traced: true, range: {write: 0-2, screen: 0-2, site: 0-2, app: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}, note: "The CT that comes with it is 3000:1. From DSP 0x1F it forms one number with bits 12-13: bits 12-13 times 4 plus this. 3 is then 4000:1 and 4 is 6000:1."}
   110 b7: {field: GeneratorTestRun, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "1 starts the generator although the battery doesn't need it, for about 20 minutes, without charging from it. It clears itself then, or if no generator power comes within 2 minutes, and at every start. Other models have the buzzer switch here."}
   110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, range: {write: 0-1}, default: 1, note: "Off, the DSP doesn't go into the grid-tied states. On by default, and HR 241 writes it. Don't change it. On no screen; read in the DSP's code, not run."}
@@ -425,7 +425,7 @@ HR:
   179 b7: {field: GridPeakShavingEn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0, note: "Without it, writes to HR 206 and 232 are refused."}
   179 b8: {field: GenBoostEn, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "On no screen. Needs release FAAB-1818 (2024-02) or later."}
   179 b9: {field: ACChgOperatingMode, unit: enum, rating: high, traced: true, range: {write: 0-1, app: 0-1}, default: 0, note: "⚠️ From App 0x20 this bit and bit 10 are tied: a write that changes one gives the other the same value."}
-  179 b10: {field: DischgOperatingMode, unit: enum, rating: high, traced: true, range: {write: 0-1, app: 0-1}, default: 0, note: "⚠️ From App 0x20 this bit and bit 9 are tied: a write that changes one gives the other the same value."}
+  179 b10: {field: DischgOperatingMode, unit: enum, rating: high, traced: true, range: {write: 0-1, app: 0-1}, default: 0, note: "⚠️ From App 0x20 this bit and bit 9 are tied: a write that changes one gives the other the same value. It also picks SOC or voltage for AC couple (HR 220-223) and smart load (HR 213-216)."}
   179 b11: {field: ACCoupleEn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0, note: "Setting it also sets HR 110 bit 9."}
   179 b12: {field: PVArcEn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0}
   179 b13: {field: SmartLoadEn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0}
@@ -467,9 +467,9 @@ HR:
   212 b0-7: {field: PeakShavingT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23, site: 0-23}}
   212 b8-15: {field: PeakShavingT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59, site: 0-59}}
   213: {field: SmartLoadStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-590, manual: 400-590, site: 400-590, app: 480-590}, default: 540}
-  214: {field: SmartLoadEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-570, manual: 400-590, site: 400-590, app: 400-520}}
+  214: {field: SmartLoadEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-570, manual: 400-590, site: 400-590, app: 400-520}, note: "Goes off at the value itself, not only below it."}
   215: {field: SmartLoadStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 5-100, manual: 0-100, site: 0-100, app: 0-100}}
-  216: {field: SmartLoadEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-95, manual: 0-100, site: 0-100, app: 0-100}}
+  216: {field: SmartLoadEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-95, manual: 0-100, site: 0-100, app: 0-100}, note: "Goes off at the value itself, not only below it."}
   217: {field: SmartLoadStartPVPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-120}}
   218: {field: PeakShavingStartSOC2, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-100, manual: 0-100, site: 0-100, app: 0-100}}
   219: {field: PeakShavingStartVolt2, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 401-590, manual: 480-590, site: 400-590, app: 480-590}}
@@ -481,7 +481,7 @@ HR:
   225: {field: LCDServicePassword, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Typed on the screen, it opens a protected page. Anyone on the Modbus port can read it."}
   226 b2: {field: GridCTConnection, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
   226 b3: {field: RunWithoutGrid, unit: bool, rating: high, traced: true, range: {write: 0-1, screen: 0-1}, note: "Hides the three grid warnings, W016-W018 (no AC, voltage, frequency). It changes nothing else that was found."}
-  226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master."}
+  226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master. It closes only while the grid relay is open, and only on boards that have the strap for it."}
   226 b10: {field: GridBossEnable, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "EG4 Connect calls it GridBOSS Enable.  From App 0x1E it only stays on with DSP firmware 0x1D or later, on a single or master unit. It tells the DSP (0x1E and up) that a GridBOSS is there. Also a switch on the inverter's own screen (Advanced, page 2, Grid Boss)."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
   227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 10-255, site: 10-101, app: 10-101}, default: 101, note: "No screen shows it."}

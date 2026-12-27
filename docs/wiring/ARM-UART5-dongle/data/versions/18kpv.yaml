@@ -337,10 +337,10 @@ changes:
     at: 0x2A
     kind: added
     before: "0"
-    now: "set while a state byte is neither 0 nor 3"
+    now: "set while the inverter is changing over to or from the grid"
     client: false
     proof: emulated
-    evidence: "27 against 2A serializers; meaning not traced"
+    evidence: "27 against 2A serializers. The meaning is read in DSP 0x2B: value 1 when all connect checks hold (89990), 2 during a transfer (959e0)."
   - reg: "IR 113 b4-5"
     at: 0x16
     kind: added
@@ -2624,14 +2624,12 @@ same:
   - {reg: "HR 179 b0, b4, b5, b11, b13", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Tested in every version."}
   - {reg: "HR 204, 236", from: {dsp: 0x18}, to: {dsp: 0x2B}, how: "Stored, and used only to work out one product in the parser."}
 open:
-  - {reg: "IR 6", why: "The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found, and the code list wasn't redone on DSP 0x2B."}
-  - {reg: "IR 62 b2", why: "no ARM code sets it from 0x0D on by a constant; whether the DSP's state frame does isn't checked"}
-  - {reg: "IR 79 b8-15, 105, 148, 149, 185", why: "The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte."}
+  - {reg: "IR 6", why: "The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found. On DSP 0x2B, 1881 of 1950 random cases gave the same code as on 0x1C and none a new one."}
+  - {reg: "IR 79 b8-15, 105, 148, 149, 185", why: "The bits are listed in docs/74, partly on App 0x2A only. docs/76 has the codes of IR 148."}
   - {reg: "IR 80-84, 96-106", why: "new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that"}
   - {reg: "IR 24, 114, 170", why: "the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load"}
   - {reg: "HR 225", why: "The password of a protected page of the screen (docs/75). The comparison was run on 0x2A and read on 0x1B and 0x27."}
   - {reg: "HR 231", why: "Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part."}
-  - {reg: "HR 236", why: "1-255, default 1. The DSP uses it only with HR 204, in one product in its parser; what that product is for isn't traced."}
   - {reg: "HR 335 b4-15", why: "Stored; a factory reset clears b4 and b5. No use found. b0-3 choose what the meter port is for (docs/75), codes 1 and 2 open."}
   - {reg: "HR 226 b11-12", why: "On 0x2A a two-bit field that matters with a GridBOSS: 0 = AC couple follows the GridBOSS, not 0 = it uses this unit's own HR 220-223. The names of 1-3 aren't known."}
   - {reg: "HR 226 b13", why: "On 0x2A, with lead-acid, the charge voltage follows the battery temperature instead of the setting (read). In which version it starts wasn't checked."}

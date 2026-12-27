@@ -151,3 +151,16 @@ HR:
     func10: refused
     proof: emulated
     evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing, App 0x1B and 0x2A."
+  110 b1:
+    on_write:
+      - when: "set to 1"
+        changes: "the DSP's export limit goes to 0 W, whatever HR 21 bit 15 and HR 103 say"
+    proof: emulated
+    evidence: "words18.py 1 and 2"
+  110 b2:
+    on_write:
+      - when: "set to 1"
+        changes: "export stops (limit 0 W) and the DSP takes 45-65 Hz"
+        warn: "The frequency limits stay at 45-65 Hz after it is set back to 0 (docs/78)."
+    proof: emulated
+    evidence: "microgrid_18k.py, words18.py; DSP 0x1C and 0x2B"

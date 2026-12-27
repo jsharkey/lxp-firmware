@@ -1379,3 +1379,43 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated on App `0x16`. In the same run a value out of range in HR 64 was refused.
 - **Verdict:** a bug. A reply proves nothing here; read the register back.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q85 — 12000XP and 6000XP: the Green function works at a few watts, not at 60 W
+
+- **What:** with HR 110 b14 on and no grid, the output goes off after 10 s under 2.5 W (12000XP) or 1.0 W (6000XP). It then comes on for 0.2 s every 3 s to look for a load.
+- **Expected:** 60 W for 10 minutes, by the 6000XP manual.
+- **Evidence:** emulated on DSP `0x09` and `0x12`. Never with the bit off or on grid. The watts assume 0.1 W per count.
+- **Verdict:** the manual doesn't match the firmware. A few LED lamps keep the output on.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q86 — Neutral-ground bond, HR 226 b4: dynamic, not static
+
+- **What:** the relay output closes only while the inverter makes its own supply, and opens when the grid relay closes, or on the 12000XP and 6000XP the generator relay. Only the parallel master does it. On the 18kPV it needs DSP `0x17` and a board with the strap for it.
+- **Expected:** a static bond, by the 12000XP manual.
+- **Evidence:** emulated on 12000XP DSP `0x09`, 6000XP `0x12` and 18kPV `0x1C`. That the pin drives the bond relay is inferred from the setting and its logic.
+- **Verdict:** the manual doesn't match. Have an electrician decide on the setting; don't rely on this note for safety.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q87 — SOH and capacity mislead with lead-acid
+
+- **What:** with lead-acid the 12000XP and 6000XP read SOH as 0 %. On the 18kPV SOH and IR 97 are 0 or the last lithium battery's values until a restart, and the set capacity (HR 204) isn't served there.
+- **Expected:** no value, and the capacity that was set, as in IR 97 of the 12000XP.
+- **Evidence:** emulated: the App's battery task with each battery type, on 12000XP App `0x07`, 6000XP `0x12` and 18kPV `0x1B`.
+- **Verdict:** a client should show SOH only with a lithium battery.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q88 — 18kPV App 0x1B: the default of HR 61 gives no reactive power
+
+- **What:** the DSP uses HR 61 only from 1 to 80. The factory value is 100, so HR 59 = 4 or 5 gives 0 var until HR 61 is written.
+- **Expected:** some reactive power, or a default in range.
+- **Evidence:** emulated: 40 gives 4800 var on a 12 kW unit; 100 and 0 give 0.
+- **Verdict:** a bug in the defaults.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q89 — 18kPV Charge last: the battery may get no PV all day
+
+- **What:** with HR 110 b4 on, PV goes to the house and then to the grid. The battery gets some only once the output is within about 50 W of its limit.
+- **Expected:** the battery charges once loads are served.
+- **Evidence:** emulated on App `0x1B` with DSP `0x1C`: 0 W allowed at 11.9 of 12 kW, all at 11.96.
+- **Verdict:** as designed, but on a day that never reaches the limit the battery gets no PV.
+- **Status:** confirmed in emulation; no real-unit check.

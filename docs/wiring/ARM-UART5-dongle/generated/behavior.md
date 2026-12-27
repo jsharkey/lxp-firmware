@@ -22,10 +22,11 @@ Examined: App 0x07
 | IR 90, 92 | Keeps an old value: the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s. |  |  |  | emulated: The image's own tasks ran 70 s with every port silent and plausible values in RAM. |
 | IR 5000 | Reading it changes something: with more than four battery packs, a read of IR 5000 that follows one of IR 5001-5126 moves on to the next four packs, for every client. |  |  |  | emulated: RAM writes were hooked for every register of both spaces: only the pack bank writes. The rule: tools/perpack_probe.py. |
 | IR 5003 | Open: On a real unit with two packs, pack 1's capacity once showed the whole bank's (IR 97) for one poll. The cause isn't known. |  |  |  | unit, App 0x02: Capture of a real 12000XP: 280 in 63 of 64 uploads and 560 once. Pack 2 (IR 5033) never did. |
-| HR 0 b8-9 | A write when the DSP is 0x08 also changes: whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there. |  |  |  | emulated: exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known. |
+| HR 0 b8-9 | A write when the DSP is 0x08 also changes: whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there. A write when the battery type changes also changes: IR 4, 5 and 97 are cleared, or taken from the new source, at once. |  |  |  | emulated: exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known. IR 4, 5, 97: the App's battery task 080359dc run with each type. |
 | HR 2 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). Only all five at once. |
 | HR 12-14 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). |
 | HR 64-65 |  | as 0x06 |  |  | emulated: One 0x10 write of 50 and 51 to HR 64-65 (100 and 100 before) was acknowledged, and both read back. |
+| HR 110 b14 | A write when off grid, load under 2.5 W for 10 s also changes: the output goes off, and on for 0.2 s every 3 s to look for a load. ⚠️ Small loads such as chargers or a router on standby can lose power. |  |  |  | emulated: dsp_xp.py; DSP 0x09 |
 | HR 179 | A write also changes: bit 12 (PV arc detection) goes to 0, whatever the write is for. ⚠️ Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again. |  |  |  | emulated: docs/77. Not on Apps 0x03 to 0x06. |
 
 ## 18kPV
@@ -46,6 +47,8 @@ Examined: App 0x1B
 | HR 2 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). App 0x2A replies normally, but doesn't store it. |
 | HR 12-14 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). App 0x2A needs all three. |
 | HR 15, 64-65 |  | refused |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing, App 0x1B and 0x2A. |
+| HR 110 b1 | A write when set to 1 also changes: the DSP's export limit goes to 0 W, whatever HR 21 bit 15 and HR 103 say. |  |  |  | emulated: words18.py 1 and 2 |
+| HR 110 b2 | A write when set to 1 also changes: export stops (limit 0 W) and the DSP takes 45-65 Hz. ⚠️ The frequency limits stay at 45-65 Hz after it is set back to 0 (docs/78). |  |  |  | emulated: microgrid_18k.py, words18.py; DSP 0x1C and 0x2B |
 
 ## 6000XP
 
@@ -62,9 +65,10 @@ Examined: App 0x12
 | IR 46, 52 | Keeps an old value: goes on counting at the last power when the DSP is silent, for as long as that lasts. |  |  |  | emulated: Totals rose for all of the 40 s that every port was silent, 35 s of them with IR 60 bit 0 set. |
 | IR 90, 92 | Keeps an old value: the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s. |  |  |  | emulated: The image's own tasks ran 70 s with every port silent and plausible values in RAM. |
 | IR 5000 | Reading it changes something: with more than four battery packs, a read of IR 5000 that follows one of IR 5001-5126 moves on to the next four packs, for every client. |  |  |  | emulated: RAM writes were hooked for every register of both spaces: only the pack bank writes. The rule: tools/perpack_probe.py. |
-| HR 0 b8-9 | A write when the DSP is 0x11 or older also changes: whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there. |  |  |  | emulated: exp_fmt.py: App 0x12's frames (format number 8) into the parsers of DSP xx11 and xx12 (control: type kept). The low battery test ran alone. Older than xx11 is read. Whether such a pair exists isn't known. |
+| HR 0 b8-9 | A write when the DSP is 0x11 or older also changes: whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there. A write when the battery type changes also changes: IR 4, 5 and 97 are cleared, or taken from the new source, at once. |  |  |  | emulated: exp_fmt.py: App 0x12's frames (format number 8) into the parsers of DSP xx11 and xx12 (control: type kept). The low battery test ran alone. Older than xx11 is read. Whether such a pair exists isn't known. IR 4, 5, 97: the App's battery task 0801b390 run with each type. |
 | HR 2 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). Only all five at once. |
 | HR 12-14, 64-65 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). |
+| HR 110 b14 | A write when off grid, load under 1.0 W for 10 s also changes: the output goes off, and on for 0.2 s every 3 s to look for a load. ⚠️ Small loads such as chargers or a router on standby can lose power. |  |  |  | emulated: dsp_xp.py; DSP 0x12 |
 
 ## XR 60
 

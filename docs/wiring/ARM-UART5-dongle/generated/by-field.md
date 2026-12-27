@@ -554,7 +554,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `HoldWord225` | A holding register of unknown meaning. The name is ours. | HR 225 | — | HR 225 | HR 225 | — | [diagnostics](../topics/diagnostics.md) |
 | `GridCTConnection` | Says that a current transformer measures the grid connection. | **HR 226 b2** | HR 226 b2 | **HR 226 b2** | HR 226 b2 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `RunWithoutGrid` | For a system with no AC input. | HR 226 b3 | **HR 226 b3** | HR 226 b3 | HR 226 b3 | — | [function-switches-2](../topics/function-switches-2.md) |
-| `NPEConnectInner` | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — | [function-switches-2](../topics/function-switches-2.md) |
+| `NPEConnectInner` | Bonds neutral to ground inside the inverter while it runs off grid. The relay opens as soon as the grid or the generator is connected. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `GenQuickChargeStart` | Starts a generator charge of 20 minutes, then clears itself. | HR 226 b15 | HR 226 b15 | HR 226 b15 | HR 226 b15 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `QuickChargeEnable` | Starts a quick charge of the battery. The time is in HR 234. | — | **HR 233 b0** | — | **HR 233 b0** | — | [diagnostics](../topics/diagnostics.md) |
 | `GridBossEnable` | Says that EG4's smart port box is connected, by the name EG4's apps give it. | — | **HR 226 b10** | — | **HR 226 b10** | — | [function-switches-2](../topics/function-switches-2.md) |

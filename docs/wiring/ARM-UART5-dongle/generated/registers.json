@@ -3815,7 +3815,7 @@
   },
   "NPEConnectInner": {
    "name": "Neutral-ground bond",
-   "description": "Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals.",
+   "description": "Bonds neutral to ground inside the inverter while it runs off grid. The relay opens as soon as the grid or the generator is connected.",
    "topic": "off-grid-output",
    "source": "HMI trace"
   },
@@ -6443,7 +6443,7 @@
      "decimals": 0,
      "rating": "very high",
      "traced": true,
-     "note": "Refreshed only on lithium with a BMS link. Otherwise it keeps its last value.",
+     "note": "Lithium with a BMS link only. 0 with lead-acid or no battery.",
      "high": true,
      "behavior": [
       {
@@ -6534,7 +6534,7 @@
      "rating": "very high",
      "traced": true,
      "home": "area 4, battery W while charging",
-     "note": "Whether it uses the BMS's current or the inverter's isn't traced. From App 0x07, up to 50 W is shown as 0 in bypass (state 0x11).",
+     "note": "From App 0x07, up to 50 W is shown as 0 in bypass (state 0x11). From the inverter's own voltage and current, not the BMS's.",
      "high": true
     },
     {
@@ -6548,7 +6548,7 @@
      "rating": "very high",
      "traced": true,
      "home": "area 4, battery W while discharging",
-     "note": "From App 0x07 it reads 0 in bypass (state 0x11).",
+     "note": "From App 0x07 it reads 0 in bypass (state 0x11). From the inverter's own voltage and current, not the BMS's. Off grid without PV it is kept between 1.05 and 1.40 times the load.",
      "high": true,
      "behavior": [
       {
@@ -10641,6 +10641,10 @@
         {
          "when": "the DSP is 0x08",
          "changes": "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+        },
+        {
+         "when": "the battery type changes",
+         "changes": "IR 4, 5 and 97 are cleared, or taken from the new source, at once"
         }
        ],
        "proof": "emulated"
@@ -10736,6 +10740,10 @@
         {
          "when": "the DSP is 0x08",
          "changes": "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+        },
+        {
+         "when": "the battery type changes",
+         "changes": "IR 4, 5 and 97 are cleared, or taken from the new source, at once"
         }
        ],
        "proof": "emulated"
@@ -13264,11 +13272,25 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Off grid, the output goes off after 10 s under 2.5 W, then tests for a load for 0.2 s every 3 s. The 60 W and 10 minutes in the manuals aren't in the firmware.",
      "high": true,
      "tranche": 3,
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": "110 b14",
+       "on_write": [
+        {
+         "when": "off grid, load under 2.5 W for 10 s",
+         "changes": "the output goes off, and on for 0.2 s every 3 s to look for a load",
+         "warn": "Small loads such as chargers or a router on standby can lose power."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -14217,7 +14239,7 @@
       "app": "400-500"
      },
      "default": 440,
-     "note": "Raises the low-battery warning, IR 14 bit 1.",
+     "note": "Raises the low-battery warning, IR 14 bit 1. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 254 above the value.",
      "high": true,
      "tranche": "4 volt-cutoff",
      "offer": [
@@ -14243,7 +14265,7 @@
       "app": "0-90"
      },
      "default": 20,
-     "note": "Raises the low-battery warning, IR 14 bit 5. App 0x03-0x04 accept at most 90.",
+     "note": "Raises the low-battery warning, IR 14 bit 5. App 0x03-0x04 accept at most 90. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 253 above the value.",
      "high": true,
      "tranche": "4 soc-cutoff",
      "offer": [
@@ -14294,7 +14316,7 @@
       "app": "400-560"
      },
      "default": 420,
-     "note": "The manual gives no range.",
+     "note": "The manual gives no range. Works whether or not the inverter runs beside the grid.",
      "high": true,
      "tranche": "4 volt-cutoff",
      "offer": [
@@ -15041,6 +15063,7 @@
       "app": "384-520"
      },
      "default": 464,
+     "note": "Also closes the generator's start contact, in a generator window and without a good grid.",
      "high": true,
      "tranche": "4 gen-chg-volt",
      "offer": [
@@ -15066,7 +15089,7 @@
       "app": "480-590"
      },
      "default": 480,
-     "note": "The stop also waits for the DSP to confirm, so charging can run past it.",
+     "note": "The stop also waits for the DSP to confirm, so charging can run past it. Also ends the start contact, after 2 minutes of unloaded run.",
      "high": true,
      "tranche": "4 gen-chg-volt",
      "offer": [
@@ -15091,6 +15114,7 @@
       "app": "0-90"
      },
      "default": 20,
+     "note": "Also closes the generator's start contact, in a generator window and without a good grid.",
      "high": true,
      "tranche": "4 gen-chg-soc",
      "offer": [
@@ -15116,7 +15140,7 @@
       "app": "20-100"
      },
      "default": 100,
-     "note": "The stop also waits for the DSP to confirm, so charging can run past it.",
+     "note": "The stop also waits for the DSP to confirm, so charging can run past it. Also ends the start contact, after 2 minutes of unloaded run.",
      "high": true,
      "tranche": "4 gen-chg-soc",
      "offer": [
@@ -15359,6 +15383,7 @@
       "app": "0-100"
      },
      "default": 90,
+     "note": "101 means never.",
      "high": true,
      "tranche": "4 ac-couple-soc",
      "offer": [
@@ -15496,6 +15521,7 @@
       "screen": "0-1"
      },
      "default": 0,
+     "note": "A dynamic bond: the relay closes only while the inverter makes its own output, on the parallel master.",
      "high": true,
      "tranche": 3,
      "offer": [
@@ -15664,7 +15690,7 @@
      },
      "default": 0,
      "screen_wider": true,
-     "note": "The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. The DSP never uses it.",
+     "note": "The screen goes to 99.9 min, but only one byte is stored. The DSP never uses it. Starts when the generator's start contact opens: for this time the inverter refuses the generator's input. The unloaded warm-up and cool-down runs, with the contact closed, are fixed at 2 minutes each.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -17442,7 +17468,7 @@
      "rating": "very high",
      "traced": true,
      "home": "battery V, VP `5013`",
-     "note": "The LCD Menu Map describes the BMS and lead-acid split; the switch isn't traced.",
+     "note": "Lithium: the battery's own value. Lead-acid, and lithium brands 30 and 31: the inverter's own sample. No battery: 0.",
      "high": true,
      "behavior": [
       {
@@ -17489,6 +17515,7 @@
      "decimals": 0,
      "rating": "very high",
      "traced": true,
+     "note": "Only from the BMS. With lead-acid it is 0, or the last lithium battery's value until a restart.",
      "high": true,
      "behavior": [
       {
@@ -19173,6 +19200,7 @@
      "decimals": 0,
      "rating": "very high",
      "traced": true,
+     "note": "Only from the BMS. With lead-acid it isn't HR 204: it is 0, or the last lithium battery's value until a restart.",
      "high": true,
      "behavior": [
       {
@@ -19352,7 +19380,7 @@
      "field": "GeneratorFanFlags",
      "unit": "bits",
      "rating": "medium",
-     "note": "Bit 5 is on when a DSP value is 1 or 2, from App 0x2A; its meaning is open.",
+     "note": "Bit 5, from App 0x2A: the inverter is changing over to or from the grid.",
      "high": false
     },
     {
@@ -21871,7 +21899,7 @@
       "write": "0-2299"
      },
      "default": 1920,
-     "note": "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5.",
+     "note": "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5. Only for connecting; the value itself is refused.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -21892,7 +21920,7 @@
       "write": "2301-3200"
      },
      "default": 2600,
-     "note": "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5.",
+     "note": "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5. Only for connecting; the value itself is refused.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -21913,6 +21941,7 @@
       "write": "4500-5999"
      },
      "default": 4750,
+     "note": "Only for connecting; the value itself is accepted.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -21933,6 +21962,7 @@
       "write": "5001-6700"
      },
      "default": 5150,
+     "note": "Only for connecting; the value itself is accepted.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -22636,7 +22666,7 @@
       "pdf": "0-60"
      },
      "default": 100,
-     "note": "The default is outside the range that a write accepts.",
+     "note": "The default is outside the range that a write accepts. In % of rated power. Works from 1 to 80 and above about 5 % load, so the default gives none.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -22657,7 +22687,7 @@
       "manual": "750-1000, 1750-2000"
      },
      "default": 1000,
-     "note": "The other direction was refused with the defaults loaded.",
+     "note": "The other direction was refused with the defaults loaded. Used only with HR 59 = 1.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -23723,6 +23753,7 @@
       "app": "208, 220, 230, 240, 277"
      },
      "default": 230,
+     "note": "Off grid, below 70 % of it the output is taken as failed.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -24177,11 +24208,24 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "The DSP's export limit goes to 0 W.",
      "high": true,
      "tranche": 3.3,
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": "110 b1",
+       "on_write": [
+        {
+         "when": "set to 1",
+         "changes": "the DSP's export limit goes to 0 W, whatever HR 21 bit 15 and HR 103 say"
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -24197,11 +24241,25 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Exports nothing, takes 45-65 Hz, caps the input at HR 177 and charges to HR 197 or HR 195, after about 5 minutes.",
      "high": true,
      "tranche": 3.3,
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": "110 b2",
+       "on_write": [
+        {
+         "when": "set to 1",
+         "changes": "export stops (limit 0 W) and the DSP takes 45-65 Hz",
+         "warn": "The frequency limits stay at 45-65 Hz after it is set back to 0 (docs/78)."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -24237,6 +24295,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "The battery gets PV only when the inverter can't put out more: its output is within about 50 W of its limit.",
      "high": true,
      "tranche": 3.3,
      "offer": [
@@ -25413,7 +25472,7 @@
       "app": "0-1"
      },
      "default": 0,
-     "note": "⚠️ From App 0x20 this bit and bit 9 are tied: a write that changes one gives the other the same value.",
+     "note": "⚠️ From App 0x20 this bit and bit 9 are tied: a write that changes one gives the other the same value. It also picks SOC or voltage for AC couple (HR 220-223) and smart load (HR 213-216).",
      "high": true,
      "tranche": 3.2,
      "offer": [
@@ -26370,6 +26429,7 @@
       "site": "400-590",
       "app": "400-520"
      },
+     "note": "Goes off at the value itself, not only below it.",
      "high": true,
      "tranche": "4 smart-load-volt",
      "offer": [
@@ -26416,6 +26476,7 @@
       "site": "0-100",
       "app": "0-100"
      },
+     "note": "Goes off at the value itself, not only below it.",
      "high": true,
      "tranche": "4 smart-load-soc",
      "offer": [
@@ -26678,7 +26739,7 @@
      "range": {
       "write": "0-1"
      },
-     "note": "Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master.",
+     "note": "Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master. It closes only while the grid relay is open, and only on boards that have the strap for it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -28991,7 +29052,7 @@
        "write": "1-255"
       },
       "default": 255,
-      "note": "A write lowers HR 103 when that is higher."
+      "note": "A write lowers HR 103 when that is higher. The DSP holds its export limit under it."
      },
      {
       "space": "HR",
@@ -31988,15 +32049,11 @@
     "open": [
      {
       "reg": "IR 6",
-      "why": "The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found, and the code list wasn't redone on DSP 0x2B."
-     },
-     {
-      "reg": "IR 62 b2",
-      "why": "no ARM code sets it from 0x0D on by a constant; whether the DSP's state frame does isn't checked"
+      "why": "The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found. On DSP 0x2B, 1881 of 1950 random cases gave the same code as on 0x1C and none a new one."
      },
      {
       "reg": "IR 79 b8-15, 105, 148, 149, 185",
-      "why": "The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte."
+      "why": "The bits are listed in docs/74, partly on App 0x2A only. docs/76 has the codes of IR 148."
      },
      {
       "reg": "IR 80-84, 96-106",
@@ -32013,10 +32070,6 @@
      {
       "reg": "HR 231",
       "why": "Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part."
-     },
-     {
-      "reg": "HR 236",
-      "why": "1-255, default 1. The DSP uses it only with HR 204, in one product in its parser; what that product is for isn't traced."
      },
      {
       "reg": "HR 335 b4-15",
@@ -32564,7 +32617,7 @@
       "at": 42,
       "kind": "added",
       "before": "0",
-      "now": "set while a state byte is neither 0 nor 3",
+      "now": "set while the inverter is changing over to or from the grid",
       "client": false,
       "proof": "emulated"
      },
@@ -35105,7 +35158,7 @@
      "rating": "very high",
      "traced": true,
      "home": "area 3 (battery), page 1; LCD traced",
-     "note": "The switch by battery type isn't traced.",
+     "note": "Lithium: the battery's own value. Lead-acid: the inverter's own sample. No battery: 0. Lithium brands 30 and 31 use the inverter's sample too.",
      "high": true,
      "behavior": [
       {
@@ -35129,6 +35182,7 @@
      "rating": "very high",
      "traced": true,
      "home": "area 3 (battery), page 2; LCD traced",
+     "note": "Lead-acid: estimated from the battery voltage. No battery: 0.",
      "high": true,
      "behavior": [
       {
@@ -35151,6 +35205,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "very high",
+     "note": "Lithium with a BMS link only. 0 with lead-acid or no battery.",
      "high": true,
      "behavior": [
       {
@@ -36270,6 +36325,7 @@
      "rating": "very high",
      "traced": true,
      "home": "area 3 (battery), page 4; LCD traced",
+     "note": "Lead-acid: the HR 147 setting. No battery: 0.",
      "high": true,
      "behavior": [
       {
@@ -38938,6 +38994,10 @@
         {
          "when": "the DSP is 0x11 or older",
          "changes": "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+        },
+        {
+         "when": "the battery type changes",
+         "changes": "IR 4, 5 and 97 are cleared, or taken from the new source, at once"
         }
        ],
        "proof": "emulated"
@@ -39017,6 +39077,10 @@
         {
          "when": "the DSP is 0x11 or older",
          "changes": "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+        },
+        {
+         "when": "the battery type changes",
+         "changes": "IR 4, 5 and 97 are cleared, or taken from the new source, at once"
         }
        ],
        "proof": "emulated"
@@ -41435,11 +41499,25 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Off grid, the output goes off after 10 s under 1.0 W, then tests for a load for 0.2 s every 3 s. The 60 W and 10 minutes in the manual aren't in the firmware.",
      "high": true,
      "tranche": 3,
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": "110 b14",
+       "on_write": [
+        {
+         "when": "off grid, load under 1.0 W for 10 s",
+         "changes": "the output goes off, and on for 0.2 s every 3 s to look for a load",
+         "warn": "Small loads such as chargers or a router on standby can lose power."
+        }
+       ],
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -42404,7 +42482,7 @@
       "app": "400-500"
      },
      "default": 440,
-     "note": "Raises the low-battery warning, IR 14 bit 1.",
+     "note": "Raises the low-battery warning, IR 14 bit 1. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 254 above the value.",
      "high": true,
      "tranche": "4 volt-cutoff",
      "offer": [
@@ -42428,7 +42506,7 @@
       "app": "0-90"
      },
      "default": 20,
-     "note": "Raises the low-battery warning, IR 14 bit 5.",
+     "note": "Raises the low-battery warning, IR 14 bit 5. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 253 above the value.",
      "high": true,
      "tranche": "4 soc-cutoff",
      "offer": [
@@ -42477,6 +42555,7 @@
       "app": "400-560"
      },
      "default": 420,
+     "note": "Works whether or not the inverter runs beside the grid.",
      "high": true,
      "tranche": "4 volt-cutoff",
      "offer": [
@@ -43016,6 +43095,7 @@
       "app": "384-520"
      },
      "default": 464,
+     "note": "Also closes the generator's start contact, in a generator window and without a good grid.",
      "high": true,
      "tranche": "4 gen-chg-volt",
      "offer": [
@@ -43039,6 +43119,7 @@
       "app": "480-590"
      },
      "default": 480,
+     "note": "Also ends the start contact, after 2 minutes of unloaded run.",
      "high": true,
      "tranche": "4 gen-chg-volt",
      "offer": [
@@ -43062,6 +43143,7 @@
       "app": "0-90"
      },
      "default": 20,
+     "note": "Also closes the generator's start contact, in a generator window and without a good grid.",
      "high": true,
      "tranche": "4 gen-chg-soc",
      "offer": [
@@ -43085,6 +43167,7 @@
       "app": "20-100"
      },
      "default": 100,
+     "note": "Also ends the start contact, after 2 minutes of unloaded run.",
      "high": true,
      "tranche": "4 gen-chg-soc",
      "offer": [
@@ -43309,7 +43392,7 @@
       "app": "0-100"
      },
      "default": 90,
-     "note": "What 101 means isn't traced.",
+     "note": "101 means never.",
      "high": true,
      "tranche": "4 ac-couple-soc",
      "offer": [
@@ -43450,7 +43533,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable.",
+     "note": "The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable. A dynamic bond: the relay closes only while the inverter makes its own output, on the parallel master.",
      "high": true,
      "tranche": 3,
      "offer": [
@@ -43618,7 +43701,7 @@
       "write": "0-255"
      },
      "default": 0,
-     "note": "No screen shows it. What each timer holds off isn't traced. The DSP never uses it.",
+     "note": "No screen shows it. The DSP never uses it. Starts when the generator's start contact opens: for this time the inverter refuses the generator's input. The unloaded warm-up and cool-down runs, with the contact closed, are fixed at 2 minutes each.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -55865,6 +55948,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
+     "note": "Without the smart ports: the unit adds those to get the house load.",
      "high": true
     },
     {
@@ -55876,6 +55960,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
+     "note": "Without the smart ports: the unit adds those to get the house load.",
      "high": true
     },
     {
