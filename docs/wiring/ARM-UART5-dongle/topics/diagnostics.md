@@ -197,19 +197,19 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 68 | Uart4Status | — | — | — | no | medium | no |
+| IR 68 | Uart4Status | — | — | — | no | low | no |
 | IR 69/70 | RunningTime | s | 1 | 0 | no | medium | no |
-| IR 76 | StatusBits76 | — | — | — | no | medium | no |
+| IR 76 | StatusBits76 | — | — | — | no | low | no |
 | IR 78 | HardwareStraps | — | — | — | no | n/a (not served) | no |
 | IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
 | IR 80 | BatTypeEcho | — | — | — | no | medium | no (Bit 9 is part of the RS485 flag too.) |
 | IR 114 | Pload_home | — | — | — | no | n/a (not served) | no |
 | IR 115-119 | SerialNumber | ASCII | — | — | yes | high | no |
 | IR 139 | ReactivePower | — | — | — | no | n/a (not served) | no |
-| IR 174 | StatusBits174 | — | — | — | no | medium | no |
+| IR 174 | StatusBits174 | — | — | — | no | low | no |
 | IR 197-204 | PowerSlot | W | 1 | 0 | no | low | no |
 | IR 210 | QuickChargeRemaining | s | 1 | 0 | no | high | no |
-| IR 213 | UpdateProgress | bits | — | — | no | medium | no |
+| IR 213 | UpdateProgress | bits | — | — | no | low | no |
 | IR 521-522 | PvControllerWord | — | — | — | no | n/a (unused) | no |
 | IR 523-524 | EngineeringWord | — | — | — | no | low | no |
 | IR 525-526 | PpvInternal | W | 1 | 0 | no | low | no |
@@ -252,16 +252,16 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 | IR 587 | OutputLoadL1 | % | 0.1 | 1 | no | low | no |
 | IR 588 | OutputLoadL2 | % | 0.1 | 1 | no | low | no |
 | IR 589, 594-595, 597 | EngineeringWord | — | — | — | no | low | no |
-| IR 590-593 | FanDuty | % | 1 | 0 | no | medium | no |
-| IR 598 | GenChargeFlags | bits | — | — | no | medium | no |
+| IR 590-593 | FanDuty | % | 1 | 0 | no | low | no |
+| IR 598 | GenChargeFlags | bits | — | — | no | low | no |
 | IR 596 | — | — | — | — | no | n/a (unused) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | medium | (0) |
+| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | (0) |
 | HR 224 | HoldWord224 | — | 1 | 0 | no | n/a (unused) | (0) |
 | HR 225 | HoldWord225 | — | 1 | 0 | no | n/a (unused) | (0) |
-| HR 229 | OfflineTimeout | h | 0.1 | 1 | no | medium | (360) |
+| HR 229 | OfflineTimeout | h | 0.1 | 1 | no | low | (360) |
 | HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
 | HR 233 b1 | BatteryBackupCharge | — | — | — | no | n/a (not served) | — |
 | HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 0-65535 (0) |
@@ -270,10 +270,10 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 | HR 242 | NeutralFaultVolt | — | — | — | no | n/a (not served) | — |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | n/a (unused) | (0) |
 | HR 601 | BatVoltSampleDisable | — | — | — | no | n/a (not served) | — |
-| HR 603 | FreqSelfAdaptEn | bool | — | — | no | medium | Modbus 0-1 |
+| HR 603 | FreqSelfAdaptEn | bool | — | — | no | low | Modbus 0-1 |
 | HR 604 | FanSpeedManual | % | 1 | 0 | no | low | Modbus 0-100 (0) |
 | HR 605 | OutputPhaseOrder | enum | — | — | no | low | Modbus 0-1 |
-| HR 606 | BatWarningBuzzerEn | bool | — | — | no | medium | Modbus 0-255 |
+| HR 606 | BatWarningBuzzerEn | bool | — | — | no | low | Modbus 0-255 |
 | HR 607 | HoldWord607 | — | — | — | no | low | Modbus 0-1 |
 | HR 608 | HoldWord608 | — | — | — | no | n/a (unused) | Modbus 0-200 (50) |
 | HR 609 | HoldWord609 | — | — | — | no | n/a (unused) | Modbus 0-1 |
@@ -455,7 +455,8 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | field | basis |
 |---|---|
 | IR 197-204 | **low:** on the 12000XP, one marked DSP power word at a time gives 197/198 (positive) or 199/200 (negative) from one pair, and 203/204 or 201/202 from the pair that also feeds grid import and export; the same on App 03-07 ([docs/69](../../../69-registers-by-firmware.md)). The legs are inferred, and no Data row reads these slots. |
-| IR 174, 210, 213 | **low:** meaning not established |
+| IR 174, 213 | **low:** firmware trace only |
+| IR 210 | **high:** EG4's page for the 12000XP shows the quick charge's time left, in seconds, and the firmware's countdown was run. That the site reads it here isn't shown |
 
 ## 18kPV
 
@@ -467,7 +468,7 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | IR 69/70 | RunningTime | s | 1 | 0 | no | medium | no |
 | IR 76 | StatusBits76 | — | — | — | no | low | no |
 | IR 78 | HardwareStraps | — | — | — | no | low | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`) |
-| IR 79 | BatPackGroups | — | 1 | 0 | no | medium | no |
+| IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
 | IR 80 | BatTypeEcho | — | — | — | no | medium | no (user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`) |
 | IR 114 | Pload_home | W | 1 | 0 | yes | high | yes (house W, VP `504D`) |
 | IR 115-119 | SerialNumber | ASCII | — | — | yes | high | no |
@@ -524,16 +525,16 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | medium | any value; not stored |
+| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | any value; not stored |
 | HR 224 | HoldWord224 | — | 1 | 0 | no | low | read-only |
-| HR 225 | LCDServicePassword | — | 1 | 0 | no | high | Modbus 0-65535 (0) |
+| HR 225 | LCDServicePassword | — | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 229 | OfflineTimeout | — | — | — | no | n/a (not served) | — |
 | HR 233 b0 | QuickChargeEnable | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 233 b1 | BatteryBackupCharge | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 0-65535; EG4 Connect 0-65535 (0) |
+| HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 1-65535; EG4 Connect 0-65535 (0) |
 | HR 236 | AbsorptionEndCurrent | % | 1 | 0 | no | low | Modbus 1-255 (1) |
 | HR 241 | HoldWord241 | bool | — | — | no | low | Modbus 0-1 (1) |
-| HR 242 | NeutralFaultVolt | V | 0.1 | 1 | no | medium | Modbus 0-65535 (300) |
+| HR 242 | NeutralFaultVolt | V | 0.1 | 1 | no | low | Modbus 0-65535 (300) |
 | HR 255 | HoldWord255 | — | — | — | no | n/a (not served) | — |
 | HR 601 | BatVoltSampleDisable | — | — | — | no | n/a (not served) | — |
 | HR 603 | FreqSelfAdaptEn | — | — | — | no | n/a (not served) | — |
@@ -579,7 +580,7 @@ the GEN-port power on generator input or while AC coupling is engaged. See
 
 | field | basis |
 |---|---|
-| IR 68, 76, 78, 79, 80, 139 | **low:** served, but no DWIN filler reads their RAM (`tools/dwin_vp_trace.py`, 50xx and 51xx blocks), and the 18kPV manual has nothing on them |
+| IR 68, 76, 78, 79, 139 | **low:** served, but no DWIN filler reads their RAM (`tools/dwin_vp_trace.py`, 50xx and 51xx blocks), and the 18kPV manual has nothing on them |
 | IR 114 | **high:** LCD home house-icon power, VP `504D` = IR 114, emulated in every load branch; whole `W` on the [panel photo](../provenance.md#18kpv-panel-photo) + 18kPV manual p.47 (the home page shows load power). The label is an icon, not text, and the Modbus PDF row is blank |
 | IR 115-119 | **high:** LCD, 10 characters + 18kPV manual p.52 (the Device Info figure shows `Serial number`; the text calls that inverter information read-only). Very high isn't reachable, because the Modbus PDF rows are blank |
 
@@ -667,7 +668,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 224 | **low:** served, meaning unknown, writes refused |
 | HR 233 b0 | **high:** EG4 Connect (18KPV) has "Enable Quick Charge" here. Also black-box (`tools/write6k.py`): setting it starts HR 234 at 60 and lets it be written, and clearing it sets HR 234 back to 0. No LCD field |
 | HR 234 | **high:** EG4 Connect (18KPV) has "Quick Charge Time" here. Also black-box (`tools/write6k.py`): it can be written only while quick charge is on. It falls by 1 a minute, and at 0 quick charge ends (run on App 0x2A, `tools/regs18k2a.py quick`) |
-| HR 225 | **low:** stored, meaning unknown, no LCD field |
+| HR 225 | **medium:** the screen's password page compares the typed number with it. The manual is silent |
 | HR 229, 246, 247, 253-255 | **n/a (not served):** constant 0, writes refused |
 
 ### IR 154-231 — unnamed and internal
@@ -706,19 +707,19 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 68 | Uart4Status | — | — | — | no | medium | no |
+| IR 68 | Uart4Status | — | — | — | no | low | no |
 | IR 69/70 | RunningTime | s | 1 | 0 | no | medium | no |
-| IR 76 | StatusBits76 | — | — | — | no | medium | no |
+| IR 76 | StatusBits76 | — | — | — | no | low | no |
 | IR 78 | HardwareStraps | — | — | — | no | n/a (not served) | no |
 | IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
-| IR 80 | BatTypeEcho | — | — | — | no | medium | no |
+| IR 80 | BatTypeEcho | — | — | — | no | low | no |
 | IR 114 | Pload_home | — | — | — | no | n/a (not served) | no |
 | IR 115-119 | SerialNumber | ASCII | — | — | no | high | yes (manual only, untraced: p.37 LCD area 1, serial number) |
 | IR 139 | ReactivePower | — | — | — | no | n/a (not served) | no |
-| IR 174 | StatusBits174 | — | — | — | no | medium | no |
+| IR 174 | StatusBits174 | — | — | — | no | low | no |
 | IR 197-204 | PowerSlot | W | 1 | 0 | no | low | no |
 | IR 210 | QuickChargeRemaining | s | 1 | 0 | no | high | no |
-| IR 213 | UpdateProgress | bits | — | — | no | medium | no |
+| IR 213 | UpdateProgress | bits | — | — | no | low | no |
 | IR 521-522 | PvControllerWord | — | — | — | no | low | no |
 | IR 523 | PvControllerWord | — | — | — | no | low | no |
 | IR 524 | PvControllerWord | — | — | — | no | low | no |
@@ -754,7 +755,7 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | IR 580 | PvInsulationRaw | — | — | — | no | low | no |
 | IR 581, 584-587, 589 | EngineeringWord | — | — | — | no | low | no |
 | IR 582 | HardwareVariant | — | 1 | 0 | no | low | no |
-| IR 583 | GenChargeFlags | bits | — | — | no | medium | no |
+| IR 583 | GenChargeFlags | bits | — | — | no | low | no |
 | IR 588 | PvControllerWord | — | — | — | no | low | no |
 | IR 589, 594-595, 597 | EngineeringWord | — | — | — | no | n/a (not served) | no |
 | IR 590-593 | FanDuty | — | — | — | no | n/a (not served) | no |
@@ -766,7 +767,7 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | Modbus 0-65535 (0) |
 | HR 224 | HoldWord224 | — | 1 | 0 | no | n/a (unused) | read-only (0) |
 | HR 225 | HoldWord225 | — | 1 | 0 | no | n/a (unused) | Modbus 0-65535 (0) |
-| HR 229 | OfflineTimeout | h | 0.1 | 1 | no | medium | Modbus 1-65535 (360) |
+| HR 229 | OfflineTimeout | h | 0.1 | 1 | no | low | Modbus 1-65535 (360) |
 | HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
 | HR 233 b1 | BatteryBackupCharge | — | — | — | no | n/a (not served) | — |
 | HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 0-65535 (0) |
@@ -774,11 +775,11 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | HR 241 | HoldWord241 | — | — | — | no | n/a (not served) | — |
 | HR 242 | NeutralFaultVolt | — | — | — | no | n/a (not served) | — |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | n/a (unused) | read-only (0) |
-| HR 601 | BatVoltSampleDisable | — | — | — | no | medium | Monitor Center 0-2 (0) |
-| HR 603 | FreqSelfAdaptEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 601 | BatVoltSampleDisable | — | — | — | no | low | Monitor Center 0-2 (0) |
+| HR 603 | FreqSelfAdaptEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 604 | FanSpeedManual | % | 1 | 0 | no | low | Modbus 0-100 (0) |
 | HR 605 | OutputPhaseOrder | enum | — | — | no | low | Modbus 0-1 |
-| HR 606 | BatWarningBuzzerEn | bool | — | — | no | medium | Modbus 0-255 (0) |
+| HR 606 | BatWarningBuzzerEn | bool | — | — | no | low | Modbus 0-255 (0) |
 | HR 607 | HoldWord607 | — | — | — | no | n/a (not served) | — |
 | HR 608 | HoldWord608 | — | — | — | no | n/a (not served) | — |
 | HR 609 | HoldWord609 | — | — | — | no | n/a (not served) | — |
@@ -919,7 +920,7 @@ exception 3, illegal value):
 
 | field | basis |
 |---|---|
-| IR 174, 197-204, 210, 213 | **low:** served, but the 6000XP manual is silent and no LCD field shows them |
+| IR 174, 197-204, 213 | **low:** served, but the 6000XP manual is silent and no LCD field shows them |
 
 ## XR 60
 
@@ -932,7 +933,7 @@ exception 3, illegal value):
 | IR 76 | StatusBits76 | — | — | — | no | low | no |
 | IR 78 | HardwareStraps | — | — | — | no | low | no |
 | IR 79 | BatPackGroups | — | 1 | 0 | no | low | no |
-| IR 80 | BatTypeEcho | — | — | — | no | medium | no |
+| IR 80 | BatTypeEcho | — | — | — | no | low | no |
 | IR 114 | Pload_home | W | 1 | 0 | no | low | no |
 | IR 115-119 | SerialNumber | ASCII | — | — | no | low | no |
 | IR 139 | ReactivePower | var | 1 | 0 | no | low | no |
@@ -993,7 +994,7 @@ exception 3, illegal value):
 | HR 225 | HoldWord225 | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
 | HR 229 | OfflineTimeout | — | — | — | no | n/a (not served) | — |
 | HR 233 b0 | QuickChargeEnable | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 0-65535; EG4 Connect 0-65535 (0) |
+| HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 1-65535; EG4 Connect 0-65535 (0) |
 | HR 236 | AbsorptionEndCurrent | — | — | — | no | — | — |
 | HR 241 | HoldWord241 | — | — | — | no | — | — |
 | HR 242 | NeutralFaultVolt | — | — | — | no | — | — |
@@ -1126,7 +1127,7 @@ exception 3, illegal value):
 | HR 224 | **low:** served, but the meaning is not traced |
 | HR 229 | **n/a (not served):** the register answers a constant and reads no RAM |
 | HR 233 b0 | **high:** EG4 Connect (XR 60) has "Enable Quick Charge" here. Also black-box (`tools/write6k.py`): setting it starts HR 234 at 60 and lets it be written, and clearing it sets HR 234 back to 0. The AC-charge and forced-discharge routines read the register (📖), but we haven't shown a charge starting |
-| HR 234 | **high name, medium unit:** EG4 Connect (XR 60) has "Quick Charge Time" here. Also black-box (`tools/write6k.py`): it can be written only while quick charge is on. The unit is the app's and the site's; that it counts down isn't shown |
+| HR 234 | **high:** EG4 Connect (XR 60) has "Quick Charge Time" here. Also black-box (`tools/write6k.py`): it can be written only while quick charge is on. It falls by 1 every 3000 passes of the AC-charge routine, a minute as on the 18kPV, and at 0 quick charge ends (run on App 0x07) |
 | HR 255 | **n/a (not served):** the register answers a constant and reads no RAM |
 | other 224-252 | not assessed: outside the factory register range |
 

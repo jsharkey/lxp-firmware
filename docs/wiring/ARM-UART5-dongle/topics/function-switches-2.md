@@ -97,7 +97,7 @@ fields below. Check the device type before you write any of them.
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | yes | high | HMI 0-1; Modbus 0-1 (0) |
 | HR 226 b5 | ForceStandby | bool | — | — | no | low | Modbus 0-1 |
-| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | medium | Modbus 0-1 |
+| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | low | Modbus 0-1 |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | medium | HMI 0-1; Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
@@ -321,7 +321,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 226 b5 | ForceStandby | bool | — | — | no | low | Modbus 0-1 |
-| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | medium | Modbus 0-1 |
+| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | low | Modbus 0-1 |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->

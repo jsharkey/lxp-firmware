@@ -82,7 +82,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 65 |  | `Tradiator1`, 1 °C, very high | `Tradiator1`, 1 °C, high | `Tradiator1`, 1 °C, very high | `Tradiator1`, 1 °C, high | — |
 | IR 66 | ⚠️ | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, high | `Tradiator2`, 1 °C, very high | `Tradiator2`, 1 °C, high | `Eport4_ac_day`, 0.1 kWh, high |
 | IR 67 | ⚠️ | — | `OcpCount`, 1 , high<br>`Tbat`, 0.1 °C, medium | `TpvController2`, 1 °C, medium | `OcpCount`, 1 count, low | — |
-| IR 68 | ⚠️ | `Uart4Status`, medium | `Uart4Status`, low | `Uart4Status`, medium | `Uart4Status` (unconfirmed), low | `EloadNB_all` low word, 0.1 kWh, high |
+| IR 68 | ⚠️ | `Uart4Status`, low | `Uart4Status`, low | `Uart4Status`, low | `Uart4Status` (unconfirmed), low | `EloadNB_all` low word, 0.1 kWh, high |
 | IR 69 | ⚠️ | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, medium | `RunningTime` low word, 1 s, medium | `EloadNB_all` high word, 0.1 kWh, high |
 | IR 70 |  | `RunningTime` high word, 1 s, medium | `RunningTime` high word, 1 s, medium | `RunningTime` high word, 1 s, medium | `RunningTime` high word, 1 s, medium | — |
 | IR 71 |  | always 0 | b0-3 `AutoTestStart`, 1 , medium<br>b4-7 `ubAutoTestStatus`, 1 , medium<br>b8-11 `ubAutoTestStep`, 1 , medium | always 0 | b0-3 `AutoTestStart`, 1 , medium<br>b4-7 `ubAutoTestStatus`, 1 , medium<br>b8-11 `ubAutoTestStep`, 1 , medium | — |
@@ -90,11 +90,11 @@ codes on some model or firmware. A `—` isn't served.
 | IR 73 | ⚠️ | always 0 | `uwAutoTestDefaultTime`, 0.01 s, medium | always 0 | `uwAutoTestDefaultTime`, 0.01 s, medium | `Eups_all` high word, 0.1 kWh, high |
 | IR 74 |  | always 0 | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), medium | always 0 | `uwAutoTestTripValue`, 0.1 V / 0.01 Hz (by step), medium | — |
 | IR 75 |  | always 0 | `uwAutoTestTripTime`, 1 ms, medium | always 0 | `uwAutoTestTripTime`, 1 ms, medium | — |
-| IR 76 | ⚠️ | `StatusBits76`, medium | `StatusBits76`, low | `StatusBits76`, medium | `StatusBits76` (unconfirmed), low | `Eexport_all` low word, 0.1 kWh, high |
+| IR 76 | ⚠️ | `StatusBits76`, low | `StatusBits76`, low | `StatusBits76`, low | `StatusBits76` (unconfirmed), low | `Eexport_all` low word, 0.1 kWh, high |
 | IR 77 | ⚠️ | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, high<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, high<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, low<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, low<br>b2 `ACCoupleActive`, high<br>b3 `SmartLoadFlow`, low<br>b4 `SmartLoadActive`, high (user override, provisional)<br>b5 `StatusBit77_5`, low<br>b6-15 `StatusBits77_6`, bits, low | b0 `ACInputType`, 1 , high<br>b1 `ACCoupleFlow`, high<br>b2 `ACCoupleActive`, medium<br>b3 `SmartLoadFlow`, medium<br>b4 `SmartLoadActive`, medium<br>b5 `StatusBit77_5` (unconfirmed), low<br>b6-15 `StatusBits77_6`, bits, low | `Eexport_all` high word, 0.1 kWh, high |
 | IR 78 |  | — | `HardwareStraps`, low | — | `HardwareStraps`, low | — |
-| IR 79 |  | `BatPackGroups`, 1 , low | `BatPackGroups`, 1 , medium | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups`, 1 , low | — |
-| IR 80 | ⚠️ | `BatTypeEcho`, medium | `BatTypeEcho`, medium | `BatTypeEcho`, medium | `BatTypeEcho`, medium | `Eimport_all` low word, 0.1 kWh, high |
+| IR 79 |  | `BatPackGroups`, 1 , low | `BatPackGroups`, 1 , low | `BatPackGroups` (unconfirmed), 1 , low | `BatPackGroups`, 1 , low | — |
+| IR 80 | ⚠️ | `BatTypeEcho`, medium | `BatTypeEcho`, medium | `BatTypeEcho`, low | `BatTypeEcho`, low | `Eimport_all` low word, 0.1 kWh, high |
 | IR 81 | ⚠️ | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, very high | `MaxChgCurr`, 0.1 A, high | `Eimport_all` high word, 0.1 kWh, high |
 | IR 82 |  | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, very high | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, high | — |
 | IR 83 |  | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, high | — |
@@ -108,8 +108,8 @@ codes on some model or firmware. A `—` isn't served.
 | IR 91 | ⚠️ | `DspStatus1` low word, bits, medium | `BatStatus6_BMS`, 1 , medium | `DspStatus1` low word, bits, medium | `BatStatus6_BMS`, 1 , medium | — |
 | IR 92 | ⚠️ | `DspStatus2` high word, bits, medium | `BatStatus7_BMS`, 1 , medium | `DspStatus2` high word, bits, medium | `BatStatus7_BMS`, 1 , medium | `Eport2_load_all` low word, 0.1 kWh, high |
 | IR 93 | ⚠️ | `DspStatus2` low word, bits, medium | `BatStatus8_BMS`, 1 , medium | `DspStatus2` low word, bits, medium | `BatStatus8_BMS`, 1 , medium | `Eport2_load_all` high word, 0.1 kWh, high |
-| IR 94 | ⚠️ | `AppRequest`, bits, medium | `BatStatus9_BMS`, 1 , medium | `AppRequest`, bits, medium | `BatStatus9_BMS`, 1 , medium | — |
-| IR 95 |  | `BatStatus_INV`, bits, high | `BatStatus_INV`, bits, high | `BatStatus_INV`, bits, medium | `BatStatus_INV`, bits, high | — |
+| IR 94 | ⚠️ | `AppRequest`, bits, medium | `BatStatus9_BMS`, 1 , medium | `AppRequest`, bits, low | `BatStatus9_BMS`, 1 , medium | — |
+| IR 95 |  | `BatStatus_INV`, bits, high | `BatStatus_INV`, bits, high | b0, 2-3, 5-15 `BatStatus_INV`, bits, medium<br>b1, 4 `BatStatus_INV`, bits, high | `BatStatus_INV`, bits, high | — |
 | IR 96 | ⚠️ | `BatParallelNum`, 1 count, high | `BatParallelNum`, 1 count, high | `BatParallelNum`, 1 count, high | `BatParallelNum`, 1 count, medium | `Eport3_load_all` low word, 0.1 kWh, high |
 | IR 97 | ⚠️ | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, high | `Eport3_load_all` high word, 0.1 kWh, high |
 | IR 98 | 📏 | `BatCurrent_BMS`, 0.1 A, high | `BatCurrent_BMS`, 0.1 A, very high | `BatCurrent_BMS`, 0.1 A, high | `BatCurrent_BMS`, 0.1 A, high | — |
@@ -136,10 +136,10 @@ codes on some model or firmware. A `—` isn't served.
 | IR 120 |  | `VBusP`, 0.1 V, very high | `VBusP`, 0.1 V, very high | `VBusP`, 0.1 V, very high | `VBusP`, 0.1 V, high | always 0 |
 | IR 121 |  | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, very high | `GenVolt`, 0.1 V, high | always 0 |
 | IR 122 | ⚠️ | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, very high | `GenFreq`, 0.01 Hz, high | `FaultCode` low word, bits, high |
-| IR 123 | ⚠️ | `UptimeSeconds`, 1 s, medium | `GenPower`, 1 W, high | `UptimeSeconds`, 1 s, medium | `GenPower`, 1 W, high | `FaultCode` high word, bits, high |
+| IR 123 | ⚠️ | `UptimeSeconds`, 1 s, medium | `GenPower`, 1 W, high | `UptimeSeconds`, 1 s, low | `GenPower`, 1 W, high | `FaultCode` high word, bits, high |
 | IR 124 | ⚠️ | `StatusBytes`, bits, low | `Egen_day`, 0.1 kWh, high | `StatusBytes`, bits, low | `Egen_day`, 0.1 kWh, high | `WarningCode` low word, bits, high |
-| IR 125 | ⚠️ | `ArmFlags` low word, bits, medium | `Egen_all` low word, 0.1 kWh, high | `ArmFlags` low word, bits, medium | `Egen_all` low word, 0.1 kWh, high | `WarningCode` high word, bits, high |
-| IR 126 | ⚠️ | `ArmFlags` high word, bits, medium<br>b8 `ACFirstActive`, high (user override) | `Egen_all` high word, 0.1 kWh, high | `ArmFlags` high word, bits, medium<br>b8 `ACFirstActive`, high (user override) | `Egen_all` high word, 0.1 kWh, high | `ACSource`, code, medium |
+| IR 125 | ⚠️ | `ArmFlags` low word, bits, low | `Egen_all` low word, 0.1 kWh, high | `ArmFlags` low word, bits, low | `Egen_all` low word, 0.1 kWh, high | `WarningCode` high word, bits, high |
+| IR 126 | ⚠️ | `ArmFlags` high word, bits, low<br>b8 `ACFirstActive`, high (user override) | `Egen_all` high word, 0.1 kWh, high | `ArmFlags` high word, bits, low<br>b8 `ACFirstActive`, high (user override) | `Egen_all` high word, 0.1 kWh, high | `ACSource`, code, medium |
 | IR 127 | ⚠️ | `EPSVoltL1N`, 0.1 V, very high | `EPSVoltL1N`, 0.1 V, very high | `EPSVoltL1N`, 0.1 V, very high | `EPSVoltL1N`, 0.1 V, high | `FactoryTestResult`, bits, low |
 | IR 128 | ⚠️ | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, very high | `EPSVoltL2N`, 0.1 V, high | `Fpll`, 0.01 Hz, high |
 | IR 129 | ⚠️ | `Peps_L1N`, 1 W, very high | `Peps_L1N`, 1 W, very high | `Peps_L1N`, 1 W, very high | `Peps_L1N`, 1 W, high | `Fgrid`, 0.01 Hz, high |
@@ -171,7 +171,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 171 |  | — | `Eload_day`, 0.1 kWh, high | — | `Eload_day`, 0.1 kWh, low name, medium unit | — |
 | IR 172 |  | — | `Eload_all` low word, 0.1 kWh, high | — | `Eload_all` low word, 0.1 kWh, low name, medium unit | — |
 | IR 173 |  | — | `Eload_all` high word, 0.1 kWh, high | — | `Eload_all` high word, 0.1 kWh, low name, medium unit | — |
-| IR 174 | ⚠️ | `StatusBits174`, medium | `SettingsSyncCount`, low | `StatusBits174`, medium | `DspSettingsFail`, low | — |
+| IR 174 | ⚠️ | `StatusBits174`, low | `SettingsSyncCount`, low | `StatusBits174`, low | `DspSettingsFail`, low | — |
 | IR 175 |  | — | `EpsRetryCountdown`, 1 s, high | — | `EpsRetryCountdown`, 1 s, low | — |
 | IR 193 |  | `VgridL1N`, 0.1 V, high | — | `VgridL1N`, 0.1 V, high | — | — |
 | IR 194 |  | `VgridL2N`, 0.1 V, high | — | `VgridL2N`, 0.1 V, high | — | — |
@@ -181,7 +181,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 210 |  | `QuickChargeRemaining`, 1 s, high | — | `QuickChargeRemaining`, 1 s, high | always 0 | — |
 | IR 211 |  | `Peps_port`, 1 W, high | — | `Peps_port`, 1 W, high | — | — |
 | IR 212 |  | `Pgrid_side`, 1 W, high | — | `Pgrid_side`, 1 W, high | — | — |
-| IR 213 |  | `UpdateProgress`, bits, medium | — | `UpdateProgress`, bits, medium | — | — |
+| IR 213 |  | `UpdateProgress`, bits, low | — | `UpdateProgress`, bits, low | — | — |
 | IR 232 |  | `Psmart`, 1 W, high | — | `Psmart`, 1 W, high (user override, provisional) | `Psmart`, 1 W, medium | — |
 | IR 233 |  | `Eaccouple_day`, 0.1 kWh, high | — | `Eaccouple_day`, 0.1 kWh, high (user override, provisional) | always 0 | — |
 | IR 234 |  | `Eaccouple_all` low word, 0.1 kWh, high | — | `Eaccouple_all` low word, 0.1 kWh, high (user override, provisional) | always 0 | — |
@@ -190,8 +190,8 @@ codes on some model or firmware. A `—` isn't served.
 | IR 401+6k x20 |  | `FaultHistTime2`, 1 , high | — | `FaultHistTime2`, 1 , high | — | — |
 | IR 402+6k x20 |  | `FaultHistTime3`, 1 , high | — | `FaultHistTime3`, 1 , high | — | — |
 | IR 403+6k x20 |  | `FaultHistCode`, 1 , high | — | `FaultHistCode`, 1 , high | — | — |
-| IR 404+6k x20 |  | `FaultHistSpare`, 1 , medium | — | `FaultHistSpare`, 1 , medium | — | — |
-| IR 405+6k x20 |  | `FaultHistSpare`, 1 , medium | — | `FaultHistSpare`, 1 , medium | — | — |
+| IR 404+6k x20 |  | `FaultHistSpare`, 1 , low | — | `FaultHistSpare`, 1 , low | — | — |
+| IR 405+6k x20 |  | `FaultHistSpare`, 1 , low | — | `FaultHistSpare`, 1 , low | — | — |
 | IR 521-522 |  | always 0 | — | `PvControllerWord`, low | not assessed | — |
 | IR 523-524 | ⚠️ | `EngineeringWord`, low | — | `PvControllerWord`, low | not assessed | — |
 | IR 525-526 |  | `PpvInternal`, 1 W, low | — | `PpvInternal`, 1 W, low | not assessed | — |
@@ -244,31 +244,31 @@ codes on some model or firmware. A `—` isn't served.
 | IR 580 | ⚠️ | always 0 | — | `PvInsulationRaw`, low | not assessed | `BatterySOC`, 1 %, high |
 | IR 581 | ⚠️ | `ChgCurrLimitBat`, low | — | `EngineeringWord`, low | not assessed | `BatteryVoltage`, 0.1 V, high |
 | IR 582 | ⚠️ | `ExitReason1`, 1 , high | — | `HardwareVariant`, 1 , low | — | `PVPower`, 1 W, high |
-| IR 583 | ⚠️ | `EngineeringWord`, low | — | `GenChargeFlags`, bits, medium | not assessed | `ACCoupleRequest`, bits, low |
+| IR 583 | ⚠️ | `EngineeringWord`, low | — | `GenChargeFlags`, bits, low | not assessed | `ACCoupleRequest`, bits, low |
 | IR 584 | ⚠️ | `PgenPortLeg`, 1 W, low | — | `EngineeringWord`, low | not assessed | `PortRelayOn_copy`, bits, medium |
 | IR 585 | ⚠️ | `PgenPortLeg`, 1 W, low | — | `EngineeringWord`, low | not assessed | `CommWaitBits`, bits, low |
 | IR 586 | ⚠️ | `OutputLoad`, 0.1 %, low | — | `EngineeringWord`, low | not assessed | `InverterModel_L`, 1 hex, low |
 | IR 587 | ⚠️ | `OutputLoadL1`, 0.1 %, low | — | `EngineeringWord`, low | not assessed | `BatteryPermission`, bits, low |
 | IR 588 | ⚠️ | `OutputLoadL2`, 0.1 %, low | — | `PvControllerWord`, low | not assessed | `GenWarmUpDone`, 1 , low |
 | IR 589 | ⚠️ | `EngineeringWord`, low | — | `EngineeringWord`, low | not assessed | `SettingsVersion`, 1 , low |
-| IR 590 | ⚠️ | `FanDuty`, 1 %, medium | — | — | not assessed | `SamplesPerCycle`, 1 count, low |
-| IR 591 | ⚠️ | `FanDuty`, 1 %, medium | — | — | not assessed | `SamplesPerCycle_grid`, 1 count, low |
-| IR 592 | ⚠️ | `FanDuty`, 1 %, medium | — | — | not assessed | `SamplesPerCycle_gen`, 1 count, low |
-| IR 593 | ⚠️ | `FanDuty`, 1 %, medium | — | — | not assessed | `SamplingTimer`, 1 count, low |
+| IR 590 | ⚠️ | `FanDuty`, 1 %, low | — | — | not assessed | `SamplesPerCycle`, 1 count, low |
+| IR 591 | ⚠️ | `FanDuty`, 1 %, low | — | — | not assessed | `SamplesPerCycle_grid`, 1 count, low |
+| IR 592 | ⚠️ | `FanDuty`, 1 %, low | — | — | not assessed | `SamplesPerCycle_gen`, 1 count, low |
+| IR 593 | ⚠️ | `FanDuty`, 1 %, low | — | — | not assessed | `SamplingTimer`, 1 count, low |
 | IR 594 |  | `EngineeringWord`, low | — | — | not assessed | — |
 | IR 595 | ⚠️ | `EngineeringWord`, low | — | — | not assessed | `ClockChipState`, bits, low |
 | IR 596 |  | always 0 | — | — | not assessed | `Constant596`, n/a (unused) |
 | IR 597 | ⚠️ | `EngineeringWord`, low | — | — | not assessed | `UpdateReady`, 1 , low |
-| IR 598 | ⚠️ | `GenChargeFlags`, bits, medium | — | — | not assessed | `UpdateState`, code, low |
+| IR 598 | ⚠️ | `GenChargeFlags`, bits, low | — | — | not assessed | `UpdateState`, code, low |
 | IR 599 |  | … | … | … | … | `BusbarOverLimit`, bits, low |
-| IR 600-603 |  | `StopBits`, bits, medium | — | `StopBits`, bits, medium | — | — |
+| IR 600-603 |  | `StopBits`, bits, low | — | `StopBits`, bits, low | — | — |
 | IR 604-899 |  | `DspDebugTable`, low | — | `DspDebugTable`, low | — | — |
 | IR 1000+6k x20 |  | `WarnHistTime1`, 1 , high | — | `WarnHistTime1`, 1 , high | — | — |
 | IR 1001+6k x20 |  | `WarnHistTime2`, 1 , high | — | `WarnHistTime2`, 1 , high | — | — |
 | IR 1002+6k x20 |  | `WarnHistTime3`, 1 , high | — | `WarnHistTime3`, 1 , high | — | — |
 | IR 1003+6k x20 |  | `WarnHistCode`, 1 , high | — | `WarnHistCode`, 1 , high | — | — |
-| IR 1004+6k x20 |  | `WarnHistSpare`, 1 , medium | — | `WarnHistSpare`, 1 , medium | — | — |
-| IR 1005+6k x20 |  | `WarnHistSpare`, 1 , medium | — | `WarnHistSpare`, 1 , medium | — | — |
+| IR 1004+6k x20 |  | `WarnHistSpare`, 1 , low | — | `WarnHistSpare`, 1 , low | — | — |
+| IR 1005+6k x20 |  | `WarnHistSpare`, 1 , low | — | `WarnHistSpare`, 1 , low | — | — |
 | IR 5000+30k x4 |  | `PackProtection`, bits, medium | `PackProtection`, bits, medium | `PackProtection`, bits, medium | `PackProtection`, low | — |
 | IR 5001+30k x4 |  | `PackAlarm`, bits, medium | `PackAlarm`, bits, medium | `PackAlarm`, bits, medium | `PackAlarm`, low | — |
 | IR 5002+30k x4 |  | `PackStatus`, bits, medium | `PackStatus`, bits, medium | `PackStatus`, bits, medium | `PackStatus`, low | — |
@@ -459,7 +459,7 @@ codes on some model or firmware. A `—` isn't served.
 | HR 165-167 |  | — | — | — | — | — |
 | HR 168 |  | `ACChgBatCurrent`, 1 A, very high | — | `ACChgBatCurrent`, 1 A, very high | — | — |
 | HR 169 |  | `OngridEOD_Voltage`, 0.1 V, very high | `OngridEOD_Voltage`, 0.1 V, very high | `OngridEOD_Voltage`, 0.1 V, very high | `OngridEOD_Voltage`, 0.1 V, high | `OngridEOD_Voltage`, n/a (inherited) |
-| HR 170 |  | `RelayOverrideCmd`, bits, medium | `RelayOverrideCmd`, bits, medium | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low |
+| HR 170 |  | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low | `RelayOverrideCmd`, bits, low |
 | HR 171-175 |  | — | — | — | — | — |
 | HR 176 | 📏 | `MaxGridInputPower`, 0.1 kW, high | `MaxGridInputPower`, 0.1 kW, high | `MaxGridInputPower`, 0.1 kW, high (user override) | `MaxGridInputPower`, 0.1 kW, high | `MaxGridInputPower`, n/a (inherited) |
 | HR 177 | 📏 | `GenRatePower`, 1 W, very high | `GenRatePower`, 0.1 kW, very high | `GenRatePower`, 1 W, very high | `GenRatePower`, 0.1 kW, high | `GenRatePower`, 0.1 kW, high |
@@ -509,11 +509,11 @@ codes on some model or firmware. A `—` isn't served.
 | HR 222 |  | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, 0.1 V, high | `ACCoupleStartVolt`, n/a (inherited) |
 | HR 223 |  | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, 0.1 V, high | `ACCoupleEndVolt`, n/a (inherited) |
 | HR 224 | ⚠️ | `HoldWord224`, 1 , n/a (unused) | `HoldWord224`, 1 , low | `HoldWord224`, 1 , n/a (unused) | `HoldWord224`, low | b0 `GenSOCVoltEnable`, 1 , high |
-| HR 225 | ⚠️ | `HoldWord225`, 1 , n/a (unused) | `LCDServicePassword`, 1 , high | `HoldWord225`, 1 , n/a (unused) | `HoldWord225`, n/a (unused) | `GenRemoteStart`, 1 , high |
-| HR 226 | ⚠️ | b2 `GridCTConnection`, high<br>b3 `RunWithoutGrid`, n/a (unused)<br>b4 `NPEConnectInner`, high<br>b5 `ForceStandby`, low<br>b6 `OfflineTimeoutEn`, medium<br>b15 `GenQuickChargeStart`, medium | b2 `GridCTConnection`, low<br>b3 `RunWithoutGrid`, high<br>b4 `NPEConnectInner`, low<br>b10 `GridBossEnable`, high<br>b15 `GenQuickChargeStart`, low | b2 `GridCTConnection`, high<br>b3 `RunWithoutGrid`, low<br>b4 `NPEConnectInner`, high<br>b5 `ForceStandby`, low<br>b6 `OfflineTimeoutEn`, medium<br>b15 `GenQuickChargeStart`, low | b2 `GridCTConnection`, low<br>b3 `RunWithoutGrid`, low<br>b4 `NPEConnectInner`, low<br>b10 `GridBossEnable`, high<br>b15 `GenQuickChargeStart`, low | `GenWarmUpTime`, 1 s, high |
+| HR 225 | ⚠️ | `HoldWord225`, 1 , n/a (unused) | `LCDServicePassword`, 1 , medium | `HoldWord225`, 1 , n/a (unused) | `HoldWord225`, n/a (unused) | `GenRemoteStart`, 1 , high |
+| HR 226 | ⚠️ | b2 `GridCTConnection`, high<br>b3 `RunWithoutGrid`, n/a (unused)<br>b4 `NPEConnectInner`, high<br>b5 `ForceStandby`, low<br>b6 `OfflineTimeoutEn`, low<br>b15 `GenQuickChargeStart`, medium | b2 `GridCTConnection`, low<br>b3 `RunWithoutGrid`, high<br>b4 `NPEConnectInner`, low<br>b10 `GridBossEnable`, high<br>b15 `GenQuickChargeStart`, low | b2 `GridCTConnection`, high<br>b3 `RunWithoutGrid`, low<br>b4 `NPEConnectInner`, high<br>b5 `ForceStandby`, low<br>b6 `OfflineTimeoutEn`, low<br>b15 `GenQuickChargeStart`, low | b2 `GridCTConnection`, low<br>b3 `RunWithoutGrid`, low<br>b4 `NPEConnectInner`, low<br>b10 `GridBossEnable`, high<br>b15 `GenQuickChargeStart`, low | `GenWarmUpTime`, 1 s, high |
 | HR 227 | ⚠️ | `SystemChargeSOCLimit`, 1 %, high | `SystemChargeSOCLimit`, 1 %, high | `SystemChargeSOCLimit`, 1 %, high | `SystemChargeSOCLimit`, 1 %, high | `GenCoolDownTime`, 1 s, high |
 | HR 228 | ⚠️ | `SystemChargeVoltLimit`, 0.1 V, high | `SystemChargeVoltLimit`, 0.1 V, high | `SystemChargeVoltLimit`, 0.1 V, high | `SystemChargeVoltLimit`, 0.1 V, high | `GenRemoteOffTime`, 1 min, high |
-| HR 229 | ⚠️ | `OfflineTimeout`, 0.1 h, medium | — | `OfflineTimeout`, 0.1 h, medium | — | b0-3 `SmartLoadEnable`, bits, high<br>b4-7 `SmartLoadGridAlwaysOn`, bits, high<br>b8-11 `ACCoupleEnable`, bits, high<br>b12-15 `SheddingEnable`, bits, high |
+| HR 229 | ⚠️ | `OfflineTimeout`, 0.1 h, low | — | `OfflineTimeout`, 0.1 h, low | — | b0-3 `SmartLoadEnable`, bits, high<br>b4-7 `SmartLoadGridAlwaysOn`, bits, high<br>b8-11 `ACCoupleEnable`, bits, high<br>b12-15 `SheddingEnable`, bits, high |
 | HR 230-231 |  | — | not assessed | — | not assessed | b0-7 `SmartLoadStartSOC`, 1 %, high<br>b8-15 `SmartLoadEndSOC`, 1 %, high |
 | HR 232 | ⚠️ | — | `PeakShavingPower2`, 0.1 kW, high | — | `PeakShavingPower2`, 0.1 kW, high | b0-7 `SmartLoadStartSOC`, 1 %, high<br>b8-15 `SmartLoadEndSOC`, 1 %, high |
 | HR 233 | ⚠️ | — | b0 `QuickChargeEnable`, high<br>b1 `BatteryBackupCharge`, high | — | b0 `QuickChargeEnable`, high | b0-7 `SmartLoadStartSOC`, 1 %, high<br>b8-15 `SmartLoadEndSOC`, 1 %, high |
@@ -525,7 +525,7 @@ codes on some model or firmware. A `—` isn't served.
 | HR 239 |  | — | not assessed | — | not assessed | `SmartLoadEndVolt`, 0.1 V, high |
 | HR 240 |  | — | not assessed | — | not assessed | `SmartLoadStartVolt`, 0.1 V, high |
 | HR 241 | ⚠️ | — | `HoldWord241`, low | — | not assessed | `SmartLoadEndVolt`, 0.1 V, high |
-| HR 242 | ⚠️ | — | `NeutralFaultVolt`, 0.1 V, medium | — | not assessed | b0-7 `ACCoupleStartSOC`, 1 %, high<br>b8-15 `ACCoupleEndSOC`, 1 %, high |
+| HR 242 | ⚠️ | — | `NeutralFaultVolt`, 0.1 V, low | — | not assessed | b0-7 `ACCoupleStartSOC`, 1 %, high<br>b8-15 `ACCoupleEndSOC`, 1 %, high |
 | HR 243-245 |  | — | not assessed | — | not assessed | b0-7 `ACCoupleStartSOC`, 1 %, high<br>b8-15 `ACCoupleEndSOC`, 1 %, high |
 | HR 246 | ⚠️ | b0 `Fan3Slope`, n/a (unused)<br>b1-7 `Fan3MaxSpeed`, 1 %, n/a (unused)<br>b8 `Fan4Slope`, high<br>b9-15 `Fan4MaxSpeed`, 1 %, high | — | — | — | `ACCoupleStartVolt`, 0.1 V, high |
 | HR 247 | ⚠️ | b0 `Fan5Slope`, high<br>b1-7 `Fan5MaxSpeed`, 1 %, high | b0 `Fan5Slope`, n/a (not served)<br>b1-7 `Fan5MaxSpeed`, n/a (not served) | b0 `Fan5Slope`, n/a (not served)<br>b1-7 `Fan5MaxSpeed`, n/a (not served) | b0 `Fan5Slope`, n/a (not served)<br>b1-7 `Fan5MaxSpeed`, n/a (not served) | `ACCoupleEndVolt`, 0.1 V, high |
@@ -603,13 +603,13 @@ codes on some model or firmware. A `—` isn't served.
 | HR 320 |  | … | … | … | … | `RestartRequest`, 1 , low |
 | HR 321 |  | … | … | … | … | `BusbarRating`, 1 A, high |
 | HR 322 |  | … | … | … | … | `PendingSaveMask`, bits, low |
-| HR 600 |  | `ClearExitReasons`, medium | — | `ClearExitReasons`, medium | not assessed | — |
-| HR 601 |  | — | — | `BatVoltSampleDisable`, medium | not assessed | — |
-| HR 602 |  | `AFCIChannelMask`, bits, medium | — | `AFCIChannelMask`, bits, medium | not assessed | — |
-| HR 603 |  | `FreqSelfAdaptEn`, medium | — | `FreqSelfAdaptEn`, medium | not assessed | — |
+| HR 600 |  | `ClearExitReasons`, low | — | `ClearExitReasons`, low | not assessed | — |
+| HR 601 |  | — | — | `BatVoltSampleDisable`, low | not assessed | — |
+| HR 602 |  | `AFCIChannelMask`, bits, low | — | `AFCIChannelMask`, bits, low | not assessed | — |
+| HR 603 |  | `FreqSelfAdaptEn`, low | — | `FreqSelfAdaptEn`, low | not assessed | — |
 | HR 604 |  | `FanSpeedManual`, 1 %, low | — | `FanSpeedManual`, 1 %, low | not assessed | — |
 | HR 605 |  | `OutputPhaseOrder`, low | — | `OutputPhaseOrder`, low | not assessed | — |
-| HR 606 |  | `BatWarningBuzzerEn`, medium | — | `BatWarningBuzzerEn`, medium | not assessed | — |
+| HR 606 |  | `BatWarningBuzzerEn`, low | — | `BatWarningBuzzerEn`, low | not assessed | — |
 | HR 607 |  | `HoldWord607`, low | — | — | not assessed | — |
 | HR 608 |  | `HoldWord608`, n/a (unused) | — | — | not assessed | — |
 | HR 609 |  | `HoldWord609`, n/a (unused) | — | — | not assessed | — |

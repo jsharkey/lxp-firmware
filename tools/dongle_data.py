@@ -1258,6 +1258,8 @@ def compare_esphome(root, fields, models):
                         elif port and b and len(b) == 4 and e.get("unit") == "bits":
                             b = (sorted(b)[int(port[1]) - 1],)
                         part = (f.get("parts") or {}).get(eid)
+                        if part and b and not set(parse_bits(part["bits"])) <= set(b):
+                            continue  # another row rates these bits
                         if reg in regs and (eid in (e["field"], f.get("aka")) or part):
                             hit, want = e, parse_bits(part["bits"]) if part else b
                     if not hit:

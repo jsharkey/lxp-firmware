@@ -104,7 +104,7 @@
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 180 | AFCIArcThreshold | — | 1 | 0 | no | medium | Modbus 0-65535 (150) |
-| HR 602 | AFCIChannelMask | bits | — | — | no | medium | Modbus 1-15 (10) |
+| HR 602 | AFCIChannelMask | bits | — | — | no | low | Modbus 1-15 (10) |
 
 <!-- End of the generated part. -->
 
@@ -324,7 +324,7 @@ processor. Whether a bit left at 1 holds off a later arc fault is therefore unkn
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 180 | AFCIArcThreshold | — | 1 | 0 | no | medium | Modbus 0-65535 (150) |
-| HR 602 | AFCIChannelMask | bits | — | — | no | medium | Modbus 1-15 (10) |
+| HR 602 | AFCIChannelMask | bits | — | — | no | low | Modbus 1-15 (10) |
 
 <!-- End of the generated part. -->
 

@@ -31,7 +31,9 @@
 | IR 93 | BatStatus8_BMS | 18kPV, XR 60 | BMS status 8 | A status word that the Modbus PDF gives to the BMS. **18kPV:** Battery warnings, first byte. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high. Same as the low byte of IR 100. **XR 60:** Battery warnings, first byte. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high. Same as the low byte of IR 100. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 94 | AppRequest | 12000XP, 6000XP | Requests to the DSP | What the App asks of the DSP, echoed back by it. Bit 0 run, bit 3 AC charging, bit 4 AC First window, bit 12 AC charge window, even when not charging, bit 13 generator charging. The Modbus PDF calls it BMS status 9, which is wrong. **12000XP:** Bits 3 and 12 match what two real units showed. **6000XP:** The same bits as on the 12000XP, except bits 5, 6, 10 and 11. | firmware trace |
 | IR 94 | BatStatus9_BMS | 18kPV, XR 60 | BMS status 9 | A status word that the Modbus PDF gives to the BMS. **18kPV:** Battery warnings, second byte. Bit 0 charge current high. Same as the high byte of IR 100. **XR 60:** Battery warnings, second byte. Bit 0 charge current high. Same as the high byte of IR 100. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 95 | BatStatus_INV | all | Battery state | The inverter's own summary of the battery state, as bits. Bit 0: charging allowed; Bit 1: discharging allowed; Bit 4: the battery asks for a forced charge. **12000XP:** The inverter also clears bit 0 itself, for example when the battery is full. Lead-acid: 3. **6000XP:** The inverter also clears bit 0 itself, for example when the battery is full. | HMI trace |
+| IR 95 | BatStatus_INV | 12000XP, 18kPV, XR 60 | Battery state | The inverter's own summary of the battery state, as bits. Bit 0: charging allowed; Bit 1: discharging allowed; Bit 4: the battery asks for a forced charge. **12000XP:** The inverter also clears bit 0 itself, for example when the battery is full. Lead-acid: 3. | HMI trace |
+| IR 95 b0, 2-3, 5-15 | BatStatus_INV | 6000XP | Battery state | The inverter's own summary of the battery state, as bits. Bit 0: charging allowed; Bit 1: discharging allowed; Bit 4: the battery asks for a forced charge. **6000XP:** Bit 0 also needs SOC below 100 and the system charge limits (HR 227, 228) not reached. App 0x12 keeps it off until the first DSP battery reading and applies the limits at once. App 0x15 does both as the 12000XP does. | HMI trace |
+| IR 95 b1, 4 | BatStatus_INV | 6000XP | Battery state | The inverter's own summary of the battery state, as bits. Bit 0: charging allowed; Bit 1: discharging allowed; Bit 4: the battery asks for a forced charge. **6000XP:** The same as on the 12000XP in every run. | HMI trace |
 | IR 96 | BatParallelNum | all | Battery packs in parallel | How many packs the BMS reports in parallel. **12000XP:** From the battery's CAN frame 0x359. **18kPV:** From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21. **XR 60:** From the battery's CAN frame 0x359. 0 with brand codes 3, 5, 14, 17, 20 and 21; a real unit uses 3. | black-box test |
 | IR 97 | BatCapacity | all | Battery capacity | Capacity of the whole battery bank. **12000XP:** Lead-acid: the HR 147 setting. | HMI trace |
 | IR 98 | BatCurrent_BMS | all | Battery current (BMS) | Battery current as the BMS reports it. Positive is charging. The Modbus PDF's 0.01 A is wrong. **12000XP:** Reads 0 with some battery protocols. **6000XP:** Reads 0 with some battery protocols. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -283,7 +285,7 @@ IR 96 and 105 don't reach the LCD: no DWIN filler reads their RAM (`tools/dwin_v
 | IR 85-95 | **low:** served, but the bits aren't known and no LCD field shows them |
 | IR 96 | **high:** battery frame + the Monitor Center's page for this model ([docs/76](../../../76-raising-confidence.md)) |
 | IR 105 bits 0-1 | **high:** the Monitor Center's data page has `BMSFWUpdateState` for this model, with the same codes ([docs/76](../../../76-raising-confidence.md)) |
-| IR 105 bits 2-15 | **low:** served, but no LCD field |
+| IR 105 bits 2-15 | **medium:** firmware trace only, for the part that the Modbus PDF's name doesn't cover |
 
 #### IR 85-95 on the 18kPV
 
@@ -329,8 +331,9 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 89 | BatStatus4_BMS | bits | 1 | 0 | no | medium | no |
 | IR 90-91 | DspStatus1 | bits | — | — | no | medium | no |
 | IR 92-93 | DspStatus2 | bits | — | — | no | medium | no |
-| IR 94 | AppRequest | bits | — | — | no | medium | no |
-| IR 95 | BatStatus_INV | bits | 1 | 0 | no | medium | no |
+| IR 94 | AppRequest | bits | — | — | no | low | no |
+| IR 95 b0, 2-3, 5-15 | BatStatus_INV | bits | 1 | 0 | no | medium | no |
+| IR 95 b1, 4 | BatStatus_INV | bits | 1 | 0 | no | high | no |
 | IR 96 | BatParallelNum | count | 1 | 0 | no | high | no |
 | IR 97 | BatCapacity | Ah | 1 | 0 | yes | very high | yes (area 3 (battery), page 4; LCD traced) |
 | IR 98 | BatCurrent_BMS | A | 0.1 (signed) | 1 | no | high | no |
@@ -388,7 +391,11 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 99, 100 | **high** by the same rule |
 | IR 87 | **medium:** as on the 12000XP ([docs/76](../../../76-raising-confidence.md)) |
 | IR 96 | **high** by the same rule: the 12000XP's is high on the site's page for it |
-| IR 85, 86, 88-95 | **low:** Modbus PDF only |
+| IR 85, 86, 88, 89 | **low:** Modbus PDF only |
+| IR 90, 92 | **medium:** the same DSP fields as the 12000XP's (rule A kind 1) |
+| IR 95 bits 1 and 4 | **high** (ARM-parity with the 12000XP, kind 2: 1200 of 1200 runs, on App 0x12 and 0x15; docs/77) |
+| IR 95 bit 0 | **medium:** without a DSP battery reading App 0x12 says no charging where the 12000XP allows it (419 of 1200 runs), which rules the bit out for parity ([docs/77](../../../77-write-test-and-rating-audit.md)) |
+| IR 91, 93, 94, other bits of IR 95 | **low:** Modbus PDF only |
 | IR 105 | **low:** the Modbus PDF's name doesn't fit; the DSP trace gives a meaning that is only inferred |
 
 **Parity runs:** the same BMS CAN frames through both images' CAN1 receive path give the same served value in 12/12 runs

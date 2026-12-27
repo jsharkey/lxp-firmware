@@ -98,7 +98,7 @@ IR:
   77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
   78: {field: HardwareStraps, rating: low}
   79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, note: "Groups of three: the highest battery number divided by 3, rounded up. What bit 8 means isn't known."}
-  80: {field: BatTypeEcho, rating: medium, note: "The other fields are a few version bits."}
+  80: {field: BatTypeEcho, rating: low, note: "The other fields are a few version bits."}
   81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: high}
   82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: high}
   83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: high}
@@ -471,7 +471,7 @@ HR:
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 750-1180, site: 750-1180}, default: 1180, note: "Used with HR 179 bit 9 set. Charging starts again 2.0 V below it."}
   232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, site: 0-540, app: 0-255}, default: 0, needs: HR 179 bit 7}
   233 b0: {field: QuickChargeEnable, unit: bool, rating: high, range: {write: 0-1}, default: 0}
-  234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off."}
+  234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 1-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, range: {write: 1-255, app: 1-255}, default: 4, note: "Values under 4 act as 4 (0.4 min)."}
   247 b0: {field: Fan5Slope, rating: not_served}
   247 b1-7: {field: Fan5MaxSpeed, rating: not_served}

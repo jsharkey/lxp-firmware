@@ -102,7 +102,7 @@ IR:
   77 b5: {field: StatusBit77_5, unit: bool, rating: low, unconfirmed: true}
   77 b6-15: {field: StatusBits77_6, unit: bits, rating: low}
   78: {field: HardwareStraps, rating: low, home_note: "user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`", note: "Bits 3-4 and 6-8: DSP pins. Bits 9-11: a code 0-4 from a DSP analog input. Bits 12-14: an ARM analog input. From App and DSP 0x17; one byte before."}
-  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: medium, note: "The groups are of three packs. Bit 8: the battery gave a known name on CAN."}
+  79: {field: BatPackGroups, scale: 1, decimals: 0, rating: low, note: "The groups are of three packs. Bit 8: the battery gave a known name on CAN."}
   80: {field: BatTypeEcho, rating: medium, home_note: "user override: not on home; evidence alone: no, only a `trace18k.py` lead for battery icon VP `5015`"}
   81: {field: MaxChgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
   82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
@@ -412,7 +412,7 @@ HR:
   159: {field: ACChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 420-590, manual: 420-590, site: 420-590, app: 480-590}, default: 560}
   160: {field: ACChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-90, manual: 0-90, site: 0-100, app: 0-90}, default: 5, note: "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects SOC. The stop SOC is HR 67."}
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-560, manual: 400-560, site: 400-560, app: 400-560}, default: 400}
-  170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: medium, range: {write: ignored}, note: "For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused."}
+  170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, note: "For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused."}
   176: {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-65535, site: 0-65535, app: 0-65534}, default: 65535, note: "65535 is no limit."}
   177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-65535, manual: 0-216, site: 0-65535, app: 0-255}, default: 120, note: "Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. App 0x0A-0x13 accept at most 255. The DSP uses it from version 0x12."}
   179 b0: {field: ACCTDirection, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 0}
@@ -478,7 +478,7 @@ HR:
   222: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, manual: 400-520, site: 400-595, app: 400-595}, default: 595, note: "The factory default is 59.5 V. Before App 0x17: default 50.0 V."}
   223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 420-800, manual: 400-560, site: 420-800, app: 420-800}, default: 800, note: "A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V."}
   224: {field: HoldWord224, scale: 1, decimals: 0, rating: low, range: {write: none}, note: "Refuses every write."}
-  225: {field: LCDServicePassword, scale: 1, decimals: 0, rating: high, range: {write: 0-65535}, default: 0, note: "Typed on the screen, it opens a protected page. Anyone on the Modbus port can read it."}
+  225: {field: LCDServicePassword, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Typed on the screen, it opens a protected page. Anyone on the Modbus port can read it."}
   226 b2: {field: GridCTConnection, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
   226 b3: {field: RunWithoutGrid, unit: bool, rating: high, traced: true, range: {write: 0-1, screen: 0-1}, note: "Hides the three grid warnings, W016-W018 (no AC, voltage, frequency). It changes nothing else that was found."}
   226 b4: {field: NPEConnectInner, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master."}
@@ -489,11 +489,11 @@ HR:
   232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-255}, needs: HR 179 bit 7, note: "Takes the place of HR 206 in window 2; the DSP gets whichever applies in the same byte."}
   233 b0: {field: QuickChargeEnable, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   233 b1: {field: BatteryBackupCharge, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "⚠️ Turning it on also sets HR 67 to 100, or HR 159 to 57.6 V, and ends a quick charge."}
-  234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A)."}
+  234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 1-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A)."}
   236: {field: AbsorptionEndCurrent, unit: "%", scale: 1, decimals: 0, rating: low, range: {write: 1-255}, default: 1, note: "Lead-acid only. When the charge power stays below this share of the capacity (HR 204) at the charge voltage (HR 99), charging goes over to the float voltage (HR 144). The limit is never below 100 W."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, range: {write: 1-255, manual: 1-255, site: 1-255, app: 1-255}, default: 4, note: "Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it."}
   241: {field: HoldWord241, unit: bool, rating: low, range: {write: 0-1}, default: 1, note: "1 sets HR 110 bit 10 and 0 clears it. Higher values are answered but not stored."}
-  242: {field: NeutralFaultVolt, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, default: 300, note: "Used with DSP 0x1B or later; before, the limit was 30.0 V. ⚠️ A write is not checked."}
+  242: {field: NeutralFaultVolt, unit: V, scale: 0.1, decimals: 1, rating: low, range: {write: 0-65535}, default: 300, note: "Used with DSP 0x1B or later; before, the limit was 30.0 V. ⚠️ A write is not checked."}
   247 b0: {field: Fan5Slope, rating: not_served}
   247 b1-7: {field: Fan5MaxSpeed, rating: not_served}
 tranche: {0: 1.2, 1: 1.1, 2: 6, 3: 6, 4: 6, 5: 6, 6: 6, 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6, 14: 6,

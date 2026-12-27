@@ -75,18 +75,18 @@ shows as its 2-digit code ([docs/12](../../../12-6000xp.md)).
 | IR 401+6k | FaultHist time word 2 | — | 1 | 0 | yes | high | no |
 | IR 402+6k | FaultHist time word 3 | — | 1 | 0 | yes | high | no |
 | IR 403+6k | FaultHist code | — | 1 | 0 | yes | high | no |
-| IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
-| IR 600-603 | StopBits | bits | — | — | no | medium | no |
+| IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | low | no |
+| IR 600-603 | StopBits | bits | — | — | no | low | no |
 | IR 604-899 | DspDebugTable | — | — | — | no | low | no |
 | IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | yes | high | no |
 | IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | yes | high | no |
 | IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | yes | high | no |
 | IR 1003+6k | WarnHist code | — | 1 | 0 | yes | high | no |
-| IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
+| IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | low | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 600 | ClearExitReasons | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 600 | ClearExitReasons | bool | — | — | no | low | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
 
@@ -154,18 +154,18 @@ The 18kPV keeps [its own history, for the LCD only](#the-18kpvs-own-history-lcd-
 | IR 401+6k | FaultHist time word 2 | — | 1 | 0 | yes | high | no |
 | IR 402+6k | FaultHist time word 3 | — | 1 | 0 | yes | high | no |
 | IR 403+6k | FaultHist code | — | 1 | 0 | yes | high | no |
-| IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
-| IR 600-603 | StopBits | bits | — | — | no | medium | no |
+| IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | low | no |
+| IR 600-603 | StopBits | bits | — | — | no | low | no |
 | IR 604-899 | DspDebugTable | — | — | — | no | low | no |
 | IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | yes | high | no |
 | IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | yes | high | no |
 | IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | yes | high | no |
 | IR 1003+6k | WarnHist code | — | 1 | 0 | yes | high | no |
-| IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
+| IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | low | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 600 | ClearExitReasons | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 600 | ClearExitReasons | bool | — | — | no | low | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
 

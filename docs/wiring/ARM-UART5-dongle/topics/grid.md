@@ -131,7 +131,7 @@ in [`diagnostics`](diagnostics.md).
 |---|---|
 | IR 12 | **very high,** name and unit: HMI `Vgrid` 0.1 V + 12000XP manual p.50 (Fig 14.9), p.44 (Fig 14.2, Table 14.1 area 6 "grid and generator information") + Modbus PDF p.8 |
 | IR 13 | **high name:** HMI `Vgen` + 12000XP manual p.50 (Fig 14.9) agree on generator voltage, and the trace ties the register to that RAM, so the Modbus PDF's S-phase meaning doesn't apply. **Unit very high:** HMI 0.1 V + 12000XP manual + Modbus PDF |
-| IR 14 | **low:** firmware trace only, and only two bits are known. No HMI row; 12000XP manual silent. The Modbus PDF's T-phase voltage doesn't apply here |
+| IR 14 | **medium:** firmware trace, and the captures from a real unit vary with the mode as it says. No HMI row; 12000XP manual silent. The Modbus PDF's T-phase voltage doesn't apply here |
 
 ### IR 15 — Fac (grid frequency)
 
@@ -381,7 +381,7 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 |---|---|
 | IR 12 | **very high:** rule A (tag 2 `+0x17`, BE16). Also the per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`). [6000XP panel photo](../provenance.md#6000xp-panel-photos) 2 shows `GRIDA` `234 V` |
 | IR 13 | **high:** rule A (tag 2 `+0x23`, BE16) + 6000XP manual p.38 `Gen1/Gen2 Voltage`. The Modbus PDF's S-phase meaning doesn't apply |
-| IR 14 | **low:** Modbus PDF only |
+| IR 14 | **medium:** the same DSP field as the 12000XP's (rule A kind 1) |
 
 ### IR 15 — Fac (grid frequency)
 

@@ -4,21 +4,21 @@
 model: 18kPV
 HR:
   226 b5: {since: 0x26, field: ForceStandby, unit: "bool", rating: low, range: {write: "0-1"}, note: "Read in the code, not run."}
-  226 b6: {since: 0x26, field: OfflineTimeoutEn, unit: "bool", rating: medium, range: {write: "0-1"}, note: "The time is in HR 229."}
-  229: {since: 0x26, field: OfflineTimeout, unit: "h", scale: 0.1, decimals: 1, rating: high, range: {write: "1-65535"}, default: 360, needs: "HR 226 bit 6", note: "360 is 36 hours. EG4's name for it is HOLD_OFFLINE_TIMEOUT. Which port's requests count isn't traced."}
+  226 b6: {since: 0x26, field: OfflineTimeoutEn, unit: "bool", rating: low, range: {write: "0-1"}, note: "The time is in HR 229."}
+  229: {since: 0x26, field: OfflineTimeout, unit: "h", scale: 0.1, decimals: 1, rating: low, range: {write: "1-65535"}, default: 360, needs: "HR 226 bit 6", note: "360 is 36 hours. EG4's name for it is HOLD_OFFLINE_TIMEOUT. Which port's requests count isn't traced."}
   231: {since: 0x2A, field: EPSVoltSet_copy, unit: "V", scale: 1, decimals: 0, rating: high, range: {write: "ignored"}, note: "Reads HR 90. From App 0x1C to 0x27 it is an internal word whose bit 0 is a command."}
   233 b3: {since: 0x21, field: WeeklyScheduleEn, unit: "bool", rating: high, range: {write: "0-1"}, default: 0, note: "The weekly schedule is HR 500-723. Set it before turning this on: a day left empty means that the function is off that day."}
-  233 b4-7: {since: 0x1E, field: DryContactMode, unit: "enum", rating: medium, range: {write: "0-15"}, default: 0, note: "Only modes 2 and 3 were traced. The smart load mode was read in App 0x2A."}
+  233 b4-7: {since: 0x1E, field: DryContactMode, unit: "enum", rating: low, range: {write: "0-15"}, default: 0, note: "Only modes 2 and 3 were traced. The smart load mode was read in App 0x2A."}
   233 b8-9: {since: 0x1E, field: GenPortUse, unit: "enum", rating: low, range: {write: "0-3"}, default: 0, note: "The DSP uses it, by a read of its code."}
   233 b12: {since: 0x21, field: SporadicCharge, unit: "bool", rating: medium, range: {write: "0-1"}, default: 0, note: "EG4's name for it is FUNC_SPORADIC_CHARGE. By how much the stop level varies isn't traced."}
-  238 b0-7: {since: 0x1E, field: LowBatLoadStartHour, unit: "h", scale: 1, decimals: 0, rating: medium, range: {write: "0-23"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
-  238 b8-15: {since: 0x1E, field: LowBatLoadStartMinute, unit: "min", scale: 1, decimals: 0, rating: medium, range: {write: "0-59"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
-  239 b0-7: {since: 0x1E, field: LowBatLoadEndHour, unit: "h", scale: 1, decimals: 0, rating: medium, range: {write: "0-23"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
-  239 b8-15: {since: 0x1E, field: LowBatLoadEndMinute, unit: "min", scale: 1, decimals: 0, rating: medium, range: {write: "0-59"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
-  240: {since: 0x1E, field: LowBatLoadPower, unit: "kW", scale: 0.1, decimals: 1, rating: medium, range: {write: "0-255"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
-  248-250: {since: 0x1E, field: MeterCTAmps, unit: "A", scale: 1, decimals: 0, rating: medium, range: {write: "0-6000"}, needs: "HR 1 bits 1-2 = 1", note: "Phases A, B and C. Write HR 248-251 together with function 0x10. The inverter passes them on to the meter and answers with an error until the meter has taken them, so send the same write again. A read gives 0."}
-  251: {since: 0x1E, field: MeterCTDirection, unit: "bits", rating: medium, range: {write: "32-39"}, needs: "HR 1 bits 1-2 = 1", note: "Bits 0-2 are phases A-C, and bit 5 must be set, so 32 to 39. Written together with HR 248-250. A read gives 0."}
-  252: {since: 0x1E, field: BreakerRating, unit: "A", scale: 1, decimals: 0, rating: medium, range: {write: "50-5000"}, default: 5000, note: "Only the parallel master uses it, with DSP 0x1E or later. The default was 240 before App 0x23, and up to 65535 was taken before 0x25. ⚠️ Set it on an upgraded unit by the real breaker: the default never limits."}
+  238 b0-7: {since: 0x1E, field: LowBatLoadStartHour, unit: "h", scale: 1, decimals: 0, rating: low, range: {write: "0-23"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
+  238 b8-15: {since: 0x1E, field: LowBatLoadStartMinute, unit: "min", scale: 1, decimals: 0, rating: low, range: {write: "0-59"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
+  239 b0-7: {since: 0x1E, field: LowBatLoadEndHour, unit: "h", scale: 1, decimals: 0, rating: low, range: {write: "0-23"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
+  239 b8-15: {since: 0x1E, field: LowBatLoadEndMinute, unit: "min", scale: 1, decimals: 0, rating: low, range: {write: "0-59"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
+  240: {since: 0x1E, field: LowBatLoadPower, unit: "kW", scale: 0.1, decimals: 1, rating: low, range: {write: "0-255"}, default: 0, needs: "HR 233 bits 4-7 = 2"}
+  248-250: {since: 0x1E, field: MeterCTAmps, unit: "A", scale: 1, decimals: 0, rating: high, range: {write: "0-6000"}, needs: "HR 1 bits 1-2 = 1", note: "Phases A, B and C. Write HR 248-251 together with function 0x10. The inverter passes them on to the meter and answers with an error until the meter has taken them, so send the same write again. A read gives 0."}
+  251: {since: 0x1E, field: MeterCTDirection, unit: "bits", rating: high, range: {write: "32-39"}, needs: "HR 1 bits 1-2 = 1", note: "Bits 0-2 are phases A-C, and bit 5 must be set, so 32 to 39. Written together with HR 248-250. A read gives 0."}
+  252: {since: 0x1E, field: BreakerRating, unit: "A", scale: 1, decimals: 0, rating: low, range: {write: "50-5000"}, default: 5000, note: "Only the parallel master uses it, with DSP 0x1E or later. The default was 240 before App 0x23, and up to 65535 was taken before 0x25. ⚠️ Set it on an upgraded unit by the real breaker: the default never limits."}
   253: {since: 0x1E, field: RecoveryThresholdSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "5-80"}, default: 5, note: "Used from App 0x2A; before it is only stored, and the margin is 5 %. It applies to forced discharge, the off-grid cutoff, AC charge and the system charge limit."}
   254: {since: 0x1E, field: RecoveryThresholdVolt, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "20-100"}, default: 20, note: "Used from App 0x2A; before it is only stored, and the margin is 2.0 V. From 0x2A it also sets how far the start and stop voltages of AC charge must be apart."}
   256 b0-7: {since: 0x20, field: GenT1StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, note: "The generator may run only inside a window. The default lets it run all day."}
@@ -29,11 +29,11 @@ HR:
   258 b8-15: {since: 0x20, field: GenT2StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0}
   259 b0-7: {since: 0x20, field: GenT2EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0}
   259 b8-15: {since: 0x20, field: GenT2EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0}
-  260: {since: 0x20, field: PVVoltLimit, unit: "V", scale: 1, decimals: 0, rating: medium, range: {write: "550-595"}, default: 550, note: "Used with DSP 0x20 or later. 595 acts as the old fixed limit of 595 V."}
-  261: {since: 0x26, field: ReducedPowerTime, unit: "min", scale: 2, decimals: 0, rating: medium, range: {write: "0-255"}, default: 45, note: "Used with DSP 0x26 or later, in one operating state. 45 is 90 minutes. Read in the DSP's code: a step is 120 ticks, which are seconds by the counters beside it."}
-  262: {since: 0x21, field: ReservedZero, scale: 1, decimals: 0, rating: high, range: {write: "ignored"}, note: "Any value but 0 is refused. Nothing uses it."}
-  263: {since: 0x2A, field: SelfTestPage, unit: "enum", rating: medium, range: {write: "0-11"}, default: 0, more_values: {0: "off"}, note: "⚠️ Some steps switch relays and the power stage. 11 shows no page."}
-  264-266: {since: 0x27, field: FirstStartDate, rating: medium, range: {write: "ignored"}, note: "Filled from the clock at the first start with blank memory. HR 11 bit 8 clears it, after a check that we haven't traced. App 0x26 answers and reads 0."}
+  260: {since: 0x20, field: PVVoltLimit, unit: "V", scale: 1, decimals: 0, rating: low, range: {write: "550-595"}, default: 550, note: "Used with DSP 0x20 or later. 595 acts as the old fixed limit of 595 V."}
+  261: {since: 0x26, field: ReducedPowerTime, unit: "min", scale: 2, decimals: 0, rating: low, range: {write: "0-255"}, default: 45, note: "Used with DSP 0x26 or later, in one operating state. 45 is 90 minutes. Read in the DSP's code: a step is 120 ticks, which are seconds by the counters beside it."}
+  262: {since: 0x21, field: ReservedZero, scale: 1, decimals: 0, rating: low, range: {write: "ignored"}, note: "Any value but 0 is refused. Nothing uses it."}
+  263: {since: 0x2A, field: SelfTestPage, unit: "enum", rating: low, range: {write: "0-11"}, default: 0, more_values: {0: "off"}, note: "⚠️ Some steps switch relays and the power stage. 11 shows no page."}
+  264-266: {since: 0x27, field: FirstStartDate, rating: low, range: {write: "ignored"}, note: "Filled from the clock at the first start with blank memory. HR 11 bit 8 clears it, after a check that we haven't traced. App 0x26 answers and reads 0."}
   268: {since: 0x25, field: MaxBackFlowCeiling, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "1-255"}, default: 255, note: "A write lowers HR 103 when that is higher."}
   269 b0-7: {since: 0x26, field: OffGridT1StartHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0, needs: "HR 110 bit 14", note: "Inside a window the unit runs off-grid. With the default it does so all day as soon as HR 110 bit 14 is on."}
   269 b8-15: {since: 0x26, field: OffGridT1StartMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0, needs: "HR 110 bit 14"}
@@ -55,7 +55,7 @@ HR:
   280: {since: 0x2A, field: ForcedDischgStopSOCP3, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, default: 20, note: "Not under HR 125."}
   335 b0-3: {since: 0x2A, field: MeterPortUse, unit: "enum", rating: medium, range: {write: "0-15"}, default: 0, note: "Codes 1 and 2 have no known use. As a production meter, only its energy totals are read (IR 252-255)."}
   335 b4-15: {since: 0x2A, field: HoldWord335_b4_15, rating: low, range: {write: "0-4095"}, default: 0, note: "Stored. A factory reset clears bits 4 and 5. No use was found."}
-  336: {since: 0x27, field: NormalRampRate, unit: "%/s", scale: 0.1, decimals: 1, rating: medium, range: {write: "1-1000"}, default: 1000, note: "Used with DSP 0x27 or later. The unit comes from reading its code. EG4's name for it is HOLD_NORMAL_RAMP_RATE."}
+  336: {since: 0x27, field: NormalRampRate, unit: "%/s", scale: 0.1, decimals: 1, rating: low, range: {write: "1-1000"}, default: 1000, note: "Used with DSP 0x27 or later. The unit comes from reading its code. EG4's name for it is HOLD_NORMAL_RAMP_RATE."}
   337: {since: 0x2A, field: ChgFirstPowerP2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
   338: {since: 0x2A, field: ChgFirstPowerP3, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
   339: {since: 0x2A, field: ChgFirstStopVoltP2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "480-590"}, default: 560, note: "It starts again HR 254 lower."}
@@ -140,43 +140,43 @@ HR:
   674+8k x7 b8-15: {since: 0x21, field: WeekPeakShavingStartMinute2, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
   675+8k x7 b0-7: {since: 0x21, field: WeekPeakShavingEndHour2, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, needs: "HR 233 bit 3"}
   675+8k x7 b8-15: {since: 0x21, field: WeekPeakShavingEndMinute2, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, needs: "HR 233 bit 3"}
-  1000: {since: 0x2A, field: ArcBoardBrand, unit: "enum", rating: medium, range: {write: "1-2"}, note: "The inverter finds the brand by itself. A write also sets HR 180 to that brand's default. That brand 1 is Fonrich is from EG4's names."}
-  1001 b0: {since: 0x2A, field: ArcBoardTakesSettings, unit: "bool", rating: medium, range: {write: "none"}}
-  1001 b1-2: {since: 0x2A, field: ArcBoardSettingsState, unit: "enum", rating: medium, range: {write: "none"}}
-  1002: {since: 0x2A, field: ArcBoardSoftware, scale: 1, decimals: 0, rating: medium, range: {write: "none"}}
-  1003: {since: 0x2A, field: ArcBoardAlgorithm, scale: 1, decimals: 0, rating: medium, range: {write: "none"}}
-  1004-1017: {since: 0x2A, field: ArcBoardSettings, unit: "raw", rating: medium, range: {write: "0-65535"}, note: "Write all 14 together with function 0x10. ⚠️ They change how arcs are detected. EG4 calls them HOLD_FONRICH_AFCI_OTA_0 to 13."}
-  1018: {since: 0x2A, field: ArcBoardSettings_echo, unit: "raw", rating: medium, range: {write: "none"}}
-  1020: {since: 0x2A, field: ArcRecordEvents, unit: "count", scale: 1, decimals: 0, rating: medium, range: {write: "1-255"}, default: 1, note: "Only with a brand 2 board."}
-  1100: {since: 0x27, field: DspConsoleTrigSource, unit: "raw", rating: medium, range: {write: "0-99"}, default: 0}
-  1101: {since: 0x27, field: DspConsoleTrigMode, unit: "raw", rating: medium, range: {write: "1-4"}, default: 1}
-  1102: {since: 0x27, field: DspConsoleTrigSign, unit: "raw", rating: medium, range: {write: "0-1"}, default: 0}
-  1103: {since: 0x27, field: DspConsoleTrigLevel, unit: "raw", rating: medium, range: {write: "0-65535"}, default: 0}
-  1104-1107: {since: 0x27, field: DspConsoleSignals, unit: "raw", rating: medium, range: {write: "0-99"}, default: 0}
-  1108: {since: 0x27, field: DspConsoleDivider, unit: "raw", rating: medium, range: {write: "0-500"}, default: 1}
-  1109: {since: 0x27, field: DspConsoleSamples, unit: "raw", rating: medium, range: {write: "0-500"}, default: 500}
-  1110: {since: 0x27, field: DspConsoleReadChannel, unit: "raw", rating: medium, range: {write: "1-4"}, default: 1}
-  1111: {since: 0x27, field: DspConsoleParamNumber, unit: "raw", rating: medium, range: {write: "0-99"}, note: "⚠️ Refused until an unlock number is in HR 1115. Never write it: it changes control values of the running power stage."}
-  1112: {since: 0x27, field: DspConsoleParamValue, unit: "raw", rating: medium, range: {write: "0-9999"}, note: "⚠️ Refused until an unlock number is in HR 1115. Never write it."}
-  1113: {since: 0x27, field: DspConsolePage, unit: "raw", rating: medium, range: {write: "0-126"}, default: 49}
-  1114: {since: 0x27, field: DspConsoleSend, unit: "raw", rating: medium, range: {write: "0-3"}, default: 0, more_values: {0: "none", 1: "status page", 2: "recording set-up", 3: "read back a channel"}, note: "4 (change an internal value) is taken only when unlocked. The answer is read with Modbus function 0x07. Needs a DSP with link version 3."}
-  1115: {since: 0x27, field: DspConsoleUnlock, unit: "raw", rating: medium, range: {write: "0-65535"}, default: 0, note: "⚠️ Leave it at 0."}
-  1116: {since: 0x2A, field: DspConsoleState, unit: "raw", rating: medium, range: {write: "none"}}
+  1000: {since: 0x2A, field: ArcBoardBrand, unit: "enum", rating: low, range: {write: "1-2"}, note: "The inverter finds the brand by itself. A write also sets HR 180 to that brand's default. That brand 1 is Fonrich is from EG4's names."}
+  1001 b0: {since: 0x2A, field: ArcBoardTakesSettings, unit: "bool", rating: low, range: {write: "none"}}
+  1001 b1-2: {since: 0x2A, field: ArcBoardSettingsState, unit: "enum", rating: low, range: {write: "none"}}
+  1002: {since: 0x2A, field: ArcBoardSoftware, scale: 1, decimals: 0, rating: low, range: {write: "none"}}
+  1003: {since: 0x2A, field: ArcBoardAlgorithm, scale: 1, decimals: 0, rating: low, range: {write: "none"}}
+  1004-1017: {since: 0x2A, field: ArcBoardSettings, unit: "raw", rating: low, range: {write: "0-65535"}, note: "Write all 14 together with function 0x10. ⚠️ They change how arcs are detected. EG4 calls them HOLD_FONRICH_AFCI_OTA_0 to 13."}
+  1018: {since: 0x2A, field: ArcBoardSettings_echo, unit: "raw", rating: low, range: {write: "none"}}
+  1020: {since: 0x2A, field: ArcRecordEvents, unit: "count", scale: 1, decimals: 0, rating: low, range: {write: "1-255"}, default: 1, note: "Only with a brand 2 board."}
+  1100: {since: 0x27, field: DspConsoleTrigSource, unit: "raw", rating: low, range: {write: "0-99"}, default: 0}
+  1101: {since: 0x27, field: DspConsoleTrigMode, unit: "raw", rating: low, range: {write: "1-4"}, default: 1}
+  1102: {since: 0x27, field: DspConsoleTrigSign, unit: "raw", rating: low, range: {write: "0-1"}, default: 0}
+  1103: {since: 0x27, field: DspConsoleTrigLevel, unit: "raw", rating: low, range: {write: "0-65535"}, default: 0}
+  1104-1107: {since: 0x27, field: DspConsoleSignals, unit: "raw", rating: low, range: {write: "0-99"}, default: 0}
+  1108: {since: 0x27, field: DspConsoleDivider, unit: "raw", rating: low, range: {write: "0-500"}, default: 1}
+  1109: {since: 0x27, field: DspConsoleSamples, unit: "raw", rating: low, range: {write: "0-500"}, default: 500}
+  1110: {since: 0x27, field: DspConsoleReadChannel, unit: "raw", rating: low, range: {write: "1-4"}, default: 1}
+  1111: {since: 0x27, field: DspConsoleParamNumber, unit: "raw", rating: low, range: {write: "0-99"}, note: "⚠️ Refused until an unlock number is in HR 1115. Never write it: it changes control values of the running power stage."}
+  1112: {since: 0x27, field: DspConsoleParamValue, unit: "raw", rating: low, range: {write: "0-9999"}, note: "⚠️ Refused until an unlock number is in HR 1115. Never write it."}
+  1113: {since: 0x27, field: DspConsolePage, unit: "raw", rating: low, range: {write: "0-126"}, default: 49}
+  1114: {since: 0x27, field: DspConsoleSend, unit: "raw", rating: low, range: {write: "0-3"}, default: 0, more_values: {0: "none", 1: "status page", 2: "recording set-up", 3: "read back a channel"}, note: "4 (change an internal value) is taken only when unlocked. The answer is read with Modbus function 0x07. Needs a DSP with link version 3."}
+  1115: {since: 0x27, field: DspConsoleUnlock, unit: "raw", rating: low, range: {write: "0-65535"}, default: 0, note: "⚠️ Leave it at 0."}
+  1116: {since: 0x2A, field: DspConsoleState, unit: "raw", rating: low, range: {write: "none"}}
 IR:
-  152: {since: 0x2A, field: ArcEventCount, unit: "count", scale: 1, decimals: 0, rating: medium, note: "On App 0x25-0x27 this register is the DSP's highest arc value of input 4 (AFCI_MaxArcCH4), as on 0x0A."}
+  152: {since: 0x2A, field: ArcEventCount, unit: "count", scale: 1, decimals: 0, rating: low, note: "On App 0x25-0x27 this register is the DSP's highest arc value of input 4 (AFCI_MaxArcCH4), as on 0x0A."}
   210: {since: 0x26, field: QuickChargeRemaining, unit: "s", scale: 1, decimals: 0, rating: high, note: "HR 234 falls by 1 a minute with it. At 0, HR 233 bit 0 turns itself off."}
-  231 b0-7: {since: 0x2A, field: GenStartReason, unit: "enum", rating: medium}
-  231 b8-15: {since: 0x2A, field: GenStopReason, unit: "enum", rating: medium}
+  231 b0-7: {since: 0x2A, field: GenStartReason, unit: "enum", rating: low}
+  231 b8-15: {since: 0x2A, field: GenStopReason, unit: "enum", rating: low}
   232: {since: 0x1F, field: Psmart, unit: "W", scale: 1, decimals: 0, rating: high, note: "0 on older firmware."}
-  240 b0: {since: 0x2A, field: ArcRecordStored, unit: "bool", rating: medium}
-  240 b1: {since: 0x2A, field: ArcRecordTriggered, unit: "bool", rating: medium}
-  240 b2: {since: 0x2A, field: ArcRecordReading, unit: "bool", rating: medium}
+  240 b0: {since: 0x2A, field: ArcRecordStored, unit: "bool", rating: low}
+  240 b1: {since: 0x2A, field: ArcRecordTriggered, unit: "bool", rating: low}
+  240 b2: {since: 0x2A, field: ArcRecordReading, unit: "bool", rating: low}
   252: {since: 0x2A, field: MeterExportTotal, unit: "kWh", scale: 0.1, decimals: 1, rating: medium, note: "Filled only while HR 335 bits 0-3 are 3 (production meter). Which direction is which was read from the meter's own register list, not measured."}
   254: {since: 0x2A, field: MeterImportTotal, unit: "kWh", scale: 0.1, decimals: 1, rating: medium, note: "Filled only while HR 335 bits 0-3 are 3 (production meter). Which direction is which was read from the meter's own register list, not measured."}
-  1000: {since: 0x2A, field: SelfTestPageShown, scale: 1, decimals: 0, rating: high}
-  1001: {since: 0x2A, field: SelfTestStep, scale: 1, decimals: 0, rating: high}
-  1002: {since: 0x2A, field: SelfTestResult, unit: "enum", rating: high}
-  1003: {since: 0x2A, field: SelfTestReasons, unit: "bits", rating: medium}
+  1000: {since: 0x2A, field: SelfTestPageShown, scale: 1, decimals: 0, rating: low}
+  1001: {since: 0x2A, field: SelfTestStep, scale: 1, decimals: 0, rating: low}
+  1002: {since: 0x2A, field: SelfTestResult, unit: "enum", rating: low}
+  1003: {since: 0x2A, field: SelfTestReasons, unit: "bits", rating: low}
   1004-1026: {since: 0x2A, field: SelfTestValues, unit: "raw", rating: low, note: "What each word holds depends on the step (IR 1001); docs/76 lists them. Powers in 0.1 kW, voltages in 0.1 V, frequencies in 0.01 Hz. 1019-1026 are always 0."}
 # App 0x1B has these numbers already: better entries, or first ones for not_assessed. Not version-only, so drop `since` when merging.
 fields:

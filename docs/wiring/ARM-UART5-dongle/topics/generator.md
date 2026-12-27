@@ -128,7 +128,7 @@ in [`diagnostics`](diagnostics.md).
 | IR 122 | GenFreq | Hz | 0.01 | 2 (HMI shows 1) | yes | very high | yes (area 6, generator Hz (generator branch)) |
 | IR 123 | UptimeSeconds | s | 1 | 0 | no | medium | no |
 | IR 124 | StatusBytes | bits | — | — | no | low | no |
-| IR 125/126 | ArmFlags | bits | — | — | no | medium | no |
+| IR 125/126 | ArmFlags | bits | — | — | no | low | no |
 | IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 | IR 195 | GenVoltL1N | V | 0.1 | 1 | no | high | no |
 | IR 196 | GenVoltL2N | V | 0.1 | 1 | no | high | no |
@@ -516,9 +516,9 @@ EG4 Connect lists these for the 18kPV, but `FAAB-1Bxx` doesn't serve them: they 
 |---|---|---|---|---|---|---|---|
 | IR 121 | GenVolt | V | 0.1 | 1 | no | very high | no (LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM) |
 | IR 122 | GenFreq | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 8 (grid/generator), page 6; LCD traced) |
-| IR 123 | UptimeSeconds | s | 1 | 0 | no | medium | no |
+| IR 123 | UptimeSeconds | s | 1 | 0 | no | low | no |
 | IR 124 | StatusBytes | bits | — | — | no | low | no |
-| IR 125/126 | ArmFlags | bits | — | — | no | medium | no |
+| IR 125/126 | ArmFlags | bits | — | — | no | low | no |
 | IR 126 b8 | ACFirstActive | — | — | — | no | high (user override) | no |
 | IR 195 | GenVoltL1N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 4; Gen1 V; LCD traced) |
 | IR 196 | GenVoltL2N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 5; Gen2 V; LCD traced) |

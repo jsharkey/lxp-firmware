@@ -75,9 +75,9 @@ IR:
     }}
   65: {field: Tradiator1, unit: °C, scale: 1, decimals: 0, rating: very high, traced: true, note: "The I/O board, T1 on the HMI and in the manual."}
   66: {field: Tradiator2, unit: °C, scale: 1, decimals: 0, rating: very high, traced: true, note: "The motherboard, T2 on the HMI and in the manual."}
-  68: {field: Uart4Status, rating: medium}
+  68: {field: Uart4Status, rating: low}
   69: {field: RunningTime, unit: s, scale: 1, decimals: 0, rating: medium, note: "Counts only in operating states 3 and up, so not in standby, fault or firmware update."}
-  76: {field: StatusBits76, rating: medium, note: "Bit 0: the key test has started, bit 1: it passed. Bit 2 finished, bit 3 passed: a factory test of two units in parallel. It isn't a grid self-test."}
+  76: {field: StatusBits76, rating: low, note: "Bit 0: the key test has started, bit 1: it passed. Bit 2 finished, bit 3 passed: a factory test of two units in parallel. It isn't a grid self-test."}
   77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, home: "area 6, pylon / generator icon", note: "The path from a live generator input isn't traced end to end."}
   77 b1: {field: ACCoupleFlow, unit: bool, rating: high}
   77 b2: {field: ACCoupleActive, unit: bool, rating: high, traced: true, home: "shows the AC-couple block", note: "Enabled (HR 179 bit 11) and engaged."}
@@ -120,7 +120,7 @@ IR:
   122: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 6, generator Hz (generator branch)"}
   123: {field: UptimeSeconds, unit: s, scale: 1, decimals: 0, rating: medium}
   124: {field: StatusBytes, unit: bits, rating: low}
-  125: {field: ArmFlags, unit: bits, rating: medium}
+  125: {field: ArmFlags, unit: bits, rating: low}
   126 b8: {field: ACFirstActive, rating: medium, override: high}
   127: {field: EPSVoltL1N, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
   128: {field: EPSVoltL2N, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
@@ -148,7 +148,7 @@ IR:
   152: {field: AFCI_MaxArcCH4, unit: raw, scale: 1, decimals: 0, rating: medium}
   153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: high, home: "AC-couple block W, while IR 77 bit 2", note: "The filtered inbound power of the Smart Load port. 0 unless AC couple is enabled and engaged (IR 77 bit 2). Not checked on a real unit yet."}
   170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: medium, override: low, note: "Not the house figure of the home screen, so don't publish it: the owner's decision. Peps plus the on-grid load, minus the AC-couple inflow."}
-  174: {field: StatusBits174, rating: medium, note: "Bit 15 is set at boot. Bit 8 copies an internal flag."}
+  174: {field: StatusBits174, rating: low, note: "Bit 15 is set at boot. Bit 8 copies an internal flag."}
   193: {field: VgridL1N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
   194: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
   195: {field: GenVoltL1N, unit: V, scale: 0.1, decimals: 1, rating: high, note: "No screen shows it."}
@@ -157,7 +157,7 @@ IR:
   210: {field: QuickChargeRemaining, unit: s, scale: 1, decimals: 0, rating: high}
   211: {field: Peps_port, unit: W, scale: 1, decimals: 0, rating: high}
   212: {field: Pgrid_side, unit: W, scale: 1, decimals: 0, rating: high}
-  213: {field: UpdateProgress, unit: bits, rating: medium}
+  213: {field: UpdateProgress, unit: bits, rating: low}
   232: {field: Psmart, unit: W, scale: 1, decimals: 0, rating: high, traced: true, note: "Filtered. 0 unless Smart Load is engaged (IR 77 bit 4). Never more than the total port output."}
   233: {field: Eaccouple_day, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Not checked on a real unit yet."}
   234: {field: Eaccouple_all, unit: kWh, scale: 0.1, decimals: 1, rating: high, note: "Not checked on a real unit yet."}
@@ -165,7 +165,7 @@ IR:
   401+6k x20: {field: FaultHistTime2, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 1-4."}
   402+6k x20: {field: FaultHistTime3, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 1-4."}
   403+6k x20: {field: FaultHistCode, scale: 1, decimals: 0, rating: high, traced: true, note: "The unit's own screen shows the records: Notice > Record, pages 1-4."}
-  404-405+6k x20: {field: FaultHistSpare, scale: 1, decimals: 0, rating: medium}
+  404-405+6k x20: {field: FaultHistSpare, scale: 1, decimals: 0, rating: low}
   523-524: {field: EngineeringWord, rating: low}
   525-526: {field: PpvInternal, unit: W, scale: 1, decimals: 0, rating: low, note: "IR 525 is PV1, IR 526 PV2."}
   527: {field: PoutTotal, unit: W, scale: 1, decimals: 0, rating: low}
@@ -202,18 +202,18 @@ IR:
   589, 594-595, 597: {field: EngineeringWord, rating: low}
   583: {field: EngineeringWord, rating: low}
   564-567: {field: BatMakerName, unit: ASCII, rating: medium}
-  590-593: {field: FanDuty, unit: "%", scale: 1, decimals: 0, rating: medium}
-  598: {field: GenChargeFlags, unit: bits, rating: medium}
+  590-593: {field: FanDuty, unit: "%", scale: 1, decimals: 0, rating: low}
+  598: {field: GenChargeFlags, unit: bits, rating: low}
   554: {field: VbusN, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
   568-576: {field: MeterRaw, rating: low, note: "Voltages and currents in 0.1 V and 0.1 A, powers in W. Always 0 without such a meter."}
   582: {field: ExitReason1, scale: 1, decimals: 0, rating: high, traced: true}
-  600-603: {field: StopBits, unit: bits, rating: medium}
+  600-603: {field: StopBits, unit: bits, rating: low}
   604-899: {field: DspDebugTable, rating: low, note: "IR 604 counts faults since the DSP started. IR 628-631 are inverter and battery power in 0.1 W. The words are refreshed every 16 s, and IR 700-899 are always 0."}
   1000+6k x20: {field: WarnHistTime1, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte year - 2000, high byte month. The unit's own screen shows the records: Notice > Record, pages 5-8."}
   1001+6k x20: {field: WarnHistTime2, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 5-8."}
   1002+6k x20: {field: WarnHistTime3, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 5-8."}
   1003+6k x20: {field: WarnHistCode, scale: 1, decimals: 0, rating: high, traced: true, note: "The unit's own screen shows the records: Notice > Record, pages 5-8."}
-  1004-1005+6k x20: {field: WarnHistSpare, scale: 1, decimals: 0, rating: medium}
+  1004-1005+6k x20: {field: WarnHistSpare, scale: 1, decimals: 0, rating: low}
   5000+30k x4: {field: PackProtection, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here."}
   5001+30k x4: {field: PackAlarm, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Bits: 1 overvoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high, 11 pack not answering (newer packs). Newer EG4 packs set bit 2 together with bit 1 on overvoltage, and no EG4 pack reports undervoltage. On older packs a voltage warning also sets bit 3."}
   5002+30k x4: {field: PackStatus, unit: bits, scale: 1, decimals: 0, rating: medium, note: "Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count."}
@@ -408,7 +408,7 @@ HR:
   164: {field: BatLowSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-100, manual: 0-90, write: 0-100, site: 0-90, app: 0-90}, default: 20, note: "Raises the low-battery warning, IR 14 bit 5. App 0x03-0x04 accept at most 90."}
   168: {field: ACChgBatCurrent, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-250, manual: 0-250, write: 0-250, site: 0-250, app: 0-140}, default: 30, note: "The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once."}
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {screen: 400-580, write: 400-580, site: 400-560, app: 400-560}, default: 420, note: "The manual gives no range."}
-  170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: medium, default: 0, note: "⚠️ Don't write it. Any value but 0 switches the manual test mode on by itself, and it stays on until a restart, even after 0 is written. Bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6 (the fans)."}
+  170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, default: 0, note: "⚠️ Don't write it. Any value but 0 switches the manual test mode on by itself, and it stays on until a restart, even after 0 is written. Bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6 (the fans)."}
   176:
     {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {screen: 0-240, manual: 0-240, write: 0-240, parallel: 0-9990}, default: 240, since: 0x07,
      older: {versions: 0x03-0x06, unit: W, scale: 1, range: {write: 0-24000}, default: 24000},
@@ -457,11 +457,11 @@ HR:
   226 b3: {field: RunWithoutGrid, unit: bool, rating: unused, range: {write: 0-1}, default: 0, note: "Stored, but nothing uses it."}
   226 b4: {field: NPEConnectInner, unit: bool, rating: high, traced: true, range: {write: 0-1, screen: 0-1}, default: 0}
   226 b5: {field: ForceStandby, unit: bool, rating: low, range: {write: 0-1}}
-  226 b6: {field: OfflineTimeoutEn, unit: bool, rating: medium, range: {write: 0-1}, note: "The time is in HR 229."}
+  226 b6: {field: OfflineTimeoutEn, unit: bool, rating: low, range: {write: 0-1}, note: "The time is in HR 229."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: medium, range: {write: 0-1, screen: 0-1}, default: 0, note: "Starts a 20-minute generator charge and clears itself. It isn't saved."}
   227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 10-101, screen: 10-101, site: 10-101, app: 10-101}, default: 101, note: "On lithium the App stops charging at the limit (IR 95 bit 0 goes off)."}
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, screen: 400-595, site: 400-595, app: 400-595}, default: 595, note: "On lithium the App stops charging at the limit (IR 95 bit 0 goes off). Don't write it before App 0x07: only the low byte is stored, and that blocks charging until the next start."}
-  229: {field: OfflineTimeout, unit: h, scale: 0.1, decimals: 1, rating: medium, default: 360, needs: HR 226 bit 6, note: "How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours."}
+  229: {field: OfflineTimeout, unit: h, scale: 0.1, decimals: 1, rating: low, default: 360, needs: HR 226 bit 6, note: "How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours."}
   234: {field: QuickChargeMinutes, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-65535}, default: 0, note: "Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, screen: 0-999, site: 1-255}, default: 0, screen_wider: true, note: "The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. The DSP never uses it."}
   246 b0: {field: Fan3Slope, unit: bool, rating: unused, range: {write: 0-1}, default: 1, note: "The fan task never reads it, and no screen shows it."}
@@ -481,12 +481,12 @@ HR:
   259 b0-7: {field: GenT2EndHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
   259 b8-15: {field: GenT2EndMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
   255: {field: HoldWord255, scale: 1, decimals: 0, rating: unused, default: 0, note: "Refuses every write, and nothing reads it."}
-  600: {field: ClearExitReasons, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "IR 600-603 stay as they are."}
-  602: {field: AFCIChannelMask, unit: bits, rating: medium, range: {write: 1-15}, default: 10, note: "Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm."}
-  603: {field: FreqSelfAdaptEn, unit: bool, rating: medium, range: {write: 0-1}, note: "⚠️ The other way round than its name: 0 lets the output frequency (HR 91) follow a 50 or 60 Hz grid, 1 keeps it as set."}
+  600: {field: ClearExitReasons, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "IR 600-603 stay as they are."}
+  602: {field: AFCIChannelMask, unit: bits, rating: low, range: {write: 1-15}, default: 10, note: "Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm."}
+  603: {field: FreqSelfAdaptEn, unit: bool, rating: low, range: {write: 0-1}, note: "⚠️ The other way round than its name: 0 lets the output frequency (HR 91) follow a 50 or 60 Hz grid, 1 keeps it as set."}
   604: {field: FanSpeedManual, unit: "%", scale: 1, decimals: 0, rating: low, range: {write: 0-100}, default: 0, note: "0 is automatic. All five fan outputs follow it."}
   605: {field: OutputPhaseOrder, unit: enum, rating: low, range: {write: 0-1}, note: "No effect at 120/240 V."}
-  606: {field: BatWarningBuzzerEn, unit: bool, rating: medium, range: {write: 0-255}, note: "Bit 0 makes the unit beep while warning W026 (battery voltage low) is on: for up to 30 s. The other bits do nothing. Needs the buzzer on (HR 110 bit 7)."}
+  606: {field: BatWarningBuzzerEn, unit: bool, rating: low, range: {write: 0-255}, note: "Bit 0 makes the unit beep while warning W026 (battery voltage low) is on: for up to 30 s. The other bits do nothing. Needs the buzzer on (HR 110 bit 7)."}
   607: {field: HoldWord607, rating: low, range: {write: 0-1}, note: "The same bit as HR 17 bit 2. Goes to the DSP, which never tests it."}
   608: {field: HoldWord608, rating: unused, range: {write: 0-200}, default: 50, note: "Stored, but nothing uses it."}
   609: {field: HoldWord609, rating: unused, range: {write: 0-1}, note: "Stored, but nothing uses it."}

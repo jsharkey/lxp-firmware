@@ -2723,8 +2723,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 1 bits | — | — | — | — | — | 0 | medium | 6 | ⚠️ Don't write it. Any value but 0 switches the manual test mode on by itself, and it stays on until a restart, even after 0 is written. Bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6 (the fans). |
-| 18kPV | 1 bits | — | — | — | — | any value; not stored | — | medium | 6 | For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused. |
+| 12000XP | 1 bits | — | — | — | — | — | 0 | low | 6 | ⚠️ Don't write it. Any value but 0 switches the manual test mode on by itself, and it stays on until a restart, even after 0 is written. Bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6 (the fans). |
+| 18kPV | 1 bits | — | — | — | — | any value; not stored | — | low | 6 | For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused. |
 | 6000XP | 1 bits | — | — | — | — | 0-65535 | 0 | low | 6 | ⚠️ Don't write it. Any value but 0 switches the manual test mode on by itself, and it stays on until a restart, even after 0 is written. Bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6 (the fans). |
 | XR 60 | 1 bits | — | — | — | — | read-only | 0 | low | — | What uses it isn't traced. |
 | GridBOSS | bits | — | — | — | — | 0-65535 | 0 | low | — | ⚠️ Works only in the factory test (HR 18): bit 0 closes the grid relay, bit 1 the generator relay, and 3 closes both. |
@@ -3544,7 +3544,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | — | — | — | — | — | 0-65535 | 0 | high | 6 | Typed on the screen, it opens a protected page. Anyone on the Modbus port can read it. |
+| 18kPV | — | — | — | — | — | 0-65535 | 0 | medium | 6 | Typed on the screen, it opens a protected page. Anyone on the Modbus port can read it. |
 
 ## HR 225: Generator remote start
 
@@ -3602,8 +3602,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | bool | — | — | — | — | 0-1 | — | medium | 3 | The time is in HR 229. |
-| 6000XP | bool | — | — | — | — | 0-1 | — | medium | 3 | The time is in HR 229. |
+| 12000XP | bool | — | — | — | — | 0-1 | — | low | 3 | The time is in HR 229. |
+| 6000XP | bool | — | — | — | — | 0-1 | — | low | 3 | The time is in HR 229. |
 
 ## HR 226 b15: Generator quick charge, start
 
@@ -3677,8 +3677,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | 0.1 h | — | — | — | — | — | 360 | medium | 6 | Needs HR 226 bit 6. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. |
-| 6000XP | 0.1 h | — | — | — | — | 1-65535 | 360 | medium | 6 | Needs HR 226 bit 6. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. |
+| 12000XP | 0.1 h | — | — | — | — | — | 360 | low | 6 | Needs HR 226 bit 6. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. |
+| 6000XP | 0.1 h | — | — | — | — | 1-65535 | 360 | low | 6 | Needs HR 226 bit 6. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. |
 
 ## HR 229 b0-3: Smart load enable (ports 1-4)
 
@@ -3761,9 +3761,9 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 min | — | — | — | — | 0-65535 | 0 | high | 6 | Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds. |
-| 18kPV | 1 min | — | — | — | 0-65535 | 0-65535 | 0 | high | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A). |
+| 18kPV | 1 min | — | — | — | 0-65535 | 1-65535 | 0 | high | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A). |
 | 6000XP | 1 min | — | — | — | — | 0-65535 | 0 | high | 6 | Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds. |
-| XR 60 | 1 min | — | — | — | 0-65535 | 0-65535 | 0 | high | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off. |
+| XR 60 | 1 min | — | — | — | 0-65535 | 1-65535 | 0 | high | 5 | Needs HR 233 bit 0. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off. |
 
 ## HR 234, 236, 238, 240: Smart load start voltage
 
@@ -3814,7 +3814,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 V | — | — | — | — | 0-65535 | 300 | medium | — | Used with DSP 0x1B or later; before, the limit was 30.0 V. ⚠️ A write is not checked. |
+| 18kPV | 0.1 V | — | — | — | — | 0-65535 | 300 | low | — | Used with DSP 0x1B or later; before, the limit was 30.0 V. ⚠️ A write is not checked. |
 
 ## HR 242-245 b0-7: AC couple start SOC
 
@@ -4291,8 +4291,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | bool | — | — | — | — | 0-1 | 0 | medium | — | IR 600-603 stay as they are. |
-| 6000XP | bool | — | — | — | — | 0-1 | 0 | medium | — | IR 600-603 stay as they are. |
+| 12000XP | bool | — | — | — | — | 0-1 | 0 | low | — | IR 600-603 stay as they are. |
+| 6000XP | bool | — | — | — | — | 0-1 | 0 | low | — | IR 600-603 stay as they are. |
 
 ## HR 601: Battery voltage sampling, disable
 
@@ -4300,7 +4300,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 6000XP | — | — | — | 0-2 | — | — | 0 | medium | — |  |
+| 6000XP | — | — | — | 0-2 | — | — | 0 | low | — |  |
 
 ## HR 602: PV arc-fault channels
 
@@ -4308,8 +4308,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | bits | — | — | — | — | 1-15 | 10 | medium | — | Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm. |
-| 6000XP | bits | — | — | — | — | 1-15 | 10 | medium | — | Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm. |
+| 12000XP | bits | — | — | — | — | 1-15 | 10 | low | — | Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm. |
+| 6000XP | bits | — | — | — | — | 1-15 | 10 | low | — | Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm. |
 
 ## HR 603: Frequency self-adaptation, enable
 
@@ -4317,8 +4317,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | bool | — | — | — | — | 0-1 | — | medium | — | ⚠️ The other way round than its name: 0 lets the output frequency (HR 91) follow a 50 or 60 Hz grid, 1 keeps it as set. |
-| 6000XP | bool | — | — | — | — | 0-1 | 0 | medium | — | ⚠️ The other way round than its name: 0 lets the output frequency (HR 91) follow a 50 or 60 Hz grid, 1 keeps it as set. |
+| 12000XP | bool | — | — | — | — | 0-1 | — | low | — | ⚠️ The other way round than its name: 0 lets the output frequency (HR 91) follow a 50 or 60 Hz grid, 1 keeps it as set. |
+| 6000XP | bool | — | — | — | — | 0-1 | 0 | low | — | ⚠️ The other way round than its name: 0 lets the output frequency (HR 91) follow a 50 or 60 Hz grid, 1 keeps it as set. |
 
 ## HR 604: Fan speed, manual
 
@@ -4346,8 +4346,8 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 12000XP | bool | — | — | — | — | 0-255 | — | medium | — | Bit 0 makes the unit beep while warning W026 (battery voltage low) is on: for up to 30 s. The other bits do nothing. Needs the buzzer on (HR 110 bit 7). |
-| 6000XP | bool | — | — | — | — | 0-255 | 0 | medium | — | Bit 0 makes the unit beep while warning W026 (battery voltage low) is on: for up to 30 s. The other bits do nothing. Needs the buzzer on (HR 110 bit 7). |
+| 12000XP | bool | — | — | — | — | 0-255 | — | low | — | Bit 0 makes the unit beep while warning W026 (battery voltage low) is on: for up to 30 s. The other bits do nothing. Needs the buzzer on (HR 110 bit 7). |
+| 6000XP | bool | — | — | — | — | 0-255 | 0 | low | — | Bit 0 makes the unit beep while warning W026 (battery voltage low) is on: for up to 30 s. The other bits do nothing. Needs the buzzer on (HR 110 bit 7). |
 
 ## HR 607: Unknown switch 607
 

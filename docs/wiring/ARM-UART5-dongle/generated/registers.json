@@ -6482,7 +6482,7 @@
      "register": 68,
      "words": 1,
      "field": "Uart4Status",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -6502,7 +6502,7 @@
      "register": 76,
      "words": 1,
      "field": "StatusBits76",
-     "rating": "medium",
+     "rating": "low",
      "note": "Bit 0: the key test has started, bit 1: it passed. Bit 2 finished, bit 3 passed: a factory test of two units in parallel. It isn't a grid self-test.",
      "high": false
     },
@@ -7032,7 +7032,7 @@
      "words": 2,
      "field": "ArmFlags",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -7348,7 +7348,7 @@
      "register": 174,
      "words": 1,
      "field": "StatusBits174",
-     "rating": "medium",
+     "rating": "low",
      "note": "Bit 15 is set at boot. Bit 8 copies an internal flag.",
      "high": false
     },
@@ -7460,7 +7460,7 @@
      "words": 1,
      "field": "UpdateProgress",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -7685,7 +7685,7 @@
      "field": "FaultHistSpare",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -8112,7 +8112,7 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -8121,7 +8121,7 @@
      "words": 1,
      "field": "GenChargeFlags",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -8179,7 +8179,7 @@
      ],
      "field": "StopBits",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -8674,7 +8674,7 @@
      "field": "WarnHistSpare",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -12619,7 +12619,7 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "low",
      "default": 0,
      "note": "⚠️ Don't write it. Any value but 0 switches the manual test mode on by itself, and it stays on until a restart, even after 0 is written. Bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6 (the fans).",
      "high": false,
@@ -13645,7 +13645,7 @@
      "mask": 64,
      "field": "OfflineTimeoutEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "0-1"
      },
@@ -13736,7 +13736,7 @@
      "unit": "h",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "low",
      "default": 360,
      "needs": "HR 226 bit 6",
      "note": "How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours.",
@@ -14162,7 +14162,7 @@
      "words": 1,
      "field": "ClearExitReasons",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "0-1"
      },
@@ -14181,7 +14181,7 @@
      "words": 1,
      "field": "AFCIChannelMask",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "1-15"
      },
@@ -14200,7 +14200,7 @@
      "words": 1,
      "field": "FreqSelfAdaptEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "0-1"
      },
@@ -14261,7 +14261,7 @@
      "words": 1,
      "field": "BatWarningBuzzerEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "0-255"
      },
@@ -16687,7 +16687,7 @@
      "field": "BatPackGroups",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "low",
      "note": "The groups are of three packs. Bit 8: the battery gave a known name on CAN.",
      "high": false
     },
@@ -22316,7 +22316,7 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "ignored"
      },
@@ -23804,13 +23804,13 @@
      "field": "LCDServicePassword",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
      "note": "Typed on the screen, it opens a protected page. Anyone on the Modbus port can read it.",
-     "high": true,
+     "high": false,
      "tranche": 6,
      "offer": [
       0,
@@ -24035,7 +24035,7 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-65535",
+      "write": "1-65535",
       "app": "0-65535"
      },
      "default": 0,
@@ -24044,7 +24044,7 @@
      "high": true,
      "tranche": 5,
      "offer": [
-      0,
+      1,
       65535
      ]
     },
@@ -24120,7 +24120,7 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "0-65535"
      },
@@ -25396,7 +25396,7 @@
       "unit": "count",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "note": "On App 0x25-0x27 this register is the DSP's highest arc value of input 4 (AFCI_MaxArcCH4), as on 0x0A."
      },
      {
@@ -25423,7 +25423,7 @@
       "since": 42,
       "field": "GenStartReason",
       "unit": "enum",
-      "rating": "medium"
+      "rating": "low"
      },
      {
       "space": "IR",
@@ -25435,7 +25435,7 @@
       "since": 42,
       "field": "GenStopReason",
       "unit": "enum",
-      "rating": "medium"
+      "rating": "low"
      },
      {
       "space": "IR",
@@ -25461,7 +25461,7 @@
       "since": 42,
       "field": "ArcRecordStored",
       "unit": "bool",
-      "rating": "medium"
+      "rating": "low"
      },
      {
       "space": "IR",
@@ -25473,7 +25473,7 @@
       "since": 42,
       "field": "ArcRecordTriggered",
       "unit": "bool",
-      "rating": "medium"
+      "rating": "low"
      },
      {
       "space": "IR",
@@ -25485,7 +25485,7 @@
       "since": 42,
       "field": "ArcRecordReading",
       "unit": "bool",
-      "rating": "medium"
+      "rating": "low"
      },
      {
       "space": "IR",
@@ -25525,7 +25525,7 @@
       "field": "SelfTestPageShown",
       "scale": 1,
       "decimals": 0,
-      "rating": "high"
+      "rating": "low"
      },
      {
       "space": "IR",
@@ -25537,7 +25537,7 @@
       "field": "SelfTestStep",
       "scale": 1,
       "decimals": 0,
-      "rating": "high"
+      "rating": "low"
      },
      {
       "space": "IR",
@@ -25548,7 +25548,7 @@
       "since": 42,
       "field": "SelfTestResult",
       "unit": "enum",
-      "rating": "high"
+      "rating": "low"
      },
      {
       "space": "IR",
@@ -25559,7 +25559,7 @@
       "since": 42,
       "field": "SelfTestReasons",
       "unit": "bits",
-      "rating": "medium"
+      "rating": "low"
      },
      {
       "space": "IR",
@@ -25621,7 +25621,7 @@
       "since": 38,
       "field": "OfflineTimeoutEn",
       "unit": "bool",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-1"
       },
@@ -25638,7 +25638,7 @@
       "unit": "h",
       "scale": 0.1,
       "decimals": 1,
-      "rating": "high",
+      "rating": "low",
       "range": {
        "write": "1-65535"
       },
@@ -25690,7 +25690,7 @@
       "since": 30,
       "field": "DryContactMode",
       "unit": "enum",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-15"
       },
@@ -25743,7 +25743,7 @@
       "unit": "h",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-23"
       },
@@ -25762,7 +25762,7 @@
       "unit": "min",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-59"
       },
@@ -25781,7 +25781,7 @@
       "unit": "h",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-23"
       },
@@ -25800,7 +25800,7 @@
       "unit": "min",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-59"
       },
@@ -25818,7 +25818,7 @@
       "unit": "kW",
       "scale": 0.1,
       "decimals": 1,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-255"
       },
@@ -25838,7 +25838,7 @@
       "unit": "A",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "high",
       "range": {
        "write": "0-6000"
       },
@@ -25854,7 +25854,7 @@
       "since": 30,
       "field": "MeterCTDirection",
       "unit": "bits",
-      "rating": "medium",
+      "rating": "high",
       "range": {
        "write": "32-39"
       },
@@ -25872,7 +25872,7 @@
       "unit": "A",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "50-5000"
       },
@@ -26071,7 +26071,7 @@
       "unit": "V",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "550-595"
       },
@@ -26089,7 +26089,7 @@
       "unit": "min",
       "scale": 2,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-255"
       },
@@ -26106,7 +26106,7 @@
       "field": "ReservedZero",
       "scale": 1,
       "decimals": 0,
-      "rating": "high",
+      "rating": "low",
       "range": {
        "write": "ignored"
       },
@@ -26121,7 +26121,7 @@
       "since": 42,
       "field": "SelfTestPage",
       "unit": "enum",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-11"
       },
@@ -26141,7 +26141,7 @@
       ],
       "since": 39,
       "field": "FirstStartDate",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "ignored"
       },
@@ -26543,7 +26543,7 @@
       "unit": "%/s",
       "scale": 0.1,
       "decimals": 1,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "1-1000"
       },
@@ -28410,7 +28410,7 @@
       "since": 42,
       "field": "ArcBoardBrand",
       "unit": "enum",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "1-2"
       },
@@ -28426,7 +28426,7 @@
       "since": 42,
       "field": "ArcBoardTakesSettings",
       "unit": "bool",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "none"
       }
@@ -28441,7 +28441,7 @@
       "since": 42,
       "field": "ArcBoardSettingsState",
       "unit": "enum",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "none"
       }
@@ -28456,7 +28456,7 @@
       "field": "ArcBoardSoftware",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "none"
       }
@@ -28471,7 +28471,7 @@
       "field": "ArcBoardAlgorithm",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "none"
       }
@@ -28498,7 +28498,7 @@
       "since": 42,
       "field": "ArcBoardSettings",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-65535"
       },
@@ -28513,7 +28513,7 @@
       "since": 42,
       "field": "ArcBoardSettings_echo",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "none"
       }
@@ -28529,7 +28529,7 @@
       "unit": "count",
       "scale": 1,
       "decimals": 0,
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "1-255"
       },
@@ -28545,7 +28545,7 @@
       "since": 39,
       "field": "DspConsoleTrigSource",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-99"
       },
@@ -28560,7 +28560,7 @@
       "since": 39,
       "field": "DspConsoleTrigMode",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "1-4"
       },
@@ -28575,7 +28575,7 @@
       "since": 39,
       "field": "DspConsoleTrigSign",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-1"
       },
@@ -28590,7 +28590,7 @@
       "since": 39,
       "field": "DspConsoleTrigLevel",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-65535"
       },
@@ -28608,7 +28608,7 @@
       "since": 39,
       "field": "DspConsoleSignals",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-99"
       },
@@ -28623,7 +28623,7 @@
       "since": 39,
       "field": "DspConsoleDivider",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-500"
       },
@@ -28638,7 +28638,7 @@
       "since": 39,
       "field": "DspConsoleSamples",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-500"
       },
@@ -28653,7 +28653,7 @@
       "since": 39,
       "field": "DspConsoleReadChannel",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "1-4"
       },
@@ -28668,7 +28668,7 @@
       "since": 39,
       "field": "DspConsoleParamNumber",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-99"
       },
@@ -28683,7 +28683,7 @@
       "since": 39,
       "field": "DspConsoleParamValue",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-9999"
       },
@@ -28698,7 +28698,7 @@
       "since": 39,
       "field": "DspConsolePage",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-126"
       },
@@ -28713,7 +28713,7 @@
       "since": 39,
       "field": "DspConsoleSend",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-3"
       },
@@ -28735,7 +28735,7 @@
       "since": 39,
       "field": "DspConsoleUnlock",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "0-65535"
       },
@@ -28751,7 +28751,7 @@
       "since": 42,
       "field": "DspConsoleState",
       "unit": "raw",
-      "rating": "medium",
+      "rating": "low",
       "range": {
        "write": "none"
       }
@@ -32799,7 +32799,7 @@
      "register": 68,
      "words": 1,
      "field": "Uart4Status",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -32818,7 +32818,7 @@
      "register": 76,
      "words": 1,
      "field": "StatusBits76",
-     "rating": "medium",
+     "rating": "low",
      "note": "Bit 2 finished, bit 3 passed: a factory test of two units in parallel. It isn't a grid self-test.",
      "high": false
     },
@@ -32922,7 +32922,7 @@
      "register": 80,
      "words": 1,
      "field": "BatTypeEcho",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -33057,7 +33057,7 @@
      "words": 1,
      "field": "AppRequest",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "note": "The same bits as on the 12000XP, except bits 5, 6, 10 and 11.",
      "high": false
     },
@@ -33065,13 +33065,27 @@
      "space": "IR",
      "register": 95,
      "words": 1,
+     "mask": 65517,
      "field": "BatStatus_INV",
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
-     "note": "The inverter also clears bit 0 itself, for example when the battery is full.",
+     "note": "Bit 0 also needs SOC below 100 and the system charge limits (HR 227, 228) not reached. App 0x12 keeps it off until the first DSP battery reading and applies the limits at once. App 0x15 does both as the 12000XP does.",
      "high": false
+    },
+    {
+     "space": "IR",
+     "register": 95,
+     "words": 1,
+     "mask": 18,
+     "field": "BatStatus_INV",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "note": "The same as on the 12000XP in every run.",
+     "high": true
     },
     {
      "space": "IR",
@@ -33324,7 +33338,7 @@
      "unit": "s",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -33342,7 +33356,7 @@
      "words": 2,
      "field": "ArmFlags",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -33658,7 +33672,7 @@
      "register": 174,
      "words": 1,
      "field": "StatusBits174",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -33773,7 +33787,7 @@
      "words": 1,
      "field": "UpdateProgress",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -34003,7 +34017,7 @@
      "field": "FaultHistSpare",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -34373,7 +34387,7 @@
      "words": 1,
      "field": "GenChargeFlags",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -34429,7 +34443,7 @@
      ],
      "field": "StopBits",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "note": "For exit reason 2 only.",
      "high": false
     },
@@ -34925,7 +34939,7 @@
      "field": "WarnHistSpare",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "low",
      "high": false
     },
     {
@@ -39744,7 +39758,7 @@
      "mask": 64,
      "field": "OfflineTimeoutEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "0-1"
      },
@@ -39830,7 +39844,7 @@
      "unit": "h",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "1-65535"
      },
@@ -40155,7 +40169,7 @@
      "words": 1,
      "field": "ClearExitReasons",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "0-1"
      },
@@ -40173,7 +40187,7 @@
      "register": 601,
      "words": 1,
      "field": "BatVoltSampleDisable",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "site": "0-2"
      },
@@ -40187,7 +40201,7 @@
      "words": 1,
      "field": "AFCIChannelMask",
      "unit": "bits",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "1-15"
      },
@@ -40206,7 +40220,7 @@
      "words": 1,
      "field": "FreqSelfAdaptEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "0-1"
      },
@@ -40268,7 +40282,7 @@
      "words": 1,
      "field": "BatWarningBuzzerEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "low",
      "range": {
       "write": "0-255"
      },
@@ -42994,7 +43008,7 @@
      "register": 80,
      "words": 1,
      "field": "BatTypeEcho",
-     "rating": "medium",
+     "rating": "low",
      "note": "The other fields are a few version bits.",
      "high": false
     },
@@ -49874,7 +49888,7 @@
      "decimals": 0,
      "rating": "high",
      "range": {
-      "write": "0-65535",
+      "write": "1-65535",
       "app": "0-65535"
      },
      "default": 0,
@@ -49883,7 +49897,7 @@
      "high": true,
      "tranche": 5,
      "offer": [
-      0,
+      1,
       65535
      ]
     },
