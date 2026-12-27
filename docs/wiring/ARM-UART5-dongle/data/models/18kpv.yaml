@@ -377,7 +377,7 @@ HR:
   119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: high, range: {write: -32768..32767, site: -1000..1000, app: -1000..1000}, default: -400, note: "A write takes any word. The Monitor Center allows -1000 to 1000."}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   120 b1-3:
-    {field: ACChargeWaitForStart, unit: enum, rating: high, traced: true, range: {screen: 0-1, write: 0-7, app: 0-2}, default: 0,
+    {field: ACChargeWaitForStart, unit: enum, rating: high, traced: true, range: {screen: 0-1, write: 0-7, app: 0-2}, default: 0, more_values: {2: "in the time windows, once at the start threshold (from App 0x20)"},
      note: "With 0 the battery charges inside the time windows, HR 68-73. With 1 the windows don't count: it charges at any hour, once the start threshold is reached. 2-7 act as 0, but from App 0x20 2 means both, the windows and the start threshold. HR 179 bit 9 picks SOC or voltage."}
   120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: low, range: {write: 0-3}, default: 0, note: "Stored, not shown. HR 179 bit 10 is the discharge page's selector."}
   120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
