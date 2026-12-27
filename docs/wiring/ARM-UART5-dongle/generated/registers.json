@@ -360,12 +360,6 @@
    "topic": "energy",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
-  "VepsT": {
-   "name": "EPS voltage T",
-   "description": "The Modbus PDF's name. No model is known to serve it.",
-   "topic": "off-grid-output",
-   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
-  },
   "FaultCode": {
    "name": "Active faults",
    "description": "One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them.",
@@ -419,7 +413,7 @@
   },
   "ubAutoTestStatus": {
    "name": "Self-test status",
-   "description": "How the grid-protection self-test stands. The codes are the Modbus PDF's and aren't traced.",
+   "description": "How the grid-protection self-test stands. The codes are the Modbus PDF's, and the firmware uses them.",
    "values": {
     "0": "waiting",
     "1": "testing",
@@ -473,7 +467,7 @@
   },
   "StatusBits76": {
    "name": "Internal status bits",
-   "description": "Internal status bits. Bits 2 and 3: the grid self-test has finished and passed. Bits 0 and 1 are set by a register write or the screen. The name is ours.",
+   "description": "Results of factory tests. The name is ours.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -676,12 +670,6 @@
    "topic": "bms",
    "source": "HMI trace"
   },
-  "DspWord105": {
-   "name": "Unidentified DSP word",
-   "description": "A telemetry word divided by 10. Not a BMS update state, whatever the Modbus PDF says.",
-   "topic": "bms",
-   "source": "firmware trace"
-  },
   "CycleCnt_BMS": {
    "name": "Battery cycle count",
    "description": "Charge and discharge cycles, from the BMS.",
@@ -805,15 +793,9 @@
    "topic": "temperatures-fans",
    "source": "HMI trace"
   },
-  "Word78": {
-   "name": "Unknown word 78",
-   "description": "A word of unknown meaning. The name is ours.",
-   "topic": "diagnostics",
-   "source": "firmware trace"
-  },
   "BMSFWUpdateState": {
    "name": "BMS firmware update state",
-   "description": "Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. Bits 2 and 3 belong to the generator: cooling down, and start wanted.",
+   "description": "Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed.",
    "topic": "bms",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
@@ -875,7 +857,7 @@
   },
   "HardwareStraps": {
    "name": "Hardware version straps",
-   "description": "Hardware version bits, read from the code only: bits 0-1, 3-4 and 6-8 come from DSP pins, bits 12-14 from an ARM analog input.",
+   "description": "Hardware version bits, which come from DSP pins and analog inputs. Read from the code only.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -906,7 +888,7 @@
   },
   "StatusBits174": {
    "name": "Internal status bits",
-   "description": "Internal status bits. Bit 8 copies an input contact, bit 9 is on while the generator start contact is closed, bit 15 is set at boot. The name is ours.",
+   "description": "Internal status bits, on some models. Bit 8 copies an input contact, bit 9 is on while the generator start contact is closed, bit 15 is set at boot. The name is ours.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -1133,7 +1115,7 @@
   },
   "MeterRaw": {
    "name": "Meter raw values",
-   "description": "Raw values from the meter on UART4, the low word of each. Which quantity each one holds isn't traced. The name is ours.",
+   "description": "Raw values of the external three-phase meter that the factory connects: 568-570 are voltages, 571-573 currents, and 574-576 powers with the sign turned round. The name is ours.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -1152,6 +1134,230 @@
   "GenChargeFlags": {
    "name": "Generator charging flags",
    "description": "Bit 0 generator cooling down, bit 1 a wait of 2 minutes, bit 2 emergency charge of an almost empty battery, bit 3 generator charging wanted. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "VbusPvController": {
+   "name": "DC bus voltage, PV controller",
+   "description": "The DC bus voltage as the PV controller measures it. Compare IR 38. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "Vbat2": {
+   "name": "Battery voltage, second reading",
+   "description": "A second measurement of the battery voltage. Compare IR 107. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "TpvController": {
+   "name": "PV controller temperature 1",
+   "description": "One of the two temperature sensors of the PV controller board. The name is ours.",
+   "signed": true,
+   "topic": "temperatures-fans",
+   "source": "firmware trace"
+  },
+  "TpvController2": {
+   "name": "PV controller temperature 2",
+   "description": "The other temperature sensor of the PV controller board. It isn't the battery's. The name is ours.",
+   "signed": true,
+   "topic": "temperatures-fans",
+   "source": "firmware trace"
+  },
+  "PvInsulation": {
+   "name": "PV insulation",
+   "description": "Insulation resistance of the PV wiring, from the test before the start. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PvInsulationRaw": {
+   "name": "PV insulation, raw",
+   "description": "The raw reading of the insulation sensor. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "HardwareVariant": {
+   "name": "Hardware variant code",
+   "description": "A code for the hardware variant, which other models have elsewhere. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PvControllerWord": {
+   "name": "PV controller word",
+   "description": "An internal word of the PV controller, for diagnosis only. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "OutputLoad": {
+   "name": "Output load",
+   "description": "The larger of the total output load and twice the larger leg, against the rated power. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "OutputLoadL1": {
+   "name": "Output load, L1",
+   "description": "Load on leg L1 of the output, against its rated power. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "OutputLoadL2": {
+   "name": "Output load, L2",
+   "description": "Load on leg L2 of the output, against its rated power. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "IinvL1": {
+   "name": "Inverter current, L1",
+   "description": "Current of the inverter on leg L1. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "IinvL2": {
+   "name": "Inverter current, L2",
+   "description": "Current of the inverter on leg L2. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "IoutL1": {
+   "name": "Output current, L1",
+   "description": "Current out of the backup output on leg L1. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "IoutL2": {
+   "name": "Output current, L2",
+   "description": "Current out of the backup output on leg L2. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "IoutL1_copy": {
+   "name": "Output current, L1 (copy)",
+   "description": "The same value as IR 548. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PoutTotal": {
+   "name": "Output power, internal",
+   "description": "Power out of the backup output, both legs. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PoutL1_raw": {
+   "name": "Output power, L1, internal",
+   "description": "Power out of the backup output on leg L1. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PoutL2_raw": {
+   "name": "Output power, L2, internal",
+   "description": "Power out of the backup output on leg L2. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PinvSigned": {
+   "name": "Inverter power, signed",
+   "description": "Power of the inverter, both legs, with its sign. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PinvL1_raw": {
+   "name": "Inverter power, L1, internal",
+   "description": "Power of the inverter on leg L1. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PinvL2_raw": {
+   "name": "Inverter power, L2, internal",
+   "description": "Power of the inverter on leg L2. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PbatSigned": {
+   "name": "Battery power, internal",
+   "description": "Power of the battery, as the control loop has it. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "GridCtL1_raw": {
+   "name": "Grid CT current, L1, raw",
+   "description": "Raw current of the grid CT on leg L1. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "GridCtL2_raw": {
+   "name": "Grid CT current, L2, raw",
+   "description": "Raw current of the grid CT on leg L2. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "VinvL1L2": {
+   "name": "Inverter voltage, L1-L2",
+   "description": "Voltage of the inverter between the legs. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "VinvL1N": {
+   "name": "Inverter voltage, L1-N",
+   "description": "Voltage of the inverter on leg L1. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "VinvL2N": {
+   "name": "Inverter voltage, L2-N",
+   "description": "Voltage of the inverter on leg L2. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "IbusConverter": {
+   "name": "Battery converter current",
+   "description": "Current of the battery converter on its bus side. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PpvInternal": {
+   "name": "PV power, internal",
+   "description": "Power of one PV input, as the control loop has it. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "IpvInternal": {
+   "name": "PV current, internal",
+   "description": "Current of one PV input, as the control loop has it. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "SoutTotal": {
+   "name": "Output apparent power",
+   "description": "Apparent power of the backup output. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PgridInternal": {
+   "name": "Grid power, internal",
+   "description": "Grid power, as the control loop has it. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PgridL1_raw": {
+   "name": "Grid power, L1, internal",
+   "description": "Grid power on leg L1. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PgridL2_raw": {
+   "name": "Grid power, L2, internal",
+   "description": "Grid power on leg L2. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "ChgCurrLimitBat": {
+   "name": "Charge current limit, internal",
+   "description": "The charge current limit that comes from the battery's side. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "PgenPortLeg": {
+   "name": "Generator port power, one leg",
+   "description": "Power of one leg of the port that the generator, smart load and AC couple share. The name is ours.",
    "topic": "diagnostics",
    "source": "firmware trace"
   },
@@ -1500,15 +1706,15 @@
   },
   "StatusBytes": {
    "name": "Status bytes",
-   "description": "Two unrelated status bytes.",
+   "description": "Two unrelated status bytes, both only read in the code.",
    "parts": {
     "safety": {
      "bits": "8-15",
-     "name": "A byte from the safety processor; meaning open"
+     "name": "Message number of this unit on the parallel link"
     },
     "flash": {
      "bits": "0-7",
-     "name": "Failure bits of the settings-flash writer"
+     "name": "Failed saves to the storage chip, 0 when all are saved: bit 0 settings, bit 1 energy counters, bits 3-5 other settings blocks"
     }
    },
    "topic": "generator",
@@ -1593,11 +1799,11 @@
   },
   "RelayGridReason": {
    "name": "Relay-open and grid-not-OK reasons",
-   "description": "Two debug codes, one byte each. The values aren't decoded.",
+   "description": "Two debug codes, one byte each. The notes list the values that are known.",
    "parts": {
     "RelayOpenReason": {
      "bits": "0-7",
-     "name": "Why the generator / bypass relay is open (1-6)"
+     "name": "Why the grid relay last opened"
     },
     "GridNotOkReason": {
      "bits": "8-15",
@@ -3601,7 +3807,7 @@
   },
   "GenQuickChargeStart": {
    "name": "Generator quick charge, start",
-   "description": "A command or state flag. What it starts isn't traced.",
+   "description": "Starts a generator charge of 20 minutes, then clears itself.",
    "topic": "generator",
    "source": "firmware trace"
   },
@@ -3676,12 +3882,6 @@
    "description": "Charging stops at this battery voltage, whatever the source, when it goes by voltage.",
    "topic": "battery-setup",
    "source": "HMI trace"
-  },
-  "HoldWord229": {
-   "name": "Offline timeout (by EG4's name)",
-   "description": "EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known.",
-   "topic": "diagnostics",
-   "source": "firmware trace"
   },
   "PeakShavingPower2": {
    "name": "Grid peak shaving, power 2",
@@ -4377,7 +4577,7 @@
   },
   "VgridAvg": {
    "name": "Average grid voltage",
-   "description": "Grid voltage averaged over 200 samples.",
+   "description": "Grid voltage averaged over about 200 seconds, for the HR 41 limit.",
    "topic": "gridboss-status",
    "source": "firmware trace"
   },
@@ -4562,7 +4762,7 @@
   },
   "BusbarOverLimit": {
    "name": "Busbar over its limit",
-   "description": "Nonzero while the busbar check (HR 2101 bit 0) is tripped: bit 1 first stage, bit 2 second.",
+   "description": "Nonzero while the busbar check (HR 2101 bit 0) is tripped: bit 2 from the first limit on, bit 1 too from the second.",
    "topic": "gridboss-status",
    "source": "firmware trace"
   },
@@ -5160,12 +5360,6 @@
    "topic": "device-settings",
    "source": "firmware trace"
   },
-  "HoldWord236": {
-   "name": "Unknown setting 236",
-   "description": "A multiplier that the DSP uses together with the second battery capacity setting. What for is not known. The name is ours.",
-   "topic": "diagnostics",
-   "source": "firmware trace"
-  },
   "NeutralFaultVolt": {
    "name": "Neutral fault voltage limit",
    "description": "The voltage at which the inverter reports a neutral fault (E023).",
@@ -5198,27 +5392,15 @@
   },
   "FreqSelfAdaptEn": {
    "name": "Frequency self-adaptation, enable",
-   "description": "EG4's website calls it FUNC_FREQUENCY_SELF_ADAPTATION_EN. What it does isn't traced.",
+   "description": "Whether the output frequency follows the grid's. EG4's website calls it FUNC_FREQUENCY_SELF_ADAPTATION_EN.",
    "topic": "diagnostics",
    "source": "Monitor Center"
   },
   "BatWarningBuzzerEn": {
    "name": "Battery warning buzzer, enable",
-   "description": "EG4's website calls it FUNC_BATTERY_WARNING_BUZZER_EN. What it does isn't traced.",
+   "description": "Beeps while the low battery warning is on. EG4's website calls it FUNC_BATTERY_WARNING_BUZZER_EN.",
    "topic": "diagnostics",
    "source": "Monitor Center"
-  },
-  "HoldWord604": {
-   "name": "Unknown setting 604",
-   "description": "A stored percentage. What for is not known. The name is ours.",
-   "topic": "diagnostics",
-   "source": "firmware trace"
-  },
-  "HoldWord605": {
-   "name": "Unknown switch 605",
-   "description": "A stored setting. What for is not known. The name is ours.",
-   "topic": "diagnostics",
-   "source": "firmware trace"
   },
   "HoldWord607": {
    "name": "Unknown switch 607",
@@ -5238,10 +5420,114 @@
    "topic": "diagnostics",
    "source": "firmware trace"
   },
-  "HoldWord610": {
-   "name": "Unknown switch 610",
-   "description": "A stored setting. What for is not known. The name is ours.",
+  "ExportPVOnly": {
+   "name": "Export PV only",
+   "description": "Inside the forced discharge windows, sends the PV power to the grid while the battery only covers the loads. The Modbus PDF calls this bit battery wake-up.",
+   "topic": "discharge-limits",
+   "source": "EG4 Connect app"
+  },
+  "AbsorptionEndCurrent": {
+   "name": "Absorption end current",
+   "description": "Lead-acid: the share of the battery capacity (HR 204) under which charging goes over from the charge voltage to the float voltage. The name is ours.",
+   "topic": "battery-setup",
+   "source": "firmware trace"
+  },
+  "GeneratorTestRun": {
+   "name": "Generator test run",
+   "description": "Runs the generator for a while without charging from it, then clears itself. The name is ours.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
+  "Q3_QP": {
+   "name": "Q(P) curve, Q3",
+   "description": "The reactive power at the last point of the Q(P) curve (HR 191) and above. The Modbus PDF puts it in the Q(V) curve.",
+   "topic": "reactive-power",
+   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
+  },
+  "CTSampleRatio_high": {
+   "name": "CT ratio, upper part",
+   "description": "The upper two bits of the CT ratio. The Modbus PDF calls them the ratio of a PV CT.",
+   "topic": "grid-power",
+   "source": "firmware trace"
+  },
+  "RunTrace": {
+   "name": "Run trace",
+   "description": "A code for what the inverter is doing or waiting for. The screen shows the same number, and its Debug pages turn it into plain answers.",
+   "topic": "faults",
+   "source": "HMI trace"
+  },
+  "BuildNumbers": {
+   "name": "Firmware build numbers",
+   "description": "They tell apart builds with the same version number. The name is ours.",
+   "parts": {
+    "DspBuild": {
+     "bits": "0-7",
+     "name": "DSP build"
+    },
+    "AppBuild": {
+     "bits": "8-15",
+     "name": "App build"
+    }
+   },
+   "topic": "identity",
+   "source": "firmware trace"
+  },
+  "LcdUpdateResult": {
+   "name": "LCD file update result",
+   "description": "How the last update of the screen's own files went: bits 0-4 done, 5 couldn't start, 6-10 failed, 11-13 the step, 14 running. The name is ours.",
    "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "SettingsSyncCount": {
+   "name": "Settings changed from outside",
+   "description": "Goes up by 1 each time settings that came from the DSP or the parallel master are stored. The name is ours.",
+   "topic": "diagnostics",
+   "source": "firmware trace"
+  },
+  "GeneratorFanFlags": {
+   "name": "Generator and fan flags",
+   "description": "Bit 2: the generator charges the battery. Bit 3: the generator start contact is closed. Bit 4: the flash type. Bits 8-11: fan 1-4 doesn't turn. Bits 12-15: fan 1-4 turns while it should be off. The name is ours.",
+   "topic": "generator",
+   "source": "firmware trace"
+  },
+  "FanSpeedManual": {
+   "name": "Fan speed, manual",
+   "description": "Fixes the fan speed. 0 is automatic. A restart sets it back to 0. The name is ours.",
+   "topic": "temperatures-fans",
+   "source": "firmware trace"
+  },
+  "OutputPhaseOrder": {
+   "name": "Phase order at 120/208 V",
+   "description": "Which way round the second leg runs when the output is 120/208 V. The unit measures the grid and sets this itself. The name is ours.",
+   "values": {
+    "0": "120 degrees behind",
+    "1": "120 degrees ahead"
+   },
+   "topic": "off-grid-output",
+   "source": "firmware trace"
+  },
+  "BMSChgTaperEn": {
+   "name": "Taper charging near the BMS limit",
+   "description": "Lowers the charge current as the battery nears the charge voltage its BMS allows. The name is ours.",
+   "topic": "battery-setup",
+   "source": "firmware trace"
+  },
+  "ForceStandby": {
+   "name": "Force standby",
+   "description": "Puts the inverter in standby.",
+   "topic": "function-switches-2",
+   "source": "firmware trace"
+  },
+  "OfflineTimeoutEn": {
+   "name": "Offline timeout, enable",
+   "description": "Goes to standby when no Modbus request has come for the set time.",
+   "topic": "function-switches-2",
+   "source": "firmware trace"
+  },
+  "OfflineTimeout": {
+   "name": "Offline timeout",
+   "description": "How long the inverter keeps running without a Modbus request before it goes to standby, when that is switched on. It starts again at the second request.",
+   "topic": "function-switches-2",
    "source": "firmware trace"
   }
  },
@@ -5509,7 +5795,7 @@
      "scale": 0.01,
      "decimals": 2,
      "rating": "medium",
-     "note": "Moves in steps of 0.1 A.",
+     "note": "Moves in steps of 0.1 A. Leg L1 only: the same measurement as IR 546.",
      "high": false
     },
     {
@@ -6199,113 +6485,11 @@
     },
     {
      "space": "IR",
-     "register": 71,
-     "words": 1,
-     "mask": 15,
-     "field": "AutoTestStart",
-     "unit": "enum",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "medium",
-     "note": "The same byte as HR 98.",
-     "high": false,
-     "values": {
-      "0": "no",
-      "1": "yes"
-     }
-    },
-    {
-     "space": "IR",
-     "register": 71,
-     "words": 1,
-     "mask": 240,
-     "field": "ubAutoTestStatus",
-     "unit": "enum",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "high": false,
-     "values": {
-      "0": "waiting",
-      "1": "testing",
-      "2": "failed",
-      "3": "voltage test passed",
-      "4": "frequency test passed",
-      "5": "passed"
-     }
-    },
-    {
-     "space": "IR",
-     "register": 71,
-     "words": 1,
-     "mask": 3840,
-     "field": "ubAutoTestStep",
-     "unit": "enum",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "high": false,
-     "values": {
-      "1": "V1L",
-      "2": "V1H",
-      "3": "F1L",
-      "4": "F1H",
-      "5": "V2L",
-      "6": "V2H",
-      "7": "F2L",
-      "8": "F2H"
-     }
-    },
-    {
-     "space": "IR",
-     "register": 72,
-     "words": 1,
-     "field": "wAutoTestLimit",
-     "unit": "V or Hz",
-     "scale": "0.1 V / 0.01 Hz (by step)",
-     "decimals": "1 / 2",
-     "rating": "low",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 73,
-     "words": 1,
-     "field": "uwAutoTestDefaultTime",
-     "unit": "ms",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 74,
-     "words": 1,
-     "field": "uwAutoTestTripValue",
-     "unit": "V or Hz",
-     "scale": "0.1 V / 0.01 Hz (by step)",
-     "decimals": "1 / 2",
-     "rating": "low",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 75,
-     "words": 1,
-     "field": "uwAutoTestTripTime",
-     "unit": "ms",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "high": false
-    },
-    {
-     "space": "IR",
      "register": 76,
      "words": 1,
      "field": "StatusBits76",
      "rating": "medium",
+     "note": "Bit 0: the key test has started, bit 1: it passed. Bit 2 finished, bit 3 passed: a factory test of two units in parallel. It isn't a grid self-test.",
      "high": false
     },
     {
@@ -6410,7 +6594,7 @@
      "register": 80,
      "words": 1,
      "field": "BatTypeEcho",
-     "rating": "low",
+     "rating": "medium",
      "home_note": "Bit 9 is part of the RS485 flag too.",
      "note": "Bit 9 is part of the RS485 flag too.",
      "high": false
@@ -6497,9 +6681,9 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
-     "note": "High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits.",
-     "high": true
+     "rating": "medium",
+     "note": "High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits. EG4's site takes its BMS Charge and Discharge from IR 95, not from here.",
+     "high": false
     },
     {
      "space": "IR",
@@ -6680,16 +6864,6 @@
      "rating": "very high",
      "traced": true,
      "high": true
-    },
-    {
-     "space": "IR",
-     "register": 105,
-     "words": 1,
-     "field": "DspWord105",
-     "decimals": 0,
-     "rating": "low",
-     "note": "Reads 0; nothing was found that writes it.",
-     "high": false
     },
     {
      "space": "IR",
@@ -7341,8 +7515,10 @@
      "field": "FaultHistTime1",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte year - 2000, high byte month. The unit's own screen shows the records: Notice > Record, pages 1-4.",
+     "high": true
     },
     {
      "space": "IR",
@@ -7373,8 +7549,10 @@
      "field": "FaultHistTime2",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 1-4.",
+     "high": true
     },
     {
      "space": "IR",
@@ -7405,8 +7583,10 @@
      "field": "FaultHistTime3",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 1-4.",
+     "high": true
     },
     {
      "space": "IR",
@@ -7437,8 +7617,10 @@
      "field": "FaultHistCode",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "The unit's own screen shows the records: Notice > Record, pages 1-4.",
+     "high": true
     },
     {
      "space": "IR",
@@ -7494,44 +7676,297 @@
     },
     {
      "space": "IR",
-     "register": 521,
+     "register": 523,
      "words": 1,
      "registers": [
-      521,
-      522,
       523,
-      524,
+      524
+     ],
+     "field": "EngineeringWord",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 525,
+     "words": 1,
+     "registers": [
       525,
-      526,
-      527,
-      528,
-      529,
-      530,
-      531,
+      526
+     ],
+     "field": "PpvInternal",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "IR 525 is PV1, IR 526 PV2.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 527,
+     "words": 1,
+     "field": "PoutTotal",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 528,
+     "words": 1,
+     "field": "PinvSigned",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 529,
+     "words": 1,
+     "field": "PbatSigned",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 530,
+     "words": 1,
+     "field": "SoutTotal",
+     "unit": "VA",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 532,
+     "words": 1,
+     "registers": [
       532,
       533,
       534,
-      535,
-      536,
-      537,
-      538,
-      539,
-      540,
-      541,
-      542,
-      543,
-      544,
-      545,
-      546,
-      547,
-      548,
-      549,
+      535
+     ],
+     "field": "EngineeringWord",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 536,
+     "words": 1,
+     "field": "PoutL1_raw",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 537,
+     "words": 1,
+     "field": "PoutL2_raw",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 538,
+     "words": 1,
+     "field": "PinvL1_raw",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 539,
+     "words": 1,
+     "field": "PinvL2_raw",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 540,
+     "words": 1,
+     "field": "GridCtL1_raw",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 541,
+     "words": 1,
+     "field": "GridCtL2_raw",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 542,
+     "words": 1,
+     "field": "PgridInternal",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 543,
+     "words": 1,
+     "field": "VinvL1L2",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 544,
+     "words": 1,
+     "field": "VinvL1N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 545,
+     "words": 1,
+     "field": "VinvL2N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 546,
+     "words": 1,
+     "field": "IinvL1",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 547,
+     "words": 1,
+     "field": "IinvL2",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 548,
+     "words": 1,
+     "field": "IoutL1",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 549,
+     "words": 1,
+     "field": "IoutL2",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 550,
+     "words": 1,
+     "registers": [
       550,
-      551,
-      552,
-      553,
-      555,
-      556,
+      551
+     ],
+     "field": "IpvInternal",
+     "rating": "low",
+     "note": "IR 550 is PV1, IR 551 PV2.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 552,
+     "words": 1,
+     "field": "IbusConverter",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 553,
+     "words": 1,
+     "field": "IoutL1_copy",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 555,
+     "words": 1,
+     "field": "PgridL1_raw",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 556,
+     "words": 1,
+     "field": "PgridL2_raw",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 557,
+     "words": 1,
+     "registers": [
       557,
       558,
       559,
@@ -7540,19 +7975,86 @@
       562,
       563,
       577,
-      578,
-      579,
-      580,
-      581,
+      578
+     ],
+     "field": "EngineeringWord",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 579,
+     "words": 1,
+     "field": "PvInsulation",
+     "rating": "low",
+     "note": "Below 100, five times in a row, raises W020. 0 until a test has run, and only with ISO Enable on. At most 30000. Probably in kOhm.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 581,
+     "words": 1,
+     "field": "ChgCurrLimitBat",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 584,
+     "words": 1,
+     "registers": [
       584,
-      585,
-      586,
-      587,
-      588,
+      585
+     ],
+     "field": "PgenPortLeg",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "IR 584 is L1, IR 585 L2.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 586,
+     "words": 1,
+     "field": "OutputLoad",
+     "unit": "%",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 587,
+     "words": 1,
+     "field": "OutputLoadL1",
+     "unit": "%",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 588,
+     "words": 1,
+     "field": "OutputLoadL2",
+     "unit": "%",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 589,
+     "words": 1,
+     "registers": [
       589,
       594,
       595,
-      596,
       597
      ],
      "field": "EngineeringWord",
@@ -7637,6 +8139,7 @@
      ],
      "field": "MeterRaw",
      "rating": "low",
+     "note": "Voltages and currents in 0.1 V and 0.1 A, powers in W. Always 0 without such a meter.",
      "high": false
     },
     {
@@ -8001,8 +8504,10 @@
      "field": "WarnHistTime1",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte year - 2000, high byte month. The unit's own screen shows the records: Notice > Record, pages 5-8.",
+     "high": true
     },
     {
      "space": "IR",
@@ -8033,8 +8538,10 @@
      "field": "WarnHistTime2",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 5-8.",
+     "high": true
     },
     {
      "space": "IR",
@@ -8065,8 +8572,10 @@
      "field": "WarnHistTime3",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 5-8.",
+     "high": true
     },
     {
      "space": "IR",
@@ -8097,8 +8606,10 @@
      "field": "WarnHistCode",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "The unit's own screen shows the records: Notice > Record, pages 5-8.",
+     "high": true
     },
     {
      "space": "IR",
@@ -8166,7 +8677,8 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here.",
      "high": false
     },
     {
@@ -8183,7 +8695,8 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Bits: 1 overvoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high, 11 pack not answering (newer packs). Newer EG4 packs set bit 2 together with bit 1 on overvoltage, and no EG4 pack reports undervoltage. On older packs a voltage warning also sets bit 3.",
      "high": false
     },
     {
@@ -8201,6 +8714,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
+     "note": "Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count.",
      "high": false
     },
     {
@@ -8217,8 +8731,9 @@
      "unit": "Ah",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "note": "Rarely, the first pack shows the whole bank's capacity for one reading.",
+     "high": true
     },
     {
      "space": "IR",
@@ -8702,7 +9217,7 @@
       "write": "0-1"
      },
      "default": 1,
-     "note": "Set by the defaults. Nothing reads it.",
+     "note": "Set by the defaults. Nothing tests it.",
      "high": false,
      "tranche": 1,
      "offer": [
@@ -8763,7 +9278,7 @@
       "write": "0-3"
      },
      "default": 1,
-     "note": "Only the UART4 task reads it. What it means here isn't traced.",
+     "note": "Which grid meter is wired to the meter port. It picks the line speed: 0 and 3 are 2400 baud, 1 and 2 are 9600. Used only while HR 1 bit 0 is 0.",
      "high": false,
      "tranche": 1,
      "offer": [
@@ -8801,7 +9316,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Cleared at every boot. It looks like a test mode.",
+     "note": "Test mode: forces the AC charge and generator charge requests. Cleared at every start.",
      "high": false,
      "tranche": 1,
      "offer": [
@@ -8904,11 +9419,11 @@
      "mask": 1,
      "field": "ResetSetting_EnergyRecordClr",
      "unit": "command",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "command"
      },
-     "note": "What it does here isn't traced.",
+     "note": "Clears the energy counters and the running time.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -8933,11 +9448,11 @@
      "mask": 4,
      "field": "ResetSetting_AdjRatioClr",
      "unit": "command",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "command"
      },
-     "note": "What it does here isn't traced.",
+     "note": "Sets the 30 correction factors back to 1.0.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -8948,11 +9463,11 @@
      "mask": 8,
      "field": "ResetSetting_FaultRecordClr",
      "unit": "command",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "command"
      },
-     "note": "What it does here isn't traced.",
+     "note": "Clears the warning history too.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -8963,11 +9478,11 @@
      "mask": 16,
      "field": "ResetSetting_MonitorData",
      "unit": "command",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "command"
      },
-     "note": "What it does here isn't traced.",
+     "note": "Accepted, but does nothing.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -8978,11 +9493,11 @@
      "mask": 32,
      "field": "ResetSetting_BMSChgSWOn",
      "unit": "command",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "command"
      },
-     "note": "What it does here isn't traced.",
+     "note": "Accepted, but does nothing.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -8993,11 +9508,11 @@
      "mask": 64,
      "field": "ResetSetting_BMSDischgSWOn",
      "unit": "command",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "command"
      },
-     "note": "What it does here isn't traced.",
+     "note": "Accepted, but does nothing.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -9021,10 +9536,11 @@
      "words": 1,
      "mask": 65280,
      "field": "ResetSetting_rsvd",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "command"
      },
+     "note": "Accepted, but does nothing.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -9190,11 +9706,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "boot": "0-5"
      },
      "default": 1,
+     "note": "Refuses every write, and nothing reads it.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -9461,7 +9978,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Reaches the DSP from App 0x07. Its effect isn't traced.",
+     "note": "Reaches the DSP from App 0x07, but DSP 0x09 never tests it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -10195,12 +10712,12 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "0-100"
      },
      "default": 100,
-     "note": "What uses it isn't traced.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -10216,12 +10733,12 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "0-100"
      },
      "default": 100,
-     "note": "What uses it isn't traced.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -10237,12 +10754,12 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "0-100"
      },
      "default": 100,
-     "note": "What uses it isn't traced, and its unit isn't proven. Don't read it as 0.1 kW.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -10868,11 +11385,11 @@
      "mask": 2,
      "field": "FunctionEn1_ubFastZeroExport",
      "unit": "bool",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
-     "note": "Stored, but on no screen.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -10887,11 +11404,11 @@
      "mask": 4,
      "field": "FunctionEn1_ubMicroGridEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
-     "note": "Stored, but on no screen.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -10927,11 +11444,11 @@
      "mask": 16,
      "field": "FunctionEn1_ubChgLastEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
-     "note": "Stored, but on no screen.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -11013,10 +11530,11 @@
      "mask": 12288,
      "field": "FunctionEn1_PVCTSampleRatio",
      "unit": "enum",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "pdf": "0-1"
      },
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -11231,7 +11749,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Reaches the DSP; what it changes there isn't traced.",
+     "note": "Reaches the DSP, which never tests it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -11302,9 +11820,9 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "default": 0,
-     "note": "Whether anything acts on it is disputed.",
+     "note": "1 allows AC charging in that half hour; 0, 2 and 3 do nothing. Used only while HR 120 bits 1-3 aren't 0, so when AC charging goes by time.",
      "high": false,
      "tranche": 6
     },
@@ -11316,9 +11834,9 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "default": 0,
-     "note": "Whether anything acts on it is disputed.",
+     "note": "As HR 126.",
      "high": false,
      "tranche": 6
     },
@@ -11330,9 +11848,9 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "default": 0,
-     "note": "Whether anything acts on it is disputed.",
+     "note": "As HR 126.",
      "high": false,
      "tranche": 6
     },
@@ -11344,9 +11862,9 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "default": 0,
-     "note": "Whether anything acts on it is disputed.",
+     "note": "As HR 126.",
      "high": false,
      "tranche": 6
     },
@@ -11358,9 +11876,9 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "default": 0,
-     "note": "Whether anything acts on it is disputed.",
+     "note": "As HR 126.",
      "high": false,
      "tranche": 6
     },
@@ -11372,9 +11890,9 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "default": 0,
-     "note": "Whether anything acts on it is disputed.",
+     "note": "As HR 126.",
      "high": false,
      "tranche": 6
     },
@@ -11386,11 +11904,18 @@
      "field": "BatCellSerialNum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "default": 15,
-     "byte_order": "inferred",
+     "range": {
+      "write": "15-16"
+     },
+     "note": "Stored and range-checked, but nothing uses it.",
      "high": false,
-     "tranche": 6
+     "tranche": 6,
+     "offer": [
+      15,
+      16
+     ]
     },
     {
      "space": "HR",
@@ -11400,11 +11925,18 @@
      "field": "BatCellParaNum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "default": 1,
-     "byte_order": "inferred",
+     "range": {
+      "write": "1-10"
+     },
+     "note": "Stored and range-checked, but nothing uses it.",
      "high": false,
-     "tranche": 6
+     "tranche": 6,
+     "offer": [
+      1,
+      10
+     ]
     },
     {
      "space": "HR",
@@ -11490,12 +12022,12 @@
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "400-590"
      },
      "default": 480,
-     "note": "What uses it isn't traced.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -12075,7 +12607,7 @@
      "decimals": 0,
      "rating": "medium",
      "default": 0,
-     "note": "Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6.",
+     "note": "⚠️ Don't write it. Any value but 0 switches the manual test mode on by itself, and it stays on until a restart, even after 0 is written. Bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6 (the fans).",
      "high": false,
      "tranche": 6
     },
@@ -12264,11 +12796,12 @@
      "mask": 2,
      "field": "PVCTDirection",
      "unit": "enum",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -12308,12 +12841,12 @@
      "mask": 8,
      "field": "BatWakeupEn",
      "unit": "enum",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "The screen's Battery Wake up entry doesn't touch this bit.",
+     "note": "Stored, but nothing uses it. The screen's Battery Wake up entry doesn't touch this bit.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -12328,11 +12861,12 @@
      "mask": 16,
      "field": "VoltWattEn",
      "unit": "enum",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -12347,11 +12881,12 @@
      "mask": 32,
      "field": "TriptimeUnit",
      "unit": "enum",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -12366,11 +12901,12 @@
      "mask": 64,
      "field": "ActPowerCMDEn",
      "unit": "enum",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -12385,11 +12921,12 @@
      "mask": 128,
      "field": "GridPeakShavingEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -12431,7 +12968,7 @@
       "app": "0-1"
      },
      "default": 0,
-     "note": "HR 120 makes this choice.",
+     "note": "HR 120 makes this choice. EG4 Connect offers this one, but App 0x07 never reads it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -12456,7 +12993,7 @@
       "app": "0-1"
      },
      "default": 0,
-     "note": "HR 120 bits 4-5 make this choice.",
+     "note": "HR 120 bits 4-5 make this choice. EG4 Connect offers this one, but App 0x07 never reads it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -12987,9 +13524,9 @@
      "field": "HoldWord224",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "default": 0,
-     "note": "A runtime word. What a write does isn't known.",
+     "note": "Refuses every write, and nothing reads it.",
      "high": false,
      "tranche": "—"
     },
@@ -13000,9 +13537,9 @@
      "field": "HoldWord225",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "default": 0,
-     "note": "A stored setting.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6
     },
@@ -13035,12 +13572,12 @@
      "mask": 8,
      "field": "RunWithoutGrid",
      "unit": "bool",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "No screen shows it.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -13073,6 +13610,43 @@
      "space": "HR",
      "register": 226,
      "words": 1,
+     "mask": 32,
+     "field": "ForceStandby",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 64,
+     "field": "OfflineTimeoutEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "The time is in HR 229.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
      "mask": 32768,
      "field": "GenQuickChargeStart",
      "unit": "bool",
@@ -13082,7 +13656,7 @@
       "screen": "0-1"
      },
      "default": 0,
-     "note": "Read from a runtime byte that the screen and the firmware both write, not from a stored setting.",
+     "note": "Starts a 20-minute generator charge and clears itself. It isn't saved.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -13144,12 +13718,14 @@
      "space": "HR",
      "register": 229,
      "words": 1,
-     "field": "HoldWord229",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
+     "field": "OfflineTimeout",
+     "unit": "h",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
      "default": 360,
-     "note": "A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced.",
+     "needs": "HR 226 bit 6",
+     "note": "How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours.",
      "high": false,
      "tranche": 6
     },
@@ -13394,12 +13970,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -13415,12 +13991,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -13436,12 +14012,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 23,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -13457,12 +14033,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 59,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -13478,12 +14054,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -13499,12 +14075,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -13520,12 +14096,12 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-23"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -13541,12 +14117,12 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-59"
      },
      "default": 0,
-     "high": false,
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -13560,9 +14136,9 @@
      "field": "HoldWord255",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "default": 0,
-     "note": "A runtime byte.",
+     "note": "Refuses every write, and nothing reads it.",
      "high": false,
      "tranche": "—"
     },
@@ -13610,39 +14186,72 @@
      "words": 1,
      "field": "FreqSelfAdaptEn",
      "unit": "bool",
-     "rating": "low",
-     "note": "The name is from the 6000XP's page.",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "⚠️ The other way round than its name: 0 lets the output frequency (HR 91) follow a 50 or 60 Hz grid, 1 keeps it as set.",
      "high": false,
-     "tranche": "—"
+     "tranche": "—",
+     "offer": [
+      0,
+      1
+     ]
     },
     {
      "space": "HR",
      "register": 604,
      "words": 1,
-     "field": "HoldWord604",
+     "field": "FanSpeedManual",
+     "unit": "%",
+     "scale": 1,
+     "decimals": 0,
      "rating": "low",
+     "range": {
+      "write": "0-100"
+     },
+     "default": 0,
+     "note": "0 is automatic. All five fan outputs follow it.",
      "high": false,
-     "tranche": "—"
+     "tranche": "—",
+     "offer": [
+      0,
+      100
+     ]
     },
     {
      "space": "HR",
      "register": 605,
      "words": 1,
-     "field": "HoldWord605",
+     "field": "OutputPhaseOrder",
+     "unit": "enum",
      "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "No effect at 120/240 V.",
      "high": false,
-     "tranche": "—"
+     "tranche": "—",
+     "offer": [
+      0,
+      1
+     ],
+     "options": {
+      "0": "120 degrees behind",
+      "1": "120 degrees ahead"
+     }
     },
     {
      "space": "HR",
      "register": 606,
      "words": 1,
      "field": "BatWarningBuzzerEn",
-     "rating": "low",
+     "unit": "bool",
+     "rating": "medium",
      "range": {
       "write": "0-255"
      },
-     "note": "Goes to the DSP. The name is from the 6000XP's page.",
+     "note": "Bit 0 makes the unit beep while warning W026 (battery voltage low) is on: for up to 30 s. The other bits do nothing. Needs the buzzer on (HR 110 bit 7).",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -13659,7 +14268,7 @@
      "range": {
       "write": "0-1"
      },
-     "note": "Goes to the DSP.",
+     "note": "The same bit as HR 17 bit 2. Goes to the DSP, which never tests it.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -13672,11 +14281,12 @@
      "register": 608,
      "words": 1,
      "field": "HoldWord608",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-200"
      },
      "default": 50,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -13689,10 +14299,11 @@
      "register": 609,
      "words": 1,
      "field": "HoldWord609",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -13704,11 +14315,13 @@
      "space": "HR",
      "register": 610,
      "words": 1,
-     "field": "HoldWord610",
+     "field": "BMSChgTaperEn",
+     "unit": "bool",
      "rating": "low",
      "range": {
       "write": "0-1"
      },
+     "note": "Battery type 1 (HR 0 bits 8-9) only; for lithium the App decides by itself. It isn't saved.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -14898,13 +15511,27 @@
      "space": "IR",
      "register": 6,
      "words": 1,
+     "mask": 255,
      "field": "InternalFault",
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
-     "note": "Low byte: bit 0 GFCI module fault (W024), bit 1 hardware over-current (E022), bit 5 bus short circuit (E014). These three show only here, not in IR 60-63, and the unit then looks like it is in standby. High byte: a code for why the unit stays in its present state.",
+     "note": "Bit 0 GFCI module fault (W024), bit 1 hardware over-current (E022), bit 5 bus short circuit (E014). These three show only here, not in IR 60-63, and the unit then looks like it is in standby. Bits 2-4: a hardware trip input 1-3 shut the output off, only with DSP 0x09-0x10.",
      "high": false
+    },
+    {
+     "space": "IR",
+     "register": 6,
+     "words": 1,
+     "mask": 65280,
+     "field": "RunTrace",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "traced": true,
+     "note": "Listed as Run Trace on the screen (Data > Other).",
+     "high": true
     },
     {
      "space": "IR",
@@ -14997,7 +15624,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "note": "The last reason why the battery wasn't allowed to discharge, which the LCD shows as two digits. The high byte is the last reason why it wasn't allowed to charge. Neither is cleared when the reason has gone. 1 = not permitted, 5 = the on-grid cut-off. Before App 0x17 the two bytes are the other way round.",
+     "note": "The last reason why the battery wasn't allowed to discharge, which the LCD shows as two digits. The high byte is the last reason why it wasn't allowed to charge. Neither is cleared when the reason has gone. Discharge: 1 not permitted, 2 the battery voltage reading collapsed (under about 4 V), 3 the battery converter's DC bus reading is over 20 V above the main one, 4 at start-up the DC bus wasn't 6 times the battery voltage, 5 the on-grid cut-off. Charge: 1 not permitted, 2 as discharge 4, 4 battery over 61.0 V. Before App 0x17 the two bytes are the other way round.",
      "high": true
     },
     {
@@ -15061,7 +15688,7 @@
      "scale": 0.01,
      "decimals": 2,
      "rating": "medium",
-     "note": "Leg 1 on split phase.",
+     "note": "Leg 1 on split phase. The firmware multiplies it by the grid voltage (IR 12) to get the apparent power, which confirms the scale.",
      "high": false
     },
     {
@@ -15812,7 +16439,7 @@
      "words": 1,
      "field": "Uart4Status",
      "rating": "low",
-     "unconfirmed": true,
+     "note": "Bit 0: the power meter on UART4 answers; it clears when the meter goes silent. Bits 1-7: factory calibration checks. Bit 13: the fan test (HR 170 bit 3) passed. Normally only bit 0 is on.",
      "high": false
     },
     {
@@ -15823,7 +16450,7 @@
      "unit": "s",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "high": false
     },
     {
@@ -15835,7 +16462,8 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit.",
      "high": false,
      "values": {
       "0": "no",
@@ -15851,7 +16479,8 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit.",
      "high": false,
      "values": {
       "0": "waiting",
@@ -15871,7 +16500,8 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit.",
      "high": false,
      "values": {
       "1": "V1L",
@@ -15892,7 +16522,8 @@
      "unit": "V or Hz",
      "scale": "0.1 V / 0.01 Hz (by step)",
      "decimals": "1 / 2",
-     "rating": "low",
+     "rating": "medium",
+     "note": "Starts at the limit in the settings and moves toward the measured value by 2.0 V or 0.10 Hz a step. Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit.",
      "high": false
     },
     {
@@ -15903,8 +16534,8 @@
      "unit": "s",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "low",
-     "note": "In 0.01 s, not the Modbus PDF's ms.",
+     "rating": "medium",
+     "note": "In 0.01 s, not the Modbus PDF's ms. Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit.",
      "high": false
     },
     {
@@ -15915,7 +16546,8 @@
      "unit": "V or Hz",
      "scale": "0.1 V / 0.01 Hz (by step)",
      "decimals": "1 / 2",
-     "rating": "low",
+     "rating": "medium",
+     "note": "The grid voltage or frequency at the trip. Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit.",
      "high": false
     },
     {
@@ -15926,8 +16558,8 @@
      "unit": "ms",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
-     "note": "Latched from a 1 ms counter at the trip.",
+     "rating": "medium",
+     "note": "Latched from a 1 ms counter at the trip. Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit.",
      "high": false
     },
     {
@@ -15936,7 +16568,7 @@
      "words": 1,
      "field": "StatusBits76",
      "rating": "low",
-     "unconfirmed": true,
+     "note": "Factory test results. Bit 0: the screen test is done. Bit 1: all four keys were pressed. Both only in the test that HR 170 bit 4 starts. The other bits are always 0.",
      "high": false
     },
     {
@@ -15963,10 +16595,10 @@
      "mask": 2,
      "field": "ACCoupleFlow",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "home": "AC-couple block arrow VP `50AA`, from the same bit of `0x200098e1`",
      "note": "More than 135 W from the AC couple, and the settings allow it. Off-grid only while the battery may take it (HR 220-223).",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -15989,7 +16621,6 @@
      "field": "SmartLoadFlow",
      "unit": "bool",
      "rating": "low",
-     "unconfirmed": true,
      "note": "Always 0 before App 0x20. From then on: the smart load draws more than 135 W.",
      "high": false
     },
@@ -16001,7 +16632,6 @@
      "field": "SmartLoadActive",
      "unit": "bool",
      "rating": "low",
-     "unconfirmed": true,
      "note": "Always 0 before App 0x20. From then on: a copy of the enable setting (HR 179 bit 13).",
      "high": false
     },
@@ -16030,10 +16660,10 @@
      "space": "IR",
      "register": 78,
      "words": 1,
-     "field": "Word78",
+     "field": "HardwareStraps",
      "rating": "low",
      "home_note": "user override: not on home; evidence alone: no, only a `trace18k.py` lead for icon VP `50AC`",
-     "note": "A 16-bit word from App 0x17, one byte before.",
+     "note": "Bits 3-4 and 6-8: DSP pins. Bits 9-11: a code 0-4 from a DSP analog input. Bits 12-14: an ARM analog input. From App and DSP 0x17; one byte before.",
      "high": false
     },
     {
@@ -16223,9 +16853,9 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -16235,9 +16865,9 @@
      "unit": "count",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -16339,10 +16969,24 @@
      "space": "IR",
      "register": 105,
      "words": 1,
+     "mask": 3,
      "field": "BMSFWUpdateState",
+     "unit": "enum",
+     "scale": 1,
      "decimals": 0,
+     "rating": "high",
+     "note": "One update-state byte before App 0x13.",
+     "high": true
+    },
+    {
+     "space": "IR",
+     "register": 105,
+     "words": 1,
+     "mask": 65532,
+     "field": "GeneratorFanFlags",
+     "unit": "bits",
      "rating": "medium",
-     "note": "Bit 4 is the flash type. Bits 8-11: fan 1-4 doesn't turn. Bits 12-15: fan 1-4 reads as turning while it should be off. One update-state byte before App 0x13.",
+     "note": "Bit 5 is on when a DSP value is 1 or 2, from App 0x2A; its meaning is open.",
      "high": false
     },
     {
@@ -16659,9 +17303,11 @@
      "register": 139,
      "words": 1,
      "field": "ReactivePower",
+     "unit": "VAr",
+     "scale": 1,
+     "decimals": 0,
      "rating": "low",
-     "unconfirmed": true,
-     "note": "Reactive power from App 0x18, worked out from apparent and active power. Before, it is an internal flag word.",
+     "note": "Always positive: worked out from the grid voltage (IR 12) times the inverter current (IR 18), and the inverter's active power (IR 16 or 17). 0 in standby, off-grid and in charge-only states. From App 0x18; before, it is an internal flag word.",
      "high": false
     },
     {
@@ -16766,7 +17412,18 @@
      "decimals": 0,
      "rating": "low",
      "unconfirmed": true,
-     "note": "The name is true only on App 0x0A. From App 0x17 the low byte is the DSP's build number and the high byte the App's. They tell apart builds with the same version number.",
+     "when": "the firmware is older than FAAB-17xx (HR 9 high byte below 0x17)",
+     "note": "Only on App 0x0A; 0 on 0x0D-0x16.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 147,
+     "words": 1,
+     "field": "BuildNumbers",
+     "rating": "low",
+     "when": "the firmware is FAAB-17xx or newer (HR 9 high byte 0x17 and up)",
+     "note": "Both bytes start again with each version.",
      "high": false
     },
     {
@@ -16779,7 +17436,18 @@
      "decimals": 0,
      "rating": "low",
      "unconfirmed": true,
-     "note": "The name is true only on App 0x0A. Then 0, and from App and DSP 0x20 two reason codes. High byte: why the grid or generator wasn't accepted last (1 voltage or frequency trip, 6 generator not ready, 9 still waiting to reconnect). Low byte: a code for the generator relay.",
+     "when": "the firmware is older than FAAB-20xx (HR 9 high byte below 0x20)",
+     "note": "Only on App 0x0A; 0 after that.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 148,
+     "words": 1,
+     "field": "RelayGridReason",
+     "rating": "low",
+     "when": "the firmware is FAAB-20xx or newer (HR 9 high byte 0x20 and up)",
+     "note": "Needs DSP 0x20 or later too. Both bytes keep the last reason. Low byte: 1 grid not wanted, 2 grid not accepted, 3 fast grid loss, 4 fault, 5 the generator is used instead. High byte: 1 voltage or frequency trip, 3 grid waveform far off its expected shape, 6 generator not ready, 9 still waiting to reconnect, 11 ready for off-grid running; 12 is open.",
      "high": false
     },
     {
@@ -16792,7 +17460,18 @@
      "decimals": 0,
      "rating": "low",
      "unconfirmed": true,
-     "note": "The name is true only on App 0x0A. Then 0, and from 0x21 the result of the last update of the LCD's own files.",
+     "when": "the firmware is older than FAAB-21xx (HR 9 high byte below 0x21)",
+     "note": "Only on App 0x0A; 0 after that.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 149,
+     "words": 1,
+     "field": "LcdUpdateResult",
+     "rating": "low",
+     "when": "the firmware is FAAB-21xx or newer (HR 9 high byte 0x21 and up)",
+     "note": "Read in the App's code.",
      "high": false
     },
     {
@@ -16904,9 +17583,9 @@
      "space": "IR",
      "register": 174,
      "words": 1,
-     "field": "StatusBits174",
+     "field": "SettingsSyncCount",
      "rating": "low",
-     "unconfirmed": true,
+     "note": "Traced on App 0x1B. In factory calibration the word holds something else.",
      "high": false
     },
     {
@@ -16935,7 +17614,8 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here.",
      "high": false
     },
     {
@@ -16952,7 +17632,8 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Bits: 1 overvoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high, 11 pack not answering (newer packs). Newer EG4 packs set bit 2 together with bit 1 on overvoltage, and no EG4 pack reports undervoltage. On older packs a voltage warning also sets bit 3.",
      "high": false
     },
     {
@@ -16970,6 +17651,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
+     "note": "Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count.",
      "high": false
     },
     {
@@ -17370,11 +18052,20 @@
      "words": 1,
      "mask": 31744,
      "field": "LeadAcidCapacity",
-     "rating": "low",
+     "unit": "enum",
+     "rating": "high",
      "when": "HR 0 bits 8-9 = 1",
-     "note": "Not used for this here: the capacity is HR 204.",
-     "high": false,
+     "range": {
+      "write": "0-31",
+      "site": "0-31"
+     },
+     "note": "Index n is 50 x (n + 1) Ah. The inverter sets it itself from HR 204, rounded to 50 Ah; 31 means 1600 Ah or more. HR 204 is the value used.",
+     "high": true,
      "tranche": 1.2,
+     "offer": [
+      0,
+      31
+     ],
      "options": {
       "0": "50 Ah",
       "1": "100 Ah",
@@ -17927,10 +18618,11 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -18001,13 +18693,13 @@
      "mask": 2,
      "field": "FuncEn_OVFLoadDerateEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "The DSP lowers the power at high frequency only while it is set.",
-     "high": false,
+     "note": "Off, power isn't lowered at high frequency (HR 115, 124, 136).",
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -18021,12 +18713,12 @@
      "mask": 4,
      "field": "FuncEn_DRMSEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "The DSP tests it in every version.",
+     "note": "Demand response inputs work only while this is on, with grid rule 2 or 3 (Australia, New Zealand) and HR 1 bit 3 clear, so not on a US unit.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -18041,12 +18733,12 @@
      "mask": 8,
      "field": "FuncEn_LVRTEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "The DSP tests it in every version.",
+     "note": "On US units: below 120.0 V or above 264.0 V the inverter stays connected with its output held back.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -18061,12 +18753,12 @@
      "mask": 16,
      "field": "FuncEn_AntiIslandEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "The DSP tests it in every version.",
+     "note": "Turns on the active test for a lost grid. Read in the DSP's code, not run.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -18081,13 +18773,14 @@
      "mask": 32,
      "field": "FuncEn_NeutralDetectEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "high",
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 0,
-     "note": "Off, the DSP skips the neutral check (E023, limit HR 242).",
-     "high": false,
+     "note": "Off, the inverter skips the neutral check (E023, limit HR 242).",
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -18101,13 +18794,13 @@
      "mask": 64,
      "field": "FuncEn_GridOnPowerSSEn",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
      "note": "The DSP ramps the power up (HR 63) only while it is set.",
-     "high": false,
+     "high": true,
      "tranche": 3.4,
      "offer": [
       0,
@@ -18225,7 +18918,7 @@
      "mask": 4096,
      "field": "FuncEn_ISOEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
@@ -18245,7 +18938,7 @@
      "mask": 8192,
      "field": "FuncEn_GFCIEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
@@ -18265,12 +18958,12 @@
      "mask": 16384,
      "field": "FuncEn_DCIEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "The DSP tests it in every version. Off, it clears W022 from DSP 0x25.",
+     "note": "Off, there is no W022.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -19200,7 +19893,7 @@
      "range": {
       "write": "0-100"
      },
-     "note": "Stored, but nothing uses it.",
+     "note": "Stored and copied to parallel units, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20765,14 +21458,14 @@
      "register": 110,
      "words": 1,
      "mask": 128,
-     "field": "FunctionEn1_b7",
+     "field": "GeneratorTestRun",
      "unit": "bool",
      "rating": "low",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "Stored, but on no screen.",
+     "note": "1 starts the generator although the battery doesn't need it, for about 20 minutes, without charging from it. It clears itself then, or if no generator power comes within 2 minutes, and at every start. Other models have the buzzer switch here.",
      "high": false,
      "tranche": 3.3,
      "offer": [
@@ -20792,7 +21485,7 @@
       "write": "0-1"
      },
      "default": 1,
-     "note": "On no screen. From App 0x1B HR 241 drives it.",
+     "note": "Off, the DSP doesn't go into the grid-tied states. On by default, and HR 241 writes it. Don't change it. On no screen; read in the DSP's code, not run.",
      "high": false,
      "tranche": 3.3,
      "offer": [
@@ -20805,24 +21498,21 @@
      "register": 110,
      "words": 1,
      "mask": 12288,
-     "field": "FunctionEn1_PVCTSampleRatio",
+     "field": "CTSampleRatio_high",
      "unit": "enum",
-     "rating": "low",
+     "rating": "high",
+     "traced": true,
      "range": {
       "write": "0-3"
      },
      "default": 0,
-     "note": "Not a PV CT ratio in the firmware. From DSP 0x1F it is the upper part of the CT ratio in bits 5-6; before, it has no effect.",
-     "high": false,
+     "note": "With bits 5-6 one number: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1, 3 = 4000:1, 4 = 6000:1. From DSP 0x1F; before, it has no effect.",
+     "high": true,
      "tranche": 3.3,
      "offer": [
       0,
       3
-     ],
-     "options": {
-      "0": "1000:1",
-      "1": "3000:1"
-     }
+     ]
     },
     {
      "space": "HR",
@@ -20856,7 +21546,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "On no screen. The App uses it from 0x1E.",
+     "note": "The DSP takes it once at power-up, and it changes how the relays are switched. The inverter clears it at start with some DSP versions. On no screen.",
      "high": false,
      "tranche": 3.3,
      "offer": [
@@ -21033,6 +21723,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -21103,6 +21794,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -21330,35 +22022,45 @@
      "space": "HR",
      "register": 132,
      "words": 1,
+     "mask": 255,
      "field": "BatCellVoltLow",
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "low",
+     "rating": "medium",
      "range": {
-      "write": "none"
+      "write": "1-200"
      },
      "default": 0,
-     "byte_order": "unstated",
+     "note": "Must stay below the upper limit in use, so every write is refused while the register is 0. A write sets HR 100 to this times the cells in series (HR 133).",
      "high": false,
-     "tranche": "—"
+     "tranche": "—",
+     "offer": [
+      1,
+      200
+     ]
     },
     {
      "space": "HR",
      "register": 132,
      "words": 1,
+     "mask": 65280,
      "field": "BatCellVoltHigh",
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "low",
+     "rating": "medium",
      "range": {
-      "write": "none"
+      "write": "1-200"
      },
      "default": 0,
-     "byte_order": "unstated",
+     "note": "Must stay above the lower limit in use, so every write is refused while the register is 0. A write sets HR 99 to this times the cells in series, less 10.0 V.",
      "high": false,
-     "tranche": "—"
+     "tranche": "—",
+     "offer": [
+      1,
+      200
+     ]
     },
     {
      "space": "HR",
@@ -21372,8 +22074,7 @@
      "range": {
       "write": "1-200"
      },
-     "byte_order": "inferred",
-     "note": "A write also rewrites HR 99 and 100.",
+     "note": "**Don't write it while HR 132 is 0, its default:** the write then sets HR 99 to 65436 and HR 100 to 0. A write sets HR 99 to the upper cell voltage times the cells, less 10.0 V, and HR 100 to the lower cell voltage times the cells.",
      "high": false,
      "tranche": 2.3,
      "offer": [
@@ -21389,12 +22090,11 @@
      "field": "BatCellParaNum",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "1-200"
      },
-     "byte_order": "inferred",
-     "note": "A write also rewrites HR 99 and 100.",
+     "note": "Stored, but its value changes nothing. Writing the register still rewrites HR 99 and 100 from the low byte.",
      "high": false,
      "tranche": 2.3,
      "offer": [
@@ -21732,15 +22432,16 @@
      "register": 179,
      "words": 1,
      "mask": 8,
-     "field": "BatWakeupEn",
-     "unit": "enum",
-     "rating": "conflict",
+     "field": "ExportPVOnly",
+     "unit": "bool",
+     "rating": "high",
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 0,
-     "note": "EG4 Connect calls it Export PV Only.",
-     "high": false,
+     "note": "Works only inside the forced discharge windows (HR 84-89, or half-hour mark 3), also with HR 21 bit 10 off, and only above the forced discharge stop limit. The export is set to equal the PV power, and the battery isn't charged.",
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -21753,12 +22454,13 @@
      "words": 1,
      "mask": 16,
      "field": "VoltWattEn",
-     "unit": "enum",
-     "rating": "low",
+     "unit": "bool",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "On US units, the output power falls in a line from 100 % at HR 181 to HR 184 at HR 182. Some grid rules turn it on.",
      "high": false,
      "tranche": 3.2,
      "offer": [
@@ -21773,18 +22475,22 @@
      "mask": 32,
      "field": "TriptimeUnit",
      "unit": "enum",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "The ARM never uses it: trip times stay in 0.01 s.",
+     "note": "⚠️ 1 makes every trip time (HR 29-50) ten times longer.",
      "high": false,
      "tranche": 3.2,
      "offer": [
       0,
       1
-     ]
+     ],
+     "options": {
+      "0": "0.01 s",
+      "1": "0.1 s"
+     }
     },
     {
      "space": "HR",
@@ -22064,20 +22770,20 @@
      "register": 183,
      "words": 1,
      "field": "VoltWatt_DelayTime",
-     "unit": "ms",
+     "unit": "mains cycles",
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
      "range": {
-      "write": "0-65535",
-      "pdf": "500-60000"
+      "write": "0-65535"
      },
      "default": 10000,
+     "note": "Time to settle after a voltage change. 10000 is about 167 s at 60 Hz. The Modbus PDF says ms.",
      "high": false,
      "tranche": 6,
      "offer": [
-      500,
-      60000
+      0,
+      65535
      ]
     },
     {
@@ -22133,6 +22839,7 @@
       "write": "0-8000",
       "pdf": "300-5000"
      },
+     "note": "Used with HR 59 = 7 on US units. It has settled after about this time.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -22144,7 +22851,7 @@
      "space": "HR",
      "register": 187,
      "words": 1,
-     "field": "Q3_QV",
+     "field": "Q3_QP",
      "unit": "%",
      "scale": 1,
      "decimals": 0,
@@ -22167,10 +22874,11 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "0-80"
      },
+     "note": "Stored, but nothing uses it: the curve has three points.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -22243,10 +22951,11 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "0-100"
      },
+     "note": "Stored, but nothing uses it: the curve has three points.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -22512,7 +23221,7 @@
       "site": "50-5000",
       "app": "50-5000"
      },
-     "note": "A store of its own: HR 147 isn't served. Up to 850 before App 0x17, 1600 on 0x17, 5000 from 0x18.",
+     "note": "A store of its own: HR 147 isn't served. Up to 850 before App 0x17, 1600 on 0x17, 5000 from 0x18. For lead-acid, or lithium types 30 and 31, a write also sets HR 101 and 102 to half of it, at most 250 A.",
      "high": true,
      "tranche": 2.4,
      "offer": [
@@ -23161,13 +23870,13 @@
      "mask": 1024,
      "field": "GridBossEnable",
      "unit": "bool",
-     "rating": "medium",
+     "rating": "high",
      "range": {
       "write": "0-1"
      },
      "default": 0,
-     "note": "EG4 Connect calls it GridBOSS Enable.  From App 0x1E it only stays on with DSP firmware 0x1D or later, on a single or master unit. It tells the DSP (0x1E and up) that a GridBOSS is there.",
-     "high": false,
+     "note": "EG4 Connect calls it GridBOSS Enable.  From App 0x1E it only stays on with DSP firmware 0x1D or later, on a single or master unit. It tells the DSP (0x1E and up) that a GridBOSS is there. Also a switch on the inverter's own screen (Advanced, page 2, Grid Boss).",
+     "high": true,
      "tranche": 6,
      "offer": [
       0,
@@ -23330,7 +24039,8 @@
      "space": "HR",
      "register": 236,
      "words": 1,
-     "field": "HoldWord236",
+     "field": "AbsorptionEndCurrent",
+     "unit": "%",
      "scale": 1,
      "decimals": 0,
      "rating": "low",
@@ -23338,7 +24048,7 @@
       "write": "1-255"
      },
      "default": 1,
-     "note": "The DSP uses it only with HR 204.",
+     "note": "Lead-acid only. When the charge power stays below this share of the capacity (HR 204) at the charge voltage (HR 99), charging goes over to the float voltage (HR 144). The limit is never below 100 W.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -23381,7 +24091,7 @@
       "write": "0-1"
      },
      "default": 1,
-     "note": "1 clears HR 110 bit 10 and 0 sets it. Higher values are answered but not stored.",
+     "note": "1 sets HR 110 bit 10 and 0 clears it. Higher values are answered but not stored.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -23660,24 +24370,6 @@
    },
    "newer": {
     "fields": {
-     "ForceStandby": {
-      "name": "Force standby",
-      "description": "Puts the inverter in standby.",
-      "topic": "function-switches-2",
-      "source": "firmware trace"
-     },
-     "OfflineTimeoutEn": {
-      "name": "Offline timeout, enable",
-      "description": "Goes to standby when no Modbus request has come for the set time.",
-      "topic": "function-switches-2",
-      "source": "firmware trace"
-     },
-     "OfflineTimeout": {
-      "name": "Offline timeout",
-      "description": "How long the inverter keeps running without a Modbus request before it goes to standby, when that is switched on. It starts again at the second request.",
-      "topic": "function-switches-2",
-      "source": "firmware trace"
-     },
      "EPSVoltSet_copy": {
       "name": "Off-grid voltage (copy)",
       "description": "A read-only copy of the off-grid output voltage setting.",
@@ -24888,7 +25580,7 @@
       "field": "SelfTestValues",
       "unit": "raw",
       "rating": "low",
-      "note": "Step 1 has the battery voltage and SOC, step 2 the grid voltages and frequency, step 3 and 4 the PV voltages."
+      "note": "What each word holds depends on the step (IR 1001); docs/76 lists them. Powers in 0.1 kW, voltages in 0.1 V, frequencies in 0.01 Hz. 1019-1026 are always 0."
      },
      {
       "space": "HR",
@@ -25384,12 +26076,12 @@
       "unit": "min",
       "scale": 2,
       "decimals": 0,
-      "rating": "low",
+      "rating": "medium",
       "range": {
        "write": "0-255"
       },
       "default": 45,
-      "note": "Used with DSP 0x26 or later, in one operating state. That a step is 2 minutes is worked out from other timers; 45 would be 90 minutes."
+      "note": "Used with DSP 0x26 or later, in one operating state. 45 is 90 minutes. Read in the DSP's code: a step is 120 ticks, which are seconds by the counters beside it."
      },
      {
       "space": "HR",
@@ -28916,7 +29608,7 @@
       },
       "kind": "meaning",
       "before": "Record 5 bytes 1-2 are a second battery voltage reading in 0.1 V, which the DSP compares with the first one (IR 107) before it closes the battery relay.",
-      "now": "A packed word: bits 3-5 and 6-8 are the kinds of source that the parallel system found, bits 9-11 the phase. App 0x17 and later serve it as IR 78.",
+      "now": "A packed word: bits 3-4 and 6-8 are hardware version pins, bits 9-11 a code from an analog input. App 0x17 and later serve it as IR 78.",
       "client": false,
       "proof": "static"
      },
@@ -31483,12 +32175,12 @@
      "space": "IR",
      "register": 3,
      "words": 1,
-     "field": "Vpv3",
+     "field": "VbusPvController",
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "note": "A RAM value with no PV3 input behind it: this model has two.",
+     "note": "There is no third PV input.",
      "high": false
     },
     {
@@ -31675,18 +32367,7 @@
      "scale": 0.01,
      "decimals": 2,
      "rating": "medium",
-     "note": "Moves in steps of 0.1 A.",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 19,
-     "words": 1,
-     "field": "PF",
-     "scale": 0.001,
-     "decimals": 3,
-     "rating": "low",
-     "note": "Always 0: nothing was found that writes it.",
+     "note": "Moves in steps of 0.1 A. Leg L1 only: the same measurement as IR 546.",
      "high": false
     },
     {
@@ -31716,12 +32397,11 @@
      "space": "IR",
      "register": 22,
      "words": 1,
-     "field": "VepsT",
+     "field": "ExitReason2",
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "unconfirmed": true,
-     "note": "The low four bits are an access level that the LCD menu checks, so it isn't a plain voltage.",
+     "note": "The upper 12 bits only. The low four are the access level that unlocks settings 26-29, 31 and 32 on the screen at 2 or more.",
      "high": false
     },
     {
@@ -32057,12 +32737,12 @@
      "space": "IR",
      "register": 64,
      "words": 1,
-     "field": "Tinner",
+     "field": "TpvController",
      "unit": "°C",
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
-     "note": "Which sensor it is isn't traced.",
+     "note": "0 or -25 without a reading isn't a real temperature.",
      "high": false
     },
     {
@@ -32093,12 +32773,12 @@
      "space": "IR",
      "register": 67,
      "words": 1,
-     "field": "Tbat",
+     "field": "TpvController2",
      "unit": "°C",
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
-     "note": "Whether it is the battery's isn't traced.",
+     "note": "0 or -25 without a reading isn't a real temperature.",
      "high": false
     },
     {
@@ -32122,112 +32802,11 @@
     },
     {
      "space": "IR",
-     "register": 71,
-     "words": 1,
-     "mask": 15,
-     "field": "AutoTestStart",
-     "unit": "enum",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "high": false,
-     "values": {
-      "0": "no",
-      "1": "yes"
-     }
-    },
-    {
-     "space": "IR",
-     "register": 71,
-     "words": 1,
-     "mask": 240,
-     "field": "ubAutoTestStatus",
-     "unit": "enum",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "high": false,
-     "values": {
-      "0": "waiting",
-      "1": "testing",
-      "2": "failed",
-      "3": "voltage test passed",
-      "4": "frequency test passed",
-      "5": "passed"
-     }
-    },
-    {
-     "space": "IR",
-     "register": 71,
-     "words": 1,
-     "mask": 3840,
-     "field": "ubAutoTestStep",
-     "unit": "enum",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "high": false,
-     "values": {
-      "1": "V1L",
-      "2": "V1H",
-      "3": "F1L",
-      "4": "F1H",
-      "5": "V2L",
-      "6": "V2H",
-      "7": "F2L",
-      "8": "F2H"
-     }
-    },
-    {
-     "space": "IR",
-     "register": 72,
-     "words": 1,
-     "field": "wAutoTestLimit",
-     "unit": "V or Hz",
-     "scale": "0.1 V / 0.01 Hz (by step)",
-     "decimals": "1 / 2",
-     "rating": "low",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 73,
-     "words": 1,
-     "field": "uwAutoTestDefaultTime",
-     "unit": "ms",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 74,
-     "words": 1,
-     "field": "uwAutoTestTripValue",
-     "unit": "V or Hz",
-     "scale": "0.1 V / 0.01 Hz (by step)",
-     "decimals": "1 / 2",
-     "rating": "low",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 75,
-     "words": 1,
-     "field": "uwAutoTestTripTime",
-     "unit": "ms",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
-     "high": false
-    },
-    {
-     "space": "IR",
      "register": 76,
      "words": 1,
      "field": "StatusBits76",
      "rating": "medium",
+     "note": "Bit 2 finished, bit 3 passed: a factory test of two units in parallel. It isn't a grid self-test.",
      "high": false
     },
     {
@@ -32411,9 +32990,9 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "high",
-     "note": "High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits. Older Apps than 0x10 put the battery's raw byte there.",
-     "high": true
+     "rating": "medium",
+     "note": "High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits. Older Apps than 0x10 put the battery's raw byte there. EG4's site takes its BMS Charge and Discharge from IR 95, not from here.",
+     "high": false
     },
     {
      "space": "IR",
@@ -32593,10 +33172,11 @@
      "space": "IR",
      "register": 105,
      "words": 1,
-     "field": "DspWord105",
-     "decimals": 0,
+     "field": "Vbat2",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
      "rating": "low",
-     "note": "Live. Probably a second battery-side voltage, in the unit of IR 107.",
      "high": false
     },
     {
@@ -33254,8 +33834,10 @@
      "field": "FaultHistTime1",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte year - 2000, high byte month. The unit's own screen shows the records: setting 22, as `E nn`.",
+     "high": true
     },
     {
      "space": "IR",
@@ -33286,8 +33868,10 @@
      "field": "FaultHistTime2",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte day, high byte hour. The unit's own screen shows the records: setting 22, as `E nn`.",
+     "high": true
     },
     {
      "space": "IR",
@@ -33318,8 +33902,10 @@
      "field": "FaultHistTime3",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte minute, high byte second. The unit's own screen shows the records: setting 22, as `E nn`.",
+     "high": true
     },
     {
      "space": "IR",
@@ -33350,8 +33936,10 @@
      "field": "FaultHistCode",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "The unit's own screen shows the records: setting 22, as `E nn`.",
+     "high": true
     },
     {
      "space": "IR",
@@ -33411,65 +33999,344 @@
      "words": 1,
      "registers": [
       521,
-      522,
-      523,
-      524,
+      522
+     ],
+     "field": "PvControllerWord",
+     "rating": "low",
+     "note": "Target voltage of PV1 and PV2, 0.1 V.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 523,
+     "words": 1,
+     "field": "PvControllerWord",
+     "rating": "low",
+     "note": "Bits 2 and 3: PV1 and PV2 present. Bit 6: insulation good, bit 7: too low.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 524,
+     "words": 1,
+     "field": "PvControllerWord",
+     "rating": "low",
+     "note": "Reason of its last stop.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 525,
+     "words": 1,
+     "registers": [
       525,
-      526,
-      527,
-      528,
-      529,
+      526
+     ],
+     "field": "PpvInternal",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "IR 525 is PV1, IR 526 PV2.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 527,
+     "words": 1,
+     "field": "PoutTotal",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 528,
+     "words": 1,
+     "field": "PinvSigned",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 529,
+     "words": 1,
+     "field": "PbatSigned",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 530,
+     "words": 1,
+     "registers": [
       530,
       531,
       532,
       533,
       534,
-      535,
-      536,
-      537,
-      538,
-      539,
-      540,
-      541,
-      542,
-      543,
-      544,
-      545,
-      546,
-      547,
-      548,
-      549,
+      535
+     ],
+     "field": "EngineeringWord",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 536,
+     "words": 1,
+     "field": "PoutL1_raw",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 537,
+     "words": 1,
+     "field": "PoutL2_raw",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 538,
+     "words": 1,
+     "field": "PinvL1_raw",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 539,
+     "words": 1,
+     "field": "PinvL2_raw",
+     "unit": "W",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 540,
+     "words": 1,
+     "field": "GridCtL1_raw",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 541,
+     "words": 1,
+     "field": "GridCtL2_raw",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 542,
+     "words": 1,
+     "field": "EngineeringWord",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 543,
+     "words": 1,
+     "field": "VinvL1L2",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 544,
+     "words": 1,
+     "field": "VinvL1N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 545,
+     "words": 1,
+     "field": "VinvL2N",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 546,
+     "words": 1,
+     "field": "IinvL1",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 547,
+     "words": 1,
+     "field": "IinvL2",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 548,
+     "words": 1,
+     "field": "IoutL1",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 549,
+     "words": 1,
+     "field": "IoutL2",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 550,
+     "words": 1,
+     "registers": [
       550,
-      551,
-      552,
-      553,
+      551
+     ],
+     "field": "IpvInternal",
+     "rating": "low",
+     "note": "IR 550 is PV1, IR 551 PV2.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 552,
+     "words": 1,
+     "field": "IbusConverter",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 553,
+     "words": 1,
+     "field": "IoutL1_copy",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 555,
+     "words": 1,
+     "registers": [
       555,
       556,
-      557,
       558,
       559,
       560,
       561,
       562,
-      563,
+      563
+     ],
+     "field": "EngineeringWord",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 577,
+     "words": 1,
+     "registers": [
       577,
-      578,
-      579,
-      580,
+      578
+     ],
+     "field": "PvControllerWord",
+     "rating": "low",
+     "note": "Internal flags.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 579,
+     "words": 1,
+     "field": "PvInsulation",
+     "rating": "low",
+     "note": "Below 100, five times in a row, raises W020. 0 until a test has run, and only with ISO Enable on. At most 30000. Probably in kOhm.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 580,
+     "words": 1,
+     "field": "PvInsulationRaw",
+     "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 581,
+     "words": 1,
+     "registers": [
       581,
       584,
       585,
       586,
       587,
-      588,
-      589,
-      594,
-      595,
-      596,
-      597
+      589
      ],
      "field": "EngineeringWord",
      "rating": "low",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 588,
+     "words": 1,
+     "field": "PvControllerWord",
+     "rating": "low",
+     "note": "A variant byte, meaning open.",
      "high": false
     },
     {
@@ -33485,28 +34352,6 @@
      "field": "BatMakerName",
      "unit": "ASCII",
      "rating": "medium",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 590,
-     "words": 1,
-     "registers": [
-      590,
-      591,
-      592,
-      593
-     ],
-     "field": "EngineeringWord",
-     "rating": "low",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 598,
-     "words": 1,
-     "field": "EngineeringWord",
-     "rating": "low",
      "high": false
     },
     {
@@ -33546,13 +34391,14 @@
      ],
      "field": "MeterRaw",
      "rating": "low",
+     "note": "Voltages and currents in 0.1 V and 0.1 A, powers in W. Always 0 without such a meter.",
      "high": false
     },
     {
      "space": "IR",
      "register": 582,
      "words": 1,
-     "field": "ExitReason1",
+     "field": "HardwareVariant",
      "scale": 1,
      "decimals": 0,
      "rating": "low",
@@ -33910,8 +34756,10 @@
      "field": "WarnHistTime1",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte year - 2000, high byte month. The unit's own screen shows the records: setting 22, as `A nn`.",
+     "high": true
     },
     {
      "space": "IR",
@@ -33942,8 +34790,10 @@
      "field": "WarnHistTime2",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte day, high byte hour. The unit's own screen shows the records: setting 22, as `A nn`.",
+     "high": true
     },
     {
      "space": "IR",
@@ -33974,8 +34824,10 @@
      "field": "WarnHistTime3",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "Low byte minute, high byte second. The unit's own screen shows the records: setting 22, as `A nn`.",
+     "high": true
     },
     {
      "space": "IR",
@@ -34006,8 +34858,10 @@
      "field": "WarnHistCode",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "traced": true,
+     "note": "The unit's own screen shows the records: setting 22, as `A nn`.",
+     "high": true
     },
     {
      "space": "IR",
@@ -34075,7 +34929,8 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here.",
      "high": false
     },
     {
@@ -34092,7 +34947,8 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "note": "Bits: 1 overvoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high, 11 pack not answering (newer packs). Newer EG4 packs set bit 2 together with bit 1 on overvoltage, and no EG4 pack reports undervoltage. On older packs a voltage warning also sets bit 3.",
      "high": false
     },
     {
@@ -34110,6 +34966,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
+     "note": "Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count.",
      "high": false
     },
     {
@@ -34126,8 +34983,8 @@
      "unit": "Ah",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
-     "high": false
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -34422,6 +35279,7 @@
       "write": "0-16"
      },
      "default": 0,
+     "note": "1 and 2 also set 240 V, 60 Hz; 3 and 4 set 120 V, 60 Hz (HR 90, 91); 8 loads the second set of grid limits.",
      "high": false,
      "tranche": 1,
      "offer": [
@@ -34441,6 +35299,7 @@
       "write": "1-7"
      },
      "default": 4,
+     "note": "Codes 1-5 allow 110 A of charge and discharge current, 6 allows 125 A and 7 allows 140 A.",
      "high": false,
      "tranche": 1,
      "offer": [
@@ -34601,6 +35460,7 @@
       "write": "0-1"
      },
      "default": 1,
+     "note": "0 = a grid meter is read on this port, 1 = the arc-fault board (while HR 179 bit 12 is on).",
      "high": false,
      "tranche": 1,
      "offer": [
@@ -34619,7 +35479,7 @@
       "write": "0-3"
      },
      "default": 1,
-     "note": "What it means here isn't traced.",
+     "note": "Which grid meter is wired to the meter port. It picks the line speed: 0 and 3 are 2400 baud, 1 and 2 are 9600. Used only while HR 1 bit 0 is 0.",
      "high": false,
      "tranche": 1,
      "offer": [
@@ -34658,7 +35518,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Lights an unnamed icon.",
+     "note": "Test mode: forces the AC charge and generator charge requests. Cleared at every start.",
      "high": false,
      "tranche": 1,
      "offer": [
@@ -35053,11 +35913,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "none"
      },
      "default": 1,
+     "note": "Refuses every write, and nothing reads it.",
      "high": false,
      "tranche": "—",
      "options": {
@@ -35117,6 +35978,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Reaches the DSP, which never tests it in any version we have.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -35158,6 +36020,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Reaches the DSP, which never tests it in any version we have.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -35196,6 +36059,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Reaches the DSP, which never tests it in any version we have.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -35786,11 +36650,12 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "4501-5999"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -35806,11 +36671,12 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "5001-6499"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -35862,11 +36728,12 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "4501-5999"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -35882,11 +36749,12 @@
      "unit": "Hz",
      "scale": 0.01,
      "decimals": 2,
-     "rating": "medium",
+     "rating": "unused",
      "range": {
       "write": "5001-6499"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -36926,11 +37794,12 @@
      "mask": 1,
      "field": "stSysEnable_HalfHourACChrStartEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -37007,6 +37876,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Reaches the DSP, which never tests it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -37075,12 +37945,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "1 allows AC charging in that half hour; 0, 2 and 3 do nothing. Used only while HR 120 bits 1-3 aren't 0, so when AC charging goes by time.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -37096,12 +37966,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "As HR 126.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -37117,12 +37987,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "As HR 126.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -37138,12 +38008,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "As HR 126.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -37159,12 +38029,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "As HR 126.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -37180,12 +38050,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "As HR 126.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -37206,6 +38076,7 @@
       "write": "15-16"
      },
      "default": 15,
+     "note": "Choosing lithium type 30 sets 15, and type 31 sets 16. Without battery communication, the inverter uses it to scale the battery voltage to 16 cells.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -37221,12 +38092,15 @@
      "field": "BatCellParaNum",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
+     "traced": true,
      "range": {
-      "write": "1-10"
+      "write": "1-10",
+      "screen": "1-10"
      },
      "default": 1,
-     "high": false,
+     "note": "Setting 03 shows it as BAT PAR after the capacity, only for lithium types 30 and 31 (no battery communication). The inverter multiplies the capacity by it when it counts the state of charge itself.",
+     "high": true,
      "tranche": 6,
      "offer": [
       1,
@@ -37871,7 +38745,7 @@
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What it drives isn't traced.",
+     "note": "⚠️ Don't write it. Any value but 0 switches the manual test mode on by itself, and it stays on until a restart, even after 0 is written. Bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6 (the fans).",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -38361,11 +39235,12 @@
      "field": "AFCIArcThreshold",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 150,
+     "note": "An arc reading above it raises the alarm (IR 144), for the channels in HR 602.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -38741,12 +39616,12 @@
      "field": "HoldWord224",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "none"
      },
      "default": 0,
-     "note": "Refuses every write.",
+     "note": "Refuses every write, and nothing reads it.",
      "high": false,
      "tranche": "—"
     },
@@ -38835,6 +39710,43 @@
      "space": "HR",
      "register": 226,
      "words": 1,
+     "mask": 32,
+     "field": "ForceStandby",
+     "unit": "bool",
+     "rating": "low",
+     "range": {
+      "write": "0-1"
+     },
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
+     "mask": 64,
+     "field": "OfflineTimeoutEn",
+     "unit": "bool",
+     "rating": "medium",
+     "range": {
+      "write": "0-1"
+     },
+     "note": "The time is in HR 229.",
+     "high": false,
+     "tranche": 3,
+     "offer": [
+      0,
+      1
+     ]
+    },
+    {
+     "space": "HR",
+     "register": 226,
+     "words": 1,
      "mask": 32768,
      "field": "GenQuickChargeStart",
      "unit": "bool",
@@ -38843,7 +39755,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Stored. No screen shows it.",
+     "note": "Starts a 20-minute generator charge and clears itself. It isn't saved.",
      "high": false,
      "tranche": 3,
      "offer": [
@@ -38901,14 +39813,17 @@
      "space": "HR",
      "register": 229,
      "words": 1,
-     "field": "HoldWord229",
-     "scale": 1,
-     "decimals": 0,
-     "rating": "low",
+     "field": "OfflineTimeout",
+     "unit": "h",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
      "range": {
       "write": "1-65535"
      },
      "default": 360,
+     "needs": "HR 226 bit 6",
+     "note": "How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -39030,11 +39945,13 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "traced": true,
      "range": {
       "write": "0-23"
      },
      "default": 0,
+     "note": "Setting 25 on the panel, as P1 and P2.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -39051,11 +39968,13 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "traced": true,
      "range": {
       "write": "0-59"
      },
      "default": 0,
+     "note": "Setting 25 on the panel, as P1 and P2.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -39072,11 +39991,13 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "traced": true,
      "range": {
       "write": "0-23"
      },
      "default": 23,
+     "note": "Setting 25 on the panel, as P1 and P2.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -39093,11 +40014,13 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "traced": true,
      "range": {
       "write": "0-59"
      },
      "default": 59,
+     "note": "Setting 25 on the panel, as P1 and P2.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -39114,11 +40037,13 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "traced": true,
      "range": {
       "write": "0-23"
      },
      "default": 0,
+     "note": "Setting 25 on the panel, as P1 and P2.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -39135,11 +40060,13 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "traced": true,
      "range": {
       "write": "0-59"
      },
      "default": 0,
+     "note": "Setting 25 on the panel, as P1 and P2.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -39156,11 +40083,13 @@
      "unit": "h",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "traced": true,
      "range": {
       "write": "0-23"
      },
      "default": 0,
+     "note": "Setting 25 on the panel, as P1 and P2.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -39177,11 +40106,13 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
+     "traced": true,
      "range": {
       "write": "0-59"
      },
      "default": 0,
+     "note": "Setting 25 on the panel, as P1 and P2.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -39196,12 +40127,12 @@
      "field": "HoldWord255",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "none"
      },
      "default": 0,
-     "note": "A runtime byte. Refuses every write.",
+     "note": "Refuses every write, and nothing reads it.",
      "high": false,
      "tranche": "—"
     },
@@ -39267,6 +40198,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "⚠️ The other way round than its name: 0 lets the output frequency (HR 91) follow a 50 or 60 Hz grid, 1 keeps it as set.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -39278,7 +40210,7 @@
      "space": "HR",
      "register": 604,
      "words": 1,
-     "field": "HoldWord604",
+     "field": "FanSpeedManual",
      "unit": "%",
      "scale": 1,
      "decimals": 0,
@@ -39286,7 +40218,8 @@
      "range": {
       "write": "0-100"
      },
-     "note": "HR 24 held it before App 0x0D.",
+     "default": 0,
+     "note": "0 is automatic. Two of the three fan outputs follow it. HR 24 held it before App 0x0D.",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -39298,29 +40231,36 @@
      "space": "HR",
      "register": 605,
      "words": 1,
-     "field": "HoldWord605",
-     "unit": "bool",
+     "field": "OutputPhaseOrder",
+     "unit": "enum",
      "rating": "low",
      "range": {
       "write": "0-1"
      },
+     "note": "No effect at 120/240 V.",
      "high": false,
      "tranche": "—",
      "offer": [
       0,
       1
-     ]
+     ],
+     "options": {
+      "0": "120 degrees behind",
+      "1": "120 degrees ahead"
+     }
     },
     {
      "space": "HR",
      "register": 606,
      "words": 1,
      "field": "BatWarningBuzzerEn",
+     "unit": "bool",
      "rating": "medium",
      "range": {
       "write": "0-255"
      },
      "default": 0,
+     "note": "Bit 0 makes the unit beep while warning W026 (battery voltage low) is on: for up to 30 s. The other bits do nothing. Needs the buzzer on (HR 110 bit 7).",
      "high": false,
      "tranche": "—",
      "offer": [
@@ -41098,7 +42038,7 @@
      "words": 1,
      "field": "NoDisChgReason",
      "rating": "low",
-     "note": "Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file.",
+     "note": "Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file. 0 = none since the start. It keeps the last reason after charging or discharging is allowed again.",
      "high": false
     },
     {
@@ -41110,6 +42050,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Counts moves between grid and off-grid running.",
      "high": false
     },
     {
@@ -41192,7 +42133,7 @@
      "words": 1,
      "field": "ExitReason2",
      "rating": "low",
-     "note": "Bits 4-7 are set on leaving on-grid running, bits 12-15 on leaving off-grid.",
+     "note": "Bits 4-7: why it last left charging from the grid (6 = AC charge no longer wanted, 4 or 5 = charging no longer allowed). Bits 12-15: off-grid states. The rest stays 0.",
      "high": false
     },
     {
@@ -42040,7 +42981,7 @@
      "register": 80,
      "words": 1,
      "field": "BatTypeEcho",
-     "rating": "low",
+     "rating": "medium",
      "note": "The other fields are a few version bits.",
      "high": false
     },
@@ -42210,9 +43151,9 @@
      "unit": "bits",
      "scale": 1,
      "decimals": 0,
-     "rating": "medium",
+     "rating": "high",
      "note": "Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge.",
-     "high": false
+     "high": true
     },
     {
      "space": "IR",
@@ -42223,7 +43164,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
-     "note": "From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21.",
+     "note": "From the battery's CAN frame 0x359. 0 with brand codes 3, 5, 14, 17, 20 and 21; a real unit uses 3.",
      "high": false
     },
     {
@@ -42323,7 +43264,7 @@
      "field": "BMSFWUpdateState",
      "decimals": 0,
      "rating": "low",
-     "note": "The same layout as on the 18kPV, read in the code only.",
+     "note": "The same layout as on the 18kPV, read in the code only. A real unit reads 1 all the time, so 1 doesn't prove that an update is running.",
      "high": false
     },
     {
@@ -42415,7 +43356,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "Worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by their number.",
+     "note": "Worked out from inverter, rectifier, grid and generator-port power, never below 0. With two or more units it is the system total divided by their number. Reads 0 up to 100 W.",
      "high": false
     },
     {
@@ -42576,6 +43517,7 @@
       "name": "low",
       "unit": "medium"
      },
+     "note": "Always the same as the backup output's total, not one leg.",
      "high": false
     },
     {
@@ -42590,6 +43532,7 @@
       "name": "low",
       "unit": "medium"
      },
+     "note": "Always the same as the backup output's total, not one leg.",
      "high": false
     },
     {
@@ -42604,6 +43547,7 @@
       "name": "low",
       "unit": "medium"
      },
+     "note": "Always the same as the backup output's total, not one leg.",
      "high": false
     },
     {
@@ -42618,6 +43562,7 @@
       "name": "low",
       "unit": "medium"
      },
+     "note": "Always the same as the backup output's total, not one leg.",
      "high": false
     },
     {
@@ -42775,7 +43720,7 @@
       "name": "low",
       "unit": "medium"
      },
-     "note": "The energy counter IR 171 adds it up in every state.",
+     "note": "The energy counter IR 171 adds it up in every state. Reads 0 up to 100 W.",
      "high": false
     },
     {
@@ -42790,7 +43735,7 @@
       "name": "low",
       "unit": "medium"
      },
-     "note": "Counts in every state.",
+     "note": "Counts in every state. Counts only above 100 W.",
      "high": false
     },
     {
@@ -42805,6 +43750,7 @@
       "name": "low",
       "unit": "medium"
      },
+     "note": "Counts only above 100 W.",
      "high": false
     },
     {
@@ -42829,15 +43775,6 @@
     },
     {
      "space": "IR",
-     "register": 210,
-     "words": 1,
-     "field": "QuickChargeRemaining",
-     "rating": "low",
-     "note": "Always 0: nothing was found that writes it.",
-     "high": false
-    },
-    {
-     "space": "IR",
      "register": 232,
      "words": 1,
      "field": "Psmart",
@@ -42846,30 +43783,6 @@
      "decimals": 0,
      "rating": "medium",
      "note": "The power flowing out of the generator port. It shows with Smart Load off too, so check IR 77 bit 4 first.",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 233,
-     "words": 1,
-     "field": "Eaccouple_day",
-     "unit": "kWh",
-     "scale": 0.1,
-     "decimals": 1,
-     "rating": "low",
-     "note": "Always 0 as far as found: this model doesn't count AC-coupled energy.",
-     "high": false
-    },
-    {
-     "space": "IR",
-     "register": 234,
-     "words": 2,
-     "field": "Eaccouple_all",
-     "unit": "kWh",
-     "scale": 0.1,
-     "decimals": 1,
-     "rating": "low",
-     "note": "Always 0 as far as found: this model doesn't count AC-coupled energy.",
      "high": false
     },
     {
@@ -42912,6 +43825,7 @@
      ],
      "field": "PackStatus",
      "rating": "low",
+     "note": "Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count.",
      "high": false
     },
     {
@@ -42925,8 +43839,11 @@
       5093
      ],
      "field": "PackCapacity",
-     "rating": "low",
-     "high": false
+     "unit": "Ah",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "high",
+     "high": true
     },
     {
      "space": "IR",
@@ -42939,7 +43856,10 @@
       5094
      ],
      "field": "PackChargeVolt",
-     "rating": "low",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
      "high": false
     },
     {
@@ -42953,7 +43873,10 @@
       5095
      ],
      "field": "PackMaxChgCurr",
-     "rating": "low",
+     "unit": "A",
+     "scale": 0.1,
+     "decimals": 1,
+     "rating": "medium",
      "high": false
     },
     {
@@ -43179,8 +44102,9 @@
       5109
      ],
      "field": "PackName",
-     "rating": "low",
-     "high": false
+     "unit": "ASCII",
+     "rating": "high",
+     "high": true
     },
     {
      "space": "HR",
@@ -43266,13 +44190,14 @@
      "mask": 31744,
      "field": "LithiumType",
      "unit": "enum",
-     "rating": "low",
+     "rating": "high",
      "when": "HR 0 bits 8-9 = 2",
      "range": {
       "write": "0-31"
      },
      "default": 0,
-     "high": false,
+     "note": "A real unit reads 3. Types 30 and 31 are lithium without battery communication.",
+     "high": true,
      "tranche": 1.1,
      "offer": [
       0,
@@ -43286,13 +44211,13 @@
      "mask": 31744,
      "field": "LeadAcidCapacity",
      "unit": "enum",
-     "rating": "low",
+     "rating": "medium",
      "when": "HR 0 bits 8-9 = 1",
      "range": {
       "write": "0-31"
      },
      "default": 0,
-     "note": "No use of these bits for lead-acid was traced.",
+     "note": "Index n is 50 x (n + 1) Ah. The inverter sets it itself from HR 204, rounded to 50 Ah; 31 means 1600 Ah or more. HR 204 is the value used.",
      "high": false,
      "tranche": 1.1,
      "offer": [
@@ -43544,10 +44469,11 @@
      "mask": 1,
      "field": "ResetSetting_EnergyRecordClr",
      "unit": "command",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "command"
      },
+     "note": "An ordinary write is accepted but does nothing: the request also needs a service key.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -43572,10 +44498,11 @@
      "mask": 4,
      "field": "ResetSetting_AdjRatioClr",
      "unit": "command",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "command"
      },
+     "note": "An ordinary write is accepted but does nothing: the request also needs a service key.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -43586,10 +44513,11 @@
      "mask": 8,
      "field": "ResetSetting_FaultRecordClr",
      "unit": "command",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "command"
      },
+     "note": "An ordinary write is accepted but does nothing: the request also needs a service key.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -43600,10 +44528,11 @@
      "mask": 16,
      "field": "ResetSetting_MonitorData",
      "unit": "command",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "command"
      },
+     "note": "Accepted, but does nothing.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -43614,10 +44543,11 @@
      "mask": 32,
      "field": "ResetSetting_BMSChgSWOn",
      "unit": "command",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "command"
      },
+     "note": "Accepted, but does nothing.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -43628,10 +44558,11 @@
      "mask": 64,
      "field": "ResetSetting_BMSDischgSWOn",
      "unit": "command",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "command"
      },
+     "note": "Accepted, but does nothing.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -43655,10 +44586,11 @@
      "words": 1,
      "mask": 65280,
      "field": "ResetSetting_rsvd",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "command"
      },
+     "note": "Accepted, but does nothing.",
      "high": false,
      "tranche": "0 cmd"
     },
@@ -43820,11 +44752,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -43912,11 +44845,12 @@
      "mask": 4,
      "field": "FuncEn_DRMSEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
      "default": 1,
+     "note": "Only with grid type 2 or 3: demand response inputs then stop the unit or limit its power to 0, 75 or 100 %.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -45048,12 +45982,12 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-100"
      },
      "default": 100,
-     "note": "Changing it did nothing in the tests.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -46099,18 +47033,15 @@
      "register": 96,
      "words": 1,
      "field": "DelayTimeForQVCurve",
-     "unit": "main period (unit undefined)",
+     "unit": "s",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "medium",
-      "unit": "low"
-     },
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "It looks like mains cycles.",
+     "note": "Seconds on the US version (HR 1 bit 3 on), as a filter. Otherwise a delay in mains cycles.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -46503,13 +47434,14 @@
      "register": 110,
      "words": 1,
      "mask": 128,
-     "field": "FunctionEn1_b7",
+     "field": "GeneratorTestRun",
      "unit": "bool",
      "rating": "low",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Starts the generator for 20 minutes, then clears itself. Not the buzzer that other models have here.",
      "high": false,
      "tranche": 3.3,
      "offer": [
@@ -46542,38 +47474,36 @@
      "register": 110,
      "words": 1,
      "mask": 12288,
-     "field": "FunctionEn1_PVCTSampleRatio",
+     "field": "CTSampleRatio_high",
      "unit": "enum",
      "rating": "low",
      "range": {
       "write": "0-3"
      },
      "default": 0,
+     "note": "With bits 5-6 one number: bits 12-13 times 4 plus bits 5-6.",
      "high": false,
      "tranche": 3.3,
      "offer": [
       0,
       3
-     ],
-     "options": {
-      "0": "1000:1",
-      "1": "3000:1"
-     }
+     ]
     },
     {
      "space": "HR",
      "register": 110,
      "words": 1,
      "mask": 16384,
-     "field": "FunctionEn1_b14",
+     "field": "OffGridMode",
      "unit": "bool",
-     "rating": "low",
+     "rating": "high",
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 0,
-     "note": "EG4 Connect calls it Off-Grid Mode.",
-     "high": false,
+     "note": "Stays off the grid while the battery is above the on-grid discharge limit (HR 105, or HR 169 by voltage), and connects again below it.",
+     "high": true,
      "tranche": 3.3,
      "offer": [
       0,
@@ -46592,6 +47522,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Not Battery ECO here: read once at start on single units, where it changes the order in which the relays are switched.",
      "high": false,
      "tranche": 3.3,
      "offer": [
@@ -46753,11 +47684,12 @@
      "mask": 1,
      "field": "stSysEnable_HalfHourACChrStartEn",
      "unit": "bool",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -46798,11 +47730,12 @@
      "mask": 48,
      "field": "stSysEnable_DischgCtrlType",
      "unit": "enum",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-3"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it: HR 179 bits 9 and 10 make this choice.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -46821,11 +47754,12 @@
      "mask": 64,
      "field": "stSysEnable_OnGridEODType",
      "unit": "enum",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -46844,11 +47778,12 @@
      "mask": 128,
      "field": "stSysEnable_GenChargeType",
      "unit": "enum",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Stored, but nothing uses it: HR 179 bits 9 and 10 make this choice.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -47052,35 +47987,45 @@
      "space": "HR",
      "register": 132,
      "words": 1,
+     "mask": 255,
      "field": "BatCellVoltLow",
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "low",
+     "rating": "medium",
      "range": {
-      "write": "none"
+      "write": "1-200"
      },
      "default": 0,
-     "byte_order": "unstated",
+     "note": "Must stay below the upper limit in use, so every write is refused while the register is 0. A write sets HR 100 to this times the cells in series (HR 133).",
      "high": false,
-     "tranche": "—"
+     "tranche": "—",
+     "offer": [
+      1,
+      200
+     ]
     },
     {
      "space": "HR",
      "register": 132,
      "words": 1,
+     "mask": 65280,
      "field": "BatCellVoltHigh",
      "unit": "V",
      "scale": 0.1,
      "decimals": 1,
-     "rating": "low",
+     "rating": "medium",
      "range": {
-      "write": "none"
+      "write": "1-200"
      },
      "default": 0,
-     "byte_order": "unstated",
+     "note": "Must stay above the lower limit in use, so every write is refused while the register is 0. A write sets HR 99 to this times the cells in series, less 10.0 V.",
      "high": false,
-     "tranche": "—"
+     "tranche": "—",
+     "offer": [
+      1,
+      200
+     ]
     },
     {
      "space": "HR",
@@ -47090,12 +48035,12 @@
      "field": "BatCellSerialNum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "1-200"
      },
      "default": 0,
-     "byte_order": "inferred",
+     "note": "**Don't write it while HR 132 is 0, its default:** the write then sets HR 99 to 65436 and HR 100 to 0. A write sets HR 99 to the upper cell voltage times the cells, less 10.0 V, and HR 100 to the lower cell voltage times the cells.",
      "high": false,
      "tranche": 2.3,
      "offer": [
@@ -47111,12 +48056,12 @@
      "field": "BatCellParaNum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "1-200"
      },
      "default": 0,
-     "byte_order": "inferred",
+     "note": "Its value changes neither HR 99 nor 100, and no other use was found.",
      "high": false,
      "tranche": 2.3,
      "offer": [
@@ -47171,15 +48116,13 @@
      "register": 136,
      "words": 1,
      "field": "OVFDerateRatio",
-     "rating": {
-      "name": "medium",
-      "unit": "low"
-     },
+     "unit": "% of rated power per 0.6 Hz",
+     "rating": "medium",
      "range": {
       "write": "0-100"
      },
      "default": 0,
-     "note": "A value of 40 gives about 67 % of rated power per Hz, which doesn't fit the PDF's unit.",
+     "note": "20 is a 5 % droop. The Modbus PDF says per Hz.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -47200,6 +48143,7 @@
       "write": "ignored"
      },
      "default": 0,
+     "note": "Read-only here: an averaged analog input, not this setting.",
      "high": false,
      "tranche": "—"
     },
@@ -47441,15 +48385,16 @@
      "register": 179,
      "words": 1,
      "mask": 8,
-     "field": "BatWakeupEn",
-     "unit": "enum",
-     "rating": "conflict",
+     "field": "ExportPVOnly",
+     "unit": "bool",
+     "rating": "high",
      "range": {
-      "write": "0-1"
+      "write": "0-1",
+      "app": "0-1"
      },
      "default": 0,
-     "note": "EG4 Connect calls it Export PV Only.",
-     "high": false,
+     "note": "Works only inside the forced discharge windows, also with HR 21 bit 10 off. The battery runs the home and isn't charged from PV. Taken only with HR 21 bit 15 on and HR 103 above 0.",
+     "high": true,
      "tranche": 3.2,
      "offer": [
       0,
@@ -47562,11 +48507,12 @@
      "mask": 512,
      "field": "ACChgOperatingMode",
      "unit": "enum",
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Charging ends at HR 227 (SOC) or HR 228 (voltage). Also used for the generator.",
      "high": false,
      "tranche": 3.2,
      "offer": [
@@ -47590,7 +48536,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Used by forced discharge and the smart load.",
+     "note": "The discharge limits: HR 105 and 125 (SOC), or HR 169 and 100 (voltage). Also used by the smart load.",
      "high": false,
      "tranche": 3.2,
      "offer": [
@@ -47757,15 +48703,13 @@
      "register": 183,
      "words": 1,
      "field": "VoltWatt_DelayTime",
-     "rating": {
-      "name": "medium",
-      "unit": "low"
-     },
+     "unit": "mains cycles",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 10000,
-     "note": "The DSP uses it as a filter, so the ms isn't confirmed.",
+     "note": "A filter that settles in about this many cycles.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -47945,7 +48889,7 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-100"
      },
@@ -47963,15 +48907,13 @@
      "register": 193,
      "words": 1,
      "field": "UVFIncreaseRatio",
-     "rating": {
-      "name": "medium",
-      "unit": "low"
-     },
+     "unit": "% of rated power per 0.6 Hz",
+     "rating": "medium",
      "range": {
       "write": "0-100"
      },
      "default": 0,
-     "note": "A value of 20 gives about 33 % of rated power per Hz, which doesn't fit the PDF's unit.",
+     "note": "The Modbus PDF says per Hz.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -48187,11 +49129,12 @@
      "unit": "Ah",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "50-5000"
      },
      "default": 0,
+     "note": "For lead-acid, or lithium types 30 and 31, a write also sets HR 101 and 102 to half of it, at most 250 A.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -48712,12 +49655,12 @@
      "register": 225,
      "words": 1,
      "field": "HoldWord225",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "Stores any word.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -48776,6 +49719,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "⚠️ Don't set it. While on, the unit closes a neutral-ground relay whenever the grid relay is open; the manual says this model never makes that bond.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -48916,18 +49860,15 @@
      "unit": "min",
      "scale": 1,
      "decimals": 0,
-     "rating": {
-      "name": "high",
-      "unit": "medium"
-     },
+     "rating": "high",
      "range": {
       "write": "0-65535",
       "app": "0-65535"
      },
      "default": 0,
      "needs": "HR 233 bit 0",
-     "note": "Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested.",
-     "high": false,
+     "note": "Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off.",
+     "high": true,
      "tranche": 5,
      "offer": [
       0,
@@ -48984,12 +49925,12 @@
      "unit": "%",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "5-80"
      },
      "default": 5,
-     "note": "Changing it changed nothing.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -49002,12 +49943,12 @@
      "register": 254,
      "words": 1,
      "field": "RecoveryThresholdVolt",
-     "rating": "low",
+     "rating": "unused",
      "range": {
       "write": "20-100"
      },
      "default": 20,
-     "note": "Its limits look like a percentage, not a voltage. Changing it changed nothing.",
+     "note": "Stored, but nothing uses it.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -50714,6 +51655,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
+     "note": "1 = grid, 2 = generator. 2 only when the grid is unusable and the generator is good; otherwise 1, also with no source at all.",
      "high": false,
      "values": {
       "1": "grid",
@@ -50786,6 +51728,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Commanded closings since the last restart.",
      "high": false
     },
     {
@@ -50797,6 +51740,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Commanded closings since the last restart.",
      "high": false
     },
     {
@@ -50808,6 +51752,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Commanded closings since the last restart.",
      "high": false
     },
     {
@@ -50819,6 +51764,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Commanded closings since the last restart.",
      "high": false
     },
     {
@@ -50830,6 +51776,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Commanded closings since the last restart.",
      "high": false
     },
     {
@@ -50841,6 +51788,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Commanded closings since the last restart.",
      "high": false
     },
     {
@@ -50852,6 +51800,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Over-current trips above 137.5 A. From App 0x14, load shedding adds to it too.",
      "high": false
     },
     {
@@ -50863,6 +51812,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Over-current trips above 80 A. From App 0x14, load shedding adds to it too.",
      "high": false
     },
     {
@@ -50874,6 +51824,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Over-current trips above 66 A. From App 0x14, load shedding adds to it too.",
      "high": false
     },
     {
@@ -50885,6 +51836,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Over-current trips above 66 A. From App 0x14, load shedding adds to it too.",
      "high": false
     },
     {
@@ -50896,6 +51848,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Over-current trips above 220 A. The count stays when the fault clears.",
      "high": false
     },
     {
@@ -50907,6 +51860,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Over-current trips above 137.5 A. The count stays when the fault clears.",
      "high": false
     },
     {
@@ -50918,6 +51872,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Over-current trips above 220 A. The count stays when the fault clears.",
      "high": false
     },
     {
@@ -50929,6 +51884,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "Over-current trips above 220 A. The count stays when the fault clears.",
      "high": false
     },
     {
@@ -50984,6 +51940,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "The relay of the source not in use is rewritten all the time, so 0x0204 doesn't mean it just opened.",
      "high": false
     },
     {
@@ -50995,6 +51952,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
+     "note": "The relay of the source not in use is rewritten all the time, so 0x0204 doesn't mean it just opened.",
      "high": false
     },
     {
@@ -51002,7 +51960,11 @@
      "register": 560,
      "words": 1,
      "field": "VlegA_imbalance",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
      "rating": "low",
+     "note": "An instantaneous value, not RMS: a normal 120 V leg reads about 170 V.",
      "high": false
     },
     {
@@ -51010,7 +51972,11 @@
      "register": 561,
      "words": 1,
      "field": "VlegB_imbalance",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
      "rating": "low",
+     "note": "An instantaneous value, not RMS: a normal 120 V leg reads about 170 V.",
      "high": false
     },
     {
@@ -51018,7 +51984,11 @@
      "register": 562,
      "words": 1,
      "field": "VlegA_max",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
      "rating": "low",
+     "note": "An instantaneous value, not RMS: a normal 120 V leg reads about 170 V.",
      "high": false
     },
     {
@@ -51026,7 +51996,11 @@
      "register": 563,
      "words": 1,
      "field": "VlegB_max",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
      "rating": "low",
+     "note": "An instantaneous value, not RMS: a normal 120 V leg reads about 170 V.",
      "high": false
     },
     {
@@ -51104,7 +52078,11 @@
      "register": 573,
      "words": 1,
      "field": "VgridAvg",
+     "unit": "V",
+     "scale": 0.1,
+     "decimals": 1,
      "rating": "low",
+     "note": "Climbs from 0 after a restart, so it is too low for the first 200 seconds.",
      "high": false
     },
     {
@@ -51442,7 +52420,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "note": "IAAB-13 fills it in at a number that can't be read.",
+     "note": "IAAB-13 fills it in at a number that can't be read. 4 = first limit, 6 = second limit.",
      "high": false
     },
     {
@@ -51483,7 +52461,7 @@
      "words": 1,
      "mask": 224,
      "field": "PowerRatingCode",
-     "rating": "not_assessed",
+     "rating": "inherited",
      "range": {
       "write": "0-7"
      },
@@ -51501,7 +52479,7 @@
      "mask": 768,
      "field": "BatteryType",
      "unit": "enum",
-     "rating": "not_assessed",
+     "rating": "inherited",
      "range": {
       "write": "0-2"
      },
@@ -51523,7 +52501,7 @@
      "words": 1,
      "mask": 31744,
      "field": "LithiumType",
-     "rating": "not_assessed",
+     "rating": "inherited",
      "when": "HR 0 bits 8-9 = 2",
      "range": {
       "write": "0-31"
@@ -51541,7 +52519,7 @@
      "words": 1,
      "mask": 31744,
      "field": "LeadAcidCapacity",
-     "rating": "not_assessed",
+     "rating": "inherited",
      "when": "HR 0 bits 8-9 = 1",
      "range": {
       "write": "0-31"
@@ -51593,11 +52571,13 @@
      "words": 1,
      "mask": 32768,
      "field": "ModelLow_b15",
-     "rating": "not_assessed",
+     "unit": "bool",
+     "rating": "low",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "After a grid voltage fault, 1 lets the grid come back only 10 V inside the first limits (HR 29, 30).",
      "high": false,
      "offer": [
       0,
@@ -51629,11 +52609,12 @@
      "words": 1,
      "mask": 1,
      "field": "AFCIPollEn",
-     "rating": "not_assessed",
+     "rating": "low",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Nothing is polled here. In a test mode, a write with function 0x10 clears energy counters.",
      "high": false,
      "offer": [
       0,
@@ -51646,7 +52627,7 @@
      "words": 1,
      "mask": 6,
      "field": "MeterBrand",
-     "rating": "not_assessed",
+     "rating": "inherited",
      "range": {
       "write": "0-3"
      },
@@ -51681,11 +52662,12 @@
      "words": 1,
      "mask": 32768,
      "field": "ModelHigh_b15",
-     "rating": "not_assessed",
+     "rating": "low",
      "range": {
       "write": "0-1"
      },
      "default": 0,
+     "note": "Cleared at every start.",
      "high": false,
      "offer": [
       0,
@@ -51841,7 +52823,7 @@
      "mask": 16,
      "field": "ResetSetting_MonitorData",
      "unit": "command",
-     "rating": "not_assessed",
+     "rating": "inherited",
      "range": {
       "write": "command"
      },
@@ -51854,7 +52836,7 @@
      "mask": 32,
      "field": "ResetSetting_BMSChgSWOn",
      "unit": "command",
-     "rating": "not_assessed",
+     "rating": "inherited",
      "range": {
       "write": "command"
      },
@@ -51867,7 +52849,7 @@
      "mask": 64,
      "field": "ResetSetting_BMSDischgSWOn",
      "unit": "command",
-     "rating": "not_assessed",
+     "rating": "inherited",
      "range": {
       "write": "command"
      },
@@ -51892,7 +52874,7 @@
      "words": 1,
      "mask": 65280,
      "field": "ResetSetting_rsvd",
-     "rating": "not_assessed",
+     "rating": "inherited",
      "range": {
       "write": "command"
      },
@@ -52567,6 +53549,7 @@
       "write": "0-3600"
      },
      "default": 300,
+     "note": "App 0x13 stores it but doesn't use it.",
      "high": false,
      "offer": [
       0,
@@ -55190,7 +56173,7 @@
       "write": "0-65535"
      },
      "default": 0,
-     "note": "Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays.",
+     "note": "⚠️ Works only in the factory test (HR 18): bit 0 closes the grid relay, bit 1 the generator relay, and 3 closes both.",
      "high": false,
      "offer": [
       0,
@@ -57690,12 +58673,19 @@
       2094,
       2095,
       2096,
-      2097,
-      2098
+      2097
      ],
      "field": "SmartPort_alias",
      "rating": "medium",
-     "note": "Ranges and defaults as at the first address.",
+     "note": "Ranges and defaults as at the first address, HR 224-318. EG4 Connect uses these addresses, so each counts as high where the first one does.",
+     "high": false
+    },
+    {
+     "space": "HR",
+     "register": 2098,
+     "words": 1,
+     "field": "SmartPort_alias",
+     "rating": "inherited",
      "high": false
     },
     {
@@ -57749,7 +58739,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Before App 0x14 the protection always works, and this bit only picks what it measures.",
+     "note": "Checks the current fed toward the grid against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures.",
      "high": false,
      "offer": [
       0,
@@ -57812,7 +58802,7 @@
       "app": "0-1"
      },
      "default": 0,
-     "note": "EG4 Connect calls it the installation location: 0 at the meter, 1 at the main panel.",
+     "note": "⚠️ EG4 Connect offers it as the installation location, 1 = main panel, but that isn't what it does: 1 turns the busbar protection (HR 2101 bit 0) off and starts the generator without inverter data.",
      "high": false,
      "offer": [
       0,
@@ -58084,6 +59074,7 @@
       "write": "0-1"
      },
      "needs": "HR 4500",
+     "note": "Probably the Dry 1 contacts.",
      "high": false,
      "offer": [
       0,
@@ -58103,6 +59094,7 @@
       "write": "0-1"
      },
      "needs": "HR 4500",
+     "note": "Nothing drives it outside the manual and factory modes. Perhaps the Dry 2 contacts.",
      "high": false,
      "offer": [
       0,

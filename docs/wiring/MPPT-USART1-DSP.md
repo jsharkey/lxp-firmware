@@ -58,6 +58,11 @@ The MPPT bootloader speaks the **same `0x21/0x22/0x23`** update vocabulary as th
 DSP link (G0 FLASH unlock keys `0x45670123` / `0xCDEF89AB`). The ARM acts as a
 `0x21/0x22/0x23` gateway: dongle → ARM → DSP → MPPT.
 
+## 6000XP: straight to the App
+
+On the **6000XP** the PV controller's frames start `4D 01` and go to the App's USART1, not to the DSP. The frame builder and the App's parser match field by field (read in the code)
+([docs/76](../76-raising-confidence.md)).
+
 ## Open
 
 - **The `0x42` MPPT→DSP leg is not positively evidenced in the DSP images on

@@ -16,11 +16,13 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| IR 6 | InternalFault | Internal diagnostic word | A raw internal diagnostic word. No source defines its codes. **12000XP:** Sent by the safety CPU and copied unchanged. Reads 0 while the undocumented HR 18 isn't 0. **18kPV:** Low byte: bit 0 GFCI module fault (W024), bit 1 hardware over-current (E022), bit 5 bus short circuit (E014). These three show only here, not in IR 60-63, and the unit then looks like it is in standby. High byte: a code for why the unit stays in its present state. **6000XP:** The same value as the 12000XP from the same inputs. | firmware trace |
-| IR 60/61 | FaultCode | Active faults | One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. **12000XP:** Bits 0 and 17 are set by the ARM. The rest come from the safety CPU. **6000XP:** The bits are the codes in the manual's fault table (13.3). They aren't rated one by one yet. **XR 60:** Bits 14 and 22 never show here: the ARM moves them to a flag byte. | HMI trace |
-| IR 62/63 | WarningCode | Active warnings | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. **12000XP:** Bits 0-9 are set by the ARM. The rest come from the safety CPU. **6000XP:** The bits are the codes in the manual's warning table (13.2). They aren't rated one by one yet. **XR 60:** Bit 24 never shows here: the ARM moves it to a flag byte. Bits 16-18 are removed while HR 226 bit 3 is on. | HMI trace |
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| IR 6 | InternalFault | 12000XP, 6000XP, XR 60 | Internal diagnostic word | A raw internal diagnostic word. No source defines its codes. **12000XP:** Sent by the safety CPU and copied unchanged. Reads 0 while the undocumented HR 18 isn't 0. **6000XP:** The same value as the 12000XP from the same inputs. | firmware trace |
+| IR 6 b0-7 | InternalFault | 18kPV | Internal diagnostic word | A raw internal diagnostic word. No source defines its codes. **18kPV:** Bit 0 GFCI module fault (W024), bit 1 hardware over-current (E022), bit 5 bus short circuit (E014). These three show only here, not in IR 60-63, and the unit then looks like it is in standby. Bits 2-4: a hardware trip input 1-3 shut the output off, only with DSP 0x09-0x10. | firmware trace |
+| IR 6 b8-15 | RunTrace | 18kPV | Run trace | A code for what the inverter is doing or waiting for. The screen shows the same number, and its Debug pages turn it into plain answers. **18kPV:** Listed as Run Trace on the screen (Data > Other). | HMI trace |
+| IR 60/61 | FaultCode | all | Active faults | One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. **12000XP:** Bits 0 and 17 are set by the ARM. The rest come from the safety CPU. **6000XP:** The bits are the codes in the manual's fault table (13.3). They aren't rated one by one yet. **XR 60:** Bits 14 and 22 never show here: the ARM moves them to a flag byte. | HMI trace |
+| IR 62/63 | WarningCode | all | Active warnings | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. **12000XP:** Bits 0-9 are set by the ARM. The rest come from the safety CPU. **6000XP:** The bits are the codes in the manual's warning table (13.2). They aren't rated one by one yet. **XR 60:** Bit 24 never shows here: the ARM moves it to a flag byte. Bits 16-18 are removed while HR 226 bit 3 is on. | HMI trace |
 
 <!-- End of the generated part. -->
 
@@ -271,7 +273,8 @@ sources mean the same 32-bit word.
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 6 | InternalFault | bits | 1 | 0 | no | medium | no |
+| IR 6 b0-7 | InternalFault | bits | 1 | 0 | no | medium | no |
+| IR 6 b8-15 | RunTrace | — | 1 | 0 | yes | high | no |
 | IR 60/61 | FaultCode | bits | 1 | 0 | yes | very high | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
 | IR 62/63 | WarningCode | bits | 1 | 0 | yes | very high | yes (status icon VP `5010`: `Error` if any fault bit, else `Notice` if any warning bit, else `Normal`) |
 

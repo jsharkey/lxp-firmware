@@ -25,6 +25,8 @@ then word/vector decode + Capstone). The *role* ("MPPT controller") is an
 inference from the filename role-tag plus the peripheral mix — strong, but not an
 in-band string.
 
+> **On the 6000XP** the PV controller talks straight to the App, not to the DSP ([docs/76](76-raising-confidence.md)).
+
 ## Why it is clearly not the com MCU
 
 | | com MCU (12000XP/18kPV/6000XP) | this `CBAA` image |

@@ -8,7 +8,7 @@
 
 **Also on this subject:**
 
-- [function-switches](function-switches.md): HR 21 b15 Export to grid; HR 110 b1 Fast zero export; HR 110 b5-6 CT ratio; HR 110 b10 Hybrid mode
+- [function-switches](function-switches.md): HR 21 b15 Export to grid; HR 110 b1 Fast zero export; HR 110 b5-6 CT ratio; HR 110 b10 Hybrid mode; HR 110 b12-13 CT ratio, upper part
 - [function-switches-2](function-switches-2.md): HR 179 b0 Grid CT direction; HR 179 b6 Active-power command, enable; HR 179 b7 Grid peak shaving, enable; HR 226 b2 Grid CT connected; HR 226 b3 Run without grid
 
 <!-- End of the generated part. -->

@@ -18,15 +18,15 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 11 b0 | ResetSetting.EnergyRecordClr | Clear the energy counters | Clears the energy counters and the running time. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. **18kPV:** The register reads 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b0 | ResetSetting.EnergyRecordClr | Clear the energy counters | Clears the energy counters and the running time. Write 1 to run it. It is a command, not a stored bit. **12000XP:** Clears the energy counters and the running time. **18kPV:** The register reads 1. **XR 60:** An ordinary write is accepted but does nothing: the request also needs a service key. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 11 b1 | ResetSetting.AlltoDefault | Restore default settings | Puts all settings back to their defaults. Write 1 to run it. It is a command, not a stored bit. | firmware trace |
-| HR 11 b2 | ResetSetting.AdjRatioClr | Reset the correction coefficients | Puts the measurement corrections back to 1.0. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 b3 | ResetSetting.FaultRecordClr | Clear the fault record | Clears the fault record. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. **18kPV:** Keeps the alarm record. **6000XP:** Clears the warning history too. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 b4 | ResetSetting.MonitorData | Clear offline monitoring records | Clears the offline monitoring records, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. **18kPV:** Stored, but nothing acts on it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 b5 | ResetSetting.BMSChgSWOn | Turn on the BMS charge switch | Asks the BMS to turn on its charge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. **18kPV:** Stored, but nothing acts on it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 11 b6 | ResetSetting.BMSDischgSWOn | Turn on the BMS discharge switch | Asks the BMS to turn on its discharge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. **12000XP:** What it does here isn't traced. **18kPV:** Stored, but nothing acts on it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b2 | ResetSetting.AdjRatioClr | Reset the correction coefficients | Puts the measurement corrections back to 1.0. Write 1 to run it. It is a command, not a stored bit. **12000XP:** Sets the 30 correction factors back to 1.0. **XR 60:** An ordinary write is accepted but does nothing: the request also needs a service key. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b3 | ResetSetting.FaultRecordClr | Clear the fault record | Clears the fault record. Write 1 to run it. It is a command, not a stored bit. **12000XP:** Clears the warning history too. **18kPV:** Keeps the alarm record. **6000XP:** Clears the warning history too. **XR 60:** An ordinary write is accepted but does nothing: the request also needs a service key. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b4 | ResetSetting.MonitorData | Clear offline monitoring records | Clears the offline monitoring records, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. **12000XP:** Accepted, but does nothing. **18kPV:** Stored, but nothing acts on it. **XR 60:** Accepted, but does nothing. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | Turn on the BMS charge switch | Asks the BMS to turn on its charge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. **12000XP:** Accepted, but does nothing. **18kPV:** Stored, but nothing acts on it. **XR 60:** Accepted, but does nothing. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | Turn on the BMS discharge switch | Asks the BMS to turn on its discharge switch, by the Modbus PDF. Write 1 to run it. It is a command, not a stored bit. **12000XP:** Accepted, but does nothing. **18kPV:** Stored, but nothing acts on it. **XR 60:** Accepted, but does nothing. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 11 b7 | ResetSetting.InvReboot | Restart | Restarts the unit. Write 1 to run it. It is a command, not a stored bit. | HMI trace |
-| HR 11 b8-15 | ResetSetting.rsvd | Reserved | Reserved. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 11 b8-15 | ResetSetting.rsvd | Reserved | Reserved. **12000XP:** Accepted, but does nothing. **XR 60:** Accepted, but does nothing. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 <!-- End of the generated part. -->
 
@@ -45,15 +45,15 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | low | write-only command |
+| HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | medium | write-only command |
 | HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | high | write-only command |
-| HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | low | write-only command |
-| HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | low | write-only command |
-| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | low | write-only command |
-| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | low | write-only command |
-| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | low | write-only command |
+| HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | medium | write-only command |
+| HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | medium | write-only command |
+| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | n/a (unused) | write-only command |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | n/a (unused) | write-only command |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | n/a (unused) | write-only command |
 | HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | high | write-only command |
-| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | low | write-only command |
+| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | n/a (unused) | write-only command |
 
 <!-- End of the generated part. -->
 
@@ -84,10 +84,11 @@
 
 | field | basis |
 |---|---|
-| HR 11 bit 0, bits 2-6 | **low:** Modbus PDF only (p.13). The 12000XP manual has no front-panel or Monitor Center item for them (searched clear, record, coefficient, BMS, switch) |
+| HR 11 bits 0, 2, 3 | **medium:** firmware trace, run, + Modbus PDF. Bit 0 clears 128 bytes of counters, bit 2 sets 30 correction factors to 1.0, bit 3 clears the fault and warning history ([docs/76](../../../76-raising-confidence.md)) |
+| HR 11 bits 4-6 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): the write is accepted and no RAM changes ([docs/76](../../../76-raising-confidence.md)) |
 | HR 11 bit 1 | **high:** firmware trace + Monitor Center *Reset* › `All to Default` (12000XP manual §16.6 p.71, Fig 16.6) + Modbus PDF p.13. No HMI item |
 | HR 11 bit 7 | **high:** firmware trace (`SYSRESETREQ`) + Monitor Center `Restart inverter` (12000XP manual §16.1 p.66) + Modbus PDF p.13. No HMI item |
-| HR 11 bits 8-15 | **low:** Modbus PDF only (p.14) |
+| HR 11 bits 8-15 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): the write is accepted and no RAM changes ([docs/76](../../../76-raising-confidence.md)) |
 
 ## 18kPV
 
@@ -195,15 +196,15 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | low | write-only command |
+| HR 11 b0 | ResetSetting.EnergyRecordClr | command | — | — | no | medium | write-only command |
 | HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | high | write-only command |
-| HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | low | write-only command |
-| HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | low | write-only command |
-| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | low | write-only command |
-| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | low | write-only command |
-| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | low | write-only command |
+| HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | medium | write-only command |
+| HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | medium | write-only command |
+| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | n/a (unused) | write-only command |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | n/a (unused) | write-only command |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | n/a (unused) | write-only command |
 | HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | high | write-only command |
-| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | low | write-only command |
+| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | n/a (unused) | write-only command |
 
 <!-- End of the generated part. -->
 
@@ -219,10 +220,10 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 
 | field | basis |
 |---|---|
-| HR 11 bit 0 | **low:** accepted and queued; its effect is not shown. The register itself always reads 1 |
+| HR 11 bits 0, 2, 3 | **medium:** firmware trace, run, + Modbus PDF. They act only when the request also carries a service key; an ordinary write is accepted and does nothing ([docs/76](../../../76-raising-confidence.md)) |
 | HR 11 bit 1 | **high:** EG4 Connect (XR 60) has a reset-to-defaults action that sets it. Also black-box: writing it reloads the factory defaults at once |
 | HR 11 bit 7 | **high:** EG4 Connect (XR 60) has a restart action that sets it, as in the Modbus PDF. Accepted and queued; its effect is not shown. The app naming it is enough on a model with no screen ([rule](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)) |
-| HR 11 bit 2, HR 11 bit 3, HR 11 bit 4, HR 11 bit 5, HR 11 bit 6, HR 11 bits 8-15 | **low:** accepted and queued; its effect is not shown. The register itself always reads 1 |
+| HR 11 bits 4-6, 8-15 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): a write sets a flag that no code reads ([docs/76](../../../76-raising-confidence.md)) |
 
 ## GridBOSS
 
@@ -234,11 +235,11 @@ Effect of a single-bit write (write handler `sub_08036524`, HR 11 case at `0x080
 | HR 11 b1 | ResetSetting.AlltoDefault | command | — | — | no | high | write-only command |
 | HR 11 b2 | ResetSetting.AdjRatioClr | command | — | — | no | low | write-only command |
 | HR 11 b3 | ResetSetting.FaultRecordClr | command | — | — | no | low | write-only command |
-| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | — | write-only command |
-| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | — | write-only command |
-| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | — | write-only command |
+| HR 11 b4 | ResetSetting.MonitorData | command | — | — | no | n/a (inherited) | write-only command |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | command | — | — | no | n/a (inherited) | write-only command |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | command | — | — | no | n/a (inherited) | write-only command |
 | HR 11 b7 | ResetSetting.InvReboot | command | — | — | no | medium | write-only command |
-| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | — | write-only command |
+| HR 11 b8-15 | ResetSetting.rsvd | — | — | — | no | n/a (inherited) | write-only command |
 
 <!-- End of the generated part. -->
 

@@ -8,7 +8,8 @@
 
 **Also on this subject:**
 
-- [function-switches](function-switches.md): HR 110 b2 Micro-grid; HR 120 b7 Generator charge based on
+- [bms](bms.md): IR 105 b2-15 Generator and fan flags
+- [function-switches](function-switches.md): HR 110 b2 Micro-grid; HR 120 b7 Generator charge based on; HR 110 b7 Generator test run
 - [function-switches-2](function-switches-2.md): HR 179 b8 Generator boost, enable; HR 226 b15 Generator quick charge, start
 - [gridboss-energy](gridboss-energy.md): IR 50 Generator energy today; IR 84 Generator energy lifetime
 - [gridboss-status](gridboss-status.md): IR 130 Generator frequency
@@ -26,7 +27,7 @@
 | IR 122 | GenFreq | all | Generator frequency | Frequency at the generator port. **18kPV:** From App 0x21, with the generator as AC input and HR 110 bit 2 on: the grid input's value. | HMI trace |
 | IR 123 | UptimeSeconds | 12000XP, 6000XP | Uptime counter | Free-running seconds counter that wraps at 65536. | firmware trace |
 | IR 123 | GenPower | 18kPV, XR 60 | Generator power | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. **18kPV:** The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven. From App 0x1F only inbound power; outbound goes to IR 232. **XR 60:** The power that the generator energy counters add up. | firmware trace |
-| IR 124 | StatusBytes | 12000XP, 6000XP | Status bytes | Two unrelated status bytes. Bits 8-15: A byte from the safety processor; meaning open; Bits 0-7: Failure bits of the settings-flash writer. | firmware trace |
+| IR 124 | StatusBytes | 12000XP, 6000XP | Status bytes | Two unrelated status bytes, both only read in the code. Bits 8-15: Message number of this unit on the parallel link; Bits 0-7: Failed saves to the storage chip, 0 when all are saved: bit 0 settings, bit 1 energy counters, bits 3-5 other settings blocks. | firmware trace |
 | IR 124 | Egen_day | 18kPV, XR 60 | Generator energy today | Today's energy at the GEN port, from the same power as GenPower. **18kPV:** Counted while a generator is the AC input or AC coupling is engaged, above 100 W. **XR 60:** Counted while the generator flag is set. | firmware trace |
 | IR 125/126 | ArmFlags | 12000XP, 6000XP | ARM flag word | The App's own flags. First register: bit 8 remote stop contact, bit 12 quick charge running, bit 13 DSP link ready, bit 15 inside a generator charging window. Second: bit 3 firmware update running, bit 6 lithium battery full, bit 7 AC charge window, bit 8 AC First window. | firmware trace |
 | IR 125/126 | Egen_all | 18kPV, XR 60 | Generator energy lifetime | Lifetime energy at the GEN port, counted as Egen_day. **18kPV:** Counted as IR 124. **XR 60:** Counted as IR 124. | firmware trace |
@@ -43,14 +44,14 @@
 | HR 197 | GenChgEndSOC | Generator charge end SOC | Generator charging stops at or above this SOC, when it goes by SOC. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 196. | HMI trace |
 | HR 198 | MaxGenChgBatCurr | Generator charge current | The most battery current while charging from the generator. **12000XP:** The 250 A is worked out as it runs. **18kPV:** The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. **XR 60:** Does nothing on the grid. **GridBOSS:** Sent to the inverters. | HMI trace |
 | HR 237 | GenCoolTime | Generator cool-down time | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. **12000XP:** The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. The DSP never uses it. **18kPV:** Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it. **6000XP:** No screen shows it. What each timer holds off isn't traced. The DSP never uses it. **XR 60:** Values under 4 act as 4 (0.4 min). | HMI trace |
-| HR 256 b0-7 | GenT1StartHour | Generator window 1 start, hour | The hour that generator run window 1 starts. **18kPV:** Not served. | firmware trace |
-| HR 256 b8-15 | GenT1StartMinute | Generator window 1 start, minute | The minute that generator run window 1 starts. **18kPV:** Not served. | firmware trace |
-| HR 257 b0-7 | GenT1EndHour | Generator window 1 end, hour | The hour that generator run window 1 ends. **18kPV:** Not served. | firmware trace |
-| HR 257 b8-15 | GenT1EndMinute | Generator window 1 end, minute | The minute that generator run window 1 ends. **18kPV:** Not served. | firmware trace |
-| HR 258 b0-7 | GenT2StartHour | Generator window 2 start, hour | The hour that generator run window 2 starts. **18kPV:** Not served. | firmware trace |
-| HR 258 b8-15 | GenT2StartMinute | Generator window 2 start, minute | The minute that generator run window 2 starts. **18kPV:** Not served. | firmware trace |
-| HR 259 b0-7 | GenT2EndHour | Generator window 2 end, hour | The hour that generator run window 2 ends. **18kPV:** Not served. | firmware trace |
-| HR 259 b8-15 | GenT2EndMinute | Generator window 2 end, minute | The minute that generator run window 2 ends. **18kPV:** Not served. | firmware trace |
+| HR 256 b0-7 | GenT1StartHour | Generator window 1 start, hour | The hour that generator run window 1 starts. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
+| HR 256 b8-15 | GenT1StartMinute | Generator window 1 start, minute | The minute that generator run window 1 starts. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
+| HR 257 b0-7 | GenT1EndHour | Generator window 1 end, hour | The hour that generator run window 1 ends. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
+| HR 257 b8-15 | GenT1EndMinute | Generator window 1 end, minute | The minute that generator run window 1 ends. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
+| HR 258 b0-7 | GenT2StartHour | Generator window 2 start, hour | The hour that generator run window 2 starts. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
+| HR 258 b8-15 | GenT2StartMinute | Generator window 2 start, minute | The minute that generator run window 2 starts. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
+| HR 259 b0-7 | GenT2EndHour | Generator window 2 end, hour | The hour that generator run window 2 ends. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
+| HR 259 b8-15 | GenT2EndMinute | Generator window 2 end, minute | The minute that generator run window 2 ends. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
 
 <!-- End of the generated part. -->
 
@@ -141,14 +142,14 @@ in [`diagnostics`](diagnostics.md).
 | HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | HMI 20-100; manual 20-100; Modbus 20-100; follows HR 196; Monitor Center 20-100; EG4 Connect 20-100 (100) |
 | HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 1-250; Monitor Center 0-250; EG4 Connect 0-4000 (30) |
 | HR 237 | GenCoolTime | min | 0.1 | 1 | yes | high | HMI 0-999; Modbus 0-255; Monitor Center 1-255 (0) |
-| HR 256 b0-7 | GenT1StartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 256 b8-15 | GenT1StartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 257 b0-7 | GenT1EndHour | h | 1 | 0 | no | medium | Modbus 0-23 (23) |
-| HR 257 b8-15 | GenT1EndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (59) |
-| HR 258 b0-7 | GenT2StartHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 258 b8-15 | GenT2StartMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
-| HR 259 b0-7 | GenT2EndHour | h | 1 | 0 | no | medium | Modbus 0-23 (0) |
-| HR 259 b8-15 | GenT2EndMinute | min | 1 | 0 | no | medium | Modbus 0-59 (0) |
+| HR 256 b0-7 | GenT1StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 256 b8-15 | GenT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 257 b0-7 | GenT1EndHour | h | 1 | 0 | no | high | Modbus 0-23 (23) |
+| HR 257 b8-15 | GenT1EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (59) |
+| HR 258 b0-7 | GenT2StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 258 b8-15 | GenT2StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
+| HR 259 b0-7 | GenT2EndHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
+| HR 259 b8-15 | GenT2EndMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 
 <!-- End of the generated part. -->
 
@@ -293,7 +294,7 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 
 | field | basis |
 |---|---|
-| HR 256-259 | **medium:** the Monitor Center's 12000XP Working Mode page has two generator windows with these limits, and a [live read](../../../65-monitor-center-working-mode.md#a-live-read-of-a-12000xp-2026-12-23) ties its names to these registers. The firmware's write limits match, but what uses them isn't traced. EG4 Connect shows the windows only on hybrids |
+| HR 256-259 | **high:** the Monitor Center's 12000XP Working Mode page has two generator windows with these limits, a [live read](../../../65-monitor-center-working-mode.md#a-live-read-of-a-12000xp-2026-12-23) ties its names to these registers, and the windows were run: the generator start follows them ([docs/76](../../../76-raising-confidence.md)) |
 
 ### IR 195-196 — generator leg voltages
 
@@ -531,14 +532,14 @@ EG4 Connect lists these for the 18kPV, but `FAAB-1Bxx` doesn't serve them: they 
 | HR 197 | GenChgEndSOC | % | 1 | 0 | yes | very high | manual 20-100; Modbus 20-100; follows HR 196; EG4 Connect 20-100 (100) |
 | HR 198 | MaxGenChgBatCurr | A | 1 | 0 | yes | very high | manual 0-110; Modbus 1-110; Monitor Center 0-110; EG4 Connect 0-4000 (30) |
 | HR 237 | GenCoolTime | min | 0.1 | 1 | no | high (user override) | Modbus 0-255 (0) |
-| HR 256 b0-7 | GenT1StartHour | h | 1 | 0 | no | low | Modbus 0-23 (0) |
-| HR 256 b8-15 | GenT1StartMinute | min | 1 | 0 | no | low | Modbus 0-59 (0) |
-| HR 257 b0-7 | GenT1EndHour | h | 1 | 0 | no | low | Modbus 0-23 (23) |
-| HR 257 b8-15 | GenT1EndMinute | min | 1 | 0 | no | low | Modbus 0-59 (59) |
-| HR 258 b0-7 | GenT2StartHour | h | 1 | 0 | no | low | Modbus 0-23 (0) |
-| HR 258 b8-15 | GenT2StartMinute | min | 1 | 0 | no | low | Modbus 0-59 (0) |
-| HR 259 b0-7 | GenT2EndHour | h | 1 | 0 | no | low | Modbus 0-23 (0) |
-| HR 259 b8-15 | GenT2EndMinute | min | 1 | 0 | no | low | Modbus 0-59 (0) |
+| HR 256 b0-7 | GenT1StartHour | h | 1 | 0 | yes | medium | Modbus 0-23 (0) |
+| HR 256 b8-15 | GenT1StartMinute | min | 1 | 0 | yes | medium | Modbus 0-59 (0) |
+| HR 257 b0-7 | GenT1EndHour | h | 1 | 0 | yes | medium | Modbus 0-23 (23) |
+| HR 257 b8-15 | GenT1EndMinute | min | 1 | 0 | yes | medium | Modbus 0-59 (59) |
+| HR 258 b0-7 | GenT2StartHour | h | 1 | 0 | yes | medium | Modbus 0-23 (0) |
+| HR 258 b8-15 | GenT2StartMinute | min | 1 | 0 | yes | medium | Modbus 0-59 (0) |
+| HR 259 b0-7 | GenT2EndHour | h | 1 | 0 | yes | medium | Modbus 0-23 (0) |
+| HR 259 b8-15 | GenT2EndMinute | min | 1 | 0 | yes | medium | Modbus 0-59 (0) |
 
 <!-- End of the generated part. -->
 
@@ -667,7 +668,7 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 
 | field | basis |
 |---|---|
-| HR 256-259 | **low:** the name comes from the 12000XP; no 6000XP source has it. Same write limits and defaults as there |
+| HR 256-259 | **medium:** LCD trace: the panel's setting 25 shows them as P1 and P2. The 6000XP manual is silent on the times ([docs/76](../../../76-raising-confidence.md)) |
 
 ### IR 195-196 — generator leg voltages
 

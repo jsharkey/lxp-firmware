@@ -14,10 +14,10 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 5000+30k | PP_S0_W0 | Pack: active protections | The battery pack's active protections, with the bits of its CAN frame 0x359. | firmware trace + battery firmware |
-| IR 5001+30k | PP_S0_W1 | Pack: active alarms | The battery pack's active alarms, with the bits of its CAN frame 0x359. | firmware trace + battery firmware |
-| IR 5002+30k | PP_S0_W2 | Pack: count and permits | How many packs the stack has, and whether this pack may be charged and discharged. Bits 0-7: Number of packs; Bit 14: Discharging allowed; Bit 15: Charging allowed. | firmware trace + battery firmware |
-| IR 5003+30k | PP_S0_W3 | Pack: capacity | The battery pack's capacity. | firmware trace + battery firmware |
+| IR 5000+30k | PP_S0_W0 | Pack: active protections | The battery pack's active protections, with the bits of its CAN frame 0x359. **12000XP:** Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here. **18kPV:** Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here. **6000XP:** Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here. | firmware trace + battery firmware |
+| IR 5001+30k | PP_S0_W1 | Pack: active alarms | The battery pack's active alarms, with the bits of its CAN frame 0x359. **12000XP:** Bits: 1 overvoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high, 11 pack not answering (newer packs). Newer EG4 packs set bit 2 together with bit 1 on overvoltage, and no EG4 pack reports undervoltage. On older packs a voltage warning also sets bit 3. **18kPV:** Bits: 1 overvoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high, 11 pack not answering (newer packs). Newer EG4 packs set bit 2 together with bit 1 on overvoltage, and no EG4 pack reports undervoltage. On older packs a voltage warning also sets bit 3. **6000XP:** Bits: 1 overvoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high, 11 pack not answering (newer packs). Newer EG4 packs set bit 2 together with bit 1 on overvoltage, and no EG4 pack reports undervoltage. On older packs a voltage warning also sets bit 3. | firmware trace + battery firmware |
+| IR 5002+30k | PP_S0_W2 | Pack: count and permits | How many packs the stack has, and whether this pack may be charged and discharged. Bits 0-7: Number of packs; Bit 14: Discharging allowed; Bit 15: Charging allowed. **12000XP:** Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count. **18kPV:** Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count. **6000XP:** Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count. **XR 60:** Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count. | firmware trace + battery firmware |
+| IR 5003+30k | PP_S0_W3 | Pack: capacity | The battery pack's capacity. **12000XP:** Rarely, the first pack shows the whole bank's capacity for one reading. | firmware trace + battery firmware |
 | IR 5004+30k | PP_S1_W0 | Pack: charge voltage | The voltage the battery pack asks to be charged to. Fixed per cell count. | firmware trace |
 | IR 5005+30k | PP_S1_W1 | Pack: charge-current limit | The battery pack's charge-current limit. | firmware trace + battery firmware |
 | IR 5006+30k | PP_S1_W2 | Pack: discharge-current limit | The battery pack's discharge-current limit. | firmware trace + battery firmware |
@@ -145,10 +145,10 @@ answer zeros there.
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5000+30k | PP_S0_W0 | bits | 1 | 0 | no | low | no |
-| IR 5001+30k | PP_S0_W1 | bits | 1 | 0 | no | low | no |
+| IR 5000+30k | PP_S0_W0 | bits | 1 | 0 | no | medium | no |
+| IR 5001+30k | PP_S0_W1 | bits | 1 | 0 | no | medium | no |
 | IR 5002+30k | PP_S0_W2 | bits | 1 | 0 | no | medium | no |
-| IR 5003+30k | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
+| IR 5003+30k | PP_S0_W3 | Ah | 1 | 0 | no | high | no |
 | IR 5004+30k | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
 | IR 5005+30k | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
 | IR 5006+30k | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
@@ -264,9 +264,9 @@ Addressing has no document either, but the static read, harness and live capture
 
 | field | Monitor Center | basis |
 |---|---|---|
-| IR 5000-5001 | — | **low:** protection and alarm bits by the battery firmware, but 0 live |
+| IR 5000-5001 | **medium:** battery firmware + our trace name the protection and alarm bits. They read 0 on the live stack ([docs/76](../../../76-raising-confidence.md)) |
 | IR 5002 | — | **medium:** battery firmware + live `0xc002` = 2 packs, both permits; IR 96 = 2 |
-| IR 5003 | — | **medium:** battery firmware + live 280 / 280; IR 97 = 560 Ah is the sum, and the packs are a 280 Ah model |
+| IR 5003 | **high:** the Monitor Center's battery page for this model + our trace. Live 280 / 280; IR 97 = 560 Ah is the sum ([docs/76](../../../76-raising-confidence.md)) |
 | IR 5004 | — | **medium:** firmware trace + live 560 / 560 = IR 83 (0.1 V, very high in [bms](bms.md)) |
 | IR 5005, 5006 | — | **medium:** battery firmware + live 200 / 200 and 2000 / 2000; IR 81 = 400 and IR 82 = 4000 are the sums |
 | IR 5007 | — | **medium:** battery firmware sends 450 for a 16-cell pack; live 450 / 450. IR 84 = 0 there |
@@ -285,8 +285,8 @@ Addressing has no document either, but the static read, harness and live capture
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5000+30k | PP_S0_W0 | bits | 1 | 0 | no | low | no |
-| IR 5001+30k | PP_S0_W1 | bits | 1 | 0 | no | low | no |
+| IR 5000+30k | PP_S0_W0 | bits | 1 | 0 | no | medium | no |
+| IR 5001+30k | PP_S0_W1 | bits | 1 | 0 | no | medium | no |
 | IR 5002+30k | PP_S0_W2 | bits | 1 | 0 | no | medium | no |
 | IR 5003+30k | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
 | IR 5004+30k | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
@@ -350,10 +350,10 @@ The words come in the 12000XP's order: pack voltage at slot +8, SOC/SOH bytes at
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 5000+30k | PP_S0_W0 | bits | 1 | 0 | no | low | no |
-| IR 5001+30k | PP_S0_W1 | bits | 1 | 0 | no | low | no |
+| IR 5000+30k | PP_S0_W0 | bits | 1 | 0 | no | medium | no |
+| IR 5001+30k | PP_S0_W1 | bits | 1 | 0 | no | medium | no |
 | IR 5002+30k | PP_S0_W2 | bits | 1 | 0 | no | medium | no |
-| IR 5003+30k | PP_S0_W3 | Ah | 1 | 0 | no | medium | no |
+| IR 5003+30k | PP_S0_W3 | Ah | 1 | 0 | no | high | no |
 | IR 5004+30k | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
 | IR 5005+30k | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
 | IR 5006+30k | PP_S1_W2 | A | 0.1 | 1 | no | medium | no |
@@ -396,9 +396,9 @@ IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-tab
 | IR 5000+30k | PP_S0_W0 | — | — | — | no | low | no |
 | IR 5001+30k | PP_S0_W1 | — | — | — | no | low | no |
 | IR 5002+30k | PP_S0_W2 | — | — | — | no | low | no |
-| IR 5003+30k | PP_S0_W3 | — | — | — | no | low | no |
-| IR 5004+30k | PP_S1_W0 | — | — | — | no | low | no |
-| IR 5005+30k | PP_S1_W1 | — | — | — | no | low | no |
+| IR 5003+30k | PP_S0_W3 | Ah | 1 | 0 | no | high | no |
+| IR 5004+30k | PP_S1_W0 | V | 0.1 | 1 | no | medium | no |
+| IR 5005+30k | PP_S1_W1 | A | 0.1 | 1 | no | medium | no |
 | IR 5006+30k | PP_S1_W2 | — | — | — | no | low | no |
 | IR 5007+30k | PP_S1_W3 | — | — | — | no | low | no |
 | IR 5008+30k | PP_S2_W0 | V | 0.01 | 2 | no | high | no |
@@ -412,7 +412,7 @@ IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-tab
 | IR 5016+30k | PP_S4_W0 | — | 1 | 0 | no | high | no |
 | IR 5017+30k | PP_S4_W1 | — | 1 | 0 | no | high | no |
 | IR 5018+30k | PP_S4_W2 | — | 1 | 0 | no | high | no |
-| IR 5019-5026+30k | PP_S5/S6 | — | — | — | no | low | no |
+| IR 5019-5026+30k | PP_S5/S6 | ASCII | — | — | no | high | no |
 
 <!-- End of the generated part. -->
 
@@ -447,7 +447,9 @@ IR 5000-5127 go to the pack reader `sub_0803a288`, which serves 0 until pack-tab
 | field | basis |
 |---|---|
 | IR 5008 to IR 5018 | **high:** Monitor Center (XR 60) has a battery panel for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)): volts (0.01 V), amps (0.1 A), SOC, SOH, cycles, the highest and lowest cell voltage and temperature with their numbers, and the firmware version. They agree with the same battery's IR 98 and 101-106. The panel gives no register numbers: that these are the words it reads rests on the layout, which the site uses for every model, and on a battery's words reading back unchanged (✅ emulated) |
-| IR 5000-5007, IR 5019-5026 | **low:** the words an EG4-LL battery builds read back unchanged (✅ emulated), so the layout is the other models'. No XR 60 document names them, and battery firmware doesn't count here ([rule](../provenance.md#battery-firmware-owner-decision-2026-12)). The firmware itself uses the low byte of IR 5010 as a percentage (📖) |
+| IR 5003, IR 5019 | **high:** the Monitor Center shows them for a real unit, and our trace ties them to the register ([docs/76](../../../76-raising-confidence.md)) |
+| IR 5004, IR 5005 | **medium:** run on the image; the site's data names the same two limits ([docs/76](../../../76-raising-confidence.md)) |
+| IR 5000-5002, IR 5006-5007, IR 5020-5026 | **low:** the words an EG4-LL battery builds read back unchanged (✅ emulated), so the layout is the other models'. No XR 60 document names them, and battery firmware doesn't count here ([rule](../provenance.md#battery-firmware-owner-decision-2026-12)). The firmware itself uses the low byte of IR 5010 as a percentage (📖) |
 
 ## Evidence
 

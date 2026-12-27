@@ -116,10 +116,10 @@ Not covered yet:
 | IR 518 | GridOpenReason | Grid relay last opening | code | 1 | 0 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 519 | GenOpenReason | Generator relay last opening | code | 1 | 0 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 555-559 | — | unnamed | — | — | — | no | n/a (unused) | — | firmware trace | [gridboss-status](topics/gridboss-status.md) |
-| IR 560 | VlegA_imbalance | Leg voltage at the largest imbalance, first leg | — | — | — | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
-| IR 561 | VlegB_imbalance | Leg voltage at the largest imbalance, second leg | — | — | — | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
-| IR 562 | VlegA_max | Highest leg voltage, first leg | — | — | — | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
-| IR 563 | VlegB_max | Highest leg voltage, second leg | — | — | — | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
+| IR 560 | VlegA_imbalance | Leg voltage at the largest imbalance, first leg | V | 0.1 | 1 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
+| IR 561 | VlegB_imbalance | Leg voltage at the largest imbalance, second leg | V | 0.1 | 1 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
+| IR 562 | VlegA_max | Highest leg voltage, first leg | V | 0.1 | 1 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
+| IR 563 | VlegB_max | Highest leg voltage, second leg | V | 0.1 | 1 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 564-566 | — | unnamed | — | — | — | no | n/a (unused) | — | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 567 | PLLState | Phase-lock state | code | 1 | 0 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 568 | GridLost | No grid | bool | 1 | 0 | no | medium | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
@@ -127,7 +127,7 @@ Not covered yet:
 | IR 570 | GridFreqKnown | Grid frequency recognised | bool | 1 | 0 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 571 | GenFreqKnown | Generator frequency recognised | bool | 1 | 0 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 572 | ACSource_copy | Selected AC source (copy) | code | 1 | 0 | no | medium | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
-| IR 573 | VgridAvg | Average grid voltage | — | — | — | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
+| IR 573 | VgridAvg | Average grid voltage | V | 0.1 | 1 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 574 | GridIs60Hz | Grid is 60 Hz | bool | 1 | 0 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 575 | GenIs60Hz | Generator is 60 Hz | bool | 1 | 0 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | IR 576 | GridFrequency_copy | Nominal frequency setting | enum | 1 | 0 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
@@ -159,16 +159,16 @@ Not covered yet:
 | IR 599 | BusbarOverLimit | Busbar over its limit | bits | 1 | 0 | no | low | read-only | firmware trace | [gridboss-status](topics/gridboss-status.md) |
 | HR 0 | Model (low word) | Model code, low word | hex | 1 | 0 | no | low | (0x0) | HMI trace | [identity](topics/identity.md) |
 | HR 0 b0-4 | GridDefaultSel | Grid-protection default | enum | — | — | no | low | Modbus 0-20 (0) | firmware trace | [identity](topics/identity.md) |
-| HR 0 b5-7 | PowerRatingCode | Power-rating code | — | — | — | no | — | Modbus 0-7 (0) | firmware trace | [identity](topics/identity.md) |
-| HR 0 b8-9 | BatteryType | Battery type | enum | — | — | no | — | Modbus 0-2 (0) | HMI trace | [identity](topics/identity.md) |
-| HR 0 b10-14 | LithiumType | Lithium battery brand | — | — | — | no | — | Modbus 0-31 (0) | HMI trace | [identity](topics/identity.md) |
-| HR 0 b10-14 | LeadAcidCapacity | Lead-acid capacity | — | — | — | no | — | Modbus 0-31 (0) | HMI trace | [identity](topics/identity.md) |
-| HR 0 b15 | ModelLow_b15 | Model code, bit 15 | — | — | — | no | — | Modbus 0-1 (0) | firmware trace | [identity](topics/identity.md) |
+| HR 0 b5-7 | PowerRatingCode | Power-rating code | — | — | — | no | n/a (inherited) | Modbus 0-7 (0) | firmware trace | [identity](topics/identity.md) |
+| HR 0 b8-9 | BatteryType | Battery type | enum | — | — | no | n/a (inherited) | Modbus 0-2 (0) | HMI trace | [identity](topics/identity.md) |
+| HR 0 b10-14 | LithiumType | Lithium battery brand | — | — | — | no | n/a (inherited) | Modbus 0-31 (0) | HMI trace | [identity](topics/identity.md) |
+| HR 0 b10-14 | LeadAcidCapacity | Lead-acid capacity | — | — | — | no | n/a (inherited) | Modbus 0-31 (0) | HMI trace | [identity](topics/identity.md) |
+| HR 0 b15 | ModelLow_b15 | Model code, bit 15 | bool | — | — | no | low | Modbus 0-1 (0) | firmware trace | [identity](topics/identity.md) |
 | HR 1 | Model (high word) | Model code, high word | hex | 1 | 0 | no | low | Modbus 0-65535 (0x0) | HMI trace | [identity](topics/identity.md) |
-| HR 1 b0 | AFCIPollEn | Meter or CT | — | — | — | no | — | Modbus 0-1 (0) | firmware trace | [identity](topics/identity.md) |
-| HR 1 b1-2 | MeterBrand | Meter brand | — | — | — | no | — | Modbus 0-3 (0) | firmware trace | [identity](topics/identity.md) |
+| HR 1 b0 | AFCIPollEn | Meter or CT | — | — | — | no | low | Modbus 0-1 (0) | firmware trace | [identity](topics/identity.md) |
+| HR 1 b1-2 | MeterBrand | Meter brand | — | — | — | no | n/a (inherited) | Modbus 0-3 (0) | firmware trace | [identity](topics/identity.md) |
 | HR 1 b3 | ModelHigh_b3 | Model code, bit 19 | — | — | — | no | low | Modbus 0-1 (0) | firmware trace | [identity](topics/identity.md) |
-| HR 1 b15 | ModelHigh_b15 | Model code, bit 31 | — | — | — | no | — | Modbus 0-1 (0) | firmware trace | [identity](topics/identity.md) |
+| HR 1 b15 | ModelHigh_b15 | Model code, bit 31 | — | — | — | no | low | Modbus 0-1 (0) | firmware trace | [identity](topics/identity.md) |
 | HR 2-6 | SN[0..9] | Serial number | ASCII | — | — | no | high | Modbus 0-65535 | HMI trace | [identity](topics/identity.md) |
 | HR 7/8 | FWCode[0..3] | Firmware family | ASCII | — | — | no | high | read-only | HMI trace | [identity](topics/identity.md) |
 | HR 9 b0-7 | Slave Ver | Safety CPU firmware version | — | 1 | 0 | no | n/a (unused) | read-only (0) | HMI trace | [identity](topics/identity.md) |
@@ -179,11 +179,11 @@ Not covered yet:
 | HR 11 b1 | ResetSetting.AlltoDefault | Restore default settings | command | — | — | no | high | write-only command | firmware trace | [commands](topics/commands.md) |
 | HR 11 b2 | ResetSetting.AdjRatioClr | Reset the correction coefficients | command | — | — | no | low | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
 | HR 11 b3 | ResetSetting.FaultRecordClr | Clear the fault record | command | — | — | no | low | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
-| HR 11 b4 | ResetSetting.MonitorData | Clear offline monitoring records | command | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
-| HR 11 b5 | ResetSetting.BMSChgSWOn | Turn on the BMS charge switch | command | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
-| HR 11 b6 | ResetSetting.BMSDischgSWOn | Turn on the BMS discharge switch | command | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
+| HR 11 b4 | ResetSetting.MonitorData | Clear offline monitoring records | command | — | — | no | n/a (inherited) | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
+| HR 11 b5 | ResetSetting.BMSChgSWOn | Turn on the BMS charge switch | command | — | — | no | n/a (inherited) | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
+| HR 11 b6 | ResetSetting.BMSDischgSWOn | Turn on the BMS discharge switch | command | — | — | no | n/a (inherited) | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
 | HR 11 b7 | ResetSetting.InvReboot | Restart | command | — | — | no | medium | write-only command | HMI trace | [commands](topics/commands.md) |
-| HR 11 b8-15 | ResetSetting.rsvd | Reserved | — | — | — | no | — | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
+| HR 11 b8-15 | ResetSetting.rsvd | Reserved | — | — | — | no | n/a (inherited) | write-only command | EG4-18KPV-12LV-Modbus-Protocol.pdf | [commands](topics/commands.md) |
 | HR 12 b0-7 | Time_Year | Clock: year | year | 1 | 0 | no | high | Modbus 19-255 (17) | HMI trace | [device-settings](topics/device-settings.md) |
 | HR 12 b8-15 | Time_Month | Clock: month | month | 1 | 0 | no | high | Modbus 1-12 (1) | HMI trace | [device-settings](topics/device-settings.md) |
 | HR 13 b0-7 | Time_Date | Clock: day | day | 1 | 0 | no | high | Modbus 1-31 (1) | HMI trace | [device-settings](topics/device-settings.md) |
@@ -510,16 +510,17 @@ Not covered yet:
 | HR 601 | BatVoltSampleDisable | Battery voltage sampling, disable | — | — | — | no | n/a (not served) | — | Monitor Center | [diagnostics](topics/diagnostics.md) |
 | HR 602 | AFCIChannelMask | PV arc-fault channels | — | — | — | no | n/a (not served) | — | firmware trace | [arc-fault](topics/arc-fault.md) |
 | HR 603 | FreqSelfAdaptEn | Frequency self-adaptation, enable | — | — | — | no | n/a (not served) | — | Monitor Center | [diagnostics](topics/diagnostics.md) |
-| HR 604 | HoldWord604 | Unknown setting 604 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
-| HR 605 | HoldWord605 | Unknown switch 605 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
+| HR 604 | FanSpeedManual | Fan speed, manual | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
+| HR 605 | OutputPhaseOrder | Phase order at 120/208 V | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 606 | BatWarningBuzzerEn | Battery warning buzzer, enable | — | — | — | no | n/a (not served) | — | Monitor Center | [diagnostics](topics/diagnostics.md) |
 | HR 607 | HoldWord607 | Unknown switch 607 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 608 | HoldWord608 | Unknown setting 608 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 609 | HoldWord609 | Unknown switch 609 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
-| HR 610 | HoldWord610 | Unknown switch 610 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
+| HR 610 | BMSChgTaperEn | Taper charging near the BMS limit | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 2000-2001 | — | unnamed | — | — | — | no | — | — | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2002 | SmartPortMode_alias | Smart port modes (second address) | bits | 1 | 0 | no | high | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 2003-2098 | SmartPort_alias | Smart port settings (second address) | — | — | — | no | medium | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 2003-2097 | SmartPort_alias | Smart port settings (second address) | — | — | — | no | medium | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 2098 | SmartPort_alias | Smart port settings (second address) | — | — | — | no | n/a (inherited) | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2099 | BusbarRating_alias | Second address of HR 321 | A | 1 | 0 | no | high | Modbus 50-5000 (240) | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2100 | RestartRequest_alias | Second address of HR 320 | bool | 1 | 0 | no | low | Modbus 0-1 | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | bool | 1 | 0 | no | medium | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |

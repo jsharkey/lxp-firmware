@@ -26,7 +26,7 @@
 | HR 14 b0-7 | Time_Minute | Clock: minute | Minute. Set the six clock bytes together, with one 0x10 write. | HMI trace |
 | HR 14 b8-15 | Time_Second | Clock: second | Second. Set the six clock bytes together, with one 0x10 write. | HMI trace |
 | HR 15 | Com Addr | Modbus address | The unit's own Modbus address. After a write it answers at the new one. **12000XP:** A 0 becomes 1 at boot. | HMI trace |
-| HR 16 | Language | Display language | Language of the display, by the Modbus PDF. Nothing that was traced reads it, and the names of the codes are unproven. 0 = English; 1 = German. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 16 | Language | Display language | Language of the display, by the Modbus PDF. Nothing that was traced reads it, and the names of the codes are unproven. 0 = English; 1 = German. **12000XP:** Refuses every write, and nothing reads it. **18kPV:** Stored, but nothing uses it. **6000XP:** Refuses every write, and nothing reads it. **XR 60:** Stored, but nothing uses it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 <!-- End of the generated part. -->
 
@@ -70,7 +70,7 @@
 | HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | PDF 0-59; EG4 Connect 0-59 |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | yes | very high | PDF 0-59 |
 | HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150; kept at boot 1-150 (1) |
-| HR 16 | Language | enum | 1 | 0 | no | low | kept at boot 0-5 (1) |
+| HR 16 | Language | enum | 1 | 0 | no | n/a (unused) | kept at boot 0-5 (1) |
 
 <!-- End of the generated part. -->
 
@@ -144,7 +144,7 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | field | basis |
 |---|---|
-| HR 16 | **low:** Modbus PDF only. The value is stored but has no visible effect, and the 12000XP manual is silent. Default and range held: medium, firmware only |
+| HR 16 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): every write is refused, and only the defaults and the range check read it ([docs/76](../../../76-raising-confidence.md)) |
 
 ## 18kPV
 
@@ -159,7 +159,7 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 | HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | Modbus 0-59; EG4 Connect 0-59 |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | yes | very high | Modbus 0-59 |
 | HR 15 | Com Addr | — | 1 | 0 | yes | very high | Modbus 0-150 |
-| HR 16 | Language | enum | 1 | 0 | no | medium | Modbus 0-1 |
+| HR 16 | Language | enum | 1 | 0 | no | n/a (unused) | Modbus 0-1 |
 
 <!-- End of the generated part. -->
 
@@ -218,7 +218,7 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | field | basis |
 |---|---|
-| HR 16 | **medium:** firmware trace + Modbus PDF. The accepted values 0-1 match the PDF's two languages. Not traced to the LCD, and the 18kPV manual has no language setting (searched: language, English, German, Deutsch) |
+| HR 16 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): no DSP variable changes with it, and only the getter reads it ([docs/76](../../../76-raising-confidence.md)) |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -235,7 +235,7 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 | HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | Modbus 0-59; EG4 Connect 0-59 (0) |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | yes | very high | Modbus 0-59 (0) |
 | HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150 (1) |
-| HR 16 | Language | enum | 1 | 0 | no | low | read-only (1) |
+| HR 16 | Language | enum | 1 | 0 | no | n/a (unused) | read-only (1) |
 
 <!-- End of the generated part. -->
 
@@ -293,7 +293,7 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | field | basis |
 |---|---|
-| HR 16 | **low:** Modbus PDF only; the 6000XP manual is silent |
+| HR 16 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): every write is refused, and only the defaults and the range check read it ([docs/76](../../../76-raising-confidence.md)) |
 
 ## XR 60
 
@@ -308,7 +308,7 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 | HR 14 b0-7 | Time_Minute | min | 1 | 0 | no | high | Modbus 0-59; EG4 Connect 0-59 (0) |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | no | medium | Modbus 0-59 (0) |
 | HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150 (1) |
-| HR 16 | Language | enum | 1 | 0 | no | low | Modbus 0-1 (0) |
+| HR 16 | Language | enum | 1 | 0 | no | n/a (unused) | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
 
@@ -357,7 +357,7 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 
 | field | basis |
 |---|---|
-| HR 16 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`) |
+| HR 16 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): only the settings code reads it, and it is in no DSP frame ([docs/76](../../../76-raising-confidence.md)) |
 
 ## GridBOSS
 

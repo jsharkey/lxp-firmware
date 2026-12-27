@@ -30,7 +30,7 @@ HR:
   259 b0-7: {since: 0x20, field: GenT2EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0}
   259 b8-15: {since: 0x20, field: GenT2EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0}
   260: {since: 0x20, field: PVVoltLimit, unit: "V", scale: 1, decimals: 0, rating: medium, range: {write: "550-595"}, default: 550, note: "Used with DSP 0x20 or later. 595 acts as the old fixed limit of 595 V."}
-  261: {since: 0x26, field: ReducedPowerTime, unit: "min", scale: 2, decimals: 0, rating: low, range: {write: "0-255"}, default: 45, note: "Used with DSP 0x26 or later, in one operating state. That a step is 2 minutes is worked out from other timers; 45 would be 90 minutes."}
+  261: {since: 0x26, field: ReducedPowerTime, unit: "min", scale: 2, decimals: 0, rating: medium, range: {write: "0-255"}, default: 45, note: "Used with DSP 0x26 or later, in one operating state. 45 is 90 minutes. Read in the DSP's code: a step is 120 ticks, which are seconds by the counters beside it."}
   262: {since: 0x21, field: ReservedZero, scale: 1, decimals: 0, rating: high, range: {write: "ignored"}, note: "Any value but 0 is refused. Nothing uses it."}
   263: {since: 0x2A, field: SelfTestPage, unit: "enum", rating: medium, range: {write: "0-11"}, default: 0, more_values: {0: "off"}, note: "⚠️ Some steps switch relays and the power stage. 11 shows no page."}
   264-266: {since: 0x27, field: FirstStartDate, rating: medium, range: {write: "ignored"}, note: "Filled from the clock at the first start with blank memory. HR 11 bit 8 clears it, after a check that we haven't traced. App 0x26 answers and reads 0."}
@@ -177,16 +177,9 @@ IR:
   1001: {since: 0x2A, field: SelfTestStep, scale: 1, decimals: 0, rating: high}
   1002: {since: 0x2A, field: SelfTestResult, unit: "enum", rating: high}
   1003: {since: 0x2A, field: SelfTestReasons, unit: "bits", rating: medium}
-  1004-1026: {since: 0x2A, field: SelfTestValues, unit: "raw", rating: low, note: "Step 1 has the battery voltage and SOC, step 2 the grid voltages and frequency, step 3 and 4 the PV voltages."}
+  1004-1026: {since: 0x2A, field: SelfTestValues, unit: "raw", rating: low, note: "What each word holds depends on the step (IR 1001); docs/76 lists them. Powers in 0.1 kW, voltages in 0.1 V, frequencies in 0.01 Hz. 1019-1026 are always 0."}
 # App 0x1B has these numbers already: better entries, or first ones for not_assessed. Not version-only, so drop `since` when merging.
 fields:
-  ForceStandby: {name: "Force standby", description: "Puts the inverter in standby.", topic: function-switches-2, source: "firmware trace"}
-  OfflineTimeoutEn: {name: "Offline timeout, enable", description: "Goes to standby when no Modbus request has come for the set time.", topic: function-switches-2, source: "firmware trace"}
-  OfflineTimeout:
-    name: "Offline timeout"
-    description: "How long the inverter keeps running without a Modbus request before it goes to standby, when that is switched on. It starts again at the second request."
-    topic: "function-switches-2"
-    source: "firmware trace"
   EPSVoltSet_copy:
     name: "Off-grid voltage (copy)"
     description: "A read-only copy of the off-grid output voltage setting."

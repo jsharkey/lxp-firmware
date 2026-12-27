@@ -71,43 +71,43 @@ IR:
   116: {field: Eport4_ac_all, unit: kWh, scale: 0.1, decimals: 1, rating: high}
   122: {field: FaultCode, unit: bits, scale: 1, decimals: 0, rating: high, source: firmware trace, flags: {0: [Invalid model setting, medium], 4: [Inverter firmware mismatch, high], 5: [NEC protection, high], 6: [Grid over-current, high], 7: [Non-backup load over-current, high], 8: [Generator over-current, high], 9: [Backup load over-current, high], 10: [Smart port 1 over-current, high], 11: [Smart port 2 over-current, high], 12: [Smart port 3 over-current, high], 13: [Smart port 4 over-current, high]}, note: "Only bits 0 and 4-13 are used. Bits 4-13 are the E codes of manual v2.0.8. topics/gridboss-status.md says how each bit was traced."}
   124: {field: WarningCode, unit: bits, scale: 1, decimals: 0, rating: high, source: firmware trace, flags: {0: [No inverter communication, high], 3: [Smart load over the shedding limit, high], 6: [RSD active, high], 15: [Generator voltage or frequency out of range, high], 16: [No grid, high], 17: [Grid voltage out of range, high], 18: [Grid frequency out of range, high]}, note: "The bit is the W number of manual v2.0.8. topics/gridboss-status.md says how each bit was traced."}
-  126: {field: ACSource, unit: code, scale: 1, decimals: 0, rating: medium}
+  126: {field: ACSource, unit: code, scale: 1, decimals: 0, rating: medium, note: "1 = grid, 2 = generator. 2 only when the grid is unusable and the generator is good; otherwise 1, also with no source at all."}
   127: {field: FactoryTestResult, unit: bits, scale: 1, decimals: 0, rating: low}
   128: {field: Fpll, unit: Hz, scale: 0.01, decimals: 2, rating: high}
   129: {field: Fgrid, unit: Hz, scale: 0.01, decimals: 2, rating: high}
   130: {field: GenFreq, unit: Hz, scale: 0.01, decimals: 2, rating: high, source: firmware trace, note: "0 when there is no generator, or under 38.00 Hz."}
   131: {field: SmartPortMode_input, unit: bits, scale: 1, decimals: 0, rating: high}
-  500: {field: Port1RelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low}
-  501: {field: Port2RelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low}
-  502: {field: Port3RelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low}
-  503: {field: Port4RelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low}
-  504: {field: GridRelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low}
-  505: {field: GenRelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low}
-  506: {field: Port1TripCount, unit: count, scale: 1, decimals: 0, rating: low}
-  507: {field: Port2TripCount, unit: count, scale: 1, decimals: 0, rating: low}
-  508: {field: Port3TripCount, unit: count, scale: 1, decimals: 0, rating: low}
-  509: {field: Port4TripCount, unit: count, scale: 1, decimals: 0, rating: low}
-  510: {field: GridOCPCount, unit: count, scale: 1, decimals: 0, rating: low}
-  511: {field: GenOCPCount, unit: count, scale: 1, decimals: 0, rating: low}
-  512: {field: NBLoadOCPCount, unit: count, scale: 1, decimals: 0, rating: low}
-  513: {field: BackupOCPCount, unit: count, scale: 1, decimals: 0, rating: low}
+  500: {field: Port1RelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Commanded closings since the last restart."}
+  501: {field: Port2RelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Commanded closings since the last restart."}
+  502: {field: Port3RelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Commanded closings since the last restart."}
+  503: {field: Port4RelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Commanded closings since the last restart."}
+  504: {field: GridRelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Commanded closings since the last restart."}
+  505: {field: GenRelayCloseCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Commanded closings since the last restart."}
+  506: {field: Port1TripCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Over-current trips above 137.5 A. From App 0x14, load shedding adds to it too."}
+  507: {field: Port2TripCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Over-current trips above 80 A. From App 0x14, load shedding adds to it too."}
+  508: {field: Port3TripCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Over-current trips above 66 A. From App 0x14, load shedding adds to it too."}
+  509: {field: Port4TripCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Over-current trips above 66 A. From App 0x14, load shedding adds to it too."}
+  510: {field: GridOCPCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Over-current trips above 220 A. The count stays when the fault clears."}
+  511: {field: GenOCPCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Over-current trips above 137.5 A. The count stays when the fault clears."}
+  512: {field: NBLoadOCPCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Over-current trips above 220 A. The count stays when the fault clears."}
+  513: {field: BackupOCPCount, unit: count, scale: 1, decimals: 0, rating: low, note: "Over-current trips above 220 A. The count stays when the fault clears."}
   514: {field: Port1OpenReason, unit: code, scale: 1, decimals: 0, rating: low}
   515: {field: Port2OpenReason, unit: code, scale: 1, decimals: 0, rating: low}
   516: {field: Port3OpenReason, unit: code, scale: 1, decimals: 0, rating: low}
   517: {field: Port4OpenReason, unit: code, scale: 1, decimals: 0, rating: low}
-  518: {field: GridOpenReason, unit: code, scale: 1, decimals: 0, rating: low}
-  519: {field: GenOpenReason, unit: code, scale: 1, decimals: 0, rating: low}
-  560: {field: VlegA_imbalance, rating: low}
-  561: {field: VlegB_imbalance, rating: low}
-  562: {field: VlegA_max, rating: low}
-  563: {field: VlegB_max, rating: low}
+  518: {field: GridOpenReason, unit: code, scale: 1, decimals: 0, rating: low, note: "The relay of the source not in use is rewritten all the time, so 0x0204 doesn't mean it just opened."}
+  519: {field: GenOpenReason, unit: code, scale: 1, decimals: 0, rating: low, note: "The relay of the source not in use is rewritten all the time, so 0x0204 doesn't mean it just opened."}
+  560: {field: VlegA_imbalance, unit: V, scale: 0.1, decimals: 1, rating: low, note: "An instantaneous value, not RMS: a normal 120 V leg reads about 170 V."}
+  561: {field: VlegB_imbalance, unit: V, scale: 0.1, decimals: 1, rating: low, note: "An instantaneous value, not RMS: a normal 120 V leg reads about 170 V."}
+  562: {field: VlegA_max, unit: V, scale: 0.1, decimals: 1, rating: low, note: "An instantaneous value, not RMS: a normal 120 V leg reads about 170 V."}
+  563: {field: VlegB_max, unit: V, scale: 0.1, decimals: 1, rating: low, note: "An instantaneous value, not RMS: a normal 120 V leg reads about 170 V."}
   567: {field: PLLState, unit: code, scale: 1, decimals: 0, rating: low}
   568: {field: GridLost, unit: bool, scale: 1, decimals: 0, rating: medium}
   569: {field: GenLost, unit: bool, scale: 1, decimals: 0, rating: medium}
   570: {field: GridFreqKnown, unit: bool, scale: 1, decimals: 0, rating: low}
   571: {field: GenFreqKnown, unit: bool, scale: 1, decimals: 0, rating: low}
   572: {field: ACSource_copy, unit: code, scale: 1, decimals: 0, rating: medium}
-  573: {field: VgridAvg, rating: low}
+  573: {field: VgridAvg, unit: V, scale: 0.1, decimals: 1, rating: low, note: "Climbs from 0 after a restart, so it is too low for the first 200 seconds."}
   574: {field: GridIs60Hz, unit: bool, scale: 1, decimals: 0, rating: low}
   575: {field: GenIs60Hz, unit: bool, scale: 1, decimals: 0, rating: low}
   576: {field: GridFrequency_copy, unit: enum, scale: 1, decimals: 0, rating: low}
@@ -136,24 +136,24 @@ IR:
   596: {field: Constant596, rating: unused}
   597: {field: UpdateReady, unit: bool, scale: 1, decimals: 0, rating: low}
   598: {field: UpdateState, unit: code, scale: 1, decimals: 0, rating: low}
-  599: {field: BusbarOverLimit, unit: bits, scale: 1, decimals: 0, rating: low, note: "IAAB-13 fills it in at a number that can't be read."}
+  599: {field: BusbarOverLimit, unit: bits, scale: 1, decimals: 0, rating: low, note: "IAAB-13 fills it in at a number that can't be read. 4 = first limit, 6 = second limit."}
 always_0: {IR: "0, 120-121, 555-559, 564-566"}
 not_served: {IR: "43, 45, 47, 49, 51, 53, 55, 57, 59, 61, 63, 65, 67, 70-71, 74-75, 78-79, 82-83, 86-87, 90-91, 94-95, 98-99, 102-103, 106-107, 110-111, 114-115, 118-119, 132-153, 170-175, 193-204, 210-213, 232-235, 400-499, 521-554, 594, 600-899, 1000-1119, 5000-5026, 5030-5056, 5060-5086, 5090-5116", HR: "137-143, 145-157, 161-168, 171-175, 178, 199-200, 600-610"}
 not_assessed: {HR: "2000-2001"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: low, default: 0x0, note: "Refused with bits 8-9 = 3. An accepted write asks for a restart, so don't write it from a config."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: low, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set."}
-  0 b5-7: {field: PowerRatingCode, rating: not_assessed, range: {write: 0-7}, default: 0}
-  0 b8-9: {field: BatteryType, unit: enum, rating: not_assessed, range: {write: 0-2}, default: 0}
+  0 b5-7: {field: PowerRatingCode, rating: inherited, range: {write: 0-7}, default: 0}
+  0 b8-9: {field: BatteryType, unit: enum, rating: inherited, range: {write: 0-2}, default: 0}
   0 b10-14:
-    - {field: LithiumType, rating: not_assessed, when: HR 0 bits 8-9 = 2, range: {write: 0-31}, default: 0}
-    - {field: LeadAcidCapacity, rating: not_assessed, when: HR 0 bits 8-9 = 1, range: {write: 0-31}, default: 0}
-  0 b15: {field: ModelLow_b15, rating: not_assessed, range: {write: 0-1}, default: 0}
+    - {field: LithiumType, rating: inherited, when: HR 0 bits 8-9 = 2, range: {write: 0-31}, default: 0}
+    - {field: LeadAcidCapacity, rating: inherited, when: HR 0 bits 8-9 = 1, range: {write: 0-31}, default: 0}
+  0 b15: {field: ModelLow_b15, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "After a grid voltage fault, 1 lets the grid come back only 10 V inside the first limits (HR 29, 30)."}
   1: {field: ModelHigh, unit: hex, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0x0}
-  1 b0: {field: AFCIPollEn, rating: not_assessed, range: {write: 0-1}, default: 0}
-  1 b1-2: {field: MeterBrand, rating: not_assessed, range: {write: 0-3}, default: 0}
+  1 b0: {field: AFCIPollEn, rating: low, range: {write: 0-1}, default: 0, note: "Nothing is polled here. In a test mode, a write with function 0x10 clears energy counters."}
+  1 b1-2: {field: MeterBrand, rating: inherited, range: {write: 0-3}, default: 0}
   1 b3: {field: ModelHigh_b3, rating: low, range: {write: 0-1}, default: 0, note: "Limits the values that HR 0 bits 0-4 take."}
-  1 b15: {field: ModelHigh_b15, rating: not_assessed, range: {write: 0-1}, default: 0}
+  1 b15: {field: ModelHigh_b15, rating: low, range: {write: 0-1}, default: 0, note: "Cleared at every start."}
   2: {field: SN, unit: ASCII, rating: high, range: {write: 0-65535}}
   7: {field: FWCode, unit: ASCII, rating: high, range: {write: none}, note: "IAAB."}
   9 b0-7: {field: SlaveVer, scale: 1, decimals: 0, rating: unused, range: {write: none}, default: 0}
@@ -164,11 +164,11 @@ HR:
   11 b1: {field: ResetSetting_AlltoDefault, unit: command, rating: high, range: {write: command}}
   11 b2: {field: ResetSetting_AdjRatioClr, unit: command, rating: low, range: {write: command}}
   11 b3: {field: ResetSetting_FaultRecordClr, unit: command, rating: low, range: {write: command}}
-  11 b4: {field: ResetSetting_MonitorData, unit: command, rating: not_assessed, range: {write: command}}
-  11 b5: {field: ResetSetting_BMSChgSWOn, unit: command, rating: not_assessed, range: {write: command}}
-  11 b6: {field: ResetSetting_BMSDischgSWOn, unit: command, rating: not_assessed, range: {write: command}}
+  11 b4: {field: ResetSetting_MonitorData, unit: command, rating: inherited, range: {write: command}}
+  11 b5: {field: ResetSetting_BMSChgSWOn, unit: command, rating: inherited, range: {write: command}}
+  11 b6: {field: ResetSetting_BMSDischgSWOn, unit: command, rating: inherited, range: {write: command}}
   11 b7: {field: ResetSetting_InvReboot, unit: command, rating: medium, range: {write: command}}
-  11 b8-15: {field: ResetSetting_rsvd, rating: not_assessed, range: {write: command}}
+  11 b8-15: {field: ResetSetting_rsvd, rating: inherited, range: {write: command}}
   12 b0-7: {field: Time_Year, unit: year, scale: 1, decimals: 0, rating: high, range: {write: 19-255}, default: 17}
   12 b8-15: {field: Time_Month, unit: month, scale: 1, decimals: 0, rating: high, range: {write: 1-12}, default: 1}
   13 b0-7: {field: Time_Date, unit: day, scale: 1, decimals: 0, rating: high, range: {write: 1-31}, default: 1}
@@ -203,7 +203,7 @@ HR:
   21 b15: {field: FuncEn_FeedInGridEn, rating: inherited, range: {write: 0-1}, default: 1}
   22: {field: StartPVVolt, rating: inherited, range: {write: 1400-4500}, default: 1400}
   23: {field: ConnectTime, rating: inherited, range: {write: 0-600}, default: 300}
-  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-3600}, default: 300}
+  24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-3600}, default: 300, note: "App 0x13 stores it but doesn't use it."}
   25: {field: GridVoltConnLow, rating: inherited, range: {write: 0-2399}, default: 2200}
   26: {field: GridVoltConnHigh, rating: inherited, range: {write: 2401-3200}, default: 2520}
   27: {field: GridFreqConnLow, rating: inherited, range: {write: 4500-5999}, default: 5950}
@@ -355,7 +355,7 @@ HR:
   159: {field: ACChgEndVolt, rating: inherited, range: {write: 480-590}, default: 0}
   160: {field: ACChgStartSOC, rating: inherited, range: {write: 5-90}}
   169: {field: OngridEOD_Voltage, rating: inherited, range: {write: 400-560}, default: 0}
-  170: {field: RelayOverrideCmd, unit: bits, rating: low, range: {write: 0-65535}, default: 0, note: "Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays."}
+  170: {field: RelayOverrideCmd, unit: bits, rating: low, range: {write: 0-65535}, default: 0, note: "⚠️ Works only in the factory test (HR 18): bit 0 closes the grid relay, bit 1 the generator relay, and 3 closes both."}
   176: {field: MaxGridInputPower, rating: inherited, range: {write: 0-65535}, default: 0}
   177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-65535}, note: "Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. EG4 Connect sends whole watts, so its number is wrong here."}
   179 b0: {field: ACCTDirection, rating: inherited, range: {write: 0-1}, default: 0}
@@ -472,13 +472,14 @@ HR:
   321: {field: BusbarRating, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240, note: "On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips."}
   322: {field: PendingSaveMask, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, default: 0}
   2002: {field: SmartPortMode_alias, unit: bits, scale: 1, decimals: 0, rating: high}
-  2003-2098: {field: SmartPort_alias, rating: medium, note: "Ranges and defaults as at the first address."}
+  2003-2097: {field: SmartPort_alias, rating: medium, note: "Ranges and defaults as at the first address, HR 224-318. EG4 Connect uses these addresses, so each counts as high where the first one does."}
+  2098: {field: SmartPort_alias, rating: inherited}
   2099: {field: BusbarRating_alias, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240}
   2100: {field: RestartRequest_alias, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}}
-  2101 b0: {field: BusbarProtectionEn, unit: bool, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0, note: "Before App 0x14 the protection always works, and this bit only picks what it measures."}
+  2101 b0: {field: BusbarProtectionEn, unit: bool, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0, note: "Checks the current fed toward the grid against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures."}
   2101 b1-4: {field: SmartLoadBySOCVolt, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
   2101 b5-8: {field: SmartLoadByTimeAndSOCVolt, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0, note: "No effect before App 0x14."}
-  2102 b0: {field: InverterCommBypass, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1, app: 0-1}, default: 0, note: "EG4 Connect calls it the installation location: 0 at the meter, 1 at the main panel."}
+  2102 b0: {field: InverterCommBypass, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1, app: 0-1}, default: 0, note: "⚠️ EG4 Connect offers it as the installation location, 1 = main panel, but that isn't what it does: 1 turns the busbar protection (HR 2101 bit 0) off and starts the generator without inverter data."}
   2102 b1: {field: GridWarningOff, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}
   2103: {field: ShedPriority, unit: bits, scale: 1, decimals: 0, rating: high, default: 12816, note: "The default is 0x3210. The ranks must all differ. Needs App 0x14."}
   2104: {field: ShedPowerLimit, unit: kW, scale: 0.1, decimals: 1, rating: medium, range: {write: 10-65535}, default: 800, note: "Needs App 0x14."}
@@ -492,8 +493,8 @@ HR:
   4502: {field: GenRelay, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, needs: HR 4500}
   4503-4506: {field: PortRelay, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, needs: HR 4500}
   4507: {field: RestartManual, rating: low, range: {write: command}, needs: HR 4500}
-  4508: {field: GenStartOutput, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, needs: HR 4500}
-  4509: {field: OutputD6, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, needs: HR 4500}
+  4508: {field: GenStartOutput, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, needs: HR 4500, note: "Probably the Dry 1 contacts."}
+  4509: {field: OutputD6, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, needs: HR 4500, note: "Nothing drives it outside the manual and factory modes. Perhaps the Dry 2 contacts."}
 # the two halves of each port's voltage pair stay 2.0 V apart. The SOC pairs share a register, so they aren't here
 limits:
   smart-load-volt:

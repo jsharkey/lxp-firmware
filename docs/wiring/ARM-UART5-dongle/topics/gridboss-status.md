@@ -16,42 +16,42 @@
 |---|---|---|---|---|
 | IR 122/123 | FaultCode | Active faults | One bit per active fault; 0 is no fault. Bit 16 is code E016. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. Only bits 0 and 4-13 are used. Bits 4-13 are the E codes of manual v2.0.8. topics/gridboss-status.md says how each bit was traced. | firmware trace |
 | IR 124/125 | WarningCode | Active warnings | One bit per active warning; 0 is no warning. Bit 8 is code W008. On the inverters, bits follow their cause and don't latch. What a bit means depends on the model. generated/fault-codes.md lists them. The bit is the W number of manual v2.0.8. topics/gridboss-status.md says how each bit was traced. | firmware trace |
-| IR 126 | ACSource | Selected AC source | Which source the unit has selected. 1 is also the fallback, so it doesn't prove the grid is up. 1 = grid; 2 = generator. | firmware trace |
+| IR 126 | ACSource | Selected AC source | Which source the unit has selected. 1 is also the fallback, so it doesn't prove the grid is up. 1 = grid; 2 = generator. 1 = grid, 2 = generator. 2 only when the grid is unusable and the generator is good; otherwise 1, also with no source at all. | firmware trace |
 | IR 127 | FactoryTestResult | Factory-test progress | Bits set during the factory test (HR 18 not 0): 0 CAN frames received, 1 grid relay closed, 2 generator relay closed. | firmware trace |
 | IR 128 | Fpll | Phase-lock frequency | Frequency the unit's own sampling is locked to. Never 0, so it doesn't show that a source is present. | firmware trace |
 | IR 129 | Fgrid | Grid frequency | Measured frequency at the grid port; 0 when there is no grid. | firmware trace |
 | IR 130 | GenFreq | Generator frequency | Frequency at the generator port. 0 when there is no generator, or under 38.00 Hz. | firmware trace |
-| IR 500 | Port1RelayCloseCount | Smart port 1 relay closings | Times the relay of smart port 1 has been told to close since the last restart. | firmware trace |
-| IR 501 | Port2RelayCloseCount | Smart port 2 relay closings | Times the relay of smart port 2 has been told to close since the last restart. | firmware trace |
-| IR 502 | Port3RelayCloseCount | Smart port 3 relay closings | Times the relay of smart port 3 has been told to close since the last restart. | firmware trace |
-| IR 503 | Port4RelayCloseCount | Smart port 4 relay closings | Times the relay of smart port 4 has been told to close since the last restart. | firmware trace |
-| IR 504 | GridRelayCloseCount | Grid relay closings | Times the grid relay has been told to close. | firmware trace |
-| IR 505 | GenRelayCloseCount | Generator relay closings | Times the generator relay has been told to close. | firmware trace |
-| IR 506 | Port1TripCount | Smart port 1 trips | Over-current trips of smart port 1. From IAAB-14 on, load shedding counts here too. | firmware trace |
-| IR 507 | Port2TripCount | Smart port 2 trips | Over-current trips of smart port 2. From IAAB-14 on, load shedding counts here too. | firmware trace |
-| IR 508 | Port3TripCount | Smart port 3 trips | Over-current trips of smart port 3. From IAAB-14 on, load shedding counts here too. | firmware trace |
-| IR 509 | Port4TripCount | Smart port 4 trips | Over-current trips of smart port 4. From IAAB-14 on, load shedding counts here too. | firmware trace |
-| IR 510 | GridOCPCount | Grid port over-current trips | Grid port over-current trips. | firmware trace |
-| IR 511 | GenOCPCount | Generator over-current trips | Generator over-current trips. | firmware trace |
-| IR 512 | NBLoadOCPCount | Non-backup load over-current trips | Non-backup load over-current trips. | firmware trace |
-| IR 513 | BackupOCPCount | Backup load over-current trips | Backup load over-current trips. | firmware trace |
+| IR 500 | Port1RelayCloseCount | Smart port 1 relay closings | Times the relay of smart port 1 has been told to close since the last restart. Commanded closings since the last restart. | firmware trace |
+| IR 501 | Port2RelayCloseCount | Smart port 2 relay closings | Times the relay of smart port 2 has been told to close since the last restart. Commanded closings since the last restart. | firmware trace |
+| IR 502 | Port3RelayCloseCount | Smart port 3 relay closings | Times the relay of smart port 3 has been told to close since the last restart. Commanded closings since the last restart. | firmware trace |
+| IR 503 | Port4RelayCloseCount | Smart port 4 relay closings | Times the relay of smart port 4 has been told to close since the last restart. Commanded closings since the last restart. | firmware trace |
+| IR 504 | GridRelayCloseCount | Grid relay closings | Times the grid relay has been told to close. Commanded closings since the last restart. | firmware trace |
+| IR 505 | GenRelayCloseCount | Generator relay closings | Times the generator relay has been told to close. Commanded closings since the last restart. | firmware trace |
+| IR 506 | Port1TripCount | Smart port 1 trips | Over-current trips of smart port 1. From IAAB-14 on, load shedding counts here too. Over-current trips above 137.5 A. From App 0x14, load shedding adds to it too. | firmware trace |
+| IR 507 | Port2TripCount | Smart port 2 trips | Over-current trips of smart port 2. From IAAB-14 on, load shedding counts here too. Over-current trips above 80 A. From App 0x14, load shedding adds to it too. | firmware trace |
+| IR 508 | Port3TripCount | Smart port 3 trips | Over-current trips of smart port 3. From IAAB-14 on, load shedding counts here too. Over-current trips above 66 A. From App 0x14, load shedding adds to it too. | firmware trace |
+| IR 509 | Port4TripCount | Smart port 4 trips | Over-current trips of smart port 4. From IAAB-14 on, load shedding counts here too. Over-current trips above 66 A. From App 0x14, load shedding adds to it too. | firmware trace |
+| IR 510 | GridOCPCount | Grid port over-current trips | Grid port over-current trips. Over-current trips above 220 A. The count stays when the fault clears. | firmware trace |
+| IR 511 | GenOCPCount | Generator over-current trips | Generator over-current trips. Over-current trips above 137.5 A. The count stays when the fault clears. | firmware trace |
+| IR 512 | NBLoadOCPCount | Non-backup load over-current trips | Non-backup load over-current trips. Over-current trips above 220 A. The count stays when the fault clears. | firmware trace |
+| IR 513 | BackupOCPCount | Backup load over-current trips | Backup load over-current trips. Over-current trips above 220 A. The count stays when the fault clears. | firmware trace |
 | IR 514 | Port1OpenReason | Smart port 1 last opening | Why the relay of smart port 1 last opened: branch in the low byte, reason in the high byte. | firmware trace |
 | IR 515 | Port2OpenReason | Smart port 2 last opening | Why the relay of smart port 2 last opened: branch in the low byte, reason in the high byte. | firmware trace |
 | IR 516 | Port3OpenReason | Smart port 3 last opening | Why the relay of smart port 3 last opened: branch in the low byte, reason in the high byte. | firmware trace |
 | IR 517 | Port4OpenReason | Smart port 4 last opening | Why the relay of smart port 4 last opened: branch in the low byte, reason in the high byte. | firmware trace |
-| IR 518 | GridOpenReason | Grid relay last opening | Why the grid relay last opened, packed the same way. | firmware trace |
-| IR 519 | GenOpenReason | Generator relay last opening | Why the generator relay last opened, packed the same way. | firmware trace |
-| IR 560 | VlegA_imbalance | Leg voltage at the largest imbalance, first leg | First leg voltage kept from the moment the two legs differed most. | firmware trace |
-| IR 561 | VlegB_imbalance | Leg voltage at the largest imbalance, second leg | Second leg voltage from the same moment. | firmware trace |
-| IR 562 | VlegA_max | Highest leg voltage, first leg | Highest value seen on the first leg. | firmware trace |
-| IR 563 | VlegB_max | Highest leg voltage, second leg | Highest value seen on the second leg. | firmware trace |
+| IR 518 | GridOpenReason | Grid relay last opening | Why the grid relay last opened, packed the same way. The relay of the source not in use is rewritten all the time, so 0x0204 doesn't mean it just opened. | firmware trace |
+| IR 519 | GenOpenReason | Generator relay last opening | Why the generator relay last opened, packed the same way. The relay of the source not in use is rewritten all the time, so 0x0204 doesn't mean it just opened. | firmware trace |
+| IR 560 | VlegA_imbalance | Leg voltage at the largest imbalance, first leg | First leg voltage kept from the moment the two legs differed most. An instantaneous value, not RMS: a normal 120 V leg reads about 170 V. | firmware trace |
+| IR 561 | VlegB_imbalance | Leg voltage at the largest imbalance, second leg | Second leg voltage from the same moment. An instantaneous value, not RMS: a normal 120 V leg reads about 170 V. | firmware trace |
+| IR 562 | VlegA_max | Highest leg voltage, first leg | Highest value seen on the first leg. An instantaneous value, not RMS: a normal 120 V leg reads about 170 V. | firmware trace |
+| IR 563 | VlegB_max | Highest leg voltage, second leg | Highest value seen on the second leg. An instantaneous value, not RMS: a normal 120 V leg reads about 170 V. | firmware trace |
 | IR 567 | PLLState | Phase-lock state | State of the phase lock to the grid. | firmware trace |
 | IR 568 | GridLost | No grid | 1 when there is no voltage at the grid port, 0 when there is. | firmware trace |
 | IR 569 | GenLost | No generator | 1 when there is no voltage at the generator port, 0 when there is. | firmware trace |
 | IR 570 | GridFreqKnown | Grid frequency recognised | 1 once the grid was recognised as 50 or 60 Hz. | firmware trace |
 | IR 571 | GenFreqKnown | Generator frequency recognised | 1 once the generator was recognised as 50 or 60 Hz. | firmware trace |
 | IR 572 | ACSource_copy | Selected AC source (copy) | The same byte as IR 126. 1 = grid; 2 = generator. | firmware trace |
-| IR 573 | VgridAvg | Average grid voltage | Grid voltage averaged over 200 samples. | firmware trace |
+| IR 573 | VgridAvg | Average grid voltage | Grid voltage averaged over about 200 seconds, for the HR 41 limit. Climbs from 0 after a restart, so it is too low for the first 200 seconds. | firmware trace |
 | IR 574 | GridIs60Hz | Grid is 60 Hz | Which of the two frequencies the grid was recognised as. 0 = 50 Hz; 1 = 60 Hz. | firmware trace |
 | IR 575 | GenIs60Hz | Generator is 60 Hz | Which of the two frequencies the generator was recognised as. 0 = 50 Hz; 1 = 60 Hz. | firmware trace |
 | IR 576 | GridFrequency_copy | Nominal frequency setting | The same bit as HR 318. 0 = 50 Hz; 1 = 60 Hz. | firmware trace |
@@ -80,7 +80,7 @@
 | IR 596 | Constant596 | Constant 1 | Always 1. The name is ours. | firmware trace |
 | IR 597 | UpdateReady | Update handshake done | Set to 1 during a firmware update. | firmware trace |
 | IR 598 | UpdateState | Update state | 1 or 2 while a firmware update is running. | firmware trace |
-| IR 599 | BusbarOverLimit | Busbar over its limit | Nonzero while the busbar check (HR 2101 bit 0) is tripped: bit 1 first stage, bit 2 second. IAAB-13 fills it in at a number that can't be read. | firmware trace |
+| IR 599 | BusbarOverLimit | Busbar over its limit | Nonzero while the busbar check (HR 2101 bit 0) is tripped: bit 2 from the first limit on, bit 1 too from the second. IAAB-13 fills it in at a number that can't be read. 4 = first limit, 6 = second limit. | firmware trace |
 | IR 0 | — | unnamed | Always 0. | firmware trace |
 | IR 120-121 | — | unnamed | Always 0. | firmware trace |
 | IR 555-559 | — | unnamed | Always 0. | firmware trace |
@@ -182,7 +182,7 @@ HR 9's high byte is the version. We have these four images:
   | 5, 9 | not decoded | — |
   | 6 | no usable source, or the generator is still warming up | inferred |
   | 7 | firmware update running | inferred |
-  | 8 | busbar over its limit, second stage | read |
+  | 8 | busbar over its limit, first stage or later | read |
   | 12 | status received from the inverter | read |
   | 13, 14 | an AC-couple port is asked on: 13 for bits 4-7 of IR 583, 14 for bits 0-3 | read |
   | 15 | generator start output on | inferred |
@@ -256,17 +256,17 @@ HR 9's high byte is the version. We have these four images:
 | IR 517 | Port4OpenReason | code | 1 | 0 | no | low | read-only |
 | IR 518 | GridOpenReason | code | 1 | 0 | no | low | read-only |
 | IR 519 | GenOpenReason | code | 1 | 0 | no | low | read-only |
-| IR 560 | VlegA_imbalance | — | — | — | no | low | read-only |
-| IR 561 | VlegB_imbalance | — | — | — | no | low | read-only |
-| IR 562 | VlegA_max | — | — | — | no | low | read-only |
-| IR 563 | VlegB_max | — | — | — | no | low | read-only |
+| IR 560 | VlegA_imbalance | V | 0.1 | 1 | no | low | read-only |
+| IR 561 | VlegB_imbalance | V | 0.1 | 1 | no | low | read-only |
+| IR 562 | VlegA_max | V | 0.1 | 1 | no | low | read-only |
+| IR 563 | VlegB_max | V | 0.1 | 1 | no | low | read-only |
 | IR 567 | PLLState | code | 1 | 0 | no | low | read-only |
 | IR 568 | GridLost | bool | 1 | 0 | no | medium | read-only |
 | IR 569 | GenLost | bool | 1 | 0 | no | medium | read-only |
 | IR 570 | GridFreqKnown | bool | 1 | 0 | no | low | read-only |
 | IR 571 | GenFreqKnown | bool | 1 | 0 | no | low | read-only |
 | IR 572 | ACSource_copy | code | 1 | 0 | no | medium | read-only |
-| IR 573 | VgridAvg | — | — | — | no | low | read-only |
+| IR 573 | VgridAvg | V | 0.1 | 1 | no | low | read-only |
 | IR 574 | GridIs60Hz | bool | 1 | 0 | no | low | read-only |
 | IR 575 | GenIs60Hz | bool | 1 | 0 | no | low | read-only |
 | IR 576 | GridFrequency_copy | enum | 1 | 0 | no | low | read-only |

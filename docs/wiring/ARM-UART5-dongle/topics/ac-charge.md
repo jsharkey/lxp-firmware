@@ -19,12 +19,12 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | Half-hour marks, 00:00-04:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | Half-hour marks, 04:00-08:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | Half-hour marks, 08:00-12:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | Half-hour marks, 12:00-16:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | Half-hour marks, 16:00-20:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | Half-hour marks, 20:00-00:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** Whether anything acts on it is disputed. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** What uses it isn't traced. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | Half-hour marks, 00:00-04:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** 1 allows AC charging in that half hour; 0, 2 and 3 do nothing. Used only while HR 120 bits 1-3 aren't 0, so when AC charging goes by time. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** 1 allows AC charging in that half hour; 0, 2 and 3 do nothing. Used only while HR 120 bits 1-3 aren't 0, so when AC charging goes by time. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | Half-hour marks, 04:00-08:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** As HR 126. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** As HR 126. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | Half-hour marks, 08:00-12:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** As HR 126. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** As HR 126. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | Half-hour marks, 12:00-16:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** As HR 126. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** As HR 126. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | Half-hour marks, 16:00-20:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** As HR 126. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** As HR 126. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | Half-hour marks, 20:00-00:00 | Two bits for each half hour, the earliest in the lowest bits: 0 none, 1 charge, 2 discharge, by the Modbus PDF. **12000XP:** As HR 126. **18kPV:** Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1. **6000XP:** As HR 126. **XR 60:** Only mark 1 acts: AC charging in that half hour, if HR 21 bit 7 is on and HR 120 bits 1-3 aren't 1. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 158 | ACChgStartVolt | AC charge start voltage | Charging from the grid starts at or below this battery voltage, when it goes by voltage. **18kPV:** Used only when HR 120 bit 1 is set and HR 179 bit 9 selects voltage. **GridBOSS:** Raised to 385 or more at every start. | HMI trace |
 | HR 159 | ACChgEndVolt | AC charge end voltage | Charging from the grid stops at this battery voltage, when it goes by voltage. | HMI trace |
 | HR 160 | ACChgStartSOC | AC charge start SOC | Charging from the grid starts at or below this SOC, when it goes by SOC. **18kPV:** Used only when HR 120 bit 1 is set and HR 179 bit 9 selects SOC. The stop SOC is HR 67. **XR 60:** The stop SOC is HR 67. | HMI trace |
@@ -71,12 +71,12 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum | 1 | 0 | no | low | (0) |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum | 1 | 0 | no | low | (0) |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum | 1 | 0 | no | low | (0) |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | low | (0) |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | low | (0) |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | low | (0) |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum | 1 | 0 | no | medium | (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum | 1 | 0 | no | medium | (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum | 1 | 0 | no | medium | (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | medium | (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | medium | (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | medium | (0) |
 | HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 159; Monitor Center 384-570; EG4 Connect 385-520 (464) |
 | HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 158; Monitor Center 480-590; EG4 Connect 480-590 (480) |
 | HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | HMI 1-90; manual 1-90; Modbus 1-90; follows HR 161; Monitor Center 1-90; EG4 Connect 0-90 (20) |
@@ -141,7 +141,7 @@ All four: HMI + 12000XP manual + Modbus PDF p.24 agree on name and unit, and the
 
 | field | basis |
 |---|---|
-| HR 126-131 | **low:** the name and the marks come from the Modbus PDF only (p.21-22). There is no HMI field, and the 12000XP manual has no half-hour schedule (§14, §16). Mark 1 fits the static firmware trace; mark 2 is unused there. **Packing medium:** Modbus PDF + the static trace agree. **Storage medium:** store and read-back only, black-box on both images |
+| HR 126-131 | **medium:** run on the image + Modbus PDF p.21-22: mark 1 allows AC charging in its own half hour and no other, for all three battery types, while HR 120 bits 1-3 aren't 0. Marks 0, 2 and 3 do nothing. There is no HMI field, and the 12000XP manual has no half-hour schedule ([docs/76](../../../76-raising-confidence.md)) |
 
 ## 18kPV
 
@@ -224,12 +224,12 @@ gives no ranges or defaults.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | manual 354-520; Modbus 384-570; follows HR 159; EG4 Connect 385-520 (464) |
 | HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | manual 480-590; Modbus 480-590; follows HR 158; EG4 Connect 480-590 (480) |
 | HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 1-90; Modbus 1-90; follows HR 161; EG4 Connect 0-90 (20) |

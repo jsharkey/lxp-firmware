@@ -20,10 +20,10 @@
 |---|---|---|---|---|---|
 | IR 12 | VacR | all | Grid voltage | Grid voltage. L1-L2 on a split-phase unit. **12000XP:** The safety CPU's own sample. **6000XP:** The LCD shows only the two legs (IR 193 and 194). | HMI trace |
 | IR 13 | GenVoltMirror | 12000XP, 6000XP | Generator voltage (copy) | The same word as GenVolt (IR 121), so publish only one of them. | HMI trace |
-| IR 13 | NoDisChgReason | XR 60 | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **XR 60:** Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file. | HMI trace |
-| IR 13 b0-7 | NoDisChgReason | 18kPV | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **18kPV:** The last reason why the battery wasn't allowed to discharge, which the LCD shows as two digits. The high byte is the last reason why it wasn't allowed to charge. Neither is cleared when the reason has gone. 1 = not permitted, 5 = the on-grid cut-off. Before App 0x17 the two bytes are the other way round. | HMI trace |
+| IR 13 | NoDisChgReason | XR 60 | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **XR 60:** Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file. 0 = none since the start. It keeps the last reason after charging or discharging is allowed again. | HMI trace |
+| IR 13 b0-7 | NoDisChgReason | 18kPV | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **18kPV:** The last reason why the battery wasn't allowed to discharge, which the LCD shows as two digits. The high byte is the last reason why it wasn't allowed to charge. Neither is cleared when the reason has gone. Discharge: 1 not permitted, 2 the battery voltage reading collapsed (under about 4 V), 3 the battery converter's DC bus reading is over 20 V above the main one, 4 at start-up the DC bus wasn't 6 times the battery voltage, 5 the on-grid cut-off. Charge: 1 not permitted, 2 as discharge 4, 4 battery over 61.0 V. Before App 0x17 the two bytes are the other way round. | HMI trace |
 | IR 14 | StatusFlags | 12000XP, 6000XP | Status flags | Battery and charging flags from the DSP. Bit 0 battery present, bits 1 and 5 battery low by voltage and SOC, bits 2 and 3 cut-off by voltage and SOC, bits 4 and 6 battery voltage too high, bit 10 generator charging wanted, bit 11 discharging allowed, bit 12 charging allowed, bit 13 grid charging wanted, bit 14 generator charging wanted, bit 15 on-grid discharge ended. **12000XP:** Bit 12 usually equals IR 95 bit 0, because charging needs the battery's permission. **6000XP:** The same bits as on the 12000XP. A flag word, not a voltage. | firmware trace |
-| IR 14 | GridOnOffCount | 18kPV, XR 60 | Grid on/off count | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. | HMI trace |
+| IR 14 | GridOnOffCount | 18kPV, XR 60 | Grid on/off count | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. **XR 60:** Counts moves between grid and off-grid running. | HMI trace |
 | IR 15 | Fac | all | Grid frequency | Grid frequency. **12000XP:** The safety CPU's own sample. | HMI trace |
 | IR 193 | VgridL1N | all | Grid L1-N voltage | Split-phase grid voltage, L1 to neutral. **18kPV/XR 60:** Not served. | HMI trace |
 | IR 194 | VgridL2N | all | Grid L2-N voltage | Split-phase grid voltage, L2 to neutral. **18kPV/XR 60:** Not served. | HMI trace |
@@ -484,7 +484,7 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 
 #### IR 13 codes (XR 60)
 
-📖 Read from the DSP code. 0 = allowed.
+📖 Read from the DSP code. 0 = none since the start. The word keeps its last reason after charging or discharging is allowed again.
 
 | code | low byte: discharging isn't allowed because | high byte: charging isn't allowed because |
 |---|---|---|

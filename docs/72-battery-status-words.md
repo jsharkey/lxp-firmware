@@ -9,6 +9,9 @@
   means these, with CAN preset 0 (P01 EG4/LUX) and brand code 0 or 1 on the inverter, unless it says otherwise.
 - No real battery was used, and no other version was checked.
 
+> **For "may the battery charge or discharge", use IR 95 on every model.** EG4's site takes its *BMS Charge* and *BMS Discharge* from it, and it has the App's later limits.
+> IR 87 is the battery's own answer ([docs/76](76-raising-confidence.md)).
+
 ## Which byte is where (default/EG4, Lux and Pylontech-type brands: codes 0, 1, 2, 5, 6, 18, 19; XR 60 also 3)
 
 | model | register | holds | unit | proof |

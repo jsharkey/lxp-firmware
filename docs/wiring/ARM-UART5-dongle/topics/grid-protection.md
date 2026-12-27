@@ -20,18 +20,18 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | Self-test started | Whether the grid-protection self-test has been started. 0 = no; 1 = yes. **12000XP:** The same byte as HR 98. | firmware trace |
-| IR 71 b4-7 | ubAutoTestStatus | Self-test status | How the grid-protection self-test stands. The codes are the Modbus PDF's and aren't traced. 0 = waiting; 1 = testing; 2 = failed; 3 = voltage test passed; 4 = frequency test passed; 5 = passed. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 71 b8-11 | ubAutoTestStep | Self-test step | Which trip point the self-test is on: a voltage (V) or frequency (F) limit, low (L) or high (H). The codes are the Modbus PDF's and aren't traced. 1 = V1L; 2 = V1H; 3 = F1L; 4 = F1H; 5 = V2L; 6 = V2H; 7 = F2L; 8 = F2H. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 72 | wAutoTestLimit | Self-test limit | Trip limit of the current step. The unit follows the step (IR 71 bits 8-11). **XR 60:** Starts at the step's trip limit and moves toward the grid value. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 73 | uwAutoTestDefaultTime | Self-test set trip time | Set trip time of the current step, copied from the step's holding register. **18kPV:** In 0.01 s, not the Modbus PDF's ms. **XR 60:** In 0.01 s, not the Modbus PDF's ms. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 74 | uwAutoTestTripValue | Self-test trip value | The value at which the step tripped. The unit follows the step (IR 71 bits 8-11). **XR 60:** The grid value at the trip. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 75 | uwAutoTestTripTime | Self-test trip time | How long the step took to trip. **18kPV:** Latched from a 1 ms counter at the trip. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 71 b0-3 | AutoTestStart | Self-test started | Whether the grid-protection self-test has been started. 0 = no; 1 = yes. **18kPV:** Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit. **12000XP/6000XP:** Always 0. | firmware trace |
+| IR 71 b4-7 | ubAutoTestStatus | Self-test status | How the grid-protection self-test stands. The codes are the Modbus PDF's, and the firmware uses them. 0 = waiting; 1 = testing; 2 = failed; 3 = voltage test passed; 4 = frequency test passed; 5 = passed. **18kPV:** Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit. **12000XP/6000XP:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 71 b8-11 | ubAutoTestStep | Self-test step | Which trip point the self-test is on: a voltage (V) or frequency (F) limit, low (L) or high (H). The codes are the Modbus PDF's and aren't traced. 1 = V1L; 2 = V1H; 3 = F1L; 4 = F1H; 5 = V2L; 6 = V2H; 7 = F2L; 8 = F2H. **18kPV:** Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit. **12000XP/6000XP:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 72 | wAutoTestLimit | Self-test limit | Trip limit of the current step. The unit follows the step (IR 71 bits 8-11). **18kPV:** Starts at the limit in the settings and moves toward the measured value by 2.0 V or 0.10 Hz a step. Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit. **XR 60:** Starts at the step's trip limit and moves toward the grid value. **12000XP/6000XP:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 73 | uwAutoTestDefaultTime | Self-test set trip time | Set trip time of the current step, copied from the step's holding register. **18kPV:** In 0.01 s, not the Modbus PDF's ms. Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit. **XR 60:** In 0.01 s, not the Modbus PDF's ms. **12000XP/6000XP:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 74 | uwAutoTestTripValue | Self-test trip value | The value at which the step tripped. The unit follows the step (IR 71 bits 8-11). **18kPV:** The grid voltage or frequency at the trip. Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit. **XR 60:** The grid value at the trip. **12000XP/6000XP:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 75 | uwAutoTestTripTime | Self-test trip time | How long the step took to trip. **18kPV:** Latched from a 1 ms counter at the trip. Runs only with grid codes 8 and 18 (HR 0 bits 0-4) or in factory mode, so it reads 0 on a US unit. **12000XP/6000XP:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 23 | ConnectTime | Grid connect delay | How long the grid must stay within its limits (HR 25-28) before the unit first connects. **12000XP:** Not used: the DSP in this firmware never takes the value. **6000XP:** From App 0x0D. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 24 | ReconnectTime | Grid reconnect delay | How long the unit waits after a grid trip before it connects again. **12000XP:** Not used: the DSP in this firmware never takes the value. **6000XP:** Up to App 0x0C this register is another setting, 0-100 %. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. | HMI trace |
+| HR 24 | ReconnectTime | Grid reconnect delay | How long the unit waits after a grid trip before it connects again. **12000XP:** Not used: the DSP in this firmware never takes the value. **6000XP:** Up to App 0x0C this register is another setting, 0-100 %. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4. **GridBOSS:** App 0x13 stores it but doesn't use it. | HMI trace |
 | HR 25 | GridVoltConnLow | Grid connect voltage, low | The grid voltage must be above this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 26 | GridVoltConnHigh | Grid connect voltage, high | The grid voltage must be below this for the unit to connect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 27 | GridFreqConnLow | Grid connect frequency, low | The grid frequency must be above this for the unit to connect. **XR 60:** App 0x06 accepts up to 5999. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -53,12 +53,12 @@
 | HR 43 | GridFreqLimit1High | Grid over-frequency trip point, level 1 | The unit trips when the frequency stays above this for the level 1 trip time (HR 45). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
 | HR 44 | GridFreqLimit1LowTime | Grid under-frequency trip time, level 1 | How long the frequency must stay past the level 1 trip point (HR 42) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
 | HR 45 | GridFreqLimit1HighTime | Grid over-frequency trip time, level 1 | How long the frequency must stay past the level 1 trip point (HR 43) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
-| HR 46 | GridFreqLimit2Low | Grid under-frequency trip point, level 2 | The unit trips when the frequency stays below this for the level 2 trip time (HR 48). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
-| HR 47 | GridFreqLimit2High | Grid over-frequency trip point, level 2 | The unit trips when the frequency stays above this for the level 2 trip time (HR 49). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 46 | GridFreqLimit2Low | Grid under-frequency trip point, level 2 | The unit trips when the frequency stays below this for the level 2 trip time (HR 48). **6000XP:** Stored, but nothing uses it. **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 47 | GridFreqLimit2High | Grid over-frequency trip point, level 2 | The unit trips when the frequency stays above this for the level 2 trip time (HR 49). **6000XP:** Stored, but nothing uses it. **GridBOSS:** The range is with the defaults loaded. | HMI trace |
 | HR 48 | GridFreqLimit2LowTime | Grid under-frequency trip time, level 2 | How long the frequency must stay past the level 2 trip point (HR 46) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
 | HR 49 | GridFreqLimit2HighTime | Grid over-frequency trip time, level 2 | How long the frequency must stay past the level 2 trip point (HR 47) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
-| HR 50 | GridFreqLimit3Low | Grid under-frequency trip point, level 3 | The unit trips when the frequency stays below this for the level 3 trip time (HR 52). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
-| HR 51 | GridFreqLimit3High | Grid over-frequency trip point, level 3 | The unit trips when the frequency stays above this for the level 3 trip time (HR 53). **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 50 | GridFreqLimit3Low | Grid under-frequency trip point, level 3 | The unit trips when the frequency stays below this for the level 3 trip time (HR 52). **6000XP:** Stored, but nothing uses it. **GridBOSS:** The range is with the defaults loaded. | HMI trace |
+| HR 51 | GridFreqLimit3High | Grid over-frequency trip point, level 3 | The unit trips when the frequency stays above this for the level 3 trip time (HR 53). **6000XP:** Stored, but nothing uses it. **GridBOSS:** The range is with the defaults loaded. | HMI trace |
 | HR 52 | GridFreqLimit3LowTime | Grid under-frequency trip time, level 3 | How long the frequency must stay past the level 3 trip point (HR 50) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
 | HR 53 | GridFreqLimit3HighTime | Grid over-frequency trip time, level 3 | How long the frequency must stay past the level 3 trip point (HR 51) before the unit trips. **12000XP:** Its unit isn't known. **6000XP:** Its unit isn't known. **XR 60:** 0.1 s with HR 179 bit 5 set. **GridBOSS:** 0.1 s with HR 179 bit 5 set. | HMI trace |
 | HR 54 | MaxQPercentForQV | Q(V) curve, most reactive power | The largest reactive power of the Q(V) curve, in % of rated power. **18kPV:** The reactive power at and beyond the outer points of the Q(V) curve, HR 56 and HR 58. With HR 1 bit 3 set also a point of the Q(P) curve (HR 59 = 2). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -129,13 +129,13 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | medium | no |
-| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | low | no |
-| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | low | no |
-| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
-| IR 73 | uwAutoTestDefaultTime | ms | 1 | 0 | no | low | no |
-| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
-| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | low | no |
+| IR 71 b0-3 | AutoTestStart | — | — | — | no | n/a (unused) | no |
+| IR 71 b4-7 | ubAutoTestStatus | — | — | — | no | n/a (unused) | no |
+| IR 71 b8-11 | ubAutoTestStep | — | — | — | no | n/a (unused) | no |
+| IR 72 | wAutoTestLimit | — | — | — | no | n/a (unused) | no |
+| IR 73 | uwAutoTestDefaultTime | — | — | — | no | n/a (unused) | no |
+| IR 74 | uwAutoTestTripValue | — | — | — | no | n/a (unused) | no |
+| IR 75 | uwAutoTestTripTime | — | — | — | no | n/a (unused) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -281,13 +281,13 @@ What the names rest on:
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | low | no |
-| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | low | no |
-| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | low | no |
-| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
-| IR 73 | uwAutoTestDefaultTime | s | 0.01 | 2 | no | low | no |
-| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
-| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | low | no |
+| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | medium | no |
+| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | medium | no |
+| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | medium | no |
+| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | medium | no |
+| IR 73 | uwAutoTestDefaultTime | s | 0.01 | 2 | no | medium | no |
+| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | medium | no |
+| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | medium | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -453,7 +453,7 @@ grid standard holds different ones. The 0.06 s trip-time default is short for a 
 
 | field | basis |
 |---|---|
-| IR 71-75 | **low:** served (`tools/reg_ram_trace.py`), but with no LCD field, and the 18kPV manual has no AutoTest section. The firmware trace settles the units of IR 73 and 75 but adds no LCD or manual signal |
+| IR 71-75 | **medium:** Modbus PDF + the whole self-test was run, eight steps, all five registers checked. No LCD field, and the 18kPV manual has no AutoTest section ([docs/76](../../../76-raising-confidence.md)) |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -463,13 +463,13 @@ grid standard holds different ones. The 0.06 s trip-time default is short for a 
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 71 b0-3 | AutoTestStart | enum | 1 | 0 | no | low | no |
-| IR 71 b4-7 | ubAutoTestStatus | enum | 1 | 0 | no | low | no |
-| IR 71 b8-11 | ubAutoTestStep | enum | 1 | 0 | no | low | no |
-| IR 72 | wAutoTestLimit | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
-| IR 73 | uwAutoTestDefaultTime | ms | 1 | 0 | no | low | no |
-| IR 74 | uwAutoTestTripValue | V or Hz | 0.1 V / 0.01 Hz (by step) | 1 / 2 | no | low | no |
-| IR 75 | uwAutoTestTripTime | ms | 1 | 0 | no | low | no |
+| IR 71 b0-3 | AutoTestStart | — | — | — | no | n/a (unused) | no |
+| IR 71 b4-7 | ubAutoTestStatus | — | — | — | no | n/a (unused) | no |
+| IR 71 b8-11 | ubAutoTestStep | — | — | — | no | n/a (unused) | no |
+| IR 72 | wAutoTestLimit | — | — | — | no | n/a (unused) | no |
+| IR 73 | uwAutoTestDefaultTime | — | — | — | no | n/a (unused) | no |
+| IR 74 | uwAutoTestTripValue | — | — | — | no | n/a (unused) | no |
+| IR 75 | uwAutoTestTripTime | — | — | — | no | n/a (unused) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -496,12 +496,12 @@ grid standard holds different ones. The 0.06 s trip-time default is short for a 
 | HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 5001-6499 (5200) |
 | HR 44 | GridFreqLimit1LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (10) |
 | HR 45 | GridFreqLimit1HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (215) |
-| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | Modbus 4501-5999 (0) |
-| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6499 (0) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 4501-5999 (0) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 5001-6499 (0) |
 | HR 48 | GridFreqLimit2LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
 | HR 49 | GridFreqLimit2HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
-| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | Modbus 4501-5999 (0) |
-| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6499 (0) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 4501-5999 (0) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | n/a (unused) | Modbus 5001-6499 (0) |
 | HR 52 | GridFreqLimit3LowTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
 | HR 53 | GridFreqLimit3HighTime | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
 | HR 54 | MaxQPercentForQV | — | — | — | no | n/a (not served) | — |
@@ -604,7 +604,7 @@ From `tools/write6k.py`:
 |---|---|
 | HR 25, 26, 37, 52, 53 | **n/a (unused):** the only ARM code touching them is the defaults, sanitizer, getter and writer, and no byte of DSP blocks 0-15 moves (`tools/dsppush6k.py`, HR 21 b1 control). [Rule and method](../provenance.md#never-used-fields-owner-decision-2026-12) |
 | HR 27-36, 38-40, 42-45, 48, 49 | **n/a (unused):** the only ARM code touching them is the defaults, block filler, getter and writer. They are pushed in DSP blocks 8 and 10, which the `CCAA-xxxx12` DSP's config parser discards, and `CCAA-xxxx15` doesn't read them either ([receive-side proof](#6000xp-the-dsp-discards-the-trip-times)) |
-| HR 46, 47, 50, 51 | **medium:** firmware bounds + Modbus PDF: the write windows only fit trip points in 0.01 Hz. They aren't rated unused, because the DSP sweep stored only one test value and so proves nothing for them |
+| HR 46, 47, 50, 51 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): HR 50 and 51 aren't sent, and HR 46 and 47 go in block 10, which no DSP from `0x0A` to `0x15` reads ([docs/76](../../../76-raising-confidence.md)) |
 | HR 59, 60, 61 | **n/a (unused):** the only ARM code touching them is the defaults, sanitizer, flash load, getter, writer and the block-8 staging and filler (`0x16`, `0x18`, `0x17`). DSP `CCAA-xxxx12` has no block-8 case. On `ccaa-xx15xx` + `CCAA-xxxx15` the block is parsed into `0x9b08`, which nothing reads; the [rule](../provenance.md#never-used-fields-owner-decision-2026-12) accepts that proof ([trace](#hr-59-62-never-used-on-either-model)) |
 | HR 62 | **n/a (unused):** as HR 59-61, with block 8 `0x1d`/`0x1e` and no staging. The block-8 case of `CCAA-xxxx15` stops at `0x1c`, so it never reads them |
 | HR 41, 54-58 | **n/a (not served):** constant 0 on ccaa-xx12xx |

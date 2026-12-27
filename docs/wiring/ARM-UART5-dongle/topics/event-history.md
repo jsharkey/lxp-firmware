@@ -14,17 +14,17 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 400+6k | FaultHist time word 1 | Fault history: year and month | When the fault started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 401+6k | FaultHist time word 2 | Fault history: day and hour | When the fault started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 402+6k | FaultHist time word 3 | Fault history: minute and second | When the fault started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 403+6k | FaultHist code | Fault history: code | Which fault started: its bit number in FaultCode (IR 60/61). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 400+6k | FaultHist time word 1 | Fault history: year and month | When the fault started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **12000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 401+6k | FaultHist time word 2 | Fault history: day and hour | When the fault started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **12000XP:** Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** Low byte day, high byte hour. The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 402+6k | FaultHist time word 3 | Fault history: minute and second | When the fault started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **12000XP:** Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** Low byte minute, high byte second. The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 403+6k | FaultHist code | Fault history: code | Which fault started: its bit number in FaultCode (IR 60/61). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **12000XP:** The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 404-405+6k | FaultHist spare | Fault history: spare | Always 0. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 600-603 | StopBits | Bits behind the last stop | Which conditions made the inverter last stop, one byte per register, low byte first. The first digit of the exit reason says which bits they are: 2 DSP fault, 3 hardware trip (IR 600-601 only), 4 fault bits from the App. They stay until the next such stop. The name is ours. **6000XP:** For exit reason 2 only. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 604-899 | DspDebugTable | DSP debug words | Internal words that the DSP sends over and over, for diagnosis only. It isn't a recording. The name is ours. **12000XP:** IR 604 counts faults since the DSP started. IR 628-631 are inverter and battery power in 0.1 W. The words are refreshed every 16 s, and IR 700-899 are always 0. **6000XP:** Holds nothing: IR 604 is always 255 and the others are 0. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 1000+6k | WarnHist time word 1 | Warning history: year and month | When the warning started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 1001+6k | WarnHist time word 2 | Warning history: day and hour | When the warning started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 1002+6k | WarnHist time word 3 | Warning history: minute and second | When the warning started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 1003+6k | WarnHist code | Warning history: code | Which warning started: its bit number in WarningCode (IR 62/63). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1000+6k | WarnHist time word 1 | Warning history: year and month | When the warning started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **12000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1001+6k | WarnHist time word 2 | Warning history: day and hour | When the warning started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **12000XP:** Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** Low byte day, high byte hour. The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1002+6k | WarnHist time word 3 | Warning history: minute and second | When the warning started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **12000XP:** Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** Low byte minute, high byte second. The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1003+6k | WarnHist code | Warning history: code | Which warning started: its bit number in WarningCode (IR 62/63). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **12000XP:** The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
 | IR 1004-1005+6k | WarnHist spare | Warning history: spare | Always 0. **18kPV/XR 60:** Not served. | firmware trace |
 
 | reg | field | name | description | metadata source |
@@ -71,17 +71,17 @@ shows as its 2-digit code ([docs/12](../../../12-6000xp.md)).
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 400+6k | FaultHist time word 1 | — | 1 | 0 | no | medium | no |
-| IR 401+6k | FaultHist time word 2 | — | 1 | 0 | no | medium | no |
-| IR 402+6k | FaultHist time word 3 | — | 1 | 0 | no | medium | no |
-| IR 403+6k | FaultHist code | — | 1 | 0 | no | medium | no |
+| IR 400+6k | FaultHist time word 1 | — | 1 | 0 | yes | high | no |
+| IR 401+6k | FaultHist time word 2 | — | 1 | 0 | yes | high | no |
+| IR 402+6k | FaultHist time word 3 | — | 1 | 0 | yes | high | no |
+| IR 403+6k | FaultHist code | — | 1 | 0 | yes | high | no |
 | IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
 | IR 600-603 | StopBits | bits | — | — | no | medium | no |
 | IR 604-899 | DspDebugTable | — | — | — | no | low | no |
-| IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | no | medium | no |
-| IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | no | medium | no |
-| IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | no | medium | no |
-| IR 1003+6k | WarnHist code | — | 1 | 0 | no | medium | no |
+| IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | yes | high | no |
+| IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | yes | high | no |
+| IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | yes | high | no |
+| IR 1003+6k | WarnHist code | — | 1 | 0 | yes | high | no |
 | IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
@@ -99,7 +99,8 @@ same unless a difference is named there.
 
 | field | basis |
 |---|---|
-| IR 400-519, 1000-1119 | **medium:** firmware trace: table serve and writer emulated with injected events (`tools/hist_inject.py`). They read 0 on the real-unit capture, which polls only IR 0-380 and 5000+ |
+| IR 400-403, 1000-1003, per record | **high:** the screen's Error Record and Alarm Record pages show the same date, time and code + 12000XP manual ([docs/76](../../../76-raising-confidence.md)) |
+| IR 404-405 and the like, up to 519; IR 1004-1005 and the like, up to 1119 | **medium:** firmware trace: table serve and writer emulated with injected events (`tools/hist_inject.py`). They read 0 on the real-unit capture, which polls only IR 0-380 and 5000+ |
 | IR 600-603 | **medium:** run from the DSP's builder to a Modbus read ([docs/73](../../../73-dsp-debug-table.md)) |
 | IR 604-899 | **low:** internal words of the DSP, most of them read in the code only ([docs/73](../../../73-dsp-debug-table.md)) |
 | HR 600 | **medium:** the write, the frame to the DSP and the clearing were run ([docs/73](../../../73-dsp-debug-table.md)). No vendor document names it |
@@ -149,17 +150,17 @@ The 18kPV keeps [its own history, for the LCD only](#the-18kpvs-own-history-lcd-
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 400+6k | FaultHist time word 1 | — | 1 | 0 | no | medium | no |
-| IR 401+6k | FaultHist time word 2 | — | 1 | 0 | no | medium | no |
-| IR 402+6k | FaultHist time word 3 | — | 1 | 0 | no | medium | no |
-| IR 403+6k | FaultHist code | — | 1 | 0 | no | medium | no |
+| IR 400+6k | FaultHist time word 1 | — | 1 | 0 | yes | high | no |
+| IR 401+6k | FaultHist time word 2 | — | 1 | 0 | yes | high | no |
+| IR 402+6k | FaultHist time word 3 | — | 1 | 0 | yes | high | no |
+| IR 403+6k | FaultHist code | — | 1 | 0 | yes | high | no |
 | IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | medium | no |
 | IR 600-603 | StopBits | bits | — | — | no | medium | no |
 | IR 604-899 | DspDebugTable | — | — | — | no | low | no |
-| IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | no | medium | no |
-| IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | no | medium | no |
-| IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | no | medium | no |
-| IR 1003+6k | WarnHist code | — | 1 | 0 | no | medium | no |
+| IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | yes | high | no |
+| IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | yes | high | no |
+| IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | yes | high | no |
+| IR 1003+6k | WarnHist code | — | 1 | 0 | yes | high | no |
 | IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | medium | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
@@ -178,7 +179,8 @@ history register reads 0.
 
 | field | basis |
 |---|---|
-| IR 400-519, 1000-1119 | **medium:** firmware trace + writer emulated with injected events (`tools/hist_inject.py`). The LCD history page isn't traced, and no manual or Modbus PDF entry exists |
+| IR 400-403, 1000-1003, per record | **high:** the panel shows the same records + 6000XP manual ([docs/76](../../../76-raising-confidence.md)) |
+| IR 404-405 and the like, up to 519; IR 1004-1005 and the like, up to 1119 | **medium:** firmware trace + writer emulated with injected events (`tools/hist_inject.py`). The LCD history page isn't traced, and no manual or Modbus PDF entry exists |
 | IR 600-603, HR 600 | **medium:** as the 12000XP |
 | IR 604-899 | **low:** as the 12000XP |
 

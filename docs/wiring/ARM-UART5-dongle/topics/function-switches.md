@@ -19,39 +19,41 @@
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
 | HR 21 b0 | FuncEn.EPSEn | all | Off-grid (EPS) output | Enables the backup output. | HMI trace |
-| HR 21 b1 | FuncEn.OVFLoadDerateEn | all | Over-frequency derating | Lowers the power at high grid frequency, by the Modbus PDF. **12000XP:** Reaches the DSP, which never tests it in any version we have. **18kPV:** The DSP lowers the power at high frequency only while it is set. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 b2 | FuncEn.DRMSEn | all | Demand response (DRMS) | Enables demand response, by the Modbus PDF. **18kPV:** The DSP tests it in every version. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 b3 | FuncEn.LVRTEn | all | Low-voltage ride-through | Enables low-voltage ride-through, by the Modbus PDF. **18kPV:** The DSP tests it in every version. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 b4 | FuncEn.AntiIslandEn | all | Anti-islanding | Enables anti-islanding protection, by the Modbus PDF. **12000XP:** Reaches the DSP, which never tests it in any version we have. **18kPV:** The DSP tests it in every version. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 b5 | FuncEn.NeutralDetectEn | all | Neutral detection | Enables the check of the neutral or ground connection, by the Modbus PDF. **18kPV:** Off, the DSP skips the neutral check (E023, limit HR 242). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 b6 | FuncEn.GridOnPowerSSEn | all | Soft start on the grid | Raises the power slowly after connecting to the grid, by the Modbus PDF. **12000XP:** Reaches the DSP, which never tests it in any version we have. **18kPV:** The DSP ramps the power up (HR 63) only while it is set. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b1 | FuncEn.OVFLoadDerateEn | all | Over-frequency derating | Lowers the power at high grid frequency, by the Modbus PDF. **12000XP:** Reaches the DSP, which never tests it in any version we have. **18kPV:** Off, power isn't lowered at high frequency (HR 115, 124, 136). **6000XP:** Reaches the DSP, which never tests it in any version we have. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b2 | FuncEn.DRMSEn | all | Demand response (DRMS) | Enables demand response, by the Modbus PDF. **18kPV:** Demand response inputs work only while this is on, with grid rule 2 or 3 (Australia, New Zealand) and HR 1 bit 3 clear, so not on a US unit. **XR 60:** Only with grid type 2 or 3: demand response inputs then stop the unit or limit its power to 0, 75 or 100 %. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b3 | FuncEn.LVRTEn | all | Low-voltage ride-through | Enables low-voltage ride-through, by the Modbus PDF. **18kPV:** On US units: below 120.0 V or above 264.0 V the inverter stays connected with its output held back. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b4 | FuncEn.AntiIslandEn | all | Anti-islanding | Enables anti-islanding protection, by the Modbus PDF. **12000XP:** Reaches the DSP, which never tests it in any version we have. **18kPV:** Turns on the active test for a lost grid. Read in the DSP's code, not run. **6000XP:** Reaches the DSP, which never tests it in any version we have. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b5 | FuncEn.NeutralDetectEn | all | Neutral detection | Enables the check of the neutral or ground connection, by the Modbus PDF. **18kPV:** Off, the inverter skips the neutral check (E023, limit HR 242). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | all | Soft start on the grid | Raises the power slowly after connecting to the grid, by the Modbus PDF. **12000XP:** Reaches the DSP, which never tests it in any version we have. **18kPV:** The DSP ramps the power up (HR 63) only while it is set. **6000XP:** Reaches the DSP, which never tests it in any version we have. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 21 b7 | FuncEn.ACChargeEn | all | AC charging | Lets the grid charge the battery. **12000XP:** HR 120 bits 1-3 decide it instead. | HMI trace |
 | HR 21 b8 | FuncEn.SWSeamlesslyEn | all | Seamless off-grid switching | Switches to backup output without a gap when the grid fails. | HMI trace |
 | HR 21 b9 | FuncEn.SetToStandby | all | Normal or standby | The run state. 0 = Standby; 1 = Normal. **12000XP:** Standby doesn't survive a restart. **GridBOSS:** Every boot sets it back to 1, and it has no effect. | HMI trace |
 | HR 21 b10 | FuncEn.ForcedDischgEn | all | Forced discharge | Enables forced discharge in its time windows (HR 82-89). **12000XP:** Reaches the DSP, but its time windows aren't served here. If bits 10 and 11 are both set, a restart clears both. **6000XP:** Setting it reads back 0. | HMI trace |
 | HR 21 b11 | FuncEn.ForcedChgEn | all | PV charge priority | Charges the battery from PV first. The Modbus PDF calls it forced charging. **12000XP:** Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). **6000XP:** Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). | HMI trace |
 | HR 21 b12 | FuncEn.ISOEn | all | PV insulation check | Checks the insulation resistance of the PV strings. **18kPV:** Off, the DSP skips the insulation test. | HMI trace |
-| HR 21 b13 | FuncEn.GFCIEn | all | Ground-fault detection | Enables ground-fault (GFCI) detection, by the Modbus PDF. **12000XP:** Reaches the DSP from App 0x07. Its effect isn't traced. **18kPV:** Off, the DSP clears W021. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 21 b14 | FuncEn.DCIEn | all | DC-injection check | Enables the DC-injection check, by the Modbus PDF. **18kPV:** The DSP tests it in every version. Off, it clears W022 from DSP 0x25. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b13 | FuncEn.GFCIEn | all | Ground-fault detection | Enables ground-fault (GFCI) detection, by the Modbus PDF. **12000XP:** Reaches the DSP from App 0x07, but DSP 0x09 never tests it. **18kPV:** Off, the DSP clears W021. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 21 b14 | FuncEn.DCIEn | all | DC-injection check | Enables the DC-injection check, by the Modbus PDF. **18kPV:** Off, there is no W022. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 21 b15 | FuncEn.FeedInGridEn | all | Export to grid | Allows export to the grid. **12000XP:** Not published: the owner's decision. Grid defaults 1 and 5 clear it. **18kPV:** Clearing it zeroes HR 103. **6000XP:** Not published: the owner's decision. **XR 60:** Clearing it zeroes HR 103. | HMI trace |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | all | Off-grid without a battery | Lets the inverter supply its off-grid output from PV alone, with no battery. **18kPV:** The screen calls it No Battery. | HMI trace |
-| HR 110 b1 | FunctionEn1.ubFastZeroExport | all | Fast zero export | Tightens the control that keeps power from being exported. **12000XP:** Stored, but on no screen. **XR 60:** Sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103. | HMI trace |
-| HR 110 b2 | FunctionEn1.ubMicroGridEn | all | Micro-grid | For a generator wired to the grid terminal. **12000XP:** Stored, but on no screen. **XR 60:** Widens the grid frequency window to 45-65 Hz. **GridBOSS:** Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back. | HMI trace |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | all | Fast zero export | Tightens the control that keeps power from being exported. **12000XP:** Stored, but nothing uses it. **XR 60:** Sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103. | HMI trace |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | all | Micro-grid | For a generator wired to the grid terminal. **12000XP:** Stored, but nothing uses it. **XR 60:** Widens the grid frequency window to 45-65 Hz. **GridBOSS:** Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back. | HMI trace |
 | HR 110 b3 | FunctionEn1.ubBatShared | all | Shared battery | The units of a parallel system share one battery bank. **12000XP:** Writing HR 112 sets or clears it. While HR 112 isn't 0, it widens the limits of HR 101 and 102 to the whole system. | HMI trace |
-| HR 110 b4 | FunctionEn1.ubChgLastEn | all | Charge last | Battery charging gets PV power last. **12000XP:** Stored, but on no screen. **XR 60:** While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV. | HMI trace |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | all | Charge last | Battery charging gets PV power last. **12000XP:** Stored, but nothing uses it. **XR 60:** While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV. | HMI trace |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | all | CT ratio | The winding ratio of the grid CT. **12000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The screen shows it only while HR 226 bit 2 (grid CT connection) is on. **18kPV:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The CT that comes with it is 3000:1. From DSP 0x1F it forms one number with bits 12-13: bits 12-13 times 4 plus this. 3 is then 4000:1 and 4 is 6000:1. **6000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. Works only with HR 226 bit 2 on, from DSP 0x0E. **XR 60:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. 3 is on no list. The DSP scales it like 1000:1. **GridBOSS:** ⚠️ Changing it restarts the unit. | HMI trace |
-| HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | all | Buzzer | Enables the buzzer. The Modbus PDF doesn't name this bit. **18kPV:** Stored, but on no screen. **GridBOSS:** Cleared at every start. | HMI trace |
-| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | all | Hybrid mode | Enables hybrid mode. The Modbus PDF doesn't name this bit. **12000XP:** Never published: the owner's decision. Exporting also needs HR 21 bit 15. **18kPV:** On no screen. From App 0x1B HR 241 drives it. **6000XP:** Never published: the owner's decision. **XR 60:** While it is clear, the inverter doesn't connect to the grid. | HMI trace |
-| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | all | PV CT ratio | The winding ratio of a CT on the PV side, by the Modbus PDF. 0 = 1000:1; 1 = 3000:1. **18kPV:** Not a PV CT ratio in the firmware. From DSP 0x1F it is the upper part of the CT ratio in bits 5-6; before, it has no effect. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | 12000XP, 6000XP, XR 60 | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. **XR 60:** EG4 Connect calls it Off-Grid Mode. | HMI trace |
-| HR 110 b14 | OffGridMode | 18kPV | Off-grid mode | Runs the inverter as if it had no grid. The Modbus PDF doesn't name this bit. **18kPV:** On no screen. With DSP 0x12-0x25 it works all day. From App 0x26 only in the time windows of HR 269-274, which cover the whole day by default. The other models have the green function here. | EG4 Connect app |
-| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | all | Battery ECO | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. **18kPV:** On no screen. The App uses it from 0x1E. | HMI trace |
-| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | all | Half-hour AC-charge start enable | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | 12000XP, 6000XP | Buzzer | Enables the buzzer. The Modbus PDF doesn't name this bit. **GridBOSS:** Cleared at every start. | HMI trace |
+| HR 110 b7 | GeneratorTestRun | 18kPV, XR 60 | Generator test run | Runs the generator for a while without charging from it, then clears itself. The name is ours. **18kPV:** 1 starts the generator although the battery doesn't need it, for about 20 minutes, without charging from it. It clears itself then, or if no generator power comes within 2 minutes, and at every start. Other models have the buzzer switch here. **XR 60:** Starts the generator for 20 minutes, then clears itself. Not the buzzer that other models have here. | firmware trace |
+| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | all | Hybrid mode | Enables hybrid mode. The Modbus PDF doesn't name this bit. **12000XP:** Never published: the owner's decision. Exporting also needs HR 21 bit 15. **18kPV:** Off, the DSP doesn't go into the grid-tied states. On by default, and HR 241 writes it. Don't change it. On no screen; read in the DSP's code, not run. **6000XP:** Never published: the owner's decision. **XR 60:** While it is clear, the inverter doesn't connect to the grid. | HMI trace |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | 12000XP, 6000XP | PV CT ratio | The winding ratio of a CT on the PV side, by the Modbus PDF. 0 = 1000:1; 1 = 3000:1. **12000XP:** Stored, but nothing uses it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 110 b12-13 | CTSampleRatio_high | 18kPV, XR 60 | CT ratio, upper part | The upper two bits of the CT ratio. The Modbus PDF calls them the ratio of a PV CT. **18kPV:** With bits 5-6 one number: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1, 3 = 4000:1, 4 = 6000:1. From DSP 0x1F; before, it has no effect. **XR 60:** With bits 5-6 one number: bits 12-13 times 4 plus bits 5-6. | firmware trace |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | 12000XP, 6000XP | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. | HMI trace |
+| HR 110 b14 | OffGridMode | 18kPV, XR 60 | Off-grid mode | Runs the inverter as if it had no grid. The Modbus PDF doesn't name this bit. **18kPV:** On no screen. With DSP 0x12-0x25 it works all day. From App 0x26 only in the time windows of HR 269-274, which cover the whole day by default. The other models have the green function here. **XR 60:** Stays off the grid while the battery is above the on-grid discharge limit (HR 105, or HR 169 by voltage), and connects again below it. | EG4 Connect app |
+| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | all | Battery ECO | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. **18kPV:** The DSP takes it once at power-up, and it changes how the relays are switched. The inverter clears it at start with some DSP versions. On no screen. **XR 60:** Not Battery ECO here: read once at start on single units, where it changes the order in which the relays are switched. | HMI trace |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | all | Half-hour AC-charge start enable | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. **18kPV:** Stored, but nothing uses it. **6000XP:** Stored, but nothing uses it. **XR 60:** Stored, but nothing uses it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 120 b1-3 | stSysEnable.ACChargeType | 12000XP, 6000XP, XR 60 | AC charge based on | What decides when the battery charges from the grid. 0 = off; 1 = time windows (HR 68-73); 2 = battery voltage (HR 158/159); 3 = SOC (HR 160/161); 4 = voltage and time; 5 = SOC and time. **12000XP:** 6 and 7 become 1 at boot. **6000XP:** The screen shows 6 and 7 as time windows. **XR 60:** 0 = time; 1 = SOC or voltage; 2 = time and SOC or voltage. Some values stop the AC-charge time windows from applying, which fits 1. EG4 Connect offers only 0-2. | HMI trace |
 | HR 120 b1-3 | ACChargeWaitForStart | 18kPV | AC charge waits for the start threshold | Whether charging from the grid waits until the battery falls to the start threshold (HR 160 or HR 158), at any hour, or follows the time windows. These are the Modbus PDF's ACChargeType bits, with another meaning. 0 = in the time windows, whenever below the stop limit; 1 = at any time, once at the start threshold. **18kPV:** Also 2 = in the time windows, once at the start threshold (from App 0x20). With 0 the battery charges inside the time windows, HR 68-73. With 1 the windows don't count: it charges at any hour, once the start threshold is reached. 2-7 act as 0, but from App 0x20 2 means both, the windows and the start threshold. HR 179 bit 9 picks SOC or voltage. | HMI trace |
-| HR 120 b4-5 | stSysEnable.DischgCtrlType | all | Discharge control | Whether the discharge limits are read as battery voltage or as SOC. 0 = voltage; 1 = SOC. **12000XP:** 2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen. **18kPV:** Stored, not shown. HR 179 bit 10 is the discharge page's selector. **6000XP:** The screen follows bit 4 only. | HMI trace |
-| HR 120 b6 | stSysEnable.OnGridEODType | all | On-grid end of discharge based on | By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it. 0 = voltage; 1 = SOC. **12000XP:** Reaches the DSP; what it changes there isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 120 b7 | stSysEnable.GenChargeType | all | Generator charge based on | Whether generator charging starts and stops on battery voltage or on SOC (HR 194-197). 0 = voltage; 1 = SOC. **18kPV:** Stored, but nothing acts on it. HR 179 bit 9 makes this choice. **6000XP:** The default is the emulated code's; the manual says voltage. **GridBOSS:** HR 179 bit 9 makes this choice. | HMI trace |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | all | Discharge control | Whether the discharge limits are read as battery voltage or as SOC. 0 = voltage; 1 = SOC. **12000XP:** 2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen. **18kPV:** Stored, not shown. HR 179 bit 10 is the discharge page's selector. **6000XP:** The screen follows bit 4 only. **XR 60:** Stored, but nothing uses it: HR 179 bits 9 and 10 make this choice. | HMI trace |
+| HR 120 b6 | stSysEnable.OnGridEODType | all | On-grid end of discharge based on | By the Modbus PDF, whether the on-grid end of discharge uses SOC (HR 105) or voltage (HR 169). No screen shows it. 0 = voltage; 1 = SOC. **12000XP:** Reaches the DSP, which never tests it. **18kPV:** Stored, but nothing uses it. **6000XP:** Reaches the DSP, which never tests it. **XR 60:** Stored, but nothing uses it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 120 b7 | stSysEnable.GenChargeType | all | Generator charge based on | Whether generator charging starts and stops on battery voltage or on SOC (HR 194-197). 0 = voltage; 1 = SOC. **18kPV:** Stored, but nothing acts on it. HR 179 bit 9 makes this choice. **6000XP:** The default is the emulated code's; the manual says voltage. **XR 60:** Stored, but nothing uses it: HR 179 bits 9 and 10 make this choice. **GridBOSS:** HR 179 bit 9 makes this choice. | HMI trace |
 
 <!-- End of the generated part. -->
 
@@ -116,14 +118,14 @@
 | HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
 | HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | yes | low (user override) | Modbus 0-1 (0) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | Modbus 0-1 (1) |
-| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | low | Modbus 0-1 |
-| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | low | Modbus 0-1 |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | Modbus 0-1 |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | Modbus 0-1 |
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (0) |
-| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | low | Modbus 0-1 |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | Modbus 0-1 |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | high | HMI 0-2; Modbus 0-2 (0) |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (1) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | Modbus 0-1 |
-| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | PDF 0-1 |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | PDF 0-1 |
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | — |
@@ -213,7 +215,7 @@ The defaults of the bits without a screen field are **medium** (firmware only).
 | bit 10 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: medium:** HMI only. The 12000XP manual names "hybrid mode" only in the status table (p.76), not as a setting, and the Modbus PDF is silent |
 | bit 14 | **high:** HMI + 12000XP manual p.53 (Fig 14.17), EPS idle power saving, default Disable. The Modbus PDF is silent on the bit |
 | bit 15 | **high:** HMI + 12000XP manual p.53 (Fig 14.17) and p.66: bypass once On-Grid EOD is reached with AC charge off. The Modbus PDF is silent on the bit |
-| bits 1, 2, 4, 12-13 | **low:** Modbus PDF p.20 only. On no 12000XP screen, and the 12000XP manual doesn't mention them (searched: zero export, micro-grid, charge last, CT ratio) |
+| bits 1, 2, 4, 12-13 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): stored only: they aren't sent to the DSP and no App code reads them ([docs/76](../../../76-raising-confidence.md)) |
 
 ### HR 120 — stSysEnable (bitfield)
 
@@ -260,20 +262,20 @@ Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChar
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 21 b0 | FuncEn.EPSEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
-| HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | high | Modbus 0-1; EG4 Connect 0-1 (0) |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b9 | FuncEn.SetToStandby | enum | — | — | yes | very high | Modbus 0-1 (1) |
 | HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | yes | high | Modbus 0-1 (0) |
-| HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | yes | very high | Modbus 0-1 (0) |
@@ -281,9 +283,9 @@ Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChar
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | very high | LCD 0-2; Modbus 0-2; Monitor Center 0-2; EG4 Connect 0-2 (0) |
-| HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 110 b7 | GeneratorTestRun | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (1) |
-| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | Modbus 0-3 (0) |
+| HR 110 b12-13 | CTSampleRatio_high | enum | — | — | yes | high | Modbus 0-3 (0) |
 | HR 110 b14 | OffGridMode | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | Modbus 0-1 (0) |
@@ -328,8 +330,9 @@ the settings filler `sub_08035600` copies single bits into LCD variables. Each b
 | bit 10 | **very high:** LCD + 18kPV manual p.48 text and Discharge figure + Modbus PDF |
 | bit 11 | **high:** LCD + 18kPV manual p.48 text and Charge figure `Charge first (PV)`. The Modbus PDF's "force charge" wording doesn't clearly mean PV-first charging, so it adds nothing |
 | bit 15 | **very high:** LCD + 18kPV manual p.51 text and Advanced figure + Modbus PDF `FeedInGridEn` |
-| bit 6 | **medium:** firmware trace + Modbus PDF. The DSP was run: the power ramp of HR 63 works only while it is set ([docs/70](../../../70-18kpv-settings-traced.md)). No LCD field; the 18kPV manual is silent |
-| bits 1-5, 12-14 | **low:** Modbus PDF only. No LCD field; the 18kPV manual is silent |
+| bit 6 | **high:** 18kPV manual v2.4.2 *Installer Settings*, `Grid Soft Start` + the DSP was run: the power ramp of HR 63 works only while it is set ([docs/70](../../../70-18kpv-settings-traced.md)) |
+| bits 1, 5 | **high:** firmware run + 18kPV manual v2.4.2 *Installer Settings*, `OVF Load Derate Enable` (bit 1) and `Neutral Detect` (bit 5); EG4 Connect has bit 5 too ([docs/76](../../../76-raising-confidence.md)) |
+| bits 2-4, 12-14 | **medium:** Modbus PDF + firmware trace, run except for bit 4. No LCD field; the 18kPV manual is silent ([docs/76](../../../76-raising-confidence.md)) |
 
 ### HR 110 — FunctionEn1 (bitfield)
 
@@ -359,8 +362,8 @@ Bits 7-15 reach no VP. That includes the Modbus PDF's PV CT ratio at bits 12-13;
 | bit 4 | **very high:** LCD `Charge last` + 18kPV manual p.50 + Modbus PDF |
 | bits 5-6 | **very high:** LCD `CT ratio`, three values + 18kPV manual p.26 (CT Clamp Ratio: 1000:1, 2000:1 and 3000:1, with 3000:1 supplied; the p.50 figure shows the drop-down) + Modbus PDF 0/1. **Value 2 high:** the Modbus PDF omits it |
 | bit 14 | **high:** EG4 Connect (18KPV) has "Off-Grid Mode" here. Also firmware trace: DSP 0x12-0x25 treats the unit as one without a grid while it is set, and App 0x26 and later does so in the windows of HR 269-274. No LCD field |
-| bits 7, 10, 15 | **low:** stored; no LCD field |
-| bits 12-13 | **low:** stored; no LCD field; 18kPV manual silent |
+| bits 7, 10, 15 | **low:** traced, but no document names them and no LCD field shows them ([docs/76](../../../76-raising-confidence.md)) |
+| bits 12-13 | **high:** the LCD's CT ratio (page 19) is one number made of these and bits 5-6, run on App `0x2A` + 18kPV manual ([docs/76](../../../76-raising-confidence.md)) |
 
 ### HR 120 — stSysEnable (bitfield)
 
@@ -457,7 +460,7 @@ flipping HR 120 bit 7 changed none of the eight results:
 | HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | — |
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | LCD 0-5; Modbus 0-7; EG4 Connect 0-5 (0) |
 | HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | LCD 0-1; Modbus 0-3 (1) |
 | HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
@@ -562,7 +565,8 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 | bits 1-3 | **very high:** LCD trace + 6000XP manual p.44 + Modbus PDF for 0-3 |
 | bits 4-5 | **very high:** LCD trace + 6000XP manual p.42 + Modbus PDF |
 | bit 7 | **very high:** LCD trace + 6000XP manual p.47 + Modbus PDF |
-| bits 0, 6 | **low:** Modbus PDF only |
+| bit 0 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): the packer `0x0801e80a` masks it out, and the half-hour marks work without it ([docs/76](../../../76-raising-confidence.md)) |
+| bit 6 | **low:** Modbus PDF only |
 
 ## XR 60
 
@@ -572,7 +576,7 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 |---|---|---|---|---|---|---|---|
 | HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | high | Modbus 0-1 (1) |
 | HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | low | Modbus 0-1 (1) |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | high | Modbus 0-1 (0) |
@@ -592,16 +596,16 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | high | Modbus 0-3; EG4 Connect 0-2 (0) |
-| HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 110 b7 | GeneratorTestRun | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (1) |
-| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | low | Modbus 0-3 (0) |
-| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 110 b12-13 | CTSampleRatio_high | enum | — | — | no | low | Modbus 0-3 (0) |
+| HR 110 b14 | OffGridMode | bool | — | — | no | high | Modbus 0-1; EG4 Connect 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | no | high | Modbus 0-7; EG4 Connect 0-2 (0) |
-| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | no | low | Modbus 0-3 (0) |
-| HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | no | n/a (unused) | Modbus 0-3 (0) |
+| HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
 
@@ -621,7 +625,7 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 |---|---|
 | HR 21 bit 0 | **high:** EG4 Connect (XR 60) has "Power Backup" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): off-grid running is allowed only while it is set, and bit 8 does nothing without it |
 | HR 21 bit 1 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): power falls with frequency only while it is set |
-| HR 21 bit 2 | **low:** Modbus PDF only. It reaches the DSP, but nothing there was found to read it, and it changes nothing else on the ARM (`tools/xr60_trace.py unused`) |
+| HR 21 bit 2 | **medium:** Modbus PDF p.14 + run on the ARM: with grid type 2 or 3 the demand response inputs act only while it is set ([docs/76](../../../76-raising-confidence.md)) |
 | HR 21 bit 3 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the DSP enters its ride-through state on a low or high grid voltage only while it is set |
 | HR 21 bit 4 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): the DSP adds a disturbance to its frequency only while it is set, and only when the mains period drifts. That is how anti-islanding works |
 | HR 21 bit 5 | **high:** EG4 Connect (XR 60) has "Neutral Detection" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): the neutral fault can only be raised while it is set. The limit is HR 242 |
@@ -654,10 +658,10 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 | HR 110 bit 3 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py enables`): marks the battery as shared in the data exchanged with parallel units. What a second unit does with it was not run |
 | HR 110 bit 4 | **high:** EG4 Connect (XR 60) has "Charge Last" here. Also black-box on the ARM and DSP together (`tools/xr60_behave.py peak`): while it is set and nothing on the ARM asks for charging, the DSP gives the battery no charge power, even with surplus being exported |
 | HR 110 bits 5-6 | **high:** EG4 Connect (XR 60) has "CT Sample Ratio" here, with 0 = 1/1000, 1 = 1/3000 and 2 = 1/2000. Also black-box on the ARM and DSP together (`tools/xr60_behave.py switches`): picks one of the DSP's CT scale factors, and the manual names a CT ratio setting. Codes 1, 2 and 3 scale as 3 : 2 : 1, which fits the app's list and the manual's 3000:1, 2000:1 and 1000:1, but not the Modbus PDF's. Code 3 scales like 0 and is on no list |
-| HR 110 bit 7 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
+| HR 110 bit 7 | **low:** run: it starts the generator for 20 minutes and clears itself. No document gives the register ([docs/76](../../../76-raising-confidence.md)) |
 | HR 110 bit 10 | **low:** the Modbus PDF does not name this bit. Black-box: the DSP does not connect to the grid while it is clear, which fits our name from other models, Hybrid mode |
 | HR 110 bits 12-13 | **low:** goes to the DSP with bits 5-6 and extends the same CT scale code (📖). That it is a PV CT ratio is Modbus PDF only |
-| HR 110 bit 14 | **low:** the Modbus PDF does not name this bit; our name comes from other models and its use is not traced. EG4 Connect calls it "Off-Grid Mode" on the hybrids, a different meaning that nothing in our trace backs |
+| HR 110 bit 14 | **high:** EG4 Connect (XR 60) "Off-Grid Mode" + run on the DSP: above the on-grid discharge limit the unit stays off the grid, below it it connects ([docs/76](../../../76-raising-confidence.md)) |
 | HR 110 bit 15 | **low:** the Modbus PDF does not name this bit; the name comes from other models and its use is not traced |
 
 ### HR 120 — stSysEnable (bitfield)
@@ -672,9 +676,9 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 
 | field | basis |
 |---|---|
-| HR 120 bit 0 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`). The half-hour marks (HR 126-131) work without it |
+| HR 120 bit 0 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): the readers use bits 1-3 only, and it is in no DSP frame. The half-hour marks (HR 126-131) work without it ([docs/76](../../../76-raising-confidence.md)) |
 | HR 120 bits 1-3 | **high:** EG4 Connect (XR 60) has "AC Charge Based On" here. Also black-box: some values of these bits stop the AC-charge time windows from applying |
-| HR 120 bits 4-5, HR 120 bit 6, HR 120 bit 7 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`), so they look unused |
+| HR 120 bits 4-5, HR 120 bit 6, HR 120 bit 7 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): as bit 0. HR 179 bits 9 and 10 make these choices ([docs/76](../../../76-raising-confidence.md)) |
 
 ## GridBOSS
 

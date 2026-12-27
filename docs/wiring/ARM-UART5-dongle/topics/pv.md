@@ -17,14 +17,15 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| IR 1 | Vpv1 | PV1 voltage | Voltage of PV input 1 (MPPT 1). **12000XP:** The safety CPU's own sample, not the MPPT controller's reading. | HMI trace |
-| IR 2 | Vpv2 | PV2 voltage | Voltage of PV input 2 (MPPT 2). **12000XP:** The safety CPU's own sample, not the MPPT controller's reading. | HMI trace |
-| IR 3 | Vpv3 | PV3 voltage | Voltage of PV input 3 (MPPT 3). **6000XP:** A RAM value with no PV3 input behind it: this model has two. **12000XP:** Not served. | HMI trace |
-| IR 7 | Ppv1 | PV1 power | Power of PV input 1 (MPPT 1). **12000XP:** Worked out from voltage and current. **18kPV:** A negative value reads as 65535. | HMI trace |
-| IR 8 | Ppv2 | PV2 power | Power of PV input 2 (MPPT 2). **12000XP:** Worked out from voltage and current. **18kPV:** A negative value reads as 65535. | HMI trace |
-| IR 9 | Ppv3 | PV3 power | Power of PV input 3 (MPPT 3). **12000XP/6000XP:** Not served. | HMI trace |
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| IR 1 | Vpv1 | all | PV1 voltage | Voltage of PV input 1 (MPPT 1). **12000XP:** The safety CPU's own sample, not the MPPT controller's reading. | HMI trace |
+| IR 2 | Vpv2 | all | PV2 voltage | Voltage of PV input 2 (MPPT 2). **12000XP:** The safety CPU's own sample, not the MPPT controller's reading. | HMI trace |
+| IR 3 | Vpv3 | 12000XP, 18kPV, XR 60 | PV3 voltage | Voltage of PV input 3 (MPPT 3). **12000XP:** Not served. | HMI trace |
+| IR 3 | VbusPvController | 6000XP | DC bus voltage, PV controller | The DC bus voltage as the PV controller measures it. Compare IR 38. The name is ours. **6000XP:** There is no third PV input. | firmware trace |
+| IR 7 | Ppv1 | all | PV1 power | Power of PV input 1 (MPPT 1). **12000XP:** Worked out from voltage and current. **18kPV:** A negative value reads as 65535. | HMI trace |
+| IR 8 | Ppv2 | all | PV2 power | Power of PV input 2 (MPPT 2). **12000XP:** Worked out from voltage and current. **18kPV:** A negative value reads as 65535. | HMI trace |
+| IR 9 | Ppv3 | all | PV3 power | Power of PV input 3 (MPPT 3). **12000XP/6000XP:** Not served. | HMI trace |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
@@ -329,7 +330,7 @@ The 18kPV manual's "unit startup voltage 100 VDC" (p.18) is the voltage at which
 |---|---|---|---|---|---|---|---|
 | IR 1 | Vpv1 | V | 0.1 | 1 | yes | very high | yes (area 2 (PV), page 1; LCD traced) |
 | IR 2 | Vpv2 | V | 0.1 | 1 | yes | very high | yes (area 2 (PV), page 2; LCD traced) |
-| IR 3 | Vpv3 | V | 0.1 | 1 | no | low | no |
+| IR 3 | VbusPvController | V | 0.1 | 1 | no | low | no |
 | IR 7 | Ppv1 | W | 1 | 0 | yes | very high | yes (area 2 (PV), page 3; LCD traced) |
 | IR 8 | Ppv2 | W | 1 | 0 | yes | very high | yes (area 2 (PV), page 4; LCD traced) |
 | IR 9 | Ppv3 | — | — | — | no | n/a (not served) | no |

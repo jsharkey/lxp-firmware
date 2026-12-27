@@ -8,6 +8,7 @@
 
 **Also on this subject:**
 
+- [diagnostics](diagnostics.md): HR 605 Phase order at 120/208 V
 - [function-switches](function-switches.md): HR 21 b0 Off-grid (EPS) output; HR 21 b8 Seamless off-grid switching; HR 110 b0 Off-grid without a battery; HR 110 b14 Green function
 - [function-switches-2](function-switches-2.md): HR 226 b4 Neutral-ground bond
 
@@ -22,8 +23,7 @@
 | IR 20 | VepsR | all | EPS output voltage | Measured output voltage of the backup (EPS, UPS) port, L1-L2. Not a setting. **12000XP:** On-grid it reads a volt or two under the grid voltage. **6000XP:** The LCD shows only the two legs (IR 127 and 128). | HMI trace |
 | IR 21 | RunTrace_NextStatus | 12000XP, 6000XP | Run trace and next status | Two debug codes. No source lists the values. Bits 0-7: Next status; Bits 8-15: Run trace. | HMI trace |
 | IR 21 | ExitReason1 | 18kPV, XR 60 | Exit reason 1 | A raw debug code. No source lists the values. **XR 60:** Four 4-bit codes, one for each of four on-grid states: why the unit last left it. 1 = stop ordered, 2 = fault, 3 = over-current or parallel stop, 7 or 8 = grid lost. | HMI trace |
-| IR 22 | ExitReason2 | 12000XP, 18kPV, XR 60 | Exit reason 2 | A raw debug code. No source lists the values. **12000XP:** The upper 12 bits only. The low four hold a second status that nobody has explained. **XR 60:** Bits 4-7 are set on leaving on-grid running, bits 12-15 on leaving off-grid. | HMI trace |
-| IR 22 | VepsT | 6000XP (unconfirmed) | EPS voltage T | The Modbus PDF's name. No model is known to serve it. **6000XP:** The low four bits are an access level that the LCD menu checks, so it isn't a plain voltage. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 22 | ExitReason2 | all | Exit reason 2 | A raw debug code. No source lists the values. **12000XP:** The upper 12 bits only. The low four hold a second status that nobody has explained. **6000XP:** The upper 12 bits only. The low four are the access level that unlocks settings 26-29, 31 and 32 on the screen at 2 or more. **XR 60:** Bits 4-7: why it last left charging from the grid (6 = AC charge no longer wanted, 4 or 5 = charging no longer allowed). Bits 12-15: off-grid states. The rest stays 0. | HMI trace |
 | IR 23 | Feps | all | EPS output frequency | Frequency of the backup (EPS) output. **XR 60:** On grid it follows the AC input. Off grid it is the set frequency (HR 91), not a measurement. | HMI trace |
 | IR 24 | Peps | all | EPS active power | Active power of the backup (EPS) output. One of the two terms of the total load (IR 170). **12000XP:** Off-grid only. On-grid, the EPS port's power is in IR 211. **18kPV:** From App 0x1E, on the parallel master or with a GridBOSS: the group load divided by the number of units. | HMI trace |
 | IR 25 | Seps | all | EPS apparent power | Apparent power of the backup (EPS) output. **12000XP:** Off-grid only. | HMI trace |
@@ -33,10 +33,10 @@
 | IR 130 | Peps_L2N | all | EPS L2 active power | Active power of the backup (EPS) output, leg L2. | HMI trace |
 | IR 131 | Seps_L1N | all | EPS L1 apparent power | Apparent power of the backup (EPS) output, leg L1. **XR 60:** Leg voltage times leg current, off grid on split phase only. Otherwise 0. | HMI trace |
 | IR 132 | Seps_L2N | all | EPS L2 apparent power | Apparent power of the backup (EPS) output, leg L2. **XR 60:** Leg voltage times leg current, off grid on split phase only. Otherwise 0. | HMI trace |
-| IR 133 | EepsL1N_day | all | EPS L1 energy today | Energy from the backup (EPS) output today, leg L1. | HMI trace |
-| IR 134 | EepsL2N_day | all | EPS L2 energy today | Energy from the backup (EPS) output today, leg L2. | HMI trace |
-| IR 135/136 | EepsL1N_all | all | EPS L1 energy lifetime | Energy from the backup (EPS) output over the unit's life, leg L1. | HMI trace |
-| IR 137/138 | EepsL2N_all | all | EPS L2 energy lifetime | Energy from the backup (EPS) output over the unit's life, leg L2. | HMI trace |
+| IR 133 | EepsL1N_day | all | EPS L1 energy today | Energy from the backup (EPS) output today, leg L1. **XR 60:** Always the same as the backup output's total, not one leg. | HMI trace |
+| IR 134 | EepsL2N_day | all | EPS L2 energy today | Energy from the backup (EPS) output today, leg L2. **XR 60:** Always the same as the backup output's total, not one leg. | HMI trace |
+| IR 135/136 | EepsL1N_all | all | EPS L1 energy lifetime | Energy from the backup (EPS) output over the unit's life, leg L1. **XR 60:** Always the same as the backup output's total, not one leg. | HMI trace |
+| IR 137/138 | EepsL2N_all | all | EPS L2 energy lifetime | Energy from the backup (EPS) output over the unit's life, leg L2. **XR 60:** Always the same as the backup output's total, not one leg. | HMI trace |
 | IR 175 | EpsRetryCountdown | all | EPS overload retry countdown | Seconds until the inverter tries again after an overload of the backup (EPS) output. The name is ours. **18kPV:** The LCD shows it on the alarm page while W028 is active. From App 0x18; 0 before. **XR 60:** Runs only while warning 28 is set. **12000XP/6000XP:** Not served. | firmware trace + LCD |
 
 | reg | field | name | description | metadata source |
@@ -412,7 +412,7 @@ HR 145 reads a constant 0 and every write is refused.
 |---|---|---|---|---|---|---|---|
 | IR 20 | VepsR | V | 0.1 | 1 | yes (per-leg rule: IR 127 + IR 128 (`UPS1`/`UPS2 V`, LCD area 5, 6000XP manual p.38; UPS = EPS) equal IR 20 within 0.46% on the real-unit captures (`tools/parity6k.py legs`)) | very high | no |
 | IR 21 | RunTrace_NextStatus | — | 1 | 0 | no | high | no |
-| IR 22 | VepsT | — | 1 | 0 | no | low | no |
+| IR 22 | ExitReason2 | — | 1 | 0 | no | low | no |
 | IR 23 | Feps | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 5 (UPS), page 2; LCD traced) |
 | IR 24 | Peps | W | 1 | 0 | no | very high | no |
 | IR 25 | Seps | VA | 1 | 0 | no | very high | no |

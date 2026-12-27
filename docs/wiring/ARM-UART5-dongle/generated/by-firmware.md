@@ -363,7 +363,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 36, 37, 56-59, 124-126, 171-173 | 0x0E | when it applies | energy is counted from 50 W of export, import, generator or load power | energy is counted from 100 W | static |
 | IR 38, 39 | 0x25 (0x23 is still old) | another quantity | in the debug view, record 6 words 1 and 2 | no debug view of these two: always the bus voltages | emulated |
 | IR 76 | 0x21 | side effect | bits 0-1, set during a firmware transfer, stay set until a restart | a write to a holding register clears them (build 20250429 and later, not 20250409) | static |
-| IR 78, 79 | DSP 0x17 | another quantity | Record 5 bytes 1-2 are a second battery voltage reading in 0.1 V, which the DSP compares with the first one (IR 107) before it closes the battery relay. | A packed word: bits 3-5 and 6-8 are the kinds of source that the parallel system found, bits 9-11 the phase. App 0x17 and later serve it as IR 78. | static |
+| IR 78, 79 | DSP 0x17 | another quantity | Record 5 bytes 1-2 are a second battery voltage reading in 0.1 V, which the DSP compares with the first one (IR 107) before it closes the battery relay. | A packed word: bits 3-4 and 6-8 are hardware version pins, bits 9-11 a code from an analog input. App 0x17 and later serve it as IR 78. | static |
 | IR 79 b8-15 | 0x16 (0x13 is still old) | another quantity | bit 7 of a flag byte | bit 0 of a flag byte | emulated |
 | IR 79 b8-15 | 0x25 (0x23 is still old) | new | one flag bit | four more flag bits | emulated |
 | IR 85-95 | 0x0E | when it applies | a brand block, not filled for brand 0x14 | brand 0x14 fills it too | emulated |

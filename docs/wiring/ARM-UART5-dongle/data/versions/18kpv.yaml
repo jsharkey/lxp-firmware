@@ -2121,7 +2121,7 @@ changes:
     at: {dsp: 0x17}
     kind: meaning
     before: "Record 5 bytes 1-2 are a second battery voltage reading in 0.1 V, which the DSP compares with the first one (IR 107) before it closes the battery relay."
-    now: "A packed word: bits 3-5 and 6-8 are the kinds of source that the parallel system found, bits 9-11 the phase. App 0x17 and later serve it as IR 78."
+    now: "A packed word: bits 3-4 and 6-8 are hardware version pins, bits 9-11 a code from an analog input. App 0x17 and later serve it as IR 78."
     client: false
     proof: static
     evidence: "xx12 909e9 and 91671 compute and use 112ba; xx17 writes only 3-bit fields of it from the comparator on the phase input. The App reads the word as flags only from DSP 24 (0x18) on."

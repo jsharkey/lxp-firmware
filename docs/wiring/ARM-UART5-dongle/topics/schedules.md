@@ -18,9 +18,9 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | Charge power limit | The most charging power, in % of rated power. **12000XP:** What uses it isn't traced. **18kPV:** Stored, but nothing uses it. **XR 60:** Changing it did nothing in the tests. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 65 | DischgPowerPercentCMD | Discharge power limit | The most discharging power, in % of rated power. **12000XP:** What uses it isn't traced. **18kPV:** Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 66 | ACChgPowerCMD | AC charge power | The most power taken from the grid to charge the battery. **12000XP:** What uses it isn't traced, and its unit isn't proven. Don't read it as 0.1 kW. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. It limits charging from the grid at all times. On generator input HR 198 is used instead. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. | HMI trace |
+| HR 64 | ChargePowerPercentCMD | Charge power limit | The most charging power, in % of rated power. **12000XP:** Stored, but nothing uses it. **18kPV:** Stored and copied to parallel units, but nothing uses it. **XR 60:** Stored, but nothing uses it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 65 | DischgPowerPercentCMD | Discharge power limit | The most discharging power, in % of rated power. **12000XP:** Stored, but nothing uses it. **18kPV:** Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 66 | ACChgPowerCMD | AC charge power | The most power taken from the grid to charge the battery. **12000XP:** Stored, but nothing uses it. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. It limits charging from the grid at all times. On generator input HR 198 is used instead. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. | HMI trace |
 | HR 67 | ACChgSOCLimit | AC charge stop SOC | The SOC at which charging from the grid stops. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 68 b0-7 | ACChgStartHour | AC charge window 1, start hour | The hour at which AC charge window 1 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
 | HR 68 b8-15 | ACChgStartMinute | AC charge window 1, start minute | The minute at which AC charge window 1 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |
@@ -100,9 +100,9 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
-| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
-| HR 66 | ACChgPowerCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
+| HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
+| HR 66 | ACChgPowerCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
 | HR 67 | ACChgSOCLimit | — | — | — | no | n/a (not served) | — |
 | HR 68 b0-7 | ACChgStartHour | h | 1 | 0 | yes | very high | Modbus 0-23; Monitor Center 0-23 |
 | HR 68 b8-15 | ACChgStartMinute | min | 1 | 0 | yes | very high | Modbus 0-59; Monitor Center 0-59 |
@@ -282,8 +282,7 @@ Traced register-exact through the ARM config builder in `ceaa-07xx_vE_260214.bin
 
 | field | basis |
 |---|---|
-| HR 64, HR 65 | **medium:** black-box + Modbus PDF p.18: served, and the write range 0-100 matches. No Settings field reads them, and the 12000XP manual is silent, LCD (§14.7) and portal list (§16.3, p.68) alike (searched: power percent, charge power, discharge power, percent) |
-| HR 66 | **medium:** as HR 64. The Monitor Center's 12000XP pages don't have the setting. The Overview, as background, has it in kW, while the range 0-100 matches the Modbus PDF's % but would also fit 0.1 kW |
+| HR 64, HR 65, HR 66 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): only the getter, the writer, the defaults and the range check read them ([docs/76](../../../76-raising-confidence.md)) |
 | HR 68-73 | **very high:** HMI `P1`-`P3` `Start:`/`End:`, all six rendered, + 12000XP manual p.56 (Fig 14.23, three periods, 00:00-23:59), p.68 (starts) and p.69 (ends) + Modbus PDF p.18. The packing is render-proven; the PDF doesn't state the byte order |
 | HR 75 | **low by user override: never publish** ([overrides](../provenance.md#user-overrides)). **Evidence alone: very high:** the Monitor Center's 12000XP Working Mode page `PV Charge Priority Stop SOC(%)` + HMI `PVChg First Stop SOC`, rendered, + Modbus PDF name. The 12000XP manual is silent (searched: PVChg, PV charge first, charge first, charge priority, stop SOC): it describes an older revision, whose Application p2 lists only AC First (p.54). **Range medium:** HMI only (editor max 101); the PDF's 0-100 is a range difference only |
 | HR 67, HR 74, HR 76-89 | **n/a (not served):** constant 0; Modbus PDF only |
@@ -556,7 +555,7 @@ the same label counts as manual agreement even when the text skips it.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | low | Modbus 0-100 (100) |
+| HR 64 | ChargePowerPercentCMD | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
 | HR 65 | DischgPowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
 | HR 66 | ACChgPowerCMD | kW | 0.1 | 1 | no | high | Modbus 0-165; Monitor Center 0-540; EG4 Connect 0-255 (50) |
 | HR 67 | ACChgSOCLimit | % | 1 | 0 | no | high | Modbus 1-100; follows HR 160; EG4 Connect 0-100 (100) |
@@ -633,7 +632,7 @@ the same label counts as manual agreement even when the text skips it.
 
 | field | basis |
 |---|---|
-| HR 64 | **low:** Modbus PDF only. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`), so it looks unused |
+| HR 64 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): only the settings code reads it, and it is in no DSP frame ([docs/76](../../../76-raising-confidence.md)) |
 | HR 65 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets the discharge power limit, % |
 | HR 66 | **high:** EG4 Connect (XR 60) has "AC Charge Power" here. Also read by the routine that checks the AC-charge time windows (`0x08069714`), and the manual names the setting in kW. Black-box (`tools/xr60_trace.py scales`): 0.1 kW, turned into a percentage of the unit's limit ([how](#power-settings-hr-66-74-82-xr-60)) |
 | HR 67 | **high:** EG4 Connect (XR 60) has "End SOC" here. Also percentage limits that must stay above HR 160 (start SOC); the manual names the pair |

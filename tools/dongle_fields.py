@@ -179,14 +179,18 @@ def parse_models(cell):
 
 
 def registers(reg):
-    """The register numbers of a reg cell ("IR 126 b8", "IR 40/41", "HR 76-81")."""
-    m = re.match(r"(?:IR|HR) (\d+)(?:([-/])(\d+))?", reg)
-    return set(range(int(m.group(1)), int(m.group(3) or m.group(1)) + 1)) if m else set()
+    """The register numbers of a reg cell ("IR 126 b8", "IR 40/41", "HR 76-81", "IR 581, 584-587")."""
+    m = re.match(r"(?:IR|HR) (\d+(?:[-/]\d+)?(?:, \d+(?:-\d+)?)*)", reg)
+    out = set()
+    for part in m.group(1).split(", ") if m else ():
+        ends = [int(n) for n in re.split("[-/]", part)]
+        out |= set(range(ends[0], ends[-1] + 1))
+    return out
 
 
 # (register, model) pairs whose meaning changed with the firmware, so that model has a row for each. The data says
 # which firmware has which (`when`).
-BY_FIRMWARE = {("IR 67", "18kPV"), ("IR 151", "18kPV")}
+BY_FIRMWARE = {(f"IR {n}", "18kPV") for n in (67, 147, 148, 149, 151)}
 
 
 def check_split(f, fields, applies):

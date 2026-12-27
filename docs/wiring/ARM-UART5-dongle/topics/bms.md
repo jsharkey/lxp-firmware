@@ -20,7 +20,7 @@
 | IR 84 | DischgCutVolt | all | Discharge cut-off voltage | The voltage at which discharging stops, as the BMS reports it. **12000XP:** Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included. Lead-acid: always 30.0 V. **6000XP:** Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included. **XR 60:** Filled in for battery brands 0 and 21. | HMI trace |
 | IR 85 | BatStatus0_BMS | all | BMS status 0 | A status word that the Modbus PDF gives to the BMS. **12000XP:** Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries. **18kPV:** Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries. **6000XP:** Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries. **XR 60:** Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 86 | BatStatus1_BMS | all | BMS status 1 | A status word that the Modbus PDF gives to the BMS. **12000XP:** Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries. **18kPV:** Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries. **6000XP:** Alarm bytes from the battery, only for some battery brands. They read 0 with EG4 batteries. **XR 60:** Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 87 | BatStatus2_BMS | all | BMS charge and discharge permits | What the battery allows the inverter to do. The Modbus PDF only calls it BMS status 2. **12000XP:** High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits. **18kPV:** Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries. **6000XP:** High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits. Older Apps than 0x10 put the battery's raw byte there. **XR 60:** Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries. | black-box test |
+| IR 87 | BatStatus2_BMS | all | BMS charge and discharge permits | What the battery allows the inverter to do. The Modbus PDF only calls it BMS status 2. **12000XP:** High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits. EG4's site takes its BMS Charge and Discharge from IR 95, not from here. **18kPV:** Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries. **6000XP:** High byte: what the battery allows (0x80 charging, 0x40 discharging, 0x30 empty, asks for a forced charge; over RS485 the bits differ). Low byte: the App's own summary, before its last limits. Older Apps than 0x10 put the battery's raw byte there. EG4's site takes its BMS Charge and Discharge from IR 95, not from here. **XR 60:** Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries. | black-box test |
 | IR 88 | BatStatus3_BMS | all | BMS protection bits (copy) | The Modbus PDF only calls it BMS status 3. On some models it follows FaultCode_BMS (IR 99), on others it holds alarm bits of some battery brands only. **12000XP:** Battery protections. Bit 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. The first alarm is held for a while; IR 99 is the live value. **18kPV:** Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries. **6000XP:** Battery protections. Bit 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. The first alarm is held for a while; IR 99 is the live value. **XR 60:** Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries. | black-box test |
 | IR 89 | BatStatus4_BMS | all | BMS alarm bits (copy) | The Modbus PDF only calls it BMS status 4. On some models it follows WarningCode_BMS (IR 100), on others it holds alarm bits of some battery brands only. **12000XP:** Battery warnings. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high. The first warning is held for a while; IR 100 is the live value. **18kPV:** Alarm bytes from the battery, only for some battery brands (Pylontech-type on RS485, codes 20 and 21 on CAN). They read 0 with EG4 and Lux batteries. **6000XP:** Battery warnings. Bit 1 overvoltage, 2 undervoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high. The first warning is held for a while; IR 100 is the live value. **XR 60:** Alarm bytes from the battery, only for some battery brands (codes 20, 21 and 28). They read 0 with EG4 and Lux batteries. | black-box test |
 | IR 90-91 | DspStatus1 | 12000XP, 6000XP | DSP state bits | State bits of the inverter's own DSP. The first register: bit 0 charging from AC, bit 1 fault, bit 4 grid good, bits 6-7 AC source (1 grid, 2 generator), bit 12 off-grid output allowed, bits 13-14 AC relay (0 open, 1 on grid, 2 on generator), bit 15 generator good. The second: bit 3 battery converter running, bit 11 running allowed, bits 12-13 inverter stage (0 off, 1 starting, 2 running), bit 15 no output lockout. The Modbus PDF calls them BMS status 5 and 6, which is wrong. The high word comes first. **12000XP:** Matches what two real units showed. **6000XP:** The same bits as on the 12000XP. | firmware trace |
@@ -32,7 +32,7 @@
 | IR 94 | AppRequest | 12000XP, 6000XP | Requests to the DSP | What the App asks of the DSP, echoed back by it. Bit 0 run, bit 3 AC charging, bit 4 AC First window, bit 12 AC charge window, even when not charging, bit 13 generator charging. The Modbus PDF calls it BMS status 9, which is wrong. **12000XP:** Bits 3 and 12 match what two real units showed. **6000XP:** The same bits as on the 12000XP, except bits 5, 6, 10 and 11. | firmware trace |
 | IR 94 | BatStatus9_BMS | 18kPV, XR 60 | BMS status 9 | A status word that the Modbus PDF gives to the BMS. **18kPV:** Battery warnings, second byte. Bit 0 charge current high. Same as the high byte of IR 100. **XR 60:** Battery warnings, second byte. Bit 0 charge current high. Same as the high byte of IR 100. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 95 | BatStatus_INV | all | Battery state | The inverter's own summary of the battery state, as bits. **12000XP:** Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. The inverter also clears bit 0 itself, for example when the battery is full. Lead-acid: 3. **18kPV:** Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. **6000XP:** Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. The inverter also clears bit 0 itself, for example when the battery is full. **XR 60:** Bit 0 charging allowed, bit 1 discharging allowed, bit 4 the battery asks for a forced charge. | HMI trace |
-| IR 96 | BatParallelNum | all | Battery packs in parallel | How many packs the BMS reports in parallel. **12000XP:** From the battery's CAN frame 0x359. **18kPV:** From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21. **XR 60:** From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21. | black-box test |
+| IR 96 | BatParallelNum | all | Battery packs in parallel | How many packs the BMS reports in parallel. **12000XP:** From the battery's CAN frame 0x359. **18kPV:** From the battery's CAN frame 0x359. 0 with brand codes 5, 14, 17, 20 and 21. **XR 60:** From the battery's CAN frame 0x359. 0 with brand codes 3, 5, 14, 17, 20 and 21; a real unit uses 3. | black-box test |
 | IR 97 | BatCapacity | all | Battery capacity | Capacity of the whole battery bank. **12000XP:** Lead-acid: the HR 147 setting. | HMI trace |
 | IR 98 | BatCurrent_BMS | all | Battery current (BMS) | Battery current as the BMS reports it. Positive is charging. The Modbus PDF's 0.01 A is wrong. **12000XP:** Reads 0 with some battery protocols. **6000XP:** Reads 0 with some battery protocols. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 99 | FaultCode_BMS | all | BMS fault bits | The BMS's own fault and protection bits, passed on raw. Screens call it BMSEvent1. **12000XP:** The protection bits of the battery's 0x359 frame. **XR 60:** The protection bits of the battery's 0x359 frame. | HMI trace |
@@ -41,8 +41,10 @@
 | IR 102 | MinCellVolt_BMS | all | Lowest cell voltage | Lowest cell voltage in the battery bank. | HMI trace |
 | IR 103 | MaxCellTemp_BMS | all | Highest cell temperature | Highest cell temperature in the battery bank. | HMI trace |
 | IR 104 | MinCellTemp_BMS | all | Lowest cell temperature | Lowest cell temperature in the battery bank. | HMI trace |
-| IR 105 | DspWord105 | 12000XP, 6000XP | Unidentified DSP word | A telemetry word divided by 10. Not a BMS update state, whatever the Modbus PDF says. **12000XP:** Reads 0; nothing was found that writes it. **6000XP:** Live. Probably a second battery-side voltage, in the unit of IR 107. | firmware trace |
-| IR 105 | BMSFWUpdateState | 18kPV, XR 60 | BMS firmware update state | Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. Bits 2 and 3 belong to the generator: cooling down, and start wanted. **18kPV:** Bit 4 is the flash type. Bits 8-11: fan 1-4 doesn't turn. Bits 12-15: fan 1-4 reads as turning while it should be off. One update-state byte before App 0x13. **XR 60:** The same layout as on the 18kPV, read in the code only. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 105 | Vbat2 | 6000XP | Battery voltage, second reading | A second measurement of the battery voltage. Compare IR 107. The name is ours. | firmware trace |
+| IR 105 | BMSFWUpdateState | XR 60 | BMS firmware update state | Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. **XR 60:** The same layout as on the 18kPV, read in the code only. A real unit reads 1 all the time, so 1 doesn't prove that an update is running. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 105 b0-1 | BMSFWUpdateState | 12000XP, 18kPV | BMS firmware update state | Status flags. Bits 0-1 are the battery firmware update: 1 running, 2 done, 3 failed. **18kPV:** One update-state byte before App 0x13. **12000XP:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 105 b2-15 | GeneratorFanFlags | 12000XP, 18kPV | Generator and fan flags | Bit 2: the generator charges the battery. Bit 3: the generator start contact is closed. Bit 4: the flash type. Bits 8-11: fan 1-4 doesn't turn. Bits 12-15: fan 1-4 turns while it should be off. The name is ours. **18kPV:** Bit 5 is on when a DSP value is 1 or 2, from App 0x2A; its meaning is open. **12000XP:** Always 0. | firmware trace |
 | IR 106 | CycleCnt_BMS | all | Battery cycle count | Charge and discharge cycles, from the BMS. **12000XP:** The highest count of all packs. **18kPV:** From App 0x13. Before, it is packed status bits. | HMI trace |
 
 <!-- End of the generated part. -->
@@ -81,7 +83,7 @@
 | IR 84 | DischgCutVolt | V | 0.1 | 1 | yes | very high | no |
 | IR 85 | BatStatus0_BMS | — | 1 | 0 | no | low | no |
 | IR 86 | BatStatus1_BMS | — | 1 | 0 | no | low | no |
-| IR 87 | BatStatus2_BMS | bits | 1 | 0 | no | high | no |
+| IR 87 | BatStatus2_BMS | bits | 1 | 0 | no | medium | no |
 | IR 88 | BatStatus3_BMS | bits | 1 | 0 | no | medium | no |
 | IR 89 | BatStatus4_BMS | bits | 1 | 0 | no | medium | no |
 | IR 90-91 | DspStatus1 | bits | — | — | no | medium | no |
@@ -97,7 +99,8 @@
 | IR 102 | MinCellVolt_BMS | V | 0.001 | 3 (HMI shows 1) | yes | very high | no |
 | IR 103 | MaxCellTemp_BMS | °C | 0.1 (signed) | 1 | yes | very high | no |
 | IR 104 | MinCellTemp_BMS | °C | 0.1 (signed) | 1 | yes | very high | no |
-| IR 105 | DspWord105 | — | — | 0 | no | low | no |
+| IR 105 b0-1 | BMSFWUpdateState | — | — | — | no | n/a (unused) | no |
+| IR 105 b2-15 | GeneratorFanFlags | — | — | — | no | n/a (unused) | no |
 | IR 106 | CycleCnt_BMS | count | 1 | 0 | yes | very high | no |
 
 <!-- End of the generated part. -->
@@ -186,7 +189,7 @@ CPU here, and IR 85/86 were called inactive ([docs/71](../../../71-xp-status-wor
 | IR 83 | **very high** (name, unit): HMI `Vchgref:` + 12000XP manual p.49 ("charge cut-off voltage") + Modbus PDF p.10. **Meaning as a working value: high** ([derivation](#working-charge-voltage-derivation-t11a)); the HMI shows the same working value |
 | IR 84 | **very high** (name, unit): HMI `Vcut:` + 12000XP manual p.49 + Modbus PDF p.10. It reads 0 live and in the harness |
 | IR 85, 86 | **low:** alarm bytes of some battery brands (emulated, [docs/72](../../../72-battery-status-words.md)); never non-zero live |
-| IR 87 | **high** (Monitor Center live-data page: `BMS Charge` and `BMS Discharge` as Allowed or Forbidden, and `BMS Force Charge`; black-box: `0x35C` byte 0 comes out in the high byte, [bits](#ir-87-the-bms-permits)) ([Monitor Center rule](../provenance.md#monitor-center-documents-owner-decision-2026-12)). The low byte is the App's own summary before its last limits |
+| IR 87 | **medium:** the battery's own byte (`0x35C` byte 0) comes out in the high byte, by black-box and battery firmware ([bits](#ir-87-the-bms-permits)). It was high through the Monitor Center's `BMS Charge` and `BMS Discharge`, but the site takes those from IR 95 ([docs/76](../../../76-raising-confidence.md)) |
 | IR 88, 89 | **medium:** black-box (the same bits as IR 99/100, but [held](../../../72-battery-status-words.md)); no HMI row |
 | IR 90-94 | **medium:** firmware trace, part of the bits run ([docs/71](../../../71-xp-status-words.md)), and it fits what two real units showed. The Modbus PDF's BMS status doesn't apply here |
 | IR 95 | **high:** HMI `BatState:` (same byte) + 12000XP manual p.49 `BatState`; the wording differs from the Modbus PDF. **Bit values medium:** black-box only |
@@ -219,8 +222,8 @@ CPU here, and IR 85/86 were called inactive ([docs/71](../../../71-xp-status-wor
 | IR 92 | BatStatus7_BMS | — | 1 | 0 | no | medium | no |
 | IR 93 | BatStatus8_BMS | — | 1 | 0 | no | medium | no |
 | IR 94 | BatStatus9_BMS | — | 1 | 0 | no | medium | no |
-| IR 95 | BatStatus_INV | bits | 1 | 0 | no | medium | no |
-| IR 96 | BatParallelNum | count | 1 | 0 | no | medium | no |
+| IR 95 | BatStatus_INV | bits | 1 | 0 | no | high | no |
+| IR 96 | BatParallelNum | count | 1 | 0 | no | high | no |
 | IR 97 | BatCapacity | Ah | 1 | 0 | yes | very high | no |
 | IR 98 | BatCurrent_BMS | A | 0.1 (signed) | 1 | yes | very high | no |
 | IR 99 | FaultCode_BMS | bits | 1 | 0 | yes | very high | no |
@@ -229,7 +232,8 @@ CPU here, and IR 85/86 were called inactive ([docs/71](../../../71-xp-status-wor
 | IR 102 | MinCellVolt_BMS | V | 0.001 | 3 | yes | very high | no |
 | IR 103 | MaxCellTemp_BMS | °C | 0.1 (signed) | 1 | yes | very high | no |
 | IR 104 | MinCellTemp_BMS | °C | 0.1 (signed) | 1 | yes | very high | no |
-| IR 105 | BMSFWUpdateState | — | — | 0 | no | medium | no |
+| IR 105 b0-1 | BMSFWUpdateState | enum | 1 | 0 | no | high | no |
+| IR 105 b2-15 | GeneratorFanFlags | bits | — | — | no | medium | no |
 | IR 106 | CycleCnt_BMS | count | 1 | 0 | yes | very high | no |
 
 <!-- End of the generated part. -->
@@ -277,7 +281,9 @@ IR 96 and 105 don't reach the LCD: no DWIN filler reads their RAM (`tools/dwin_v
 | field | basis |
 |---|---|
 | IR 85-95 | **low:** served, but the bits aren't known and no LCD field shows them |
-| IR 96, 105 | **low:** served, but no LCD field |
+| IR 96 | **high:** battery frame + the Monitor Center's page for this model ([docs/76](../../../76-raising-confidence.md)) |
+| IR 105 bits 0-1 | **high:** the Monitor Center's data page has `BMSFWUpdateState` for this model, with the same codes ([docs/76](../../../76-raising-confidence.md)) |
+| IR 105 bits 2-15 | **low:** served, but no LCD field |
 
 #### IR 85-95 on the 18kPV
 
@@ -318,7 +324,7 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 84 | DischgCutVolt | V | 0.1 | 1 | no | very high | no |
 | IR 85 | BatStatus0_BMS | — | 1 | 0 | no | low | no |
 | IR 86 | BatStatus1_BMS | — | 1 | 0 | no | low | no |
-| IR 87 | BatStatus2_BMS | bits | 1 | 0 | no | high | no |
+| IR 87 | BatStatus2_BMS | bits | 1 | 0 | no | medium | no |
 | IR 88 | BatStatus3_BMS | bits | 1 | 0 | no | medium | no |
 | IR 89 | BatStatus4_BMS | bits | 1 | 0 | no | medium | no |
 | IR 90-91 | DspStatus1 | bits | — | — | no | medium | no |
@@ -334,7 +340,7 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 102 | MinCellVolt_BMS | V | 0.001 | 3 | no | very high | no |
 | IR 103 | MaxCellTemp_BMS | °C | 0.1 (signed) | 1 | no | very high | no |
 | IR 104 | MinCellTemp_BMS | °C | 0.1 (signed) | 1 | no | very high | no |
-| IR 105 | DspWord105 | — | — | 0 | no | low | no |
+| IR 105 | Vbat2 | V | 0.1 | 1 | no | low | no |
 | IR 106 | CycleCnt_BMS | count | 1 | 0 | no | very high | no |
 
 <!-- End of the generated part. -->
@@ -380,7 +386,7 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 82 | **high** by the same rule (24/24 with `can --limits`) |
 | IR 98 | **high** by the same rule: the 12000XP's is high on the site's page for it. 12/12 with lithium brand 1, varying in 10 |
 | IR 99, 100 | **high** by the same rule |
-| IR 87 | **high** by the same rule: the 12000XP's is high on the site's page for it |
+| IR 87 | **medium:** as on the 12000XP ([docs/76](../../../76-raising-confidence.md)) |
 | IR 96 | **high** by the same rule: the 12000XP's is high on the site's page for it |
 | IR 85, 86, 88-95 | **low:** Modbus PDF only |
 | IR 105 | **low:** the Modbus PDF's name doesn't fit; the DSP trace gives a meaning that is only inferred |
@@ -414,7 +420,7 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 92 | BatStatus7_BMS | — | 1 | 0 | no | medium | no |
 | IR 93 | BatStatus8_BMS | — | 1 | 0 | no | medium | no |
 | IR 94 | BatStatus9_BMS | — | 1 | 0 | no | medium | no |
-| IR 95 | BatStatus_INV | bits | 1 | 0 | no | medium | no |
+| IR 95 | BatStatus_INV | bits | 1 | 0 | no | high | no |
 | IR 96 | BatParallelNum | count | 1 | 0 | no | medium | no |
 | IR 97 | BatCapacity | Ah | 1 | 0 | no | high | no |
 | IR 98 | BatCurrent_BMS | A | 0.1 (signed) | 1 | no | high | no |
@@ -470,7 +476,7 @@ home screen (p.30, p.47), the settings pages (pp.47-52) and the fault/alarm list
 | IR 84 | **high:** Monitor Center (XR 60) shows `DischgCutVolt(V)`, 72 V for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also CAN frame `0x351` word 6 (discharge cut-off voltage, 0.1 V) comes out here on battery brands 0 and 21 |
 | IR 85 to IR 89 | **low:** reads 0 until a battery reports; filled from CAN on battery brands 20 and 21, and from RS485 on 28 |
 | IR 90-91, IR 92-93, IR 94 | **medium:** filled from battery CAN status bytes (`0x35c`, `0x359`, emulated), and the bits were read off EG4's battery firmware ([docs/72](../../../72-battery-status-words.md)); reads 0 without a battery |
-| IR 95 | **medium:** the App's summary of the battery's permits, run on the image ([docs/72](../../../72-battery-status-words.md)) |
+| IR 95 | **high:** the Monitor Center shows `BMS Charge` and `BMS Discharge` for a real unit from this word, and the App's summary was run on the image ([docs/76](../../../76-raising-confidence.md)) |
 | IR 96 | **medium:** CAN frame `0x359` byte 4 (module count) comes out here |
 | IR 97 | **high:** Monitor Center (XR 60) shows `Full Cap` in Ah, 636 for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)). Also filled from the battery's capacity word (CAN `0x379` on battery brand 2). Ah is from the Modbus PDF |
 | IR 98 | **high:** Monitor Center (XR 60) shows `BatCurrent(A)` for a real XR 60 ([demo unit](../provenance.md#a-model-with-no-screen-owner-decision-2026-12)), and battery voltage times it gives the battery power. Also CAN frame `0x356` word 2 (pack current, signed 0.1 A) comes out here unchanged |

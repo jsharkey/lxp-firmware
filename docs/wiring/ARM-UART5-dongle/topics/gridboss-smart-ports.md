@@ -74,13 +74,14 @@
 | HR 321 | BusbarRating | Busbar current rating | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips. | firmware trace |
 | HR 322 | PendingSaveMask | Settings waiting to be saved | Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored. | firmware trace |
 | HR 2002 | SmartPortMode_alias | Smart port modes (second address) | The same byte as HR 20, read and write. | black-box test |
-| HR 2003-2098 | SmartPort_alias | Smart port settings (second address) | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. Ranges and defaults as at the first address. | black-box test |
+| HR 2003-2097 | SmartPort_alias | Smart port settings (second address) | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. Ranges and defaults as at the first address, HR 224-318. EG4 Connect uses these addresses, so each counts as high where the first one does. | black-box test |
+| HR 2098 | SmartPort_alias | Smart port settings (second address) | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. | black-box test |
 | HR 2099 | BusbarRating_alias | Second address of HR 321 | Same word as HR 321. | black-box test |
 | HR 2100 | RestartRequest_alias | Second address of HR 320 | Same byte as HR 320. | black-box test |
-| HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. Before App 0x14 the protection always works, and this bit only picks what it measures. | firmware trace |
+| HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. Checks the current fed toward the grid against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures. | firmware trace |
 | HR 2101 b1-4 | SmartLoadBySOCVolt | Smart load based on SOC/Volt (ports 1-4) | One bit per port. The port follows its start and end SOC or voltage and ignores the time windows. | firmware trace |
 | HR 2101 b5-8 | SmartLoadByTimeAndSOCVolt | Smart load based on Time + SOC/Volt (ports 1-4) | One bit per port. The port is on only inside a time window and while SOC or voltage is above the end value. No effect before App 0x14. | firmware trace |
-| HR 2102 b0 | InverterCommBypass | Run without inverter data | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. EG4 Connect calls it the installation location: 0 at the meter, 1 at the main panel. | firmware trace |
+| HR 2102 b0 | InverterCommBypass | Run without inverter data | Hides warning W000, bypasses the generator SOC and voltage control, fixes AC couple to on with grid and off without, and forces the busbar protection off. ⚠️ EG4 Connect offers it as the installation location, 1 = main panel, but that isn't what it does: 1 turns the busbar protection (HR 2101 bit 0) off and starts the generator without inverter data. | firmware trace |
 | HR 2102 b1 | GridWarningOff | Hide grid warnings | Hides the grid warnings W016, W017 and W018. No effect before IAAB-14. | firmware trace |
 | HR 2103 | ShedPriority | Smart-load shedding order | Four bits per port, port 1 lowest. Bits 0-1 are the rank: 0 highest priority, 1 high, 2 low, 3 lowest, and the lowest priority is shed first. Bit 2 marks a port to shed only after the unmarked ones. The default is 0x3210. The ranks must all differ. Needs App 0x14. | firmware trace |
 | HR 2104 | ShedPowerLimit | Smart-load total power limit | When the smart loads together draw more than this, ports are switched off one at a time. Needs App 0x14. | firmware trace |
@@ -251,7 +252,8 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 | HR 321 | BusbarRating | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
 | HR 322 | PendingSaveMask | bits | 1 | 0 | no | low | any value; not stored (0) |
 | HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | high | — |
-| HR 2003-2098 | SmartPort_alias | — | — | — | no | medium | — |
+| HR 2003-2097 | SmartPort_alias | — | — | — | no | medium | — |
+| HR 2098 | SmartPort_alias | — | — | — | no | n/a (inherited) | — |
 | HR 2099 | BusbarRating_alias | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
 | HR 2100 | RestartRequest_alias | bool | 1 | 0 | no | low | Modbus 0-1 |
 | HR 2101 b0 | BusbarProtectionEn | bool | 1 | 0 | no | medium | Modbus 0-1 (0) |

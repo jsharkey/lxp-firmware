@@ -9,6 +9,7 @@
 **Also on this subject:**
 
 - [arc-fault](arc-fault.md): IR 151 Over-current trip count
+- [diagnostics](diagnostics.md): HR 604 Fan speed, manual
 
 <!-- End of the generated part. -->
 
@@ -18,11 +19,13 @@
 
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
-| IR 64 | Tinner | all | Internal temperature | A board temperature, without its decimal. Which sensor it is depends on the model. **18kPV:** The LCD's T0: the low-voltage (BDC) board. **6000XP:** Which sensor it is isn't traced. **12000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 64 | Tinner | 12000XP, 18kPV, XR 60 | Internal temperature | A board temperature, without its decimal. Which sensor it is depends on the model. **18kPV:** The LCD's T0: the low-voltage (BDC) board. **12000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 64 | TpvController | 6000XP | PV controller temperature 1 | One of the two temperature sensors of the PV controller board. The name is ours. **6000XP:** 0 or -25 without a reading isn't a real temperature. | firmware trace |
 | IR 65 | Tradiator1 | all | Radiator temperature 1 | A power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The I/O board, T1 on the HMI and in the manual. **18kPV:** The LCD's T1: the transformer, BDC(TF). **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. | HMI trace |
 | IR 66 | Tradiator2 | all | Radiator temperature 2 | Another power-stage temperature, without its decimal. The place it is measured depends on the model. **12000XP:** The motherboard, T2 on the HMI and in the manual. **18kPV:** The LCD's T2: the inverter board. **6000XP:** Plays the same role as the 12000XP's. The sensor itself isn't proven. **XR 60:** It drives the cooling fan like the other three. Which part it measures isn't known. | HMI trace |
 | IR 67 | OcpCount | 12000XP, 18kPV, XR 60 | Over-current trip count | How many times the hardware over-current protection has cut the power stage's output since the DSP started. A long over-current adds many. Wraps at 65535. **18kPV:** When the firmware is older than FAAB-26xx (HR 9 high byte below 0x26). Newer firmware has this count at IR 151. **12000XP:** Not served. | HMI trace |
-| IR 67 | Tbat | 18kPV, 6000XP | Battery temperature | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. **18kPV:** When the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up). Reads a constant 5 with lithium, unless the brand is 17 or 21: no temperature arrives, and the firmware adds 5. With lead-acid it is the battery temperature probe. **6000XP:** Whether it is the battery's isn't traced. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 67 | Tbat | 18kPV | Battery temperature | The Modbus PDF's name for this temperature. The battery's own cell temperatures are IR 103 and 104. **18kPV:** When the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up). Reads a constant 5 with lithium, unless the brand is 17 or 21: no temperature arrives, and the firmware adds 5. With lead-acid it is the battery temperature probe. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 67 | TpvController2 | 6000XP | PV controller temperature 2 | The other temperature sensor of the PV controller board. It isn't the battery's. The name is ours. **6000XP:** 0 or -25 without a reading isn't a real temperature. | firmware trace |
 | IR 108 | T1 | all | Auxiliary temperature 1 | A temperature on another board than IR 64-66. The Modbus PDF calls it 12K BT temperature. Not the T1 on the screens, which is IR 65. **18kPV:** The LCD's T3: the high-voltage DC board, BDC(H). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 109-112 | — | all | unnamed | Nothing names it. **12000XP/6000XP/XR 60:** Not served. **18kPV:** Always 0. | firmware trace |
 
@@ -372,10 +375,10 @@ sensor input, p.23, and the ambient ratings). The older manuals' figure only rep
 
 | reg | field | unit | scale | decimals | traced | confidence | home |
 |---|---|---|---|---|---|---|---|
-| IR 64 | Tinner | °C | 1 (signed) | 0 | no | medium | no |
+| IR 64 | TpvController | °C | 1 (signed) | 0 | no | medium | no |
 | IR 65 | Tradiator1 | °C | 1 (signed) | 0 | no | very high | no |
 | IR 66 | Tradiator2 | °C | 1 (signed) | 0 | no | very high | no |
-| IR 67 | Tbat | °C | 1 (signed) | 0 | no | medium | no |
+| IR 67 | TpvController2 | °C | 1 (signed) | 0 | no | medium | no |
 | IR 108 | T1 | — | — | — | no | n/a (not served) | no |
 | IR 109-112 | — | — | — | — | no | n/a (not served) | no |
 

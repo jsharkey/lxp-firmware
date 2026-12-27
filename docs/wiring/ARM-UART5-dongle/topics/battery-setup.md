@@ -8,7 +8,7 @@
 
 **Also on this subject:**
 
-- [diagnostics](diagnostics.md): HR 233 b0 Quick charge, enable; HR 233 b1 Battery backup
+- [diagnostics](diagnostics.md): HR 610 Taper charging near the BMS limit; HR 233 b0 Quick charge, enable; HR 233 b1 Battery backup; HR 236 Absorption end current
 - [function-switches-2](function-switches-2.md): HR 179 b3 Battery wake-up
 
 <!-- End of the generated part. -->
@@ -27,21 +27,21 @@
 | HR 107 | TemprUpperLimitDischg | Discharge temperature, highest | The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Discharging stops above it and is allowed again 5 °C below. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 108 | TemprLowerLimitChg | Charge temperature, lowest | The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops below it and is allowed again 5 °C above. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 109 | TemprUpperLimitChg | Charge temperature, highest | The highest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops above it and is allowed again 5 °C below. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 132 b0-7 | BatCellVoltLow | Cell voltage, lower limit | The lowest cell voltage, by the Modbus PDF. Which byte it is isn't stated. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 132 b8-15 | BatCellVoltHigh | Cell voltage, upper limit | The highest cell voltage, by the Modbus PDF. Which byte it is isn't stated. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 133 b0-7 | BatCellSerialNum | Cells in series | The number of battery cells in series. **18kPV:** A write also rewrites HR 99 and 100. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 133 b8-15 | BatCellParaNum | Cells in parallel | The number of battery cells in parallel. **18kPV:** A write also rewrites HR 99 and 100. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 132 b0-7 | BatCellVoltLow | Cell voltage, lower limit | The lowest cell voltage, by the Modbus PDF. Which byte it is isn't stated. **18kPV:** Must stay below the upper limit in use, so every write is refused while the register is 0. A write sets HR 100 to this times the cells in series (HR 133). **XR 60:** Must stay below the upper limit in use, so every write is refused while the register is 0. A write sets HR 100 to this times the cells in series (HR 133). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 132 b8-15 | BatCellVoltHigh | Cell voltage, upper limit | The highest cell voltage, by the Modbus PDF. Which byte it is isn't stated. **18kPV:** Must stay above the lower limit in use, so every write is refused while the register is 0. A write sets HR 99 to this times the cells in series, less 10.0 V. **XR 60:** Must stay above the lower limit in use, so every write is refused while the register is 0. A write sets HR 99 to this times the cells in series, less 10.0 V. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 133 b0-7 | BatCellSerialNum | Cells in series | The number of battery cells in series. **12000XP:** Stored and range-checked, but nothing uses it. **18kPV:** **Don't write it while HR 132 is 0, its default:** the write then sets HR 99 to 65436 and HR 100 to 0. A write sets HR 99 to the upper cell voltage times the cells, less 10.0 V, and HR 100 to the lower cell voltage times the cells. **6000XP:** Choosing lithium type 30 sets 15, and type 31 sets 16. Without battery communication, the inverter uses it to scale the battery voltage to 16 cells. **XR 60:** **Don't write it while HR 132 is 0, its default:** the write then sets HR 99 to 65436 and HR 100 to 0. A write sets HR 99 to the upper cell voltage times the cells, less 10.0 V, and HR 100 to the lower cell voltage times the cells. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 133 b8-15 | BatCellParaNum | Cells in parallel | The number of battery cells in parallel. **12000XP:** Stored and range-checked, but nothing uses it. **18kPV:** Stored, but its value changes nothing. Writing the register still rewrites HR 99 and 100 from the low byte. **6000XP:** Setting 03 shows it as BAT PAR after the capacity, only for lithium types 30 and 31 (no battery communication). The inverter multiplies the capacity by it when it counts the state of charge itself. **XR 60:** Its value changes neither HR 99 nor 100, and no other use was found. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 134 | UVFDerateStartPoint | Under-frequency response, start | Below this grid frequency the inverter changes its power. **18kPV:** ⚠️ From App 0x25 the unit is 0.001 Hz, not 0.01 Hz, and the range 0-60000. **XR 60:** Needs HR 21 bit 1. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 135 | UVFDerateEndPoint | Under-frequency response, end | The grid frequency at which that change is complete. **XR 60:** For grid type 8: full output at this frequency. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 136 | OVFDerateRatio | Frequency derating, slope | How steeply the power follows the frequency. The Modbus PDF names it over-frequency but describes under-frequency. **XR 60:** A value of 40 gives about 67 % of rated power per Hz, which doesn't fit the PDF's unit. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 137 | SpecLoadCompensate | Special-load compensation, limit | The most power of the special-load compensation, by the Modbus PDF. **12000XP/6000XP/GridBOSS:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 136 | OVFDerateRatio | Frequency derating, slope | How steeply the power follows the frequency. The Modbus PDF names it over-frequency but describes under-frequency. **XR 60:** 20 is a 5 % droop. The Modbus PDF says per Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 137 | SpecLoadCompensate | Special-load compensation, limit | The most power of the special-load compensation, by the Modbus PDF. **XR 60:** Read-only here: an averaged analog input, not this setting. **12000XP/6000XP/GridBOSS:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 144 | FloatChargeVolt | Float voltage | The lead-acid float voltage. **12000XP:** Refused unless the battery type is lead-acid. Before App 0x07 the minimum is 50.0 V. **18kPV:** From 48.0 V from App 0x23. **6000XP:** Refused unless the battery type is lead-acid. | HMI trace |
 | HR 147 | Battery capacity | Battery capacity (setting) | The capacity of a battery without BMS communication, such as lead-acid. **12000XP:** It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350. **6000XP:** Used only when the capacity index in HR 0 bits 10-14 is 31, custom. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
-| HR 148 | Battery nominal Voltage | Battery nominal voltage | The nominal voltage of a battery without BMS communication, by the Modbus PDF. **12000XP:** What uses it isn't traced. **18kPV/XR 60/GridBOSS:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 148 | Battery nominal Voltage | Battery nominal voltage | The nominal voltage of a battery without BMS communication, by the Modbus PDF. **12000XP:** Stored, but nothing uses it. **18kPV/XR 60/GridBOSS:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 149 | EqualizationVolt | Equalization voltage | The charge voltage while a lead-acid battery equalizes. **12000XP:** 0 is refused, though the manual asks for it with lithium. Before App 0x07 the minimum is 50.0 V. **6000XP:** 0 is refused, though the manual asks for it with lithium. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
 | HR 150 | EqualizationInterval | Equalization interval | The days between two equalizations. **18kPV/XR 60/GridBOSS:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 151 | EqualizationTime | Equalization duration | How long an equalization lasts. 0 turns equalization off. **18kPV/XR 60/GridBOSS:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 204 | BatCapacityMirror | Lead-acid battery capacity (HR 204) | The capacity of a lead-acid battery bank. On some models it is the same store as HR 147. **12000XP:** The same store as HR 147. The Ah is rated only medium: the manual gives no unit. **18kPV:** A store of its own: HR 147 isn't served. Up to 850 before App 0x17, 1600 on 0x17, 5000 from 0x18. **6000XP:** The same store as HR 147. | HMI trace |
+| HR 204 | BatCapacityMirror | Lead-acid battery capacity (HR 204) | The capacity of a lead-acid battery bank. On some models it is the same store as HR 147. **12000XP:** The same store as HR 147. The Ah is rated only medium: the manual gives no unit. **18kPV:** A store of its own: HR 147 isn't served. Up to 850 before App 0x17, 1600 on 0x17, 5000 from 0x18. For lead-acid, or lithium types 30 and 31, a write also sets HR 101 and 102 to half of it, at most 250 A. **6000XP:** The same store as HR 147. **XR 60:** For lead-acid, or lithium types 30 and 31, a write also sets HR 101 and 102 to half of it, at most 250 A. | HMI trace |
 | HR 227 | SystemChargeSOCLimit | System charge limit, SOC | Charging stops at this SOC, whatever the source, when it goes by SOC. 101 means no limit. **12000XP:** On lithium the App stops charging at the limit (IR 95 bit 0 goes off). **18kPV:** No screen shows it. **6000XP:** Setting 36 on the screen. Whether the limit is held isn't traced. The DSP never uses it. **XR 60:** Charging starts again 5 points below it. | HMI trace |
 | HR 228 | SystemChargeVoltLimit | System charge limit, voltage | Charging stops at this battery voltage, whatever the source, when it goes by voltage. **12000XP:** On lithium the App stops charging at the limit (IR 95 bit 0 goes off). Don't write it before App 0x07: only the low byte is stored, and that blocks charging until the next start. **18kPV:** No screen shows it. **6000XP:** Setting 36 on the screen. Whether the limit is held isn't traced. The DSP never uses it. **XR 60:** Used with HR 179 bit 9 set. Charging starts again 2.0 V below it. | HMI trace |
 | HR 138-143 | — | not served | Not served on any model: reads 0. | firmware trace |
@@ -136,15 +136,15 @@ fields below. Check the device type before you write any of them.
 | HR 109 | TemprUpperLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (400) |
 | HR 132 b0-7 | BatCellVoltLow | — | — | — | no | n/a (not served) | — |
 | HR 132 b8-15 | BatCellVoltHigh | — | — | — | no | n/a (not served) | — |
-| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | low | (15) |
-| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | low | (1) |
+| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | n/a (unused) | Modbus 15-16 (15) |
+| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | n/a (unused) | Modbus 1-10 (1) |
 | HR 134 | UVFDerateStartPoint | — | — | — | no | n/a (not served) | — |
 | HR 135 | UVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
 | HR 136 | OVFDerateRatio | — | — | — | no | n/a (not served) | — |
 | HR 137 | SpecLoadCompensate | — | — | — | no | n/a (not served) | — |
 | HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | manual 500-580; Modbus 480-580; follows HR 99; Monitor Center 500-580; EG4 Connect 500-560 (540) |
 | HR 147 | Battery capacity | Ah | 1 | 0 | yes | very high | Modbus 1-65535; PDF 0-10000 (150) |
-| HR 148 | Battery nominal Voltage | V | 0.1 | 1 | no | low | Modbus 400-590 (480) |
+| HR 148 | Battery nominal Voltage | V | 0.1 | 1 | no | n/a (unused) | Modbus 400-590 (480) |
 | HR 149 | EqualizationVolt | V | 0.1 | 1 | yes | high | manual 500-590; Modbus 480-590; Monitor Center 500-590; EG4 Connect 500-590 (588) |
 | HR 150 | EqualizationInterval | d | 1 | 0 | no | high | manual 0-365; Modbus 0-365; Monitor Center 0-365; EG4 Connect 0-365 (30) |
 | HR 151 | EqualizationTime | h | 1 | 0 | no | high | manual 0-24; Modbus 0-24; Monitor Center 0-24; EG4 Connect 0-24 (0) |
@@ -170,7 +170,7 @@ fields below. Check the device type before you write any of them.
 
 - **HR 147** accepts 1-65535 (0 gets exception 3). **HR 148** accepts raw 400-590, whatever the battery type.
 - Both are **manual battery parameters for "unmatched" (non-BMS) packs**, persisted to config flash and used by the
-  charge/discharge control (pushed to the DSP in the config snapshot). For HR 148 that use [isn't traced](#conflicts).
+  charge/discharge control (pushed to the DSP in the config snapshot). That doesn't hold for HR 148: nothing uses it.
 - **IR 97 reads back HR 147 on a lead-acid system.** The battery-summary aggregator `fn_FreedWON` copies HR 147 into the
   block that IR 97 / Data › Battery `BatCapacity` serve (`0x2000d7c0`).
 - **Selecting lead-acid** (on the HMI or by a Modbus write of HR 0) loads **350 Ah** into HR 147.
@@ -228,7 +228,7 @@ Nothing else changes. No row anywhere shows HR 148, HR 150/151 or HR 106-109.
 | field | basis |
 |---|---|
 | HR 147 | **very high:** HMI `Lead-acid Capacity` in Ah + 12000XP manual + Modbus PDF p.23. The manual names it for a lead-acid bank (§16.1, p.66), and its p.49 figure (Fig 14.7) prints `BatCapacity: 0.0Ah`, the field that renders HR 147's RAM in lead-acid mode. **Range: medium** (firmware and HMI only; the manual is silent). The Modbus PDF's 0-10000 differs at both ends (0 is refused, 10001 accepted), which isn't a conflict with the model's own sources. **Defaults: medium** (firmware, black-box and HMI agree; documents silent) |
-| HR 148 | **low:** the meaning is from the Modbus PDF p.23 only. No screen shows it, no HMI code touches its RAM (only config load/save, getter and setter), and the 12000XP manual doesn't mention it. **Unit and range alone: medium** (the factory write check enforces exactly the PDF's 400-590) |
+| HR 148 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): the App only stores it and checks its range, and it is in no DSP block ([docs/76](../../../76-raising-confidence.md)) |
 
 ### HR 99-102, 144 — lead-acid charge/discharge
 
@@ -359,7 +359,7 @@ The Modbus PDF prints the unit of HR 101 and 102 as `%A`; the rendering proves w
 
 | field | basis |
 |---|---|
-| HR 133 | **low:** served, but the meaning and byte split come from the Modbus PDF and the boot value only. The PDF doesn't state the byte order, no HMI field shows it and the 12000XP manual doesn't mention it |
+| HR 133 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): DSP `CEAA-xx09` stores the block that carries it and never reads it, older DSPs drop the block, and no App code acts on it ([docs/76](../../../76-raising-confidence.md)) |
 | HR 132, HR 134-143 | **n/a (not served):** constant 0 on ceaa-07xx; Modbus PDF only |
 
 ### HR 204 — lead-acid battery capacity
@@ -419,10 +419,10 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (0) |
 | HR 109 | TemprUpperLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (400) |
-| HR 132 b0-7 | BatCellVoltLow | V | 0.1 | 1 | no | low | read-only (0) |
-| HR 132 b8-15 | BatCellVoltHigh | V | 0.1 | 1 | no | low | read-only (0) |
+| HR 132 b0-7 | BatCellVoltLow | V | 0.1 | 1 | no | medium | Modbus 1-200 (0) |
+| HR 132 b8-15 | BatCellVoltHigh | V | 0.1 | 1 | no | medium | Modbus 1-200 (0) |
 | HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 1-200 |
-| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | medium | Modbus 1-200 |
+| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | n/a (unused) | Modbus 1-200 |
 | HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 |
 | HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 |
 | HR 136 | OVFDerateRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100 |
@@ -550,8 +550,9 @@ stored.
 
 | field | basis |
 |---|---|
-| HR 132 | **low:** Modbus PDF only; served, default 0, every write refused |
-| HR 133 | **medium:** Modbus PDF + firmware: the write bounds and the HR 99/100 recompute fit cell counts |
+| HR 132 | **medium:** Modbus PDF + run on App `0x2A`, which works out HR 99 and 100 from it. App `0x1B` refuses every write ([docs/76](../../../76-raising-confidence.md)) |
+| HR 133 low byte | **medium:** Modbus PDF + firmware: the write bounds and the HR 99/100 recompute fit cell counts |
+| HR 133 high byte | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): its value changes neither HR 99 nor 100, and no other reader was found ([docs/76](../../../76-raising-confidence.md)) |
 | HR 134, HR 136 | **medium:** Modbus PDF + firmware write bounds |
 | HR 135 | **medium:** Modbus PDF + firmware bounds: the end point is held at or below the start point, the derate window the PDF's start/end pair describes |
 | HR 137 | **low:** Modbus PDF only; served, writes not stored |
@@ -622,7 +623,7 @@ the same label counts as manual agreement even when the text skips it.
 | HR 132 b0-7 | BatCellVoltLow | — | — | — | no | n/a (not served) | — |
 | HR 132 b8-15 | BatCellVoltHigh | — | — | — | no | n/a (not served) | — |
 | HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 15-16 (15) |
-| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | medium | Modbus 1-10 (1) |
+| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | yes | high | LCD 1-10; Modbus 1-10 (1) |
 | HR 134 | UVFDerateStartPoint | — | — | — | no | n/a (not served) | — |
 | HR 135 | UVFDerateEndPoint | — | — | — | no | n/a (not served) | — |
 | HR 136 | OVFDerateRatio | — | — | — | no | n/a (not served) | — |
@@ -763,7 +764,8 @@ All five are **very high:** LCD trace + 6000XP manual (table above) + Modbus PDF
 
 | field | basis |
 |---|---|
-| HR 133 | **medium:** firmware bounds + Modbus PDF: 15-16 are the cells in series of a 48 V LFP pack, 1-10 the cells in parallel. The separate bounds also confirm the byte split |
+| HR 133 low byte | **medium:** firmware bounds + Modbus PDF: 15-16 are the cells in series of a 48 V LFP pack |
+| HR 133 high byte | **high:** the panel's setting 03 shows it as `BAT PAR` + 6000XP manual ([docs/76](../../../76-raising-confidence.md)) |
 | HR 132, HR 134-143 | **n/a (not served):** constant 0 on ccaa-xx12xx |
 
 ### HR 204 — lead-acid battery capacity
@@ -833,13 +835,13 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus -32768..100 (0) |
 | HR 109 | TemprUpperLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (400) |
-| HR 132 b0-7 | BatCellVoltLow | V | 0.1 | 1 | no | low | read-only (0) |
-| HR 132 b8-15 | BatCellVoltHigh | V | 0.1 | 1 | no | low | read-only (0) |
-| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | low | Modbus 1-200 (0) |
-| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | low | Modbus 1-200 (0) |
+| HR 132 b0-7 | BatCellVoltLow | V | 0.1 | 1 | no | medium | Modbus 1-200 (0) |
+| HR 132 b8-15 | BatCellVoltHigh | V | 0.1 | 1 | no | medium | Modbus 1-200 (0) |
+| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 1-200 (0) |
+| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | n/a (unused) | Modbus 1-200 (0) |
 | HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 (0) |
 | HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 (0) |
-| HR 136 | OVFDerateRatio | — | — | — | no | medium name, low unit | Modbus 0-100 (0) |
+| HR 136 | OVFDerateRatio | % of rated power per 0.6 Hz | — | — | no | medium | Modbus 0-100 (0) |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored (0) |
 | HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 99; Monitor Center 750-1180 (1000) |
 | HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |
@@ -847,7 +849,7 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 149 | EqualizationVolt | — | — | — | no | n/a (not served) | — |
 | HR 150 | EqualizationInterval | — | — | — | no | n/a (not served) | — |
 | HR 151 | EqualizationTime | — | — | — | no | n/a (not served) | — |
-| HR 204 | BatCapacityMirror | Ah | 1 | 0 | no | low | Modbus 50-5000 (0) |
+| HR 204 | BatCapacityMirror | Ah | 1 | 0 | no | medium | Modbus 50-5000 (0) |
 | HR 227 | SystemChargeSOCLimit | % | 1 | 0 | no | high | Modbus 10-255; EG4 Connect 10-101 (101) |
 | HR 228 | SystemChargeVoltLimit | V | 0.1 | 1 | no | high | Modbus 750-1180; Monitor Center 750-1180 (1180) |
 | HR 138-143 | — | — | — | — | no | n/a (not served) | — |
@@ -948,9 +950,12 @@ Only HR 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 132 (byte order unstated), HR 133 low byte (inferred), HR 133 high byte (inferred), HR 137 | **low:** Modbus PDF only; the register is served and its use is not traced |
+| HR 132, HR 133 low byte | **medium:** Modbus PDF + run on the image: HR 100 becomes the low cell voltage times the cells, HR 99 the high one times the cells less 10 V ([docs/76](../../../76-raising-confidence.md)) |
+| HR 133 high byte | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): it reaches no DSP frame, and only the getter and the settings save read it ([docs/76](../../../76-raising-confidence.md)) |
+| HR 137 | **low:** Modbus PDF only; the register is served and its use is not traced |
 | HR 134 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): with HR 21 bit 1 on, the output changes once the frequency falls below this value, 0.01 Hz |
 | HR 135 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): for grid type 8, below HR 134 power rises in a straight line and reaches full output at this frequency. Raise HR 134 first, or the write is refused |
+| HR 136 unit | **medium:** % of rated power per 0.6 Hz. The DSP divides by a fixed 6000: 1.2 Hz over the limit with 10, 20 and 40 leaves 80, 60 and 20 % ([docs/76](../../../76-raising-confidence.md)) |
 | HR 136 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets how steeply power falls above HR 115. **The unit does not fit the Modbus PDF:** in the branch run, 40 gives about 67 % of rated power per Hz, i.e. value ÷ 60 of rated power per Hz |
 | HR 138 to HR 143 | **n/a (not served):** the register answers a constant and reads no RAM |
 
@@ -966,7 +971,7 @@ Only HR 227 and 228 are traced on the LCD.
 
 | field | basis |
 |---|---|
-| HR 204 | **low:** the name comes from our work on other models, and no XR 60 document gives it. It reaches the DSP, which uses it in a battery capacity calculation (📖); not run |
+| HR 204 | **medium:** a write sets HR 101 and 102 to half of it (run), and the site's scripts give this device type the same range, 50-5000 ([docs/76](../../../76-raising-confidence.md)) |
 
 ### HR 227-228 — system charge limit
 

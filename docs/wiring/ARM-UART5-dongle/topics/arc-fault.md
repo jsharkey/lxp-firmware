@@ -33,10 +33,12 @@
 | IR 145 | StatusPre_SubStatus | 18kPV, XR 60 | Previous status and sub-status | Two debug status bytes. The values are undocumented. Bits 0-7: Previous status; Bits 8-15: Sub-status. **18kPV:** Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A. | HMI trace |
 | IR 146 | AFCI_ArcCH2 | 12000XP, 18kPV (unconfirmed), 6000XP | Real-time arc level CH2 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. **18kPV:** The name is true only on App 0x0A. From App 0x17 it is internal DSP flags, and from DSP 0x20 a counter of changes on one input pin. 0 on App 0x0D-0x16. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 146 | GenRelayCount | XR 60 | Generator relay change count | A count of changes on the hardware input that follows the generator / smart-port relay. | firmware trace |
-| IR 147 | AFCI_ArcCH3 | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Real-time arc level CH3 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. **18kPV:** The name is true only on App 0x0A. From App 0x17 the low byte is the DSP's build number and the high byte the App's. They tell apart builds with the same version number. **XR 60:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 148 | AFCI_ArcCH4 | 12000XP, 18kPV (unconfirmed), 6000XP | Real-time arc level CH4 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. **18kPV:** The name is true only on App 0x0A. Then 0, and from App and DSP 0x20 two reason codes. High byte: why the grid or generator wasn't accepted last (1 voltage or frequency trip, 6 generator not ready, 9 still waiting to reconnect). Low byte: a code for the generator relay. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| IR 148 | RelayGridReason | XR 60 | Relay-open and grid-not-OK reasons | Two debug codes, one byte each. The values aren't decoded. Bits 0-7: Why the generator / bypass relay is open (1-6); Bits 8-15: Why the grid or generator connection isn't accepted (1-12). | firmware trace |
-| IR 149 | AFCI_MaxArcCH1 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH1 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. **18kPV:** The name is true only on App 0x0A. Then 0, and from 0x21 the result of the last update of the LCD's own files. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 147 | AFCI_ArcCH3 | 12000XP, 18kPV (unconfirmed), 6000XP, XR 60 | Real-time arc level CH3 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. **18kPV:** When the firmware is older than FAAB-17xx (HR 9 high byte below 0x17). Only on App 0x0A; 0 on 0x0D-0x16. **XR 60:** Always 0. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 147 | BuildNumbers | 18kPV | Firmware build numbers | They tell apart builds with the same version number. The name is ours. Bits 0-7: DSP build; Bits 8-15: App build. **18kPV:** When the firmware is FAAB-17xx or newer (HR 9 high byte 0x17 and up). Both bytes start again with each version. | firmware trace |
+| IR 148 | AFCI_ArcCH4 | 12000XP, 18kPV (unconfirmed), 6000XP | Real-time arc level CH4 | The arc-fault board's real-time arc level for this PV channel, in the same (unnamed) unit as HR 180. **18kPV:** When the firmware is older than FAAB-20xx (HR 9 high byte below 0x20). Only on App 0x0A; 0 after that. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 148 | RelayGridReason | 18kPV, XR 60 | Relay-open and grid-not-OK reasons | Two debug codes, one byte each. The notes list the values that are known. Bits 0-7: Why the grid relay last opened; Bits 8-15: Why the grid or generator connection isn't accepted (1-12). **18kPV:** When the firmware is FAAB-20xx or newer (HR 9 high byte 0x20 and up). Needs DSP 0x20 or later too. Both bytes keep the last reason. Low byte: 1 grid not wanted, 2 grid not accepted, 3 fast grid loss, 4 fault, 5 the generator is used instead. High byte: 1 voltage or frequency trip, 3 grid waveform far off its expected shape, 6 generator not ready, 9 still waiting to reconnect, 11 ready for off-grid running; 12 is open. | firmware trace |
+| IR 149 | AFCI_MaxArcCH1 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH1 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. **18kPV:** When the firmware is older than FAAB-21xx (HR 9 high byte below 0x21). Only on App 0x0A; 0 after that. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| IR 149 | LcdUpdateResult | 18kPV | LCD file update result | How the last update of the screen's own files went: bits 0-4 done, 5 couldn't start, 6-10 failed, 11-13 the step, 14 running. The name is ours. **18kPV:** When the firmware is FAAB-21xx or newer (HR 9 high byte 0x21 and up). Read in the App's code. | firmware trace |
 | IR 149 | BatFWUpdateResult | XR 60 | Battery firmware update result | Result flags for five device types, read from the code only. Bits 0-4: Update done; Bits 5-9: Update failed. | firmware trace |
 | IR 150 | AFCI_MaxArcCH2 | 12000XP, 18kPV (unconfirmed), 6000XP | Maximum arc level CH2 | The arc-fault board's own maximum arc level for this PV channel, in the same unit as AFCI_ArcCH1. **18kPV:** The name is true only on App 0x0A. Then 0, and from 0x25 trouble flags of a firmware update. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 150 | DspStartFlags | XR 60 | DSP start-up flags | Internal flags set while the inverter starts up or updates its DSP, read from the code only. | firmware trace |
@@ -48,7 +50,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 180 | AFCIArcThreshold | Arc threshold | An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148. **12000XP:** A restart resets 0, and anything from 32768, to 150. **18kPV:** No effect on App 0x0D-0x23. On 0x2A it is read-only and follows the arc-fault board. **XR 60:** 0 until HR 1000 is set: then 40 for 1 and 10 for 2. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 180 | AFCIArcThreshold | Arc threshold | An arc reading above this latches an arc fault (IR 144). It is in the units of IR 145-148. **12000XP:** A restart resets 0, and anything from 32768, to 150. **18kPV:** No effect on App 0x0D-0x23. On 0x2A it is read-only and follows the arc-fault board. **6000XP:** An arc reading above it raises the alarm (IR 144), for the channels in HR 602. **XR 60:** 0 until HR 1000 is set: then 40 for 1 and 10 for 2. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 602 | AFCIChannelMask | PV arc-fault channels | Which PV inputs can raise the arc-fault alarm, one bit per channel. The name is ours. **12000XP:** Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm. **6000XP:** Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm. **18kPV/GridBOSS:** Not served. | firmware trace |
 
 <!-- End of the generated part. -->
@@ -218,8 +220,11 @@ board read against the dongle, with its datasheet for the unit.
 | IR 145 | StatusPre_SubStatus | raw | 1 | 0 | yes | high | no |
 | IR 146 | AFCI_ArcCH2 | raw | 1 | 0 | no | low | no |
 | IR 147 | AFCI_ArcCH3 | raw | 1 | 0 | no | low | no |
+| IR 147 | BuildNumbers | — | — | — | no | low | no |
 | IR 148 | AFCI_ArcCH4 | raw | 1 | 0 | no | low | no |
+| IR 148 | RelayGridReason | — | — | — | no | low | no |
 | IR 149 | AFCI_MaxArcCH1 | raw | 1 | 0 | no | low | no |
+| IR 149 | LcdUpdateResult | — | — | — | no | low | no |
 | IR 150 | AFCI_MaxArcCH2 | raw | 1 | 0 | no | low | no |
 | IR 151 | AFCI_MaxArcCH3 | raw | 1 | 0 | no | low | no |
 | IR 151 | OcpCount | — | 1 | 0 | no | high | no |
@@ -318,7 +323,7 @@ processor. Whether a bit left at 1 holds off a later arc fault is therefore unkn
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 180 | AFCIArcThreshold | — | 1 | 0 | no | low | Modbus 0-65535 (150) |
+| HR 180 | AFCIArcThreshold | — | 1 | 0 | no | medium | Modbus 0-65535 (150) |
 | HR 602 | AFCIChannelMask | bits | — | — | no | medium | Modbus 1-15 (10) |
 
 <!-- End of the generated part. -->
@@ -391,7 +396,7 @@ The segment LCD (`tools/seg6k.py`) shows none of the values, only the warning co
 
 | field | basis |
 |---|---|
-| HR 180 | **low:** Modbus PDF only, but it has a real consumer, the AFCI check `sub_080255f8` |
+| HR 180 | **medium:** Modbus PDF + firmware trace: the AFCI check `sub_080255f8` compares each arc reading with it, for the channels in HR 602 ([docs/76](../../../76-raising-confidence.md)) |
 
 ## XR 60
 

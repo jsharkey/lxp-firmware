@@ -401,7 +401,7 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
 - A clean DSP sweep alone, without the static half, doesn't meet the bar: the ARM might act on the value locally.
 - A static "no reader" alone doesn't either: block copies into a DSP frame aren't resolved by the tool.
 - A sweep where one of the two values doesn't store proves nothing.
-- A model without a push harness can't meet part 2. The 12000XP, 18kPV and 6000XP have one (the 18kPV since 2026-12); the XR 60 does not.
+- A model without a push harness can't meet part 2. All four inverters have one: the 18kPV and XR 60 since 2026-12 (`tools/xr60_dsp.py` `blocks()` and `put()`).
 
 **6000XP pass (2026-12, `ccaa-xx12xx_comm_250806`).** Part 2 uses [`tools/dsppush6k.py`](../../../tools/dsppush6k.py).
 - **The harness.** The 6000XP's ARM builds the same type-1 config frame as the 12000XP's: builder `sub_0802176a` (`0x41`, type 1, length `0x2c`) and per-block filler `sub_08020a50(buf, 0x14, id)`. Blocks 0-10 carry fields; 11-15 hold only their id. Each write starts from the same fully booted snapshot that `tools/write6k.py` uses, then blocks 0-15 are filled into a buffer pre-set to `0xa5` and compared over `0x200` bytes. Controls: HR 21 bit 1 moves block 0 `0x2c`, as on the 12000XP, and an HR 68 window moves block 4 `0x17`/`0x18`. The "changed" marker (block 0 `0x26`, blocks 3-6 `0x16`) moves only when a pushed bit changes, so a dead bit leaves it alone.
@@ -420,7 +420,7 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
 - **Excluded:**
   - Fields the LCD shows, by part 3: HR 12-14, 20, 147, 176, 178, 227, 228.
   - Fields with a real consumer, e.g. HR 180, which the AFCI check `sub_080255f8` compares.
-  - HR 120 bit 0: the packer `sub_0801e80a` copies its whole low byte.
+  - HR 120 bit 0, at first: the packer `sub_0801e80a` was thought to copy its whole low byte. It masks the bit out, so it moved to n/a later.
 - **Follow-up:** unlike the 12000XP, the 6000XP pushes its grid trip times (HR 31/32, 35/36, 39/40, 44/45, 48/49) to the DSP, so the "main period" unit can be traced in the 6000XP DSP image (`CCAA-xxxx12`). **Done (2026-12):** the DSP parser has no case for blocks 8 or 10, so it discards the trip times and trip points ([trace](topics/grid-protection.md#6000xp-the-dsp-discards-the-trip-times)). The owner accepted receive-side proof for part 2, and HR 27-36, 38-40, 42-45, 48 and 49 moved to n/a on the 6000XP.
   - HR 226 bit 15: its second byte `0x20006bdf` isn't traced.
 - **HR 59-62 (2026-12):** moved to n/a on receive-side proof. They ride block 8, which `CCAA-xxxx12` drops ([trace](topics/grid-protection.md#hr-59-62-never-used-on-either-model)). The newer `CCAA-xxxx15` parses block 8 but never reads the HR 59-61 word, and stops before HR 62. The owner accepted that as proof (the parsed-but-never-read branch of part 2), so the cells hold on that release too. HR 63 followed on the same evidence (block 8 `0x15`), and on the 12000XP by the standard sweep ([inverter-power](topics/inverter-power.md#never-used-on-the-12000xp-or-6000xp)).
@@ -440,6 +440,8 @@ A served field, or a bit or bit-field of a served word, rates **n/a (unused)** o
   - HR 228: `sub_0800d4c6` reads it.
 - **HR 120 bit 7, followed up (2026-12):** the copies above are a settings sync, and no code acts on the bit ([trace](topics/function-switches.md#generator-charge-type-on-the-18kpv)). It stays low, because this rule counts copies as readers.
 - **Not tested:** the 30 one-value fields, and receive-side proof. No 18kPV DSP image was in lxp-factory at the time; `FAAB-xx1C` (Para075 and Para375) is there now.
+
+**Second pass (2026-12, all four inverters):** the fields and the evidence are in [docs/76](../../76-raising-confidence.md#never-used).
 
 - Another model's use, or non-use, of the same register is never evidence.
 

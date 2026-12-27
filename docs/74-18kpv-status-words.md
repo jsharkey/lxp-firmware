@@ -26,7 +26,7 @@
 |---|---|---|---|---|---|---|
 | 18kPV | IR 6 b0 | GFCI module fault (W024). The ARM moves it here, so it isn't in IR 62-63 | bit | emulated | 1B 08021b9c, 080218f0 | 1B; 2A static |
 | 18kPV | IR 6 b1 | Hardware over-current (E022), moved out of IR 60-61. IR 0 shows 0 if it is the only fault. Fans go to 100 % | bit | emulated | 1B same, 080136f8 | 1B; 2A static |
-| 18kPV | IR 6 b2-4 | Three DSP bits (0x10416 b0-2). No writer found in 1C | bit | path emulated, "no writer" static | 1C 97164; 2A 08010bf8 | 1B/1C, 2A path |
+| 18kPV | IR 6 b2-4 | A hardware trip input 1-3 shut the output off, only with DSP 0x09-0x10 ([docs/76](76-raising-confidence.md)) | bit | path emulated, meaning static | 1C 97164; 2A 08010bf8 | 1B/1C, 2A path |
 | 18kPV | IR 6 b5 | Bus short circuit (E014), moved out of IR 60-61, IR 0 as for b1 | bit | emulated | 1B same | 1B; 2A static |
 | 18kPV | IR 6 b6 | Nothing in 1B sets its source byte | bit | static | 1B 080218f0 | 1B |
 | 18kPV | IR 6 b8-15 | Why the unit stays in its present state: code 0x01-0x44 ([list](#ir-6)) | code | emulated, except as marked | 1C 91566-9287f | 1C; path on 2A |
@@ -40,7 +40,7 @@
 | 18kPV | IR 79 b8 | The battery announced one of two known names (battery brand 1 or 6) | bit | static | 1B 0802c11a | 1B, 2A |
 | 18kPV | IR 79 b9-12 | Which of the two names: 0 the first, 1 the second | code | static | 2A, writer of 0x2000eff0 | 2A |
 | 18kPV | IR 105 | Battery update, generator, flash type and fan bits ([list](#ir-105-and-ir-185)) | bits | fans emulated, rest static | 1B 08013d1c, 0802ca74, 080130dc | 1B, 2A |
-| 18kPV | IR 148 low | Generator/bypass relay code, 1-6 | code | byte order emulated, meanings static | 2A 08010bf8, 0806d170; 2B 9fec7 | 2A/2B |
+| 18kPV | IR 148 low | Why the grid relay last opened, 1-5 ([docs/76](76-raising-confidence.md)) | code | byte order emulated, meanings static | 2A 08010bf8, 0806d170; 2B 9fec7 | 2A/2B |
 | 18kPV | IR 148 high | Last reason why the grid (or generator) wasn't accepted, 1-12 | code | emulated (code per flag); causes static | 2B 951b0 | 2A/2B |
 | 18kPV | IR 149 | Result of updating the LCD's own files | bits | static | 2A 08056ab4 | 2A |
 | 18kPV | IR 185 low | Fan speed command, 0-100 | % | emulated | 1B 080136f8 | 1B |
@@ -138,9 +138,9 @@ Each nibble keeps why one state was left. In all: 1 stopped or switched off, 2 f
 - **IR 22:** b0-3 left 0x08, b4-7 left 0x20, b8-11 left 0x28.
 
 ## Open
-- Writers of 0x10416 (IR 6 b2-4) and 0x10347 b13 (IR 13 code 2). None found in 1C; the other core is a guess.
-- The quantities behind IR 13 codes 3 and 4.
-- IR 148 high codes 2, 3, 11, 12 and low codes 5, 6. IR 105 b5. When IR 18 is set to 0.
+- IR 148 high code 12. IR 105 b5. When IR 18 is set to 0.
+- Closed since, in [docs/76](76-raising-confidence.md): IR 6 b2-4, IR 13 codes 2-4, IR 148's other codes and the IR 6 answers on the LCD. The "missing" writers are in interrupt code that the
+  earlier listings left out; no second core is involved.
 - The IR 6 bits 0, 1, 5 on 2A: same code seen, not run. No live unit was used for anything here.
 
 

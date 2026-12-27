@@ -17,30 +17,31 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| HR 92 | LockInGridVForPFCurve | Power factor curve, lock-in voltage | The power factor curve starts above this grid voltage. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power starts above this voltage. **XR 60:** Used with HR 59 = 2 and grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 93 | LockOutGridVForPFCurve | Power factor curve, lock-out voltage | The power factor curve stops below this grid voltage. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power stops below this voltage. **XR 60:** Used with HR 59 = 2 and grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 94 | LockInPowerForQVCurve | Q(V) curve, lock-in power | The Q(V) curve starts above this output power. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power starts above this output power. **XR 60:** Used only with grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 95 | LockOutPowerForQVCurve | Q(V) curve, lock-out power | The Q(V) curve stops below this output power. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power stops below this output power. **XR 60:** Used only with grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 96 | DelayTimeForQVCurve | Q(V) curve, delay | How long the Q(V) curve waits before it responds. **18kPV:** With HR 1 bit 3 set (US), a smoothing time in seconds. With it clear, Q(V) waits this many mains cycles. **XR 60:** It looks like mains cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 97 | DelayTimeForOverFDerate | Over-frequency derating, delay | How slowly the active power follows a high grid frequency. **18kPV:** With HR 1 bit 3 set (US), a smoothing time of about 4 ms per count at 50 Hz. With it clear, a wait of 0.5 ms per count before the derating starts. **XR 60:** A filter that settles in about this many mains cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 121 | Q2_QV | Q(V) curve, Q2 | The reactive power at an inner point of the Q(V) curve. The Modbus PDF gives 0.1 V, which doesn't fit what a write accepts. **18kPV:** The reactive power at the inner points of the Q(V) curve, HR 55 and HR 57. With HR 1 bit 3 set also the first point of the Q(P) curve (HR 59 = 2). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 124 | OVFDerateEndPoint | Over-frequency derating, end | The grid frequency at which the derating ends. **XR 60:** Only for grid type 8. Others use the slope in HR 136. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | Off grid, the battery stops discharging at this SOC. The voltage form is HR 100. | HMI trace |
-| HR 181 | VoltWatt_V1 | Volt-watt curve, V1 | Above this grid voltage the output power falls. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 182 | VoltWatt_V2 | Volt-watt curve, V2 | The grid voltage at which the power has fallen to P2 (HR 184). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 183 | VoltWatt_DelayTime | Volt-watt response time | How slowly the power follows the volt-watt curve. **XR 60:** The DSP uses it as a filter, so the ms isn't confirmed. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 184 | VoltWatt_P2 | Volt-watt curve, P2 | The output power at V2. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 185 | Vref_QV | Q(V) reference voltage | The centre voltage of the Q(V) curve. **18kPV:** The default is 2080 or 2400, by grid standard. **XR 60:** Only reported (SunSpec model 705). It doesn't move the curve. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 186 | Vref_filtertime | Q(V) reference filter time | The time constant with which the Q(V) reference voltage follows the grid. **XR 60:** Used only while HR 59 is 7. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 187 | Q3_QV | Q(V) curve, Q3 | The reactive power at an inner point of the Q(V) curve, by the Modbus PDF. **XR 60:** It is the reactive power at the last point of the Q(P) curve, not of Q(V). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 188 | Q4_QV | Q(V) curve, Q4 | The reactive power at the outer point of the Q(V) curve, by the Modbus PDF. **XR 60:** Changing it changed nothing: the Q(P) curve stops at the third point. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 189 | P1_QP | Q(P) curve, P1 | Power point P1 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 190 | P2_QP | Q(P) curve, P2 | Power point P2 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 191 | P3_QP | Q(P) curve, P3 | Power point P3 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 192 | P4_QP | Q(P) curve, P4 | Power point P4 of the Q(P) curve, by the Modbus PDF. **XR 60:** Changing it changed nothing: the Q(P) curve stops at the third point. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 193 | UVFIncreaseRatio | Under-frequency response, slope | How steeply the power rises as the frequency falls. **XR 60:** A value of 20 gives about 33 % of rated power per Hz, which doesn't fit the PDF's unit. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| HR 92 | LockInGridVForPFCurve | all | Power factor curve, lock-in voltage | The power factor curve starts above this grid voltage. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power starts above this voltage. **XR 60:** Used with HR 59 = 2 and grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 93 | LockOutGridVForPFCurve | all | Power factor curve, lock-out voltage | The power factor curve stops below this grid voltage. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power stops below this voltage. **XR 60:** Used with HR 59 = 2 and grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 94 | LockInPowerForQVCurve | all | Q(V) curve, lock-in power | The Q(V) curve starts above this output power. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power starts above this output power. **XR 60:** Used only with grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 95 | LockOutPowerForQVCurve | all | Q(V) curve, lock-out power | The Q(V) curve stops below this output power. **18kPV:** Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power stops below this output power. **XR 60:** Used only with grid type 8. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 96 | DelayTimeForQVCurve | all | Q(V) curve, delay | How long the Q(V) curve waits before it responds. **18kPV:** With HR 1 bit 3 set (US), a smoothing time in seconds. With it clear, Q(V) waits this many mains cycles. **XR 60:** Seconds on the US version (HR 1 bit 3 on), as a filter. Otherwise a delay in mains cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 97 | DelayTimeForOverFDerate | all | Over-frequency derating, delay | How slowly the active power follows a high grid frequency. **18kPV:** With HR 1 bit 3 set (US), a smoothing time of about 4 ms per count at 50 Hz. With it clear, a wait of 0.5 ms per count before the derating starts. **XR 60:** A filter that settles in about this many mains cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 121 | Q2_QV | all | Q(V) curve, Q2 | The reactive power at an inner point of the Q(V) curve. The Modbus PDF gives 0.1 V, which doesn't fit what a write accepts. **18kPV:** The reactive power at the inner points of the Q(V) curve, HR 55 and HR 57. With HR 1 bit 3 set also the first point of the Q(P) curve (HR 59 = 2). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 124 | OVFDerateEndPoint | all | Over-frequency derating, end | The grid frequency at which the derating ends. **XR 60:** Only for grid type 8. Others use the slope in HR 136. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 125 | SOCLowLimitForEPSDischg | all | Off-grid discharge cut-off SOC | Off grid, the battery stops discharging at this SOC. The voltage form is HR 100. | HMI trace |
+| HR 181 | VoltWatt_V1 | all | Volt-watt curve, V1 | Above this grid voltage the output power falls. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 182 | VoltWatt_V2 | all | Volt-watt curve, V2 | The grid voltage at which the power has fallen to P2 (HR 184). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 183 | VoltWatt_DelayTime | all | Volt-watt response time | How slowly the power follows the volt-watt curve. **18kPV:** Time to settle after a voltage change. 10000 is about 167 s at 60 Hz. The Modbus PDF says ms. **XR 60:** A filter that settles in about this many cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 184 | VoltWatt_P2 | all | Volt-watt curve, P2 | The output power at V2. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 185 | Vref_QV | all | Q(V) reference voltage | The centre voltage of the Q(V) curve. **18kPV:** The default is 2080 or 2400, by grid standard. **XR 60:** Only reported (SunSpec model 705). It doesn't move the curve. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 186 | Vref_filtertime | all | Q(V) reference filter time | The time constant with which the Q(V) reference voltage follows the grid. **18kPV:** Used with HR 59 = 7 on US units. It has settled after about this time. **XR 60:** Used only while HR 59 is 7. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 187 | Q3_QP | 12000XP, 18kPV, 6000XP | Q(P) curve, Q3 | The reactive power at the last point of the Q(P) curve (HR 191) and above. The Modbus PDF puts it in the Q(V) curve. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 187 | Q3_QV | XR 60 | Q(V) curve, Q3 | The reactive power at an inner point of the Q(V) curve, by the Modbus PDF. **XR 60:** It is the reactive power at the last point of the Q(P) curve, not of Q(V). | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 188 | Q4_QV | all | Q(V) curve, Q4 | The reactive power at the outer point of the Q(V) curve, by the Modbus PDF. **18kPV:** Stored, but nothing uses it: the curve has three points. **XR 60:** Changing it changed nothing: the Q(P) curve stops at the third point. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 189 | P1_QP | all | Q(P) curve, P1 | Power point P1 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 190 | P2_QP | all | Q(P) curve, P2 | Power point P2 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 191 | P3_QP | all | Q(P) curve, P3 | Power point P3 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 192 | P4_QP | all | Q(P) curve, P4 | Power point P4 of the Q(P) curve, by the Modbus PDF. **18kPV:** Stored, but nothing uses it: the curve has three points. **XR 60:** Changing it changed nothing: the Q(P) curve stops at the third point. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 193 | UVFIncreaseRatio | all | Under-frequency response, slope | How steeply the power rises as the frequency falls. **XR 60:** The Modbus PDF says per Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 <!-- End of the generated part. -->
 
@@ -106,7 +107,7 @@
 | HR 184 | VoltWatt_P2 | — | — | — | no | n/a (not served) | — |
 | HR 185 | Vref_QV | — | — | — | no | n/a (not served) | — |
 | HR 186 | Vref_filtertime | — | — | — | no | n/a (not served) | — |
-| HR 187 | Q3_QV | — | — | — | no | n/a (not served) | — |
+| HR 187 | Q3_QP | — | — | — | no | n/a (not served) | — |
 | HR 188 | Q4_QV | — | — | — | no | n/a (not served) | — |
 | HR 189 | P1_QP | — | — | — | no | n/a (not served) | — |
 | HR 190 | P2_QP | — | — | — | no | n/a (not served) | — |
@@ -173,16 +174,16 @@
 | HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105; Monitor Center 0-90; EG4 Connect 0-90 |
 | HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
 | HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
-| HR 183 | VoltWatt_DelayTime | ms | 1 | 0 | no | medium | Modbus 0-65535; PDF 500-60000 (10000) |
+| HR 183 | VoltWatt_DelayTime | mains cycles | 1 | 0 | no | medium | Modbus 0-65535 (10000) |
 | HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | Modbus 0-200 (20) |
 | HR 185 | Vref_QV | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-65535 |
 | HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000; PDF 300-5000 |
-| HR 187 | Q3_QV | % | 1 | 0 | no | medium | Modbus 0-80 |
-| HR 188 | Q4_QV | % | 1 | 0 | no | medium | Modbus 0-80 |
+| HR 187 | Q3_QP | % | 1 | 0 | no | medium | Modbus 0-80 |
+| HR 188 | Q4_QV | % | 1 | 0 | no | n/a (unused) | Modbus 0-80 |
 | HR 189 | P1_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
 | HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
 | HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
-| HR 192 | P4_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
+| HR 192 | P4_QP | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 |
 | HR 193 | UVFIncreaseRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100; PDF 1-100 |
 
 <!-- End of the generated part. -->
@@ -260,8 +261,8 @@
 | HR 184 | **medium.** Lux p.50 volt-watt `P2` = Pmin, the power at V2 (it should approach 0), listed as not adjustable: agrees on name and meaning. The firmware's 20 default and 0-200 writes go beyond Lux |
 | HR 185 | **n/a (unused):** the only ARM code touching `0x20008996` is the grid-standard defaults `sub_08016d04`, plus the Modbus writer and serializer. The defaults code stores the constant 2080 or 2400 (208.0 / 240.0 V at 0.1 V: a hint at the unit, not proof). Two different values move no byte of any ARM → DSP config block 0-7 (`tools/dsppush18k.py`, HR 21 b1 control), and there is no LCD field ([rule](../provenance.md#never-used-fields-owner-decision-2026-12)). Lux p.47 Q(V) `Vref`, default 100 %Vnom, adjustable 95-105 %Vnom, agrees on name and meaning |
 | HR 186 | **medium.** Lux p.47 Q(V) `Vref adjustment time constant` in s: default 300, 300-5000, as in the Modbus PDF |
-| HR 187 | **medium.** Lux p.47 Q(V) point `Q3`: default 0, in % of nameplate apparent power (−60 to 60). Agrees on name and unit; Lux's negative half has no firmware counterpart here |
-| HR 188 | **medium.** Lux p.47 Q(V) point `Q4`: default 44 % of nameplate apparent power (−60 to 60; Q1 and Q4 have the same magnitude). Agrees on name and unit; no negative half here either |
+| HR 187 | **medium:** Modbus PDF + run: the reactive power at and above the last point of the Q(P) curve, not of Q(V) ([docs/76](../../../76-raising-confidence.md)) |
+| HR 188, HR 192 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): neither changes any output of the Q(P) curve, which has three points; the DSP stores HR 188 and never reads it ([docs/76](../../../76-raising-confidence.md)) |
 | HR 189-193 | **medium.** No Lux entry matched |
 
 Every medium rests on the firmware trace (served RAM, write limits) plus the Modbus PDF's name and unit. "Lux" is the
@@ -318,7 +319,7 @@ them (searched: Q(V), reactive, bus voltage, over-frequency, derate).
 | HR 184 | VoltWatt_P2 | — | — | — | no | n/a (not served) | — |
 | HR 185 | Vref_QV | — | — | — | no | n/a (not served) | — |
 | HR 186 | Vref_filtertime | — | — | — | no | n/a (not served) | — |
-| HR 187 | Q3_QV | — | — | — | no | n/a (not served) | — |
+| HR 187 | Q3_QP | — | — | — | no | n/a (not served) | — |
 | HR 188 | Q4_QV | — | — | — | no | n/a (not served) | — |
 | HR 189 | P1_QP | — | — | — | no | n/a (not served) | — |
 | HR 190 | P2_QP | — | — | — | no | n/a (not served) | — |
@@ -378,14 +379,14 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 | HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | Modbus 0-3000 (2300) |
 | HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
 | HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (5) |
-| HR 96 | DelayTimeForQVCurve | main period (unit undefined) | 1 | 0 | no | medium name, low unit | Modbus 0-65535 (0) |
+| HR 96 | DelayTimeForQVCurve | s | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 97 | DelayTimeForOverFDerate | mains cycles | 1 | 0 | no | medium | Modbus 0-1000 (0) |
 | HR 121 | Q2_QV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (0) |
 | HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115 (5200) |
 | HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | no | high | Modbus 0-100; follows HR 105; EG4 Connect 0-90 (0) |
 | HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
 | HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
-| HR 183 | VoltWatt_DelayTime | — | — | — | no | medium name, low unit | Modbus 0-65535 (10000) |
+| HR 183 | VoltWatt_DelayTime | mains cycles | — | — | no | medium | Modbus 0-65535 (10000) |
 | HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | Modbus 0-200, 1001-1200 (20) |
 | HR 185 | Vref_QV | V | 0.1 | 1 | no | medium | Modbus 0-65535 (0) |
 | HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000 (0) |
@@ -394,8 +395,8 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 | HR 189 | P1_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
 | HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
 | HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
-| HR 192 | P4_QP | % | 1 | 0 | no | low | Modbus 0-100 (0) |
-| HR 193 | UVFIncreaseRatio | — | — | — | no | medium name, low unit | Modbus 0-100 (0) |
+| HR 192 | P4_QP | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (0) |
+| HR 193 | UVFIncreaseRatio | % of rated power per 0.6 Hz | — | — | no | medium | Modbus 0-100 (0) |
 
 <!-- End of the generated part. -->
 
@@ -421,6 +422,7 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 | HR 92 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): in mode 2 with grid type 8 the curve starts only above this grid voltage, 0.1 V |
 | HR 93 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): with HR 59 = 2 and grid type 8, the mode starts above HR 92 and stops below this voltage |
 | HR 94, HR 95 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): with grid type 8, the Q(V) modes start when the output passes HR 94 % and stop below HR 95 %. Other grid types ignore both |
+| HR 96 unit | **medium:** seconds on the US version, otherwise mains cycles, both run ([docs/76](../../../76-raising-confidence.md)) |
 | HR 96 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): it delays Q(V) by that many calls, one per mains cycle, and the ARM's SunSpec table turns it into seconds as mains cycles too (300 = 5.00 s at 60 Hz, 6.00 s at 50 Hz). With bit 3 of the DSP's system type set it is a filter that settles in about that many **seconds** instead, so the unit depends on the grid standard |
 | HR 97 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): a filter 1/(1 + HR 97/5) on the frequency-derating limit, run once per mains cycle, so it settles in about HR 97 cycles. For grid type 8 it is read as a plain delay (📖) |
 
@@ -449,13 +451,16 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 | field | basis |
 |---|---|
 | HR 181, HR 182 | **medium:** limits of 252.0-264.0 V are 105-110 % of the 240 V output, where a volt-watt curve sits |
+| HR 183 unit | **medium:** mains cycles, run: it is a filter that settles in about that many ([docs/76](../../../76-raising-confidence.md)) |
 | HR 183 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): slows the Volt-Watt response. The DSP uses it as a filter, not a plain delay, so the ms is not confirmed |
 | HR 184 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): the power limit at HR 182, % of rated power; it falls in a straight line from 100 % at HR 181 |
 | HR 185 | **medium:** black-box on the ARM (`tools/xr60_trace.py armonly`): the SunSpec Volt-VAr model (705) reports it as VRef in % of the nominal grid voltage (2300 at 240.0 V = 95 %), which gives the 0.1 V scale. The DSP never gets it, so it does not move the curve |
 | HR 186 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py response`): with HR 59 = 7 the DSP holds each new reference voltage for exactly this many seconds |
 | HR 187 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): the reactive power at the last point of the Q(P) curve, % of rated power |
-| HR 188, HR 192 | **low:** Modbus PDF only. They reach the DSP, but changing them changed nothing: its Q(P) curve stops at the third point |
+| HR 192 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): it reaches the DSP, which keeps nothing of it ([docs/76](../../../76-raising-confidence.md)) |
+| HR 188 | **low:** Modbus PDF only. They reach the DSP, but changing them changed nothing: its Q(P) curve stops at the third point |
 | HR 189, HR 190, HR 191 | **medium:** black-box on the ARM and DSP together (`tools/xr60_behave.py reactive`): the load points of the Q(P) curve, % of rated power. The matching reactive powers are HR 121, HR 54 and HR 187 |
+| HR 193 unit | **medium:** % of rated power per 0.6 Hz, as HR 136 ([docs/76](../../../76-raising-confidence.md)) |
 | HR 193 | **medium name, low unit:** black-box on the ARM and DSP together (`tools/xr60_behave.py active`): sets the under-frequency slope below HR 134, with the same odd unit as HR 136: 20 gives about 33 % of rated power per Hz |
 
 ### HR 121-125 — Q2_QV / OVFDerateEnd / SOCLowLimitForEPS (Discharge Cut-off SOC)

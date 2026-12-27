@@ -22,9 +22,9 @@ What the numbers mean that App 0x1B, the reference of our register map, doesn't 
 | HR 233 b4-7 | dry contact and port mode: 2 low-battery load, 3 smart load | – | 0-15 (0) | 0x1E | S | 080604e4, 08060e38 |
 | HR 233 b8-9 | what the generator input is used for (codes open) | – | 0-3 | 0x1E | V | DSP |
 | HR 233 b12 | "sporadic charge": varies the stop SOC of discharge (amount open) | – | 0-1 | 0x21 | V + L | |
-| HR 236 | multiplier used with HR 204 in the DSP; purpose open | – | 1-255 (1) | 0x18 | V | |
+| HR 236 | lead-acid: % of HR 204 under which charging goes to the float voltage ([docs/76](76-raising-confidence.md)) | – | 1-255 (1) | 0x18 | V | |
 | HR 238/239, 240 | low-battery load: window start/end, power threshold | h+min, 0.1 kW | time (0:00), 0-255 (0) | 0x1E | E range, S use | 080604e4 |
-| HR 241 | opposite of HR 110 b10 | – | 0-1 stored (1) | 0x1B | V | |
+| HR 241 | writes HR 110 b10: 1 sets it, 0 clears it | – | 0-1 stored (1) | 0x1B | V | |
 | HR 242 | limit for fault E023 (neutral) | 0.1 V | any (300) | 0x1B | V, S in DSP | |
 | HR 243-247, 255, 267 | answered, nothing stored, read 0 | – | – | | E | |
 | HR 248-250, 251 | CT rating of phases A-C and direction bits (b0-2 = A-C) of a WattNode meter (HR 1 b1-2 = 1) | A | 0-6000; 251 only with **bit 5 set** (32-39). All 4 with func 0x10 | 0x1E | E | 08047cb8 |

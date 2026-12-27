@@ -30,8 +30,8 @@
 | HR 4502 | GenRelay | Generator relay | As GridRelay, for the generator relay. Refused unless HR 4500 is set. | black-box test |
 | HR 4503-4506 | PortRelay | Smart port relays (ports 1-4) | As GridRelay, one register per port. Refused unless HR 4500 is set. | black-box test |
 | HR 4507 | RestartManual | Save and restart (command) | Writing 1 does what HR 320 does. Reads 0. Refused unless HR 4500 is set. | black-box test |
-| HR 4508 | GenStartOutput | Generator start output | The output the generator control switches (GPIOE pin 1). Refused unless HR 4500 is set. | black-box test |
-| HR 4509 | OutputD6 | Unknown output | GPIOD pin 6. Not decoded. Refused unless HR 4500 is set. | black-box test |
+| HR 4508 | GenStartOutput | Generator start output | The output the generator control switches (GPIOE pin 1). Refused unless HR 4500 is set. Probably the Dry 1 contacts. | black-box test |
+| HR 4509 | OutputD6 | Unknown output | GPIOD pin 6. Not decoded. Refused unless HR 4500 is set. Nothing drives it outside the manual and factory modes. Perhaps the Dry 2 contacts. | black-box test |
 
 <!-- End of the generated part. -->
 

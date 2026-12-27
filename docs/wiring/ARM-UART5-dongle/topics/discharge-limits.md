@@ -9,7 +9,7 @@
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 110 b15 Battery ECO; HR 120 b4-5 Discharge control; HR 120 b6 On-grid end of discharge based on
-- [function-switches-2](function-switches-2.md): HR 179 b10 Discharge control by
+- [function-switches-2](function-switches-2.md): HR 179 b10 Discharge control by; HR 179 b3 Export PV only
 
 <!-- End of the generated part. -->
 
@@ -31,8 +31,8 @@
 | HR 168 | ACChgBatCurrent | AC charge current | The most battery current while charging from the grid. **12000XP:** The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once. **6000XP:** Same limit as HR 101. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
 | HR 169 | OngridEOD_Voltage | On-grid discharge cut-off voltage | With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105. **12000XP:** The manual gives no range. | HMI trace |
 | HR 202 | ForcedDischgStopVolt | Forced discharge stop voltage | Forced discharge stops when the battery falls to this voltage. **18kPV:** Used while HR 179 bit 10 is on; otherwise HR 83 stops it by SOC. Discharging can start again 2.0 V above. **12000XP/6000XP:** Not served. | HMI trace |
-| HR 253 | RecoveryThresholdSOC | Discharge recovery margin, SOC | How far the SOC must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackSOC (HR 165). **12000XP:** The manual gives a margin of 5 %. Works only from DSP 0x09. Before, the margin is fixed at 10 %. **6000XP:** The manual gives the same 10 % as a fixed margin, not as a setting. Works only from DSP 0x12. Before, the margin is fixed at 10 %. **XR 60:** Changing it changed nothing. **18kPV:** Not served. | HMI trace |
-| HR 254 | RecoveryThresholdVolt | Discharge recovery margin, voltage | How far the battery voltage must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackVoltage (HR 163). **12000XP:** The manual gives a margin of 2 V. Works only from DSP 0x09. Before, the margins are fixed at 3.0 V (HR 100, 169) and 2.0 V (HR 162). **6000XP:** The manual gives the same 3 V as a fixed margin, not as a setting. Works only from DSP 0x12. Before, the margins are fixed at 3.0 V (HR 100, 169) and 2.0 V (HR 162). **XR 60:** Its limits look like a percentage, not a voltage. Changing it changed nothing. **18kPV:** Not served. | HMI trace |
+| HR 253 | RecoveryThresholdSOC | Discharge recovery margin, SOC | How far the SOC must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackSOC (HR 165). **12000XP:** The manual gives a margin of 5 %. Works only from DSP 0x09. Before, the margin is fixed at 10 %. **6000XP:** The manual gives the same 10 % as a fixed margin, not as a setting. Works only from DSP 0x12. Before, the margin is fixed at 10 %. **XR 60:** Stored, but nothing uses it. **18kPV:** Not served. | HMI trace |
+| HR 254 | RecoveryThresholdVolt | Discharge recovery margin, voltage | How far the battery voltage must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackVoltage (HR 163). **12000XP:** The manual gives a margin of 2 V. Works only from DSP 0x09. Before, the margins are fixed at 3.0 V (HR 100, 169) and 2.0 V (HR 162). **6000XP:** The manual gives the same 3 V as a fixed margin, not as a setting. Works only from DSP 0x12. Before, the margins are fixed at 3.0 V (HR 100, 169) and 2.0 V (HR 162). **XR 60:** Stored, but nothing uses it. **18kPV:** Not served. | HMI trace |
 | HR 163 | — | not served | Not served on any model: reads 0. | firmware trace |
 | HR 165-167 | — | not served | Not served on any model: reads 0. | firmware trace |
 
@@ -586,8 +586,8 @@ exception 3, illegal value):
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
 | HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | no | high | Modbus 750-1180; follows HR 100; Monitor Center 750-1180 (750) |
 | HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | no | high | Modbus 750-1180; Monitor Center 750-1150 (750) |
-| HR 253 | RecoveryThresholdSOC | % | 1 | 0 | no | low | Modbus 5-80 (5) |
-| HR 254 | RecoveryThresholdVolt | — | — | — | no | low | Modbus 20-100 (20) |
+| HR 253 | RecoveryThresholdSOC | % | 1 | 0 | no | n/a (unused) | Modbus 5-80 (5) |
+| HR 254 | RecoveryThresholdVolt | — | — | — | no | n/a (unused) | Modbus 20-100 (20) |
 | HR 163 | — | — | — | — | no | n/a (not served) | — |
 | HR 165-167 | — | — | — | — | no | n/a (not served) | — |
 
@@ -707,8 +707,7 @@ exception 3, illegal value):
 
 | field | basis |
 |---|---|
-| HR 253 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`) |
-| HR 254 | **low:** the name comes from our work on other models, and no XR 60 document gives it. Its limits of 20-100 look like a percentage, not a voltage. Black-box: changing it altered no RAM and no DSP frame byte in 100 random states (`tools/xr60_trace.py unused`) |
+| HR 253, HR 254 | **n/a (unused)** by the [never-used rule](../provenance.md#never-used-fields-owner-decision-2026-12): only the settings code reads them, and they are in no DSP frame. The names come from our work on other models ([docs/76](../../../76-raising-confidence.md)) |
 
 ## GridBOSS
 
