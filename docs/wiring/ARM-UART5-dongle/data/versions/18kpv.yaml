@@ -1425,10 +1425,10 @@ changes:
     at: 0x1E
     kind: added
     before: "Exception."
-    now: "A read is answered with 0; nothing is stored there. Exception again from 0x2A, which answers 500-723 only."
-    client: false
+    now: "Not registers, but a read is answered with the content of the last reply; nothing is stored there. Exception again from 0x2A, in frames with a serial number."
+    client: true
     proof: emulated
-    evidence: "Run on both images"
+    evidence: "Run on all images 0x1E-0x27: after a read of IR 0-126, HR 724 returned the value of IR 0. The 0 noted earlier was an empty reply buffer."
   - reg: "HR 110 b15"
     at: 0x1E
     kind: effect
@@ -2621,7 +2621,6 @@ open:
   - {reg: "IR 79 b8-15, 105, 148, 149, 185", why: "The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte."}
   - {reg: "IR 80-84, 96-106", why: "new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that"}
   - {reg: "IR 24, 114, 170", why: "the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load"}
-  - {reg: "IR 186-499", why: "the words that the holding-register serializer leaves behind per version weren't measured here"}
   - {reg: "HR 225", why: "The password of a protected page of the screen (docs/75). The comparison was run on 0x2A and read on 0x1B and 0x27."}
   - {reg: "HR 231", why: "Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part."}
   - {reg: "HR 236", why: "1-255, default 1. The DSP uses it only with HR 204, in one product in its parser; what that product is for isn't traced."}

@@ -1,3 +1,14 @@
 # How registers behave on this model when read or written, apart from their value. See ../README.md.
 model: GridBOSS
 firmware: App 0x16
+IR:
+  124:
+    read_hazard:
+      split: "a timer interrupt writes the warning word even inside one request"
+    proof: emulated
+    evidence: "0x8000 changed to 0x10000 between the two loads: both words read set (App 0x16, read_split.py). Each bit is still right by itself."
+  580-582:
+    read_hazard:
+      stale: "the inverter's last value stays when its CAN frames stop; IR 577 = 2 and the W000 flag come after 801 passes of its task without a frame"
+    proof: emulated
+    evidence: "The time-out routine was run across the loss with the three values marked: IR 577 went from 4 to 2 at pass 801, the values stayed (App 0x16, read_gblink.py). The length of a pass wasn't measured."

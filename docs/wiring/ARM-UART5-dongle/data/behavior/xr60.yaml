@@ -1,3 +1,160 @@
 # How registers behave on this model when read or written, apart from their value. See ../README.md.
 model: XR 60
 firmware: App 0x07
+IR:
+  0:
+    read_hazard:
+      delayed: "0 after a start until the DSP's first frame, and 1 (fault) from 3 s without one"
+    proof: emulated
+    evidence: "101 empty reads, one each 30 ms. Run from a cold boot with no frame (read_boot.py, App 0x07)."
+  1-3:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  4:
+    read_hazard:
+      stale: "with a lithium battery, the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  5:
+    read_hazard:
+      delayed: "0 after a start until the battery's first frame"
+      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py). Cold boot of the image's own tasks with no frame for 10 s: 0 (read_boot.py, App 0x07, blank settings)."
+  6:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  7-11:
+    read_hazard:
+      stale: "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+    proof: emulated
+    evidence: "Same run with the DSP's time-out counter held at 0: the powers stay. Without: 0, and the energy totals stop (App 0x07, states 0x04 and 0x10)."
+  12-15:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  16-17:
+    read_hazard:
+      stale: "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+    proof: emulated
+    evidence: "Same run with the DSP's time-out counter held at 0: the powers stay. Without: 0, and the energy totals stop (App 0x07, states 0x04 and 0x10)."
+  18-22:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  24-25:
+    read_hazard:
+      stale: "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+    proof: emulated
+    evidence: "Same run with the DSP's time-out counter held at 0: the powers stay. Without: 0, and the energy totals stop (App 0x07, states 0x04 and 0x10)."
+  26-27:
+    read_hazard:
+      stale: "with an external meter (HR 1 bit 0 = 0) the last value stays when the meter goes silent, and reads 0 after about 13 s, with IR 62 bit 3"
+    proof: emulated
+    evidence: "Seen at 13.5 s after the start gate in a run with HR 1 = 0 and the meter silent (App 0x07); the counter was read in the meter task of App 0x1B."
+  38-39:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  64-67:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  81-84:
+    read_hazard:
+      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  97:
+    read_hazard:
+      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  99-104:
+    read_hazard:
+      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  106:
+    read_hazard:
+      stale: "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  107-108:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  113:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  120-123:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  127-130:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  140-146:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  148:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  151:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  170:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  175:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  232:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  5000-5019:
+    read_hazard:
+      changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+    proof: emulated
+    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+  5030-5049:
+    read_hazard:
+      changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+    proof: emulated
+    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+  5060-5079:
+    read_hazard:
+      changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+    proof: emulated
+    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+  5090-5109:
+    read_hazard:
+      changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+    proof: emulated
+    evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."

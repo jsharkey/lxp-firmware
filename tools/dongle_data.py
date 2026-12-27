@@ -984,10 +984,13 @@ def render_behavior(_fields, models):
         b = models[m]["behavior"]
         out += ["", f"## {m}", "", f"Examined: {b['firmware']}", "",
                 "| register | what it does | 0x10 | restart | factory reset | proof |", "|" + "---|" * 6]
+        rows = {}                                                  # registers that behave alike share a row
         for space in SCOPE:
             for key, e in sorted(entries(b, space), key=lambda x: parse_key(x[0])[0][0]):
-                out.append(f"| {space} {key} | " + " ".join(behavior_text(e)) + f" | {FUNC10.get(e.get('func10'), '')} | {AFTER.get(e.get('restart'), '')} | "
-                           f"{AFTER.get(e.get('factory_reset'), '')} | {e['proof']}{', ' + e['firmware'] if 'firmware' in e else ''}: {e['evidence']} |")
+                cells = (" ".join(behavior_text(e)) + f" | {FUNC10.get(e.get('func10'), '')} | {AFTER.get(e.get('restart'), '')} | "
+                         f"{AFTER.get(e.get('factory_reset'), '')} | {e['proof']}{', ' + e['firmware'] if 'firmware' in e else ''}: {e['evidence']} |")
+                rows.setdefault((space, cells), []).append(str(key))
+        out += [f"| {space} {', '.join(keys)} | {cells}" for (space, cells), keys in rows.items()]
     return "\n".join(out) + "\n"
 
 

@@ -115,7 +115,6 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | register | what is missing |
 |---|---|
 | IR 123 | Uptime. The variable is the same; the counting wasn't run. |
-| IR 524 | Served as a constant without a variable. Only the value 0 was seen. |
 | IR 589 | Status word of the App with changed writers on every step. Not compared bit by bit with HMI and network running. |
 | IR 232 | The formula on 07 is only read, not run with Smart Load carrying power. |
 | HR 178, 246-247 | Limits, defaults and storage are the same (emulated), but the fan and display code that uses them was rebuilt at 05. The effect wasn't compared. |
@@ -123,7 +122,6 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | HR 0 b0-4 | DSP 0x09 treats all codes alike, except that 8 and 16 have a wait before going on grid (emulated, docs/73). What codes 6-16 set in the App isn't traced. |
 | HR 23, 24 | DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. No start value was found either, so the delay is 0 if the start-up clears RAM, which wasn't checked (docs/73). |
 | IR 125-126, 174 | The bits are listed for App 0x07 (docs/71). IR 125 bit 15 is the generator charging window, whose settings HR 256-259 are new on 07, and IR 174 bit 8, new on 07, copies an input contact. The other bits agree in the runs but weren't compared one by one. |
-| IR 577-578 | Constants 27 and 0 on App 0x07. Older versions weren't run. |
 | IR 14, 90-93, 532-535 | Flag words. The bits are listed for App 0x07 and DSP 0x09 (docs/71). Which of them older versions lack wasn't compared one by one. |
 | HR 600 | Run on App 0x07 with DSP 0x09 only (docs/73). Other versions weren't checked. |
 
@@ -351,6 +349,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 370-375 | 0x2A (0x27 is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | Three smart load windows, start and end (hour low byte, minute high byte), defaults 00:00-23:59, 0-0, 0-0. | emulated |
 | HR 500-723 | 0x1E (0x1C is still old) | new | A read gives an exception. | Weekly schedule table, readable. A write is always refused here (the code refuses all of these numbers), and nothing uses the table. | emulated |
 | HR 500-723 | 0x21 | new | Readable, every write refused, not used. | Writable with func 0x10, 8 registers at 500 + 8 × day; the blocks at 500, 556, 612, 668 are AC charge, charge first, forced discharge, peak shaving, 7 days each. One write holds two periods: [power low byte, SOC high byte], voltage, start, end. Values are checked: power 0-120 (peak shaving 0-254), SOC 6-100 / 0-100 / 0-100 / 10-100, voltage 42.0-59.0 / 48.0-59.0 / 40.0-56.0 / 40.1-59.0, start not after end. A read does not mirror the write: it gives each field for all 7 days in turn, and always from 500 (or 612) whatever the start number. The build of 2025-04-09 refuses an all-zero period, builds from 2025-04-29 take it to clear. | emulated |
+| HR 724-849 | 0x1E (0x1C is still old) | new | Exception. | Not registers, but a read is answered with the content of the last reply; nothing is stored there. Exception again from 0x2A, in frames with a serial number. | emulated |
 | HR 1000-1020 | 0x2A (0x27 is still old) | new | Exception. | Arc-fault board settings: 1000-1050 readable, 1000 and 1020 written singly, 1004-1017 by func 0x10 with exactly 14 registers. 1020 default 1. | emulated |
 | HR 5000-5017 | 0x0E | new | A read and a write give an exception. | Per-pack battery percentages (5000-5015) and two more words (5016, 5017), written with func 0x10 at start 5000 (up to 16) and 5016 (up to 2). | emulated |
 | HR 40068, 40251-40717, 41064-41176 | 0x20 | new | Exception. | SunSpec maps, read in the plain RTU frame at 40000-41194 and written at these numbers (scattered, see served2.json). | emulated |
@@ -443,7 +442,6 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 263 | 0x26 | when it applies | A write is refused. | A write is acknowledged and does nothing. | emulated |
 | HR 264-266 | 0x27 | new | A write is acknowledged and does nothing; a read gives 0. | Date and time of the first start. A write is still ignored. | emulated |
 | HR 275-280 | 0x27 | when it applies | A write is refused. | A write is acknowledged and does nothing yet (279 and 280 refuse a low byte above 100). | emulated |
-| HR 724-849 | 0x1E (0x1C is still old) | new | Exception. | A read is answered with 0; nothing is stored there. Exception again from 0x2A, which answers 500-723 only. | emulated |
 | HR 1100-1115 | 0x27 | new | Exception. | Writes accepted at 1100-1110 and 1113-1115 but the numbers are not readable yet. Not saved. | emulated |
 | HR 1100-1116 | 0x2A (0x27 is still old) | new | Writable, not readable. | Also readable (1100-1199). Not saved. A debug console of the DSP (docs/75). | emulated |
 | HR 4127-4128 | 0x17 | when it applies | 0, 1 and 50 accepted. | These values are refused; the handler has a new body that needs a live measurement. | emulated |
@@ -459,7 +457,6 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 79 b8-15, 105, 148, 149, 185 | The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte. |
 | IR 80-84, 96-106 | new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that |
 | IR 24, 114, 170 | the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load |
-| IR 186-499 | the words that the holding-register serializer leaves behind per version weren't measured here |
 | HR 225 | The password of a protected page of the screen (docs/75). The comparison was run on 0x2A and read on 0x1B and 0x27. |
 | HR 231 | Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part. |
 | HR 236 | 1-255, default 1. The DSP uses it only with HR 204, in one product in its parser; what that product is for isn't traced. |

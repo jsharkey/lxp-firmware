@@ -5662,19 +5662,27 @@
     "12000XP": {
      "answer": "A normal reply with no data.",
      "proof": "emulated",
-     "firmware": "App 0x07"
+     "firmware": "App 0x03-0x07"
     },
     "18kPV": {
-     "open": "Not run yet."
+     "answer": "Exception 3.",
+     "proof": "emulated",
+     "firmware": "App 0x0A-0x2A"
     },
     "6000XP": {
-     "open": "Not run yet."
+     "answer": "A normal reply with no data.",
+     "proof": "emulated",
+     "firmware": "App 0x0A-0x15"
     },
     "XR 60": {
-     "open": "Not run yet."
+     "answer": "Exception 3.",
+     "proof": "emulated",
+     "firmware": "App 0x06-0x07"
     },
     "GridBOSS": {
-     "open": "Not run yet."
+     "answer": "Exception 3.",
+     "proof": "emulated",
+     "firmware": "App 0x11-0x16"
     }
    }
   },
@@ -5706,19 +5714,117 @@
     "12000XP": {
      "answer": "127. 128 gets exception 2. There is no rule about groups of 40.",
      "proof": "emulated",
+     "firmware": "App 0x03-0x07"
+    },
+    "18kPV": {
+     "answer": "127, and 40 from HR 5000 (39 on App 0x2A in dongle frames). More gets exception 3. App 0x0A and 0x0D have no such limit: they answer longer reads, with a byte count that has wrapped.",
+     "proof": "emulated",
+     "firmware": "App 0x0A-0x2A"
+    },
+    "6000XP": {
+     "answer": "127. 128 gets exception 2.",
+     "proof": "emulated",
+     "firmware": "App 0x0A-0x15"
+    },
+    "XR 60": {
+     "answer": "127. From HR 5000 it is 110 in dongle frames and 40 in standard ones. More gets exception 3.",
+     "proof": "emulated",
+     "firmware": "App 0x06-0x07"
+    },
+    "GridBOSS": {
+     "answer": "127 holding registers, 150 input registers, and 100 from IR 500 (App 0x13 and later). More gets exception 3. Stay at 127: above that the byte count in the reply wraps (150 registers say 44 bytes).",
+     "proof": "emulated",
+     "firmware": "App 0x11-0x16"
+    }
+   }
+  },
+  "unserved_registers": {
+   "question": "What does a read of a number that has no register return?",
+   "answers": {
+    "12000XP": {
+     "answer": "0, without an error. Only a holding-register read whose start plus count is 4095-4999 gets exception 2.",
+     "proof": "emulated",
      "firmware": "App 0x07"
     },
     "18kPV": {
-     "open": "Not run yet."
+     "answer": "It depends on the number. Up to 499 a read gives old buffer content: input registers after the last one served show the holding registers of the same numbers as last read, or 0. HR 5018-5039, and HR 724-849 on App 0x1E-0x27, show the content of the last reply. Most other numbers get exception 3.",
+     "proof": "emulated",
+     "firmware": "App 0x0E-0x2A"
     },
     "6000XP": {
-     "open": "Not run yet."
+     "answer": "0, without an error. Only a holding-register read whose start plus count is 4095-4999 gets exception 2.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
     },
     "XR 60": {
-     "open": "Not run yet."
+     "answer": "Old content of a buffer or of the last reply for IR 242-499 and for holding registers 354-499, 724-999, 1021-1049 and 5018-5099. Most other numbers get exception 3.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
     },
     "GridBOSS": {
-     "open": "Not run yet."
+     "answer": "Old content of a buffer or of the last reply for IR 132-499 and for the holding registers 323-4998 that aren't used. Input registers from 600 get exception 3.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "one_moment": {
+   "question": "Do all registers of one read come from the same moment?",
+   "answers": {
+    "12000XP": {
+     "answer": "Yes, as far as tasks go: none can run while a reply is built. Only the input bits in IR 125 and 126 are written by a timer interrupt. Values in two requests can be from different moments, so read both words of a long value in one request.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "Yes: no task can run while a reply is built. Values in two requests can be from different moments, so read both words of a long value in one request.",
+     "proof": "emulated",
+     "firmware": "App 0x1B"
+    },
+    "6000XP": {
+     "answer": "Yes: no task can run while a reply is built. Values in two requests can be from different moments, so read both words of a long value in one request.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "Yes: no task can run while a reply is built. Values in two requests can be from different moments, so read both words of a long value in one request.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "Not all. A timer interrupt writes the warning and fault words (IR 122-127) and some of IR 500-505, and it can run while a reply is built. The rest is from one moment.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "start_address": {
+   "question": "Can the start of a read change the values?",
+   "answers": {
+    "12000XP": {
+     "answer": "No. Every start and three counts give the same values.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "Yes, near 5000: a read that starts at 4874-4999 and runs past 5000 is answered with the content of the last reply (App 0x2A refuses it in dongle frames). From App 0x1E also in HR 500-723: start a read there only at 500 or 612, since other starts are ignored and return values from 500 or 612 on.",
+     "proof": "emulated",
+     "firmware": "App 0x1B and 0x1E-0x2A"
+    },
+    "6000XP": {
+     "answer": "No. Every start and three counts give the same values.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "Yes, near 5000: a read that starts below 5000 and runs past it can be answered with the content of the last reply. In HR 500-723 start a read only at 500 or 612: other starts are ignored and return values from 500 or 612 on.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "Yes, for input registers from 500: start the read at 500 or later. A read that starts lower and runs past 499 returns wrong values from there on.",
+     "proof": "emulated",
+     "firmware": "App 0x13-0x16"
     }
    }
   }
@@ -5757,7 +5863,16 @@
       "192": "PV and battery off-grid",
       "17": "bypass",
       "25": "PV charge and bypass"
-     }
+     },
+     "behavior": [
+      {
+       "on": 0,
+       "read_hazard": {
+        "stale": "the last state stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5771,7 +5886,16 @@
      "traced": true,
      "home": "area 2, PV line 1 V",
      "note": "The safety CPU's own sample, not the MPPT controller's reading.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "1-2",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5785,7 +5909,16 @@
      "traced": true,
      "home": "area 2, PV line 2 V",
      "note": "The safety CPU's own sample, not the MPPT controller's reading.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "1-2",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5799,7 +5932,16 @@
      "traced": true,
      "home": "area 4, battery V",
      "note": "Lithium with BMS link: the pack voltage as the battery sends it, in 0.1 V. It can be up to 0.1 V under the sum of the cells: the battery probably cuts it rather than rounding. Lead-acid: the inverter's own sample, as IR 107. No battery: 0. A parallel slave that shares a battery serves the master's.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 4,
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5814,7 +5956,17 @@
      "traced": true,
      "home": "area 4, battery %",
      "note": "Lead-acid: estimated from the battery voltage. No battery: 0.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 5,
+       "read_hazard": {
+        "delayed": "0 after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5828,7 +5980,17 @@
      "rating": "very high",
      "traced": true,
      "note": "Refreshed only on lithium with a BMS link. Otherwise it keeps its last value.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 5,
+       "read_hazard": {
+        "delayed": "0 after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5840,7 +6002,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "Sent by the safety CPU and copied unchanged. Reads 0 while the undocumented HR 18 isn't 0.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 6,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5854,7 +6025,16 @@
      "traced": true,
      "home": "area 2, PV line 1 W",
      "note": "Worked out from voltage and current.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-8",
+       "read_hazard": {
+        "stale": "the last power stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5868,7 +6048,16 @@
      "traced": true,
      "home": "area 2, PV line 2 W",
      "note": "Worked out from voltage and current.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-8",
+       "read_hazard": {
+        "stale": "the last power stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5896,7 +6085,16 @@
      "traced": true,
      "home": "area 4, battery W while discharging",
      "note": "From App 0x07 it reads 0 in bypass (state 0x11).",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 11,
+       "read_hazard": {
+        "stale": "the last power stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5910,7 +6108,16 @@
      "traced": true,
      "home": "area 6, grid V (grid branch)",
      "note": "The safety CPU's own sample.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "12-13",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5923,7 +6130,16 @@
      "rating": "high",
      "traced": true,
      "home": "area 6, V in the generator branch: the same RAM as IR 121",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "12-13",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5948,7 +6164,16 @@
      "traced": true,
      "home": "area 6, grid Hz (grid branch)",
      "note": "The safety CPU's own sample.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 15,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5962,7 +6187,16 @@
      "traced": true,
      "home_note": "user override: never on home; evidence alone: yes, area 6 flow-arrow choice",
      "note": "The positive half of one signed word, so it is 0 while Prec isn't.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 16,
+       "read_hazard": {
+        "stale": "the last power stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -5988,7 +6222,16 @@
      "decimals": 2,
      "rating": "medium",
      "note": "Moves in steps of 0.1 A. Leg L1 only: the same measurement as IR 546.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 18,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6016,7 +6259,16 @@
      "traced": true,
      "home": "area 5, EPS V",
      "note": "On-grid it reads a volt or two under the grid voltage.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "20-23",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6027,7 +6279,16 @@
      "decimals": 0,
      "rating": "high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "20-23",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6038,7 +6299,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "The upper 12 bits only. The low four hold a second status that nobody has explained.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "20-23",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6052,7 +6322,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 5, EPS Hz",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "20-23",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6120,7 +6399,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "28-29",
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6132,7 +6420,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "28-29",
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6145,7 +6442,16 @@
      "rating": "very high",
      "traced": true,
      "note": "Counted in states 0x04 and 0x10.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 31,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6184,7 +6490,16 @@
      "rating": "very high",
      "traced": true,
      "note": "Counted in states 0x08, 0x10, 0x19 and 0x40.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 34,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6224,7 +6539,16 @@
      "rating": "very high",
      "traced": true,
      "note": "Counted in states 0x04, 0x10, 0x11 and 0x19.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 37,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6236,7 +6560,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "38-39",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6248,7 +6581,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "38-39",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6260,7 +6602,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 40,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6272,7 +6623,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 42,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6284,7 +6644,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 46,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6320,7 +6689,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 52,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6357,7 +6735,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 58,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6640,7 +7027,16 @@
      "rating": "very high",
      "traced": true,
      "note": "The I/O board, T1 on the HMI and in the manual.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "65-66",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6653,7 +7049,16 @@
      "rating": "very high",
      "traced": true,
      "note": "The motherboard, T2 on the HMI and in the manual.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "65-66",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6828,7 +7233,16 @@
      "rating": "very high",
      "traced": true,
      "note": "The lower of the BMS's limit and HR 99. Lead-acid: HR 99, 144 or 149, by charge stage.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "83-84",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6841,7 +7255,16 @@
      "rating": "very high",
      "traced": true,
      "note": "Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included. Lead-acid: always 30.0 V.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "83-84",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6909,7 +7332,16 @@
      "unit": "bits",
      "rating": "medium",
      "note": "Matches what two real units showed.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 90,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6919,7 +7351,16 @@
      "unit": "bits",
      "rating": "medium",
      "note": "Matches what two real units showed.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 92,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6967,7 +7408,16 @@
      "rating": "very high",
      "traced": true,
      "note": "Lead-acid: the HR 147 setting.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 97,
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -6992,7 +7442,16 @@
      "rating": "high",
      "traced": true,
      "note": "The protection bits of the battery's 0x359 frame.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7005,7 +7464,16 @@
      "rating": "high",
      "traced": true,
      "note": "The alarm bits of the battery's 0x359 frame.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7018,7 +7486,16 @@
      "screen_decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7031,7 +7508,16 @@
      "screen_decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7043,7 +7529,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7055,7 +7550,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7068,7 +7572,16 @@
      "rating": "very high",
      "traced": true,
      "note": "The highest count of all packs.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 106,
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7081,7 +7594,16 @@
      "rating": "very high",
      "traced": true,
      "note": "Lead-acid: Vbat (IR 4) shows the same value.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 107,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7154,7 +7676,16 @@
      "rating": "very high",
      "traced": true,
      "note": "The negative half is IR 554.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-122",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7168,7 +7699,16 @@
      "traced": true,
      "home": "area 6, generator V (generator branch)",
      "note": "The same word as IR 13: the generator input shares the S-phase sense.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-122",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7182,7 +7722,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 6, generator Hz (generator branch)",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-122",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7202,7 +7751,16 @@
      "field": "StatusBytes",
      "unit": "bits",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 124,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7233,7 +7791,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-128",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7245,7 +7812,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-128",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7519,7 +8095,16 @@
      "rating": "medium",
      "override": "low",
      "note": "Not the house figure of the home screen, so don't publish it: the owner's decision. Peps plus the on-grid load, minus the AC-couple inflow.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 170,
+       "read_hazard": {
+        "stale": "the last power stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7540,7 +8125,16 @@
      "decimals": 1,
      "rating": "high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "193-196",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7552,7 +8146,16 @@
      "decimals": 1,
      "rating": "high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "193-196",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7564,7 +8167,16 @@
      "decimals": 1,
      "rating": "high",
      "note": "No screen shows it.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "193-196",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7576,7 +8188,16 @@
      "decimals": 1,
      "rating": "high",
      "note": "No screen shows it.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "193-196",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7876,7 +8497,16 @@
      ],
      "field": "EngineeringWord",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 523,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7892,7 +8522,16 @@
      "decimals": 0,
      "rating": "low",
      "note": "IR 525 is PV1, IR 526 PV2.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "525-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7903,7 +8542,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "525-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7914,7 +8562,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "525-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7925,7 +8582,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "525-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7936,7 +8602,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "525-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7950,7 +8625,16 @@
      ],
      "field": "EngineeringWord",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7961,7 +8645,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7972,7 +8665,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7983,7 +8685,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -7994,7 +8705,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8002,7 +8722,16 @@
      "words": 1,
      "field": "GridCtL1_raw",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8010,7 +8739,16 @@
      "words": 1,
      "field": "GridCtL2_raw",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8021,7 +8759,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8032,7 +8779,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8043,7 +8799,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8054,7 +8819,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8065,7 +8839,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8076,7 +8859,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8087,7 +8879,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8098,7 +8899,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8111,7 +8921,16 @@
      "field": "IpvInternal",
      "rating": "low",
      "note": "IR 550 is PV1, IR 551 PV2.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8119,7 +8938,16 @@
      "words": 1,
      "field": "IbusConverter",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8130,7 +8958,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8141,7 +8978,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8152,7 +8998,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8171,7 +9026,16 @@
      ],
      "field": "EngineeringWord",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 557,
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8180,7 +9044,16 @@
      "field": "PvInsulation",
      "rating": "low",
      "note": "Below 100, five times in a row, raises W020. 0 until a test has run, and only with ISO Enable on. At most 30000. Probably in kOhm.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 579,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8188,7 +9061,16 @@
      "words": 1,
      "field": "ChgCurrLimitBat",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "581-588",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8204,7 +9086,16 @@
      "decimals": 0,
      "rating": "low",
      "note": "IR 584 is L1, IR 585 L2.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "581-588",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8215,7 +9106,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "581-588",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8226,7 +9126,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "581-588",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8237,7 +9146,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "581-588",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8259,7 +9177,16 @@
      "words": 1,
      "field": "EngineeringWord",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "581-588",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8312,7 +9239,16 @@
      "decimals": 1,
      "rating": "high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8343,7 +9279,16 @@
      "decimals": 0,
      "rating": "high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "581-588",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -8871,7 +9816,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 5000,
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, a read of IR 5000 that follows one of IR 5001-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -14961,10 +15915,6 @@
       "why": "Uptime. The variable is the same; the counting wasn't run."
      },
      {
-      "reg": "IR 524",
-      "why": "Served as a constant without a variable. Only the value 0 was seen."
-     },
-     {
       "reg": "IR 589",
       "why": "Status word of the App with changed writers on every step. Not compared bit by bit with HMI and network running."
      },
@@ -14991,10 +15941,6 @@
      {
       "reg": "IR 125-126, 174",
       "why": "The bits are listed for App 0x07 (docs/71). IR 125 bit 15 is the generator charging window, whose settings HR 256-259 are new on 07, and IR 174 bit 8, new on 07, copies an input contact. The other bits agree in the runs but weren't compared one by one."
-     },
-     {
-      "reg": "IR 577-578",
-      "why": "Constants 27 and 0 on App 0x07. Older versions weren't run."
      },
      {
       "reg": "IR 14, 90-93, 532-535",
@@ -15849,7 +16795,16 @@
       "136": "PV charge and off-grid",
       "192": "PV and battery off-grid",
       "96": "off-grid with AC-coupled charging"
-     }
+     },
+     "behavior": [
+      {
+       "on": 0,
+       "read_hazard": {
+        "delayed": "0 after a start until the DSP's first frame, and 1 (fault) from 3 s without one"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15862,7 +16817,16 @@
      "rating": "very high",
      "traced": true,
      "home": "PV line 1 V, VP `5000`",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "1-3",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15875,7 +16839,16 @@
      "rating": "very high",
      "traced": true,
      "home": "PV line 2 V, VP `5001`",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "1-3",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15888,7 +16861,16 @@
      "rating": "very high",
      "traced": true,
      "home": "PV line 3 V, VP `500F`",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "1-3",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15902,7 +16884,16 @@
      "traced": true,
      "home": "battery V, VP `5013`",
      "note": "The LCD Menu Map describes the BMS and lead-acid split; the switch isn't traced.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 4,
+       "read_hazard": {
+        "stale": "with a lithium battery, the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15916,7 +16907,17 @@
      "rating": "very high",
      "traced": true,
      "home": "battery %, VP `5012`; SOC icon VP `5015`",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 5,
+       "read_hazard": {
+        "delayed": "0 after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15929,7 +16930,17 @@
      "decimals": 0,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 5,
+       "read_hazard": {
+        "delayed": "0 after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15942,7 +16953,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "Bit 0 GFCI module fault (W024), bit 1 hardware over-current (E022), bit 5 bus short circuit (E014). These three show only here, not in IR 60-63, and the unit then looks like it is in standby. Bits 2-4: a hardware trip input 1-3 shut the output off, only with DSP 0x09-0x10.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 6,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15955,7 +16975,16 @@
      "rating": "high",
      "traced": true,
      "note": "Listed as Run Trace on the screen (Data > Other).",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 6,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15969,7 +16998,16 @@
      "traced": true,
      "home": "PV line 1 W, VP `5002`",
      "note": "A negative value reads as 65535.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-11",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15983,7 +17021,16 @@
      "traced": true,
      "home": "PV line 2 W, VP `5003`",
      "note": "A negative value reads as 65535.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-11",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -15996,7 +17043,16 @@
      "rating": "very high",
      "traced": true,
      "home": "PV line 3 W, VP `5021`",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-11",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16010,7 +17066,16 @@
      "traced": true,
      "home": "battery W, VP `5018`",
      "note": "Non-zero only in states that charge.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-11",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16024,7 +17089,16 @@
      "traced": true,
      "home": "battery W, VP `5018`",
      "note": "Non-zero only in states that discharge.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-11",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16037,7 +17111,16 @@
      "rating": "very high",
      "traced": true,
      "home": "grid V, VP `5034`",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "12-15",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16049,7 +17132,16 @@
      "decimals": 0,
      "rating": "high",
      "note": "The last reason why the battery wasn't allowed to discharge, which the LCD shows as two digits. The high byte is the last reason why it wasn't allowed to charge. Neither is cleared when the reason has gone. Discharge: 1 not permitted, 2 the battery voltage reading collapsed (under about 4 V), 3 the battery converter's DC bus reading is over 20 V above the main one, 4 at start-up the DC bus wasn't 6 times the battery voltage, 5 the on-grid cut-off. Charge: 1 not permitted, 2 as discharge 4, 4 battery over 61.0 V. Before App 0x17 the two bytes are the other way round.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "12-15",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16060,7 +17152,16 @@
      "decimals": 0,
      "rating": "high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "12-15",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16073,7 +17174,16 @@
      "rating": "very high",
      "traced": true,
      "home": "grid Hz, VP `5035`",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "12-15",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16087,7 +17197,16 @@
      "traced": true,
      "home_note": "user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`",
      "note": "Non-zero only in states that invert.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "16-17",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16101,7 +17220,16 @@
      "traced": true,
      "home_note": "user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`",
      "note": "Non-zero only in states that charge from AC.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "16-17",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16113,7 +17241,16 @@
      "decimals": 2,
      "rating": "medium",
      "note": "Leg 1 on split phase. The firmware multiplies it by the grid voltage (IR 12) to get the apparent power, which confirms the scale.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "18-22",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16124,7 +17261,16 @@
      "decimals": 3,
      "rating": "low",
      "note": "Not a measurement: the DSP sends a fixed 2000 from version 0x0E on. Only DSP 0x09 sends a real value, the power factor it was told to keep.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "18-22",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16137,7 +17283,16 @@
      "rating": "very high",
      "traced": true,
      "home": "UPS V, VP `505B`",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "18-22",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16148,7 +17303,16 @@
      "decimals": 0,
      "rating": "high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "18-22",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16159,7 +17323,16 @@
      "decimals": 0,
      "rating": "high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "18-22",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16186,7 +17359,16 @@
      "traced": true,
      "home": "UPS W, VP `505F`",
      "note": "From App 0x1E, on the parallel master or with a GridBOSS: the group load divided by the number of units.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "24-25",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16198,7 +17380,16 @@
      "decimals": 0,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "24-25",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16212,7 +17403,16 @@
      "traced": true,
      "home": "grid W, VP `503A`",
      "note": "From App 0x26, with HR 1 bit 0 on and bit 3 off: the mean of the last 100 samples, and 0 until there are 100.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "26-27",
+       "read_hazard": {
+        "stale": "with an external meter (HR 1 bit 0 = 0) the last value stays when the meter goes silent, and reads 0 after about 13 s, with IR 62 bit 3"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16226,7 +17426,16 @@
      "traced": true,
      "home": "grid W, VP `503A`",
      "note": "From App 0x26 averaged like IR 26.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "26-27",
+       "read_hazard": {
+        "stale": "with an external meter (HR 1 bit 0 = 0) the last value stays when the meter goes silent, and reads 0 after about 13 s, with IR 62 bit 3"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16371,7 +17580,16 @@
      "rating": "very high",
      "traced": true,
      "note": "In the state the emulator boots in, the same RAM feeds the LCD's VbusN.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "38-39",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16383,7 +17601,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "38-39",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16803,7 +18030,16 @@
      "rating": "high",
      "traced": true,
      "note": "The LCD's T0: the low-voltage (BDC) board.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16816,7 +18052,16 @@
      "rating": "high",
      "traced": true,
      "note": "The LCD's T1: the transformer, BDC(TF).",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16829,7 +18074,16 @@
      "rating": "high",
      "traced": true,
      "note": "The LCD's T2: the inverter board.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16842,7 +18096,16 @@
      "traced": true,
      "when": "the firmware is older than FAAB-26xx (HR 9 high byte below 0x26)",
      "note": "Newer firmware has this count at IR 151.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -16855,7 +18118,16 @@
      "rating": "medium",
      "when": "the firmware is FAAB-26xx or newer (HR 9 high byte 0x26 and up)",
      "note": "Reads a constant 5 with lithium, unless the brand is 17 or 21: no temperature arrives, and the firmware adds 5. With lead-acid it is the battery temperature probe.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17120,7 +18392,17 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "81-84",
+       "read_hazard": {
+        "delayed": "defaults (IR 81-82 66.0 A, IR 83 53.5 V, IR 84 40.0 V with blank settings) from a few seconds after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17132,7 +18414,17 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "81-84",
+       "read_hazard": {
+        "delayed": "defaults (IR 81-82 66.0 A, IR 83 53.5 V, IR 84 40.0 V with blank settings) from a few seconds after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17145,7 +18437,17 @@
      "rating": "very high",
      "traced": true,
      "note": "From App 0x26, with lead-acid: the charge voltage in use.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "81-84",
+       "read_hazard": {
+        "delayed": "defaults (IR 81-82 66.0 A, IR 83 53.5 V, IR 84 40.0 V with blank settings) from a few seconds after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17157,7 +18459,17 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "81-84",
+       "read_hazard": {
+        "delayed": "defaults (IR 81-82 66.0 A, IR 83 53.5 V, IR 84 40.0 V with blank settings) from a few seconds after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17302,7 +18614,16 @@
      "decimals": 0,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "97-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17314,7 +18635,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "97-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17326,7 +18656,16 @@
      "decimals": 0,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "97-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17338,7 +18677,16 @@
      "decimals": 0,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "97-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17350,7 +18698,16 @@
      "decimals": 3,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "97-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17362,7 +18719,16 @@
      "decimals": 3,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "97-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17374,7 +18740,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "97-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17386,7 +18761,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "97-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17423,7 +18807,16 @@
      "rating": "very high",
      "traced": true,
      "note": "From App 0x13. Before, it is packed status bits.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 106,
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17435,7 +18828,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "107-108",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17448,7 +18850,16 @@
      "rating": "high",
      "traced": true,
      "note": "The LCD's T3: the high-voltage DC board, BDC(H).",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "107-108",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17466,7 +18877,16 @@
      "values": {
       "1": "master",
       "2": "slave"
-     }
+     },
+     "behavior": [
+      {
+       "on": 113,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17485,7 +18905,16 @@
       "1": "U or R",
       "2": "V or S",
       "3": "W or T"
-     }
+     },
+     "behavior": [
+      {
+       "on": 113,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17500,7 +18929,16 @@
      "traced": true,
      "home": "parallel box `Pnum`",
      "note": "The manual allows up to 10 units.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 113,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17536,7 +18974,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-123",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17549,7 +18996,16 @@
      "rating": "very high",
      "traced": true,
      "note": "From App 0x21, with the generator as AC input and HR 110 bit 2 on: the grid input's value.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-123",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17562,7 +19018,16 @@
      "rating": "very high",
      "traced": true,
      "note": "From App 0x21, with the generator as AC input and HR 110 bit 2 on: the grid input's value.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-123",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17575,7 +19040,16 @@
      "rating": "high",
      "home": "grid-block W, VP `503A`, while the AC input is a generator; `Pgen` W, VP `5056`, while AC couple is enabled",
      "note": "The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven. From App 0x1F only inbound power; outbound goes to IR 232.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-123",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17611,7 +19085,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-130",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17623,7 +19106,16 @@
      "decimals": 1,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-130",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17635,7 +19127,16 @@
      "decimals": 0,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-130",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17647,7 +19148,16 @@
      "decimals": 0,
      "rating": "very high",
      "traced": true,
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-130",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17744,7 +19254,16 @@
      "rating": "high",
      "traced": true,
      "note": "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17757,7 +19276,16 @@
      "rating": "high",
      "traced": true,
      "note": "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17772,7 +19300,16 @@
       "unit": "medium"
      },
      "note": "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17787,7 +19324,16 @@
       "unit": "medium"
      },
      "note": "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17797,7 +19343,16 @@
      "rating": "high",
      "traced": true,
      "note": "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17810,7 +19365,16 @@
      "rating": "high",
      "traced": true,
      "note": "Only from App 0x17: 0 on 0x0D-0x16, and something else on 0x0A.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -17823,7 +19387,16 @@
      "rating": "low",
      "unconfirmed": true,
      "note": "The name is true only on App 0x0A. From App 0x17 it is internal DSP flags, and from DSP 0x20 a counter of changes on one input pin. 0 on App 0x0D-0x16.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18021,7 +19594,16 @@
      "decimals": 0,
      "rating": "high",
      "note": "The LCD shows it on the alarm page while W028 is active. From App 0x18; 0 before.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 175,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18039,7 +19621,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18057,7 +19648,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "Bits: 1 overvoltage, 3 hot, 4 cold, 7 discharge current high, 8 charge current high, 11 pack not answering (newer packs). Newer EG4 packs set bit 2 together with bit 1 on overvoltage, and no EG4 pack reports undervoltage. On older packs a voltage warning also sets bit 3.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18075,7 +19675,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18092,7 +19701,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "medium",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18109,7 +19727,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "medium",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18126,7 +19753,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "medium",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18143,7 +19779,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "medium",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18160,7 +19805,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "medium",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18177,7 +19831,16 @@
      "scale": 0.01,
      "decimals": 2,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18194,7 +19857,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18211,7 +19883,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18228,7 +19909,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18245,7 +19935,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18262,7 +19961,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18279,7 +19987,16 @@
      "scale": 0.001,
      "decimals": 3,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18296,7 +20013,16 @@
      "scale": 0.001,
      "decimals": 3,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18312,7 +20038,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18328,7 +20063,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18344,7 +20088,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -18359,7 +20112,16 @@
      "field": "PackName",
      "unit": "ASCII",
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -26276,7 +28038,7 @@
        "write": "0-6000"
       },
       "used_with": "HR 1 bits 1-2 = 1",
-      "note": "Phases A, B and C. Write HR 248-251 together with function 0x10. The inverter passes them on to the meter and answers with an error until the meter has taken them, so send the same write again. A read gives 0."
+      "note": "Phases A, B and C. Write HR 248-251 together with function 0x10. The inverter passes them on to the meter and answers with an error until the meter has taken them, so send the same write again. To read them, start the read exactly at HR 248: the first read gets no reply while the inverter asks the meter, and a later one returns the meter's values once, or exception 3 if the meter failed. Any other start reads 0."
      },
      {
       "space": "HR",
@@ -26292,7 +28054,7 @@
        "write": "32-39"
       },
       "used_with": "HR 1 bits 1-2 = 1",
-      "note": "Bits 0-2 are phases A-C, and bit 5 must be set, so 32 to 39. Written together with HR 248-250. A read gives 0."
+      "note": "Bits 0-2 are phases A-C, and bit 5 must be set, so 32 to 39. Written together with HR 248-250, and read like them."
      },
      {
       "space": "HR",
@@ -27520,7 +29282,7 @@
        "write": "0-120"
       },
       "needs": "HR 233 bit 3",
-      "note": "One copy per day, Monday first. Write the 8 registers of a day together with function 0x10. ⚠️ A read gives another order: each field for all 7 days in turn."
+      "note": "One copy per day, Monday first. Write the 8 registers of a day together with function 0x10. ⚠️ A read gives another order: each field for all 7 days in turn. Start a read only at HR 500 or 612, with up to 112 registers: with a serial number in the request, any other start is ignored and the values from 500 or 612 come back."
      },
      {
       "space": "HR",
@@ -28191,7 +29953,7 @@
        "write": "0-120"
       },
       "needs": "HR 233 bit 3",
-      "note": "One copy per day, Monday first. Write the 8 registers of a day together with function 0x10. ⚠️ A read gives another order: each field for all 7 days in turn."
+      "note": "One copy per day, Monday first. Write the 8 registers of a day together with function 0x10. ⚠️ A read gives another order: each field for all 7 days in turn. Start a read as for HR 500."
      },
      {
       "space": "HR",
@@ -29610,10 +31372,6 @@
      {
       "reg": "IR 24, 114, 170",
       "why": "the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load"
-     },
-     {
-      "reg": "IR 186-499",
-      "why": "the words that the holding-register serializer leaves behind per version weren't measured here"
      },
      {
       "reg": "HR 225",
@@ -32499,8 +34257,8 @@
       "at": 30,
       "kind": "added",
       "before": "Exception.",
-      "now": "A read is answered with 0; nothing is stored there. Exception again from 0x2A, which answers 500-723 only.",
-      "client": false,
+      "now": "Not registers, but a read is answered with the content of the last reply; nothing is stored there. Exception again from 0x2A, in frames with a serial number.",
+      "client": true,
       "proof": "emulated"
      },
      {
@@ -32620,7 +34378,16 @@
       "192": "PV and battery off-grid",
       "17": "bypass",
       "25": "PV charge and bypass"
-     }
+     },
+     "behavior": [
+      {
+       "on": 0,
+       "read_hazard": {
+        "stale": "the last state stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32633,7 +34400,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 2 (PV), page 1; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "1-3",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32646,7 +34422,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 2 (PV), page 2; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "1-3",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32658,7 +34443,16 @@
      "decimals": 1,
      "rating": "low",
      "note": "There is no third PV input.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "1-3",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32672,7 +34466,16 @@
      "traced": true,
      "home": "area 3 (battery), page 1; LCD traced",
      "note": "The switch by battery type isn't traced.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 4,
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32686,7 +34489,17 @@
      "rating": "very high",
      "traced": true,
      "home": "area 3 (battery), page 2; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 5,
+       "read_hazard": {
+        "delayed": "0 after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32698,7 +34511,17 @@
      "scale": 1,
      "decimals": 0,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 5,
+       "read_hazard": {
+        "delayed": "0 after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32710,7 +34533,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "The same value as the 12000XP from the same inputs.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 6,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32762,7 +34594,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 3 (battery), page 3; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 11,
+       "read_hazard": {
+        "stale": "the last power stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32775,7 +34616,16 @@
      "rating": "very high",
      "traced": "per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`)",
      "note": "The LCD shows only the two legs (IR 193 and 194).",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "12-13",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32787,7 +34637,16 @@
      "decimals": 1,
      "rating": "high",
      "home_note": "LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "12-13",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32811,7 +34670,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 8 (grid/generator), page 3; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 15,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32822,7 +34690,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 16,
+       "read_hazard": {
+        "stale": "the last power stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32845,7 +34722,16 @@
      "decimals": 2,
      "rating": "medium",
      "note": "Moves in steps of 0.1 A. Leg L1 only: the same measurement as IR 546.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 18,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32858,7 +34744,16 @@
      "rating": "very high",
      "traced": "per-leg rule: IR 127 + IR 128 (`UPS1`/`UPS2 V`, LCD area 5, 6000XP manual p.38; UPS = EPS) equal IR 20 within 0.46% on the real-unit captures (`tools/parity6k.py legs`)",
      "note": "The LCD shows only the two legs (IR 127 and 128).",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "20-23",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32868,7 +34763,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "20-23",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32879,7 +34783,16 @@
      "decimals": 0,
      "rating": "low",
      "note": "The upper 12 bits only. The low four are the access level that unlocks settings 26-29, 31 and 32 on the screen at 2 or more.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "20-23",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32893,7 +34806,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 5 (UPS), page 2; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "20-23",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -32980,7 +34902,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 31,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33013,7 +34944,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 34,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33049,7 +34989,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 8 (grid/generator), page 8; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 37,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33060,7 +35009,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "38-39",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33071,7 +35029,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "38-39",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33108,7 +35075,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 46,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33141,7 +35117,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 52,
+       "read_hazard": {
+        "stale": "goes on counting at the last power when the DSP is silent, for as long as that lasts"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33220,7 +35205,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "0 or -25 without a reading isn't a real temperature.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33232,7 +35226,16 @@
      "decimals": 0,
      "rating": "very high",
      "note": "Plays the same role as the 12000XP's. The sensor itself isn't proven.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33244,7 +35247,16 @@
      "decimals": 0,
      "rating": "very high",
      "note": "Plays the same role as the 12000XP's. The sensor itself isn't proven.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33256,7 +35268,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "0 or -25 without a reading isn't a real temperature.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33423,7 +35444,16 @@
      "decimals": 1,
      "rating": "very high",
      "note": "The lower of the BMS's limit and HR 99.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "83-84",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33435,7 +35465,16 @@
      "decimals": 1,
      "rating": "very high",
      "note": "Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "83-84",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33503,7 +35542,16 @@
      "unit": "bits",
      "rating": "medium",
      "note": "The same bits as on the 12000XP.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 90,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33513,7 +35561,16 @@
      "unit": "bits",
      "rating": "medium",
      "note": "The same bits as on the 12000XP.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 92,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33573,7 +35630,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 3 (battery), page 4; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 97,
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33602,7 +35668,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33613,7 +35688,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33624,7 +35708,16 @@
      "scale": 0.001,
      "decimals": 3,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33635,7 +35728,16 @@
      "scale": 0.001,
      "decimals": 3,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33646,7 +35748,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33657,7 +35768,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33668,7 +35788,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 105,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33679,7 +35808,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 106,
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 70 s after the last battery frame (60 s for CAN, then a try on RS485)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33690,7 +35828,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 107,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33765,7 +35912,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "very high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-122",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33778,7 +35934,16 @@
      "rating": "very high",
      "home_note": "LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM",
      "note": "The same RAM as IR 13. Which leg or line it is isn't traced.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-122",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33792,7 +35957,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 8 (grid/generator), page 6; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-122",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33812,7 +35986,16 @@
      "field": "StatusBytes",
      "unit": "bits",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 124,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33844,7 +36027,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 5 (UPS), page 1; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-128",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -33857,7 +36049,16 @@
      "rating": "very high",
      "traced": true,
      "home": "area 5 (UPS), page 4; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-128",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34129,7 +36330,16 @@
      "decimals": 0,
      "rating": "low",
      "note": "Served as on the 12000XP.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 170,
+       "read_hazard": {
+        "stale": "the last power stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34150,7 +36360,16 @@
      "rating": "high",
      "traced": true,
      "home": "area 8 (grid/generator), page 1; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "193-196",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34163,7 +36382,16 @@
      "rating": "high",
      "traced": true,
      "home": "area 8 (grid/generator), page 2; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "193-196",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34176,7 +36404,16 @@
      "rating": "high",
      "traced": true,
      "home": "area 8 (grid/generator), page 4; Gen1 V; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "193-196",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34189,7 +36426,16 @@
      "rating": "high",
      "traced": true,
      "home": "area 8 (grid/generator), page 5; Gen2 V; LCD traced",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "193-196",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34495,7 +36741,16 @@
      "field": "PvControllerWord",
      "rating": "low",
      "note": "Target voltage of PV1 and PV2, 0.1 V.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "521-522",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34513,7 +36768,16 @@
      "field": "PvControllerWord",
      "rating": "low",
      "note": "Reason of its last stop.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "524-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34529,7 +36793,16 @@
      "decimals": 0,
      "rating": "low",
      "note": "IR 525 is PV1, IR 526 PV2.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "524-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34540,7 +36813,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "524-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34551,7 +36833,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "524-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34562,7 +36853,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "524-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34578,7 +36878,16 @@
      ],
      "field": "EngineeringWord",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "524-530",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34589,7 +36898,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34600,7 +36918,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34611,7 +36938,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34622,7 +36958,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34630,7 +36975,16 @@
      "words": 1,
      "field": "GridCtL1_raw",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34638,7 +36992,16 @@
      "words": 1,
      "field": "GridCtL2_raw",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34646,7 +37009,16 @@
      "words": 1,
      "field": "EngineeringWord",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34657,7 +37029,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34668,7 +37049,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34679,7 +37069,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34690,7 +37089,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34701,7 +37109,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34712,7 +37129,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34723,7 +37149,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34736,7 +37171,16 @@
      "field": "IpvInternal",
      "rating": "low",
      "note": "IR 550 is PV1, IR 551 PV2.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34744,7 +37188,16 @@
      "words": 1,
      "field": "IbusConverter",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34755,7 +37208,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34773,7 +37235,16 @@
      ],
      "field": "EngineeringWord",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34786,7 +37257,16 @@
      "field": "PvControllerWord",
      "rating": "low",
      "note": "Internal flags.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "577-580",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34795,7 +37275,16 @@
      "field": "PvInsulation",
      "rating": "low",
      "note": "Below 100, five times in a row, raises W020. 0 until a test has run, and only with ISO Enable on. At most 30000. Probably in kOhm.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "577-580",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34803,7 +37292,16 @@
      "words": 1,
      "field": "PvInsulationRaw",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "577-580",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34828,7 +37326,16 @@
      "field": "PvControllerWord",
      "rating": "low",
      "note": "A variant byte, meaning open.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 588,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34863,7 +37370,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "532-556",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -34893,7 +37409,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 582,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -35422,7 +37947,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "Bits: 1 overvoltage, 2 undervoltage, 3 too hot, 4 too cold, 7 discharge current too high, 8 charge current too high, 11 battery fault. Older EG4 packs never report undervoltage or a fault here.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 5000,
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, a read of IR 5000 that follows one of IR 5001-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42403,7 +44937,16 @@
       "128": "PV off-grid",
       "136": "PV charge and off-grid",
       "192": "PV and battery off-grid"
-     }
+     },
+     "behavior": [
+      {
+       "on": 0,
+       "read_hazard": {
+        "delayed": "0 after a start until the DSP's first frame, and 1 (fault) from 3 s without one"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42414,7 +44957,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "1-3",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42425,7 +44977,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "1-3",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42436,7 +44997,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "1-3",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42447,7 +45017,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 4,
+       "read_hazard": {
+        "stale": "with a lithium battery, the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42459,7 +45038,17 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 5,
+       "read_hazard": {
+        "delayed": "0 after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42471,7 +45060,17 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 5,
+       "read_hazard": {
+        "delayed": "0 after a start until the battery's first frame",
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42482,7 +45081,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 6,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42493,7 +45101,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-11",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42504,7 +45121,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-11",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42515,7 +45141,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-11",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42526,7 +45161,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-11",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42537,7 +45181,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "7-11",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42548,7 +45201,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "12-15",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42557,7 +45219,16 @@
      "field": "NoDisChgReason",
      "rating": "low",
      "note": "Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file. 0 = none since the start. It keeps the last reason after charging or discharging is allowed again.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "12-15",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42569,7 +45240,16 @@
      "decimals": 0,
      "rating": "low",
      "note": "Counts moves between grid and off-grid running.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "12-15",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42580,7 +45260,16 @@
      "scale": 0.01,
      "decimals": 2,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "12-15",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42591,7 +45280,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "16-17",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42602,7 +45300,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "16-17",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42613,7 +45320,16 @@
      "scale": 0.01,
      "decimals": 2,
      "rating": "medium",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "18-22",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42623,7 +45339,16 @@
      "scale": 0.001,
      "decimals": 3,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "18-22",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42634,7 +45359,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "18-22",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42643,7 +45377,16 @@
      "field": "ExitReason1",
      "rating": "low",
      "note": "Four 4-bit codes, one for each of four on-grid states: why the unit last left it. 1 = stop ordered, 2 = fault, 3 = over-current or parallel stop, 7 or 8 = grid lost.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "18-22",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42652,7 +45395,16 @@
      "field": "ExitReason2",
      "rating": "low",
      "note": "Bits 4-7: why it last left charging from the grid (6 = AC charge no longer wanted, 4 or 5 = charging no longer allowed). Bits 12-15: off-grid states. The rest stays 0.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "18-22",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42675,7 +45427,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "24-25",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42686,7 +45447,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "24-25",
+       "read_hazard": {
+        "stale": "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42697,7 +45467,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "26-27",
+       "read_hazard": {
+        "stale": "with an external meter (HR 1 bit 0 = 0) the last value stays when the meter goes silent, and reads 0 after about 13 s, with IR 62 bit 3"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42708,7 +45487,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "26-27",
+       "read_hazard": {
+        "stale": "with an external meter (HR 1 bit 0 = 0) the last value stays when the meter goes silent, and reads 0 after about 13 s, with IR 62 bit 3"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42829,7 +45617,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "38-39",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -42840,7 +45637,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "38-39",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43221,7 +46027,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43232,7 +46047,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43244,7 +46068,16 @@
      "decimals": 0,
      "rating": "high",
      "note": "It drives the cooling fan like the other three. Which part it measures isn't known.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43255,7 +46088,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "64-67",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43512,7 +46354,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "81-84",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43523,7 +46374,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "81-84",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43534,7 +46394,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "81-84",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43546,7 +46415,16 @@
      "decimals": 1,
      "rating": "high",
      "note": "Filled in for battery brands 0 and 21.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "81-84",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43693,7 +46571,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 97,
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43716,7 +46603,16 @@
      "decimals": 0,
      "rating": "high",
      "note": "The protection bits of the battery's 0x359 frame.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43728,7 +46624,16 @@
      "decimals": 0,
      "rating": "high",
      "note": "The alarm bits of the battery's 0x359 frame.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43739,7 +46644,16 @@
      "scale": 0.001,
      "decimals": 3,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43750,7 +46664,16 @@
      "scale": 0.001,
      "decimals": 3,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43761,7 +46684,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43772,7 +46704,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "99-104",
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43793,7 +46734,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 106,
+       "read_hazard": {
+        "stale": "the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70)"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43804,7 +46754,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "107-108",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43815,7 +46774,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "107-108",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43832,7 +46800,16 @@
      "values": {
       "1": "master or single unit",
       "2": "slave"
-     }
+     },
+     "behavior": [
+      {
+       "on": 113,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43849,7 +46826,16 @@
       "1": "U or R",
       "2": "V or S",
       "3": "W or T"
-     }
+     },
+     "behavior": [
+      {
+       "on": 113,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43862,7 +46848,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "1 to 16: this unit plus the others it hears.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 113,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43894,7 +46889,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-123",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43905,7 +46909,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-123",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43916,7 +46929,16 @@
      "scale": 0.01,
      "decimals": 2,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-123",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43928,7 +46950,16 @@
      "decimals": 0,
      "rating": "high",
      "note": "The power that the generator energy counters add up.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "120-123",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43963,7 +46994,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-130",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43974,7 +47014,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-130",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43985,7 +47034,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-130",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -43996,7 +47054,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "127-130",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44105,7 +47172,16 @@
       "name": "low",
       "unit": "medium"
      },
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44119,7 +47195,16 @@
       "name": "low",
       "unit": "medium"
      },
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44130,7 +47215,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44141,7 +47235,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44149,7 +47252,16 @@
      "words": 1,
      "field": "LimitReason",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44157,7 +47269,16 @@
      "words": 1,
      "field": "StatusPre_SubStatus",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44168,7 +47289,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "140-146",
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44176,7 +47306,16 @@
      "words": 1,
      "field": "RelayGridReason",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 148,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44200,7 +47339,16 @@
      "words": 1,
      "field": "ParallelStartReason",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 151,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44238,7 +47386,16 @@
       "unit": "medium"
      },
      "note": "The energy counter IR 171 adds it up in every state. Reads 0 up to 100 W.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 170,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44288,7 +47445,16 @@
      "decimals": 0,
      "rating": "low",
      "note": "Runs only while warning 28 is set.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 175,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44300,7 +47466,16 @@
      "decimals": 0,
      "rating": "medium",
      "note": "The power flowing out of the generator port. It shows with Smart Load off too, so check IR 77 bit 4 first.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": 232,
+       "read_hazard": {
+        "stale": "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44314,7 +47489,16 @@
      ],
      "field": "PackProtection",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44328,7 +47512,16 @@
      ],
      "field": "PackAlarm",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44343,7 +47536,16 @@
      "field": "PackStatus",
      "rating": "low",
      "note": "Newer EG4 packs always send 0xC0 in the high byte and a communication state in the low byte, not a pack count.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44360,7 +47562,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44377,7 +47588,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "medium",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44394,7 +47614,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "medium",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44408,7 +47637,16 @@
      ],
      "field": "PackMaxDischgCurr",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44422,7 +47660,16 @@
      ],
      "field": "PackDischgCutVolt",
      "rating": "low",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44439,7 +47686,16 @@
      "scale": 0.01,
      "decimals": 2,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44456,7 +47712,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44473,7 +47738,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44490,7 +47764,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44507,7 +47790,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44524,7 +47816,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44541,7 +47842,16 @@
      "scale": 0.001,
      "decimals": 3,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44558,7 +47868,16 @@
      "scale": 0.001,
      "decimals": 3,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44574,7 +47893,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44590,7 +47918,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44606,7 +47943,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -44621,7 +47967,16 @@
      "field": "PackName",
      "unit": "ASCII",
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "5000-5019",
+       "read_hazard": {
+        "changes_state": "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -52178,7 +55533,16 @@
       ]
      },
      "note": "The bit is the W number of manual v2.0.8. topics/gridboss-status.md says how each bit was traced.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": 124,
+       "read_hazard": {
+        "split": "a timer interrupt writes the warning word even inside one request"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -52760,7 +56124,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "580-582",
+       "read_hazard": {
+        "stale": "the inverter's last value stays when its CAN frames stop; IR 577 = 2 and the W000 flag come after 801 passes of its task without a frame"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -52771,7 +56144,16 @@
      "scale": 0.1,
      "decimals": 1,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "580-582",
+       "read_hazard": {
+        "stale": "the inverter's last value stays when its CAN frames stop; IR 577 = 2 and the W000 flag come after 801 passes of its task without a frame"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",
@@ -52782,7 +56164,16 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "580-582",
+       "read_hazard": {
+        "stale": "the inverter's last value stays when its CAN frames stop; IR 577 = 2 and the W000 flag come after 801 passes of its task without a frame"
+       },
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "IR",

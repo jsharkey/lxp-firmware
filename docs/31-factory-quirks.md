@@ -660,7 +660,8 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   (docs/39 T06b).
 - **Our firmware:** an 18kPV build needs the override to match the LCD and the LEDs. The 12000XP build
   keeps the pass-through.
-- **Status:** static trace; not emulated end to end (the frame task blocks on its UART).
+- **Status:** confirmed in emulation, end to end: with the DSP's port silent, the frame task itself ran 101 empty passes of 30 ms, then set IR 60 bit 0 and IR 0 = 1.
+  App `0x2A` and the XR 60 (App `0x07`) do the same. The DSP's measurements keep their last values; the powers read 0.
 
 ## Q23 — 12000XP IR 22 splices a second status byte into ExitReason2's low nibble
 
@@ -1265,4 +1266,57 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated save and cold start on all 6000XP and 12000XP images: HR 176 = 30 and HR 177 = 5000 come back as 90 and 7370 on `0x12` only.
 - **Effect:** a limit set for a small generator or a weak grid connection is silently gone after a restart.
 - **Verdict:** a bug, fixed in App `0x14`. On `0x12`, write both again after each restart.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q72 — 18kPV and XR 60: a read inside HR 500-723 starts at 500 or 612, whatever start was asked for
+
+- **What:** in requests with a serial number, a read that starts anywhere in 501-611 is answered with the values from HR 500 on, and one that starts in 613-722 with those from HR 612 on. There is no error.
+- **Versions:** 18kPV from App `0x1E`, XR 60 App `0x06` and `0x07`.
+- **Expected:** the values of the registers that were asked for.
+- **Evidence:** emulated on all of these images: each register marked, every start with 1 and 10 registers.
+- **Verdict:** a bug. A client should read 500-611 and 612-723 as whole blocks.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q73 — 18kPV and XR 60: a read that starts at HR 248 gets no reply the first time
+
+- **What:** with HR 1 bits 1-2 = 1 (WattNode meter), a read that starts exactly at HR 248 gets no reply and starts a query to the meter. A later one returns the meter's four values once, or exception 3 if the query failed.
+  A read from HR 247 or lower returns 0 for the same registers and asks nothing.
+- **Versions:** 18kPV App `0x1E` to `0x2A`, XR 60.
+- **Expected:** a reply to every read, and the same value from every start.
+- **Evidence:** emulated on all of these images. The meter's answer was put in RAM; no meter was emulated.
+- **Verdict:** odd on purpose, it seems. A client that counts a missing reply as a lost link shouldn't start a read there.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q74 — 18kPV and XR 60: a read across register 5000 returns the previous reply's data
+
+- **What:** a read that starts below 5000 and runs past it is accepted, and carries whatever the reply buffer held before, also for registers that exist. Input and holding registers alike.
+- **Versions:** 18kPV from App `0x0E`, XR 60 `0x06` and `0x07`. App `0x2A` refuses it when the request has a serial number.
+- **Expected:** exception 3, or the right values.
+- **Evidence:** emulated on all of these images, and on the XR 60 repeated with a second program: after a read of HR 0-39, a read of 10 registers from 4995 returned HR 0-9.
+- **Verdict:** a bug. A client should start a new read at 5000.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q75 — GridBOSS: long input reads come back with a wrong length, or wrong data past 499
+
+- **What:** up to 150 input registers are accepted, but the byte count has only 8 bits, so 150 registers say 44 bytes. On App `0x13` to `0x16` a read that starts below 500 and runs past 499 returns old or shifted data from IR 500 on.
+- **Expected:** exception 3 above 127 registers, and a register's own value from every start. 18kPV App `0x0A` and `0x0D` have no limit at all and wrap the same way.
+- **Evidence:** emulated on all four images, with every start on `0x16`.
+- **Verdict:** a bug. A client should ask for 127 at most and start a new read at IR 500.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q76 — 12000XP and 6000XP: energy totals go on counting after the DSP falls silent
+
+- **What:** the App adds up energy from the last power it got. When the DSP falls silent, the powers stay at their last value and the totals (IR 28-59) go on rising. IR 60 bit 0 is set after 5 s.
+- **Expected:** no counting without data. The 18kPV and XR 60 set the powers to 0 after 3 s, and their totals stop.
+- **Evidence:** emulated: the images' own tasks ran 40 s with every port silent, on App `0x07` (12000XP) and `0x12` (6000XP).
+- **Verdict:** a bug, small in practice, since the unit reports a fault.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q77 — All inverters: the battery's last SOC and voltage stay for good when the battery falls silent
+
+- **What:** nothing clears IR 4, IR 5 or the battery words in IR 81-84 and 97-106. Only IR 62 bit 0 tells, 60 to 70 s after the last frame.
+- **Expected:** a value that says that it isn't known.
+- **Evidence:** emulated: 70 s of the images' own tasks on 18kPV App `0x1B` and `0x2A`, XR 60 `0x07`, 12000XP `0x07`, 6000XP `0x12` and `0x15`. With battery brand 5 on the 18kPV and XR 60 not even the flag comes
+  ([Q70](#q70--18kpv-and-xr-60-never-notice-a-lost-bms-with-battery-brand-5)).
+- **Verdict:** a client should treat the SOC as unknown while IR 62 bit 0 is set.
 - **Status:** confirmed in emulation; no real-unit check.
