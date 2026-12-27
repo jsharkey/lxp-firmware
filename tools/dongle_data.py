@@ -39,6 +39,8 @@ FITTED = {
     ("18kPV", "GridRegulation"): ({26: "New England"}, range(26, 32)),
     # from DSP 0x1F, with HR 110 bits 12-13
     ("18kPV", "FunctionEn1_CTSampleRatio"): ({3: "4000:1", 4: "6000:1"}, ()),
+    # from App 0x20; the inverter's own screen offers only 0 and 1
+    ("18kPV", "ACChargeWaitForStart"): ({2: "in the time windows, once at the start threshold"}, ()),
 }
 FILES = {"12000XP": "12000xp", "18kPV": "18kpv", "6000XP": "6000xp", "XR 60": "xr60", "GridBOSS": "gridboss"}
 # versions/: what changed at a firmware version, and how that was shown
