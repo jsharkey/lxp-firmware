@@ -1209,9 +1209,9 @@ def compare_esphome(root, fields, models):
         # core.yaml includes <group>.yaml on the models that set supports_<group>
         docs = {n: doc for n, doc in shared.items()
                 if subs.get("supports_" + n.removesuffix(".yaml"), True)}
-        own = f"{FILES[m]}_only.yaml"  # what the model shares with no other
-        if os.path.exists(os.path.join(d, own)):
-            docs[own] = read(os.path.join(d, own))
+        for own in (f"{FILES[m]}_only.yaml", f"{FILES[m]}_newer.yaml"):  # what the model shares with no other
+            if os.path.exists(os.path.join(d, own)):
+                docs[own] = read(os.path.join(d, own))
         for n in PORT_FILES:  # one copy per port
             doc = docs.pop(n, None)
             if doc and m == old.GB:
