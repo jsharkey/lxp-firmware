@@ -204,7 +204,7 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0-3; Modbus 1-4; Monitor Center 1-4; EG4 Connect 0-4 |
+| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0-3; Modbus 1-4; Monitor Center 1-4; EG4 Connect 0-4 (1) |
 | HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | any value; not stored; Monitor Center 1-3 |
 
 <!-- End of the generated part. -->
@@ -437,8 +437,8 @@ count:
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | — | — | — | no | n/a (inherited) | Modbus 17-17 (17) |
-| HR 113 | SetComposedPhase | — | — | — | no | n/a (inherited) | Modbus 17-17 (17) |
+| HR 112 | SetSystemType | — | — | — | no | n/a (inherited) | Modbus 1-4 (1) |
+| HR 113 | SetComposedPhase | — | — | — | no | n/a (inherited) | any value; not stored (17) |
 
 <!-- End of the generated part. -->
 

@@ -14,29 +14,187 @@ IR:
     proof: emulated
     evidence: "The time-out routine was run across the loss with the three values marked: IR 577 went from 4 to 2 at pass 801, the values stayed (App 0x16, read_gblink.py). The length of a pass wasn't measured."
 HR:
-  2:
-    func10: stored
+  0:
+    on_write:
+      - {when: "it comes in a 0x10 write", changes: "the next word goes into HR 1 even if the request has only one, the grid limits HR 23-58 are loaded again, and it is taken while the unit runs too"}
+      - {changes: "the GridBOSS restarts, as with HR 11 bit 7"}
+    refused_when: "while it runs (IR 0 above 1)"
+    factory_reset: kept
     proof: emulated
-    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi)."
+    evidence: "The restart request of HR 11 bit 7 was raised by every accepted write, the present value included. IR 0 from 2 up refused it. Others as in the common entries (0x10, cold boot, reset)."
+  1:
+    refused_when: "while it runs (IR 0 above 1)"
+    func10: refused
+    factory_reset: kept
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+  2:
+    on_write:
+      - {changes: "the GridBOSS's serial number, which spans HR 2-6, changes"}
+      - {when: "it comes in a 0x10 write", changes: "the GridBOSS restarts, as with HR 11 bit 7"}
+    func10: stored
+    factory_reset: kept
+    proof: emulated
+    evidence: "0x10 with exactly five words from HR 2 stored the serial number, four got exception 3. 0x06 stores it word by word. Others as in the common entries (0x10, cold boot, reset)."
+  7:
+    ack_unstored: "every value"
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  9-10, 91, 98, 100, 104, 114, 120, 132, 179, 206, 224, 322, 2003, 4097-4137, 4500-4509:
+    func10: refused
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing)."
+  11 b2:
+    on_write:
+      - {when: "the bit is 1", changes: "the calibration factors HR 4097-4137 go to 1.0", warn: "This erases the factory calibration of the current and voltage measurements, and nothing restores it."}
+    func10: refused
+    proof: emulated
+    evidence: "HR 4097-4137 all went to 1024 (gain 1.0) from other values. Others as in the common entries (0x10, cold boot, reset)."
+  11 b7:
+    on_write:
+      - {when: "the bit is 1", changes: "HR 320 and 2100 = 1: the GridBOSS restarts"}
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
   12-14:
     func10: stored
+    factory_reset: kept
     proof: emulated
-    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi)."
-  15:
+    evidence: "A 0x10 write of the three in one request set the clock. With only two, the seconds became the byte that followed. Others as in the common entries (0x10, cold boot, reset)."
+  15-16, 22-24, 27-28, 31-32, 34-40, 42-55, 57, 59-90, 96-97, 99, 101-103, 105-109, 112, 115-119, 121, 123-125, 134-136, 144, 158-160, 169, 176-177, 180-198, 201-202, 207-223, 226-269, 318-319, 321, 2005-2048, 2097-2099:
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 3 values, then HR 11 = 2."
+  17:
+    ack_unstored: 1
     func10: refused
     proof: emulated
-    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3."
-  64-65:
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  18-19, 92-95, 122, 170, 204, 225, 270-317, 2004, 2049-2096:
+    func10: refused
+    factory_reset: kept
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 3 values, then HR 11 = 2."
+  20, 2002:
+    on_write:
+      - {changes: "the other of the two: HR 20 and 2002 are one setting"}
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  21 b15:
+    on_write:
+      - {when: "it is turned off", changes: "HR 103 goes to 0"}
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "A write of HR 21 with the bit at 0. Others as in the common entries (0x10, cold boot, reset)."
+  25-26, 29-30, 33, 41, 56, 58:
+    refused_when: "when it crosses the nominal voltage: 240 V on the US version, 208 V with HR 205 = 1, 230 V otherwise"
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "Edges probed with HR 205 at each code and HR 1 bit 3 on and off. Others as in the common entries (0x10, cold boot, reset)."
+  110 b0:
+    refused_when: "to change it while it runs (IR 0 above 1)"
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+  110 b2:
+    on_write:
+      - {when: "it is turned on", changes: "HR 27, 42, 46, 50 = 45.00 Hz and HR 28, 43, 47, 51 = 65.00 Hz; HR 67 = 100; HR 21 bits 2, 4, 13 and 15 go to 0 and bit 7 to 1"}
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "Bit by bit from the defaults. Others as in the common entries (0x10, cold boot, reset)."
+  110 b5-6:
+    on_write:
+      - {when: "it changes", changes: "the GridBOSS restarts, as with HR 11 bit 7"}
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "The request of HR 11 bit 7 was raised by a change of either bit, not by other bits. Others as in the common entries (0x10, cold boot, reset)."
+  111:
+    refused_when: "for 0, without any reply"
+    func10: refused
+    factory_reset: kept
+    proof: emulated
+    evidence: "No reply frame was built and the value stayed; 1-90 were stored and answered. Others as in the common entries (0x10, cold boot, reset)."
+  113:
+    ack_unstored: "0, 2 and 3: it reads what the unit found out by itself"
     func10: refused
     proof: emulated
-    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3."
+    evidence: "Values 0-3 at HR 112 = 1, 2 and 3 all read back 1. Others as in the common entries (0x10, cold boot, reset)."
+  126-131:
+    func10: stored
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10: only a request for exactly these six was taken; any other gets exception 3. Others as in the common entries (0x10, cold boot, reset)."
+  133:
+    on_write:
+      - {changes: "HR 99 and HR 100, worked out from the cell voltages in HR 132; with HR 132 = 0 they become 6543.6 V and 0 V"}
+    func10: refused
+    factory_reset: kept
+    proof: emulated
+    evidence: "Six values with HR 132 at its default 0. Others as in the common entries (0x10, cold boot, reset)."
+  203:
+    on_write:
+      - {when: "the code changes", changes: "HR 0 bits 0-4 and the whole grid table: the voltage and frequency limits, trip times and curves (HR 21, 23-59, 62, 63, 90, 96, 97, 115, 124, 134-136, 181-193)"}
+      - {changes: "the GridBOSS restarts, as with HR 11 bit 7"}
+    refused_when: "when the code doesn't fit HR 1 bit 3 (US version): on, 0, 1, 2, 5, 6; off, 3, 4 and from 7 up"
+    func10: refused
+    factory_reset: kept
+    proof: emulated
+    evidence: "Each accepted code, from the defaults and with about 40 limits changed first. The request of HR 11 bit 7 was raised even by the present value. Others as in the common entries (0x10, cold boot, reset)."
+  205:
+    on_write:
+      - {when: "the code changes", changes: "the whole grid table: the voltage and frequency limits, trip times and curves (HR 21, 23-59, 62, 63, 90, 96, 97, 115, 124, 134-136, 181-193), for the new grid type"}
+    refused_when: "when the code doesn't fit HR 1 bit 3 (US version): on, 0, 1; off, 3 and 4"
+    func10: refused
+    proof: emulated
+    evidence: "Each accepted code, from the defaults and with about 40 limits changed first. Others as in the common entries (0x10, cold boot, reset)."
+  320, 2100:
+    on_write:
+      - {when: "it is 1", changes: "the GridBOSS restarts; both addresses are one request"}
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
   2101:
-    read_hazard:
-      leftover: "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+    func10: refused
+    factory_reset: default
     proof: emulated
-    evidence: "gridboss_hr2101.py on App 0x11, 0x13, 0x14 and 0x16: a standard read returns the value of HR 64 or HR 7, whichever was read last; the dongle's framing returns the real one."
-  2102-2107:
+    evidence: "gridboss_hr2101.py on App 0x11, 0x13, 0x14 and 0x16: a standard read returns the value of HR 64 or HR 7, whichever was read last; the dongle's framing returns the real one. 0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 3 values, then HR 11 = 2."
     read_hazard:
       leftover: "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+  2102 b0:
+    on_write:
+      - {when: "it is on", changes: "busbar protection (HR 2101 bit 0) stops working", warn: "This turns the busbar overload protection off."}
+    func10: refused
+    factory_reset: default
     proof: static
-    evidence: "The standard Modbus read handler 0x0800E850 fills in only HR 0-499 and 4500-4999. HR 2101 was run."
+    evidence: "The standard Modbus read handler 0x0800E850 fills in only HR 0-499 and 4500-4999. HR 2101 was run. docs/76. Others as in the common entries (0x10, cold boot, reset)."
+    read_hazard:
+      leftover: "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+  2103:
+    func10: refused
+    factory_reset: kept
+    proof: static
+    evidence: "The standard Modbus read handler 0x0800E850 fills in only HR 0-499 and 4500-4999. HR 2101 was run. 0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 3 values, then HR 11 = 2."
+    read_hazard:
+      leftover: "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+  2104:
+    func10: refused
+    factory_reset: default
+    proof: static
+    evidence: "The standard Modbus read handler 0x0800E850 fills in only HR 0-499 and 4500-4999. HR 2101 was run. 0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 3 values, then HR 11 = 2."
+    read_hazard:
+      leftover: "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+  2105-2107:
+    func10: refused
+    proof: static
+    evidence: "The standard Modbus read handler 0x0800E850 fills in only HR 0-499 and 4500-4999. HR 2101 was run. 0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing)."
+    read_hazard:
+      leftover: "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."

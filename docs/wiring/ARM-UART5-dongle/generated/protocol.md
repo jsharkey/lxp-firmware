@@ -253,3 +253,13 @@ How each model's factory firmware answers a Modbus request, whichever register i
 | 6000XP | No. Every start and three counts give the same values. | emulated, App 0x12: Starts 0-5399 with counts 2, 40 and 127 against single reads, both spaces and framings (read_span.py). IR 5000-5126 left out: it turns pages. |
 | XR 60 | Yes, near 5000: a read that starts below 5000 and runs past it can be answered with the content of the last reply. In HR 500-723, in requests with a serial number, start a read only at 500 or 612: other starts are ignored and return values from 500 or 612 on. In standard Modbus 500-611 read right, and 612-723 returns the content of the last reply. | emulated, App 0x07: Every start 0-5399 (read_span.py); HR 500-723 also on App 0x06, dongle frames (read_offset.py). Repeated blind, with standard frames, on 0x07. |
 | GridBOSS | Yes, for input registers from 500: start the read at 500 or later. A read that starts lower and runs past 499 returns wrong values from there on. | emulated, App 0x13-0x16: Every start 0-5399 on App 0x16 (read_span.py), sampled starts on 0x13 and 0x14. |
+
+## What does a write (0x06) to a number that has no register get?
+
+| model | answer | proof |
+|---|---|---|
+| 12000XP | Exception 2 for nearly all. Exception 3 for HR 3-6, 19 and 98, exception 4 for HR 8, and a normal reply for HR 17, 18 and 111. | emulated, App 0x07: 1 written to 653 numbers without a setting: all below 800 and seven above. Control: HR 64 stored. |
+| 18kPV | Exception 3 for nearly all. 19 numbers get a normal reply, such as HR 8 and 17. | emulated, App 0x1B: 1 written to 618 numbers without a setting: all below 800 and seven above. Control: HR 64 stored. |
+| 6000XP | Exception 2 for nearly all. Exception 3 for HR 3-6, 19 and 98, exception 4 for HR 8, and a normal reply for HR 17, 18 and 111. | emulated, App 0x12: 1 written to 657 numbers without a setting: all below 800 and seven above. Control: HR 64 stored. |
+| XR 60 | Exception 3 for nearly all. 26 numbers get a normal reply, such as HR 8 and 111. | emulated, App 0x07: 1 written to 615 numbers without a setting: all below 800 and seven above. Control: HR 64 stored. |
+| GridBOSS | A normal reply for every number, so an acknowledgement doesn't show that a register exists. Read it back. | emulated, App 0x16: 1 written to 525 numbers without a setting: all below 800 and seven above. Control: HR 105 stored. |

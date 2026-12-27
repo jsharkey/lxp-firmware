@@ -159,41 +159,304 @@ IR:
     proof: emulated
     evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
 HR:
-  2:
-    func10: stored
+  0:
+    on_write:
+      - {when: "it comes in a 0x10 write", changes: "the next word goes into HR 1 even if the request has only one, the grid limits HR 23-58 are loaded again, and it is taken while the unit runs too"}
+      - {changes: "the inverter restarts, as with HR 11 bit 7", warn: "Any change here, such as the battery type or brand, restarts the inverter."}
+    refused_when: "while it runs (IR 0 above 1)"
+    restart: kept
+    factory_reset: kept
     proof: emulated
-    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). App 0x2A replies normally, but doesn't store it."
+    evidence: "The restart request of HR 11 bit 7 was raised by every accepted write, the present value included. IR 0 from 2 up refused it. Others as in the common entries (0x10, cold boot, reset)."
+  1:
+    refused_when: "while it runs (IR 0 above 1)"
+    func10: refused
+    restart: lost
+    factory_reset: kept
+    proof: emulated
+    evidence: "Kept in RAM for 25,000 ms of run time without a save; a cold boot gave the old value. With a write of HR 64 or 0 after it, the new one was kept. Others as in the common entries (0x10, cold boot, reset)."
+  2:
+    on_write:
+      - {changes: "the inverter's serial number, which spans HR 2-6, changes"}
+    func10: stored
+    restart: lost
+    factory_reset: kept
+    proof: emulated
+    evidence: "0x10 with exactly five words from HR 2 stored the serial number, four got exception 3. 0x06 stores it word by word. Cold boot after HR 2 alone: the old one. Others as in the common entries (0x10, cold boot, reset)."
+  7:
+    ack_unstored: "every value"
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  9:
+    ack_unstored: "every value"
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  10:
+    ack_unstored: "every value"
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  11, 100, 104, 114, 132, 224, 247:
+    func10: refused
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing)."
   12-14:
     func10: stored
+    factory_reset: kept
     proof: emulated
-    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). App 0x2A needs all three."
-  15:
+    evidence: "A 0x10 write of the three in one request set the clock. With only two, the seconds became the byte that followed. Others as in the common entries (0x10, cold boot, reset)."
+  15-16, 20, 22-24, 27-28, 31-32, 34-40, 42-55, 57, 59-82, 84-90, 96-97, 99, 101-102, 105-109, 115-116, 118-119, 121, 124-125, 134-136, 144, 158-159, 169, 176-177, 180-198, 201-202, 207-223, 225, 227-228, 236-237:
     func10: refused
+    restart: kept
+    factory_reset: default
     proof: emulated
-    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing, App 0x1B and 0x2A."
-  64-65:
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
+  21 b15:
+    on_write:
+      - {when: "it is turned off", changes: "HR 103 goes to 0"}
+    refused_when: "to turn it on while HR 110 bit 1 (zero export) is on"
     func10: refused
+    factory_reset: default
     proof: emulated
-    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing, App 0x1B and 0x2A."
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+  21 b9:
+    func10: refused
+    restart: default
+    factory_reset: default
+    proof: emulated
+    evidence: "Written with the bit at 0, saved, cold boot: 1 again. The code forces it on. Others as in the common entries (0x10, cold boot, reset)."
+  25-26, 29-30, 33, 41, 56, 58:
+    refused_when: "when it crosses the nominal voltage: 240 V on the US version, 208 V with HR 205 = 1, 230 V otherwise"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Edges probed with HR 205 at each code and HR 1 bit 3 on and off. Others as in the common entries (0x10, cold boot, reset)."
   83:
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Cut-off and forced-discharge routines alone (settings.py fdstop): HR 83 = 20, HR 105 = 40: cut-off at 20 in the window, at 40 outside; 0x27 at 40 in both. 0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
     on_write:
       - {when: "App 0x2A, forced discharge on", changes: "nothing at the write; inside the window HR 83 takes the place of the on-grid cut-off HR 105", warn: "the battery goes down to HR 83 even if HR 105 is higher; before 0x2A the higher of the two counted"}
+    firmware: "App 0x1B; the forced discharge App 0x2A"
+  91:
+    on_write:
+      - {when: "the value changes", changes: "the grid protection limits go to the grid rule's values for that frequency (HR 23-58, 115, 134)", warn: "Changing the grid frequency also resets the grid protection limits."}
+    func10: refused
+    restart: kept
     proof: emulated
-    firmware: "App 0x2A"
-    evidence: "Cut-off and forced-discharge routines alone (settings.py fdstop): HR 83 = 20, HR 105 = 40: cut-off at 20 in the window, at 40 outside; 0x27 at 40 in both."
+    evidence: "60 over 50 and back, from the defaults and from changed limits (HR 27, 29), which were lost. The same value again changed nothing. Others as in the common entries (0x10, cold boot, reset)."
+  92-95:
+    func10: refused
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
+  103:
+    refused_when: "while HR 21 bit 15 (feed-in) is off"
+    func10: refused
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+  110 b0:
+    refused_when: "to change it while the inverter runs (IR 0 above 1)"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
   110 b1:
     on_write:
-      - {when: "set to 1", changes: "the DSP's export limit goes to 0 W, whatever HR 21 bit 15 and HR 103 say"}
+      - {when: "it is turned on", changes: "HR 21 bit 15 (feed-in) and HR 103 (export limit) go to 0; the DSP's export limit goes to 0 W, whatever HR 21 bit 15 and HR 103 say", warn: "Turning it on also switches grid export off and sets its limit to 0. Turning it off again doesn't bring them back."}
+    func10: refused
+    restart: kept
+    factory_reset: default
     proof: emulated
-    evidence: "words18.py 1 and 2"
+    evidence: "words18.py 1 and 2. Bit by bit from the defaults and with feed-in on. Others as in the common entries (0x10, cold boot, reset)."
+  110 b15:
+    on_write:
+      - {when: "it changes", changes: "the inverter restarts, as with HR 11 bit 7"}
+    refused_when: "to change it while the inverter runs (IR 0 above 1)"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
   110 b2:
     on_write:
-      - {when: "set to 1", changes: "export stops (limit 0 W) and the DSP takes 45-65 Hz", warn: "The frequency limits stay at 45-65 Hz after it is set back to 0 (docs/78)."}
+      - {when: "it is turned on", changes: "HR 27, 42, 46, 50 = 45.00 Hz and HR 28, 43, 47, 51 = 65.00 Hz; HR 67 = 100; at the next restart HR 21 bits 1, 2, 4, 5, 8, 10 and 15 go to 0; export stops (limit 0 W) and the DSP takes 45-65 Hz", warn: "Turning it on widens the grid protection's frequency limits to 45-65 Hz. Turning it off again doesn't bring them back."}
+    func10: refused
+    restart: kept
+    factory_reset: default
     proof: emulated
-    evidence: "microgrid_18k.py, words18.py; DSP 0x1C and 0x2B"
+    evidence: "microgrid_18k.py, words18.py; DSP 0x1C and 0x2B. Bit by bit. The clearing of HR 21 bits at start is read in the code. Others as in the common entries (0x10, cold boot, reset)."
+  110 b5-6:
+    on_write:
+      - {when: "it changes", changes: "the inverter restarts, as with HR 11 bit 7", warn: "Changing the CT ratio restarts the inverter."}
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "The request of HR 11 bit 7 was raised by a change of either bit, not by other bits. Others as in the common entries (0x10, cold boot, reset)."
+  110 b7:
+    func10: refused
+    restart: cleared
+    factory_reset: default
+    proof: emulated
+    evidence: "Set alone, saved, cold boot: 0. The other bits of HR 110 stayed. Others as in the common entries (0x10, cold boot, reset)."
+  112:
+    refused_when: "while the inverter runs (IR 0 above 1)"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. 1, 2, 3 and 4 are stored in standby. Others as in the common entries (0x10, cold boot, reset)."
+  113:
+    ack_unstored: "0, 2 and 3: it reads what the unit found out by itself"
+    refused_when: "while the inverter runs (IR 0 above 1)"
+    func10: refused
+    proof: emulated
+    evidence: "Values 0-3 at HR 112 = 1, 2 and 3 all read back 1. Others as in the common entries (0x10, cold boot, reset)."
+  120 b8-15:
+    ack_unstored: "every value: only the low byte is kept"
+    func10: refused
+    restart: kept
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. HR 11 = 2 as well. Others as in the common entries (0x10, cold boot, reset)."
+  126-131:
+    func10: stored
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10: only a request for exactly these six was taken; any other gets exception 3. Others as in the common entries (0x10, cold boot, reset)."
+  133:
+    on_write:
+      - {changes: "HR 99 and HR 100, worked out from the cell voltages in HR 132; with HR 132 = 0 they become 6543.6 V and 0 V", warn: "This rewrites the battery's charge and cut-off voltages, and with no cell voltages set they become useless values."}
+    func10: refused
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "Six values with HR 132 at its default 0. Others as in the common entries (0x10, cold boot, reset)."
+  137:
+    ack_unstored: "every value"
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  160:
+    on_write:
+      - {when: "it is below 5", changes: "it becomes 5 at the next restart"}
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "0 written, saved, cold boot: 5. 10, 20, 37 and 90 stayed. Others as in the common entries (0x10, cold boot, reset)."
+  170:
+    func10: refused
+    restart: lost
+    factory_reset: kept
+    proof: emulated
+    evidence: "Three values, saved, cold boot: 0. Others as in the common entries (0x10, cold boot, reset)."
+  179 b11:
+    on_write:
+      - {changes: "HR 110 bit 9 takes the same value"}
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  179 b2:
+    func10: refused
+    restart: cleared
+    proof: emulated
+    evidence: "Set, saved, cold boot: 0. Other bits stayed. Others as in the common entries (0x10, cold boot, reset)."
+  179 b5:
+    on_write:
+      - {when: "it is on", changes: "every grid trip time counts ten times longer", warn: "This makes every grid protection trip time ten times longer."}
+    func10: refused
+    proof: emulated
+    evidence: "docs/76. Others as in the common entries (0x10, cold boot, reset)."
+  203:
+    on_write:
+      - {when: "the code changes", changes: "HR 0 bits 0-4 and the whole grid table: the voltage and frequency limits, trip times and curves (HR 21, 23-59, 62, 63, 90, 96, 97, 115, 124, 134-136, 181-193)"}
+      - {changes: "the inverter restarts, as with HR 11 bit 7", warn: "Any write here replaces the grid protection limits and restarts the inverter."}
+    refused_when: "when the code doesn't fit HR 1 bit 3 (US version): on, 0, 1, 2, 5, 6; off, 3, 4 and from 7 up"
+    func10: refused
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "Each accepted code, from the defaults and with about 40 limits changed first. The request of HR 11 bit 7 was raised even by the present value. Others as in the common entries (0x10, cold boot, reset)."
+  204:
+    on_write:
+      - {when: "the battery is lead-acid", changes: "HR 0 bits 10-14, HR 101 and HR 102 follow it"}
+    func10: refused
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "Battery types tried: none, lead-acid, lithium. Others as in the common entries (0x10, cold boot, reset)."
+  205:
+    on_write:
+      - {when: "the code changes", changes: "the whole grid table: the voltage and frequency limits, trip times and curves (HR 21, 23-59, 62, 63, 90, 96, 97, 115, 124, 134-136, 181-193), for the new grid type"}
+      - {changes: "the inverter restarts, as with HR 11 bit 7", warn: "Any write here replaces the grid protection limits and restarts the inverter."}
+    refused_when: "when the code doesn't fit HR 1 bit 3 (US version): on, 0, 1; off, 3 and 4"
+    func10: refused
+    restart: kept
+    proof: emulated
+    evidence: "Each accepted code, from the defaults and with about 40 limits changed first. The request of HR 11 bit 7 was raised even by the present value. Others as in the common entries (0x10, cold boot, reset)."
+  206, 232:
+    refused_when: "while HR 179 bit 7 (peak shaving) is off"
+    func10: refused
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+  226 b0-9:
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
   226 b10:
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Own tasks with record 4 byte 10 bit 7 (settings.py dspwrites, App 0x1E, 0x2A): HR 226 0x0080 to 0x0480, HR 110 0x8400 to 0x0400. Not with DSP 0x1C or App 0x1C. A 0 written back is 1 again within 1 s. 0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
     on_write:
       - {when: "bit 10 (GridBOSS), App 0x1E and later", changes: "nothing by the write; but the App sets bit 10 and clears HR 110 bit 15 by itself when the DSP (0x1D or later) reports a GridBOSS", warn: "a 0 written to bit 10 comes back on while the DSP reports it"}
+    firmware: "App 0x1B; setting itself App 0x1E"
+  226 b11-15:
+    func10: refused
+    restart: kept
+    factory_reset: default
     proof: emulated
-    firmware: "App 0x1E"
-    evidence: "Own tasks with record 4 byte 10 bit 7 (settings.py dspwrites, App 0x1E, 0x2A): HR 226 0x0080 to 0x0480, HR 110 0x8400 to 0x0400. Not with DSP 0x1C or App 0x1C. A 0 written back is 1 again within 1 s."
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
+  233 b0:
+    on_write:
+      - {when: "it is turned on", changes: "HR 234 = 60"}
+      - {when: "it is turned off, or bit 1 is turned on", changes: "HR 234 = 0"}
+    ack_unstored: "1 together with bit 1: only bit 1 stays"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  234:
+    refused_when: "while HR 233 bit 0 (quick charge) is off"
+    func10: refused
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+  241:
+    on_write:
+      - {changes: "HR 110 bit 10 takes the same value"}
+      - {changes: "at the next restart it is set from HR 110 bit 10"}
+    ack_unstored: "values from 2 up"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. HR 110 written last with bit 10 off: HR 241 read 0 after a cold boot. Others as in the common entries (0x10, cold boot, reset)."
+  242:
+    on_write:
+      - {when: "it is 0", changes: "it becomes 300 at the next restart"}
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "0 written, saved, cold boot: 300. Four other values stayed. Others as in the common entries (0x10, cold boot, reset)."

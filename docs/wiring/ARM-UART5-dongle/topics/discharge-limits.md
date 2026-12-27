@@ -107,7 +107,7 @@ fields below. Check the device type before you write any of them.
 | HR 115 | OVFDerateStartPoint | — | — | — | no | n/a (not served) | — |
 | HR 116 | PtoUserStartdischg | — | — | — | no | n/a (not served) | — |
 | HR 118 | VbatStartDerating | — | — | — | no | n/a (not served) | — |
-| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | yes | very high | HMI -200..200; Modbus -199..199; Monitor Center -199..199 (0) |
+| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | yes | very high | HMI -200..200; Modbus -199..199; Monitor Center -199..199 (20) |
 | HR 162 | BatLowVoltage | V | 0.1 | 1 | yes | very high | HMI 400-560; manual 400-560; Modbus 400-560; follows HR 100; Monitor Center 400-560; EG4 Connect 400-500 (440) |
 | HR 164 | BatLowSOC | % | 1 | 0 | yes | very high | HMI 0-100; manual 0-90; Modbus 0-100; follows HR 125; Monitor Center 0-90; EG4 Connect 0-90 (20) |
 | HR 168 | ACChgBatCurrent | A | 1 | 0 | yes | very high | HMI 0-250; manual 0-250; Modbus 0-250; Monitor Center 0-250; EG4 Connect 0-140 (30) |
@@ -288,15 +288,15 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 104 | DischgChgSWCMD | enum | 1 | 0 | no | low | read-only (0) |
 | HR 105 | EOD | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 125; Monitor Center 0-90; EG4 Connect 10-90 (10) |
 | HR 114 | ClearFunction | — | 1 | 0 | no | high | write-only command |
-| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124; PDF 5000-5200 (5025) |
-| HR 116 | PtoUserStartdischg | W | 1 | 0 | yes | very high | manual 50-100; Modbus 1-65535; follows HR 117; EG4 Connect 0-65535 |
-| HR 118 | VbatStartDerating | V | 0.1 | 1 | yes | very high | Modbus 400-569; follows HR 99, HR 100; Monitor Center 0-1000 |
-| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | no | high | Modbus -32768..32767; Monitor Center -1000..1000; EG4 Connect -1000..1000 (-400) |
+| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124; PDF 5000-5200 (5004) |
+| HR 116 | PtoUserStartdischg | W | 1 | 0 | yes | very high | manual 50-100; Modbus 1-65535; follows HR 117; EG4 Connect 0-65535 (100) |
+| HR 118 | VbatStartDerating | V | 0.1 | 1 | yes | very high | Modbus 400-569; follows HR 99, HR 100; Monitor Center 0-1000 (400) |
+| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | no | high | Modbus -9999..9999; Monitor Center -1000..1000; EG4 Connect -1000..1000 (-400) |
 | HR 162 | BatLowVoltage | — | — | — | no | n/a (not served) | — |
 | HR 164 | BatLowSOC | — | — | — | no | n/a (not served) | — |
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
 | HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 100; Monitor Center 400-560; EG4 Connect 400-560 (400) |
-| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 400-560; Monitor Center 400-560; EG4 Connect 400-560 |
+| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 400-560; Monitor Center 400-560; EG4 Connect 400-560 (400) |
 | HR 253 | RecoveryThresholdSOC | — | — | — | no | n/a (not served) | — |
 | HR 254 | RecoveryThresholdVolt | — | — | — | no | n/a (not served) | — |
 | HR 163 | — | — | — | — | no | n/a (not served) | — |
@@ -577,7 +577,7 @@ exception 3, illegal value):
 | HR 104 | DischgChgSWCMD | — | — | — | no | low | read-only (0) |
 | HR 105 | EOD | % | 1 | 0 | no | high | Modbus 0-100; follows HR 125; EG4 Connect 10-90 (10) |
 | HR 114 | ClearFunction | — | 1 | 0 | no | medium | write-only command (0) |
-| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124 (5025) |
+| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124 (5004) |
 | HR 116 | PtoUserStartdischg | W | 1 | 0 | no | high | Modbus 1-65535; follows HR 117; EG4 Connect 0-65535 (100) |
 | HR 118 | VbatStartDerating | V | 0.1 | 1 | no | medium | Modbus 750-1159; follows HR 99, HR 100 (750) |
 | HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | no | high | Modbus -9999..9999; EG4 Connect -1000..1000 (0) |
@@ -719,14 +719,14 @@ exception 3, illegal value):
 | HR 105 | EOD | — | — | — | no | n/a (inherited) | Modbus 0-90 (10) |
 | HR 114 | ClearFunction | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) |
 | HR 115 | OVFDerateStartPoint | — | — | — | no | n/a (inherited) | Modbus 5001-6303 (6004) |
-| HR 116 | PtoUserStartdischg | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
-| HR 118 | VbatStartDerating | — | — | — | no | n/a (inherited) | Modbus 400-529 (0) |
+| HR 116 | PtoUserStartdischg | — | — | — | no | n/a (inherited) | Modbus 0-65535 (100) |
+| HR 118 | VbatStartDerating | — | — | — | no | n/a (inherited) | Modbus 400-529 (400) |
 | HR 119 | wCT_PowerOffset | — | — | — | no | n/a (inherited) | Modbus -9999..9999 (0) |
 | HR 162 | BatLowVoltage | — | — | — | no | n/a (not served) | — |
 | HR 164 | BatLowSOC | — | — | — | no | n/a (not served) | — |
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
-| HR 169 | OngridEOD_Voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (0) |
-| HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (inherited) | Modbus 400-560 (0) |
+| HR 169 | OngridEOD_Voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (400) |
+| HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (inherited) | Modbus 400-560 (400) |
 | HR 163 | — | — | — | — | no | n/a (not served) | — |
 | HR 165-167 | — | — | — | — | no | n/a (not served) | — |
 

@@ -272,7 +272,7 @@ The manual's Monitor Center chapter also has both settings (§16.2, p.67, Fig 16
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (230) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (240) |
 | HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | LCD 50, 60; Modbus 50, 60 (50) |
 | HR 145 | — | — | — | — | no | n/a (not served) | — |
 
@@ -585,7 +585,7 @@ HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (230) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (240) |
 | HR 91 | EPSFreqSet | Hz | 1 | 0 | no | high | Modbus 50, 60 (50) |
 | HR 145 | — | — | — | — | no | n/a (not served) | — |
 

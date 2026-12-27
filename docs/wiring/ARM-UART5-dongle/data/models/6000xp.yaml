@@ -252,21 +252,21 @@ HR:
   15: {field: ComAddr, scale: 1, decimals: 0, rating: medium, range: {write: 0-150}, default: 1}
   16: {field: Language, unit: enum, scale: 1, decimals: 0, rating: unused, range: {write: none}, default: 1, note: "Refuses every write, and nothing reads it."}
   20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-4, screen: "0, 3, 4", app: 0-4}, default: 4, values: {0: "DC source input", 3: "both MPPTs on one string", 4: "two separate strings"}, note: "The screen shows other values as blank."}
-  21 b0: {field: FuncEn_EPSEn, unit: bool, rating: unused}
+  21 b0: {field: FuncEn_EPSEn, unit: bool, rating: unused, range: {write: 0-1}, default: 1}
   21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP, which never tests it in any version we have."}
-  21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: unused}
-  21 b3: {field: FuncEn_LVRTEn, unit: bool, rating: unused}
+  21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: unused, range: {write: 0-1}, default: 0}
+  21 b3: {field: FuncEn_LVRTEn, unit: bool, rating: unused, range: {write: 0-1}, default: 0}
   21 b4: {field: FuncEn_AntiIslandEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP, which never tests it in any version we have."}
   21 b5: {field: FuncEn_NeutralDetectEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
   21 b6: {field: FuncEn_GridOnPowerSSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP, which never tests it in any version we have."}
-  21 b7: {field: FuncEn_ACChargeEn, unit: bool, rating: unused}
-  21 b8: {field: FuncEn_SWSeamlesslyEn, unit: bool, rating: unused}
+  21 b7: {field: FuncEn_ACChargeEn, unit: bool, rating: unused, range: {write: 0-1}, default: 1}
+  21 b8: {field: FuncEn_SWSeamlesslyEn, unit: bool, rating: unused, range: {write: 0-1}, default: 1}
   21 b9: {field: FuncEn_SetToStandby, unit: enum, rating: high, range: {write: 0-1}, default: 1}
-  21 b10: {field: FuncEn_ForcedDischgEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Setting it reads back 0."}
+  21 b10: {field: FuncEn_ForcedDischgEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "If bits 10 and 11 are both set, a restart clears both."}
   21 b11: {field: FuncEn_ForcedChgEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157)."}
   21 b12: {field: FuncEn_ISOEn, unit: bool, rating: high, range: {write: 0-1}, default: 0}
-  21 b13: {field: FuncEn_GFCIEn, unit: bool, rating: unused}
-  21 b14: {field: FuncEn_DCIEn, unit: bool, rating: unused}
+  21 b13: {field: FuncEn_GFCIEn, unit: bool, rating: unused, range: {write: 0-1}, default: 0}
+  21 b14: {field: FuncEn_DCIEn, unit: bool, rating: unused, range: {write: 0-1}, default: 0}
   21 b15: {field: FuncEn_FeedInGridEn, unit: bool, rating: low, override: low, range: {write: 0-1}, default: 0, note: "Not published: the owner's decision."}
   23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: medium, override: low, range: {write: 1-255}, default: 30, note: "From App 0x0D. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4."}
   24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: medium, override: low, range: {write: 1-255}, default: 60, note: "Up to App 0x0C this register is another setting, 0-100 %. App 0x15 accepts 1-65535, with default 1. Not published: the owner's decision. The DSP uses it from version 0x14, with HR 0 bits 0-4 at 3 or 4."}
@@ -332,14 +332,14 @@ HR:
   108: {field: TemprLowerLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: unused, range: {write: -32768..100}, default: 0}
   109: {field: TemprUpperLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: unused, range: {write: 300-32767}, default: 400}
   110 b0: {field: FunctionEn1_ubPVGridOffEn, unit: bool, rating: high, range: {write: 0-1}, default: 1}
-  110 b1: {field: FunctionEn1_ubFastZeroExport, unit: bool, rating: unused}
-  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: unused}
+  110 b1: {field: FunctionEn1_ubFastZeroExport, unit: bool, rating: unused, range: {write: 0-1}, default: 0}
+  110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: unused, range: {write: 0-1}, default: 0}
   110 b3: {field: FunctionEn1_ubBatShared, unit: bool, rating: high, range: {write: 0-1}, default: 0}
-  110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: unused}
+  110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: unused, range: {write: 0-1}, default: 0}
   110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: medium, override: high, range: {write: 0-2, screen: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}, note: "Works only with HR 226 bit 2 on, from DSP 0x0E."}
   110 b7: {field: FunctionEn1_b7, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 1}
   110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, override: low, range: {write: 0-1}, default: 0, note: "Never published: the owner's decision."}
-  110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: unused}
+  110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: unused, range: {write: 0-3}, default: 0}
   110 b14: {field: FunctionEn1_b14, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "Off grid, the output goes off after 10 s under 1.0 W, then tests for a load for 0.2 s every 3 s. The 60 W and 10 minutes in the manual aren't in the firmware."}
   110 b15: {field: FunctionEn1_b15, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "0, 1, 3", manual: "0, 1, 3", write: "0, 1, 3", app: 0-4}, default: 0, values: {0: "not parallel", 1: "single-phase", 3: "three-phase"}}
@@ -434,8 +434,8 @@ HR:
   226 b2: {field: GridCTConnection, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0, note: "Setting 23 on the screen."}
   226 b3: {field: RunWithoutGrid, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "No screen shows it."}
   226 b4: {field: NPEConnectInner, unit: bool, rating: high, range: {write: 0-1}, default: 0, note: "The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable. A dynamic bond: the relay closes only while the inverter makes its own output, on the parallel master."}
-  226 b5: {field: ForceStandby, unit: bool, rating: low, range: {write: 0-1}}
-  226 b6: {field: OfflineTimeoutEn, unit: bool, rating: low, range: {write: 0-1}, note: "The time is in HR 229."}
+  226 b5: {field: ForceStandby, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  226 b6: {field: OfflineTimeoutEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "The time is in HR 229."}
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Starts a 20-minute generator charge and clears itself. It isn't saved."}
   227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 10-101, app: 10-101}, default: 101, note: "Setting 36 on the screen. Whether the limit is held isn't traced. The DSP never uses it."}
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, app: 400-595}, default: 595, note: "Setting 36 on the screen. Whether the limit is held isn't traced. The DSP never uses it."}
@@ -456,11 +456,11 @@ HR:
   259 b8-15: {field: GenT2EndMinute, unit: min, scale: 1, decimals: 0, rating: medium, traced: true, range: {write: 0-59}, default: 0, note: "Setting 25 on the panel, as P1 and P2."}
   255: {field: HoldWord255, scale: 1, decimals: 0, rating: unused, range: {write: none}, default: 0, note: "Refuses every write, and nothing reads it."}
   600: {field: ClearExitReasons, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "IR 600-603 stay as they are."}
-  601: {field: BatVoltSampleDisable, rating: low, range: {site: 0-2}, default: 0}
+  601: {field: BatVoltSampleDisable, rating: low, range: {site: 0-2, write: 0-2}, default: 0}
   602: {field: AFCIChannelMask, unit: bits, rating: low, range: {write: 1-15}, default: 10, note: "Bit 0 is channel 1. By default only channels 2 and 4 can raise the alarm."}
   603: {field: FreqSelfAdaptEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "⚠️ The other way round than its name: 0 lets the output frequency (HR 91) follow a 50 or 60 Hz grid, 1 keeps it as set."}
   604: {field: FanSpeedManual, unit: "%", scale: 1, decimals: 0, rating: low, range: {write: 0-100}, default: 0, note: "0 is automatic. Two of the three fan outputs follow it. HR 24 held it before App 0x0D."}
-  605: {field: OutputPhaseOrder, unit: enum, rating: low, range: {write: 0-1}, note: "No effect at 120/240 V."}
+  605: {field: OutputPhaseOrder, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "No effect at 120/240 V."}
   606: {field: BatWarningBuzzerEn, unit: bool, rating: low, range: {write: 0-255}, default: 0, note: "Bit 0 makes the unit beep while warning W026 (battery voltage low) is on: for up to 30 s. The other bits do nothing. Needs the buzzer on (HR 110 bit 7)."}
 tranche: {0: 1, 1: 1, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "—", 8: "—", 9: "—", 10: "—", 11: "0 cmd", 12: 6, 13: 6,
   14: 6, 15: 6, 16: "—", 20: 6, 21: 6, 23: 6, 24: 6, 25: 6, 26: 6, 27: 6, 28: 6, 29: 6, 30: 6, 31: 6, 32: 6, 33: 6, 34: 6,

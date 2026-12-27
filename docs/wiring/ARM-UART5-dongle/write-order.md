@@ -306,7 +306,8 @@ The only stale-value risk is a value cached before the write. Timing is not a ri
 **Persistence** (copying the new value to the config flash) is a separate, later step. It
 doesn't change what a read returns. The first flash page program came 15-25 ms after the
 write on all three models: 12000XP about 22 ms, 6000XP about 20 ms, 18kPV about 15 ms.
-One exception: the 18kPV saves HR 1 only with its periodic save, about 1.9 s later. So
+One exception: the 18kPV and XR 60 never save HR 1 by itself. It is saved along with the next other setting that is
+written ([docs/31 Q114](../../31-factory-quirks.md)); an earlier version of this page said about 1.9 s later. So
 **don't power-cycle the inverter within about 2 s of the last write**, or the last values may
 come back at boot.
 

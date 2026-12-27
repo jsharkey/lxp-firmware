@@ -241,7 +241,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 77 | 0x16 (0x13 is still old) | default | 00:00. | 23:59 (15127). | emulated |
 | HR 83, 202, 277-280 | 0x2A (0x27 is still old) | what it does | Forced discharge also ends at the on-grid cut-off (HR 105, or HR 169 in volts), if that is higher. | Inside a forced-discharge window its own stop level takes the place of the on-grid cut-off, so the battery can go below HR 105 or 169. | emulated |
 | HR 90 | 0x0E | accepted values | 230-240. | 220-240. | emulated |
-| HR 91 | 0x18 | side effect | A write sets the nominal frequency only. | A write reloads the frequency limits and times (HR 27, 28, 31, 32, 35, 36, 39, 40, 42-53, 115, 124; with HR 1 b3 set the whole grid table). Values that a client had set are lost. | emulated |
+| HR 91 | 0x18 | side effect | A write sets the nominal frequency only. | A write that changes the frequency reloads the frequency limits and times (HR 27, 28, 31, 32, 35, 36, 39, 40, 42-53, 115, 124; with HR 1 b3 set the whole grid table). Values that a client had set are lost. | emulated |
 | HR 99 | 0x13 (0x11 is still old) | default | 56.0 V. | 55.0 V. | emulated |
 | HR 100, 125 | 0x2A (0x27 is still old) | when it applies | HR 100 ends at HR 169, and HR 125 at HR 105. | HR 100 ends at the lowest of HR 169, 202, 277 and 278, and HR 125 at the lowest of HR 105, 83, 279 and 280. Those can't go below them either. | emulated |
 | HR 101-102 | 0x0D (0x0A is still old) | accepted values | 0-250 (A) whatever the rating. | Highest value follows the rating: codes 0-7 give 104, 158, 167, 188, 208, 229, 250, 208 A. | emulated |

@@ -412,7 +412,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 144; Monitor Center 500-590 |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 144; Monitor Center 500-590 (550) |
 | HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-520; Modbus 400-560; follows HR 169; Monitor Center 400-560; EG4 Connect 400-520 (400) |
 | HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250; Monitor Center 0-4000; EG4 Connect 0-250 |
 | HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250; Monitor Center 0-4000; EG4 Connect 0-250 |
@@ -422,13 +422,13 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 109 | TemprUpperLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (400) |
 | HR 132 b0-7 | BatCellVoltLow | V | 0.1 | 1 | no | medium | Modbus 1-200 (0) |
 | HR 132 b8-15 | BatCellVoltHigh | V | 0.1 | 1 | no | medium | Modbus 1-200 (0) |
-| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 1-200 |
-| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | n/a (unused) | Modbus 1-200 |
-| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 |
-| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 |
-| HR 136 | OVFDerateRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100 |
+| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 1-200 (0) |
+| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | n/a (unused) | Modbus 1-200 (0) |
+| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 (4996) |
+| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 (5696) |
+| HR 136 | OVFDerateRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100 (20) |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 99; Monitor Center 500-560 |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 99; Monitor Center 500-560 (540) |
 | HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |
 | HR 148 | Battery nominal Voltage | — | — | — | no | n/a (not served) | — |
 | HR 149 | EqualizationVolt | — | — | — | no | n/a (not served) | — |
@@ -840,9 +840,9 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 132 b8-15 | BatCellVoltHigh | V | 0.1 | 1 | no | medium | Modbus 1-200 (0) |
 | HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 1-200 (0) |
 | HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | n/a (unused) | Modbus 1-200 (0) |
-| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 (0) |
-| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 (0) |
-| HR 136 | OVFDerateRatio | % of rated power per 0.6 Hz | — | — | no | medium | Modbus 0-100 (0) |
+| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 (4996) |
+| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 (5696) |
+| HR 136 | OVFDerateRatio | % of rated power per 0.6 Hz | — | — | no | medium | Modbus 0-100 (20) |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored (0) |
 | HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 99; Monitor Center 750-1180 (1000) |
 | HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |
@@ -1000,10 +1000,10 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 100 | CutVoltForDischg | — | — | — | no | n/a (inherited) | Modbus 400-400 (400) |
 | HR 101 | ChargeCurr | — | — | — | no | n/a (inherited) | Modbus 0-104 (104) |
 | HR 102 | DischgCurr | — | — | — | no | n/a (inherited) | Modbus 0-104 (104) |
-| HR 106 | TemprLowerLimitDischg | — | — | — | no | n/a (inherited) | Modbus -32768..100 (0) |
-| HR 107 | TemprUpperLimitDischg | — | — | — | no | n/a (inherited) | Modbus 300-32767 (0) |
+| HR 106 | TemprLowerLimitDischg | — | — | — | no | n/a (inherited) | Modbus -32768..100 (-200) |
+| HR 107 | TemprUpperLimitDischg | — | — | — | no | n/a (inherited) | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | — | — | — | no | n/a (inherited) | Modbus -32768..100 (0) |
-| HR 109 | TemprUpperLimitChg | — | — | — | no | n/a (inherited) | Modbus 300-32767 (0) |
+| HR 109 | TemprUpperLimitChg | — | — | — | no | n/a (inherited) | Modbus 300-32767 (400) |
 | HR 132 b0-7 | BatCellVoltLow | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) |
 | HR 132 b8-15 | BatCellVoltHigh | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) |
 | HR 133 b0-7 | BatCellSerialNum | — | — | — | no | n/a (inherited) | Modbus 0-200 (0) |

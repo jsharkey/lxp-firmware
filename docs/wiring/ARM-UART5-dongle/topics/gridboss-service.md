@@ -75,11 +75,11 @@ These sit in the settings block the GridBOSS shares with the inverters. No file 
 | HR 18 | FactoryTest | enum | 1 | 0 | no | low | Modbus 0-10 (0) |
 | HR 19 b0-7 | DeviceType | code | 1 | 0 | no | medium | read-only (50) |
 | HR 19 b8-15 | BrandCode | code | 0.5 | 0 | no | low | Modbus 0-15 (0) |
-| HR 98 | LeftoverWord98 | — | — | — | no | n/a (inherited) | (0) |
+| HR 98 | LeftoverWord98 | — | — | — | no | n/a (inherited) | read-only (0) |
 | HR 111 | HistoryDays | days | 1 | 0 | no | low | Modbus 0-90 (0) |
-| HR 117 | LeftoverWord117 | — | — | — | no | n/a (inherited) | (0) |
+| HR 117 | LeftoverWord117 | — | — | — | no | n/a (inherited) | Modbus 0-99 (-50) |
 | HR 122 | LeftoverWord122 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
-| HR 123 | RegionFlags | bits | 1 | 0 | no | low | any value; not stored (1) |
+| HR 123 | RegionFlags | bits | 1 | 0 | no | low | Modbus 0-1 (0) |
 | HR 4097-4121 | CalibVI | — | — | — | no | low | (1024) |
 | HR 4122-4137 | CalibPower | — | — | — | no | low | (1024) |
 | HR 4500 | ManualOutputs | bool | 1 | 0 | no | low | Modbus 0-1 (0) |

@@ -176,7 +176,7 @@ HR:
   14 b0-7: {field: Time_Minute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
   14 b8-15: {field: Time_Second, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
   15: {field: ComAddr, scale: 1, decimals: 0, rating: medium, range: {write: 0-150}, default: 1}
-  16: {field: Language, rating: inherited, range: {write: 0-1}, default: 0}
+  16: {field: Language, rating: inherited, range: {write: 0-1}, default: 1}
   17: {field: ServiceFlag, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0, note: "Read from a copy taken at boot, so a write shows after a restart."}
   18: {field: FactoryTest, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-10}, default: 0}
   19 b0-7: {field: DeviceType, unit: code, scale: 1, decimals: 0, rating: medium, range: {write: none}, default: 50}
@@ -240,7 +240,7 @@ HR:
   58: {field: V2H, rating: inherited, range: {write: 2401-3200}, default: 2592}
   59: {field: ReactivePowerCMDType, rating: inherited, range: {write: 0-7}, default: 0}
   60: {field: ActivePowerPercentCMD, rating: inherited, range: {write: 0-100}, default: 100}
-  61: {field: ReactivePowerPercentCMD, rating: inherited, range: {write: "0-80, 100"}, default: 100}
+  61: {field: ReactivePowerPercentCMD, rating: inherited, range: {write: 0-80}, default: 100}
   62: {field: PFCMD, rating: inherited, range: {write: "750-1000, 1750-2000"}, default: 1000}
   63: {field: PowerSoftStartSlope, rating: inherited, range: {write: 0-60000}, default: 1000}
   64: {field: ChargePowerPercentCMD, rating: inherited, range: {write: 0-100}, default: 100}
@@ -295,7 +295,7 @@ HR:
   95: {field: LockOutPowerForQVCurve, rating: inherited, range: {write: 0-100}, default: 0}
   96: {field: DelayTimeForQVCurve, rating: inherited, range: {write: 0-65535}, default: 5}
   97: {field: DelayTimeForOverFDerate, rating: inherited, range: {write: 0-1000}, default: 0}
-  98: {field: LeftoverWord98, rating: inherited, default: 0}
+  98: {field: LeftoverWord98, rating: inherited, range: {write: none}, default: 0}
   99: {field: ChargeVoltRef_holding, rating: inherited, range: {write: 540-590}, default: 550}
   100: {field: CutVoltForDischg, rating: inherited, range: {write: 400-400}, default: 400}
   101: {field: ChargeCurr, rating: inherited, range: {write: 0-104}, default: 104}
@@ -303,10 +303,10 @@ HR:
   103: {field: MaxBackFlow, rating: inherited, range: {write: 0-255}, default: 120}
   104: {field: DischgChgSWCMD, rating: inherited, range: {write: 0-0}, default: 0}
   105: {field: EOD, rating: inherited, range: {write: 0-90}, default: 10}
-  106: {field: TemprLowerLimitDischg, rating: inherited, range: {write: -32768..100}, default: 0}
-  107: {field: TemprUpperLimitDischg, rating: inherited, range: {write: 300-32767}, default: 0}
+  106: {field: TemprLowerLimitDischg, rating: inherited, range: {write: -32768..100}, default: -200}
+  107: {field: TemprUpperLimitDischg, rating: inherited, range: {write: 300-32767}, default: 550}
   108: {field: TemprLowerLimitChg, rating: inherited, range: {write: -32768..100}, default: 0}
-  109: {field: TemprUpperLimitChg, rating: inherited, range: {write: 300-32767}, default: 0}
+  109: {field: TemprUpperLimitChg, rating: inherited, range: {write: 300-32767}, default: 400}
   110 b0: {field: FunctionEn1_ubPVGridOffEn, rating: inherited, range: {write: 0-1}, default: 0}
   110 b1: {field: FunctionEn1_ubFastZeroExport, rating: inherited, range: {write: 0-1}, default: 0}
   110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: medium, range: {write: 0-1}, default: 0, note: "Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back."}
@@ -319,13 +319,13 @@ HR:
   110 b14: {field: FunctionEn1_b14, rating: inherited, range: {write: 0-1}, default: 0}
   110 b15: {field: FunctionEn1_b15, rating: inherited, range: {write: 0-1}, default: 0}
   111: {field: HistoryDays, unit: days, scale: 1, decimals: 0, rating: low, range: {write: 0-90}, default: 0}
-  112: {field: SetSystemType, rating: inherited, range: {write: 17-17}, default: 17}
-  113: {field: SetComposedPhase, rating: inherited, range: {write: 17-17}, default: 17}
+  112: {field: SetSystemType, rating: inherited, range: {write: 1-4}, default: 1}
+  113: {field: SetComposedPhase, rating: inherited, range: {write: ignored}, default: 17}
   114: {field: ClearFunction, rating: inherited, range: {write: 0-0}, default: 0}
   115: {field: OVFDerateStartPoint, rating: inherited, range: {write: 5001-6303}, default: 6004}
-  116: {field: PtoUserStartdischg, rating: inherited, range: {write: 0-65535}, default: 0}
-  117: {field: LeftoverWord117, rating: inherited, default: 0}
-  118: {field: VbatStartDerating, rating: inherited, range: {write: 400-529}, default: 0}
+  116: {field: PtoUserStartdischg, rating: inherited, range: {write: 0-65535}, default: 100}
+  117: {field: LeftoverWord117, rating: inherited, range: {write: 0-99}, default: -50}
+  118: {field: VbatStartDerating, rating: inherited, range: {write: 400-529}, default: 400}
   119: {field: wCT_PowerOffset, rating: inherited, range: {write: -9999..9999}, default: 0}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, rating: inherited, range: {write: 0-1}, default: 0}
   120 b1-3: {field: stSysEnable_ACChargeType, rating: inherited, range: {write: 0-7}, default: 0}
@@ -334,7 +334,7 @@ HR:
   120 b7: {field: stSysEnable_GenChargeType, rating: inherited, range: {write: 0-1}, default: 0, note: "HR 179 bit 9 makes this choice."}
   121: {field: Q2_QV, rating: inherited, range: {write: 0-80}, default: 0}
   122: {field: LeftoverWord122, rating: inherited, range: {write: 0-65535}, default: 0}
-  123: {field: RegionFlags, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, default: 1}
+  123: {field: RegionFlags, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}
   124: {field: OVFDerateEndPoint, rating: inherited, range: {write: 6005-6700}, default: 6304}
   125: {field: SOCLowLimitForEPSDischg, rating: inherited, range: {write: 0-10}, default: 0}
   126: {field: OptimalChg_DisChg_Time0_7, rating: inherited, range: {write: 0-65535}, default: 0}
@@ -351,13 +351,13 @@ HR:
   135: {field: UVFDerateEndPoint, rating: inherited, range: {write: 0-5996}, default: 5696}
   136: {field: OVFDerateRatio, rating: inherited, range: {write: 0-100}, default: 20}
   144: {field: FloatChargeVolt, rating: inherited, range: {write: 500-550}, default: 540}
-  158: {field: ACChgStartVolt, rating: inherited, note: "Raised to 385 or more at every start."}
-  159: {field: ACChgEndVolt, rating: inherited, range: {write: 480-590}, default: 0}
-  160: {field: ACChgStartSOC, rating: inherited, range: {write: 5-90}}
-  169: {field: OngridEOD_Voltage, rating: inherited, range: {write: 400-560}, default: 0}
+  158: {field: ACChgStartVolt, rating: inherited, range: {write: 385-520}, default: 385, note: "Raised to 385 or more at every start."}
+  159: {field: ACChgEndVolt, rating: inherited, range: {write: 480-590}, default: 560}
+  160: {field: ACChgStartSOC, rating: inherited, range: {write: 0-90}, default: 5}
+  169: {field: OngridEOD_Voltage, rating: inherited, range: {write: 400-560}, default: 400}
   170: {field: RelayOverrideCmd, unit: bits, rating: low, range: {write: 0-65535}, default: 0, note: "⚠️ Works only in the factory test (HR 18): bit 0 closes the grid relay, bit 1 the generator relay, and 3 closes both."}
-  176: {field: MaxGridInputPower, rating: inherited, range: {write: 0-65535}, default: 0}
-  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-65535}, note: "Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. EG4 Connect sends whole watts, so its number is wrong here."}
+  176: {field: MaxGridInputPower, rating: inherited, range: {write: 0-65535}, default: 65535}
+  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-65535}, default: 120, note: "Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. EG4 Connect sends whole watts, so its number is wrong here."}
   179 b0: {field: ACCTDirection, rating: inherited, range: {write: 0-1}, default: 0}
   179 b1: {field: PVCTDirection, rating: inherited, range: {write: 0-1}, default: 0}
   179 b2: {field: AFCIAlarmClr, rating: inherited, range: {write: 0-1}, default: 0, note: "Cleared at every start."}
@@ -374,7 +374,7 @@ HR:
   179 b13: {field: SmartLoadEn, rating: inherited, range: {write: 0-1}, default: 0}
   179 b14: {field: RSDDisable, rating: inherited, range: {write: 0-1}, default: 0}
   179 b15: {field: GridAlwaysOn, rating: inherited, range: {write: 0-1}, default: 0}
-  180: {field: AFCIArcThreshold, rating: inherited, range: {write: 0-65535}, default: 0}
+  180: {field: AFCIArcThreshold, rating: inherited, range: {write: 0-65535}, default: 100}
   181: {field: VoltWatt_V1, rating: inherited, range: {write: 2520-2616}, default: 2544}
   182: {field: VoltWatt_V2, rating: inherited, range: {write: 2568-2640}, default: 2640}
   183: {field: VoltWatt_DelayTime, rating: inherited, range: {write: 0-65535}, default: 10}
@@ -388,19 +388,19 @@ HR:
   191: {field: P3_QP, rating: inherited, range: {write: 0-100}, default: 100}
   192: {field: P4_QP, rating: inherited, range: {write: 0-100}, default: 100}
   193: {field: UVFIncreaseRatio, rating: inherited, range: {write: 0-100}, default: 20}
-  194: {field: GenChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570, site: 400-570, app: 384-520}, note: "Must stay below HR 195."}
-  195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590, site: 420-590, app: 480-590}, note: "Must stay above HR 194."}
-  196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95, app: 0-90}, note: "Must stay below HR 197."}
-  197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100, site: 0-100, app: 20-100}, note: "Must stay above HR 196."}
-  198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-4000, manual: 0-250, site: 0-250, app: 0-250}, note: "Sent to the inverters."}
-  201: {field: PVChgFirstStopVolt, rating: inherited, range: {write: 480-590}, default: 0}
-  202: {field: ForcedDischgStopVolt, rating: inherited, range: {write: 400-560}, default: 0}
+  194: {field: GenChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-570, site: 400-570, app: 384-520}, default: 400, note: "Must stay below HR 195."}
+  195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 420-590, site: 420-590, app: 480-590}, default: 560, note: "Must stay above HR 194."}
+  196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-95, app: 0-90}, default: 10, note: "Must stay below HR 197."}
+  197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 5-100, site: 0-100, app: 20-100}, default: 100, note: "Must stay above HR 196."}
+  198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-4000, manual: 0-250, site: 0-250, app: 0-250}, default: 60, note: "Sent to the inverters."}
+  201: {field: PVChgFirstStopVolt, rating: inherited, range: {write: 480-590}, default: 560}
+  202: {field: ForcedDischgStopVolt, rating: inherited, range: {write: 400-560}, default: 400}
   203: {field: GridRegulation, unit: enum, rating: low, range: {write: "0-2, 5-6"}, default: 0, note: "An accepted write also restarts the unit, even with the value it already had. It changes HR 0 and HR 25-62."}
   204: {field: BatCapacityMirror, rating: inherited, range: {write: 50-850}, default: 0}
   205: {field: GridType, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Reloads HR 25-62: 0 for 240 V, 1 for 208 V."}
-  206: {field: PeakShavingPower1, rating: inherited, default: 0}
-  207: {field: PeakShavingStartSOC1, rating: inherited, range: {write: 11-100}, default: 0}
-  208: {field: PeakShavingStartVolt1, rating: inherited, range: {write: 400-590}, default: 0}
+  206: {field: PeakShavingPower1, rating: inherited, range: {write: 0-255}, default: 0}
+  207: {field: PeakShavingStartSOC1, rating: inherited, range: {write: 11-100}, default: 50}
+  208: {field: PeakShavingStartVolt1, rating: inherited, range: {write: 400-590}, default: 520}
   209 b0-7: {field: PeakShavingT1StartHour, rating: inherited, range: {write: 0-23}, default: 0}
   209 b8-15: {field: PeakShavingT1StartMinute, rating: inherited, range: {write: 0-59}, default: 0}
   210 b0-7: {field: PeakShavingT1EndHour, rating: inherited, range: {write: 0-23}, default: 0}
@@ -409,17 +409,17 @@ HR:
   211 b8-15: {field: PeakShavingT2StartMinute, rating: inherited, range: {write: 0-59}, default: 0}
   212 b0-7: {field: PeakShavingT2EndHour, rating: inherited, range: {write: 0-23}, default: 0}
   212 b8-15: {field: PeakShavingT2EndMinute, rating: inherited, range: {write: 0-59}, default: 0}
-  213: {field: SmartLoadStartVolt, rating: inherited, range: {write: 400-590}, default: 0}
-  214: {field: SmartLoadEndVolt, rating: inherited, default: 0}
-  215: {field: SmartLoadStartSOC, rating: inherited, range: {write: 5-100}, default: 0}
-  216: {field: SmartLoadEndSOC, rating: inherited, default: 0}
-  217: {field: SmartLoadStartPVPower, rating: inherited, range: {write: 0-255}, default: 0}
-  218: {field: PeakShavingStartSOC2, rating: inherited, range: {write: 11-100}, default: 0}
-  219: {field: PeakShavingStartVolt2, rating: inherited, range: {write: 400-590}, default: 0}
-  220: {field: ACCoupleStartSOC, rating: inherited, default: 0}
-  221: {field: ACCoupleEndSOC, rating: inherited, range: {write: 0-100}, default: 0}
-  222: {field: ACCoupleStartVolt, rating: inherited, default: 0}
-  223: {field: ACCoupleEndVolt, rating: inherited, range: {write: 0-590}, default: 0}
+  213: {field: SmartLoadStartVolt, rating: inherited, range: {write: 400-590}, default: 540}
+  214: {field: SmartLoadEndVolt, rating: inherited, range: {write: 400-570}, default: 480}
+  215: {field: SmartLoadStartSOC, rating: inherited, range: {write: 5-100}, default: 90}
+  216: {field: SmartLoadEndSOC, rating: inherited, range: {write: 0-95}, default: 60}
+  217: {field: SmartLoadStartPVPower, rating: inherited, range: {write: 0-255}, default: 5}
+  218: {field: PeakShavingStartSOC2, rating: inherited, range: {write: 11-100}, default: 50}
+  219: {field: PeakShavingStartVolt2, rating: inherited, range: {write: 400-590}, default: 520}
+  220: {field: ACCoupleStartSOC, rating: inherited, range: {write: 0-99}, default: 50}
+  221: {field: ACCoupleEndSOC, rating: inherited, range: {write: 0-100}, default: 90}
+  222: {field: ACCoupleStartVolt, rating: inherited, range: {write: 400-589}, default: 500}
+  223: {field: ACCoupleEndVolt, rating: inherited, range: {write: 0-590}, default: 540}
   224 b0: {field: GenSOCVoltEnable, unit: bool, scale: 1, decimals: 0, rating: high, range: {write: 0-1}, default: 0}
   225: {field: GenRemoteStart, unit: bool, scale: 1, decimals: 0, rating: high, range: {write: 0-1}, default: 0, note: "Keeps the low byte of a larger value."}
   226: {field: GenWarmUpTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 30-600, site: 30-600, app: 30-600}, default: 120}
@@ -471,9 +471,9 @@ HR:
   320: {field: RestartRequest, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}
   321: {field: BusbarRating, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240, note: "On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips."}
   322: {field: PendingSaveMask, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, default: 0}
-  2002: {field: SmartPortMode_alias, unit: bits, scale: 1, decimals: 0, rating: high}
+  2002: {field: SmartPortMode_alias, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-255}, default: 0}
   2003-2097: {field: SmartPort_alias, rating: medium, note: "Ranges and defaults as at the first address, HR 224-318. EG4 Connect uses these addresses, so each counts as high where the first one does."}
-  2098: {field: SmartPort_alias, rating: inherited}
+  2098: {field: SmartPort_alias, rating: inherited, range: {write: 0-65535}, default: 0}
   2099: {field: BusbarRating_alias, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240}
   2100: {field: RestartRequest_alias, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}}
   2101 b0: {field: BusbarProtectionEn, unit: bool, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0, note: "Checks the current fed toward the grid against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures."}

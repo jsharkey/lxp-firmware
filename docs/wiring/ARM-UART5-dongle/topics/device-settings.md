@@ -63,14 +63,14 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 12 b0-7 | Time_Year | year | 1 | 0 | yes | very high | PDF 17-255; EG4 Connect 17-255 (20) |
-| HR 12 b8-15 | Time_Month | month | 1 | 0 | yes | very high | PDF 1-12; EG4 Connect 1-12 (1) |
-| HR 13 b0-7 | Time_Date | day | 1 | 0 | yes | very high | PDF 1-31; EG4 Connect 1-31 |
-| HR 13 b8-15 | Time_Hour | h | 1 | 0 | yes | very high | PDF 0-23; EG4 Connect 0-23 |
-| HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | PDF 0-59; EG4 Connect 0-59 |
-| HR 14 b8-15 | Time_Second | s | 1 | 0 | yes | very high | PDF 0-59 |
+| HR 12 b0-7 | Time_Year | year | 1 | 0 | yes | very high | Modbus 20-255; PDF 17-255; EG4 Connect 17-255 (20) |
+| HR 12 b8-15 | Time_Month | month | 1 | 0 | yes | very high | Modbus 1-12; PDF 1-12; EG4 Connect 1-12 (1) |
+| HR 13 b0-7 | Time_Date | day | 1 | 0 | yes | very high | Modbus 1-31; PDF 1-31; EG4 Connect 1-31 |
+| HR 13 b8-15 | Time_Hour | h | 1 | 0 | yes | very high | Modbus 0-23; PDF 0-23; EG4 Connect 0-23 |
+| HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | Modbus 0-59; PDF 0-59; EG4 Connect 0-59 |
+| HR 14 b8-15 | Time_Second | s | 1 | 0 | yes | very high | Modbus 0-59; PDF 0-59 |
 | HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150; kept at boot 1-150 (1) |
-| HR 16 | Language | enum | 1 | 0 | no | n/a (unused) | kept at boot 0-5 (1) |
+| HR 16 | Language | enum | 1 | 0 | no | n/a (unused) | read-only; kept at boot 0-5 (1) |
 
 <!-- End of the generated part. -->
 
@@ -158,8 +158,8 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 | HR 13 b8-15 | Time_Hour | h | 1 | 0 | yes | very high | Modbus 0-23; EG4 Connect 0-23 |
 | HR 14 b0-7 | Time_Minute | min | 1 | 0 | yes | very high | Modbus 0-59; EG4 Connect 0-59 |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | yes | very high | Modbus 0-59 |
-| HR 15 | Com Addr | — | 1 | 0 | yes | very high | Modbus 0-150 |
-| HR 16 | Language | enum | 1 | 0 | no | n/a (unused) | Modbus 0-1 |
+| HR 15 | Com Addr | — | 1 | 0 | yes | very high | Modbus 0-150 (1) |
+| HR 16 | Language | enum | 1 | 0 | no | n/a (unused) | Modbus 0-1 (1) |
 
 <!-- End of the generated part. -->
 
@@ -308,7 +308,7 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 | HR 14 b0-7 | Time_Minute | min | 1 | 0 | no | high | Modbus 0-59; EG4 Connect 0-59 (0) |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | no | medium | Modbus 0-59 (0) |
 | HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150 (1) |
-| HR 16 | Language | enum | 1 | 0 | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 16 | Language | enum | 1 | 0 | no | n/a (unused) | Modbus 0-1 (1) |
 
 <!-- End of the generated part. -->
 
@@ -372,7 +372,7 @@ See [`docs/31`](../../../31-factory-quirks.md) "OSS behaviour decisions".
 | HR 14 b0-7 | Time_Minute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 | HR 14 b8-15 | Time_Second | s | 1 | 0 | no | high | Modbus 0-59 (0) |
 | HR 15 | Com Addr | — | 1 | 0 | no | medium | Modbus 0-150 (1) |
-| HR 16 | Language | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) |
+| HR 16 | Language | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) |
 
 <!-- End of the generated part. -->
 

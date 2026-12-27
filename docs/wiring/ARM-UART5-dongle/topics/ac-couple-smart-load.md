@@ -264,10 +264,10 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 420-590; follows HR 214; Monitor Center 400-590; EG4 Connect 480-590 (540) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 400-570; follows HR 213; Monitor Center 400-590; EG4 Connect 400-520 |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 5-100; follows HR 216; Monitor Center 0-100; EG4 Connect 0-100 |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-95; follows HR 215; Monitor Center 0-100; EG4 Connect 0-100 |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-120 |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 400-570; follows HR 213; Monitor Center 400-590; EG4 Connect 400-520 (480) |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 5-100; follows HR 216; Monitor Center 0-100; EG4 Connect 0-100 (90) |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-95; follows HR 215; Monitor Center 0-100; EG4 Connect 0-100 (60) |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-120 (5) |
 | HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-100; follows HR 221; Monitor Center 0-100; EG4 Connect 0-99 (100) |
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-255; follows HR 220; Monitor Center 0-255; EG4 Connect 0-100 (255) |
 | HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-520; Modbus 400-595; follows HR 223; Monitor Center 400-595; EG4 Connect 400-595 (595) |
@@ -593,15 +593,15 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 213 | SmartLoadStartVolt | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) |
-| HR 214 | SmartLoadEndVolt | — | — | — | no | n/a (inherited) | (0) |
-| HR 215 | SmartLoadStartSOC | — | — | — | no | n/a (inherited) | Modbus 5-100 (0) |
-| HR 216 | SmartLoadEndSOC | — | — | — | no | n/a (inherited) | (0) |
-| HR 217 | SmartLoadStartPVPower | — | — | — | no | n/a (inherited) | Modbus 0-255 (0) |
-| HR 220 | ACCoupleStartSOC | — | — | — | no | n/a (inherited) | (0) |
-| HR 221 | ACCoupleEndSOC | — | — | — | no | n/a (inherited) | Modbus 0-100 (0) |
-| HR 222 | ACCoupleStartVolt | — | — | — | no | n/a (inherited) | (0) |
-| HR 223 | ACCoupleEndVolt | — | — | — | no | n/a (inherited) | Modbus 0-590 (0) |
+| HR 213 | SmartLoadStartVolt | — | — | — | no | n/a (inherited) | Modbus 400-590 (540) |
+| HR 214 | SmartLoadEndVolt | — | — | — | no | n/a (inherited) | Modbus 400-570 (480) |
+| HR 215 | SmartLoadStartSOC | — | — | — | no | n/a (inherited) | Modbus 5-100 (90) |
+| HR 216 | SmartLoadEndSOC | — | — | — | no | n/a (inherited) | Modbus 0-95 (60) |
+| HR 217 | SmartLoadStartPVPower | — | — | — | no | n/a (inherited) | Modbus 0-255 (5) |
+| HR 220 | ACCoupleStartSOC | — | — | — | no | n/a (inherited) | Modbus 0-99 (50) |
+| HR 221 | ACCoupleEndSOC | — | — | — | no | n/a (inherited) | Modbus 0-100 (90) |
+| HR 222 | ACCoupleStartVolt | — | — | — | no | n/a (inherited) | Modbus 400-589 (500) |
+| HR 223 | ACCoupleEndVolt | — | — | — | no | n/a (inherited) | Modbus 0-590 (540) |
 
 <!-- End of the generated part. -->
 

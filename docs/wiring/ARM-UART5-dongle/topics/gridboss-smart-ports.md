@@ -253,9 +253,9 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 | HR 320 | RestartRequest | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
 | HR 321 | BusbarRating | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
 | HR 322 | PendingSaveMask | bits | 1 | 0 | no | low | any value; not stored (0) |
-| HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | high | — |
+| HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | high | Modbus 0-255 (0) |
 | HR 2003-2097 | SmartPort_alias | — | — | — | no | medium | — |
-| HR 2098 | SmartPort_alias | — | — | — | no | n/a (inherited) | — |
+| HR 2098 | SmartPort_alias | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
 | HR 2099 | BusbarRating_alias | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
 | HR 2100 | RestartRequest_alias | bool | 1 | 0 | no | low | Modbus 0-1 |
 | HR 2101 b0 | BusbarProtectionEn | bool | 1 | 0 | no | medium | Modbus 0-1 (0) |

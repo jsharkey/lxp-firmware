@@ -1267,7 +1267,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** the saved values, as on every other version that has them.
 - **Evidence:** emulated save and cold start on all 6000XP and 12000XP images: HR 176 = 30 and HR 177 = 5000 come back as 90 and 7370 on `0x12` only.
 - **Effect:** a limit set for a small generator or a weak grid connection is silently gone after a restart.
-- **Which units:** only rating codes 1, 6 and 7 (HR 0 bits 5-7). With codes 2-5, the default 4 among them, both values survive (emulated, codes 1-7).
+- **Which units:** only rating codes 1, 6 and 7 (HR 0 bits 5-7). With codes 2-5, the default 4 among them, both values survive (emulated, codes 1-7). HR 176 is also lost with any code when it is 0 or 9990.
 - **Verdict:** a bug, fixed in App `0x14`. On `0x12`, write both again after each restart.
 - **Status:** confirmed in emulation; no real-unit check.
 
@@ -1623,3 +1623,49 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated, standard set.
 - **Verdict:** a client should treat a value above 100 as wrong.
 - **Status:** confirmed in emulation; no real-unit check. EG4's own images compute the SOC as a percentage; no value above 100 was looked for.
+
+## Q114 — 18kPV App 0x1B and XR 60 App 0x07: a write of HR 1 is lost at the next restart
+
+- **Area:** HR 1 (model word, high half) written alone with function `0x06`.
+- **What:** it reads back and works, but isn't saved, not even after 25,000 ms. A cold start brings the old value back. It is saved along with any other setting that is written after it (HR 0, 6 and 64 tried).
+  On the 18kPV the same holds for HR 2.
+- **Expected:** saved like every other setting. write-order.md says that the 18kPV's periodic save writes it after about 1.9 s; in these runs no such save happened.
+- **Evidence:** emulated: the whole App with its tasks and its config flash, power cut after 1,000, 3,500, 10,000 and 25,000 ms, then a cold start. Control: HR 64 written alone is kept.
+- **Verdict:** a bug. After a write of HR 1, write any other setting too.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q115 — XR 60 App 0x07: HR 184 acknowledges 1001-1200 and stores another number
+
+- **Area:** HR 184 (Volt-Watt P2).
+- **What:** 1001-1200 gets a normal reply, but only the low byte is kept: 1001 reads back as 233 and 1044 as 20.
+- **Expected:** exception 3, or the value.
+- **Evidence:** emulated from the defaults. Control: 0-200 is stored unchanged, 201 and 1000 are refused.
+- **Verdict:** a bug. Write only 0-200.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q116 — GridBOSS App 0x16: HR 111 = 0 gets no reply
+
+- **Area:** HR 111 (send stored history).
+- **What:** 1-90 is stored and acknowledged, 91 up is refused, and 0, which would stop it, gets no reply and changes nothing.
+- **Expected:** a reply, and the sending stops.
+- **Evidence:** emulated in seven starting states. Control in the same run: 1 is acknowledged and reads back.
+- **Verdict:** a bug. A client that takes a missing reply as a lost link shouldn't write 0 here.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q117 — 18kPV and XR 60: HR 181 refuses every value at 208 V
+
+- **Area:** HR 181 (Volt-Watt V1) with HR 205 = 1 (208 V).
+- **What:** all 74 values tried get exception 3, the present one (2205) included. HR 182 can be written.
+- **Expected:** a window around 208 V.
+- **Evidence:** emulated on App `0x1B` and `0x07`. Control: with HR 205 = 0, 2520-2616 is stored.
+- **Verdict:** looks like a limit that wasn't moved with the nominal voltage. The 208 V value can't be changed over Modbus.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q118 — 18kPV, XR 60 and GridBOSS: writing the present value can restart the unit
+
+- **Area:** HR 203 on all three, HR 205 on the inverters, HR 0 on the 18kPV and GridBOSS. HR 1 restarts the 12000XP and 6000XP only when it changes; HR 112 = 0 there always does.
+- **What:** an accepted write raises the same restart request as HR 11 bit 7, even when the value is the one already there.
+- **Expected:** nothing happens when nothing changes.
+- **Evidence:** emulated: the request variable was compared after every write from the defaults. The reset itself wasn't run.
+- **Verdict:** a client must not write these again "to be sure"; read first and write only a new value.
+- **Status:** confirmed in emulation; no real-unit check.

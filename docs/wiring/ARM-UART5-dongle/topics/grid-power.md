@@ -112,7 +112,7 @@ fields below. Check the device type before you write any of them.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | % | 1 | 0 | yes | low (user override) | HMI 0-100; Modbus 0-255; Monitor Center 0-100 |
+| HR 103 | MaxBackFlow | % | 1 | 0 | yes | low (user override) | HMI 0-100; Modbus 0-255; Monitor Center 0-100 (0) |
 | HR 176 | MaxGridInputPower | kW | 0.1 | 1 | yes | high | HMI 0-240; manual 0-240; Modbus 0-240, 0-9990 parallel (240); **before HR 9 high byte 0x07: whole W, Modbus 0-24000 (24000)** |
 | HR 206 | PeakShavingPower1 | — | — | — | no | n/a (not served) | — |
 | HR 207 | PeakShavingStartSOC1 | — | — | — | no | n/a (not served) | — |
@@ -237,22 +237,22 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-255 (120) |
+| HR 103 | MaxBackFlow | kW | 0.1 | 1 | yes | very high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-255 (0) |
 | HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | high | Modbus 0-65535; Monitor Center 0-65535; EG4 Connect 0-65534 (65535) |
-| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-255 |
-| HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-100; follows HR 105; Monitor Center 0-100; EG4 Connect 0-100 |
-| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | yes | high | manual 480-590; Modbus 401-590; follows HR 169; Monitor Center 400-590; EG4 Connect 480-590 |
-| HR 209 b0-7 | PeakShavingT1StartHour | h | 1 | 0 | yes | high | Modbus 0-23; Monitor Center 0-23 |
-| HR 209 b8-15 | PeakShavingT1StartMinute | min | 1 | 0 | yes | high | Modbus 0-59; Monitor Center 0-59 |
-| HR 210 b0-7 | PeakShavingT1EndHour | h | 1 | 0 | yes | high | Modbus 0-23; Monitor Center 0-23 |
-| HR 210 b8-15 | PeakShavingT1EndMinute | min | 1 | 0 | yes | high | Modbus 0-59; Monitor Center 0-59 |
-| HR 211 b0-7 | PeakShavingT2StartHour | h | 1 | 0 | yes | high | Modbus 0-23; Monitor Center 0-23 |
-| HR 211 b8-15 | PeakShavingT2StartMinute | min | 1 | 0 | yes | high | Modbus 0-59; Monitor Center 0-59 |
-| HR 212 b0-7 | PeakShavingT2EndHour | h | 1 | 0 | yes | high | Modbus 0-23; Monitor Center 0-23 |
-| HR 212 b8-15 | PeakShavingT2EndMinute | min | 1 | 0 | yes | high | Modbus 0-59; Monitor Center 0-59 |
-| HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-100; follows HR 105; Monitor Center 0-100; EG4 Connect 0-100 |
-| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | yes | high | manual 480-590; Modbus 401-590; follows HR 169; Monitor Center 400-590; EG4 Connect 480-590 |
-| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-255 |
+| HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-255 (0) |
+| HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-100; follows HR 105; Monitor Center 0-100; EG4 Connect 0-100 (50) |
+| HR 208 | PeakShavingStartVolt1 | V | 0.1 | 1 | yes | high | manual 480-590; Modbus 401-590; follows HR 169; Monitor Center 400-590; EG4 Connect 480-590 (520) |
+| HR 209 b0-7 | PeakShavingT1StartHour | h | 1 | 0 | yes | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 209 b8-15 | PeakShavingT1StartMinute | min | 1 | 0 | yes | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 210 b0-7 | PeakShavingT1EndHour | h | 1 | 0 | yes | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 210 b8-15 | PeakShavingT1EndMinute | min | 1 | 0 | yes | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 211 b0-7 | PeakShavingT2StartHour | h | 1 | 0 | yes | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 211 b8-15 | PeakShavingT2StartMinute | min | 1 | 0 | yes | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 212 b0-7 | PeakShavingT2EndHour | h | 1 | 0 | yes | high | Modbus 0-23; Monitor Center 0-23 (0) |
+| HR 212 b8-15 | PeakShavingT2EndMinute | min | 1 | 0 | yes | high | Modbus 0-59; Monitor Center 0-59 (0) |
+| HR 218 | PeakShavingStartSOC2 | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-100; follows HR 105; Monitor Center 0-100; EG4 Connect 0-100 (50) |
+| HR 219 | PeakShavingStartVolt2 | V | 0.1 | 1 | yes | high | manual 480-590; Modbus 401-590; follows HR 169; Monitor Center 400-590; EG4 Connect 480-590 (520) |
+| HR 232 | PeakShavingPower2 | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-255 (0) |
 
 <!-- End of the generated part. -->
 
@@ -503,7 +503,7 @@ calculation give the same served value, so the 12000XP's rating carries over
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 103 | MaxBackFlow | kW | 0.1 | 1 | no | high | Modbus 0-4095; Monitor Center 0-540; EG4 Connect 0-180 (120) |
+| HR 103 | MaxBackFlow | kW | 0.1 | 1 | no | high | Modbus 0-4095; Monitor Center 0-540; EG4 Connect 0-180 (0) |
 | HR 176 | MaxGridInputPower | kW | 0.1 | 1 | no | high | Modbus 0-65535; EG4 Connect 0-65534 (65535) |
 | HR 206 | PeakShavingPower1 | kW | 0.1 | 1 | no | high | Modbus 0-255; Monitor Center 0-540; EG4 Connect 0-255 (0) |
 | HR 207 | PeakShavingStartSOC1 | % | 1 | 0 | no | high | Modbus 1-100; follows HR 105; EG4 Connect 0-100 (50) |
@@ -607,10 +607,10 @@ calculation give the same served value, so the 12000XP's rating carries over
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 103 | MaxBackFlow | — | — | — | no | n/a (inherited) | Modbus 0-255 (120) |
-| HR 176 | MaxGridInputPower | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
-| HR 206 | PeakShavingPower1 | — | — | — | no | n/a (inherited) | (0) |
-| HR 207 | PeakShavingStartSOC1 | — | — | — | no | n/a (inherited) | Modbus 11-100 (0) |
-| HR 208 | PeakShavingStartVolt1 | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) |
+| HR 176 | MaxGridInputPower | — | — | — | no | n/a (inherited) | Modbus 0-65535 (65535) |
+| HR 206 | PeakShavingPower1 | — | — | — | no | n/a (inherited) | Modbus 0-255 (0) |
+| HR 207 | PeakShavingStartSOC1 | — | — | — | no | n/a (inherited) | Modbus 11-100 (50) |
+| HR 208 | PeakShavingStartVolt1 | — | — | — | no | n/a (inherited) | Modbus 400-590 (520) |
 | HR 209 b0-7 | PeakShavingT1StartHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
 | HR 209 b8-15 | PeakShavingT1StartMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
 | HR 210 b0-7 | PeakShavingT1EndHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
@@ -619,8 +619,8 @@ calculation give the same served value, so the 12000XP's rating carries over
 | HR 211 b8-15 | PeakShavingT2StartMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
 | HR 212 b0-7 | PeakShavingT2EndHour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) |
 | HR 212 b8-15 | PeakShavingT2EndMinute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) |
-| HR 218 | PeakShavingStartSOC2 | — | — | — | no | n/a (inherited) | Modbus 11-100 (0) |
-| HR 219 | PeakShavingStartVolt2 | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) |
+| HR 218 | PeakShavingStartSOC2 | — | — | — | no | n/a (inherited) | Modbus 11-100 (50) |
+| HR 219 | PeakShavingStartVolt2 | — | — | — | no | n/a (inherited) | Modbus 400-590 (520) |
 
 <!-- End of the generated part. -->
 

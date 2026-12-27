@@ -202,8 +202,8 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 146 | LineMode | — | — | — | no | n/a (not served) | — |
-| HR 203 | GridRegulation | enum | — | — | yes | high | LCD 0-31; Modbus 0-31; EG4 Connect 0-5 |
-| HR 205 | GridType | enum | — | — | yes | high | LCD 0-4; Modbus 0-1, 3-4; Monitor Center 0-4; EG4 Connect 0-4 |
+| HR 203 | GridRegulation | enum | — | — | yes | high | LCD 0-31; Modbus 0-31; EG4 Connect 0-5 (0) |
+| HR 205 | GridType | enum | — | — | yes | high | LCD 0-4; Modbus 0-1, 3-4; Monitor Center 0-4; EG4 Connect 0-4 (0) |
 
 <!-- End of the generated part. -->
 
@@ -461,8 +461,8 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 146 | LineMode | — | — | — | no | n/a (not served) | — |
-| HR 203 | GridRegulation | enum | — | — | no | high name, conflict unit | Modbus 3-4, 7-65535; EG4 Connect 0-5 (0) |
-| HR 205 | GridType | enum | — | — | no | high | Modbus 0-1, 3-4; EG4 Connect 0-4 (0) |
+| HR 203 | GridRegulation | enum | — | — | no | high name, conflict unit | Modbus 0-65535; EG4 Connect 0-5 (0) |
+| HR 205 | GridType | enum | — | — | no | high | Modbus 0-1, 3-5; EG4 Connect 0-4 (0) |
 
 <!-- End of the generated part. -->
 

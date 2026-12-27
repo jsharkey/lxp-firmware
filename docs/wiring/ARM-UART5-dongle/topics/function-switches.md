@@ -28,7 +28,7 @@
 | HR 21 b7 | FuncEn.ACChargeEn | all | AC charging | Lets the grid charge the battery. **12000XP:** HR 120 bits 1-3 decide it instead. | HMI trace |
 | HR 21 b8 | FuncEn.SWSeamlesslyEn | all | Seamless off-grid switching | Switches to backup output without a gap when the grid fails. | HMI trace |
 | HR 21 b9 | FuncEn.SetToStandby | all | Normal or standby | The run state. 0 = Standby; 1 = Normal. **12000XP:** Standby doesn't survive a restart. **GridBOSS:** Every boot sets it back to 1, and it has no effect. | HMI trace |
-| HR 21 b10 | FuncEn.ForcedDischgEn | all | Forced discharge | Enables forced discharge in its time windows (HR 82-89). **12000XP:** Reaches the DSP, but its time windows aren't served here. If bits 10 and 11 are both set, a restart clears both. **6000XP:** Setting it reads back 0. | HMI trace |
+| HR 21 b10 | FuncEn.ForcedDischgEn | all | Forced discharge | Enables forced discharge in its time windows (HR 82-89). **12000XP:** Reaches the DSP, but its time windows aren't served here. If bits 10 and 11 are both set, a restart clears both. **6000XP:** If bits 10 and 11 are both set, a restart clears both. | HMI trace |
 | HR 21 b11 | FuncEn.ForcedChgEn | all | PV charge priority | Charges the battery from PV first. The Modbus PDF calls it forced charging. **12000XP:** Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). **6000XP:** Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). | HMI trace |
 | HR 21 b12 | FuncEn.ISOEn | all | PV insulation check | Checks the insulation resistance of the PV strings. **18kPV:** Off, the DSP skips the insulation test. | HMI trace |
 | HR 21 b13 | FuncEn.GFCIEn | all | Ground-fault detection | Enables ground-fault (GFCI) detection, by the Modbus PDF. **12000XP:** Reaches the DSP from App 0x07, but DSP 0x09 never tests it. **18kPV:** Off, the DSP clears W021. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -105,38 +105,38 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
 | HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
 | HR 21 b9 | FuncEn.SetToStandby | enum | — | — | yes | very high | Modbus 0-1; kept at boot 1-1 (1) |
 | HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b12 | FuncEn.ISOEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | yes | low (user override) | Modbus 0-1 (0) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | Modbus 0-1 (1) |
-| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | Modbus 0-1 |
-| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | Modbus 0-1 |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (0) |
-| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | Modbus 0-1 |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | high | HMI 0-2; Modbus 0-2 (0) |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (1) |
-| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | Modbus 0-1 |
-| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | PDF 0-1 |
+| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | Modbus 0-1 (0) |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | Modbus 0-3; PDF 0-1 (0) |
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (0) |
-| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 |
-| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | — |
-| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | HMI 0-5; Monitor Center 0-5; EG4 Connect 0-5 (0) |
-| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | HMI 0-1; Monitor Center 0-1 (1) |
+| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | HMI 0-5; Modbus 0-7; Monitor Center 0-5; EG4 Connect 0-5 (0) |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | HMI 0-1; Modbus 0-3; Monitor Center 0-1 (1) |
 | HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | HMI 0-1; Monitor Center 0-1; EG4 Connect 0-1 (1) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | HMI 0-1; Modbus 0-1; Monitor Center 0-1; EG4 Connect 0-1 (1) |
 
 <!-- End of the generated part. -->
 
@@ -265,26 +265,26 @@ Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChar
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 b0 | FuncEn.EPSEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | yes | very high | Modbus 0-1 (1) |
 | HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | high | Modbus 0-1; EG4 Connect 0-1 (0) |
-| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | high | Modbus 0-1 (1) |
 | HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b9 | FuncEn.SetToStandby | enum | — | — | yes | very high | Modbus 0-1 (1) |
 | HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | yes | high | Modbus 0-1 (0) |
-| HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
-| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (1) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | very high | LCD 0-2; Modbus 0-2; Monitor Center 0-2; EG4 Connect 0-2 (0) |
 | HR 110 b7 | GeneratorTestRun | bool | — | — | no | low | Modbus 0-1 (0) |
@@ -437,31 +437,31 @@ flipping HR 120 bit 7 changed none of the eight results:
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
 | HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
 | HR 21 b9 | FuncEn.SetToStandby | enum | — | — | no | high | Modbus 0-1 (1) |
 | HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | no | low (user override) | Modbus 0-1 (0) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | high | Modbus 0-1 (1) |
-| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | — |
-| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | — |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | — |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | high (user override) | LCD 0-2; Modbus 0-2 (0) |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (1) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | Modbus 0-1 (0) |
-| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | — |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | Modbus 0-3 (0) |
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
@@ -593,11 +593,11 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 | HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
-| HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | no | high | Modbus 0-1 (1) |
+| HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | high | Modbus 0-3; EG4 Connect 0-2 (0) |
 | HR 110 b7 | GeneratorTestRun | bool | — | — | no | low | Modbus 0-1 (0) |

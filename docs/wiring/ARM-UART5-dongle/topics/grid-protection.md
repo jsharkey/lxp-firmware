@@ -295,46 +295,46 @@ What the names rest on:
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | s | 1 | 0 | no | high | manual 30-600; Modbus 0-600; PDF 30-600 |
-| HR 24 | ReconnectTime | s | 1 | 0 | yes | very high | manual 0-600; Modbus 0-3600; PDF 0-900 |
-| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | high | Modbus 0-2299 (1920) |
-| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | high | Modbus 2301-3200 (2600) |
-| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | high | Modbus 4500-5999 (4750) |
-| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | high | Modbus 5001-6700 (5150) |
-| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | yes | very high | Modbus 0-2299; follows HR 33 (1840) |
-| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | yes | very high | Modbus 2301-3200; follows HR 34 (2645) |
-| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | yes | very high | Modbus 0-2299; follows HR 29, HR 37 (1840) |
-| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | yes | very high | Modbus 2301-3200; follows HR 30, HR 38 (2645) |
-| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | yes | very high | Modbus 0-2299; follows HR 33 (1840) |
-| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | yes | very high | Modbus 2301-3200; follows HR 34 (2645) |
-| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | high | Modbus 2301-3200 (2600) |
-| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | yes | very high | Modbus 4500-5999; follows HR 46 (4750) |
-| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | yes | very high | Modbus 5001-6700; follows HR 47 (5150) |
-| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | yes | very high | Modbus 4500-5999; follows HR 42, HR 50 (4750) |
-| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | yes | very high | Modbus 5001-6700; follows HR 43, HR 51 (5150) |
-| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | yes | very high | Modbus 4500-5999; follows HR 46 (4750) |
-| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | yes | very high | Modbus 5001-6700; follows HR 47 (5150) |
-| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (6) |
-| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | medium | Modbus 0-80 (30) |
-| HR 55 | V1L | V | 0.1 | 1 | no | medium | Modbus 0-65535 |
-| HR 56 | V2L | V | 0.1 | 1 | no | medium | Modbus 0-2299 (1920) |
-| HR 57 | V1H | V | 0.1 | 1 | no | medium | Modbus 0-3200 (2520) |
-| HR 58 | V2H | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2600) |
+| HR 23 | ConnectTime | s | 1 | 0 | no | high | manual 30-600; Modbus 0-600; PDF 30-600 (300) |
+| HR 24 | ReconnectTime | s | 1 | 0 | yes | very high | manual 0-600; Modbus 0-3600; PDF 0-900 (300) |
+| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | high | Modbus 0-2299 (2200) |
+| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | high | Modbus 2301-3200 (2520) |
+| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | high | Modbus 4500-5999 (4950) |
+| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | high | Modbus 5001-6700 (5010) |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | yes | very high | Modbus 0-2299; follows HR 33 (2112) |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | yes | very high | Modbus 2301-3200; follows HR 34 (2640) |
+| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (2100) |
+| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (1300) |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | yes | very high | Modbus 0-2299; follows HR 29, HR 37 (1200) |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | yes | very high | Modbus 2301-3200; follows HR 30, HR 38 (2880) |
+| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (200) |
+| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (16) |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | yes | very high | Modbus 0-2299; follows HR 33 (1200) |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | yes | very high | Modbus 2301-3200; follows HR 34 (2880) |
+| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (200) |
+| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (16) |
+| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | high | Modbus 2301-3200 (2640) |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | yes | very high | Modbus 4500-5999; follows HR 46 (4850) |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | yes | very high | Modbus 5001-6700; follows HR 47 (5120) |
+| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (30000) |
+| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (30000) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | yes | very high | Modbus 4500-5999; follows HR 42, HR 50 (4650) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | yes | very high | Modbus 5001-6700; follows HR 43, HR 51 (5200) |
+| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (16) |
+| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (16) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | yes | very high | Modbus 4500-5999; follows HR 46 (4650) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | yes | very high | Modbus 5001-6700; follows HR 47 (5200) |
+| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (16) |
+| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | yes | very high | Modbus 1-65535 (16) |
+| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | medium | Modbus 0-80 (44) |
+| HR 55 | V1L | V | 0.1 | 1 | no | medium | Modbus 0-65535 (2352) |
+| HR 56 | V2L | V | 0.1 | 1 | no | medium | Modbus 0-2299 (2208) |
+| HR 57 | V1H | V | 0.1 | 1 | no | medium | Modbus 0-3200 (2448) |
+| HR 58 | V2H | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2592) |
 | HR 59 | ReactivePowerCMDType | enum | — | — | no | high | Modbus 0-7 (0) |
 | HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | high | manual 0-100; Modbus 0-100 (100) |
 | HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | high | manual 0-60; Modbus 0-80; PDF 0-60 (100) |
-| HR 62 | PFCMD | — | 0.001 | 3 | no | high | manual 750-1000, 1750-2000; Modbus 750-1000 (1000) |
+| HR 62 | PFCMD | — | 0.001 | 3 | no | high | manual 750-1000, 1750-2000; Modbus 750-1000, 1750-2000 (1000) |
 
 <!-- End of the generated part. -->
 
@@ -652,42 +652,42 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 23 | ConnectTime | s | 1 | 0 | no | medium | Modbus 0-600 (30) |
-| HR 24 | ReconnectTime | s | 1 | 0 | no | medium | Modbus 0-3600 (30) |
-| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | medium | Modbus 0-2299 (1920) |
-| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2600) |
-| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | medium | Modbus 4500-4999 (4750) |
-| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700 (5150) |
-| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | medium | Modbus 0-2299; follows HR 33 (1840) |
-| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | medium | Modbus 2301-3200; follows HR 34 (2645) |
-| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | medium | Modbus 0-2299; follows HR 29, HR 37 (1840) |
-| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | medium | Modbus 2301-3200; follows HR 30, HR 38 (2645) |
-| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | medium | Modbus 0-2299; follows HR 33 (1840) |
-| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | medium | Modbus 2301-3200; follows HR 34 (2645) |
-| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2600) |
-| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5999; follows HR 46 (4750) |
-| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700; follows HR 47 (5150) |
-| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5999; follows HR 42, HR 50 (4750) |
-| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700; follows HR 43, HR 51 (5150) |
-| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5999; follows HR 46 (4750) |
-| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700; follows HR 47 (5150) |
-| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (6) |
-| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (30) |
-| HR 55 | V1L | V | 0.1 | 1 | no | medium | Modbus 0-65535 (2070) |
-| HR 56 | V2L | V | 0.1 | 1 | no | medium | Modbus 0-2299 (1920) |
-| HR 57 | V1H | V | 0.1 | 1 | no | medium | Modbus 0-3200 (2520) |
-| HR 58 | V2H | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2600) |
+| HR 23 | ConnectTime | s | 1 | 0 | no | medium | Modbus 0-600 (300) |
+| HR 24 | ReconnectTime | s | 1 | 0 | no | medium | Modbus 0-3600 (300) |
+| HR 25 | GridVoltConnLow | V | 0.1 | 1 | no | medium | Modbus 0-2299 (2200) |
+| HR 26 | GridVoltConnHigh | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2520) |
+| HR 27 | GridFreqConnLow | Hz | 0.01 | 2 | no | medium | Modbus 4500-4999 (4950) |
+| HR 28 | GridFreqConnHigh | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700 (5010) |
+| HR 29 | GridVoltLimit1Low | V | 0.1 | 1 | no | medium | Modbus 0-2299; follows HR 33 (2112) |
+| HR 30 | GridVoltLimit1High | V | 0.1 | 1 | no | medium | Modbus 2301-3200; follows HR 34 (2640) |
+| HR 31 | GridVoltLimit1LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (2100) |
+| HR 32 | GridVoltLimit1HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (1300) |
+| HR 33 | GridVoltLimit2Low | V | 0.1 | 1 | no | medium | Modbus 0-2299; follows HR 29, HR 37 (1200) |
+| HR 34 | GridVoltLimit2High | V | 0.1 | 1 | no | medium | Modbus 2301-3200; follows HR 30, HR 38 (2880) |
+| HR 35 | GridVoltLimit2LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (200) |
+| HR 36 | GridVoltLimit2HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 37 | GridVoltLimit3Low | V | 0.1 | 1 | no | medium | Modbus 0-2299; follows HR 33 (1200) |
+| HR 38 | GridVoltLimit3High | V | 0.1 | 1 | no | medium | Modbus 2301-3200; follows HR 34 (2880) |
+| HR 39 | GridVoltLimit3LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (200) |
+| HR 40 | GridVoltLimit3HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 41 | GridVoltMovAvgHigh | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2640) |
+| HR 42 | GridFreqLimit1Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5999; follows HR 46 (4850) |
+| HR 43 | GridFreqLimit1High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700; follows HR 47 (5120) |
+| HR 44 | GridFreqLimit1LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (30000) |
+| HR 45 | GridFreqLimit1HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (30000) |
+| HR 46 | GridFreqLimit2Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5999; follows HR 42, HR 50 (4650) |
+| HR 47 | GridFreqLimit2High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700; follows HR 43, HR 51 (5200) |
+| HR 48 | GridFreqLimit2LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 49 | GridFreqLimit2HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 50 | GridFreqLimit3Low | Hz | 0.01 | 2 | no | medium | Modbus 4500-5999; follows HR 46 (4650) |
+| HR 51 | GridFreqLimit3High | Hz | 0.01 | 2 | no | medium | Modbus 5001-6700; follows HR 47 (5200) |
+| HR 52 | GridFreqLimit3LowTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 53 | GridFreqLimit3HighTime | s | 0.01 | 2 | no | medium | Modbus 1-65535 (16) |
+| HR 54 | MaxQPercentForQV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (44) |
+| HR 55 | V1L | V | 0.1 | 1 | no | medium | Modbus 0-65535 (2352) |
+| HR 56 | V2L | V | 0.1 | 1 | no | medium | Modbus 0-2299 (2208) |
+| HR 57 | V1H | V | 0.1 | 1 | no | medium | Modbus 0-3200 (2448) |
+| HR 58 | V2H | V | 0.1 | 1 | no | medium | Modbus 2301-3200 (2592) |
 | HR 59 | ReactivePowerCMDType | enum | — | — | no | medium | Modbus 0-7 (0) |
 | HR 60 | ActivePowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
 | HR 61 | ReactivePowerPercentCMD | % | 1 | 0 | no | medium | Modbus 0-80 (0) |
@@ -842,7 +842,7 @@ Connect Low(Hz)" / "High(Hz)") and HR 60 (p.22, p.41 "Active Power Percent(%)").
 | HR 58 | V2H | — | — | — | no | n/a (inherited) | Modbus 2401-3200 (2592) |
 | HR 59 | ReactivePowerCMDType | — | — | — | no | n/a (inherited) | Modbus 0-7 (0) |
 | HR 60 | ActivePowerPercentCMD | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) |
-| HR 61 | ReactivePowerPercentCMD | — | — | — | no | n/a (inherited) | Modbus 0-80, 100 (100) |
+| HR 61 | ReactivePowerPercentCMD | — | — | — | no | n/a (inherited) | Modbus 0-80 (100) |
 | HR 62 | PFCMD | — | — | — | no | n/a (inherited) | Modbus 750-1000, 1750-2000 (1000) |
 
 <!-- End of the generated part. -->

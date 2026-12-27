@@ -719,7 +719,7 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 | HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-99; follows HR 197; EG4 Connect 0-90 (10) |
 | HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 1-100; follows HR 196; EG4 Connect 20-100 (100) |
 | HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | Modbus 0-2240; EG4 Connect 0-4000 (60) |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | Modbus 1-255; EG4 Connect 1-255 (4) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | Modbus 1-255; kept at boot 4-255; EG4 Connect 1-255 (4) |
 | HR 256 b0-7 | GenT1StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
 | HR 256 b8-15 | GenT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 | HR 257 b0-7 | GenT1EndHour | h | 1 | 0 | no | high | Modbus 0-23 (23) |
@@ -830,12 +830,12 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-65535 |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570; EG4 Connect 384-520 |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590; EG4 Connect 480-590 |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-95; EG4 Connect 0-90 |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 20-100 |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250; EG4 Connect 0-250 |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-65535 (120) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570; EG4 Connect 384-520 (400) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590; EG4 Connect 480-590 (560) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-95; EG4 Connect 0-90 (10) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 20-100 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250; EG4 Connect 0-250 (60) |
 
 <!-- End of the generated part. -->
 

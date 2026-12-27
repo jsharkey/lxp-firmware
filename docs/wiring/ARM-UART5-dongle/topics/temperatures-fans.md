@@ -262,8 +262,8 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 246 b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 246 b8 | Fan4Slope | — | — | — | no | n/a (not served) | — |
 | HR 246 b9-15 | Fan4MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 247 b0 | Fan5Slope | — | — | — | no | n/a (not served) | — |
-| HR 247 b1-7 | Fan5MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 247 b0 | Fan5Slope | — | — | — | no | n/a (not served) | (0) |
+| HR 247 b1-7 | Fan5MaxSpeed | — | — | — | no | n/a (not served) | (0) |
 
 <!-- End of the generated part. -->
 
@@ -489,8 +489,8 @@ and the 6000XP manual v1.7.3 is silent.
 | HR 246 b1-7 | Fan3MaxSpeed | — | — | — | no | n/a (not served) | — |
 | HR 246 b8 | Fan4Slope | — | — | — | no | n/a (not served) | — |
 | HR 246 b9-15 | Fan4MaxSpeed | — | — | — | no | n/a (not served) | — |
-| HR 247 b0 | Fan5Slope | — | — | — | no | n/a (not served) | — |
-| HR 247 b1-7 | Fan5MaxSpeed | — | — | — | no | n/a (not served) | — |
+| HR 247 b0 | Fan5Slope | — | — | — | no | n/a (not served) | (0) |
+| HR 247 b1-7 | Fan5MaxSpeed | — | — | — | no | n/a (not served) | (0) |
 
 <!-- End of the generated part. -->
 

@@ -96,8 +96,8 @@ fields below. Check the device type before you write any of them.
 | HR 226 b2 | GridCTConnection | bool | — | — | yes | high | HMI 0-1; Modbus 0-1 (0) |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | yes | high | HMI 0-1; Modbus 0-1 (0) |
-| HR 226 b5 | ForceStandby | bool | — | — | no | low | Modbus 0-1 |
-| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b5 | ForceStandby | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | medium | HMI 0-1; Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
@@ -214,11 +214,11 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 179 b13 | SmartLoadEn | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 179 b14 | RSDDisable | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 179 b15 | GridAlwaysOn | bool | — | — | yes | high | Modbus 0-1 (0) |
-| HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 |
-| HR 226 b3 | RunWithoutGrid | bool | — | — | yes | high | LCD 0-1; Modbus 0-1 |
-| HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b3 | RunWithoutGrid | bool | — | — | yes | high | LCD 0-1; Modbus 0-1 (0) |
+| HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b10 | GridBossEnable | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
 
@@ -320,8 +320,8 @@ the same label counts as manual agreement even when the text skips it.
 | HR 226 b2 | GridCTConnection | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 226 b5 | ForceStandby | bool | — | — | no | low | Modbus 0-1 |
-| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b5 | ForceStandby | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->

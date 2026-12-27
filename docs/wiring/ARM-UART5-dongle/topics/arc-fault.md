@@ -481,7 +481,7 @@ The segment LCD (`tools/seg6k.py`) shows none of the values, only the warning co
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 180 | AFCIArcThreshold | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
+| HR 180 | AFCIArcThreshold | — | — | — | no | n/a (inherited) | Modbus 0-65535 (100) |
 | HR 602 | AFCIChannelMask | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->

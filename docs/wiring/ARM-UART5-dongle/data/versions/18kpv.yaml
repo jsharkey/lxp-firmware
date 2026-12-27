@@ -1097,10 +1097,10 @@ changes:
     at: 0x18
     kind: side effect
     before: "A write sets the nominal frequency only."
-    now: "A write reloads the frequency limits and times (HR 27, 28, 31, 32, 35, 36, 39, 40, 42-53, 115, 124; with HR 1 b3 set the whole grid table). Values that a client had set are lost."
+    now: "A write that changes the frequency reloads the frequency limits and times (HR 27, 28, 31, 32, 35, 36, 39, 40, 42-53, 115, 124; with HR 1 b3 set the whole grid table). Values that a client had set are lost."
     client: true
     proof: emulated
-    evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back"
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back. Writing the present value again leaves changed limits alone (App 0x1B, 0x2A)"
   - reg: "HR 120"
     at: 0x18
     kind: condition

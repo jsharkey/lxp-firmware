@@ -71,12 +71,12 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum | 1 | 0 | no | medium | (0) |
-| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum | 1 | 0 | no | medium | (0) |
-| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum | 1 | 0 | no | medium | (0) |
-| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | medium | (0) |
-| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | medium | (0) |
-| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | medium | (0) |
+| HR 126 | OptimalChg_DisChg.Time0-Time7 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 127 | OptimalChg_DisChg.Time8-Time15 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 128 | OptimalChg_DisChg.Time16-Time23 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 129 | OptimalChg_DisChg.Time24-Time31 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 130 | OptimalChg_DisChg.Time32-Time39 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | HMI 384-570; manual 384-570; Modbus 384-570; follows HR 159; Monitor Center 384-570; EG4 Connect 385-520 (464) |
 | HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | HMI 480-590; manual 480-590; Modbus 480-590; follows HR 158; Monitor Center 480-590; EG4 Connect 480-590 (480) |
 | HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | HMI 1-90; manual 1-90; Modbus 1-90; follows HR 161; Monitor Center 1-90; EG4 Connect 0-90 (20) |
@@ -157,7 +157,7 @@ All four: HMI + 12000XP manual + Modbus PDF p.24 agree on name and unit, and the
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 158 | ACChgStartVolt | V | 0.1 | 1 | yes | very high | manual 400-570; Modbus 400-570; follows HR 159; Monitor Center 400-570; EG4 Connect 385-520 (400) |
 | HR 159 | ACChgEndVolt | V | 0.1 | 1 | yes | very high | manual 420-590; Modbus 420-590; follows HR 158; Monitor Center 420-590; EG4 Connect 480-590 (560) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 67; Monitor Center 0-100; EG4 Connect 0-90 (5) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 67; kept at boot 5-90; Monitor Center 0-100; EG4 Connect 0-90 (5) |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -294,7 +294,7 @@ gives no ranges or defaults.
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | enum | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 158 | ACChgStartVolt | V | 0.1 | 1 | no | high | Modbus 750-1130; follows HR 159; Monitor Center 750-1180 (750) |
 | HR 159 | ACChgEndVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 158; Monitor Center 750-1180 (1050) |
-| HR 160 | ACChgStartSOC | % | 1 | 0 | no | high | Modbus 0-90; follows HR 67; EG4 Connect 0-90 (5) |
+| HR 160 | ACChgStartSOC | % | 1 | 0 | no | high | Modbus 0-90; follows HR 67; kept at boot 5-90; EG4 Connect 0-90 (5) |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -351,9 +351,9 @@ gives no ranges or defaults.
 | HR 129 | OptimalChg_DisChg.Time24-Time31 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
 | HR 130 | OptimalChg_DisChg.Time32-Time39 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
 | HR 131 | OptimalChg_DisChg.Time40-Time47 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
-| HR 158 | ACChgStartVolt | — | — | — | no | n/a (inherited) | — |
-| HR 159 | ACChgEndVolt | — | — | — | no | n/a (inherited) | Modbus 480-590 (0) |
-| HR 160 | ACChgStartSOC | — | — | — | no | n/a (inherited) | Modbus 5-90 |
+| HR 158 | ACChgStartVolt | — | — | — | no | n/a (inherited) | Modbus 385-520 (385) |
+| HR 159 | ACChgEndVolt | — | — | — | no | n/a (inherited) | Modbus 480-590 (560) |
+| HR 160 | ACChgStartSOC | — | — | — | no | n/a (inherited) | Modbus 0-90 (5) |
 | HR 161 | ACChgEndSOC | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->

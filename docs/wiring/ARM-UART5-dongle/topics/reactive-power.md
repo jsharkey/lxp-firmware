@@ -167,24 +167,24 @@
 | HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | Modbus 0-3000; PDF 1500-3000 (2300) |
 | HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
 | HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (5) |
-| HR 96 | DelayTimeForQVCurve | s or mains cycles | 1 | 0 | no | medium | Modbus 0-65535; PDF 0-2000 (0) |
+| HR 96 | DelayTimeForQVCurve | s or mains cycles | 1 | 0 | no | medium | Modbus 0-65535; PDF 0-2000 (5) |
 | HR 97 | DelayTimeForOverFDerate | 4 ms or 0.5 ms | 1 | 0 | no | medium | Modbus 0-1000 (0) |
-| HR 121 | Q2_QV | — | — | — | no | medium | Modbus 0-80 |
-| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115; PDF 5000-5200 (5200) |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105; Monitor Center 0-90; EG4 Connect 0-90 |
+| HR 121 | Q2_QV | — | — | — | no | medium | Modbus 0-80 (0) |
+| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115; PDF 5000-5200 (6304) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105; Monitor Center 0-90; EG4 Connect 0-90 (0) |
 | HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
 | HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
-| HR 183 | VoltWatt_DelayTime | mains cycles | 1 | 0 | no | medium | Modbus 0-65535 (10000) |
+| HR 183 | VoltWatt_DelayTime | mains cycles | 1 | 0 | no | medium | Modbus 0-65535 (10) |
 | HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | Modbus 0-200 (20) |
-| HR 185 | Vref_QV | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-65535 |
-| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000; PDF 300-5000 |
-| HR 187 | Q3_QP | % | 1 | 0 | no | medium | Modbus 0-80 |
-| HR 188 | Q4_QV | % | 1 | 0 | no | n/a (unused) | Modbus 0-80 |
-| HR 189 | P1_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
-| HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
-| HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
-| HR 192 | P4_QP | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 |
-| HR 193 | UVFIncreaseRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100; PDF 1-100 |
+| HR 185 | Vref_QV | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-65535 (2400) |
+| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000; PDF 300-5000 (300) |
+| HR 187 | Q3_QP | % | 1 | 0 | no | medium | Modbus 0-80 (0) |
+| HR 188 | Q4_QV | % | 1 | 0 | no | n/a (unused) | Modbus 0-80 (44) |
+| HR 189 | P1_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
+| HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 (50) |
+| HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 192 | P4_QP | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
+| HR 193 | UVFIncreaseRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100; PDF 1-100 (20) |
 
 <!-- End of the generated part. -->
 
@@ -379,24 +379,24 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 | HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | Modbus 0-3000 (2300) |
 | HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
 | HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (5) |
-| HR 96 | DelayTimeForQVCurve | s | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 96 | DelayTimeForQVCurve | s | 1 | 0 | no | medium | Modbus 0-65535 (5) |
 | HR 97 | DelayTimeForOverFDerate | mains cycles | 1 | 0 | no | medium | Modbus 0-1000 (0) |
 | HR 121 | Q2_QV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (0) |
-| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115 (5200) |
+| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115 (6304) |
 | HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | no | high | Modbus 0-100; follows HR 105; EG4 Connect 0-90 (0) |
 | HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
 | HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
-| HR 183 | VoltWatt_DelayTime | mains cycles | — | — | no | medium | Modbus 0-65535 (10000) |
-| HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | Modbus 0-200, 1001-1200 (20) |
-| HR 185 | Vref_QV | V | 0.1 | 1 | no | medium | Modbus 0-65535 (0) |
-| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000 (0) |
+| HR 183 | VoltWatt_DelayTime | mains cycles | — | — | no | medium | Modbus 0-65535 (10) |
+| HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | Modbus 0-200 (20) |
+| HR 185 | Vref_QV | V | 0.1 | 1 | no | medium | Modbus 0-65535 (2400) |
+| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000 (300) |
 | HR 187 | Q3_QV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (0) |
-| HR 188 | Q4_QV | % | 1 | 0 | no | low | Modbus 0-80 (0) |
+| HR 188 | Q4_QV | % | 1 | 0 | no | low | Modbus 0-80 (44) |
 | HR 189 | P1_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
-| HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
-| HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
-| HR 192 | P4_QP | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (0) |
-| HR 193 | UVFIncreaseRatio | % of rated power per 0.6 Hz | — | — | no | medium | Modbus 0-100 (0) |
+| HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 (50) |
+| HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 192 | P4_QP | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
+| HR 193 | UVFIncreaseRatio | % of rated power per 0.6 Hz | — | — | no | medium | Modbus 0-100 (20) |
 
 <!-- End of the generated part. -->
 
