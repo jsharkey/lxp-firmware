@@ -94,7 +94,7 @@ the same, nor as open.
 
 - ⚠️ **No real unit was used.** The unit's own bootloader, power stage and battery aren't part of an image.
 - ⚠️ **The 12000XP, 6000XP and 18kPV DSP results are static.** Delays there are counted in passes of a task, not seconds.
-- ⚠️ **Limits were tested from the factory state.** Where a limit follows another setting, the table says so when we know it.
+- ⚠️ **Limits were tested from the factory state.** Where a limit follows another setting, the table says so when we know it. [docs/78](78-setting-dependencies.md) has since run that search on every version.
 - ⚠️ **Which App ships with which DSP** isn't in the images. Some results assume the pairs that the file dates suggest.
 - **Battery brands.** The decoders of the less common battery protocols were read, or not compared at all.
 - **What isn't proven** for a model is at the end of its section in [by firmware version](wiring/ARM-UART5-dongle/generated/by-firmware.md).

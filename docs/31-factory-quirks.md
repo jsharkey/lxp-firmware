@@ -1040,3 +1040,19 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** the same write frames on App `0x1C` and all three `0x1E` builds in emulation.
 - **Verdict:** likely deliberate as a lock, but the reply misleads a client. Read these registers back after a write.
 - **Status:** confirmed in emulation; no real-unit check. The code depends on the serial number; how it is made wasn't worked out. See [docs/69](69-registers-by-firmware.md).
+
+## Q51 — GridBOSS HR 2032 checks its limit the wrong way round
+
+- **What:** HR 2032 is the second address of HR 253, the AC couple stop voltage of smart port 4. It takes only values *below* HR 252, the start voltage, and stores them. HR 253 itself wants at least 2.0 V *above* HR 252.
+- **Expected:** the same rule at both addresses, as for ports 1-3 (HR 2026, 2028, 2030).
+- **Evidence:** writes on all four images in emulation; the write handler is at `0x0800EDC0` on `IAAB-16xx_20250925_APP_preENC`. With HR 252 at 50.0 V, HR 2032 takes 40.0-49.9 V (on App `0x11` from 0) and HR 253 then reads the wrong value.
+- **Verdict:** a bug. A client must write HR 253. EG4 Connect uses the second addresses, so it can't set a sensible stop voltage for port 4 (inferred, not tried).
+- **Status:** confirmed in emulation; no real-unit check. See [docs/78](78-setting-dependencies.md).
+
+## Q52 — 12000XP and 6000XP current limits overflow and take very large values
+
+- **What:** HR 101, 102 and 168 take values from 32768 up: with a limit of 250 A also 32768-33018. In a parallel system HR 101 and 102 also take 6554-16627 and 32768-55948.
+- **Expected:** exception 3 for anything above the limit.
+- **Evidence:** all windows measured on every image in emulation; 6000XP App `0x0A` and `0x0B` don't have it. The bands fit a check that multiplies the value by 10 in 16 bits (inferred).
+- **Verdict:** a bug. A client must check the limit itself. What the unit then does with such a current wasn't run.
+- **Status:** confirmed in emulation; no real-unit check. See [docs/78](78-setting-dependencies.md).

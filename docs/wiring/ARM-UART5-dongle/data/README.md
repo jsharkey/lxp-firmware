@@ -95,7 +95,7 @@ make dongle-docs
 - **`since` and `older`** hold a unit, scale and range that changed with the firmware, by HR 9's high byte.
 - **`renumbered`** in a model's file lists registers that have another number on other firmware, by HR 9's high byte. `at` gives the
   first number of each run there. `by-register.md` shows it above its table, and the JSON carries it.
-- **`needs`** names the setting that must be on first. **`tranche`** is the [write order](../write-order.md).
+- **`needs`** names the setting that must be on first: without it a write is refused. **`used_with`** names one that the register only has an effect with; a write is taken anyway. **`tranche`** is the [write order](../write-order.md).
 - **`limits`** holds windows that follow other registers. `min` is the highest of its terms and `max` the lowest, so
   `105: {min: [10, HR 125], max: 100}` accepts 10 or HR 125, whichever is higher, up to 100. Registers in one group check each other;
   those under `one-sided` are checked only when written themselves.

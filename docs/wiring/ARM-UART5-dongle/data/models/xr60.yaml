@@ -248,12 +248,12 @@ HR:
   22: {field: StartPVVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 1000-3700, app: 900-5000}, default: 1200, note: "App 0x06 accepts up to 4500."}
   23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-600}, default: 30}
   24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-3600}, default: 30}
-  25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920}
-  26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600}
+  25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920, note: "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5."}
+  26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600, note: "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5."}
   27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-4999}, default: 4750, note: "App 0x06 accepts up to 5999."}
   28: {field: GridFreqConnHigh, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6700}, default: 5150}
-  29: {field: GridVoltLimit1Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1840}
-  30: {field: GridVoltLimit1High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2645}
+  29: {field: GridVoltLimit1Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1840, note: "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5."}
+  30: {field: GridVoltLimit1High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2645, note: "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5."}
   31: {field: GridVoltLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
   32: {field: GridVoltLimit1HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
   33: {field: GridVoltLimit2Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1840}
@@ -264,7 +264,7 @@ HR:
   38: {field: GridVoltLimit3High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2645}
   39: {field: GridVoltLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
   40: {field: GridVoltLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
-  41: {field: GridVoltMovAvgHigh, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600}
+  41: {field: GridVoltMovAvgHigh, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600, note: "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5."}
   42: {field: GridFreqLimit1Low, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-5999}, default: 4750}
   43: {field: GridFreqLimit1High, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6700}, default: 5150}
   44: {field: GridFreqLimit1LowTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
@@ -279,9 +279,9 @@ HR:
   53: {field: GridFreqLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: medium, range: {write: 1-65535}, default: 6, note: "0.1 s with HR 179 bit 5 set."}
   54: {field: MaxQPercentForQV, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: "0-80, 100-180"}, default: 30}
   55: {field: V1L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, default: 2070}
-  56: {field: V2L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920}
+  56: {field: V2L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920, note: "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5."}
   57: {field: V1H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3200}, default: 2520}
-  58: {field: V2H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600}
+  58: {field: V2H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600, note: "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5."}
   59: {field: ReactivePowerCMDType, unit: enum, rating: medium, range: {write: 0-7}, default: 0, note: "3 did nothing in the test. 2 also depends on the grid type."}
   60: {field: ActivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100}
   61: {field: ReactivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-80}, default: 0}
@@ -344,7 +344,7 @@ HR:
   101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-2240, site: 0-160, app: 0-250}, default: 120, note: "The inverter and battery limits are far below the write range."}
   102: {field: DischgCurr, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 0-2240, site: 0-655, app: 0-250}, default: 120, note: "The inverter and battery limits are far below the write range."}
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-4095, site: 0-540, app: 0-180}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1 or 2, zeroes it."}
-  104: {field: DischgChgSWCMD, rating: low, range: {write: none}, default: 0}
+  104: {field: DischgChgSWCMD, rating: low, range: {write: none}, default: 0, note: "Refused unless HR 0 bits 0-4 are 8 (Italy); then 0-2."}
   105: {field: EOD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, app: 10-90}, default: 10}
   106: {field: TemprLowerLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: -200, note: "The firmware compares it with a temperature, with a margin of 5 °C."}
   107: {field: TemprUpperLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 550, note: "The firmware compares it with a temperature, with a margin of 5 °C."}
@@ -501,7 +501,7 @@ tranche: {0: 1.1, 1: 6, 2: "—", 3: "—", 4: "—", 5: "—", 6: "—", 7: "�
   194: "4 gen-chg-volt", 195: "4 gen-chg-volt", 196: "4 gen-chg-soc", 197: "4 gen-chg-soc", 198: 6, 201: 6, 202: 6,
   203: 2.2, 204: 6, 205: 2.1, 206: 5, 207: 5, 208: 5, 209: 6, 210: 6, 211: 6, 212: 6, 213: "4 smart-load-volt",
   214: "4 smart-load-volt", 215: "4 smart-load-soc", 216: "4 smart-load-soc", 217: 6, 218: 5, 219: 5,
-  220: "4 ac-couple-soc", 221: 5, 222: "4 ac-couple-volt", 223: "4 ac-couple-volt", 224: "—", 225: 6, 226: 6, 227: 6,
+  220: "4 ac-couple-soc", 221: "4 ac-couple-soc", 222: "4 ac-couple-volt", 223: "4 ac-couple-volt", 224: "—", 225: 6, 226: 6, 227: 6,
   228: 6, 232: 5, 233: 3.5, 234: 5, 237: 6, 247: "—", 253: 6, 254: 6, 256: 6, 257: 6, 258: 6, 259: 6}
 limits:
   soc-cutoff:
@@ -531,6 +531,9 @@ limits:
   smart-load-soc:
     216: {min: 0, max: HR 215 - 5}
     215: {min: HR 216 + 5, max: 100}
+  ac-couple-soc:
+    220: {min: 0, max: [HR 221 - 1, 100]}
+    221: {min: HR 220 + 1, max: 255}
   ac-couple-volt:
     222: {min: 750, max: HR 223 - 50}
     223: {min: HR 222 + 50, max: 1180}
@@ -568,4 +571,3 @@ limits:
     218: {min: HR 105, max: 100}
     208: {min: HR 169 + 1, max: 1180}
     219: {min: HR 169 + 1, max: 1180}
-    221: {min: HR 220 + 1, max: 255}

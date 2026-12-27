@@ -741,7 +741,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `RestartRequest` | Writing 1 saves the energy counters and then restarts the unit, like HR 11 bit 7. Nothing is cleared. Changing some settings raises it too. | — | — | — | — | HR 320 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `BusbarRating` | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. | — | — | — | — | **HR 321** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `PendingSaveMask` | Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored. | — | — | — | — | HR 322 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `SmartPort_alias` | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. | — | — | — | — | HR 2003-2097, HR 2098 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `SmartPort_alias` | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 checks its limit against HR 252 the wrong way round, so write HR 253 instead. | — | — | — | — | HR 2003-2097, HR 2098 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `BusbarRating_alias` | Same word as HR 321. | — | — | — | — | **HR 2099** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `RestartRequest_alias` | Same byte as HR 320. | — | — | — | — | HR 2100 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `BusbarProtectionEn` | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. | — | — | — | — | HR 2101 b0 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |

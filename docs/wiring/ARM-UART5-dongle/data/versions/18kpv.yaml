@@ -2061,6 +2061,30 @@ changes:
     client: true
     proof: static
     evidence: "handler of 1E and 2A"
+  - reg: "HR 100, 125"
+    at: 0x2A
+    kind: condition
+    before: "HR 100 ends at HR 169, and HR 125 at HR 105."
+    now: "HR 100 ends at the lowest of HR 169, 202, 277 and 278, and HR 125 at the lowest of HR 105, 83, 279 and 280. Those can't go below them either."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
+  - reg: "HR 0 b8-9"
+    at: 0x2A
+    kind: condition
+    before: "The battery type blocks nothing."
+    now: "With a battery type chosen, HR 110 b0 (no battery) can't be set."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
+  - reg: "HR 220, 222"
+    at: 0x2A
+    kind: condition
+    before: "They follow only HR 221 and 223."
+    now: "They must also stay below HR 227 and 228."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
   - reg: "IR 19"
     at: {dsp: 0x0E}
     kind: source

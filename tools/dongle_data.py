@@ -56,7 +56,7 @@ NOT_RATED = {"unused": "n/a (unused)", "inherited": "n/a (inherited)",
 RATINGS = ["conflict", "low", "medium", "high", "very high"]
 FIELD_KEYS = {"name", "description", "topic", "source", "words", "values", "parts", "was", "aka", "signed", "high_first"}
 ENTRY_KEYS = {"field", "unit", "scale", "decimals", "screen_decimals", "more_values", "rating", "override", "provisional", "traced",
-              "home", "home_note", "unconfirmed", "note", "range", "default", "values", "needs", "since", "older", "byte_order", "when", "flags", "source",
+              "home", "home_note", "unconfirmed", "note", "range", "default", "values", "needs", "used_with", "since", "older", "byte_order", "when", "flags", "source",
               "screen_wider"}
 OLDER_KEYS = {"versions", "unit", "scale", "range", "default"}
 # screen: what the inverter's own screen offers; manual: what its manual allows; write: what a Modbus
@@ -170,7 +170,7 @@ def check_setting(where, space, e, newer=False):
     if not all(isinstance(v, str) for v in {**e.get("values", {}), **e.get("more_values", {})}.values()):
         errors.append(f"{where}: a value isn't text (quote on, off, yes and no)")
     if space != "HR":
-        return errors + [f"{where}: {k} is for holding registers" for k in ("range", "default", "needs") if k in e]
+        return errors + [f"{where}: {k} is for holding registers" for k in ("range", "default", "needs", "used_with") if k in e]
     for what, part in (("", e), ("older: ", e.get("older") or {})):
         r = part.get("range", {})
         if set(r) - RANGE_KEYS or not all(re.fullmatch(r"\d+-\d+(, \d+(-\d+)?)*|\d+(, \d+)+|-?\d+\.\.-?\d+", str(v)) or k == "write" and v in WRITE_WORDS
@@ -796,7 +796,7 @@ def render_newer(fields, models):
             for key, e in entries(models[m]["newer"], space):
                 f = every[e["field"]]
                 text = " ".join(x for x in [f["description"], codes_text({**f.get("values", {}), **e.get("more_values", {})}) if "values" in f or "more_values" in e else "",
-                                            f"Needs {e['needs']}." if "needs" in e else "", e.get("note", "")] if x)
+                                            f"Needs {e['needs']}." if "needs" in e else "", f"Used only with {e['used_with']}." if "used_with" in e else "", e.get("note", "")] if x)
                 out.append("| " + " | ".join([f"{space} {key}", f"0x{e['since']:02X}", e["field"], f["name"], text, e.get("unit", "—"), str(e.get("scale", "—")),
                                                range_cell(m, e).replace("Modbus ", "") if space == "HR" else "—", rating_text(e)]) + " |")
     return "\n".join(out) + "\n"
@@ -857,6 +857,7 @@ def render_settings(fields, models):
                     "| model | unit | screen | manual | site | app | write | default | rating | order | notes |", "|" + "---|" * 11]
             for m, e in here.items():
                 notes = [f"Needs {e['needs']}."] if "needs" in e else []
+                notes += [f"Used only with {e['used_with']}."] if "used_with" in e else []
                 notes += [f"When {e['when']}."] if "when" in e else []
                 notes += [e["note"]] if "note" in e else []
                 if followed(models[m], key):
@@ -1024,7 +1025,8 @@ def space_rows(space, regs, here, fields, models):
                     f"When {e['when']}." if "when" in e else "",
                     codes_text(e["values"], codes) if "values" in e else "",
                     f"Also {codes_text(e['more_values'], codes)}" if "more_values" in e else "",
-                    f"Refused unless {e['needs']} is set." if "needs" in e else "", e.get("note", "")) if x))
+                    f"Refused unless {e['needs']} is set." if "needs" in e else "",
+                    f"Stored at any time, but used only with {e['used_with']}." if "used_with" in e else "", e.get("note", "")) if x))
                  for m, e in rows[r].items()]
         absent = [(m, "Not served.") for m, why in unused.get(r, {}).items() if why == "n/a (not served)"]
         absent += [(m, "Always 0.") for m, why in unused.get(r, {}).items() if why == "n/a (unused)"]

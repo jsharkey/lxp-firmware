@@ -297,6 +297,8 @@ The gates were found by diffing the write handler's executed path for an accepte
   doesn't change HR 203.
 - **`Regulation1` to `Regulation5` have names** in the Monitor Center: 26 Poland (type A), 27 Spain, 28 C10/11, 29 TOR and 30 Denmark DK2. It
   disagrees with itself on 31 (CGC or Brazil).
+- **HR 1 bit 3 and HR 205 also move the grid voltage limits** that a write accepts, to a middle of 208, 220, 230 or 240 V, and other settings follow the grid type
+  as well: [docs/78](../../../78-setting-dependencies.md).
 - **`Regulation1` to `Regulation6` load limits for a 60 Hz grid, also on a 50 Hz unit.** With HR 1 bit 3 clear and HR 91 at 50 Hz, 26-31 on
   App 0x1B set HR 27 to 57.50-59.50 Hz and HR 28 to 60.15-61.50 Hz, where 4 (General) sets 47.50 and 51.50 Hz. The number runs past the
   50 Hz table. From App 0x27 it is 28 and up, and 26 and 27 load what 10 and 7 did on 0x1B: the limits of `CGC` and `VDE 0126`. The
