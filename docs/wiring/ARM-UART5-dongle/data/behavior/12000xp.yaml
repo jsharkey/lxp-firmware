@@ -230,6 +230,14 @@ HR:
         changes: "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
     proof: emulated
     evidence: "exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known."
+  2:
+    func10: stored
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Only all five at once."
+  12-14:
+    func10: stored
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi)."
   64-65:
     func10: stored
     proof: emulated

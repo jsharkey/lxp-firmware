@@ -134,3 +134,20 @@ IR:
       changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
     proof: emulated
     evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+HR:
+  2:
+    func10: stored
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). App 0x2A replies normally, but doesn't store it."
+  12-14:
+    func10: stored
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). App 0x2A needs all three."
+  15:
+    func10: refused
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing, App 0x1B and 0x2A."
+  64-65:
+    func10: refused
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing, App 0x1B and 0x2A."

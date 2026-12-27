@@ -304,8 +304,8 @@ What this means for an ESPHome-style read-modify-write of one bit:
 The only stale-value risk is a value cached before the write. Timing is not a risk.
 
 **Persistence** (copying the new value to the config flash) is a separate, later step. It
-doesn't change what a read returns. The first flash page program came 13-40 ms after the
-write on all three models: 12000XP about 37 ms, 6000XP about 13 ms, 18kPV about 15 ms.
+doesn't change what a read returns. The first flash page program came 15-25 ms after the
+write on all three models: 12000XP about 22 ms, 6000XP about 20 ms, 18kPV about 15 ms.
 One exception: the 18kPV saves HR 1 only with its periodic save, about 1.9 s later. So
 **don't power-cycle the inverter within about 2 s of the last write**, or the last values may
 come back at boot.
@@ -314,7 +314,9 @@ Method: [`tools/hr_write_timing.py`](../../../tools/hr_write_timing.py) boots ea
 with its RTOS and SysTick running. It injects each write atomically between two instructions
 and reads every HR at once. It then reads them again after 5, 20, 100, 400, 1500, 4000 (and,
 on the 18kPV, 8000) SysTicks. Each result is checked against a run with no write. SysTick
-periods come from each image's `SYST_RVR`: 1.667 ms, 0.667 ms and 1 ms.
+period is 1 ms on all three: the chips run at 120, 48 and 72 MHz (12000XP, 6000XP, 18kPV), as their
+`SYST_RVR` and serial port dividers show. Earlier versions of this page assumed 72 MHz for all, so their
+12000XP times were 1.67 times too long and their 6000XP times a third too short.
 
 Caveats:
 - The emulator runs fewer instructions per tick than the chip does, so times are tick

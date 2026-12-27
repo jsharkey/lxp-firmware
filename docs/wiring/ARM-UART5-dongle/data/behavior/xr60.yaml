@@ -158,3 +158,21 @@ IR:
       changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
     proof: emulated
     evidence: "RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py."
+HR:
+  2:
+    ack_unstored: "any serial number, with 0x06 or 0x10, unless the request's own serial field has a special value"
+    func10: ignored
+    proof: emulated
+    evidence: "Normal replies, and the serial number stayed zero (modbus_probe.py, tests errors and multi). The special value was read in code (0x08056880)."
+  12-14:
+    func10: stored
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi)."
+  15:
+    func10: refused
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing; standard Modbus stores it."
+  64-65:
+    func10: refused
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing; standard Modbus stores it."

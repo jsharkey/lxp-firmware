@@ -1267,6 +1267,9 @@ def check_number(item, e, value, subs, model):
                 narrow = [max([want[0], *(round(s[0] * scale, 6) for s in spans)]), min([want[1], *(round(s[1] * scale, 6) for s in spans)])]
                 if got == narrow:
                     return out
+    # common/number_range.h narrows the range once it has read the inverter; tools/esphome_writes.py runs that. The YAML's only has to be wide enough
+    if want and "lxp::Range" in (item.get("lambda") or "") and got[0] <= want[0] and want[1] <= got[1]:
+        return out
     if want and got != want and not (got == eg4 and want[0] <= got[0] and got[1] <= want[1]):
         out.append(f"range {value(item['min_value'])}-{value(item['max_value'])}, the data says {want[0]}-{want[1]}")
     return out
@@ -1370,6 +1373,8 @@ def compare_esphome(root, fields, models):
                             or re.search(r"\(x & (0x\w+)\) >>", item.get("lambda", ""))
                         mask = int(found[1], 16) if found else None
                     where = f"{m}: {name}: {eid} ({space} {reg})"
+                    if any("leftover" in b.get("read_hazard", {}) for b in behavior_of(models[m], space, reg)):  # also if it is internal
+                        errors.append(f"{where}: standard Modbus can't read it: {next(b['read_hazard']['leftover'] for b in behavior_of(models[m], space, reg) if 'leftover' in b.get('read_hazard', {}))}")
                     eid = eid.removesuffix("_human")  # the same field, as text
                     if value(item.get("internal", False)):
                         hidden += 1

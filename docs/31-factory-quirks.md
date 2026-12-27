@@ -440,6 +440,8 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   idle but **recovers** once the idle gap is long enough for the flush to fire
   (~10 cycles) ([`docs/44`](44-dongle-modbus-crash-surface.md)). Garbage and
   bad-CRC floods recover immediately (an invalid function byte resyncs at once).
+- **How long (emulated, through the UART interrupt):** the port forgets a cut request after about 0.1 s of silence on the
+  12000XP and 6000XP, and after about 4 to 4.5 s on the 18kPV, XR 60 and GridBOSS.
 - **Our firmware:** the transport layer should resync on the RTU inter-frame
   gap so a partial frame never consumes the next one; verify our `modbus_port.c`
   gap handling does this (it is framing-timeout based, not a 10-cycle counter).
@@ -1336,4 +1338,44 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** the DSP keeps the last type, or a fault bit shows the mismatch.
 - **Evidence:** emulated: every format number 0-9 into four DSP parsers, with the matching pairs as controls.
 - **Verdict:** real in the code. Whether any unit runs such a pair, as after half an update, isn't known. Update App and DSP together.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q80 — GridBOSS: standard Modbus can't read HR 2101, and returns other data without an error
+
+- **What:** the standard Modbus read handler fills in only HR 0-499 and 4500-4999. For HR 2000-2499 and 4097-4199 it sends what the last reply left in its buffer, with a good CRC. Writes work.
+- **Expected:** the register's value, as with the dongle's framing (with a serial number), or exception 3.
+- **Evidence:** emulated on App `0x11`, `0x13`, `0x14` and `0x16`: HR 2101 read as HR 64 after a read of HR 64, and as HR 7 after a read of HR 7, whether it held 0 or 0x155. The dongle's framing read it right. The handler's code shows the same two ranges.
+- **Verdict:** a bug. A client that reads HR 2101 this way, changes one bit and writes it back also overwrites the other ports' bits and the busbar protection bit. lxp-esphome did so up to 1.11.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q81 — 12000XP and 6000XP: the dongle port changes between two framings by itself
+
+- **What:** the port starts in the dongle's framing. After three standard requests in a row without a reply, it answers only standard Modbus. Five requests in a row with a bad CRC, or in the dongle's framing, change it back. Requests less than about 0.1 s apart don't count.
+- **Expected:** both framings at any time, as on the other models.
+- **Evidence:** emulated on App `0x07` (12000XP) and `0x12` (6000XP), `tools/wirelab/modbus_probe.py`.
+- **Verdict:** intended, but a standard client loses its first three requests after every restart.
+- **Status:** confirmed in emulation; no real-unit check. Older App versions weren't run.
+
+## Q82 — 12000XP and 6000XP: a refused write in standard Modbus gets a malformed exception
+
+- **What:** the reply has the 2-byte register before the exception code: 7 bytes instead of 5. Refused reads have the right form.
+- **Expected:** address, function + 0x80, code, CRC.
+- **Evidence:** emulated: HR 64 = 251 gets `01 86 00 40 03` and the CRC.
+- **Verdict:** a bug. A normal client sees a bad CRC and a timeout instead of a refusal.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q83 — All inverters: a refused multiple write (0x10) can be stored in part
+
+- **What:** the 12000XP and 6000XP store the registers before the refused one. The others keep the clock bytes before the bad one. In standard Modbus, 18kPV App `0x2A` and the XR 60 store every other value. With a wrong byte count the 18kPV, XR 60 and GridBOSS report exception 3 but set the clock all the same. On the 12000XP and 6000XP, a register count above the data takes the CRC bytes as values.
+- **Expected:** all or nothing.
+- **Evidence:** emulated on six images.
+- **Verdict:** a bug. After an exception, read the registers back.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q84 — GridBOSS acknowledges writes to numbers that have no register
+
+- **What:** HR 400, 499, 3000 and 65535 get a normal reply.
+- **Expected:** exception 3, as on the 18kPV and XR 60.
+- **Evidence:** emulated on App `0x16`. In the same run a value out of range in HR 64 was refused.
+- **Verdict:** a bug. A reply proves nothing here; read the register back.
 - **Status:** confirmed in emulation; no real-unit check.

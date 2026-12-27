@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""
+A Modbus client on the wire of a factory App: whole requests go in byte by byte through the UART's receive interrupt, the App's own RTOS
+tasks assemble, check and answer them, and the reply is captured byte by byte at the transmitter (read-only RE tool).
+
+    . env.sh; python3 tools/modbus_wire.py MODEL PORT "READ|WRITE frame bytes in hex, without CRC"     e.g. 18kpv usart3 "01 03 30*10 0000 0100"
+    python3 tools/modbus_wire.py ports [MODEL...]          which UART of each model answers a register read, at which baud rate
+
+MODEL: 12000xp 6000xp 18kpv 18kpv-2a xr60 gridboss. Images: $REGVER_DIR/img (tools/workbench.py images), or reference/ for four of them.
+
+Unlike tools/hr_write_order.py and tools/write6k.py, nothing is called directly: address, length, CRC and serial checks are the image's own.
+How time works: a SysTick comes every TICK instructions and stands for 1 ms. SYST_RVR + 1 is 48,000 (6000XP), 72,000 (18kPV App 0x1B) or
+120,000 (the others), and with that many kHz as the core clock each image's UART dividers give round baud rates. A byte arrives every
+10 bits / 19200 baud = 0.52 ms of that time, and the transmitter takes as long for each byte it sends, so gaps and overlaps are to scale
+to within a tick. The chip runs more instructions per tick than we do, so a timeout counted in ticks is right, and pure code speed isn't.
+"""
+import glob
+import os
+import struct
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+for d in (HERE, os.path.join(HERE, "..", "tools")):
+    if os.path.exists(os.path.join(d, "arm_sim.py")):
+        sys.path.insert(0, d)
+        ROOT = os.path.dirname(os.path.abspath(d))
+        break
+from arm_sim import ArmSim                                                              # noqa: E402
+from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE                   # noqa: E402
+from unicorn.arm_const import UC_ARM_REG_PC                                             # noqa: E402
+
+#          image name part                 vector table  factory reference name
+IMAGES = {"12000xp": ("ceaa-07xx", 0x08005000, "ceaa-07xx_vE_260214.bin"),
+          "6000xp": ("ccaa-xx12xx", 0x08005000, "ccaa-xx12xx_comm_250806.bin"),
+          "18kpv": ("lux0860_FAAB-1Bxx", 0x0800C800, "FAAB-1Bxx_20240528_App.bin"),
+          "18kpv-2a": ("FAAB-2Axx", 0x08010000, None),
+          "xr60": ("FCAA-07xx", 0x0800C800, "FCAA-07xx_M3_App_20260713.bin"),
+          "gridboss": ("IAAB-16xx", 0x0800C800, None)}
+UARTS = {"usart1": (0x40013800, 37), "usart2": (0x40004400, 38), "usart3": (0x40004800, 39), "uart4": (0x40004C00, 52), "uart5": (0x40005000, 53)}
+REGISTER_PORT = "usart3"
+TICK = 4000                                     # instructions per SysTick
+CAN, FLASH_SR = (0x40006400, 0x40006BFF), 0x4002200C
+RT = ("_exc_depth", "_thread_on_psp", "_msp", "_systick_due", "_pendsv_set", "_insns", "_tick_mark")
+RXNE, TC, TXE = 0x20, 0x40, 0x80
+
+
+def image(model):
+    part, vt, ref = IMAGES[model]
+    hits = glob.glob(os.path.join(os.environ.get("REGVER_DIR", "."), "img", "*" + part + "*.bin"))
+    if not hits and ref and os.path.exists(os.path.join(ROOT, "reference", ref)):
+        hits = [os.path.join(ROOT, "reference", ref)]
+    if not hits:
+        raise FileNotFoundError("no image of %s: set REGVER_DIR" % model)
+    return hits[0], vt
+
+
+def crc(data):
+    c = 0xFFFF
+    for b in data:
+        c ^= b
+        for _ in range(8):
+            c = c >> 1 ^ 0xA001 if c & 1 else c >> 1
+    return struct.pack("<H", c)
+
+
+def req(func, reg, n_or_val, sn=b"0" * 10, addr=1):
+    """A dongle request: 0x03, 0x04 or 0x06. The numbers go low byte first."""
+    f = bytes([addr, func]) + sn + struct.pack("<HH", reg, n_or_val)
+    return f + crc(f)
+
+
+def req16(reg, words, sn=b"0" * 10, addr=1, count=None, nbytes=None):
+    f = bytes([addr, 16]) + sn + struct.pack("<HHB", reg, len(words) if count is None else count, 2 * len(words) if nbytes is None else nbytes)
+    f += struct.pack("<%dH" % len(words), *words)
+    return f + crc(f)
+
+
+def plain(func, reg, n_or_val, addr=1):
+    """A standard Modbus RTU request: no serial number, high byte first."""
+    f = bytes([addr, func]) + struct.pack(">HH", reg, n_or_val)
+    return f + crc(f)
+
+
+TIMER = {"18kpv": 28, "18kpv-2a": 28, "xr60": 28, "gridboss": 30}      # the 5 kHz timer that starts a reply 7 ms after it is ready (RS-485 direction)
+
+
+class Port:
+    def __init__(self, wire, name):
+        self.w, self.name = wire, name
+        self.base, irq = UARTS[name]
+        self.vec = 16 + irq
+        self.rx, self.tx, self.credit, self.room, self.ready, self.tc = [], [], 0.0, 0.0, 0, True
+        u = wire.sim.uc
+        u.hook_add(UC_HOOK_MEM_READ, self._sr, begin=self.base, end=self.base + 3)
+        u.hook_add(UC_HOOK_MEM_WRITE, self._clear, begin=self.base, end=self.base + 3)
+        u.hook_add(UC_HOOK_MEM_READ, self._dr, begin=self.base + 4, end=self.base + 7)
+        u.hook_add(UC_HOOK_MEM_WRITE, self._out, begin=self.base + 4, end=self.base + 7)
+        u.hook_add(UC_HOOK_MEM_WRITE, self._cr1, begin=self.base + 12, end=self.base + 15)
+
+    def state(self):
+        return list(self.rx), list(self.tx), self.credit, self.room, self.ready, self.tc
+
+    def load(self, s):
+        self.rx, self.tx, self.credit, self.room, self.ready, self.tc = list(s[0]), list(s[1]), *s[2:]
+
+    @property
+    def baud(self):
+        brr = self.w.sim.r32(self.base + 8) & 0xFFFF
+        clock = self.w.hclk if self.name == "usart1" else self.w.hclk / 2
+        return round(clock / brr) if brr else 0
+
+    def cr1(self):
+        return self.w.sim.r32(self.base + 12)
+
+    def _sr(self, uc, *_):
+        uc.mem_write(self.base, struct.pack("<I", (TXE if self.room >= 1 else 0) | (TC if self.tc else 0) | (RXNE if self.ready else 0)))
+
+    def _clear(self, uc, _a, _ad, _s, value, _u):
+        if not value & TC:
+            self.tc = False
+
+    def _dr(self, uc, *_):
+        if self.ready:
+            uc.mem_write(self.base + 4, struct.pack("<I", self.rx.pop(0)))
+            self.ready -= 1
+            self.pend()
+
+    def _out(self, uc, _a, _ad, _s, value, _u):
+        self.tx.append((self.w.ticks, value & 0xFF))
+        self.room -= 1
+        self.tc = self.room >= 1
+        self.pend()
+
+    def _cr1(self, uc, _a, _ad, _s, value, _u):
+        if self.vec - 16 in self.w.irqs and (value & 0x80 and self.room >= 1 or value & 0x40 and self.tc):
+            self.w.sim.pend_irq(self.vec)
+
+    def pend(self):
+        c = self.cr1()
+        if self.vec - 16 not in self.w.irqs:
+            return
+        if self.ready and c & 0x20 or c & 0x80 and self.room >= 1 or c & 0x40 and self.tc:
+            self.w.sim.pend_irq(self.vec)
+
+    def tick(self):
+        """as many bytes as fit into one SysTick have arrived, and as many have left"""
+        per = self.w.ms * self.w.baud / 10000
+        if self.room < 1 <= self.room + per:
+            self.tc = True
+        self.room = min(self.room + per, max(per, 1))
+        if len(self.rx) > self.ready:
+            self.credit += per
+            while self.credit >= 1 and self.ready < len(self.rx):
+                self.credit -= 1
+                self.ready += 1
+        else:
+            self.credit = 0.0
+        self.pend()
+
+
+class Wire:
+    def __init__(self, model, ticks=1500, path=None):
+        path, self.vt = (path, IMAGES[model][1]) if path else image(model)
+        self.model, self.ticks, self.ms, self.baud, self.hclk = model, 0, 1.0, 19200, 72e6
+        s = self.sim = ArmSim.from_image(path)
+        if model == "gridboss":
+            s.attach_spi_flash(cs_pin="PB12", spi_base=0x40003800)                      # its settings flash is on SPI2, still blank
+        else:
+            s.attach_config_flash(cs_pin="PA4", spi_base=0x40013000)
+        u = s.uc
+        u.hook_add(UC_HOOK_MEM_READ, lambda uc, a, ad, *_: uc.mem_write(ad & ~3, b"\0" * 4 if ad & ~3 in (CAN[0] + 12, CAN[0] + 16) else b"\xff" * 4) or True,
+                   begin=CAN[0], end=CAN[1])                                            # an idle CAN bus
+        u.hook_add(UC_HOOK_MEM_READ, lambda uc, *_: uc.mem_write(FLASH_SR, b"\x20\0\0\0") or True, begin=FLASH_SR, end=FLASH_SR + 3)
+        for pin in ("PC0", "PC1", "PC2", "PC3"):
+            s.set_input(pin, 1)
+        s.enable_rtos(interval=TICK)
+        s.enable_systick(interval=TICK)
+        s.w32(0xE000ED08, self.vt)
+        self.irqs = set()                                                               # enabled in the interrupt controller
+        u.hook_add(UC_HOOK_MEM_WRITE, self._iser, begin=0xE000E100, end=0xE000E10F)
+        self.ports = {n: Port(self, n) for n in UARTS}
+        self.timer, self.beats = TIMER.get(model), 0
+        if self.timer:
+            at = s.r32(self.vt + 64 + 4 * self.timer) & ~1
+            u.hook_add(UC_HOOK_CODE, self._beat, begin=at, end=at)
+        st = s.r32(self.vt + 0x3C) & ~1
+        u.hook_add(UC_HOOK_CODE, self._tick, begin=st, end=st)
+        s.run_reset(max_insn=2_000_000, vector_base=self.vt)
+        self.hclk = (s.r32(0xE000E014) + 1) * 1000
+        self.run(ticks)
+
+    def _iser(self, uc, _a, addr, size, value, _u):
+        self.irqs |= {(addr - 0xE000E100) * 8 + i for i in range(8 * size) if value >> i & 1}
+
+    def _beat(self, *_):
+        self.beats -= 1
+        if self.beats > 0:
+            self.sim.pend_irq(16 + self.timer)
+
+    def _tick(self, *_):
+        self.ticks += 1
+        if self.timer in self.irqs:
+            self.beats = 5
+            self.sim.pend_irq(16 + self.timer)
+        for p in self.ports.values():
+            p.tick()
+
+    def run(self, ticks, until=None):
+        t0, budget = self.ticks, 4 * ticks + 20
+        while self.ticks - t0 < ticks and budget > 0:
+            self.sim.run(TICK * 4)
+            budget -= 4
+            if until and until():
+                return True
+        if self.ticks == t0:
+            raise RuntimeError("the App has stopped at %#x" % self.sim.uc.reg_read(UC_ARM_REG_PC))
+        return False
+
+    def snapshot(self):
+        s = self.sim
+        return (s.snapshot(), {a: getattr(s, a) for a in RT}, list(s._pending_irqs), self.ticks, bytes(s.spi_flash.mem),
+                {n: p.state() for n, p in self.ports.items()})
+
+    def restore(self, snap):
+        st, rt, irq, self.ticks, flash, ports = snap
+        s = self.sim
+        s.restore(st)
+        for a, v in rt.items():
+            setattr(s, a, v)
+        s._pending_irqs = list(irq)
+        s.spi_flash.mem[:] = flash
+        for n, p in self.ports.items():
+            p.load(ports[n])
+
+    # ---- talking
+    def send(self, data, port=REGISTER_PORT):
+        self.ports[port].rx += list(data)
+
+    def ask(self, data, port=REGISTER_PORT, wait=400):
+        """Send it, wait for the line to be quiet (up to `wait` ms without a byte), and return what came back."""
+        p = self.ports[port]
+        p.tx.clear()
+        self.send(data, port)
+        self.run(max(1, int(wait / self.ms)), until=lambda: p.tx and not p.rx and self.ticks - p.tx[-1][0] > 12 / self.ms)
+        return self.heard(port)
+
+    def heard(self, port=REGISTER_PORT):
+        out = bytes(b for _, b in self.ports[port].tx)
+        self.ports[port].tx.clear()
+        return out
+
+    def read(self, func, reg, n=1, **k):
+        r = parse(self.ask(req(func, reg, n), **k))
+        return r["words"] if r and "words" in r else r
+
+    def write(self, reg, value, **k):
+        return parse(self.ask(req(6, reg, value), **k))
+
+
+def parse(r):
+    """a reply in the dongle's framing, as a dict; None for silence"""
+    if not r:
+        return None
+    out = {"raw": r.hex(), "addr": r[0], "func": r[1], "crc": crc(r[:-2]) == r[-2:]}
+    if len(r) < 17 or not out["crc"]:
+        return out
+    out["sn"] = r[2:12]
+    out["reg"] = r[12] | r[13] << 8
+    if r[1] & 0x80:
+        out["exception"], out["length"] = r[14], len(r)
+    elif r[1] in (3, 4):
+        out["words"] = list(struct.unpack("<%dH" % (r[14] // 2), r[15:15 + r[14] // 2 * 2]))
+    else:
+        out["value"] = r[14] | r[15] << 8
+    return out
+
+
+def ports(models):
+    for m in models:
+        w = Wire(m)
+        base = w.snapshot()
+        for n, p in w.ports.items():
+            w.restore(base)
+            w.baud = p.baud or 19200
+            a = w.ask(req(4, 0, 2, addr=0), port=n, wait=300)
+            b = w.ask(req(4, 0, 2, addr=0), port=n, wait=300)
+            print("%-9s %s: %s baud, CR1 %#x, reply %s | %s" % (m, n, p.baud, p.cr1(), a.hex() or "none", b.hex() or "none"), flush=True)
+        w.baud = 19200
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1] == "ports":
+        ports(sys.argv[2:] or list(IMAGES))
+    elif len(sys.argv) == 4 and sys.argv[1] in IMAGES:
+        text = " ".join((a.split("*")[0] + " ") * int(a.split("*")[1]) if "*" in a else a for a in sys.argv[3].split())
+        body = bytes.fromhex(text)
+        w = Wire(sys.argv[1])
+        w.baud = w.ports[sys.argv[2]].baud
+        print(parse(w.ask(body + crc(body), port=sys.argv[2])))
+    else:
+        sys.exit(__doc__)

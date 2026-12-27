@@ -162,6 +162,8 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 
 ⚠️ **HR 2103-2107 need IAAB-14 or later.** Older versions read them as 0 and acknowledge writes without storing them. IAAB-11 does the same with HR 2102.
 
+⚠️ **HR 2101-2107 can't be read in standard Modbus**, without the serial number: the reply holds what the last reply left behind, and no error. Read them with the dongle's framing. Never change a bit of HR 2101 from a standard read ([docs/31 Q80](../../../31-factory-quirks.md)).
+
 ⚠️ **HR 2101 changed at IAAB-14.** Before it, the busbar protection always works, and bit 0 only picks what it measures. Bits 5-8 were stored but had no effect.
 
 - **HR 2000 and 2001** read 0 and refuse every write, and nothing in the firmware reads them.

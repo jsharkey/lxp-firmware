@@ -5555,16 +5555,24 @@
      "firmware": "App 0x07"
     },
     "18kPV": {
-     "open": "Not run yet."
+     "answer": "No. A request with another serial number, or with zeros, is answered like any other, writes included. The reply always carries the inverter's own serial number.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
     },
     "6000XP": {
-     "open": "Not run yet."
+     "answer": "No. A request with another serial number, or with zeros, is answered like any other, writes included. The reply always carries the inverter's own serial number.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
     },
     "XR 60": {
-     "open": "Not run yet."
+     "answer": "No. A request with another serial number, or with zeros, is answered like any other, writes included. The reply always carries the inverter's own serial number.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
     },
     "GridBOSS": {
-     "open": "Not run yet."
+     "answer": "No. A request with another serial number, or with zeros, is answered like any other, writes included. The reply always carries the inverter's own serial number.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
     }
    }
   },
@@ -5572,21 +5580,29 @@
    "question": "What does a request to address 0 get?",
    "answers": {
     "12000XP": {
-     "answer": "A normal reply, sent from address 1.",
+     "answer": "A normal reply, sent from the unit's own address (1 unless HR 15 was changed), in both framings.",
      "proof": "emulated",
      "firmware": "App 0x07"
     },
     "18kPV": {
-     "open": "Not run yet."
+     "answer": "A normal reply. In standard Modbus it comes from address 0. In the dongle's framing it comes from the unit's own address on App 0x1B, and from address 0 on App 0x2A.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
     },
     "6000XP": {
-     "open": "Not run yet."
+     "answer": "A normal reply, sent from the unit's own address, in both framings.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
     },
     "XR 60": {
-     "open": "Not run yet."
+     "answer": "A normal reply, sent from address 0, in both framings.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
     },
     "GridBOSS": {
-     "open": "Not run yet."
+     "answer": "A normal reply. In the dongle's framing it comes from the unit's own address, in standard Modbus from address 0.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
     }
    }
   },
@@ -5599,38 +5615,84 @@
      "firmware": "App 0x07"
     },
     "18kPV": {
-     "open": "Not run yet."
+     "answer": "No reply.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
     },
     "6000XP": {
-     "open": "Not run yet."
+     "answer": "No reply.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
     },
     "XR 60": {
-     "open": "Not run yet."
+     "answer": "No reply.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
     },
     "GridBOSS": {
-     "open": "Not run yet."
+     "answer": "No reply.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
     }
    }
   },
-  "unknown_function": {
-   "question": "What does an unsupported function code get?",
+  "address_change": {
+   "question": "When does a new Modbus address (HR 15) take effect?",
    "answers": {
     "12000XP": {
-     "answer": "No reply, not an exception.",
+     "answer": "At once. The reply to the write still comes from the old address, and after it only the new address and 0 are answered. HR 15 accepts 0: then only address 0 is answered, which can set it back.",
      "proof": "emulated",
      "firmware": "App 0x07"
     },
     "18kPV": {
-     "open": "Not run yet."
+     "answer": "At once. The reply to the write still comes from the old address, and after it only the new address and 0 are answered. HR 15 accepts 0: then only address 0 is answered, which can set it back.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
     },
     "6000XP": {
-     "open": "Not run yet."
+     "answer": "At once. The reply to the write still comes from the old address, and after it only the new address and 0 are answered. HR 15 accepts 0: then only address 0 is answered, which can set it back.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
     },
     "XR 60": {
-     "open": "Not run yet."
+     "answer": "At once. The reply to the write still comes from the old address, and after it only the new address and 0 are answered. HR 15 accepts 0: then only address 0 is answered, which can set it back.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
     },
     "GridBOSS": {
-     "open": "Not run yet."
+     "answer": "At once. The reply to the write still comes from the old address, and after it only the new address and 0 are answered. HR 15 accepts 0: then only address 0 is answered, which can set it back.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "register_ports": {
+   "question": "Which serial ports serve registers, and at which speed?",
+   "answers": {
+    "12000XP": {
+     "answer": "One: USART3, the dongle port, at 19200 baud. The other ports, as set up at the first start, don't answer.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "USART3, the dongle port, at 19200 baud. UART5, the meter port, as well when HR 1 bit 0 is 1, with the same rules; otherwise it asks a meter itself.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "One: USART3, the dongle port, at 19200 baud. The other ports, as set up at the first start, don't answer.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "USART3, the dongle port, at 19200 baud, and UART4 at 9600. UART5, the meter port, as well when HR 1 bit 0 is 1, at 19200; otherwise it asks a meter itself. The same rules hold on each.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "One: USART3, the dongle port, at 19200 baud. No other UART is set up.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
     }
    }
   },
@@ -5638,21 +5700,445 @@
    "question": "Does the dongle port answer standard Modbus, without the serial number?",
    "answers": {
     "12000XP": {
-     "answer": "No reply.",
+     "answer": "Yes, but not at once. The port starts in the dongle's framing. After three standard 8-byte requests in a row that got no reply, sent at least about 0.1 s apart, it changes over: the fourth is answered, and requests with a serial number get no reply. Five requests in a row with a bad CRC, or five in the dongle's framing, change it back.",
      "proof": "emulated",
      "firmware": "App 0x07"
     },
     "18kPV": {
-     "open": "Not run yet."
+     "answer": "Yes, always, beside the dongle's framing, for functions 0x03, 0x04 and 0x06. App 0x2A also takes 0x10.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
     },
     "6000XP": {
-     "open": "Not run yet."
+     "answer": "Yes, but not at once. The port starts in the dongle's framing. After three standard 8-byte requests in a row that got no reply, sent at least about 0.1 s apart, it changes over: the fourth is answered, and requests with a serial number get no reply. Five requests in a row with a bad CRC, or five in the dongle's framing, change it back.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
     },
     "XR 60": {
-     "open": "Not run yet."
+     "answer": "Yes, always, beside the dongle's framing, for functions 0x03, 0x04, 0x06 and 0x10.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
     },
     "GridBOSS": {
-     "open": "Not run yet."
+     "answer": "Yes, always, beside the dongle's framing, for functions 0x03, 0x04 and 0x06. But not every holding register can be read that way.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "plain_registers": {
+   "question": "Does standard Modbus read the same registers as the dongle's framing?",
+   "answers": {
+    "12000XP": {
+     "answer": "Yes. One function serves both.",
+     "proof": "static",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "open": "App 0x2A has more holding registers in standard Modbus only, around 40718-41190 and 50000-51124 (seen in code). Reading each number in both framings with a filled buffer would list them."
+    },
+    "6000XP": {
+     "answer": "Yes. One function serves both.",
+     "proof": "static",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "open": "Many more blocks of holding registers from 40000 up exist in standard Modbus only (seen in code). Reading each number in both framings with a filled buffer would list them."
+    },
+    "GridBOSS": {
+     "answer": "No. HR 2000-2499 and 4097-4199, so also HR 2101, are read only with the dongle's framing. In standard Modbus a read of them returns the bytes of the last reply, without an error. Writes work in both.",
+     "proof": "emulated",
+     "firmware": "App 0x11-0x16"
+    }
+   }
+  },
+  "unknown_function": {
+   "question": "What does an unsupported function code get?",
+   "answers": {
+    "12000XP": {
+     "answer": "No reply, not an exception. The next request is answered normally.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "No reply, not an exception. On App 0x2A functions 0x14 and 0x16 are answered: 0x14 sends a 768-byte block, 0x16 is treated as a write. If the serial number contains the digits 1, 2 or 3, the rest of that request can be taken for a new one, and the next request then gets no reply either.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "No reply, not an exception. The next request is answered normally.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "No reply, not an exception, except for 0x14, which sends a 768-byte block, and 0x16, which is treated as a write. If the serial number contains the digits 1, 2 or 3, the rest of that request can be taken for a new one, and the next request then gets no reply either.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "No reply, not an exception. If the serial number contains the digits 1, 2 or 3, the rest of that request can be taken for a new one, and the next request then gets no reply either.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "write_multiple": {
+   "question": "Does function 0x10 work on ordinary settings?",
+   "answers": {
+    "12000XP": {
+     "answer": "Yes, in both framings. The Modbus PDF allows it only for the serial number and the time.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "Not in the dongle's framing: a write has to start at HR 0, 2, 12, 126, 5000 or 5016, on App 0x2A also at 248, 1004 or a schedule from 500. Others get exception 3. In standard Modbus App 0x2A takes ordinary settings, and App 0x1B doesn't answer.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "Yes, in both framings.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "Not in the dongle's framing: a write has to start at HR 0, 2, 12, 126, 248, 1004, 5000, 5016, 5100 or a schedule from 500. Others get exception 3. In standard Modbus it works.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "No. A write has to start at HR 0, 2, 12 or 126, or at 2105 in one mode, and use the dongle's framing. Others get exception 3. In standard Modbus function 0x10 gets no reply.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "bad_crc": {
+   "question": "What does a request with a bad CRC get?",
+   "answers": {
+    "12000XP": {
+     "answer": "No reply, and nothing is stored. The next request is answered.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "No reply, and nothing is stored. After a request in the dongle's framing the next one is answered. After a standard one the next one is lost too.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "No reply, and nothing is stored. The next request is answered.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "No reply, and nothing is stored. After a request in the dongle's framing the next one is answered. After a standard one the next one is lost too.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "No reply, and nothing is stored. After a request in the dongle's framing the next one is answered. After a standard one the next one is lost too.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "cut_request": {
+   "question": "What happens after a request that was cut off, and how long until the unit has forgotten it?",
+   "answers": {
+    "12000XP": {
+     "answer": "No reply, and the next request can be lost as well, because its bytes complete the old one. The one after that is answered. The unit forgets a cut request after about 0.1 s of silence, and then nothing more is lost.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "No reply, and the next request can be lost as well, because its bytes complete the old one. The one after that is answered. The unit forgets a cut request after about 4 to 4.5 s of silence, and then nothing more is lost.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "No reply, and the next request can be lost as well, because its bytes complete the old one. The one after that is answered. The unit forgets a cut request after about 0.1 s of silence, and then nothing more is lost.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "No reply, and the next request can be lost as well, because its bytes complete the old one. The one after that is answered. The unit forgets a cut request after about 4 s of silence, and then nothing more is lost.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "No reply, and the next request can be lost as well, because its bytes complete the old one. The one after that is answered. The unit forgets a cut request after about 4 to 4.5 s of silence, and then nothing more is lost.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "back_to_back": {
+   "question": "What do two requests without a pause between them get?",
+   "answers": {
+    "12000XP": {
+     "answer": "Only the first is carried out and answered. The second is lost, and the next request can be lost too.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "Both are carried out, but only the second is answered: its reply replaces the first one.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "Only the first is carried out and answered. The second is lost, and the next request can be lost too.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "Both are carried out, but only the second is answered: its reply replaces the first one.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "Both are carried out, but only the second is answered: its reply replaces the first one.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "request_during_reply": {
+   "question": "What happens to a request that arrives while a reply is still being sent?",
+   "answers": {
+    "12000XP": {
+     "answer": "It is carried out, also a write, but its reply is lost if the first reply isn't finished in time. The first reply stays intact.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "It is carried out, also a write. App 0x1B answers it after the first reply, because it only looks at the port every 0.5 s. On App 0x2A its reply is lost if the first one isn't finished. The first reply stays intact.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "It is carried out, also a write, but its reply is lost if the first reply isn't finished in time. The first reply stays intact.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "It is carried out, also a write, but its reply is lost if the first reply isn't finished in time. The first reply stays intact.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "It is carried out and answered after the first reply, because the unit only looks at the port every 0.5 s. The first reply stays intact.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "reply_delay": {
+   "question": "How long does a reply take to start?",
+   "answers": {
+    "12000XP": {
+     "answer": "Under 0.1 s: 8-54 ms after the request.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "App 0x1B: up to 0.5 s, because it looks at the port only twice a second. App 0x2A: 5-80 ms.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "Under 0.1 s: 8-54 ms after the request.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "5-80 ms: it looks at the port every 50 ms.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "Up to 0.5 s, because it looks at the port only twice a second.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "exception_layout": {
+   "question": "What does an exception reply look like?",
+   "answers": {
+    "12000XP": {
+     "answer": "In the dongle's framing 17 bytes: address, function + 0x80, serial number, start register, code, CRC. In standard Modbus 5 bytes: address, function + 0x80, code, CRC. One exception: a refused write in standard Modbus also has the 2-byte register before the code, 7 bytes in all, so a normal client can't read it and sees a CRC error.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "In the dongle's framing 17 bytes: address, function + 0x80, serial number, start register, code, CRC. In standard Modbus 5 bytes: address, function + 0x80, code, CRC.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "In the dongle's framing 17 bytes: address, function + 0x80, serial number, start register, code, CRC. In standard Modbus 5 bytes: address, function + 0x80, code, CRC. One exception: a refused write in standard Modbus also has the 2-byte register before the code, 7 bytes in all, so a normal client can't read it and sees a CRC error.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "In the dongle's framing 17 bytes: address, function + 0x80, serial number, start register, code, CRC. In standard Modbus 5 bytes: address, function + 0x80, code, CRC.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "In the dongle's framing 17 bytes: address, function + 0x80, serial number, start register, code, CRC. In standard Modbus 5 bytes: address, function + 0x80, code, CRC.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "exception_codes": {
+   "question": "Which exception code does each error get?",
+   "answers": {
+    "12000XP": {
+     "answer": "2 for a register that can't be written or a read that asks for too much, 3 for a bad value, 4 for a read-only register such as HR 7-10. In code also 6 while busy.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "Always 3: for a bad count, a register that can't be written and a bad value. Writes to HR 7-10 get a normal reply.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "2 for a register that can't be written or a read that asks for too much, 3 for a bad value, 4 for a read-only register such as HR 7-10. In code also 6 while busy.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "Always 3: for a bad count, a register that can't be written and a bad value. Writes to HR 7-10 get a normal reply.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "Always 3, for a bad count or a bad value. A write to a number that has no register gets a normal reply, as if it had worked.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "write_multiple_refusal": {
+   "question": "What happens when function 0x10 has one value that is refused?",
+   "answers": {
+    "12000XP": {
+     "answer": "The registers are written in order up to the first one that is refused. Those before it are stored, the rest aren't, and the reply is an exception.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "The reply is exception 3, but part can be stored. The clock (HR 12-14) keeps the bytes before the bad one. In standard Modbus App 0x2A tries every register and stores all that it accepts.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "The registers are written in order up to the first one that is refused. Those before it are stored, the rest aren't, and the reply is an exception.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "The reply is exception 3, but part can be stored. The clock (HR 12-14) keeps the bytes before the bad one. In standard Modbus the values after the refused one are still stored.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "The reply is exception 3, but part can be stored: the clock (HR 12-14) keeps the bytes before the bad one.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "write_multiple_mismatch": {
+   "question": "What happens when the register count and the byte count of a function 0x10 request don't match?",
+   "answers": {
+    "12000XP": {
+     "answer": "The byte count only sets how long the request is. The register count decides what is written: if it is smaller, the other data is ignored. If it is larger, bytes after the data, such as the CRC, are taken as values.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "Exception 3, but what was sent can be stored all the same: the clock was, and on App 0x1B the serial number.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "The byte count only sets how long the request is. The register count decides what is written: if it is smaller, the other data is ignored. If it is larger, bytes after the data, such as the CRC, are taken as values.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "Exception 3, but what was sent can be stored all the same: the clock was.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "Exception 3, but what was sent can be stored all the same: HR 2-6 and the clock were.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "write_multiple_limit": {
+   "question": "How many registers can one function 0x10 request write?",
+   "answers": {
+    "12000XP": {
+     "answer": "There is no limit of its own: 127 registers (254 bytes) are taken in and handled one by one.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "In the dongle's framing it depends on the start: HR 0 two, HR 2 exactly five, HR 12 three, HR 126 exactly six, HR 5000 16, HR 5016 two. App 0x2A wants all three clock registers.",
+     "proof": "static",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "There is no limit of its own: 127 registers (254 bytes) are taken in and handled one by one.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "In the dongle's framing it depends on the start: HR 0 two, HR 2 exactly five, HR 12 three, HR 126 exactly six, a schedule from HR 500 eight, HR 5016 two.",
+     "proof": "static",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "It depends on the start: HR 0 two, HR 2 exactly five, HR 12 three, HR 126 exactly six.",
+     "proof": "static",
+     "firmware": "App 0x16"
+    }
+   }
+  },
+  "write_single_or_multiple": {
+   "question": "Are there registers that only one of the functions 0x06 and 0x10 can write?",
+   "answers": {
+    "12000XP": {
+     "answer": "Yes: the serial number (HR 2-6) needs one 0x10 request for all five. 0x06 gets exception 3.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "18kPV": {
+     "answer": "Yes: ordinary settings need 0x06 (see write_multiple). The serial number takes both on App 0x1B, so one 0x06 can change two of its characters. App 0x2A replies as if it had worked, but doesn't store it.",
+     "proof": "emulated",
+     "firmware": "App 0x1B, 0x2A"
+    },
+    "6000XP": {
+     "answer": "Yes: the serial number (HR 2-6) needs one 0x10 request for all five. 0x06 gets exception 3.",
+     "proof": "emulated",
+     "firmware": "App 0x12"
+    },
+    "XR 60": {
+     "answer": "Yes: ordinary settings need 0x06 in the dongle's framing (see write_multiple). Writes of the serial number get a normal reply with both, but aren't stored.",
+     "proof": "emulated",
+     "firmware": "App 0x07"
+    },
+    "GridBOSS": {
+     "answer": "Yes: ordinary settings need 0x06 (see write_multiple). The serial number takes both, so one 0x06 can change two of its characters.",
+     "proof": "emulated",
+     "firmware": "App 0x16"
     }
    }
   },
@@ -5683,28 +6169,6 @@
      "answer": "Exception 3.",
      "proof": "emulated",
      "firmware": "App 0x11-0x16"
-    }
-   }
-  },
-  "write_multiple": {
-   "question": "Does function 0x10 work on ordinary settings?",
-   "answers": {
-    "12000XP": {
-     "answer": "Yes. The Modbus PDF allows it only for the serial number and the time.",
-     "proof": "emulated",
-     "firmware": "App 0x07"
-    },
-    "18kPV": {
-     "open": "Not run yet."
-    },
-    "6000XP": {
-     "open": "Not run yet."
-    },
-    "XR 60": {
-     "open": "Not run yet."
-    },
-    "GridBOSS": {
-     "open": "Not run yet."
     }
    }
   },
@@ -5762,7 +6226,7 @@
      "firmware": "App 0x07"
     },
     "GridBOSS": {
-     "answer": "Old content of a buffer or of the last reply for IR 132-499 and for the holding registers 323-4998 that aren't used. Input registers from 600 get exception 3.",
+     "answer": "Old content of a buffer or of the last reply for IR 132-499 and for the holding registers 323-4998 that aren't used. Input registers from 600 get exception 3. In standard Modbus HR 2000-2499 and 4097-4199 also return the last reply's data.",
      "proof": "emulated",
      "firmware": "App 0x16"
     }
@@ -10512,7 +10976,14 @@
      "traced": true,
      "note": "Takes only one 0x10 write of all five registers, with the characters 0-9, A-Z and a-z.",
      "high": true,
-     "tranche": "—"
+     "tranche": "—",
+     "behavior": [
+      {
+       "on": 2,
+       "func10": "stored",
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -10743,6 +11214,13 @@
      "offer": [
       17,
       255
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -10766,6 +11244,13 @@
      "offer": [
       1,
       12
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -10788,6 +11273,13 @@
      "offer": [
       1,
       31
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -10810,6 +11302,13 @@
      "offer": [
       0,
       23
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -10832,6 +11331,13 @@
      "offer": [
       0,
       59
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -10853,6 +11359,13 @@
      "offer": [
       0,
       59
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -20477,6 +20990,13 @@
      "offer": [
       0,
       65535
+     ],
+     "behavior": [
+      {
+       "on": 2,
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -20711,6 +21231,13 @@
      "offer": [
       19,
       255
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -20733,6 +21260,13 @@
      "offer": [
       1,
       12
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -20755,6 +21289,13 @@
      "offer": [
       1,
       31
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -20777,6 +21318,13 @@
      "offer": [
       0,
       23
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -20799,6 +21347,13 @@
      "offer": [
       0,
       59
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -20820,6 +21375,13 @@
      "offer": [
       0,
       59
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -20839,6 +21401,13 @@
      "offer": [
       0,
       150
+     ],
+     "behavior": [
+      {
+       "on": 15,
+       "func10": "refused",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -22135,6 +22704,13 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": "64-65",
+       "func10": "refused",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -22155,6 +22731,13 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": "64-65",
+       "func10": "refused",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -38644,7 +39227,14 @@
       "write": "none"
      },
      "high": true,
-     "tranche": "—"
+     "tranche": "—",
+     "behavior": [
+      {
+       "on": 2,
+       "func10": "stored",
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -38876,6 +39466,13 @@
      "offer": [
       20,
       255
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -38899,6 +39496,13 @@
      "offer": [
       1,
       12
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -38922,6 +39526,13 @@
      "offer": [
       1,
       31
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -38945,6 +39556,13 @@
      "offer": [
       0,
       23
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -38968,6 +39586,13 @@
      "offer": [
       0,
       59
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -38990,6 +39615,13 @@
      "offer": [
       0,
       59
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -40029,6 +40661,13 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": "64-65",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -40049,6 +40688,13 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": "64-65",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -48374,7 +49020,15 @@
      },
      "default": 0,
      "high": false,
-     "tranche": "—"
+     "tranche": "—",
+     "behavior": [
+      {
+       "on": 2,
+       "ack_unstored": "any serial number, with 0x06 or 0x10, unless the request's own serial field has a special value",
+       "func10": "ignored",
+       "proof": "emulated"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -48602,6 +49256,13 @@
      "offer": [
       19,
       255
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -48624,6 +49285,13 @@
      "offer": [
       1,
       12
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -48646,6 +49314,13 @@
      "offer": [
       1,
       31
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -48668,6 +49343,13 @@
      "offer": [
       0,
       23
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -48690,6 +49372,13 @@
      "offer": [
       0,
       59
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -48711,6 +49400,13 @@
      "offer": [
       0,
       59
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -48730,6 +49426,13 @@
      "offer": [
       0,
       150
+     ],
+     "behavior": [
+      {
+       "on": 15,
+       "func10": "refused",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -49988,6 +50691,13 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": "64-65",
+       "func10": "refused",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -50008,6 +50718,13 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": "64-65",
+       "func10": "refused",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -56717,6 +57434,13 @@
      "offer": [
       0,
       65535
+     ],
+     "behavior": [
+      {
+       "on": 2,
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -56927,6 +57651,13 @@
      "offer": [
       19,
       255
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -56947,6 +57678,13 @@
      "offer": [
       1,
       12
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -56967,6 +57705,13 @@
      "offer": [
       1,
       31
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -56987,6 +57732,13 @@
      "offer": [
       0,
       23
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -57007,6 +57759,13 @@
      "offer": [
       0,
       59
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -57027,6 +57786,13 @@
      "offer": [
       0,
       59
+     ],
+     "behavior": [
+      {
+       "on": "12-14",
+       "func10": "stored",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -57045,6 +57811,13 @@
      "offer": [
       0,
       150
+     ],
+     "behavior": [
+      {
+       "on": 15,
+       "func10": "refused",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -58332,6 +59105,13 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": "64-65",
+       "func10": "refused",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -58348,6 +59128,13 @@
      "offer": [
       0,
       100
+     ],
+     "behavior": [
+      {
+       "on": "64-65",
+       "func10": "refused",
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -62773,6 +63560,15 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": 2101,
+       "read_hazard": {
+        "leftover": "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+       },
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -62793,6 +63589,15 @@
      "offer": [
       0,
       15
+     ],
+     "behavior": [
+      {
+       "on": 2101,
+       "read_hazard": {
+        "leftover": "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+       },
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -62814,6 +63619,15 @@
      "offer": [
       0,
       15
+     ],
+     "behavior": [
+      {
+       "on": 2101,
+       "read_hazard": {
+        "leftover": "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+       },
+       "proof": "emulated"
+      }
      ]
     },
     {
@@ -62836,6 +63650,15 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": "2102-2107",
+       "read_hazard": {
+        "leftover": "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+       },
+       "proof": "static"
+      }
      ]
     },
     {
@@ -62856,6 +63679,15 @@
      "offer": [
       0,
       1
+     ],
+     "behavior": [
+      {
+       "on": "2102-2107",
+       "read_hazard": {
+        "leftover": "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+       },
+       "proof": "static"
+      }
      ]
     },
     {
@@ -62869,7 +63701,16 @@
      "rating": "high",
      "default": 12816,
      "note": "The default is 0x3210. The ranks must all differ. Needs App 0x14.",
-     "high": true
+     "high": true,
+     "behavior": [
+      {
+       "on": "2102-2107",
+       "read_hazard": {
+        "leftover": "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+       },
+       "proof": "static"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -62889,6 +63730,15 @@
      "offer": [
       10,
       65535
+     ],
+     "behavior": [
+      {
+       "on": "2102-2107",
+       "read_hazard": {
+        "leftover": "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+       },
+       "proof": "static"
+      }
      ]
     },
     {
@@ -62902,7 +63752,16 @@
      },
      "default": 0,
      "note": "Needs App 0x14.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "2102-2107",
+       "read_hazard": {
+        "leftover": "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+       },
+       "proof": "static"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -62915,7 +63774,16 @@
      },
      "default": 0,
      "note": "Needs App 0x14.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "2102-2107",
+       "read_hazard": {
+        "leftover": "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+       },
+       "proof": "static"
+      }
+     ]
     },
     {
      "space": "HR",
@@ -62928,7 +63796,16 @@
      },
      "default": 0,
      "note": "Needs App 0x14.",
-     "high": false
+     "high": false,
+     "behavior": [
+      {
+       "on": "2102-2107",
+       "read_hazard": {
+        "leftover": "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+       },
+       "proof": "static"
+      }
+     ]
     },
     {
      "space": "HR",

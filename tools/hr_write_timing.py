@@ -17,12 +17,12 @@ engine state and the stack / frame RAM are saved around it and restored after, s
 the running firmware doesn't see the call happen. Only the settings it changes are
 kept.
 
-  --model 12k  ceaa-07xx_vE_260214.bin     factory_hmi.FactoryHmi boot, SysTick 1.667 ms
-  --model 6k   ccaa-xx12xx_comm_250806.bin seg6k.Seg6k boot,           SysTick 0.667 ms
+  --model 12k  ceaa-07xx_vE_260214.bin     factory_hmi.FactoryHmi boot, SysTick 1 ms
+  --model 6k   ccaa-xx12xx_comm_250806.bin seg6k.Seg6k boot,           SysTick 1 ms
   --model 18k  FAAB-1Bxx_20240528_App.bin  App-only boot plus factory defaults (HR 11 = 2),
                                            SysTick 1 ms; run 4500 ticks first (see below)
 
-SysTick periods come from each image's own SYST_RVR at 72 MHz. The emulator runs
+A SysTick is 1 ms on every image: SYST_RVR + 1 is 120,000, 48,000 and 72,000, for 120, 48 and 72 MHz. The emulator runs
 fewer instructions per tick than the real chip, so tick counts are faithful for
 tick-scheduled work but not for code that busy-loops.
 

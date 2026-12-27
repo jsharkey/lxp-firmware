@@ -23,6 +23,8 @@ Examined: App 0x07
 | IR 5000 | Reading it changes something: with more than four battery packs, a read of IR 5000 that follows one of IR 5001-5126 moves on to the next four packs, for every client. |  |  |  | emulated: RAM writes were hooked for every register of both spaces: only the pack bank writes. The rule: tools/perpack_probe.py. |
 | IR 5003 | Open: On a real unit with two packs, pack 1's capacity once showed the whole bank's (IR 97) for one poll. The cause isn't known. |  |  |  | unit, App 0x02: Capture of a real 12000XP: 280 in 63 of 64 uploads and 560 once. Pack 2 (IR 5033) never did. |
 | HR 0 b8-9 | A write when the DSP is 0x08 also changes: whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there. |  |  |  | emulated: exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known. |
+| HR 2 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). Only all five at once. |
+| HR 12-14 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). |
 | HR 64-65 |  | as 0x06 |  |  | emulated: One 0x10 write of 50 and 51 to HR 64-65 (100 and 100 before) was acknowledged, and both read back. |
 | HR 179 | A write also changes: bit 12 (PV arc detection) goes to 0, whatever the write is for. ⚠️ Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again. |  |  |  | emulated: docs/77. Not on Apps 0x03 to 0x06. |
 
@@ -41,6 +43,9 @@ Examined: App 0x1B
 | IR 81-84 | Shows a new value late: defaults (IR 81-82 66.0 A, IR 83 53.5 V, IR 84 40.0 V with blank settings) from a few seconds after a start until the battery's first frame. Keeps an old value: the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70). |  |  |  | emulated: The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py). Cold boot of the image's own tasks with no frame for 10 s: 660, 660, 535, 400, also on App 0x2A (read_boot.py, blank settings). |
 | IR 97-104, 106 | Keeps an old value: the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame, 70 s for brands that can also use RS485. With battery brand 5 no flag comes at all (docs/31 Q70). |  |  |  | emulated: The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py). |
 | IR 5000-5019, 5030-5049, 5060-5079, 5090-5109 | Reading it changes something: with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client. |  |  |  | emulated: RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py. |
+| HR 2 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). App 0x2A replies normally, but doesn't store it. |
+| HR 12-14 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). App 0x2A needs all three. |
+| HR 15, 64-65 |  | refused |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing, App 0x1B and 0x2A. |
 
 ## 6000XP
 
@@ -58,6 +63,8 @@ Examined: App 0x12
 | IR 90, 92 | Keeps an old value: the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s. |  |  |  | emulated: The image's own tasks ran 70 s with every port silent and plausible values in RAM. |
 | IR 5000 | Reading it changes something: with more than four battery packs, a read of IR 5000 that follows one of IR 5001-5126 moves on to the next four packs, for every client. |  |  |  | emulated: RAM writes were hooked for every register of both spaces: only the pack bank writes. The rule: tools/perpack_probe.py. |
 | HR 0 b8-9 | A write when the DSP is 0x11 or older also changes: whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there. |  |  |  | emulated: exp_fmt.py: App 0x12's frames (format number 8) into the parsers of DSP xx11 and xx12 (control: type kept). The low battery test ran alone. Older than xx11 is read. Whether such a pair exists isn't known. |
+| HR 2 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). Only all five at once. |
+| HR 12-14, 64-65 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). |
 
 ## XR 60
 
@@ -73,6 +80,9 @@ Examined: App 0x07
 | IR 26-27 | Keeps an old value: with an external meter (HR 1 bit 0 = 0) the last value stays when the meter goes silent, and reads 0 after about 13 s, with IR 62 bit 3. |  |  |  | emulated: Seen at 13.5 s after the start gate in a run with HR 1 = 0 and the meter silent (App 0x07); the counter was read in the meter task of App 0x1B. |
 | IR 81-84, 97, 99-104, 106 | Keeps an old value: the last value stays when the battery goes silent; IR 62 bit 0 comes 60 s after the last CAN frame. With battery brand 5 no flag comes at all (docs/31 Q70). |  |  |  | emulated: The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py). |
 | IR 5000-5019, 5030-5049, 5060-5079, 5090-5109 | Reading it changes something: with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client. |  |  |  | emulated: RAM writes were hooked for every register of both spaces: on App 0x1B only this bank writes. The rule: tools/perpack_probe.py. |
+| HR 2 | Acknowledged but not stored: any serial number, with 0x06 or 0x10, unless the request's own serial field has a special value. | acknowledged, not stored |  |  | emulated: Normal replies, and the serial number stayed zero (modbus_probe.py, tests errors and multi). The special value was read in code (0x08056880). |
+| HR 12-14 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). |
+| HR 15, 64-65 |  | refused |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3 in the dongle's framing; standard Modbus stores it. |
 
 ## GridBOSS
 
@@ -82,3 +92,7 @@ Examined: App 0x16
 |---|---|---|---|---|---|
 | IR 124 | The words of one value can come from two moments: a timer interrupt writes the warning word even inside one request. |  |  |  | emulated: 0x8000 changed to 0x10000 between the two loads: both words read set (App 0x16, read_split.py). Each bit is still right by itself. |
 | IR 580-582 | Keeps an old value: the inverter's last value stays when its CAN frames stop; IR 577 = 2 and the W000 flag come after 801 passes of its task without a frame. |  |  |  | emulated: The time-out routine was run across the loss with the three values marked: IR 577 went from 4 to 2 at pass 801, the values stayed (App 0x16, read_gblink.py). The length of a pass wasn't measured. |
+| HR 2, 12-14 |  | as 0x06 |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). |
+| HR 15, 64-65 |  | refused |  |  | emulated: 0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3. |
+| HR 2101 | Returns what another read or write left behind: In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it.. |  |  |  | emulated: gridboss_hr2101.py on App 0x11, 0x13, 0x14 and 0x16: a standard read returns the value of HR 64 or HR 7, whichever was read last; the dongle's framing returns the real one. |
+| HR 2102-2107 | Returns what another read or write left behind: In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it.. |  |  |  | static: The standard Modbus read handler 0x0800E850 fills in only HR 0-499 and 4500-4999. HR 2101 was run. |

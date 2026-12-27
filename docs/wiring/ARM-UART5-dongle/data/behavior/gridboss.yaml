@@ -12,3 +12,30 @@ IR:
       stale: "the inverter's last value stays when its CAN frames stop; IR 577 = 2 and the W000 flag come after 801 passes of its task without a frame"
     proof: emulated
     evidence: "The time-out routine was run across the loss with the three values marked: IR 577 went from 4 to 2 at pass 801, the values stayed (App 0x16, read_gblink.py). The length of a pass wasn't measured."
+HR:
+  2:
+    func10: stored
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi)."
+  12-14:
+    func10: stored
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi)."
+  15:
+    func10: refused
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3."
+  64-65:
+    func10: refused
+    proof: emulated
+    evidence: "0x10 write through USART3, then read back (modbus_probe.py, test multi). Exception 3."
+  2101:
+    read_hazard:
+      leftover: "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+    proof: emulated
+    evidence: "gridboss_hr2101.py on App 0x11, 0x13, 0x14 and 0x16: a standard read returns the value of HR 64 or HR 7, whichever was read last; the dongle's framing returns the real one."
+  2102-2107:
+    read_hazard:
+      leftover: "In standard Modbus a read returns the last reply's bytes. Only the dongle's framing reads it."
+    proof: static
+    evidence: "The standard Modbus read handler 0x0800E850 fills in only HR 0-499 and 4500-4999. HR 2101 was run."
