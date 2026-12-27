@@ -285,10 +285,10 @@ HR:
   52: {field: GridFreqLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
   53: {field: GridFreqLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
   54: {field: MaxQPercentForQV, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-80}, default: 30, note: "The reactive power at and beyond the outer points of the Q(V) curve, HR 56 and HR 58. With HR 1 bit 3 set also a point of the Q(P) curve (HR 59 = 2)."}
-  55: {field: V1L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, note: "How it is used isn't traced."}
-  56: {field: V2L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920, note: "How it is used isn't traced."}
-  57: {field: V1H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3200}, default: 2520, note: "How it is used isn't traced."}
-  58: {field: V2H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600, note: "How it is used isn't traced."}
+  55: {field: V1L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, note: "Q(V) curve (HR 59 = 6): below this voltage reactive power starts, at HR 121 %."}
+  56: {field: V2L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920, note: "Q(V) curve (HR 59 = 6): at and below this voltage reactive power is HR 54 %."}
+  57: {field: V1H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3200}, default: 2520, note: "Q(V) curve (HR 59 = 6): above this voltage reactive power starts, at HR 121 %, with the opposite sign to the low side."}
+  58: {field: V2H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600, note: "Q(V) curve (HR 59 = 6): at and above this voltage reactive power is HR 54 %, with the opposite sign to the low side."}
   59: {field: ReactivePowerCMDType, unit: enum, rating: high, range: {write: 0-7}, default: 0, values: {0: "Unity power factor", 1: "Fixed power factor (HR 62)", 2: "Watt-var curve", 4: "Capacitive reactive power (HR 61)", 5: "Inductive reactive power (HR 61)", 6: "Volt-var curve", 7: "Dynamic volt-var curve"}, note: "A write of 3 is accepted, but the DSP ignores it."}
   60: {field: ActivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, manual: 0-100}, default: 100}
   61: {field: ReactivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-80, manual: 0-60, pdf: 0-60}, default: 100, note: "The default is outside the range that a write accepts."}

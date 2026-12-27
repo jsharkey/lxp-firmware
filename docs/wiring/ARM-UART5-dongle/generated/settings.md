@@ -1120,7 +1120,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 V | — | — | — | — | 0-65535 | — | medium | 6 | How it is used isn't traced. |
+| 18kPV | 0.1 V | — | — | — | — | 0-65535 | — | medium | 6 | Q(V) curve (HR 59 = 6): below this voltage reactive power starts, at HR 121 %. |
 | XR 60 | 0.1 V | — | — | — | — | 0-65535 | 2070 | medium | 6 |  |
 | GridBOSS | — | — | — | — | — | 0-65535 | 2352 | n/a (inherited) | — |  |
 
@@ -1130,7 +1130,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 V | — | — | — | — | 0-2299 | 1920 | medium | 6 | How it is used isn't traced. |
+| 18kPV | 0.1 V | — | — | — | — | 0-2299 | 1920 | medium | 6 | Q(V) curve (HR 59 = 6): at and below this voltage reactive power is HR 54 %. |
 | XR 60 | 0.1 V | — | — | — | — | 0-2299 | 1920 | medium | 6 |  |
 | GridBOSS | — | — | — | — | — | 0-2399 | 2208 | n/a (inherited) | — |  |
 
@@ -1140,7 +1140,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 V | — | — | — | — | 0-3200 | 2520 | medium | 6 | How it is used isn't traced. |
+| 18kPV | 0.1 V | — | — | — | — | 0-3200 | 2520 | medium | 6 | Q(V) curve (HR 59 = 6): above this voltage reactive power starts, at HR 121 %, with the opposite sign to the low side. |
 | XR 60 | 0.1 V | — | — | — | — | 0-3200 | 2520 | medium | 6 |  |
 | GridBOSS | — | — | — | — | — | 0-3200 | 2448 | n/a (inherited) | — |  |
 
@@ -1150,7 +1150,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 | How it is used isn't traced. |
+| 18kPV | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 | Q(V) curve (HR 59 = 6): at and above this voltage reactive power is HR 54 %, with the opposite sign to the low side. |
 | XR 60 | 0.1 V | — | — | — | — | 2301-3200 | 2600 | medium | 6 |  |
 | GridBOSS | — | — | — | — | — | 2401-3200 | 2592 | n/a (inherited) | — |  |
 
