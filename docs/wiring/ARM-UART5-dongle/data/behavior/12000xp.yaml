@@ -135,7 +135,7 @@ IR:
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM."
   95:
     read_hazard:
-      delayed: "bit 0 (charging allowed) stays off for 10 more minutes after HR 227 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone"
+      delayed: "bit 0 (charging allowed) stays off for 10 more minutes after HR 227, HR 228, a SOC of 100 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone"
       stale: "bits 0 and 1 go to 0 with IR 62 bit 0 when the battery is lost, after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
     proof: emulated
     evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). Bit 0 delay: 30000 passes of the battery routine (xp_chg_hold.py)"

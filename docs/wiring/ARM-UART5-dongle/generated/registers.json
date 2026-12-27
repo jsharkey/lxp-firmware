@@ -6271,7 +6271,7 @@
      "firmware": "App 0x07"
     },
     "18kPV": {
-     "answer": "Yes, near 5000: a read that starts at 4874-4999 and runs past 5000 is answered with the content of the last reply (App 0x2A refuses it in dongle frames). From App 0x1E also in HR 500-723: start a read there only at 500 or 612, since other starts are ignored and return values from 500 or 612 on.",
+     "answer": "Yes, near 5000: a read that starts at 4874-4999 and runs past 5000 is answered with the content of the last reply (App 0x2A refuses it in dongle frames). From App 0x1E also in HR 500-723: in requests with a serial number start a read there only at 500 or 612, since other starts are ignored and return values from 500 or 612 on. In standard Modbus 500-611 read right (500-555 on App 0x1E), and the rest up to 723 returns the content of the last reply.",
      "proof": "emulated",
      "firmware": "App 0x1B and 0x1E-0x2A"
     },
@@ -6281,7 +6281,7 @@
      "firmware": "App 0x12"
     },
     "XR 60": {
-     "answer": "Yes, near 5000: a read that starts below 5000 and runs past it can be answered with the content of the last reply. In HR 500-723 start a read only at 500 or 612: other starts are ignored and return values from 500 or 612 on.",
+     "answer": "Yes, near 5000: a read that starts below 5000 and runs past it can be answered with the content of the last reply. In HR 500-723, in requests with a serial number, start a read only at 500 or 612: other starts are ignored and return values from 500 or 612 on. In standard Modbus 500-611 read right, and 612-723 returns the content of the last reply.",
      "proof": "emulated",
      "firmware": "App 0x07"
     },
@@ -10410,7 +10410,7 @@
       {
        "on": 95,
        "read_hazard": {
-        "delayed": "bit 0 (charging allowed) stays off for 10 more minutes after HR 227 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone",
+        "delayed": "bit 0 (charging allowed) stays off for 10 more minutes after HR 227, HR 228, a SOC of 100 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone",
         "stale": "bits 0 and 1 go to 0 with IR 62 bit 0 when the battery is lost, after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
        },
        "proof": "emulated"
@@ -39071,7 +39071,7 @@
       {
        "on": 95,
        "read_hazard": {
-        "delayed": "bit 0 (charging allowed) stays off for 10 more minutes after HR 227 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone",
+        "delayed": "bit 0 (charging allowed) stays off for 10 more minutes after HR 227, HR 228, a SOC of 100 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone",
         "stale": "bits 0 and 1 go to 0 with IR 62 bit 0 when the battery is lost, after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
        },
        "proof": "emulated"
@@ -39094,7 +39094,7 @@
       {
        "on": 95,
        "read_hazard": {
-        "delayed": "bit 0 (charging allowed) stays off for 10 more minutes after HR 227 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone",
+        "delayed": "bit 0 (charging allowed) stays off for 10 more minutes after HR 227, HR 228, a SOC of 100 or the battery (CAN 0x35C bit 7) stopped lithium charging and the reason has gone",
         "stale": "bits 0 and 1 go to 0 with IR 62 bit 0 when the battery is lost, after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
        },
        "proof": "emulated"

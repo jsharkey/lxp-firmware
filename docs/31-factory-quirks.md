@@ -1274,11 +1274,12 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 ## Q72 — 18kPV and XR 60: a read inside HR 500-723 starts at 500 or 612, whatever start was asked for
 
 - **What:** in requests with a serial number, a read that starts anywhere in 501-611 is answered with the values from HR 500 on, and one that starts in 613-722 with those from HR 612 on. There is no error.
+  In standard Modbus the start counts for 500-611, but 612-723 (556-723 on 18kPV App `0x1E`) returns what the last reply left in the buffer.
 - **Versions:** 18kPV from App `0x1E`, XR 60 App `0x06` and `0x07`.
 - **Expected:** the values of the registers that were asked for.
 - **Evidence:** emulated on all of these images: each register marked, every start with 1 and 10 registers.
 - **Verdict:** a bug. A client should read 500-611 and 612-723 as whole blocks.
-- **Status:** confirmed in emulation; no real-unit check.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
 
 ## Q73 — 18kPV and XR 60: a read that starts at HR 248 gets no reply the first time
 
@@ -1313,7 +1314,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** no counting without data. The 18kPV and XR 60 set the powers to 0 after 3 s, and their totals stop.
 - **Evidence:** emulated: the images' own tasks ran 40 s with every port silent, on App `0x07` (12000XP) and `0x12` (6000XP).
 - **Verdict:** a bug, small in practice, since the unit reports a fault.
-- **Status:** confirmed in emulation; no real-unit check.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
 
 ## Q77 — 18kPV, 12000XP, 6000XP: the battery's last SOC and voltage stay for good when the battery falls silent
 
@@ -1323,7 +1324,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   ([Q70](#q70--18kpv-and-xr-60-never-notice-a-lost-bms-with-battery-brand-5)).
 - **Verdict:** a client should treat the SOC as unknown while IR 62 bit 0 is set.
 - **XR 60:** different, see Q105. An earlier run found the same there, but it used battery brand 0, which never notices a loss on that model.
-- **Status:** confirmed in emulation; no real-unit check.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
 
 ## Q78 — 18kPV: the frequency slopes HR 136 and HR 193 are per 0.6 Hz, not per Hz
 
@@ -1478,12 +1479,12 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q96 — 12000XP and 6000XP: charging stays off for 10 minutes after its reason has gone
 
-- **Area:** IR 95 bit 0, HR 227, CAN 0x35C bit 7. 12000XP App `0x04`, `0x07`; 6000XP App `0x10`, `0x12`, `0x15` (`0x0A` for the battery's stop).
-- **What:** after HR 227 or the battery stopped lithium charging, raising HR 227 or a new permit from the battery has no effect for 30000 passes (10 minutes at 50 a second). No register says so.
+- **Area:** IR 95 bit 0, HR 227, HR 228, CAN 0x35C bit 7. 12000XP App `0x04`, `0x07`; 6000XP App `0x10`, `0x12`, `0x15` (`0x0A` for the battery's stop).
+- **What:** after HR 227 (SOC), HR 228 (voltage), a SOC of 100 or the battery stopped lithium charging, raising HR 227 or a new permit from the battery has no effect for 30000 passes (10 minutes at 50 a second). No register says so.
 - **Expected:** charging allowed again within seconds, or a visible reason.
-- **Evidence:** emulated, `xp_chg_hold.py`; the stop through the tasks, the 10 minutes by calling the battery routine alone.
+- **Evidence:** emulated, `xp_chg_hold.py`; the stop through the tasks, the 10 minutes by calling the battery routine alone. Repeated blind through the tasks on App `0x07` and `0x12`: 611-613 s after each of the four causes, and a second stop starts the time again.
 - **Verdict:** probably a wanted hold; a surprise for an automation that toggles HR 227.
-- **Status:** confirmed in emulation; no real-unit check.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
 
 ## Q97 — 6000XP DSP `0x14`: the connect wait is off by default
 
@@ -1517,7 +1518,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** 0.1 A as from `0x0C`.
 - **Evidence:** emulated, `bat.py limits`, through the tasks.
 - **Verdict:** a client has to check HR 9.
-- **Status:** confirmed in emulation; no real-unit check.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
 
 ## Q101 — GridBOSS App `0x16`: W006 outlives its cause by up to 120 s
 
@@ -1549,7 +1550,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** the battery's own value. The 18kPV, 12000XP and 6000XP show it unchanged.
 - **Evidence:** emulated, App `0x07`, brands 0, 1, 2, 3, 20, 21: 1020 gives 1025. The App stores the word times 10 (`0x080325ec`) and serves (stored + 50) ÷ 10, which adds 50 where rounding needs 5. So the word is in 0.1 V.
 - **Verdict:** a bug; subtract 0.5 V, or use IR 107.
-- **Status:** confirmed in emulation; no real-unit check.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
 
 ## Q105 — XR 60: SOC and voltage drop to 0 when the battery is lost, unlike the other models
 
@@ -1557,7 +1558,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** the same on every model. The others keep the last values (Q77).
 - **Evidence:** emulated: real frames, 300 s of silence, frames again; frames going on as control.
 - **Verdict:** a SOC of 0 here can mean "no battery communication": look at IR 62 bit 0.
-- **Status:** confirmed in emulation; no real-unit check.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
 
 ## Q106 — 18kPV: current and limits ten times higher than on the 12000XP and 6000XP with a Pylontech-protocol battery on RS485
 
