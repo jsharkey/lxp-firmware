@@ -1320,3 +1320,20 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   ([Q70](#q70--18kpv-and-xr-60-never-notice-a-lost-bms-with-battery-brand-5)).
 - **Verdict:** a client should treat the SOC as unknown while IR 62 bit 0 is set.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q78 — 18kPV: the frequency slopes HR 136 and HR 193 are per 0.6 Hz, not per Hz
+
+- **What:** HR 136 = 40 takes away 66.7 % of the rated power per Hz, not 40 %. HR 193 works the same way.
+- **Expected:** the unit in the Modbus PDF, % of rated power per Hz. The XR 60 does the same ([docs/61](61-xr60-dsp-emulator.md)).
+- **Evidence:** emulated on DSP `0x1C` and `0x2B`, with the routine run alone.
+- **Verdict:** the PDF's unit is wrong by a factor of 0.6. This is a grid setting; leave it to the installer.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q79 — 12000XP and 6000XP: with an App and DSP that don't match, the DSP loses the battery type
+
+- **What:** the App's settings block carries a format number. A DSP that doesn't know the number takes the battery type (HR 0 bits 8-9) as 0, and its own low battery cut-off and warning stop working. HR 0 still reads back as written.
+- **Versions:** App `0x07` with DSP `0x08`, and App `0x05` or `0x06` with DSP `0x09` (12000XP); App `0x12` or later with DSP `0x11`, and App `0x10` with DSP `0x12` (6000XP).
+- **Expected:** the DSP keeps the last type, or a fault bit shows the mismatch.
+- **Evidence:** emulated: every format number 0-9 into four DSP parsers, with the matching pairs as controls.
+- **Verdict:** real in the code. Whether any unit runs such a pair, as after half an update, isn't known. Update App and DSP together.
+- **Status:** confirmed in emulation; no real-unit check.

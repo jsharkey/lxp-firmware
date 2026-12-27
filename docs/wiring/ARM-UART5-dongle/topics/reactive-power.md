@@ -31,7 +31,7 @@
 | HR 181 | VoltWatt_V1 | all | Volt-watt curve, V1 | Above this grid voltage the output power falls. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 182 | VoltWatt_V2 | all | Volt-watt curve, V2 | The grid voltage at which the power has fallen to P2 (HR 184). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 183 | VoltWatt_DelayTime | all | Volt-watt response time | How slowly the power follows the volt-watt curve. **18kPV:** Time to settle after a voltage change. 10000 is about 167 s at 60 Hz. The Modbus PDF says ms. **XR 60:** A filter that settles in about this many cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 184 | VoltWatt_P2 | all | Volt-watt curve, P2 | The output power at V2. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 184 | VoltWatt_P2 | all | Volt-watt curve, P2 | The output power at V2. **18kPV:** The power at the voltage of HR 182. Above that the line goes on down to 0, so it isn't a lowest level as on the XR 60. HR 181-184 only work on a US grid setting; on others HR 57 and 58 set the line. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 185 | Vref_QV | all | Q(V) reference voltage | The centre voltage of the Q(V) curve. **18kPV:** The default is 2080 or 2400, by grid standard. **XR 60:** Only reported (SunSpec model 705). It doesn't move the curve. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 186 | Vref_filtertime | all | Q(V) reference filter time | The time constant with which the Q(V) reference voltage follows the grid. **18kPV:** Used with HR 59 = 7 on US units. It has settled after about this time. **XR 60:** Used only while HR 59 is 7. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 187 | Q3_QP | 12000XP, 18kPV, 6000XP | Q(P) curve, Q3 | The reactive power at the last point of the Q(P) curve (HR 191) and above. The Modbus PDF puts it in the Q(V) curve. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -41,7 +41,7 @@
 | HR 190 | P2_QP | all | Q(P) curve, P2 | Power point P2 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 191 | P3_QP | all | Q(P) curve, P3 | Power point P3 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 192 | P4_QP | all | Q(P) curve, P4 | Power point P4 of the Q(P) curve, by the Modbus PDF. **18kPV:** Stored, but nothing uses it: the curve has three points. **XR 60:** Changing it changed nothing: the Q(P) curve stops at the third point. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 193 | UVFIncreaseRatio | all | Under-frequency response, slope | How steeply the power rises as the frequency falls. **XR 60:** The Modbus PDF says per Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 193 | UVFIncreaseRatio | all | Under-frequency response, slope | How steeply the power rises as the frequency falls. **18kPV:** % of rated power per 0.6 Hz, as HR 136. The Modbus PDF says per Hz. **XR 60:** The Modbus PDF says per Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 <!-- End of the generated part. -->
 

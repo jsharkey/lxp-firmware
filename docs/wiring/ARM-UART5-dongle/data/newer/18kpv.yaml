@@ -30,7 +30,7 @@ HR:
   259 b0-7: {since: 0x20, field: GenT2EndHour, unit: "h", scale: 1, decimals: 0, rating: high, range: {write: "0-23"}, default: 0}
   259 b8-15: {since: 0x20, field: GenT2EndMinute, unit: "min", scale: 1, decimals: 0, rating: high, range: {write: "0-59"}, default: 0}
   260: {since: 0x20, field: PVVoltLimit, unit: "V", scale: 1, decimals: 0, rating: low, range: {write: "550-595"}, default: 550, note: "Used with DSP 0x20 or later. 595 acts as the old fixed limit of 595 V."}
-  261: {since: 0x26, field: ReducedPowerTime, unit: "min", scale: 2, decimals: 0, rating: low, range: {write: "0-255"}, default: 45, note: "Used with DSP 0x26 or later, in one operating state. 45 is 90 minutes. Read in the DSP's code: a step is 120 ticks, which are seconds by the counters beside it."}
+  261: {since: 0x26, field: ReducedPowerTime, unit: "min", scale: 1, decimals: 0, rating: low, range: {write: "0-255"}, default: 45, note: "Used with DSP 0x26 or later, in one operating state. 45 is 45 minutes."}
   262: {since: 0x21, field: ReservedZero, scale: 1, decimals: 0, rating: low, range: {write: "ignored"}, note: "Any value but 0 is refused. Nothing uses it."}
   263: {since: 0x2A, field: SelfTestPage, unit: "enum", rating: low, range: {write: "0-11"}, default: 0, more_values: {0: "off"}, note: "⚠️ Some steps switch relays and the power stage. 11 shows no page."}
   264-266: {since: 0x27, field: FirstStartDate, rating: low, range: {write: "ignored"}, note: "Filled from the clock at the first start with blank memory. HR 11 bit 8 clears it, after a check that we haven't traced. App 0x26 answers and reads 0."}
@@ -55,7 +55,7 @@ HR:
   280: {since: 0x2A, field: ForcedDischgStopSOCP3, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: "0-100"}, default: 20, note: "Not under HR 125."}
   335 b0-3: {since: 0x2A, field: MeterPortUse, unit: "enum", rating: high, range: {write: "0-15"}, default: 0, values: {0: communication, 3: production meter}, note: "Codes 1 and 2 have no known use. As a production meter, only its energy totals are read (IR 252-255). EG4's page offers it only while the measurement (HR 1 bit 0) is set to CT."}
   335 b4-15: {since: 0x2A, field: HoldWord335_b4_15, rating: low, range: {write: "0-4095"}, default: 0, note: "Stored. A factory reset clears bits 4 and 5. No use was found."}
-  336: {since: 0x27, field: NormalRampRate, unit: "%/s", scale: 0.1, decimals: 1, rating: low, range: {write: "1-1000"}, default: 1000, note: "Used with DSP 0x27 or later. The unit comes from reading its code. EG4's name for it is HOLD_NORMAL_RAMP_RATE."}
+  336: {since: 0x27, field: NormalRampRate, unit: "%/s", scale: 0.1, decimals: 1, rating: low, range: {write: "1-1000"}, default: 1000, note: "Used with DSP 0x27 or later. In 0.1 % of the rated power per second, if its routine runs once per mains cycle, which was only read. EG4's name for it is HOLD_NORMAL_RAMP_RATE."}
   337: {since: 0x2A, field: ChgFirstPowerP2, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
   338: {since: 0x2A, field: ChgFirstPowerP3, unit: "kW", scale: 0.1, decimals: 1, rating: high, range: {write: "0-120"}, note: "A write goes up to the rated power: 120 on the 12 kW model. The default is the rating."}
   339: {since: 0x2A, field: ChgFirstStopVoltP2, unit: "V", scale: 0.1, decimals: 1, rating: high, range: {write: "480-590"}, default: 560, note: "It starts again HR 254 lower."}

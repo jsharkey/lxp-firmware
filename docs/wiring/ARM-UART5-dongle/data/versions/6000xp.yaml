@@ -231,6 +231,22 @@ changes:
     client: true
     proof: emulated
     evidence: "HR 0 writes, all images"
+  - reg: "HR 0 b8-9"
+    at: {dsp: 0x11}
+    kind: condition
+    before: "The numbers that an older DSP accepts weren't compared here."
+    now: "The DSP takes the battery type only with format number 0-5: App 0x0A-0x10. With App 0x12, 0x14 or 0x15 (number 8) the type becomes 0, with the same effect as at DSP 0x12."
+    client: true
+    proof: emulated
+    evidence: "exp_fmt.py: HR 0 bits 8-9 = 2 written in App 0x12 (DSP xx11), its frames into the parser with every format number 0-9. App numbers read in the frame builder of each App."
+  - reg: "HR 0 b8-9"
+    at: {dsp: 0x12}
+    kind: condition
+    before: "The numbers that an older DSP accepts weren't compared here."
+    now: "The DSP takes the battery type only with format number 0-4 or 8: App 0x0A-0x0D, 0x12, 0x14 and 0x15. With App 0x10 (number 5) the type becomes 0, and the DSP then has no low battery cut-off or warning of its own."
+    client: true
+    proof: emulated
+    evidence: "exp_fmt.py: HR 0 bits 8-9 = 2 written in App 0x12 (DSP xx12), its frames into the parser with every format number 0-9. App numbers read in the frame builder of each App."
   - reg: "HR 110 b2"
     at: 0x0C
     kind: side effect
@@ -1005,24 +1021,24 @@ changes:
     before: "No effect. Discharging starts again at a fixed 10 % above the limit (HR 105, 125 and the warning at HR 164)."
     now: "Sets that margin in %. The DSP starts with 10 %, so nothing changes until it is written."
     client: true
-    proof: static
-    evidence: "xx11 3f0e0e adds a constant 10. xx12 3f1c42 adds the high byte of the word that block 9, item 0 fills (App 0x12: HR 253 and 254). Start value 0x0A1E in xx12 3f4cd2. xx0A-xx11 don't parse block 9."
+    proof: emulated
+    evidence: "exp_xp.py (routine run alone): cut-off SOC 20 with HR 253 = 10 / 30 clears at 31 / 51 % on xx12 and at 31 / 31 on xx11; warning SOC 25 at 36 / 56 against 36 / 36. xx12 3f1c42, xx11 3f0e0e."
   - reg: "HR 254"
     at: {dsp: 0x12}
     kind: effect
     before: "No effect. The fixed margins are 3.0 V above HR 100, but never below 48.0 V, 3.0 V above HR 169, and 2.0 V above HR 162."
     now: "Sets one margin for HR 100, HR 162 and HR 169, in 0.1 V. The DSP starts with 3.0 V, and the 48.0 V floor is gone. So with an untouched HR 254 the HR 162 warning now clears 3.0 V above it instead of 2.0 V."
     client: true
-    proof: static
-    evidence: "xx11 3f0e0e against xx12 3f1c42, as for HR 253."
+    proof: emulated
+    evidence: "exp_xp.py (routine run alone): HR 254 = 30 / 60 with HR 100 = 420: clears at 45.1 / 48.1 V on xx12, 48.1 / 48.1 on xx11; HR 162 = 440: 47.1 / 50.1 against 46.1; HR 169 = 450: 48.1 / 51.1 against 48.1."
   - reg: "HR 176"
     at: {dsp: 0x12}
     kind: effect
     before: "The DSP doesn't get it. It holds the AC input at a fixed limit: 8000 W up to DSP 0x0D, the unit's rated power plus 3000 W from DSP 0x0E."
     now: "The DSP holds the AC charging power so that the AC input stays below HR 176, in 0.1 kW, up to the same ceiling. In a parallel system it uses each unit's share."
     client: true
-    proof: static
-    evidence: "xx0D 3f191c, xx0E 3f217c and xx11 against xx12 3f1e9e and 3f228b: block 9, item 4, high word, times 1000 in tenths of a watt. App 0x12 sends HR 176 there, and App 0x12 is also the first to store it in 0.1 kW."
+    proof: emulated
+    evidence: "exp_xp.py (routine run alone): xx12 with HR 176 = 20 / 40 / 80 gives 2 / 4 / 6 kW AC charging without load, 50 with 1 / 4 / 5.5 kW load 4 / 1 / 0 kW. xx11 ignores it: 9 kW less the load. The 8000 W of DSP 0x0D and older were only read."
   - reg: "HR 100, 162"
     at: {dsp: 0x0B}
     kind: condition
@@ -1039,6 +1055,14 @@ changes:
     client: true
     proof: static
     evidence: "Block 0, offset 0x1b, bit 15: tested in none of the functions of xx0A-xx0C, in 4 of xx0D (3f17be to 3f1e86), in 4 or 5 later."
+  - reg: "HR 179 b8"
+    at: {dsp: 0x12}
+    kind: condition
+    before: "Boost runs whenever the bit is set and the unit runs on the generator."
+    now: "It also needs three more flags: the working bit of the battery flag word, and two bits of the grid state word (one set, one clear)."
+    client: false
+    proof: emulated
+    evidence: "exp_boost.py (routine run alone): with 5 kW on the generator and HR 177 = 2 / 4 kW the inverter is asked for 3 / 1 kW. Each of the three flags stops it on xx12 3f237c and none on xx11 3f23ba."
   - reg: "HR 179 b11, b13, b15"
     at: {dsp: 0x0E}
     kind: effect
@@ -1102,7 +1126,7 @@ changes:
     now: "The DSP takes them as two 16-bit words, as App 0x15 sends them. App and DSP have to match: DSP 0x15 with App 0x12 or 0x14, or DSP 0x14 with App 0x15, uses wrong delays."
     client: true
     proof: inferred
-    evidence: "DSP side: xx14 3f087f splits one word into two bytes, xx15 3f0872 uses two words. App side: emulated block 8 of App 0x12 and 0x15."
+    evidence: "exp_wait15.py (routine run alone, DSP 0x15, HR 0 code 3 and 4): 250 / 500 calls of 20 ms for HR 23 = 5 / 10, 600 / 1000 after a grid loss for HR 24 = 12 / 20; code 1 doesn't wait. DSP 0x14 (3f087f) and the mismatch only read."
   - reg: "HR 112, 113"
     at: {dsp: 0x0E}
     kind: condition
@@ -1122,11 +1146,11 @@ changes:
   - reg: "HR 99"
     at: {dsp: 0x12}
     kind: effect
-    before: "With a lithium battery at 99 % or more, or while the BMS forbids charging, the DSP lowers the charge voltage to 0.5 V above the battery voltage."
+    before: "With a lithium battery at 100 %, or while the BMS forbids charging, the DSP lowers the charge voltage to 0.5 V above the battery voltage (at least 48.0 V)."
     now: "The DSP no longer does this and uses the voltage that the App sends."
     client: false
-    proof: static
-    evidence: "xx11 3f10d1 against xx12 3f1e9e. Whether App 0x12 does it instead isn't checked here."
+    proof: emulated
+    evidence: "exp_boost.py (routine run alone), App target 56.0 V, battery 52.0 V: xx11 3f10d1 gives 56.0 V at 99 %, 52.5 V at 100 % and with charging forbidden; xx12 3f1e9e gives 56.0 V in all three."
 same:
   - {reg: "IR 0, 60-63", from: 0x0A, to: 0x15, how: "same variable and transform (emulated, each getter with marked RAM); writer run from equal random states on every pair (0A 08010220... 15 080137dc): equal"}
   - {reg: "IR 12-13, 15, 18, 20-23, 38-39, 65-66, 90-94, 105, 107, 120-122, 127-128, 527-549, 552-554", from: 0x0A, to: 0x15, how: "same variable and transform (emulated, each getter with marked RAM); each image's own tag parser run on marked frames: same tag and offset"}

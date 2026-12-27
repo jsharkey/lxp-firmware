@@ -298,7 +298,7 @@ HR:
   57: {field: V1H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3200}, default: 2520, note: "Q(V) curve (HR 59 = 6): above this voltage reactive power starts, at HR 121 %, with the opposite sign to the low side."}
   58: {field: V2H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2600, note: "Q(V) curve (HR 59 = 6): at and above this voltage reactive power is HR 54 %, with the opposite sign to the low side. On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5."}
   59: {field: ReactivePowerCMDType, unit: enum, rating: high, range: {write: 0-7}, default: 0, values: {0: "Unity power factor", 1: "Fixed power factor (HR 62)", 2: "Watt-var curve", 4: "Capacitive reactive power (HR 61)", 5: "Inductive reactive power (HR 61)", 6: "Volt-var curve", 7: "Dynamic volt-var curve"}, note: "A write of 3 is accepted, but the DSP ignores it."}
-  60: {field: ActivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, manual: 0-100}, default: 100}
+  60: {field: ActivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, manual: 0-100}, default: 100, note: "With grid type 2 and soft start on (HR 21 bit 6), lowering it brings the power down at the speed of HR 63. Otherwise it acts at once."}
   61: {field: ReactivePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-80, manual: 0-60, pdf: 0-60}, default: 100, note: "The default is outside the range that a write accepts."}
   62: {field: PFCMD, scale: 0.001, decimals: 3, rating: high, range: {write: 750-1000, manual: "750-1000, 1750-2000"}, default: 1000, note: "The other direction was refused with the defaults loaded."}
   63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: high, range: {write: 0-60000}, default: 1000, note: "1000 means from zero to full power in one minute. Works only with HR 21 bit 6 on. Some grid standards set another default, 100 to 200. The Modbus PDF's 1-4000 doesn't hold."}
@@ -405,7 +405,7 @@ HR:
   133 b8-15: {field: BatCellParaNum, scale: 1, decimals: 0, rating: unused, range: {write: 1-200}, note: "Stored, but its value changes nothing. Writing the register still rewrites HR 99 and 100 from the low byte."}
   134: {field: UVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 0-6000}, note: "⚠️ From App 0x25 the unit is 0.001 Hz, not 0.01 Hz, and the range 0-60000."}
   135: {field: UVFDerateEndPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 0-6000}}
-  136: {field: OVFDerateRatio, unit: "%Pm/Hz", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}}
+  136: {field: OVFDerateRatio, unit: "%Pm/Hz", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, note: "Run on the DSP: % of rated power per 0.6 Hz, so 40 takes away 66.7 % per Hz. The Modbus PDF says per Hz."}
   137: {field: SpecLoadCompensate, unit: W, scale: 1, decimals: 0, rating: low, range: {write: ignored}}
   144: {field: FloatChargeVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 500-590, site: 500-560}, note: "From 48.0 V from App 0x23."}
   158: {field: ACChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-570, manual: 400-570, site: 400-570, app: 385-520}, default: 400, note: "Used only when HR 120 bit 1 is set and HR 179 bit 9 selects voltage."}
@@ -435,7 +435,7 @@ HR:
   181: {field: VoltWatt_V1, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2520-2616}, default: 2544}
   182: {field: VoltWatt_V2, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2544-2640}, default: 2640}
   183: {field: VoltWatt_DelayTime, unit: mains cycles, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 10000, note: "Time to settle after a voltage change. 10000 is about 167 s at 60 Hz. The Modbus PDF says ms."}
-  184: {field: VoltWatt_P2, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-200}, default: 20}
+  184: {field: VoltWatt_P2, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-200}, default: 20, note: "The power at the voltage of HR 182. Above that the line goes on down to 0, so it isn't a lowest level as on the XR 60. HR 181-184 only work on a US grid setting; on others HR 57 and 58 set the line."}
   185: {field: Vref_QV, unit: V, scale: 0.1, decimals: 1, rating: unused, range: {write: 0-65535}, note: "The default is 2080 or 2400, by grid standard."}
   186: {field: Vref_filtertime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-8000, pdf: 300-5000}, note: "Used with HR 59 = 7 on US units. It has settled after about this time."}
   187: {field: Q3_QP, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-80}}
@@ -444,7 +444,7 @@ HR:
   190: {field: P2_QP, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}}
   191: {field: P3_QP, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}}
   192: {field: P4_QP, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 0-100}, note: "Stored, but nothing uses it: the curve has three points."}
-  193: {field: UVFIncreaseRatio, unit: "%Pm/Hz", scale: 1, decimals: 0, rating: medium, range: {write: 0-100, pdf: 1-100}}
+  193: {field: UVFIncreaseRatio, unit: "%Pm/Hz", scale: 1, decimals: 0, rating: medium, range: {write: 0-100, pdf: 1-100}, note: "% of rated power per 0.6 Hz, as HR 136. The Modbus PDF says per Hz."}
   194: {field: GenChgStartVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-570, manual: 400-570, site: 400-570, app: 384-520}, default: 400}
   195: {field: GenChgEndVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 420-590, manual: 420-590, site: 420-590, app: 480-590}, default: 560}
   196: {field: GenChgStartSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-99, manual: 0-100, site: 0-100, app: 0-90}, default: 10}
@@ -455,7 +455,7 @@ HR:
   203: {field: GridRegulation, unit: enum, rating: high, traced: true, range: {write: 0-31, screen: 0-31, app: 0-5}, note: "With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31. ⚠️ The same number selects another grid standard on App 0x0A and 0x0D (from 7 up), from 0x1F (10) and from 0x27 (7, 10, and 26 and up)."}
   204: {field: BatCapacityMirror, unit: Ah, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 50-5000, site: 50-5000, app: 50-5000}, note: "A store of its own: HR 147 isn't served. Up to 850 before App 0x17, 1600 on 0x17, 5000 from 0x18. For lead-acid, or lithium types 30 and 31, a write also sets HR 101 and 102 to half of it, at most 250 A."}
   205: {field: GridType, unit: enum, rating: high, traced: true, range: {screen: 0-4, write: "0-1, 3-4", site: 0-4, app: 0-4}, screen_wider: true, note: "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240."}
-  206: {field: PeakShavingPower1, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-255}, needs: HR 179 bit 7, note: "The DSP keeps the grid power 1 kW under it (0.5 kW up to DSP 0x0E), and from DSP 0x12 a value under 2 kW acts as 2 kW."}
+  206: {field: PeakShavingPower1, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-255}, needs: HR 179 bit 7, note: "The battery starts discharging when the grid import is 200 W under it (100 W up to DSP 0x1C), and charging is held back to keep the import 400 W under it (200 W). A value under 0.4 kW acts as 0.4 kW (0.2 kW from DSP 0x12 to 0x1C)."}
   207: {field: PeakShavingStartSOC1, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-100, manual: 0-100, site: 0-100, app: 0-100}}
   208: {field: PeakShavingStartVolt1, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 401-590, manual: 480-590, site: 400-590, app: 480-590}}
   209 b0-7: {field: PeakShavingT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23, site: 0-23}, note: "Peak shaving can run only inside the window, once the battery is at or below its start SOC or voltage. While it runs, AC charge and charge first are off, unless the battery asks for a forced charge."}

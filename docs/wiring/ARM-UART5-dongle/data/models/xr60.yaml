@@ -153,13 +153,13 @@ IR:
   141: {field: VgridL2N, unit: V, scale: 0.1, decimals: 1, rating: {name: low, unit: medium}}
   142: {field: InvRecCurrLimit, unit: A, scale: 1, decimals: 0, rating: low}
   143: {field: DisChgCurrLimit, unit: A, scale: 1, decimals: 0, rating: low}
-  144: {field: LimitReason, rating: low}
+  144: {field: LimitReason, rating: low, note: "In the high byte, what limits discharging: 0 = not discharging, 1 = the rating or HR 65, 2 and 6 = limit words of the DSP, 3 = SOC or voltage (read only), 4 = the battery's current limit, 5 = no battery voltage."}
   145: {field: StatusPre_SubStatus, rating: low}
   146: {field: GenRelayCount, unit: count, scale: 1, decimals: 0, rating: low}
   148: {field: RelayGridReason, rating: low}
   149: {field: BatFWUpdateResult, rating: low}
   150: {field: DspStartFlags, rating: low}
-  151: {field: ParallelStartReason, rating: low}
+  151: {field: ParallelStartReason, rating: low, note: "Why off-grid output isn't allowed: 1 = a fault blocks it although HR 21 bit 0 is on; 2, 3, 4 = HR 21 bit 0 is off and fault bit 12, 13 or 15 is set; 5 = no parallel unit known; 6 = GridBOSS state 2-3; 11, 12, 13 = cases of a parallel system. 7-10 weren't reached."}
   152: {field: ArmEventCount, unit: count, scale: 1, decimals: 0, rating: low}
   153: {field: Paccouple, unit: W, scale: 1, decimals: 0, rating: high, note: "The power flowing in at the generator port with AC couple on, above about 135 W."}
   170: {field: Pload, unit: W, scale: 1, decimals: 0, rating: {name: low, unit: medium}, note: "The energy counter IR 171 adds it up in every state. Reads 0 up to 100 W."}

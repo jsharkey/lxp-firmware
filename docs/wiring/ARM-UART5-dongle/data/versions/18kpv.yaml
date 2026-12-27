@@ -2259,8 +2259,8 @@ changes:
     before: "Set after 99 passes when the highest PV voltage, or the second bus voltage (IR 39), is more than 50.0 V above the bus voltage (IR 38). The code has no statement that clears the bit."
     now: "The PV voltage must also be at least HR 22 less 25.0 V, or IR 39 at least 100.0 V. The DSP clears the bit again when the condition has gone and two config bytes are 0."
     client: true
-    proof: static
-    evidence: "xx0E and xx10 8ea4a, both chip variants. That the compared value is the highest PV voltage is read from the test against HR 22."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): 100 passes: PV 300.0 V sets it with the bus at 249.0 and not 251.0; IR 39 alone at 110.0 and not 90.0; HR 22 = 200 V needs PV 180, not 170. xx0E and xx10 (8ea4a) and the clearing only read."
   - reg: "IR 62-63 b12"
     at: {dsp: 0x16}
     kind: condition
@@ -2273,18 +2273,18 @@ changes:
     at: {dsp: 0x1E}
     kind: added
     before: "Never set."
-    now: "GridBOSS: its input has voltage, the unit sees more than 100.0 V less at its own grid input, and nothing explains it. Set after 6 passes, cleared below 25.0 V. An open breaker or wire between the two."
+    now: "GridBOSS: its input has voltage, the unit sees more than 100.0 V less at its own grid input, and nothing explains it. Set after 30 calls of the routine (the test runs on every fifth), cleared below 25.0 V after 625. An open breaker or wire between the two."
     client: true
-    proof: static
-    evidence: "xx1E 91a3a. Only with a GridBOSS (HR 226 bit 10 or reported by a parallel unit)."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): 110.0 V less sets it after 30 calls, 90.0 V less never; clears at 24.9 and not at 25.1 V. The same test on 1C never sets it. Start at xx1E (91a3a) read."
   - reg: "IR 62-63 b30"
     at: {dsp: 0x1E}
     kind: added
     before: "Never set (0x09-0x1C)."
-    now: "GridBOSS: the unit was ready to connect for more than 1249 passes and the GridBOSS didn't take it. Not the meter warning that this bit had in the xx04 line."
+    now: "GridBOSS: the unit was ready to connect for 1250 calls and the GridBOSS didn't take it, or for 50 calls while a state bit is set. Not the meter warning that this bit had in the xx04 line."
     client: true
-    proof: static
-    evidence: "xx1E 91a3a. In xx04 the bit means a reversed meter: with fast zero export on, the grid power goes the wrong way for 3000 passes."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): set after 1250 calls, 50 with the state bit; never on 1C. Start at xx1E (91a3a) and the xx04 meaning (reversed meter) read."
   - reg: "IR 60-61 b28"
     at: {dsp: 0x26}
     kind: removed
@@ -2305,18 +2305,18 @@ changes:
     at: {dsp: 0x23}
     kind: condition
     before: "Several separate overload conditions, 8 to 10 of them."
-    now: "One combined condition with a new long-time counter (9000)."
+    now: "One combined condition. By load in % of the rated power: over 110 % for 36000 passes, 125 % for 18000, 135 % for 3000, 150 % for 50, 200 % for 25. Beside them a counter of 9000 and five more (50 to 60000) that also look at the output voltage. The passes look like the 30 ms task's: 18 min, 9 min, 90 s, 1.5 s, 0.75 s."
     client: true
-    proof: static
-    evidence: "Setter compare: xx22 against xx23 and xx2B."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): 105 % starts no counter; 115, 130, 140, 160 % start one more each; 205 % sets the bit within 120 calls. Read: the long ends, the 9000 and voltage counters (91c22), xx22 against xx23. 30 ms inferred."
   - reg: "IR 60-61 b23"
     at: {dsp: 0x1B}
     kind: condition
     before: "Set above a fixed 30.0 V, cleared below 20.1 V."
-    now: "Set above HR 242, cleared 3.0 V below it. Start value 5.0 V."
+    now: "Set above HR 242 for 100 mains cycles (2 s at 50 Hz), cleared 3.0 V below it after as many. Start value 5.0 V."
     client: true
-    proof: static
-    evidence: "xx19 against xx1B 8c85a, 98b27. Same 100 passes, same switch (HR 21 bit 5)."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x1C and 0x2B): HR 242 = 30.0 V: set after 100 calls at 30.1 V, cleared at 27.0 and not at 27.1 V; HR 21 b5 off: never. Before 0x1B only read (xx19)."
   - reg: "IR 60-61 b21"
     at: {dsp: 0x2B}
     kind: condition
@@ -2331,8 +2331,8 @@ changes:
     before: "Set above a fixed 595 V."
     now: "Set above HR 260."
     client: true
-    proof: static
-    evidence: "xx1F 9abf0 (start value 0x1A72) against xx20 82b91, 82d36."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): HR 260 = 550 / 580 / 594 sets it at 550.0 / 580.1 / 594.1 V and clears it about 5 V lower. The fixed 595 V up to xx1F is read."
   - reg: "IR 62-63 b21, b22"
     at: {dsp: 0x25}
     kind: condition
@@ -2352,19 +2352,27 @@ changes:
   - reg: "HR 206"
     at: {dsp: 0x10}
     kind: effect
-    before: "With peak shaving on, the DSP regulates the grid power to 500 W below the limit."
-    now: "It regulates to 1000 W below the limit. Separately, a status flag of the DSP now depends on the grid power reaching 3000 W and 1000 W below the limit."
+    before: "With peak shaving on, the DSP starts discharging at 50 W below the limit."
+    now: "It starts at 100 W below the limit, and holds charging back to stay 200 W below. A status flag of the DSP now depends on the grid power reaching 300 W and 100 W below the limit."
     client: true
-    proof: static
-    evidence: "xx0E 8b576 (offset 500) against xx10 8b5d8 (offset 1000); flag in xx10 8b1b3, not in xx0E."
+    proof: emulated
+    evidence: "exp_18k_shave.py (routine run alone, 1C): discharging starts above 1.9 / 4.9 kW of grid import for HR 206 = 2.0 / 5.0. xx0E (offset 50 W), xx10, the 200 W (8aaef) and the flag (8be86) read."
   - reg: "HR 206"
     at: {dsp: 0x12}
     kind: range
     before: "No lower limit in the DSP."
-    now: "A value under 2 kW acts as 2 kW."
+    now: "A value under 0.2 kW acts as 0.2 kW."
     client: true
-    proof: static
-    evidence: "Block 3 byte 0x17 in the parser, xx10 against xx12."
+    proof: emulated
+    evidence: "exp_18k_shave.py, exp_18k_gen.py (1C): byte 0 and 1 are stored as 200 W, 10 as 1.0 kW, 19 as 1.9 kW; HR 206 = 0.1 and 0.2 kW both start at 0.1 kW. Start at xx12 read (floor constant in the parser)."
+  - reg: "HR 206"
+    at: {dsp: 0x1E}
+    kind: effect
+    before: "Discharging starts at 100 W below the limit, charging is held back to stay 200 W below, and values under 0.2 kW act as 0.2 kW."
+    now: "Discharging starts at 200 W below, charging is held back to stay 400 W below, and values under 0.4 kW act as 0.4 kW."
+    client: false
+    proof: emulated
+    evidence: "exp_18k_shave.py (routine run alone): HR 206 = 2.0 / 5.0 starts at 1.9 / 4.9 kW on 1C and 1.8 / 4.8 on 2B; bytes 0-1 stored as 200 / 400 W. Start at 0x1E and the charging side read in every image."
   - reg: "HR 176"
     at: {dsp: 0x12}
     kind: effect
@@ -2433,26 +2441,26 @@ changes:
     at: {dsp: 0x18}
     kind: added
     before: "Not tested."
-    now: "With the generator as input, its power is held at HR 177 less 0.2 kW and the battery helps out."
+    now: "With the generator as input, its power is held under HR 177 and the battery helps out: 0.2 kW under it, from about 0x1E 0.4 kW."
     client: true
-    proof: static
-    evidence: "xx18 8aa7a; the limit is HR 177 times a share factor less 200 W."
+    proof: emulated
+    evidence: "exp_18k_gen.py (routine run alone): HR 177 = 4 / 8 kW gives 3.8 / 7.8 kW on 1C and 3.6 / 7.6 on 2B; bit off: no such limit. Start at 0x18 (8aa7a) and the change at 0x1E (8ae3f) read."
   - reg: "HR 237"
     at: {dsp: 0x18}
     kind: added
     before: "The DSP doesn't get it."
     now: "Used; values under 4 act as 4."
     client: true
-    proof: static
-    evidence: "Block 3 byte 0x1C, xx18."
+    proof: emulated
+    evidence: "exp_18k_gen.py (parser run alone, 1C and 2B): 0, 1, 3 become 4; 4, 5, 60 stay. What the DSP does with the value wasn't run; start at 0x18 read."
   - reg: "HR 242"
     at: {dsp: 0x1B}
     kind: added
     before: "Fixed 30.0 V."
     now: "The limit for E023, in 0.1 V."
     client: true
-    proof: static
-    evidence: "xx1B 8c85a. Block 6 bytes 0x1D-0x1E."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x1C and 0x2B): 8d780 on 2B: HR 242 = 300 / 100 sets at 30.1 / 10.1 V, not at 30.0 / 10.0. That it starts at 0x1B, and the fixed 30.0 V before, are read."
   - reg: "HR 226 b8, b10"
     at: {dsp: 0x1E}
     kind: added
@@ -2473,10 +2481,10 @@ changes:
     at: {dsp: 0x1E}
     kind: added
     before: "The DSP doesn't get it."
-    now: "A breaker rating in A, at least 50. When a phase current times 1.25 goes above it for a while, the unit limits its power. Only the master of a parallel system does so. xx1E and xx1F test it in one or two places, xx20 and later in about 15."
+    now: "A breaker rating in A, at least 50. When a phase current times 1.25 is above it for 1000 mains cycles (20 s), the unit limits its power, and frees it after 1500 without (30 s). Only with the US flag. By reading, only the master of a parallel system does so."
     client: true
-    proof: static
-    evidence: "Block 3 bytes 0x1D-0x1E. xx1E 8dae6, xx1F 8672d and 8dbca, xx20 86467 and following, xx2B 86725."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): HR 252 = 100 limits at 81 A and not at 80; 200 at 161 and not 159; 1000 calls to limit and 1500 to release at 50 Hz, 1200 and 1800 at 60 Hz; never without the US flag. xx1E-xx20 read."
   - reg: "HR 110 b5-6, b12-13"
     at: {dsp: 0x1F}
     kind: range
@@ -2491,8 +2499,8 @@ changes:
     before: "Fixed: 595 V, back in range below 590 V."
     now: "The limit in V, with 5 V hysteresis. The DSP takes 550 to 594. Any other value acts as 595 V."
     client: true
-    proof: static
-    evidence: "xx20 99283 parses block 5 bytes 0x1D-0x1E: 0x226-0x252, else 0x1A72. Raw = V x 4096 / 360."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): flag at 550.0 / 580.1 / 594.1 V for 550 / 580 / 594, clears at 544.8 / 574.9 / 588.9 V. xx20's parser range (99283) and the old fixed limit are read."
   - reg: "HR 226 b11"
     at: {dsp: 0x20}
     kind: added
@@ -2513,18 +2521,18 @@ changes:
     at: {dsp: 0x26}
     kind: added
     before: "The DSP doesn't get it. The reduced limit below applies without a time limit."
-    now: "A time, in steps of 120 passes of a timer that by its other uses runs once a second, so 2 minutes. When the unit is in state 0x20 and block 5 byte 0x0C is 1, a per-phase power limit is held at a reduced share for this time. After it, the normal limit applies."
+    now: "A time in minutes. When the unit is in state 0x20 and block 5 byte 0x0C is 1, a per-phase power limit is held at a reduced share for this time. After it, the normal limit applies."
     client: true
-    proof: static
-    evidence: "Block 2 byte 0x20. xx26 81363 and 9ffd9 count, 8760f, 8eecc, 8f267 and 8f5fb use the flag. The same reduced share is in xx25 without the flag. The length of a step is inferred."
+    proof: emulated
+    evidence: "exp_18k_hr261.py, exp_ticks.py (task run alone, DSP 0x2B): the reduced state ends after 120 passes per step for HR 261 = 1, 2, 5, and the task is woken twice in 1000 ticks of 1 ms (tick length read from the timer setup). The limit itself: read."
   - reg: "HR 336"
     at: {dsp: 0x27}
     kind: added
     before: "The DSP doesn't get it."
-    now: "Speed of a power ramp: each pass adds HR 336 / (10 x grid frequency in 0.01 Hz) of the rated value to a power limit, starting at 2000 W or more. The DSP takes 1-1000; 0 or a higher value acts as 1000."
+    now: "Speed of a power ramp in 0.1 % of the rated power per second: each mains cycle adds HR 336 / (10 x grid frequency in 0.01 Hz) of it, starting at 200 W or more. Only with soft start on (HR 21 bit 6). The DSP takes 1-1000; 0 or a higher value acts as 1000."
     client: true
-    proof: static
-    evidence: "Block 6 bytes 0x1F-0x20. xx27 8b9f7-8bacf and 913a0. The second one runs only with soft start on (HR 21 bit 6). xx26 has only the ramp by HR 63."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): 1000 / 500 / 100 add 2 / 1 / 0.2 % per call at 50 Hz, 1000 needs 60 calls at 60 Hz; HR 21 b6 off: no ramp. One call per mains cycle is read. Parser range and start value read. The old '2000 W' was in 0.1 W."
   - reg: "HR 20"
     at: {dsp: 0x2B}
     kind: removed
@@ -2638,4 +2646,3 @@ open:
   - {reg: "IR 14, 21, 22", why: "They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed."}
   - {reg: "HR 231", why: "App 0x1C sends it in block 7; from App 0x1E the bytes are flags of the ARM. xx1C stores the word; what it does wasn't traced."}
   - {reg: "HR 21 b6", why: "From 0x1C the soft start is skipped under one more internal flag, whose source isn't traced."}
-  - {reg: "IR 62-63 b30", why: "On DSP 0x2B: a GridBOSS didn't take the unit in time (docs/74, read only). DSP 0x1C never sets it. In which version it starts wasn't checked."}

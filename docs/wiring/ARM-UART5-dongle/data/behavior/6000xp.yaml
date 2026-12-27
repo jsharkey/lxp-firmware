@@ -193,3 +193,10 @@ IR:
       changes_state: "with more than four battery packs, a read of IR 5000 that follows one of IR 5001-5126 moves on to the next four packs, for every client"
     proof: emulated
     evidence: "RAM writes were hooked for every register of both spaces: only the pack bank writes. The rule: tools/perpack_probe.py."
+HR:
+  0 b8-9:
+    on_write:
+      - when: "the DSP is 0x11 or older"
+        changes: "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+    proof: emulated
+    evidence: "exp_fmt.py: App 0x12's frames (format number 8) into the parsers of DSP xx11 and xx12 (control: type kept). The low battery test ran alone. Older than xx11 is read. Whether such a pair exists isn't known."

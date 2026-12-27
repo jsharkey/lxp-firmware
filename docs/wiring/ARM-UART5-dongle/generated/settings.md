@@ -1177,7 +1177,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 % | — | — | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
-| 18kPV | 1 % | — | 0-100 | — | — | 0-100 | 100 | high | 6 |  |
+| 18kPV | 1 % | — | 0-100 | — | — | 0-100 | 100 | high | 6 | With grid type 2 and soft start on (HR 21 bit 6), lowering it brings the power down at the speed of HR 63. Otherwise it acts at once. |
 | 6000XP | 1 % | — | — | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
 | XR 60 | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 |  |
 | GridBOSS | — | — | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
@@ -2444,7 +2444,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 %Pm/Hz | — | — | — | — | 0-100 | — | medium | 6 |  |
+| 18kPV | 1 %Pm/Hz | — | — | — | — | 0-100 | — | medium | 6 | Run on the DSP: % of rated power per 0.6 Hz, so 40 takes away 66.7 % per Hz. The Modbus PDF says per Hz. |
 | XR 60 | % of rated power per 0.6 Hz | — | — | — | — | 0-100 | 0 | medium | 6 | 20 is a 5 % droop. The Modbus PDF says per Hz. |
 | GridBOSS | — | — | — | — | — | 0-100 | 20 | n/a (inherited) | — |  |
 
@@ -3048,7 +3048,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 % | — | — | — | — | 0-200 | 20 | medium | 6 |  |
+| 18kPV | 1 % | — | — | — | — | 0-200 | 20 | medium | 6 | The power at the voltage of HR 182. Above that the line goes on down to 0, so it isn't a lowest level as on the XR 60. HR 181-184 only work on a US grid setting; on others HR 57 and 58 set the line. |
 | XR 60 | 1 % | — | — | — | — | 0-200, 1001-1200 | 20 | medium | 6 |  |
 | GridBOSS | — | — | — | — | — | 0-200 | 20 | n/a (inherited) | — |  |
 
@@ -3145,7 +3145,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 %Pm/Hz | — | — | — | — | 0-100; pdf 1-100 | — | medium | 6 |  |
+| 18kPV | 1 %Pm/Hz | — | — | — | — | 0-100; pdf 1-100 | — | medium | 6 | % of rated power per 0.6 Hz, as HR 136. The Modbus PDF says per Hz. |
 | XR 60 | % of rated power per 0.6 Hz | — | — | — | — | 0-100 | 0 | medium | 6 | The Modbus PDF says per Hz. |
 | GridBOSS | — | — | — | — | — | 0-100 | 20 | n/a (inherited) | — |  |
 
@@ -3277,7 +3277,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-255 | 0-255 | — | high | 5 | Needs HR 179 bit 7. The DSP keeps the grid power 1 kW under it (0.5 kW up to DSP 0x0E), and from DSP 0x12 a value under 2 kW acts as 2 kW. |
+| 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-255 | 0-255 | — | high | 5 | Needs HR 179 bit 7. The battery starts discharging when the grid import is 200 W under it (100 W up to DSP 0x1C), and charging is held back to keep the import 400 W under it (200 W). A value under 0.4 kW acts as 0.4 kW (0.2 kW from DSP 0x12 to 0x1C). |
 | XR 60 | 0.1 kW | — | — | 0-540 | 0-255 | 0-255 | 0 | high | 5 | Needs HR 179 bit 7. The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it. |
 | GridBOSS | — | — | — | — | — | — | 0 | n/a (inherited) | — |  |
 

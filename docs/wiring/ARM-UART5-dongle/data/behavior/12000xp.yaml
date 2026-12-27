@@ -224,6 +224,12 @@ IR:
     firmware: "App 0x02"
     evidence: "Capture of a real 12000XP: 280 in 63 of 64 uploads and 560 once. Pack 2 (IR 5033) never did."
 HR:
+  0 b8-9:
+    on_write:
+      - when: "the DSP is 0x08"
+        changes: "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+    proof: emulated
+    evidence: "exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known."
   64-65:
     func10: stored
     proof: emulated
