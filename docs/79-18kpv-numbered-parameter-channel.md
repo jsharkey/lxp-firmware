@@ -124,27 +124,49 @@ the control math.
 **Value-gated / peripheral stubs** — n = 38, 39, 40, 48 don't store a plain word;
 their stubs toggle bits or write a hardware register according to `v`.
 
-## What is derived, and what is left
+## Roles, from the reader functions
 
-- **Derived (verified):** the full routing above — which number reaches which DSP
-  word, the store type, and the float scaling where present. These are the
-  settable values; the numbers not listed have no effect.
-- **Left to label:** the *purpose* of each target word (what role it plays in the
-  control math). The addresses cluster into a contiguous settings block, a set of
-  scaled coefficients, and a handful of threshold/mode words — consistent with a
-  factory calibration / service surface — but attaching a specific functional
-  name to each word is the remaining step.
+Reading each target's consumers in the DSP 0x2B code groups the numbers as
+follows (the `FUN_…` cited are DSP word addresses in that image):
 
-## Handoff
+- **Detection threshold + debounce count** — n 33, 41, 42, 50 (`0x11a5f`–`0x11a62`).
+  `FUN_0008b9ce` and its siblings read these as floats: n 33 is a level a computed
+  quantity is compared against, and n 41 is the number of consecutive windows it
+  must stay over before a status bit is set (n 33 is clamped ≤ 400). n 42 / 50 are
+  the matching pair for a second check (`FUN_00091442` / `FUN_00091874`).
+- **Scale / calibration factors** — n 27, 28 (`0x11a96/97`), n 19, 20, 29, 30
+  (`0x12801`–`0x12804`) and n 21 (`0x127ae`): read with unsigned multiplies in
+  `FUN_00089ddd` / `FUN_00089bfd` and `FUN_0009e9e9` / `FUN_0009e98a` — per-quantity
+  scaling constants.
+- **Float coefficients** — n 5, 6, 9, 10, 45, 54 (`0x12ba9`–`0x12bbe`): stored both
+  raw and as a scaled float (÷32 or ÷1024), consumed by the control math
+  (`FUN_00084dc2/e86/f4e`, `FUN_0009eaee`, `FUN_00091564`, `FUN_0009c3e6`).
+- **Mode word** — n 22 (`0x11a56`): a bit field tested or altered in ~280 places;
+  the written value 1–11 selects which bits are set or cleared.
+- **Report buffer** — n 51 (`0x12eb0`): a 14-word block the read-out operation `'T'`
+  (`FUN_00093c91`) reports; the write also clears it.
+- **Sampling-channel selectors** — n 96–99 (`0x11aa6`–`0x11aa9`): the four channel
+  sources the sampling engine reads.
+- **Settings struct** — n 1–4, 7, 8, 11–18, 23–26, 31, 32, 35, 37, 44, 49
+  (`0x155c`–`0x1574`): one contiguous block, read via a base pointer by the main
+  control and report functions (`FUN_000956a6`, `FUN_00089ddd`, `FUN_00095322`,
+  `FUN_000959e0`, `FUN_0009c3e6`, `FUN_0009e9e9`).
+- **Direct register / bit writes** — n 38, 39, 40, 48: these stubs set bits or
+  write a hardware register according to the value, rather than storing a word.
 
-With the docs/56 environment against DSP 0x2B:
+So the settable set is a factory calibration / service surface: detection
+thresholds and their debounce counts, scaling factors, control coefficients, a
+mode word, the sampling selectors, and one contiguous settings struct.
 
-- **Name each word.** For every target above, trace its *readers* in the
-  decompiled DSP (`FUN_…` that read it) to label its role, following the method
-  already used for DSP state elsewhere. Several (e.g. `0x127ae`, `0x11a5f`) already
-  point at specific reader functions.
-- **Label the read-out operations.** Walk the getter table at `0x0a3ad8` and the
-  ~20 dispatcher operations to name the signals the channel can report.
+## What is left
+
+The groupings and evidence above are verified. The remaining detail is the
+byte-by-byte role **inside** the `0x155c`–`0x1574` settings struct, and the exact
+physical quantity behind each threshold and coefficient. Both follow from reading
+each word's consumer further; several targets (e.g. `0x11a5f`, `0x127ae`,
+`0x12801`–`0x12804`) already name specific reader functions to start from. The
+getter table at `0x0a3ad8` and the ~20 dispatcher operations are the parallel
+read-out surface to label the same way.
 
 ## Rerun
 
