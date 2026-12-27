@@ -10,7 +10,8 @@ stays in lxp-factory. Environment:
     GHIDRA_HOME       Ghidra with the C28x module installed
     DSP_PROJECT       project folder/name/program, e.g. ~/gh/proj/xr/fcaa09.bin
     C28X_SCRIPTS      the module's ghidra_scripts folder (optional)
-The C28x module needs tools/ghidra/c28x-module-fixes.patch, or divisions and some shifts come out wrong.
+The C28x module needs tools/ghidra/c28x-module-fixes.patch, or divisions and some shifts come out wrong. Check a new
+setup with `python3 tools/dsp_emu.py`, on an 18kPV or XR 60 DSP project: it divides and compares a few floats.
 Only the CPU and RAM are emulated: no peripherals, interrupts, CLA or second core. Reads of a peripheral register
 return what the project holds there, usually 0. RAM starts empty unless the caller runs the startup code.
 """
@@ -112,3 +113,34 @@ class DspSim:
 
     def __exit__(self, *_):
         self.close()
+
+
+def selftest():
+    """Run DIVF32, MAXF32 and MINF32 from free RAM. Needs an image of a DSP with a floating-point unit (18kPV, XR 60)."""
+    import struct
+
+    def bits(x):
+        return struct.unpack("<I", struct.pack("<f", x))[0]
+    bad = 0
+    with DspSim() as d:
+        # RaH, RbH, RcH = R0H, R1H, R2H; MAXF32/MINF32 are RaH = max/min(RaH, RbH). NOPs for the pipeline, then LRETR.
+        for name, op, want in (("DIVF32", (0xE274, 0x88), lambda a, b: a / b), ("MAXF32", (0xE696, 0x08), max),
+                               ("MINF32", (0xE697, 0x08), min)):
+            d.w(0x1F000, *op, *[0x7700] * 6, 0x0006)
+            for a, b in ((10.0, 4.0), (1.0, 3.0), (-7.0, 2.0)):
+                d.reg("R0H", bits(99.0 if name == "DIVF32" else a))
+                d.reg("R1H", bits(a if name == "DIVF32" else b))
+                d.reg("R2H", bits(b))
+                try:
+                    d.call(0x1F000)
+                    got = d.reg("R0H")
+                except DspError as e:
+                    got = str(e)
+                ok = got == bits(want(a, b))
+                bad += not ok
+                print("%s %g, %g: %s" % (name, a, b, "ok" if ok else "WRONG: %s" % (got if isinstance(got, str) else hex(got))))
+    return bad
+
+
+if __name__ == "__main__":
+    raise SystemExit(selftest() > 0)
