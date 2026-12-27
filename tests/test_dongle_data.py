@@ -113,6 +113,15 @@ def test_bad_versions_are_caught():
     assert "missing keys" in check({**v, "changes": [{"reg": "IR 5", "at": 2}]}, {})[0]
 
 
+def test_answered_notes_are_caught():
+    assert d.reg_items("HR 21 b1, b4-5, 110 b7, 133") == {(21, 1), (21, 4), (21, 5), (110, 7), (133, None)}
+    same = [{"reg": "HR 21 b1, b4", "how": "Reach the DSP and are never tested by it."}]
+    check = lambda key, note: d.check_answered("t", {"HR": {key: {"field": "X", "note": note}}, "versions": {"same": same}})  # noqa: E731
+    assert len(check("21 b4", "Reaches the DSP. Its effect isn't traced.")) == 1
+    assert check("21 b2", "Reaches the DSP. Its effect isn't traced.") == []
+    assert check("21 b4", "Reaches the DSP, which never tests it.") == []
+
+
 def test_copies_follow_their_own_partner():
     """A field repeated per port follows each port's partner."""
     gb = d.load()[1][d.old.GB]

@@ -22,9 +22,8 @@
 | IR 13 | GenVoltMirror | 12000XP, 6000XP | Generator voltage (copy) | The same word as GenVolt (IR 121), so publish only one of them. | HMI trace |
 | IR 13 | NoDisChgReason | XR 60 | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **XR 60:** Low byte: why discharging isn't allowed. High byte: why charging isn't. The codes are listed under XR 60 in the IR 12-14 file. | HMI trace |
 | IR 13 b0-7 | NoDisChgReason | 18kPV | No-discharge / no-charge reason | Two debug codes for why the battery may not discharge or charge. **18kPV:** Both reasons are here, as the two decimal digits that the LCD shows. No screen shows the high byte, so it has no name. The codes aren't decoded. Before App 0x17 the two bytes of IR 13 are the other way round. | HMI trace |
-| IR 14 | StatusFlags | 12000XP | Status flags | A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge logic tests. The other bits aren't traced. **12000XP:** Seen on two real units: bit 13 is set while AC charging, and bit 12 always equals IR 95 bit 0. | firmware trace |
+| IR 14 | StatusFlags | 12000XP, 6000XP | Status flags | A status word. Bit 10 is generator charging active; bit 11 is a confirmation flag that the generator-charge logic tests. The other bits aren't traced. **12000XP:** Seen on two real units: bit 13 is set while AC charging, and bit 12 always equals IR 95 bit 0. **6000XP:** A flag word, not a voltage: bits 1, 2, 3 and 5 are low-battery flags, bit 10 follows the generator, bits 13 and 14 the grid and generator inputs. | firmware trace |
 | IR 14 | GridOnOffCount | 18kPV, XR 60 | Grid on/off count | How often the unit has switched between grid-tied and off-grid, counting both ways. Wraps at 65535. | HMI trace |
-| IR 14 | VacT | 6000XP (unconfirmed) | T-phase mains voltage | The Modbus PDF's name. No model is known to serve it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | IR 15 | Fac | all | Grid frequency | Grid frequency. **12000XP:** The safety CPU's own sample. | HMI trace |
 | IR 193 | VgridL1N | all | Grid L1-N voltage | Split-phase grid voltage, L1 to neutral. **18kPV/XR 60:** Not served. | HMI trace |
 | IR 194 | VgridL2N | all | Grid L2-N voltage | Split-phase grid voltage, L2 to neutral. **18kPV/XR 60:** Not served. | HMI trace |
@@ -335,7 +334,7 @@ the same label counts as manual agreement even when the text skips it.
 |---|---|---|---|---|---|---|---|
 | IR 12 | VacR | V | 0.1 | 1 | yes (per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`)) | very high | no |
 | IR 13 | GenVoltMirror | V | 0.1 | 1 | no | high | no (LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM) |
-| IR 14 | VacT | — | 1 | 0 | no | low | no |
+| IR 14 | StatusFlags | bits | — | — | no | low | no |
 | IR 15 | Fac | Hz | 0.01 | 2 (LCD shows 1) | yes | very high | yes (area 8 (grid/generator), page 3; LCD traced) |
 | IR 193 | VgridL1N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 1; LCD traced) |
 | IR 194 | VgridL2N | V | 0.1 | 1 | yes | high | yes (area 8 (grid/generator), page 2; LCD traced) |
@@ -362,7 +361,8 @@ the same label counts as manual agreement even when the text skips it.
 
 - **Shown as:** nothing. No emulated segment-LCD page follows this RAM (`tools/seg6k.py`). The area 8 pages show the per-leg IR 193/194
   and, for Gen1/Gen2, IR 195/196.
-- **IR 14's use isn't traced.** Whether it matches the 12000XP's flags word or the 18kPV's count isn't known.
+- **IR 14 is a flag word,** like the 12000XP's: bits 1, 2, 3 and 5 are low-battery flags, bit 10 follows the generator, and bits 13 and 14 the grid and generator
+  inputs (📖 [by firmware version](../generated/by-firmware.md)). The other bits are open.
 
 #### Why these ratings (6000XP)
 

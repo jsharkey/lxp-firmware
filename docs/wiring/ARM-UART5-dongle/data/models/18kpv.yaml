@@ -107,6 +107,17 @@ IR:
   82: {field: MaxDischgCurr, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
   83: {field: ChargeVoltRef, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, note: "From App 0x26, with lead-acid: the charge voltage in use."}
   84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true}
+  85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
+  86: {field: BatStatus1_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
+  87: {field: BatStatus2_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
+  88: {field: BatStatus3_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
+  89: {field: BatStatus4_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
+  90: {field: BatStatus5_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
+  91: {field: BatStatus6_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
+  92: {field: BatStatus7_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
+  93: {field: BatStatus8_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
+  94: {field: BatStatus9_BMS, scale: 1, decimals: 0, rating: low, note: "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known."}
+  95: {field: BatStatus_INV, unit: bits, scale: 1, decimals: 0, rating: low, note: "Bit 0 = charging allowed, bit 1 = discharging allowed, bits 4 and 5 = the battery asks for a forced charge. Read in the code only."}
   96: {field: BatParallelNum, unit: count, scale: 1, decimals: 0, rating: low, note: "Not traced."}
   97: {field: BatCapacity, unit: Ah, scale: 1, decimals: 0, rating: very high, traced: true}
   98: {field: BatCurrent_BMS, unit: A, scale: 0.1, decimals: 1, rating: very high, traced: true}
@@ -186,7 +197,7 @@ IR:
   5019+30k x4: {field: PackName, unit: ASCII, rating: high}
 always_0: {IR: "109-112"}
 not_served: {IR: "193-204, 210-213, 232-235, 400-519, 521-598, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 253-259"}
-not_assessed: {IR: "85-95", HR: "199-200, 230-231, 235-236, 238-245, 248-252"}
+not_assessed: {HR: "199-200, 230-231, 235-236, 238-245, 248-252"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0xc0, note: "Writes are checked field by field."}
   0 b0-4: {field: GridDefaultSel, unit: enum, rating: high, range: {write: 0-20}, default: 0, note: "Only 0-4 when HR 1 bit 3 is set: UL 1741, HECO, Rule 21, LUMA and KIUC. With it clear the codes mean other standards. A write to HR 203 sets it."}
@@ -226,20 +237,20 @@ HR:
   16: {field: Language, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}}
   20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-7, site: 0-7}, values: {0: "No PV", 1: "PV1 only", 2: "PV2 only", 3: "PV3 only", 4: "PV1 and PV2 separate", 5: "PV1 and PV3 separate", 6: "PV2 and PV3 separate", 7: "PV1, PV2 and PV3 separate"}, note: "On App 0x2A only the low byte is the setting; mask the rest."}
   21 b0: {field: FuncEn_EPSEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
-  21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  21 b3: {field: FuncEn_LVRTEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  21 b4: {field: FuncEn_AntiIslandEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  21 b5: {field: FuncEn_NeutralDetectEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  21 b6: {field: FuncEn_GridOnPowerSSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "The DSP lowers the power at high frequency only while it is set."}
+  21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "The DSP tests it in every version."}
+  21 b3: {field: FuncEn_LVRTEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "The DSP tests it in every version."}
+  21 b4: {field: FuncEn_AntiIslandEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "The DSP tests it in every version."}
+  21 b5: {field: FuncEn_NeutralDetectEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Off, the DSP skips the neutral check (E023, limit HR 242)."}
+  21 b6: {field: FuncEn_GridOnPowerSSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "The DSP ramps the power up (HR 63) only while it is set."}
   21 b7: {field: FuncEn_ACChargeEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   21 b8: {field: FuncEn_SWSeamlesslyEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   21 b9: {field: FuncEn_SetToStandby, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 1}
   21 b10: {field: FuncEn_ForcedDischgEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   21 b11: {field: FuncEn_ForcedChgEn, unit: bool, rating: high, traced: true, range: {write: 0-1}, default: 0}
-  21 b12: {field: FuncEn_ISOEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  21 b13: {field: FuncEn_GFCIEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
-  21 b14: {field: FuncEn_DCIEn, unit: bool, rating: low, range: {write: 0-1}, default: 0}
+  21 b12: {field: FuncEn_ISOEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Off, the DSP skips the insulation test."}
+  21 b13: {field: FuncEn_GFCIEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Off, the DSP clears W021."}
+  21 b14: {field: FuncEn_DCIEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "The DSP tests it in every version. Off, it clears W022 from DSP 0x25."}
   21 b15: {field: FuncEn_FeedInGridEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "Clearing it zeroes HR 103."}
   22: {field: StartPVVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 1400-4500, pdf: 900-5000, site: 900-3700, app: 900-5000}}
   23: {field: ConnectTime, unit: s, scale: 1, decimals: 0, rating: high, range: {write: 0-600, manual: 30-600, pdf: 30-600}}
@@ -273,7 +284,7 @@ HR:
   51: {field: GridFreqLimit3High, unit: Hz, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 5001-6700}, default: 5150}
   52: {field: GridFreqLimit3LowTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
   53: {field: GridFreqLimit3HighTime, unit: s, scale: 0.01, decimals: 2, rating: very high, traced: true, range: {write: 1-65535}, default: 6}
-  54: {field: MaxQPercentForQV, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-80}, default: 30, note: "How it is used isn't traced."}
+  54: {field: MaxQPercentForQV, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-80}, default: 30, note: "The reactive power at and beyond the outer points of the Q(V) curve, HR 56 and HR 58. With HR 1 bit 3 set also a point of the Q(P) curve (HR 59 = 2)."}
   55: {field: V1L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-65535}, note: "How it is used isn't traced."}
   56: {field: V2L, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 1920, note: "How it is used isn't traced."}
   57: {field: V1H, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3200}, default: 2520, note: "How it is used isn't traced."}
@@ -329,12 +340,12 @@ HR:
   89 b8-15: {field: ForcedDischgEndMinute2, unit: min, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-59, manual: 0-59, site: 0-59}}
   90: {field: EPSVoltageSet, unit: V, scale: 1, decimals: 0, rating: high, range: {write: "202, 208, 220, 230, 240", app: "208, 220, 230, 240, 277"}, default: 230, values: {202: "202 V", 208: "208 V", 220: "220 V", 230: "230 V", 240: "240 V"}}
   91: {field: EPSFreqSet, unit: Hz, scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: "50, 60", write: "50, 60"}, default: 50, note: "⚠️ Writing 60 also reloads the 60 Hz grid protection (HR 25-62) and HR 21. The screen calls it Grid Freq. ⚠️ From App 0x18 a write also resets the grid frequency limits and times to their defaults."}
-  92: {field: LockInGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000, pdf: 2300-3000}, default: 2415, note: "How it is used isn't traced."}
-  93: {field: LockOutGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000, pdf: 1500-3000}, default: 2300, note: "How it is used isn't traced."}
-  94: {field: LockInPowerForQVCurve, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 20, note: "How it is used isn't traced."}
-  95: {field: LockOutPowerForQVCurve, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 5, note: "How it is used isn't traced."}
-  96: {field: DelayTimeForQVCurve, unit: main period (unit undefined), scale: 1, decimals: 0, rating: medium, range: {write: 0-65535, pdf: 0-2000}, default: 0, note: "How it is used isn't traced."}
-  97: {field: DelayTimeForOverFDerate, unit: main period (unit undefined), scale: 1, decimals: 0, rating: medium, range: {write: 0-1000}, default: 0, note: "How it is used isn't traced."}
+  92: {field: LockInGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000, pdf: 2300-3000}, default: 2415, note: "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power starts above this voltage."}
+  93: {field: LockOutGridVForPFCurve, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-3000, pdf: 1500-3000}, default: 2300, note: "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power stops below this voltage."}
+  94: {field: LockInPowerForQVCurve, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 20, note: "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power starts above this output power."}
+  95: {field: LockOutPowerForQVCurve, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 5, note: "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power stops below this output power."}
+  96: {field: DelayTimeForQVCurve, unit: main period (unit undefined), scale: 1, decimals: 0, rating: medium, range: {write: 0-65535, pdf: 0-2000}, default: 0, note: "With HR 1 bit 3 set (US), a filter that settles over about this many seconds. With it clear, Q(V) waits this many control passes, which look like mains cycles."}
+  97: {field: DelayTimeForOverFDerate, unit: main period (unit undefined), scale: 1, decimals: 0, rating: medium, range: {write: 0-1000}, default: 0, note: "With HR 1 bit 3 set (US), a filter that settles over about a fifth of this many control passes. With it clear, a plain wait before the derating starts."}
   99: {field: ChargeVoltRef_holding, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 500-590, site: 500-590}}
   100: {field: CutVoltForDischg, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 400-520, write: 400-560, site: 400-560, app: 400-520}, default: 400}
   101: {field: ChargeCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-250, manual: 0-250, site: 0-4000, app: 0-250}, note: "Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000."}
@@ -342,10 +353,10 @@ HR:
   103: {field: MaxBackFlow, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {manual: 0-255, write: 0-255, site: 0-255, app: 0-255}, default: 120, needs: HR 21 bit 15, note: "Clearing HR 21 bit 15, or setting HR 110 bit 1, zeroes it."}
   104: {field: DischgChgSWCMD, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: none}, default: 0}
   105: {field: EOD, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-90, manual: 0-90, site: 0-90, app: 10-90}, default: 10, note: "HR 179 bit 10 chooses between this and the voltage. Up to 100 from App 0x1F."}
-  106: {field: TemprLowerLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: -200, note: "What it does isn't traced."}
-  107: {field: TemprUpperLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 550, note: "What it does isn't traced."}
-  108: {field: TemprLowerLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: 0, note: "What it does isn't traced."}
-  109: {field: TemprUpperLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 400, note: "What it does isn't traced."}
+  106: {field: TemprLowerLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: -200, note: "Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Discharging stops below it and is allowed again 5 °C above."}
+  107: {field: TemprUpperLimitDischg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 550, note: "Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Discharging stops above it and is allowed again 5 °C below."}
+  108: {field: TemprLowerLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: -32768..100}, default: 0, note: "Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops below it and is allowed again 5 °C above."}
+  109: {field: TemprUpperLimitChg, unit: °C, scale: 0.1, decimals: 1, rating: medium, range: {write: 300-32767}, default: 400, note: "Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops above it and is allowed again 5 °C below."}
   110 b0: {field: FunctionEn1_ubPVGridOffEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "The screen calls it No Battery."}
   110 b1: {field: FunctionEn1_ubFastZeroExport, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   110 b2: {field: FunctionEn1_ubMicroGridEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
@@ -353,10 +364,10 @@ HR:
   110 b4: {field: FunctionEn1_ubChgLastEn, unit: bool, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   110 b5-6: {field: FunctionEn1_CTSampleRatio, unit: enum, rating: very high, traced: true, range: {write: 0-2, screen: 0-2, site: 0-2, app: 0-2}, default: 0, values: {0: "1000:1", 1: "3000:1", 2: "2000:1"}, note: "The CT that comes with it is 3000:1. From DSP 0x1F it forms one number with bits 12-13: bits 12-13 times 4 plus this. 3 is then 4000:1 and 4 is 6000:1."}
   110 b7: {field: FunctionEn1_b7, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen."}
-  110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, range: {write: 0-1}, default: 1, note: "Stored, but on no screen."}
+  110 b10: {field: FunctionEn1_b10, unit: bool, rating: low, range: {write: 0-1}, default: 1, note: "On no screen. From App 0x1B HR 241 drives it."}
   110 b12-13: {field: FunctionEn1_PVCTSampleRatio, unit: enum, rating: low, range: {write: 0-3}, default: 0, note: "Not a PV CT ratio in the firmware. From DSP 0x1F it is the upper part of the CT ratio in bits 5-6; before, it has no effect."}
   110 b14: {field: FunctionEn1_b14, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen. EG4 Connect calls it Off-Grid Mode. The DSP uses it as an off-grid mode, only in versions 0x12-0x25. From 0x26 HR 226 bits 11-12 = 1 do that, and the App uses this bit with the windows in HR 269-274."}
-  110 b15: {field: FunctionEn1_b15, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Stored, but on no screen."}
+  110 b15: {field: FunctionEn1_b15, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "On no screen. The App uses it from 0x1E."}
   112: {field: SetSystemType, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-4, screen: 0-3, site: 1-4, app: 0-4}, screen_wider: true, values: {0: "2 x 208 master", 1: "1-phase master", 2: "slave", 3: "3-phase master"}, note: "A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0."}
   113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: ignored, site: 1-3}, note: "The inverter finds its phase by itself."}
   114: {field: ClearFunction, scale: 1, decimals: 0, rating: high, range: {write: command}}
@@ -371,15 +382,15 @@ HR:
   120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: low, range: {write: 0-3}, default: 0, note: "Stored, not shown. HR 179 bit 10 is the discharge page's selector."}
   120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: low, range: {write: 0-1, app: 0-1}, default: 0, note: "Stored, but nothing acts on it. HR 179 bit 9 makes this choice."}
-  121: {field: Q2_QV, rating: medium, range: {write: 0-80}}
+  121: {field: Q2_QV, rating: medium, range: {write: 0-80}, note: "The reactive power at the inner points of the Q(V) curve, HR 55 and HR 57. With HR 1 bit 3 set also the first point of the Q(P) curve (HR 59 = 2)."}
   124: {field: OVFDerateEndPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5002-6700, pdf: 5000-5200}, default: 5200}
   125: {field: SOCLowLimitForEPSDischg, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {manual: 0-90, write: 0-90, site: 0-90, app: 0-90}}
-  126: {field: OptimalChg_DisChg_Time0_7, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
-  127: {field: OptimalChg_DisChg_Time8_15, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
-  128: {field: OptimalChg_DisChg_Time16_23, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
-  129: {field: OptimalChg_DisChg_Time24_31, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
-  130: {field: OptimalChg_DisChg_Time32_39, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
-  131: {field: OptimalChg_DisChg_Time40_47, unit: enum, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "What uses it isn't traced."}
+  126: {field: OptimalChg_DisChg_Time0_7, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1."}
+  127: {field: OptimalChg_DisChg_Time8_15, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1."}
+  128: {field: OptimalChg_DisChg_Time16_23, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1."}
+  129: {field: OptimalChg_DisChg_Time24_31, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1."}
+  130: {field: OptimalChg_DisChg_Time32_39, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1."}
+  131: {field: OptimalChg_DisChg_Time40_47, unit: enum, scale: 1, decimals: 0, rating: medium, range: {write: 0-65535}, default: 0, note: "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1."}
   132 b0-7: {field: BatCellVoltLow, unit: V, scale: 0.1, decimals: 1, rating: low, range: {write: none}, default: 0, byte_order: unstated}
   132 b8-15: {field: BatCellVoltHigh, unit: V, scale: 0.1, decimals: 1, rating: low, range: {write: none}, default: 0, byte_order: unstated}
   133 b0-7: {field: BatCellSerialNum, scale: 1, decimals: 0, rating: medium, range: {write: 1-200}, byte_order: inferred, note: "A write also rewrites HR 99 and 100."}
@@ -432,14 +443,14 @@ HR:
   197: {field: GenChgEndSOC, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 1-100, manual: 0-100, site: 0-100, app: 20-100}, default: 100}
   198: {field: MaxGenChgBatCurr, unit: A, scale: 1, decimals: 0, rating: very high, traced: true, range: {write: 0-4000, manual: 0-250, site: 0-4000, app: 0-4000}, default: 60, note: "The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting."}
   201: {field: PVChgFirstStopVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 480-590, manual: 480-590, site: 480-590, app: 480-590}}
-  202: {field: ForcedDischgStopVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-560, manual: 400-560, site: 400-560, app: 400-560}, note: "What it does isn't traced."}
+  202: {field: ForcedDischgStopVolt, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-560, manual: 400-560, site: 400-560, app: 400-560}, note: "Used while HR 179 bit 10 is on; otherwise HR 83 stops it by SOC. Discharging can start again 2.0 V above."}
   203: {field: GridRegulation, unit: enum, rating: high, traced: true, range: {write: 0-31, screen: 0-31, app: 0-5}, note: "With HR 1 bit 3 set, a write takes only 0, 1, 2, 5 and 6; with it clear, 3, 4 and from 7 on, without a check at 31. ⚠️ The same number selects another grid standard on App 0x0A and 0x0D (from 7 up), from 0x1F (10) and from 0x27 (7, 10, and 26 and up)."}
   204: {field: BatCapacityMirror, unit: Ah, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 50-5000, site: 50-5000, app: 50-5000}, note: "A store of its own: HR 147 isn't served. Up to 850 before App 0x17, 1600 on 0x17, 5000 from 0x18."}
   205: {field: GridType, unit: enum, rating: high, traced: true, range: {screen: 0-4, write: "0-1, 3-4", site: 0-4, app: 0-4}, screen_wider: true, note: "With HR 1 bit 3 set, a write takes 0 and 1; with it clear, 3 and 4. It never takes 2. Writing 0 also sets HR 90 to 240."}
   206: {field: PeakShavingPower1, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-255}, needs: HR 179 bit 7, note: "The DSP keeps the grid power 1 kW under it (0.5 kW up to DSP 0x0E), and from DSP 0x12 a value under 2 kW acts as 2 kW."}
   207: {field: PeakShavingStartSOC1, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 1-100, manual: 0-100, site: 0-100, app: 0-100}}
   208: {field: PeakShavingStartVolt1, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 401-590, manual: 480-590, site: 400-590, app: 480-590}}
-  209 b0-7: {field: PeakShavingT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23, site: 0-23}, note: "What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it."}
+  209 b0-7: {field: PeakShavingT1StartHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23, site: 0-23}, note: "Peak shaving can run only inside the window, once the battery is at or below its start SOC or voltage. While it runs, AC charge and charge first are off, unless the battery asks for a forced charge."}
   209 b8-15: {field: PeakShavingT1StartMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59, site: 0-59}}
   210 b0-7: {field: PeakShavingT1EndHour, unit: h, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-23, site: 0-23}}
   210 b8-15: {field: PeakShavingT1EndMinute, unit: min, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-59, site: 0-59}}
@@ -467,7 +478,7 @@ HR:
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: low, range: {write: 0-1}, note: "Stored. No screen shows it."}
   227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 10-255, site: 10-101, app: 10-101}, default: 101, note: "No screen shows it."}
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 400-595, site: 400-595, app: 400-595}, default: 595, note: "No screen shows it."}
-  232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-255}, needs: HR 179 bit 7, note: "How the limit is held isn't traced."}
+  232: {field: PeakShavingPower2, unit: kW, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, manual: 0-255, site: 0-255, app: 0-255}, needs: HR 179 bit 7, note: "Takes the place of HR 206 in window 2; the DSP gets whichever applies in the same byte."}
   233 b0: {field: QuickChargeEnable, unit: bool, rating: high, range: {write: 0-1}, default: 0}
   234: {field: HoldWord234, unit: min, scale: 1, decimals: 0, rating: {name: high, unit: medium}, range: {write: 0-65535, app: 0-65535}, default: 0, needs: HR 233 bit 0, note: "Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested."}
   237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, range: {write: 1-255, manual: 1-255, site: 1-255, app: 1-255}, default: 4, note: "Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it."}

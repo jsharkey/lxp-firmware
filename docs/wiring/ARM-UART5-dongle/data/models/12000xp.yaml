@@ -178,7 +178,7 @@ IR:
   554: {field: VbusN, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true}
   568-576: {field: MeterRaw, rating: low}
   582: {field: ExitReason1, scale: 1, decimals: 0, rating: high, traced: true}
-  600-899: {field: UnknownTable, rating: low}
+  600-899: {field: UnknownTable, rating: low, note: "Three pages of 100 words, which the DSP fills with its tag 5 message. What it puts in them isn't known."}
   1000+6k x20: {field: WarnHistTime1, scale: 1, decimals: 0, rating: medium}
   1001+6k x20: {field: WarnHistTime2, scale: 1, decimals: 0, rating: medium}
   1002+6k x20: {field: WarnHistTime3, scale: 1, decimals: 0, rating: medium}
@@ -244,12 +244,12 @@ HR:
   16: {field: Language, unit: enum, scale: 1, decimals: 0, rating: low, range: {boot: 0-5}, default: 1}
   20: {field: PVInputModel, unit: enum, scale: 1, decimals: 0, rating: high, traced: true, range: {write: 0-7, screen: "0, 3, 4", boot: "0, 3, 4", site: "0, 3, 4", app: 0-4}, default: 4, values: {0: "DC source input", 3: "both MPPTs on one string", 4: "two separate strings"}, note: "Any other value becomes 4 at boot."}
   21 b0: {field: FuncEn_EPSEn, unit: bool, rating: unused}
-  21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP. Its effect isn't traced."}
+  21 b1: {field: FuncEn_OVFLoadDerateEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP, which never tests it in any version we have."}
   21 b2: {field: FuncEn_DRMSEn, unit: bool, rating: unused}
   21 b3: {field: FuncEn_LVRTEn, unit: bool, rating: unused}
-  21 b4: {field: FuncEn_AntiIslandEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP. Its effect isn't traced."}
+  21 b4: {field: FuncEn_AntiIslandEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP, which never tests it in any version we have."}
   21 b5: {field: FuncEn_NeutralDetectEn, unit: bool, rating: unused}
-  21 b6: {field: FuncEn_GridOnPowerSSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP. Its effect isn't traced."}
+  21 b6: {field: FuncEn_GridOnPowerSSEn, unit: bool, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP, which never tests it in any version we have."}
   21 b7: {field: FuncEn_ACChargeEn, unit: bool, rating: unused, note: "HR 120 bits 1-3 decide it instead."}
   21 b8: {field: FuncEn_SWSeamlesslyEn, unit: bool, rating: unused}
   21 b9: {field: FuncEn_SetToStandby, unit: enum, rating: very high, traced: true, range: {write: 0-1, boot: 1-1}, default: 1, note: "Standby doesn't survive a restart."}
@@ -339,7 +339,7 @@ HR:
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: unused}
   120 b1-3: {field: stSysEnable_ACChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-5, site: 0-5, app: 0-5}, default: 0, note: "6 and 7 become 1 at boot."}
   120 b4-5: {field: stSysEnable_DischgCtrlType, unit: enum, rating: very high, traced: true, range: {screen: 0-1, site: 0-1}, default: 1, note: "2 and 3 become 0 or 1 at boot, by battery type. Also switches the On Grid EOD row on the screen."}
-  120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP; its use there is not traced."}
+  120 b6: {field: stSysEnable_OnGridEODType, unit: enum, rating: low, range: {write: 0-1}, default: 0, note: "Reaches the DSP; what it changes there isn't traced."}
   120 b7: {field: stSysEnable_GenChargeType, unit: enum, rating: very high, traced: true, range: {screen: 0-1, site: 0-1, app: 0-1}, default: 1}
   125: {field: SOCLowLimitForEPSDischg, unit: "%", scale: 1, decimals: 0, rating: very high, traced: true, range: {screen: 0-100, manual: 0-90, write: 0-100, site: 0-90, app: 0-90}, default: 15}
   126: {field: OptimalChg_DisChg_Time0_7, unit: enum, scale: 1, decimals: 0, rating: low, default: 0, note: "Whether anything acts on it is disputed."}
@@ -428,9 +428,9 @@ HR:
   226 b15: {field: GenQuickChargeStart, unit: bool, rating: medium, range: {write: 0-1, screen: 0-1}, default: 0, note: "Read from a runtime byte that the screen and the firmware both write, not from a stored setting."}
   227: {field: SystemChargeSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, traced: true, range: {write: 10-101, screen: 10-101, site: 10-101, app: 10-101}, default: 101, note: "On lithium the App stops charging at the limit (IR 95 bit 0 goes off)."}
   228: {field: SystemChargeVoltLimit, unit: V, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 400-595, screen: 400-595, site: 400-595, app: 400-595}, default: 595, note: "On lithium the App stops charging at the limit (IR 95 bit 0 goes off). Don't write it before App 0x07: only the low byte is stored, and that blocks charging until the next start."}
-  229: {field: HoldWord229, scale: 1, decimals: 0, rating: low, default: 360, note: "A stored setting."}
-  234: {field: HoldWord234, scale: 1, decimals: 0, rating: low, default: 0, note: "A runtime word."}
-  237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, screen: 0-999, site: 1-255}, default: 0, screen_wider: true, note: "The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced."}
+  229: {field: HoldWord229, scale: 1, decimals: 0, rating: low, default: 360, note: "A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced."}
+  234: {field: HoldWord234, scale: 1, decimals: 0, rating: low, default: 0, note: "A runtime word. EG4's site calls it SNA_HOLD_QUICK_CHARGE_MINUTE."}
+  237: {field: GenCoolTime, unit: min, scale: 0.1, decimals: 1, rating: high, traced: true, range: {write: 0-255, screen: 0-999, site: 1-255}, default: 0, screen_wider: true, note: "The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. The DSP never uses it."}
   246 b0: {field: Fan3Slope, unit: bool, rating: unused, range: {write: 0-1}, default: 1, note: "The fan task never reads it, and no screen shows it."}
   246 b1-7: {field: Fan3MaxSpeed, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 10-100}, default: 70, note: "As its enable bit: no effect. HR 246 is refused unless both of its bytes hold a speed of 10-100 %."}
   246 b8: {field: Fan4Slope, unit: bool, rating: high, traced: true, range: {write: 0-1, screen: 0-1}, default: 1}

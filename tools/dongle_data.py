@@ -345,6 +345,37 @@ def at_text(at):
     return f"DSP 0x{at['dsp']:02X}" if isinstance(at, dict) else f"0x{at:02X}"
 
 
+def reg_items(text):
+    """Each "register" or "register bit" of a versions entry: "HR 21 b1, b4-5, 110 b7" gives 21 b1, 21 b4, 21 b5 and 110 b7."""
+    out, reg = set(), None
+    if "+" in text:
+        return out
+    for part in text.split(" ", 1)[1].split(","):
+        m = re.fullmatch(r"(?:(\d+)(?:-(\d+))?)?\s*(?:b(\d+)(?:-(\d+))?)?", part.strip())
+        if not m:
+            continue
+        if m[1]:
+            reg = range(int(m[1]), int(m[2] or m[1]) + 1)
+        bits = range(int(m[3]), int(m[4] or m[3]) + 1) if m[3] else [None]
+        out |= {(r, b) for r in reg or () for b in bits}
+    return out
+
+
+def check_answered(name, data):
+    """Errors for a note that calls a setting's effect untraced when versions/ says that the DSP never uses it."""
+    never = set()
+    for e in data["versions"]["same"]:
+        if e["reg"].startswith("HR ") and re.search(r"DSP.{0,60}never (tests|uses)|never (tested|used) by it", e.get("how") or ""):
+            never |= reg_items(e["reg"])
+    errors = []
+    for key, e in entries(data, "HR"):
+        note = e.get("note") or ""
+        if re.search(r"DSP.*(effect|use|does)\b.*(n't|not) traced", note) and "DSP never" not in note:
+            if reg_items(f"HR {key}") & never:
+                errors.append(f"{name}: HR {key}: the note says its use isn't traced, but versions/ says that the DSP never uses it")
+    return errors
+
+
 def check_versions(name, data, held):
     """Errors in what versions/ says about one model. held: {space: registers in use}."""
     v, errors, seen = data["versions"], [], {"IR": set(), "HR": set()}
@@ -399,6 +430,7 @@ def load():
         data["versions"] = read_yaml(f"versions/{FILES[m]}.yaml")
         errors += check_versions(f"versions/{FILES[m]}.yaml", data, {space: {
             r for key, e in entries(data, space) for r in parse_key(key)[0]} for space in SCOPES[m]})
+        errors += check_answered(name, data)
         for space, scope in SCOPES[m].items():
             words, bits = {}, {}
             for key, e in entries(data, space):

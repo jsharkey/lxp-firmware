@@ -16,7 +16,7 @@ IR:
   11: {field: Pdischarge, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home: "area 3 (battery), page 3; LCD traced"}
   12: {field: VacR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: "per-leg rule: IR 193 + IR 194 (`Grid1`/`Grid2 Voltage`, LCD area 8, 6000XP manual p.38) equal IR 12 within 0.42% on the real-unit captures (`tools/parity6k.py legs`)", note: "The LCD shows only the two legs (IR 193 and 194)."}
   13: {field: GenVoltMirror, unit: V, scale: 0.1, decimals: 1, rating: high, home_note: "LCD trace: the area 8 Gen1/Gen2 V pages show IR 195/196, not this RAM"}
-  14: {field: VacT, scale: 1, decimals: 0, rating: low, unconfirmed: true}
+  14: {field: StatusFlags, unit: bits, rating: low, note: "A flag word, not a voltage: bits 1, 2, 3 and 5 are low-battery flags, bit 10 follows the generator, bits 13 and 14 the grid and generator inputs."}
   15: {field: Fac, unit: Hz, scale: 0.01, decimals: 2, screen_decimals: 1, rating: very high, traced: true, home: "area 8 (grid/generator), page 3; LCD traced"}
   16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: very high}
   17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: very high}
@@ -81,7 +81,7 @@ IR:
   84: {field: DischgCutVolt, unit: V, scale: 0.1, decimals: 1, rating: very high, note: "Only some battery protocols fill it in; it reads 0 with the others, EG4-LL included."}
   85: {field: BatStatus0_BMS, scale: 1, decimals: 0, rating: low, note: "Not traced."}
   86: {field: BatStatus1_BMS, scale: 1, decimals: 0, rating: low, note: "Not traced."}
-  87: {field: BatStatus2_BMS, unit: bits, scale: 1, decimals: 0, rating: high, note: "Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled."}
+  87: {field: BatStatus2_BMS, unit: bits, scale: 1, decimals: 0, rating: high, note: "Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. From App 0x10 bits 0-7 are the App's summary: 0x01 and 0x02 charging and discharging allowed, 0x10 and 0x20 forced charge. Brands 0, 1 and 6 with the second protocol keep the battery's raw byte."}
   88: {field: BatStatus3_BMS, unit: bits, scale: 1, decimals: 0, rating: low, note: "Not traced."}
   89: {field: BatStatus4_BMS, unit: bits, scale: 1, decimals: 0, rating: low, note: "Not traced."}
   90: {field: BatStatus5_BMS, scale: 1, decimals: 0, rating: low, unconfirmed: true}

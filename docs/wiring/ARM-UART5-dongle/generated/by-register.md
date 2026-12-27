@@ -28,7 +28,7 @@ codes on some model or firmware. A `—` isn't served.
 | IR 11 | ⚠️ | `Pdischarge`, 1 W, very high | `Pdischarge`, 1 W, very high | `Pdischarge`, 1 W, very high | `Pdischarge`, 1 W, high | `Igrid_L2`, 0.1 A, high |
 | IR 12 | ⚠️ | `VacR`, 0.1 V, very high | `VacR`, 0.1 V, very high | `VacR`, 0.1 V, very high | `VacR`, 0.1 V, high | `Iload_L1`, 0.1 A, high |
 | IR 13 | ⚠️ | `GenVoltMirror`, 0.1 V, high | b0-7 `NoDisChgReason`, 1 , high | `GenVoltMirror`, 0.1 V, high | `NoDisChgReason`, low | `Iload_L2`, 0.1 A, high |
-| IR 14 | ⚠️ | `StatusFlags`, bits, low | `GridOnOffCount`, 1 , high | `VacT` (unconfirmed), 1 , low | `GridOnOffCount`, 1 count, low | `Igen_L1`, 0.1 A, high |
+| IR 14 | ⚠️ | `StatusFlags`, bits, low | `GridOnOffCount`, 1 , high | `StatusFlags`, bits, low | `GridOnOffCount`, 1 count, low | `Igen_L1`, 0.1 A, high |
 | IR 15 | ⚠️ | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, very high | `Fac`, 0.01 Hz, high | `Igen_L2`, 0.1 A, high |
 | IR 16 | ⚠️ | `Pinv`, 1 W, very high | `Pinv`, 1 W, very high | `Pinv`, 1 W, very high | `Pinv`, 1 W, high | `Iups_L1`, 0.1 A, high |
 | IR 17 | ⚠️ | `Prec`, 1 W, very high | `Prec`, 1 W, very high | `Prec`, 1 W, very high | `Prec`, 1 W, high | `Iups_L2`, 0.1 A, high |
@@ -99,17 +99,17 @@ codes on some model or firmware. A `—` isn't served.
 | IR 82 |  | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, very high | `MaxDischgCurr`, 0.1 A, high | `MaxDischgCurr`, 0.1 A, high | — |
 | IR 83 |  | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, very high | `ChargeVoltRef`, 0.1 V, high | — |
 | IR 84 | ⚠️ | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, very high | `DischgCutVolt`, 0.1 V, high | `Egen_all` low word, 0.1 kWh, high |
-| IR 85 | ⚠️ | `BatStatus0_BMS`, 1 , low | not assessed | `BatStatus0_BMS`, 1 , low | `BatStatus0_BMS`, 1 , low | `Egen_all` high word, 0.1 kWh, high |
-| IR 86 |  | `BatStatus1_BMS`, 1 , low | not assessed | `BatStatus1_BMS`, 1 , low | `BatStatus1_BMS`, 1 , low | — |
-| IR 87 |  | `BatStatus2_BMS`, bits, high | not assessed | `BatStatus2_BMS`, bits, high | `BatStatus2_BMS`, bits, low | — |
-| IR 88 | ⚠️ | `BatStatus3_BMS`, bits, medium | not assessed | `BatStatus3_BMS`, bits, low | `BatStatus3_BMS`, bits, low | `Eport1_load_all` low word, 0.1 kWh, high |
-| IR 89 | ⚠️ | `BatStatus4_BMS`, bits, medium | not assessed | `BatStatus4_BMS`, bits, low | `BatStatus4_BMS`, bits, low | `Eport1_load_all` high word, 0.1 kWh, high |
-| IR 90 | ⚠️ | `SafetyWord1` high word, 1 , low | not assessed | `BatStatus5_BMS` (unconfirmed), 1 , low | `BatStatus5_BMS`, 1 , low | — |
-| IR 91 | ⚠️ | `SafetyWord1` low word, 1 , low | not assessed | `BatStatus6_BMS` (unconfirmed), 1 , low | `BatStatus6_BMS`, 1 , low | — |
-| IR 92 | ⚠️ | `SafetyWord2` high word, 1 , low | not assessed | `BatStatus7_BMS` (unconfirmed), 1 , low | `BatStatus7_BMS`, 1 , low | `Eport2_load_all` low word, 0.1 kWh, high |
-| IR 93 | ⚠️ | `SafetyWord2` low word, 1 , low | not assessed | `BatStatus8_BMS` (unconfirmed), 1 , low | `BatStatus8_BMS`, 1 , low | `Eport2_load_all` high word, 0.1 kWh, high |
-| IR 94 | ⚠️ | `SafetyWord3`, 1 , low | not assessed | `BatStatus9_BMS` (unconfirmed), 1 , low | `BatStatus9_BMS`, 1 , low | — |
-| IR 95 |  | `BatStatus_INV`, bits, high | not assessed | `BatStatus_INV`, bits, low | `BatStatus_INV`, bits, low | — |
+| IR 85 | ⚠️ | `BatStatus0_BMS`, 1 , low | `BatStatus0_BMS`, 1 , low | `BatStatus0_BMS`, 1 , low | `BatStatus0_BMS`, 1 , low | `Egen_all` high word, 0.1 kWh, high |
+| IR 86 |  | `BatStatus1_BMS`, 1 , low | `BatStatus1_BMS`, 1 , low | `BatStatus1_BMS`, 1 , low | `BatStatus1_BMS`, 1 , low | — |
+| IR 87 | 📏 | `BatStatus2_BMS`, bits, high | `BatStatus2_BMS`, 1 , low | `BatStatus2_BMS`, bits, high | `BatStatus2_BMS`, bits, low | — |
+| IR 88 | ⚠️ | `BatStatus3_BMS`, bits, medium | `BatStatus3_BMS`, 1 , low | `BatStatus3_BMS`, bits, low | `BatStatus3_BMS`, bits, low | `Eport1_load_all` low word, 0.1 kWh, high |
+| IR 89 | ⚠️ | `BatStatus4_BMS`, bits, medium | `BatStatus4_BMS`, 1 , low | `BatStatus4_BMS`, bits, low | `BatStatus4_BMS`, bits, low | `Eport1_load_all` high word, 0.1 kWh, high |
+| IR 90 | ⚠️ | `SafetyWord1` high word, 1 , low | `BatStatus5_BMS`, 1 , low | `BatStatus5_BMS` (unconfirmed), 1 , low | `BatStatus5_BMS`, 1 , low | — |
+| IR 91 | ⚠️ | `SafetyWord1` low word, 1 , low | `BatStatus6_BMS`, 1 , low | `BatStatus6_BMS` (unconfirmed), 1 , low | `BatStatus6_BMS`, 1 , low | — |
+| IR 92 | ⚠️ | `SafetyWord2` high word, 1 , low | `BatStatus7_BMS`, 1 , low | `BatStatus7_BMS` (unconfirmed), 1 , low | `BatStatus7_BMS`, 1 , low | `Eport2_load_all` low word, 0.1 kWh, high |
+| IR 93 | ⚠️ | `SafetyWord2` low word, 1 , low | `BatStatus8_BMS`, 1 , low | `BatStatus8_BMS` (unconfirmed), 1 , low | `BatStatus8_BMS`, 1 , low | `Eport2_load_all` high word, 0.1 kWh, high |
+| IR 94 | ⚠️ | `SafetyWord3`, 1 , low | `BatStatus9_BMS`, 1 , low | `BatStatus9_BMS` (unconfirmed), 1 , low | `BatStatus9_BMS`, 1 , low | — |
+| IR 95 |  | `BatStatus_INV`, bits, high | `BatStatus_INV`, bits, low | `BatStatus_INV`, bits, low | `BatStatus_INV`, bits, low | — |
 | IR 96 | ⚠️ | `BatParallelNum`, 1 count, high | `BatParallelNum`, 1 count, low | `BatParallelNum`, 1 count, high | `BatParallelNum`, 1 count, medium | `Eport3_load_all` low word, 0.1 kWh, high |
 | IR 97 | ⚠️ | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, very high | `BatCapacity`, 1 Ah, high | `Eport3_load_all` high word, 0.1 kWh, high |
 | IR 98 | 📏 | `BatCurrent_BMS`, 0.1 A, high | `BatCurrent_BMS`, 0.1 A, very high | `BatCurrent_BMS`, 0.1 A, high | `BatCurrent_BMS`, 0.1 A, high | — |
@@ -393,12 +393,12 @@ codes on some model or firmware. A `—` isn't served.
 | HR 123 |  | … | … | … | … | `RegionFlags`, bits, low |
 | HR 124 |  | — | `OVFDerateEndPoint`, 0.01 Hz, medium | — | `OVFDerateEndPoint`, 0.01 Hz, medium | `OVFDerateEndPoint`, n/a (inherited) |
 | HR 125 |  | `SOCLowLimitForEPSDischg`, 1 %, very high | `SOCLowLimitForEPSDischg`, 1 %, very high | `SOCLowLimitForEPSDischg`, 1 %, very high | `SOCLowLimitForEPSDischg`, 1 %, high | `SOCLowLimitForEPSDischg`, n/a (inherited) |
-| HR 126 |  | `OptimalChg_DisChg_Time0_7`, 1 , low | `OptimalChg_DisChg_Time0_7`, 1 , low | `OptimalChg_DisChg_Time0_7`, 1 , low | `OptimalChg_DisChg_Time0_7`, 1 , medium | `OptimalChg_DisChg_Time0_7`, n/a (inherited) |
-| HR 127 |  | `OptimalChg_DisChg_Time8_15`, 1 , low | `OptimalChg_DisChg_Time8_15`, 1 , low | `OptimalChg_DisChg_Time8_15`, 1 , low | `OptimalChg_DisChg_Time8_15`, 1 , medium | `OptimalChg_DisChg_Time8_15`, n/a (inherited) |
-| HR 128 |  | `OptimalChg_DisChg_Time16_23`, 1 , low | `OptimalChg_DisChg_Time16_23`, 1 , low | `OptimalChg_DisChg_Time16_23`, 1 , low | `OptimalChg_DisChg_Time16_23`, 1 , medium | `OptimalChg_DisChg_Time16_23`, n/a (inherited) |
-| HR 129 |  | `OptimalChg_DisChg_Time24_31`, 1 , low | `OptimalChg_DisChg_Time24_31`, 1 , low | `OptimalChg_DisChg_Time24_31`, 1 , low | `OptimalChg_DisChg_Time24_31`, 1 , medium | `OptimalChg_DisChg_Time24_31`, n/a (inherited) |
-| HR 130 |  | `OptimalChg_DisChg_Time32_39`, 1 , low | `OptimalChg_DisChg_Time32_39`, 1 , low | `OptimalChg_DisChg_Time32_39`, 1 , low | `OptimalChg_DisChg_Time32_39`, 1 , medium | `OptimalChg_DisChg_Time32_39`, n/a (inherited) |
-| HR 131 |  | `OptimalChg_DisChg_Time40_47`, 1 , low | `OptimalChg_DisChg_Time40_47`, 1 , low | `OptimalChg_DisChg_Time40_47`, 1 , low | `OptimalChg_DisChg_Time40_47`, 1 , medium | `OptimalChg_DisChg_Time40_47`, n/a (inherited) |
+| HR 126 |  | `OptimalChg_DisChg_Time0_7`, 1 , low | `OptimalChg_DisChg_Time0_7`, 1 , medium | `OptimalChg_DisChg_Time0_7`, 1 , low | `OptimalChg_DisChg_Time0_7`, 1 , medium | `OptimalChg_DisChg_Time0_7`, n/a (inherited) |
+| HR 127 |  | `OptimalChg_DisChg_Time8_15`, 1 , low | `OptimalChg_DisChg_Time8_15`, 1 , medium | `OptimalChg_DisChg_Time8_15`, 1 , low | `OptimalChg_DisChg_Time8_15`, 1 , medium | `OptimalChg_DisChg_Time8_15`, n/a (inherited) |
+| HR 128 |  | `OptimalChg_DisChg_Time16_23`, 1 , low | `OptimalChg_DisChg_Time16_23`, 1 , medium | `OptimalChg_DisChg_Time16_23`, 1 , low | `OptimalChg_DisChg_Time16_23`, 1 , medium | `OptimalChg_DisChg_Time16_23`, n/a (inherited) |
+| HR 129 |  | `OptimalChg_DisChg_Time24_31`, 1 , low | `OptimalChg_DisChg_Time24_31`, 1 , medium | `OptimalChg_DisChg_Time24_31`, 1 , low | `OptimalChg_DisChg_Time24_31`, 1 , medium | `OptimalChg_DisChg_Time24_31`, n/a (inherited) |
+| HR 130 |  | `OptimalChg_DisChg_Time32_39`, 1 , low | `OptimalChg_DisChg_Time32_39`, 1 , medium | `OptimalChg_DisChg_Time32_39`, 1 , low | `OptimalChg_DisChg_Time32_39`, 1 , medium | `OptimalChg_DisChg_Time32_39`, n/a (inherited) |
+| HR 131 |  | `OptimalChg_DisChg_Time40_47`, 1 , low | `OptimalChg_DisChg_Time40_47`, 1 , medium | `OptimalChg_DisChg_Time40_47`, 1 , low | `OptimalChg_DisChg_Time40_47`, 1 , medium | `OptimalChg_DisChg_Time40_47`, n/a (inherited) |
 | HR 132 |  | — | b0-7 `BatCellVoltLow`, 0.1 V, low<br>b8-15 `BatCellVoltHigh`, 0.1 V, low | — | b0-7 `BatCellVoltLow`, 0.1 V, low<br>b8-15 `BatCellVoltHigh`, 0.1 V, low | b0-7 `BatCellVoltLow`, n/a (inherited)<br>b8-15 `BatCellVoltHigh`, n/a (inherited) |
 | HR 133 |  | b0-7 `BatCellSerialNum`, 1 , low<br>b8-15 `BatCellParaNum`, 1 , low | b0-7 `BatCellSerialNum`, 1 , medium<br>b8-15 `BatCellParaNum`, 1 , medium | b0-7 `BatCellSerialNum`, 1 , medium<br>b8-15 `BatCellParaNum`, 1 , medium | b0-7 `BatCellSerialNum`, 1 , low<br>b8-15 `BatCellParaNum`, 1 , low | b0-7 `BatCellSerialNum`, n/a (inherited)<br>b8-15 `BatCellParaNum`, n/a (inherited) |
 | HR 134 |  | — | `UVFDerateStartPoint`, 0.01 Hz, medium | — | `UVFDerateStartPoint`, 0.01 Hz, medium | `UVFDerateStartPoint`, n/a (inherited) |

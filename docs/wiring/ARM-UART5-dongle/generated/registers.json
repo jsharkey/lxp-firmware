@@ -360,12 +360,6 @@
    "topic": "energy",
    "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
   },
-  "VacT": {
-   "name": "T-phase mains voltage",
-   "description": "The Modbus PDF's name. No model is known to serve it.",
-   "topic": "grid",
-   "source": "EG4-18KPV-12LV-Modbus-Protocol.pdf"
-  },
   "VepsT": {
    "name": "EPS voltage T",
    "description": "The Modbus PDF's name. No model is known to serve it.",
@@ -1121,7 +1115,7 @@
   },
   "UnknownTable": {
    "name": "Unknown table",
-   "description": "300 words that are cleared at boot. Nothing was found that writes them. The name is ours.",
+   "description": "300 words that are cleared at boot. The name is ours.",
    "topic": "event-history",
    "source": "firmware trace"
   },
@@ -7797,6 +7791,7 @@
      ],
      "field": "UnknownTable",
      "rating": "low",
+     "note": "Three pages of 100 words, which the DSP fills with its tag 5 message. What it puts in them isn't known.",
      "high": false
     },
     {
@@ -9087,7 +9082,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Reaches the DSP. Its effect isn't traced.",
+     "note": "Reaches the DSP, which never tests it in any version we have.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -9129,7 +9124,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Reaches the DSP. Its effect isn't traced.",
+     "note": "Reaches the DSP, which never tests it in any version we have.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -9160,7 +9155,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Reaches the DSP. Its effect isn't traced.",
+     "note": "Reaches the DSP, which never tests it in any version we have.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -11056,7 +11051,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Reaches the DSP; its use there is not traced.",
+     "note": "Reaches the DSP; what it changes there isn't traced.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -12974,7 +12969,7 @@
      "decimals": 0,
      "rating": "low",
      "default": 360,
-     "note": "A stored setting.",
+     "note": "A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced.",
      "high": false,
      "tranche": 6
     },
@@ -12987,7 +12982,7 @@
      "decimals": 0,
      "rating": "low",
      "default": 0,
-     "note": "A runtime word.",
+     "note": "A runtime word. EG4's site calls it SNA_HOLD_QUICK_CHARGE_MINUTE.",
      "high": false,
      "tranche": 6
     },
@@ -13008,7 +13003,7 @@
      },
      "default": 0,
      "screen_wider": true,
-     "note": "The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced.",
+     "note": "The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. The DSP never uses it.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -13793,7 +13788,7 @@
       "at": 7,
       "kind": "added",
       "before": "Reads 0.",
-      "now": "Results of the auto test, loaded from storage.",
+      "now": "Sixteen words of the settings block that is saved to flash. They look like room for auto-test results, but no code was found that fills them.",
       "client": false,
       "proof": "static"
      },
@@ -15776,6 +15771,128 @@
     },
     {
      "space": "IR",
+     "register": 85,
+     "words": 1,
+     "field": "BatStatus0_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 86,
+     "words": 1,
+     "field": "BatStatus1_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 87,
+     "words": 1,
+     "field": "BatStatus2_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 88,
+     "words": 1,
+     "field": "BatStatus3_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 89,
+     "words": 1,
+     "field": "BatStatus4_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 90,
+     "words": 1,
+     "field": "BatStatus5_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 91,
+     "words": 1,
+     "field": "BatStatus6_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 92,
+     "words": 1,
+     "field": "BatStatus7_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 93,
+     "words": 1,
+     "field": "BatStatus8_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 94,
+     "words": 1,
+     "field": "BatStatus9_BMS",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Served from the battery's messages, a different set per brand (HR 0 bits 10-14). The bits aren't known.",
+     "high": false
+    },
+    {
+     "space": "IR",
+     "register": 95,
+     "words": 1,
+     "field": "BatStatus_INV",
+     "unit": "bits",
+     "scale": 1,
+     "decimals": 0,
+     "rating": "low",
+     "note": "Bit 0 = charging allowed, bit 1 = discharging allowed, bits 4 and 5 = the battery asks for a forced charge. Read in the code only.",
+     "high": false
+    },
+    {
+     "space": "IR",
      "register": 96,
      "words": 1,
      "field": "BatParallelNum",
@@ -17554,6 +17671,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "The DSP lowers the power at high frequency only while it is set.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -17573,6 +17691,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "The DSP tests it in every version.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -17592,6 +17711,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "The DSP tests it in every version.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -17611,6 +17731,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "The DSP tests it in every version.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -17630,6 +17751,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Off, the DSP skips the neutral check (E023, limit HR 242).",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -17649,6 +17771,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "The DSP ramps the power up (HR 63) only while it is set.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -17772,6 +17895,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Off, the DSP skips the insulation test.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -17791,6 +17915,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "Off, the DSP clears W021.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -17810,6 +17935,7 @@
       "write": "0-1"
      },
      "default": 0,
+     "note": "The DSP tests it in every version. Off, it clears W022 from DSP 0x25.",
      "high": false,
      "tranche": 3.4,
      "offer": [
@@ -18522,7 +18648,7 @@
       "write": "0-80"
      },
      "default": 30,
-     "note": "How it is used isn't traced.",
+     "note": "The reactive power at and beyond the outer points of the Q(V) curve, HR 56 and HR 58. With HR 1 bit 3 set also a point of the Q(P) curve (HR 59 = 2).",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -19808,7 +19934,7 @@
       "pdf": "2300-3000"
      },
      "default": 2415,
-     "note": "How it is used isn't traced.",
+     "note": "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power starts above this voltage.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -19830,7 +19956,7 @@
       "pdf": "1500-3000"
      },
      "default": 2300,
-     "note": "How it is used isn't traced.",
+     "note": "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 2, reactive power stops below this voltage.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -19851,7 +19977,7 @@
       "write": "0-100"
      },
      "default": 20,
-     "note": "How it is used isn't traced.",
+     "note": "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power starts above this output power.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -19872,7 +19998,7 @@
       "write": "0-100"
      },
      "default": 5,
-     "note": "How it is used isn't traced.",
+     "note": "Acts only with the Italian grid rule (HR 0 bits 0-4 = 8, HR 1 bit 3 clear), so not on a US unit: with HR 59 = 6 or 7, reactive power stops below this output power.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -19894,7 +20020,7 @@
       "pdf": "0-2000"
      },
      "default": 0,
-     "note": "How it is used isn't traced.",
+     "note": "With HR 1 bit 3 set (US), a filter that settles over about this many seconds. With it clear, Q(V) waits this many control passes, which look like mains cycles.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -19915,7 +20041,7 @@
       "write": "0-1000"
      },
      "default": 0,
-     "note": "How it is used isn't traced.",
+     "note": "With HR 1 bit 3 set (US), a filter that settles over about a fifth of this many control passes. With it clear, a plain wait before the derating starts.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20101,7 +20227,7 @@
       "write": "-32768..100"
      },
      "default": -200,
-     "note": "What it does isn't traced.",
+     "note": "Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Discharging stops below it and is allowed again 5 °C above.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20122,7 +20248,7 @@
       "write": "300-32767"
      },
      "default": 550,
-     "note": "What it does isn't traced.",
+     "note": "Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Discharging stops above it and is allowed again 5 °C below.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20143,7 +20269,7 @@
       "write": "-32768..100"
      },
      "default": 0,
-     "note": "What it does isn't traced.",
+     "note": "Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops below it and is allowed again 5 °C above.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20164,7 +20290,7 @@
       "write": "300-32767"
      },
      "default": 400,
-     "note": "What it does isn't traced.",
+     "note": "Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops above it and is allowed again 5 °C below.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20334,7 +20460,7 @@
       "write": "0-1"
      },
      "default": 1,
-     "note": "Stored, but on no screen.",
+     "note": "On no screen. From App 0x1B HR 241 drives it.",
      "high": false,
      "tranche": 3.3,
      "offer": [
@@ -20398,7 +20524,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Stored, but on no screen.",
+     "note": "On no screen. The App uses it from 0x1E.",
      "high": false,
      "tranche": 3.3,
      "offer": [
@@ -20690,6 +20816,7 @@
      "range": {
       "write": "0-80"
      },
+     "note": "The reactive power at the inner points of the Q(V) curve, HR 55 and HR 57. With HR 1 bit 3 set also the first point of the Q(P) curve (HR 59 = 2).",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20749,12 +20876,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20770,12 +20897,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20791,12 +20918,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20812,12 +20939,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20833,12 +20960,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -20854,12 +20981,12 @@
      "unit": "enum",
      "scale": 1,
      "decimals": 0,
-     "rating": "low",
+     "rating": "medium",
      "range": {
       "write": "0-65535"
      },
      "default": 0,
-     "note": "What uses it isn't traced.",
+     "note": "Mark 1 = AC charge, 2 = charge first, 3 = forced discharge in that half hour, each only while its switch is on (HR 21 bit 7, 11, 10). AC charge also needs HR 120 bits 1-3 other than 1.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -21975,7 +22102,7 @@
       "site": "400-560",
       "app": "400-560"
      },
-     "note": "What it does isn't traced.",
+     "note": "Used while HR 179 bit 10 is on; otherwise HR 83 stops it by SOC. Discharging can start again 2.0 V above.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -22177,7 +22304,7 @@
       "write": "0-23",
       "site": "0-23"
      },
-     "note": "What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it.",
+     "note": "Peak shaving can run only inside the window, once the battery is at or below its start SOC or voltage. While it runs, AC charge and charge first are off, unless the battery asks for a forced charge.",
      "high": true,
      "tranche": 6,
      "offer": [
@@ -22796,7 +22923,7 @@
       "app": "0-255"
      },
      "needs": "HR 179 bit 7",
-     "note": "How the limit is held isn't traced.",
+     "note": "Takes the place of HR 206 in window 2; the DSP gets whichever applies in the same byte.",
      "high": true,
      "tranche": 5,
      "offer": [
@@ -23534,8 +23661,8 @@
       "why": "new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that"
      },
      {
-      "reg": "IR 85-95",
-      "why": "served, but their field meaning isn't traced"
+      "reg": "IR 85-94",
+      "why": "served from the battery's messages, a different set per brand; their field meaning isn't traced"
      },
      {
       "reg": "IR 24, 114, 170",
@@ -23554,8 +23681,8 @@
       "why": "Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part."
      },
      {
-      "reg": "HR 236, 242, 252, 261, 336",
-      "why": "Ranges and defaults proven (1-255 def 1; any word def 300; 50-5000 def 5000 from 0x25; 0-255 def 45; 1-1000 def 1000). The ARM only passes them to the DSP (block and offset in), so the meaning must come from the DSP."
+      "reg": "HR 236",
+      "why": "1-255, default 1. The DSP uses it only with HR 204, in one product in its parser; what that product is for isn't traced."
      },
      {
       "reg": "HR 262",
@@ -26678,11 +26805,10 @@
      "space": "IR",
      "register": 14,
      "words": 1,
-     "field": "VacT",
-     "scale": 1,
-     "decimals": 0,
+     "field": "StatusFlags",
+     "unit": "bits",
      "rating": "low",
-     "unconfirmed": true,
+     "note": "A flag word, not a voltage: bits 1, 2, 3 and 5 are low-battery flags, bit 10 follows the generator, bits 13 and 14 the grid and generator inputs.",
      "high": false
     },
     {
@@ -27470,7 +27596,7 @@
      "scale": 1,
      "decimals": 0,
      "rating": "high",
-     "note": "Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. Bits 0-7 aren't settled.",
+     "note": "Bit 15 = charging allowed, bit 14 = discharging allowed, bits 13 and 12 = the battery asks for a forced charge. From App 0x10 bits 0-7 are the App's summary: 0x01 and 0x02 charging and discharging allowed, 0x10 and 0x20 forced charge. Brands 0, 1 and 6 with the second protocol keep the battery's raw byte.",
      "high": true
     },
     {

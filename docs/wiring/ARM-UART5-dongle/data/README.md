@@ -150,7 +150,7 @@ proven is in [docs/69](../../../69-registers-by-firmware.md).
 
 - **18kPV HR 61, default:** an emulated boot serves 100, but a write accepts only 0-80.
 - **XR 60 HR 203:** the write test took only the codes that suit the power-up state, and EG4 Connect's codes differ from ours from 3 up.
-- **HR 226 b10 on the 18kPV and XR 60:** the name is EG4's; what the bit switches isn't traced.
+- **HR 226 b10 on the XR 60:** the name is EG4's; what the bit switches isn't traced. On the 18kPV it tells the DSP (from 0x1E) that a GridBOSS is present.
 - **12000XP HR 194 in our own firmware:** it copies a fixed top of 51.9 V from the T24 sweep. The factory's top follows HR 195, up to 57.0 V.
 - **GridBOSS HR 29-51:** the ranges were tested with the defaults loaded, so they show one window each. The way they line up suggests
   linked limits like the inverters', but `limits` has none for it.

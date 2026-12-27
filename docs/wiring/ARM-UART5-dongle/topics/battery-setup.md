@@ -23,10 +23,10 @@
 | HR 100 | CutVoltForDischg | Off-grid discharge cut-off voltage | Off grid, the battery stops discharging at this voltage. It counts only when discharge is controlled by voltage. | HMI trace |
 | HR 101 | ChargeCurr | Charge current limit | The most battery charging current, for lithium and lead-acid. **12000XP:** With a shared battery, the master's value is for the whole system. **18kPV:** Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000. **6000XP:** Up to 125 A on rating codes 6 and 7 (HR 0 bits 5-7), and up to 3520 A in parallel. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
 | HR 102 | DischgCurr | Discharge current limit | The most battery discharging current. **12000XP:** With a shared battery, the master's value is for the whole system. **18kPV:** Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000. **6000XP:** EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused on rating codes 1-5. Codes 6 and 7 accept 140 A, and a parallel system up to 3520 A. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
-| HR 106 | TemprLowerLimitDischg | Discharge temperature, lowest | The lowest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 107 | TemprUpperLimitDischg | Discharge temperature, highest | The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 108 | TemprLowerLimitChg | Charge temperature, lowest | The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 109 | TemprUpperLimitChg | Charge temperature, highest | The highest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** What it does isn't traced. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 106 | TemprLowerLimitDischg | Discharge temperature, lowest | The lowest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Discharging stops below it and is allowed again 5 °C above. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 107 | TemprUpperLimitDischg | Discharge temperature, highest | The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Discharging stops above it and is allowed again 5 °C below. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 108 | TemprLowerLimitChg | Charge temperature, lowest | The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops below it and is allowed again 5 °C above. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 109 | TemprUpperLimitChg | Charge temperature, highest | The highest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops above it and is allowed again 5 °C below. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 132 b0-7 | BatCellVoltLow | Cell voltage, lower limit | The lowest cell voltage, by the Modbus PDF. Which byte it is isn't stated. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 132 b8-15 | BatCellVoltHigh | Cell voltage, upper limit | The highest cell voltage, by the Modbus PDF. Which byte it is isn't stated. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 133 b0-7 | BatCellSerialNum | Cells in series | The number of battery cells in series. **18kPV:** A write also rewrites HR 99 and 100. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -78,7 +78,8 @@
   the default −20.0 °C reads as 65336 if taken as unsigned.
 - **They set a lead-acid temperature window:** HR 106/107 for discharge, HR 108/109 for charge. Lithium packs report their own limits
   over the BMS CAN.
-- **Unused on the 12000XP and 6000XP:** both store and serve the values, but nothing acts on them. On the 18kPV the effect isn't traced.
+- **Unused on the 12000XP and 6000XP:** both store and serve the values, but nothing acts on them. On the 18kPV they act only on some
+  non-US units with lead-acid ([below](#what-hr-106-109-do-on-the-18kpv)).
 - **On no screen** of any model.
 - **Same defaults and write limits on all three models:**
 
@@ -494,6 +495,16 @@ The portal figures of v2.4.2 (p.44, p.50, p.52) print the ranges inside the inpu
   `Lead-acid` block (p26/p33) has only Absorb, Float and Start-derate voltages.
 - **Writes** (`tools/write6k.py --18kpv`): HR 106 and 108 take any signed value up to 100 (see [Conflicts](#conflicts-hr-106-109)); HR 107 and 109
   take 300-32767.
+
+#### What HR 106-109 do on the 18kPV
+
+✅ `sub_08012bfc`, run on `FAAB-1Bxx` with `tools/settings18k.py arm` ([docs/70](../../../70-18kpv-settings-traced.md)).
+
+- **When:** HR 1 bit 3 clear, HR 0 bits 0-4 = 2 (Australia) or 3 (New Zealand), and a lead-acid battery (HR 0 bits 8-9 = 1). In every other case both
+  charging and discharging stay allowed, so **on a US unit they do nothing**.
+- **What:** the battery temperature sensor decides two permits that go to the DSP in place of a BMS's. A permit goes away at once outside its limits, and
+  comes back only 5 °C inside both.
+- **Example, run:** discharge limits 0 and 40 °C give discharging from 5.3 to 35 °C on the way back in, charge limits 10 and 30 °C charging from 15.3 to 25 °C.
 
 #### Why these ratings (18kPV, HR 106-109)
 

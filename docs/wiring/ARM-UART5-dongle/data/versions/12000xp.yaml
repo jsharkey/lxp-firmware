@@ -452,10 +452,10 @@ changes:
     at: 0x07
     kind: added
     before: "Reads 0."
-    now: "Results of the auto test, loaded from storage."
+    now: "Sixteen words of the settings block that is saved to flash. They look like room for auto-test results, but no code was found that fills them."
     client: false
     proof: static
-    evidence: "Served by the read handler 07 0801ef68 itself from 2000cda0; block loaded by 0801319a."
+    evidence: "Served by the read handler 07 0801ef68 itself from 2000cda0. 0801319a clears them with the defaults; 08016652 loads the whole block from flash. Corrected 2026-12: it said 0801319a loads auto-test results."
   - reg: "IR 77 b3-5"
     at: 0x07
     kind: added

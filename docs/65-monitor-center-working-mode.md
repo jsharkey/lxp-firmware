@@ -253,8 +253,8 @@ The site shows some settings only from a certain firmware on. That dates them, b
 | 18kPV | 27/27 | New England grid rule |
 | 18kPV | 2A/2B | second and third limits for each charge and discharge window |
 
-From 0A (12000XP) and 2A (18kPV) the site also reads HR 1000-1017, and it reads HR 600-639 on the 18kPV. We have no ARM images that new, so what they
-hold is open. By EG4's names, HR 1000-1017 belong to an
+From 0A (12000XP) and 2A (18kPV) the site also reads HR 1000-1017, and it reads HR 600-639 on the 18kPV. We have the 18kPV's App 0x2A by now, and [docs/69](69-registers-by-firmware.md) covers these
+registers there; we have no 12000XP App 0x0A, so what they hold on that model is open. By EG4's names, HR 1000-1017 belong to an
 arc-fault detector ([below](#a-live-read-of-a-12000xp-2026-12-23)).
 
 ## EG4's names by register

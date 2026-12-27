@@ -30,7 +30,7 @@
 | HR 164 | BatLowSOC | Low-battery warning SOC | The inverter warns at this SOC, when discharge control goes by SOC. It isn't the cut-off, which is HR 125. **12000XP:** What raises the warning isn't traced. App 0x03-0x04 accept at most 90. **6000XP:** What raises the warning isn't traced. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
 | HR 168 | ACChgBatCurrent | AC charge current | The most battery current while charging from the grid. **12000XP:** The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once. **6000XP:** Same limit as HR 101. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
 | HR 169 | OngridEOD_Voltage | On-grid discharge cut-off voltage | With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105. **12000XP:** The manual gives no range. | HMI trace |
-| HR 202 | ForcedDischgStopVolt | Forced discharge stop voltage | Forced discharge stops when the battery falls to this voltage. **18kPV:** What it does isn't traced. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 202 | ForcedDischgStopVolt | Forced discharge stop voltage | Forced discharge stops when the battery falls to this voltage. **18kPV:** Used while HR 179 bit 10 is on; otherwise HR 83 stops it by SOC. Discharging can start again 2.0 V above. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 253 | RecoveryThresholdSOC | Discharge recovery margin, SOC | How far the SOC must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackSOC (HR 165). **12000XP:** The manual gives a margin of 5 %. Works only from DSP 0x09. Before, the margin is fixed at 10 %. **6000XP:** The manual gives the same 10 % as a fixed margin, not as a setting. Works only from DSP 0x12. Before, the margin is fixed at 10 %. **XR 60:** Changing it changed nothing. **18kPV:** Not served. | HMI trace |
 | HR 254 | RecoveryThresholdVolt | Discharge recovery margin, voltage | How far the battery voltage must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackVoltage (HR 163). **12000XP:** The manual gives a margin of 2 V. Works only from DSP 0x09. Before, the margins are fixed at 3.0 V (HR 100, 169) and 2.0 V (HR 162). **6000XP:** The manual gives the same 3 V as a fixed margin, not as a setting. Works only from DSP 0x12. Before, the margins are fixed at 3.0 V (HR 100, 169) and 2.0 V (HR 162). **XR 60:** Its limits look like a percentage, not a voltage. Changing it changed nothing. **18kPV:** Not served. | HMI trace |
 | HR 163 | — | not served | Not served on any model: reads 0. | firmware trace |
@@ -407,6 +407,10 @@ Voltages and powers show one decimal (`2.1` digits), SOC none (`3.0`).
 | reg | served from | VP | shown as |
 |---|---|---|---|
 | HR 202 | u16 `0x20008a10` | `5174` | Discharge › Forced discharge (p22, p30) `Stop discharge Volt(V)`, s16 |
+
+**What it does** (✅ `sub_0800f444`, `tools/settings18k.py arm`): while HR 179 bit 10 is set, forced discharge stops at or below HR 202 and can start again
+2.0 V above it. At 48.0 V it stopped at 48.0 and came back at 50.0. With that bit clear HR 202 does nothing, and HR 83 decides by SOC, with 5 points between
+stop and start.
 
 #### Why these ratings (18kPV, HR 202)
 

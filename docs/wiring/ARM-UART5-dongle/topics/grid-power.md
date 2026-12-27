@@ -29,7 +29,7 @@
 | HR 206 | PeakShavingPower1 | Grid peak shaving, power 1 | The most power to take from the grid while peak shaving, set 1. **18kPV:** Refused unless HR 179 bit 7 is set. The DSP keeps the grid power 1 kW under it (0.5 kW up to DSP 0x0E), and from DSP 0x12 a value under 2 kW acts as 2 kW. **XR 60:** Refused unless HR 179 bit 7 is set. The battery starts discharging 200 W below it, and charging is cut to stay 400 W below it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 207 | PeakShavingStartSOC1 | Grid peak shaving, start SOC 1 | Peak shaving starts at or below this SOC, when it goes by SOC, set 1. **XR 60:** Stops 5 points above it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 208 | PeakShavingStartVolt1 | Grid peak shaving, start voltage 1 | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 1. **XR 60:** Stops 2.0 V above it. HR 179 bit 10 selects voltage. **12000XP/6000XP:** Not served. | HMI trace |
-| HR 209 b0-7 | PeakShavingT1StartHour | Peak shaving window 1 start, hour | The hour that peak-shaving window 1 starts. **18kPV:** What the window does isn't traced. The Monitor Center Overview says that grid charging halts inside it. **XR 60:** Peak shaving runs inside the window; the end isn't included. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 209 b0-7 | PeakShavingT1StartHour | Peak shaving window 1 start, hour | The hour that peak-shaving window 1 starts. **18kPV:** Peak shaving can run only inside the window, once the battery is at or below its start SOC or voltage. While it runs, AC charge and charge first are off, unless the battery asks for a forced charge. **XR 60:** Peak shaving runs inside the window; the end isn't included. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 209 b8-15 | PeakShavingT1StartMinute | Peak shaving window 1 start, minute | The minute that peak-shaving window 1 starts. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 210 b0-7 | PeakShavingT1EndHour | Peak shaving window 1 end, hour | The hour that peak-shaving window 1 ends. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 210 b8-15 | PeakShavingT1EndMinute | Peak shaving window 1 end, minute | The minute that peak-shaving window 1 ends. **12000XP/6000XP:** Not served. | HMI trace |
@@ -39,7 +39,7 @@
 | HR 212 b8-15 | PeakShavingT2EndMinute | Peak shaving window 2 end, minute | The minute that peak-shaving window 2 ends. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 218 | PeakShavingStartSOC2 | Grid peak shaving, start SOC 2 | Peak shaving starts at or below this SOC, when it goes by SOC, set 2. Some sources call it the SOC at which peak shaving stops. **XR 60:** Stops 5 points above it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 219 | PeakShavingStartVolt2 | Grid peak shaving, start voltage 2 | Peak shaving starts at or below this battery voltage, when it goes by voltage, set 2. Some sources call it the voltage at which peak shaving stops. **XR 60:** Stops 2.0 V above it. HR 179 bit 10 selects voltage. **12000XP/6000XP:** Not served. | HMI trace |
-| HR 232 | PeakShavingPower2 | Grid peak shaving, power 2 | The most power to take from the grid while peak shaving, set 2. **18kPV:** Refused unless HR 179 bit 7 is set. How the limit is held isn't traced. **XR 60:** Refused unless HR 179 bit 7 is set. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 232 | PeakShavingPower2 | Grid peak shaving, power 2 | The most power to take from the grid while peak shaving, set 2. **18kPV:** Refused unless HR 179 bit 7 is set. Takes the place of HR 206 in window 2; the DSP gets whichever applies in the same byte. **XR 60:** Refused unless HR 179 bit 7 is set. **12000XP/6000XP:** Not served. | HMI trace |
 
 <!-- End of the generated part. -->
 
@@ -334,6 +334,18 @@ The gates were found by diffing the write handler's executed path for an accepte
 - **HR 206 needs peak-shaving enabled.** The handler accepts a value ≤ 255 only while HR 179 bit 7
   (`Grid peak-shaving`) is set; otherwise every write gets an exception. So enable peak-shaving first, then write the power
   limits. Standby (HR 21 bit 9) makes no difference. The SOC, voltage and window registers are writable either way.
+
+#### How peak shaving runs (18kPV)
+
+✅ `sub_08010780` and `sub_08010658`, run on `FAAB-1Bxx` with `tools/settings18k.py arm` ([docs/70](../../../70-18kpv-settings-traced.md)).
+
+- **Windows:** HR 209-210 with the limit HR 206, HR 211-212 with HR 232. The start minute is in, the end minute is out. The limit goes to the DSP only
+  inside a window.
+- **Start and stop:** inside a window it starts once the SOC is at or below HR 207 (218 in window 2), and stops 5 points above. With HR 179 bit 10 set it goes
+  by voltage instead: HR 208 (219), and 2.0 V above.
+- **While it runs, AC charge and charge first are off,** unless the battery asks for a forced charge. This is what the Monitor Center means by grid charging
+  halting inside the window; the window alone doesn't stop it.
+- **Off** while quick charge or quick discharge runs (HR 233 bits 0-1) or the battery asks for a forced charge.
 
 #### Why these ratings (18kPV, HR 206-212, 218-219)
 

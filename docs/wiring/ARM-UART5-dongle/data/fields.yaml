@@ -304,11 +304,6 @@ Epv3_all:
   words: 2
   topic: energy
   source: EG4-18KPV-12LV-Modbus-Protocol.pdf
-VacT:
-  name: T-phase mains voltage
-  description: The Modbus PDF's name. No model is known to serve it.
-  topic: grid
-  source: EG4-18KPV-12LV-Modbus-Protocol.pdf
 VepsT:
   name: EPS voltage T
   description: The Modbus PDF's name. No model is known to serve it.
@@ -914,7 +909,7 @@ WarnHistSpare:
   source: firmware trace
 UnknownTable:
   name: Unknown table
-  description: 300 words that are cleared at boot. Nothing was found that writes them. The name is ours.
+  description: 300 words that are cleared at boot. The name is ours.
   topic: event-history
   source: firmware trace
 VbusN:

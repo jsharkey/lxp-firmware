@@ -43,9 +43,9 @@
 | HR 170 | RelayOverrideCmd | Relay override (service command) | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. **12000XP:** Works only in the manual test mode: bit 0 is PB3, bit 1 PA12, bit 4 PB2 and PC6. **18kPV:** What it drives isn't traced. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused. **6000XP:** What it drives isn't traced. **XR 60:** What uses it isn't traced. **GridBOSS:** Works only while HR 18 isn't 0: bit 0 selects the grid, bit 1 the generator, and others override relays. | firmware trace |
 | HR 224 | HoldWord224 | Unknown setting 224 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime word. What a write does isn't known. **18kPV:** Refuses every write. **6000XP:** Refuses every write. | firmware trace |
 | HR 225 | HoldWord225 | Unknown setting 225 | A holding register of unknown meaning. The name is ours. **12000XP:** A stored setting. **18kPV:** Stores any word. **6000XP:** Stores any word. Nothing reads it. **XR 60:** Stores any word. | firmware trace |
-| HR 229 | HoldWord229 | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. **18kPV/XR 60:** Not served. | firmware trace |
+| HR 229 | HoldWord229 | Offline timeout (by EG4's name) | EG4 calls it HOLD_OFFLINE_TIMEOUT, and its site shows the raw number divided by 10. The unit and what it acts on aren't known. **12000XP:** A stored setting. EG4's site calls it HOLD_OFFLINE_TIMEOUT; what it does here isn't traced. **18kPV/XR 60:** Not served. | firmware trace |
 | HR 233 b0 | QuickChargeEnable | Quick charge, enable | Starts a quick charge of the battery. The time is in HR 234. **12000XP/6000XP:** Not served. | firmware trace |
-| HR 234 | HoldWord234 | Quick charge minutes | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** A runtime word. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
+| HR 234 | HoldWord234 | Quick charge minutes | How long a quick charge lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** A runtime word. EG4's site calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. That it counts down isn't tested. | firmware trace |
 | HR 255 | HoldWord255 | Unknown setting 255 | A holding register of unknown meaning. The name is ours. **12000XP:** A runtime byte. **6000XP:** A runtime byte. Refuses every write. **18kPV/XR 60:** Not served. | firmware trace |
 | HR 171-175 | — | not served | Not served on any model: reads 0. | firmware trace |
 | HR 199-200 | — | unnamed | Nothing names it. **12000XP/6000XP/GridBOSS:** Not served. **18kPV/XR 60:** Not assessed. | firmware trace |
@@ -117,7 +117,8 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 
 - **IR 154-169** (not listed above) are served by the read handler from a RAM struct, before the getter is called
   (12000XP `0x2000cd5c` +0x44..+0x63, `0x0801f16a`; 6000XP `0x200068ac`). They read 0 on the emulated boot and in the
-  real-unit capture, and no writer has been identified ([IR 400-1119](event-history.md#where-the-data-comes-from)).
+  real-unit capture. They are part of the settings block that is saved to flash as a whole. `sub_0801319a` clears them with the defaults (`0x080134a0`,
+  `0x080134b6`), and no code was found that puts anything else in them ([IR 400-1119](event-history.md#where-the-data-comes-from)).
 - **Other IR 170-235** not listed above read a constant 0 on the 12000XP.
 - **The 18kPV has no fields of its own at IR 186-245.** Those addresses can echo holding registers
   ([details](#what-the-18kpv-serves-at-ir-153-499)).

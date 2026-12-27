@@ -75,7 +75,7 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | IR 77 b2 | 0x06 | when it applies | With voltage control, AC couple can engage straight after boot, because the battery voltage still reads 0 and so is under HR 222. | It waits for the first battery frame from the DSP. Smart Load's voltage check waits too, but it doesn't show (IR 77 b4 is new in 07). | emulated |
 | IR 83 | 0x06 | when it applies | Lead-acid: the charge stage (bulk, float, equalise) advances only in states where the DSP charges from PV or AC. | Lead-acid: off-grid (0x40) with AC couple engaged counts as well. | static |
 | IR 83 | 0x07 | when it applies | Lead-acid: the charge counts as full from 0.2 V under HR 99 and only while charge power flows. | Lead-acid: from 1.0 V under it, and also without charge power, so the reference drops from HR 99 to the float voltage (HR 144) much earlier. | static |
-| IR 154-169 | 0x07 | new | Reads 0. | Results of the auto test, loaded from storage. | static |
+| IR 154-169 | 0x07 | new | Reads 0. | Sixteen words of the settings block that is saved to flash. They look like room for auto-test results, but no code was found that fills them. | static |
 | IR 210 | 0x07 | new | Reads 0. | The word of HR 234. | emulated |
 | IR 213 | 0x05 | new | Reads 0. | A word from a serial task. | static |
 | IR 557 | 0x07 | new | Reads 0. | A byte next to the BMS fault word (IR 99), filled by the same CAN decoders. | static |
@@ -451,12 +451,12 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 62 b2 | no ARM code sets it from 0x0D on by a constant; whether the DSP's state frame does isn't checked |
 | IR 79 b8-15, 105, 148, 149, 185 | which variable they come from is proven, the meaning of each bit isn't |
 | IR 80-84, 96-106 | new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that |
-| IR 85-95 | served, but their field meaning isn't traced |
+| IR 85-94 | served from the battery's messages, a different set per brand; their field meaning isn't traced |
 | IR 24, 114, 170 | the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load |
 | IR 186-499 | the words that the holding-register serializer leaves behind per version weren't measured here |
 | HR 225 | Stored word, no default (0). No ARM user and not sent to the DSP on any version, so nothing shows what it is for. |
 | HR 231 | Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part. |
-| HR 236, 242, 252, 261, 336 | Ranges and defaults proven (1-255 def 1; any word def 300; 50-5000 def 5000 from 0x25; 0-255 def 45; 1-1000 def 1000). The ARM only passes them to the DSP (block and offset in), so the meaning must come from the DSP. |
+| HR 236 | 1-255, default 1. The DSP uses it only with HR 204, in one product in its parser; what that product is for isn't traced. |
 | HR 262 | Accepts only 0. No user found. |
 | HR 263 | 0-11 stored on 0x2A. Purpose not traced. |
 | HR 335 | Bit field on 0x2A, any word stored, factory reset touches it. Meaning of the bits not traced. |
