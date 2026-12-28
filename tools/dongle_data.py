@@ -1301,6 +1301,10 @@ def check_number(item, e, value, subs, model):
         per_kw = [float(x) for x in re.search(r"\? ([\d.]+)f? : ([\d.]+)f?", item["lambda"]).groups()]
         if per_kw != [1000 / e["older"]["scale"], 1 / scale]:
             out.append(f"divides by {per_kw}, which isn't the data's two scales")
+    elif str(subs.get(f"{item['id']}_kw_since")) == "0":  # a shared lambda that picks the scale by version; here every version has the new one
+        per_kw = re.search(r"\? ([\d.]+)f? : ([\d.]+)f?", item["lambda"] or "")
+        if not per_kw or round(1 / float(per_kw.group(2)), 6) != scale:
+            out.append(f"divides by {per_kw and per_kw.group(2)}, the data's scale is {scale}")
     elif round(1 / value(item.get("multiply", 1)), 6) != scale:
         out.append(f"multiply {value(item.get('multiply', 1))}, the data's scale is {scale}")
     if "decimals" in e and value(item["step"]) != round(10 ** -e["decimals"], 6):
