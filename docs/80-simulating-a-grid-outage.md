@@ -44,7 +44,8 @@ A pass is one run of the grid check, one per mains cycle. The grid was 240 V and
 - **HR 45 can stay as it is; the outage only starts later.** The Rule 21 preset, seen on a real 18kPV's screen, is 30598, or 306 s
   ([trip times](wiring/ARM-UART5-dongle/topics/grid-protection.md)). The DSP turned it into 18358 passes, and with its counter moved to just before that it tripped as usual. The register's
   maximum is 655 s. It plays no part in the return. At 13 (0.13 s) the trip came in 13 to 16 passes. HR 179 bit 5 makes the unit 0.1 s on the XR 60.
-- **HR 24** is the wait before reconnecting. Rule 21 has 300 s.
+- **HR 24** is the wait before reconnecting. Rule 21 has 300 s. A long one also holds a unit off-grid after a real outage, and the connect window HR 25-28 doesn't
+  ([docs/81](81-esphome-only-feature-ideas.md#staying-off-grid-after-an-outage-hr-24-not-the-connect-window)).
 - **Limits:** HR 43 can't be above HR 47. App 1B, with US limits loaded, took 50.01 to 62.00 Hz, and it may be under HR 42.
 - **Warning:** the DSP's over-frequency warning is on while the trip holds, and clears after it. No fault.
 - **Grid relay** (1C, emulated): the DSP commands it open in the pass that enters `0x40`, and keeps it open. Its routine, `0x9b2df`, won't close it while the grid check

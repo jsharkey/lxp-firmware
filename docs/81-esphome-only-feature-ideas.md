@@ -5,7 +5,8 @@ Ideas for [lxp-esphome](https://github.com/jsharkey/lxp-esphome) that need only 
 do an experiment is lxp-esphome's off-grid simulation ([docs/80](80-simulating-a-grid-outage.md)).
 
 > **Brainstorm (2026-12). Nothing here is implemented, and nothing was tried on a real unit.** Register facts come from the
-> [register data](wiring/ARM-UART5-dongle/README.md) and the docs named, and were not run again for this note. What a feature would do with them is a proposal.
+> [register data](wiring/ARM-UART5-dongle/README.md) and the docs named, and were not run again for this note, except the reconnect hold below. What a feature would do
+> with them is a proposal.
 
 Marks: ✅ emulated or traced elsewhere in the corpus, 🟡 inferred here, ⚠️ open or risky. "XPs" are the 12000XP and 6000XP. Many registers here are rated
 low or medium, so publishing them needs the owner's decision or an `experimental_` option.
@@ -98,10 +99,10 @@ battery all day ([Q89](31-factory-quirks.md)).
 |---|---|---|
 | PV insulation trend: damp or chewed wiring before W020 | IR 579, XPs | ✅ below 100, five times in a row, raises W020. 0 until a test has run, and only with the ISO check on. Unit probably kΩ |
 | Arc-level margin to the alarm | IR 145-152 and HR 180, XPs | needs PV arc detection on |
-| Headroom per output leg, to shed loads before an overload | IR 586-588, 12000XP | ✅ load in 0.1 % of rated |
+| Peak load per output leg since the last report | IR 129-132; IR 586-588 on the 12000XP | Home Assistant can work out the headroom itself. The dongle only adds the peaks between reports, and shedding that works without it. 🟡 That IR 586-588 are load in 0.1 % of rated is inferred ([docs/71](71-xp-status-words.md)) |
 | Motor-start stress: how fast the over-current count climbs | 18kPV: IR 67, or IR 151 from App 0x26 | from DSP 0x16, E022 comes after 10,000 periods. A slow drift is harmless ([docs/68](68-ocp-trip-counter.md)) |
 | Clogged fan or filter: temperature rise per kW against its own history | IR 65, 66 and power | 🟡 needs the ambient temperature, or a long baseline |
-| Wasted solar: how much PV is being held back | PV voltage and power | 🟡 voltage drifts up from its usual point while the battery is full |
+| Wasted solar: how much PV is being held back | PV voltage and power; IR 648 and 645-646 (12000XP), IR 521-522 (6000XP) | 🟡 throttled when there is a reason (battery full, export limit), PV voltage is above its usual point, and PV power follows the load. The amount is only an estimate: with an ideal panel curve, 1 % error in open-circuit voltage gave about 3 % error at 95 % output, 10-13 % at 60 % and 17-22 % at 20 % |
 | Weak or shaded string: PV inputs against each other and their history | IR 1-3, 7-9 | |
 | Weak pack: uneven current, resistance from load steps, cell spread, other firmware than its neighbours | IR 5000 and up | |
 | SOC check: count the current and compare | IR 5, 98 | 🟡 shows when the BMS needs a full charge |
@@ -142,6 +143,89 @@ a restore only if our value is still there, and a limit on how often it writes.
 - **The built-in dead-man switch.** ✅ HR 226 b6 with HR 229 (0.1 h steps, default 36 h) puts the unit in standby when no Modbus request comes. ⚠️ A dead dongle would then
   black out the house. Better to warn when it is on than to offer it.
 
+## Second round: let the inverter end it
+
+The dongle can die in the middle of anything. So the best tricks are those where the inverter's own clock, timer or threshold ends the action.
+
+### Staying off-grid after an outage: HR 24, not the connect window
+
+For a grid that keeps coming and going, or a brownout: once the outage has started, don't go back yet. The first idea was to close the connect window by putting HR 28
+under the grid's frequency, because that does nothing to a connected unit. **It doesn't work.** `tools/regrid18k.py` ran App 0x1B's settings frames through DSP 0x1C's grid task and
+state machine, one pass at a time (HR 24 = 2 s, HR 45 = 0.13 s, 60.00 Hz grid):
+
+| Setting | Connected, 150 passes | Grid lost | Grid back | After restoring |
+|---|---|---|---|---|
+| none (control) | stays on-grid | off-grid | leaves off-grid after about 120 passes | |
+| HR 28 = 59.00, written before | stays on-grid | off-grid | **leaves off-grid just the same**, then waits in standby outside the window | inside the window after about 100 passes |
+| HR 24 = 3600, written before | stays on-grid | off-grid | ✅ stays off-grid for all 1000 passes | leaves off-grid at once |
+| HR 43 = 58.49, written in the outage | (not yet written) | off-grid | ✅ stays off-grid for all 1000 passes | leaves off-grid after about 120 passes |
+
+- ✅ The off-grid state looks at the trips and the HR 24 wait. The window HR 25-28 is asked only later, in standby.
+- **HR 24 is the better tool.** It takes 0-3600 s (3601 is refused), does nothing while connected, and could be written as soon as an outage starts. The wait runs in the DSP, so if the dongle
+  dies the inverter goes back by itself **within an hour of a stable grid**. Lowering it releases the unit.
+- HR 43 has no such end, and can leave the house dark at the battery's cut-off ([docs/80](80-simulating-a-grid-outage.md#when-the-battery-reaches-its-off-grid-cut-off)).
+- ⚠️ At that cut-off a long HR 24 may do the same until it runs out, so lower it well before.
+- ⚠️ Limits of the run: several permission flags and the sync flag were set by hand, and relay tests weren't simulated, so the way from standby back to on-grid was not reached, even in the control. What the output does
+  in that standby isn't known. The code has another branch with a fixed wait of 6000 passes instead of HR 24, whose condition wasn't identified. Not run on DSP 0x2B or the XR 60. The 12000XP ignores HR 24.
+
+### Commands that end by themselves
+
+- **Off-grid test on the XPs with its own end.** 🟡 Before lowering HR 105, set an AC First window (HR 152-157) that starts when the test should end. In [docs/80](80-simulating-a-grid-outage.md)'s
+  emulation AC First kept the unit on the grid even with HR 105 low, so the inverter's clock would end the test. ⚠️ The window repeats every day and has to be cleared.
+- **Any window as a lease.** 🟡 Write "from now for 30 minutes" instead of a switch, and move the end while Home Assistant is alive. Same caution about repeating, and about saved writes.
+
+### Tests with a known pulse
+
+- **CT wiring check.** 🟡 Charge from the grid at a known 2 kW for a minute and compare the meter's change. The wrong sign suggests reversed CTs (HR 179 b0), a constant factor the wrong ratio
+  (HR 110 b5-6), and one leg only a misplaced clamp. Report only; the user changes the setting. ⚠️ On ceaa-07xx any HR 179 write turns PV arc detection off ([Q20](31-factory-quirks.md)).
+- **Monthly electrical check-up.** 🟡 With the same pulse: volts lost per amp on each leg are the service's resistance, and battery volts per amp the cables' and pack's. It gives the neutral and cable ideas above a clean,
+  repeatable step.
+- **I-V curve of a string for free.** 🟡 While PV is throttled, the load moves the operating point along the panel's curve, so logged voltage and power draw it. Compare with last season's for shading, dirt or a dead
+  bypass diode. Sofar sells this as *IV curve scan*.
+
+### Thresholds used sideways
+
+- **Battery hold.** 🟡 HR 116 (18kPV, XR 60) is the grid import that starts discharge, and takes 1-65535 W. Very high, the battery should hold while PV still charges it; at 3000 W it should only shave peaks; at 300 W it should
+  ignore small loads overnight. ✅ On the XR 60 discharge starts 50 W under it. ⚠️ Not run with such values, and off-grid it mustn't matter.
+- **Frequency support.** 🟡 HR 115 and HR 134 near 60 Hz make the power follow the grid's frequency. ⚠️ Units differ from App 0x25, HR 21 b1 must be on, and it probably needs the utility's approval.
+- **Battery sag catcher (XPs).** 🟡 HR 162 just under the present voltage raises W026 when a load pulls the battery down for a second, and the inverter's own history keeps the time. Only with control by voltage.
+
+### Generators and long outages
+
+- **Tune the generator.** 🟡 Raise HR 198 step by step, watch frequency and voltage, stop before it struggles, and keep that as its limit.
+- **Is this really the utility?** 🟡 A generator's frequency wanders far more than a grid's. If a whole-house generator feeds the grid input, notice it and lower the AC charge.
+- **Early top-up** when voltage falls, frequency is odd, or dips repeat.
+- **Rationing.** ⚠️ Raise the off-grid cut-off (HR 125) above the SOC to switch the output off on purpose, for example two hours of three. A deliberate blackout, so only by explicit choice, and it isn't known
+  whether the dongle keeps its power.
+
+### Accidental sensors
+
+- **Someone is at the 18kPV's screen:** the house load freezes while a settings page is open ([Q90](31-factory-quirks.md)).
+- **Dust test (XPs):** after a hot run set HR 604 to 100 % and time the cooling, season against season.
+- **Find my inverter (XPs):** a short fan pulse shows which unit an address is.
+
+## Third round: what other products do
+
+Read 2026-12 from the projects' source and docs, and for Tesla, Sol-Ark, Deye and Schneider from search excerpts of their pages, not the full manuals. "Ours" is a proposal.
+
+| Theirs | Who | Ours, over Modbus |
+|---|---|---|
+| **Freeze charging / freeze exporting:** hold the SOC while PV still charges, or send PV out first | [Predbat](https://github.com/springfall2008/batpred). Its [Luxpower guide](https://github.com/springfall2008/batpred/blob/main/docs/inverter-luxpower.md) builds the first from many Home Assistant helpers polled every 20 s | 🟡 the battery hold above (HR 116), and *Charge last* (HR 110 b4), as two modes on the dongle with a lease |
+| **Battery target:** "be at 80 % by 06:00", at the slowest rate that gets there | Predbat's low-power charging; [Victron Dynamic ESS](https://github.com/victronenergy/dynamic-ess) plans by target SOC | the dongle picks HR 168 (XPs) or HR 66 (18kPV) from SOC, capacity and time left. Cooler and kinder to the battery. Few writes: only when well off course |
+| **BatteryLife:** the reserve rises a little each day the battery doesn't get full, and falls when it does | [Victron ESS](https://www.offgridtec.com/media/product_attachements/Victron_ESS_Installation-Manual.pdf) | HR 105, one write a day. Stops a winter battery from living at its lowest SOC |
+| **Main breaker guard:** charging gives way when the worst phase nears its fuse | [SolaX integration](https://github.com/wills106/homeassistant-solax-modbus), which keeps it under 95 % | cap AC charge from the busier grid leg. ⚠️ Comfort, not protection: the breaker stays the safety device |
+| **Remote control with a timeout and a chosen next step** | SolaX modes 1 and 8 | our lease, plus "and then?": back to normal, hold, or charge |
+| **Don't displace the sun:** cap grid charging so PV isn't throttled, keeping a small margin | [FoxESS integration](https://github.com/nathanmarlor/foxess_modbus) | lower the AC charge whenever the PV-throttled sensor comes on |
+| **Car and battery share:** which goes first below what SOC, and how far the battery may help the car | [evcc](https://github.com/evcc-io/docs) | hold the battery while the car charges. evcc has no EG4 or Luxpower template that we found, so writing one is a feature of its own |
+| **Where the stored energy came from:** its average price and solar share | evcc | read only: count PV and grid energy into the battery, first in, first out |
+| **Generator quiet hours** with their own thresholds | [Victron](https://www.victronenergy.com/media/pg/Generator_start_stop/en/gx---generator-auto-start-stop.html) | lower the start SOC at night. Two writes a day |
+| **Generator only when PV is weak**, and peak shaving for a small generator | Deye, in [ha-solarman](https://github.com/davidrapan/ha-solarman) | the second is the generator tuning above, repeated as the load changes |
+| **Storm Watch:** charge fully on a severe weather warning, tell the owner, allow a cancel | [Tesla](https://www.tesla.com/support/energy/powerwall/mobile-app/storm-watch) | the storm profile, started by a weather alert, with an end time |
+| **Budget while off-grid:** hours left, and advice on what to switch off | Tesla; Franklin and [SPAN](https://span.io/franklinwh) shed circuits by priority | read only: hours left at the present, average and overnight load, and priorities for Home Assistant's switches |
+| **Try again from solar** after the battery ran flat | Tesla; SolaX and SMA call it black start | ⚠️ find out first what the factory firmware does; keep a reserve so the dongle and router live |
+| **Microinverters cut off by frequency** when the battery is full off-grid | Deye, Franklin | read only at first: warn when AC-coupled PV pushes a nearly full battery off-grid |
+| **Battery heating windows, dry contact modes** | SolaX | the generator or smart-load contact as a relay for a battery heater. ⚠️ Smart load follows PV power and SOC, so not at night |
+
 ## Left out on purpose
 
 - **HR 170, relay override:** on the XPs any value but 0 starts a test mode that only a restart ends.
@@ -153,7 +237,10 @@ a restore only if our value is still there, and a limit on how often it writes.
 1. The 18kPV's hidden faults: small, read only, and a real gap.
 2. The off-grid simulation's lease and restore logic as a shared helper.
 3. The day-ahead planner on top of it, as the next `experimental_` option.
-4. The other read-only ideas, as real units give data to set thresholds.
+4. The CT wiring check: a common installation fault, run once, easy to verify.
+5. Reconnect hold with HR 24, after a run on DSP 0x2B and the XR 60.
+6. Battery hold with HR 116, after emulating a high value, then "be at this SOC by this time".
+7. The other read-only ideas, as real units give data to set thresholds.
 
 ## To check first
 
@@ -164,4 +251,6 @@ a restore only if our value is still there, and a limit on how often it writes.
 | Does writing an unchanged value save? | the same run |
 | What does the DSP do with HR 119, and with which sign? | trace it on DSP 0x1C and 0x09 |
 | How do the half-hour marks combine with the windows? | the App's scheduler, both set at once |
+| Does a very high HR 116 hold the battery while PV still charges, and does it change anything off-grid? | `tools/behave18k.py` and `tools/xr60_behave.py` |
+| What does the 18kPV's output do in the standby between off-grid and on-grid? | DSP 0x1C with the relay tests simulated, or a real unit |
 | Is HR 185 unused on every 18kPV App and DSP? | search all archived images |
