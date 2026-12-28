@@ -9,7 +9,7 @@ Goal: make the inverter leave a normal 240 V / 60 Hz grid, so that everything be
 
 | Model | Leave the grid | Come back | Basis |
 |---|---|---|---|
-| 18kPV | HR 43 (over-frequency trip point 1) to 55.01 Hz. A short HR 45 (its trip time) makes it quicker | restore HR 43 | emulated on DSP 1C with App 1B, and on DSP 2B alone |
+| 18kPV | HR 43 (over-frequency trip point 1) to 0.01 Hz under HR 42 (under-frequency trip point 1). A short HR 45 (its trip time) makes it quicker | restore HR 43 | emulated on DSP 1C with App 1B, and on DSP 2B alone |
 | XR 60 | the same | the same | emulated on DSP 09 with App 07 |
 | 12000XP, 6000XP | HR 105 (or HR 169 by voltage), the on-grid cut-off, under the battery's level, with AC First, AC charge and hybrid mode off | put it above the battery's level, or restore it | emulated from the Modbus write to the DSP's choice of state |
 
@@ -31,9 +31,13 @@ A pass is one run of the grid check, one per mains cycle. The grid was 240 V and
 | HR 43 restored, HR 24 = 1 and 2 | back after about 60 and 120 passes | the same | the same |
 
 - **The trip point is exact** (1C): with HR 43 = 59.00, 58.99 Hz stays and 59.01 Hz trips.
-- **How far under 60 Hz doesn't matter much.** 58.00, 55.00 and 50.01 Hz tripped in the same way on 1C. 50.01 is the lowest value that App 1B takes. The trip clears only
-  with the grid between HR 42 and HR 43, so once HR 43 is under HR 42 (58.50 Hz in the Rule 21 preset) no frequency at all is accepted. 55.01 is well under anything a working
-  60 Hz grid does, and is easy to recognise as ours.
+- **Best value: HR 42 - 0.01 Hz.** 58.00, 55.00 and 50.01 Hz tripped in the same way on 1C. But the trip clears when HR 42 <= grid <= HR 43, both ends included. With HR 42 = 58.50, on
+  DSP 1C and 2B, and 23 grid frequencies from 48 to 63 Hz: HR 43 = 58.50 let the trip clear at exactly 58.50 Hz, and HR 43 = 58.49 at none.
+- **A fixed value isn't as safe**, because HR 42 follows the grid standard: with the US codes of HR 203 the tables have 57.00, 57.40, 58.20, 58.50 or 59.20 Hz, depending on code and version.
+- **Nothing stops the two from crossing.** All 26 18kPV Apps (0x0A to 0x2A) took HR 43 = HR 42 and HR 42 - 0.01 with every US code they accept, changed no other limit, kept both values through
+  the routine that runs at start, and took the old value back. HR 43 is only held to 50.01 Hz or more and to HR 47. The DSP stores what it is sent. HR 43 under HR 42 is also a sure sign of a
+  test that wasn't undone.
+- **Exception:** with HR 1 bit 3 clear and HR 203 = 28 or 31, the start routine reloads the whole table, so a restart ends the test (seen on 0x10, 0x1B and 0x20).
 - **The EPS keeps its own settings.** Changing HR 43 changes one DSP word (`0x10a07` on 1C, `0x11847` on 09). The EPS voltage and frequency (HR 90, 91) are elsewhere. HR 91
   itself must be left alone: it moves many limits. One exception, read on 1C only: with a bit that looks like AC coupling set, `0x88fb5` uses HR 43 as an upper bound for what looks
   like the off-grid frequency target, and with HR 43 low it falls back to the plain 60 Hz. AC-coupled PV may so behave differently from a real outage.
