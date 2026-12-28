@@ -4,7 +4,8 @@
 Reads docs/wiring/ARM-UART5-dongle/data/: fields.yaml (what each field means), models/*.yaml (which
 register holds it on each model, with that model's unit, scale, rating, range and linked limits),
 versions/*.yaml (what differs on other firmware of a model),
-behavior/*.yaml (how a register reacts to being read and written), protocol.yaml (how a model answers requests) and
+behavior/*.yaml (how a register reacts to being read and written), protocol.yaml (how a model answers requests),
+    batteries.yaml (what each battery brand code decodes) and
 files.yaml (which topic file explains which registers). See data/README.md. It writes
 
   * the field and model tables inside each topic file, in place. The text around them is written by hand;
@@ -43,6 +44,8 @@ FITTED = {
     ("18kPV", "FunctionEn1_CTSampleRatio"): ({3: "4000:1", 4: "6000:1"}, ()),
     # from App 0x20; the inverter's own screen offers only 0 and 1
     ("18kPV", "ACChargeWaitForStart"): ({2: "in the time windows, once at the start threshold"}, ()),
+    # from App 0x16 the screen's 0 is 4 over the dongle; the select's lambda shows an older inverter's 0
+    ("18kPV", "SetSystemType"): ({4: "2 x 208 master"}, (0,)),
 }
 FILES = {"12000XP": "12000xp", "18kPV": "18kpv", "6000XP": "6000xp", "XR 60": "xr60", "GridBOSS": "gridboss"}
 # versions/: what changed at a firmware version, and how that was shown
@@ -65,7 +68,7 @@ NOT_RATED = {"unused": "n/a (unused)", "inherited": "n/a (inherited)",
 RATINGS = ["conflict", "low", "medium", "high", "very high"]
 FIELD_KEYS = {"name", "description", "topic", "source", "words", "values", "parts", "was", "aka", "signed", "high_first"}
 ENTRY_KEYS = {"field", "unit", "scale", "decimals", "screen_decimals", "more_values", "rating", "override", "provisional", "traced",
-              "home", "home_note", "unconfirmed", "note", "range", "default", "values", "needs", "since", "older", "byte_order", "when", "flags", "source",
+              "home", "home_note", "unconfirmed", "note", "range", "default", "values", "needs", "used_with", "since", "older", "byte_order", "when", "flags", "source",
               "screen_wider"}
 OLDER_KEYS = {"versions", "unit", "scale", "range", "default"}
 # screen: what the inverter's own screen offers; manual: what its manual allows; write: what a Modbus
@@ -179,7 +182,7 @@ def check_setting(where, space, e, newer=False):
     if not all(isinstance(v, str) for v in {**e.get("values", {}), **e.get("more_values", {})}.values()):
         errors.append(f"{where}: a value isn't text (quote on, off, yes and no)")
     if space != "HR":
-        return errors + [f"{where}: {k} is for holding registers" for k in ("range", "default", "needs") if k in e]
+        return errors + [f"{where}: {k} is for holding registers" for k in ("range", "default", "needs", "used_with") if k in e]
     for what, part in (("", e), ("older: ", e.get("older") or {})):
         r = part.get("range", {})
         if set(r) - RANGE_KEYS or not all(re.fullmatch(r"\d+-\d+(, \d+(-\d+)?)*|\d+(, \d+)+|-?\d+\.\.-?\d+", str(v)) or k == "write" and v in WRITE_WORDS
@@ -222,6 +225,7 @@ def options(f, e):
 
 FILES_YAML = read_yaml("files.yaml")
 PROTOCOL = read_yaml("protocol.yaml")
+BATTERIES = read_yaml("batteries.yaml")
 
 
 @functools.lru_cache(maxsize=None)
@@ -469,6 +473,29 @@ def check_protocol(protocol):
     return errors
 
 
+def check_batteries(batteries):
+    """Errors in batteries.yaml: known keys, and on each model and App every brand code 0-29 is there, once per bus."""
+    errors, seen = [], {}
+    need, may = {"model", "apps", "bus", "codes", "proof", "evidence"}, {"name", "asks", "fields", "missing"}
+    for n, e in enumerate(batteries, 1):
+        where = f"batteries.yaml: entry {n} ({e.get('model')}, {e.get('bus')}, codes {e.get('codes')})"
+        if not need <= set(e) <= need | may or e["model"] not in MODELS or e["bus"] not in ("CAN", "RS485", "none") or e["proof"] not in PROOFS:
+            errors.append(f"{where}: needs {', '.join(sorted(need))}, may have {', '.join(sorted(may))}, with a known model, bus and proof")
+            continue
+        if any(not re.match(r"IR \d", k) for k in e.get("fields", {})):
+            errors.append(f"{where}: fields are named by their input register")
+        for app in e["apps"]:
+            for code in e["codes"]:
+                buses = seen.setdefault((e["model"], app), {}).setdefault(code, [])
+                if e["bus"] in buses or buses and "none" in (*buses, e["bus"]):
+                    errors.append(f"{where}: code {code} is there twice on App {app}")
+                buses.append(e["bus"])
+    for (m, app), at in seen.items():
+        if set(at) != set(range(30)):
+            errors.append(f"batteries.yaml: {m} App {app}: codes {sorted(set(range(30)) ^ set(at))} are missing or unknown")
+    return errors
+
+
 def behavior_of(data, space, reg, bits=None):
     """What behavior/ says about a register, or about any of these bits of it, without the evidence."""
     return [{"on": key, **{k: v for k, v in e.items() if k != "evidence"}} for key, e in entries(data["behavior"], space)
@@ -591,6 +618,7 @@ def load():
             if space == "HR" and m != old.GB and set(data.get("tranche", {})) != held:
                 errors.append(f"{name}: tranche must list every holding register in use, and no other")
     errors += check_protocol(PROTOCOL)
+    errors += check_batteries(BATTERIES)
     errors += [f"fields.yaml: {fid}: no model uses it" for fid in fields if fid not in used_fields]
     return fields, models, errors
 
@@ -863,7 +891,7 @@ def render_newer(fields, models):
             for key, e in entries(models[m]["newer"], space):
                 f = every[e["field"]]
                 text = " ".join(x for x in [f["description"], codes_text({**f.get("values", {}), **e.get("more_values", {})}) if "values" in f or "more_values" in e else "",
-                                            f"Needs {e['needs']}." if "needs" in e else "", e.get("note", "")] if x)
+                                            f"Needs {e['needs']}." if "needs" in e else "", f"Used only with {e['used_with']}." if "used_with" in e else "", e.get("note", "")] if x)
                 out.append("| " + " | ".join([f"{space} {key}", f"0x{e['since']:02X}", e["field"], f["name"], text, e.get("unit", "—"), str(e.get("scale", "—")),
                                                range_cell(m, e).replace("Modbus ", "") if space == "HR" else "—", rating_text(e)]) + " |")
     return "\n".join(out) + "\n"
@@ -924,6 +952,7 @@ def render_settings(fields, models):
                     "| model | unit | screen | manual | site | app | write | default | rating | order | notes |", "|" + "---|" * 11]
             for m, e in here.items():
                 notes = [f"Needs {e['needs']}."] if "needs" in e else []
+                notes += [f"Used only with {e['used_with']}."] if "used_with" in e else []
                 notes += [f"When {e['when']}."] if "when" in e else []
                 notes += [e["note"]] if "note" in e else []
                 if followed(models[m], key):
@@ -983,10 +1012,13 @@ def render_behavior(_fields, models):
         b = models[m]["behavior"]
         out += ["", f"## {m}", "", f"Examined: {b['firmware']}", "",
                 "| register | what it does | 0x10 | restart | factory reset | proof |", "|" + "---|" * 6]
+        rows = {}                                                  # registers that behave alike share a row
         for space in SCOPE:
             for key, e in sorted(entries(b, space), key=lambda x: parse_key(x[0])[0][0]):
-                out.append(f"| {space} {key} | " + " ".join(behavior_text(e)) + f" | {FUNC10.get(e.get('func10'), '')} | {AFTER.get(e.get('restart'), '')} | "
-                           f"{AFTER.get(e.get('factory_reset'), '')} | {e['proof']}{', ' + e['firmware'] if 'firmware' in e else ''}: {e['evidence']} |")
+                cells = (" ".join(behavior_text(e)) + f" | {FUNC10.get(e.get('func10'), '')} | {AFTER.get(e.get('restart'), '')} | "
+                         f"{AFTER.get(e.get('factory_reset'), '')} | {e['proof']}{', ' + e['firmware'] if 'firmware' in e else ''}: {e['evidence']} |")
+                rows.setdefault((space, cells), []).append(str(key))
+        out += [f"| {space} {', '.join(keys)} | {cells}" for (space, cells), keys in rows.items()]
     return "\n".join(out) + "\n"
 
 
@@ -997,6 +1029,29 @@ def render_protocol(_fields, _models):
     for item in PROTOCOL.values():
         out += ["", f"## {item['question']}", "", "| model | answer | proof |", "|---|---|---|"]
         out += [f"| {m} | " + (f"{a['answer']} | {a['proof']}, {a['firmware']}: {a['evidence']} |" if "answer" in a else f"⚠️ open: {a['open']} | |") for m, a in item["answers"].items()]
+    return "\n".join(out) + "\n"
+
+
+def render_batteries(_fields, _models):
+    out = ["# What each battery brand code decodes", "",
+           "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py) from [`data/batteries.yaml`](../data/README.md#batteries-batteriesyaml). Do not edit by hand.", "",
+           "With a lithium battery, HR 0 bits 10-14 choose the battery's protocol. These tables say which battery registers each code fills, and from what. "
+           "*Emulated* means that made-up battery messages went through the image's own code; no real battery was used. LE and BE are little-endian and big-endian."]
+    for m in MODELS:
+        mine = [e for e in BATTERIES if e["model"] == m]
+        if not mine:
+            continue
+        out += ["", f"## {m}"]
+        for e in mine:
+            codes = ", ".join(map(str, e["codes"]))
+            what = " ".join(x for x in (e["bus"] if e["bus"] != "none" else "nothing", f"({e['name']})" if e.get("name") else "") if x)
+            out += ["", f"### {m} App {', '.join(f'0x{a:02X}' for a in e['apps'])}: code {codes}: {what}", "", f"{e['proof'].capitalize()}: {e['evidence']}"]
+            if e.get("asks"):
+                out += ["", ("Frames: " if e["bus"] == "CAN" else "Asks for: ") + e["asks"]]
+            if e.get("fields"):
+                out += ["", "| register | from |", "|---|---|", *(f"| {k} | {v} |" for k, v in e["fields"].items())]
+            if e.get("missing"):
+                out += ["", "Never filled: " + "; ".join(e["missing"])]
     return "\n".join(out) + "\n"
 
 
@@ -1127,7 +1182,8 @@ def space_rows(space, regs, here, fields, models):
                     f"When {e['when']}." if "when" in e else "",
                     codes_text(e["values"], codes) if "values" in e else "",
                     f"Also {codes_text(e['more_values'], codes)}" if "more_values" in e else "",
-                    f"Refused unless {e['needs']} is set." if "needs" in e else "", e.get("note", "")) if x))
+                    f"Refused unless {e['needs']} is set." if "needs" in e else "",
+                    f"Stored at any time, but used only with {e['used_with']}." if "used_with" in e else "", e.get("note", "")) if x))
                  for m, e in rows[r].items()]
         absent = [(m, "Not served.") for m, why in unused.get(r, {}).items() if why == "n/a (not served)"]
         absent += [(m, "Always 0.") for m, why in unused.get(r, {}).items() if why == "n/a (unused)"]
@@ -1184,7 +1240,8 @@ def render_doc(name, fields, models):
 
 def render_json(fields, models):
     out = {"fields": fields, "protocol": {q: {"question": i["question"], "answers": {m: {k: v for k, v in a.items() if k != "evidence"} for m, a in i["answers"].items()}}
-                                          for q, i in PROTOCOL.items()}, "models": {}}
+                                          for q, i in PROTOCOL.items()},
+           "batteries": [{k: v for k, v in e.items() if k != "evidence"} for e in BATTERIES], "models": {}}
     for m, data in models.items():
         regs = []
         for space in SCOPE:
@@ -1246,6 +1303,10 @@ def check_number(item, e, value, subs, model):
         per_kw = [float(x) for x in re.search(r"\? ([\d.]+)f? : ([\d.]+)f?", item["lambda"]).groups()]
         if per_kw != [1000 / e["older"]["scale"], 1 / scale]:
             out.append(f"divides by {per_kw}, which isn't the data's two scales")
+    elif str(subs.get(f"{item['id']}_kw_since")) == "0":  # a shared lambda that picks the scale by version; here every version has the new one
+        per_kw = re.search(r"\? ([\d.]+)f? : ([\d.]+)f?", item["lambda"] or "")
+        if not per_kw or round(1 / float(per_kw.group(2)), 6) != scale:
+            out.append(f"divides by {per_kw and per_kw.group(2)}, the data's scale is {scale}")
     elif round(1 / value(item.get("multiply", 1)), 6) != scale:
         out.append(f"multiply {value(item.get('multiply', 1))}, the data's scale is {scale}")
     if "decimals" in e and value(item["step"]) != round(10 ** -e["decimals"], 6):
@@ -1262,6 +1323,9 @@ def check_number(item, e, value, subs, model):
                 narrow = [max([want[0], *(round(s[0] * scale, 6) for s in spans)]), min([want[1], *(round(s[1] * scale, 6) for s in spans)])]
                 if got == narrow:
                     return out
+    # common/number_range.h narrows the range once it has read the inverter; tools/esphome_writes.py runs that. The YAML's only has to be wide enough
+    if want and "lxp::Range" in (item.get("lambda") or "") and got[0] <= want[0] and want[1] <= got[1]:
+        return out
     if want and got != want and not (got == eg4 and want[0] <= got[0] and got[1] <= want[1]):
         out.append(f"range {value(item['min_value'])}-{value(item['max_value'])}, the data says {want[0]}-{want[1]}")
     return out
@@ -1365,6 +1429,8 @@ def compare_esphome(root, fields, models):
                             or re.search(r"\(x & (0x\w+)\) >>", item.get("lambda", ""))
                         mask = int(found[1], 16) if found else None
                     where = f"{m}: {name}: {eid} ({space} {reg})"
+                    if any("leftover" in b.get("read_hazard", {}) for b in behavior_of(models[m], space, reg)):  # also if it is internal
+                        errors.append(f"{where}: standard Modbus can't read it: {next(b['read_hazard']['leftover'] for b in behavior_of(models[m], space, reg) if 'leftover' in b.get('read_hazard', {}))}")
                     eid = eid.removesuffix("_human")  # the same field, as text
                     if value(item.get("internal", False)):
                         hidden += 1
@@ -1390,7 +1456,7 @@ def compare_esphome(root, fields, models):
                         errors.append(f"{where}: the data has no such field at that register")
                         continue
                     published.add((space, hit["field"]))
-                    warn = [w["warn"] for b in behavior_of(models[m], space, reg) for w in b.get("on_write", []) if "warn" in w]
+                    warn = [w["warn"] for b in behavior_of(models[m], space, reg, want) for w in b.get("on_write", []) if "warn" in w]
                     if section in ("switch", "number", "select") and warn and item["id"] not in told:
                         errors.append(f"{where}: writing it needs a ⚠️ note for this model: {warn[0]}")
                     if "since" in hit and "older" not in hit:
@@ -1463,7 +1529,7 @@ def main():
         outputs = {os.path.join(GEN, name): render(fields, models) for name, render in (
             ("by-register.md", render_by_register), ("by-firmware.md", render_by_firmware), ("newer-registers.md", render_newer), ("by-field.md", render_by_field),
             ("fault-codes.md", render_flags), ("settings.md", render_settings), ("behavior.md", render_behavior),
-            ("protocol.md", render_protocol), ("registers.json", render_json))}
+            ("protocol.md", render_protocol), ("batteries.md", render_batteries), ("registers.json", render_json))}
         for name in FILES_YAML:
             outputs[os.path.join(old.TOPICS, name + ".md")], errs = render_doc(name, fields, models)
             errors += errs

@@ -32,7 +32,7 @@ What the numbers mean that App 0x1B, the reference of our register map, doesn't 
 | HR 253, 254 | restart margin after a stop, SOC and voltage; only used from 0x2A | %, 0.1 V | 5-80 (5), 20-100 (20) | 0x1E | E | 0805e398, 0805eb84, 0805f30c |
 | HR 256-259 | generator windows 1 and 2, start and end | h+min | time (0:00-23:59, 0:00-0:00) | 0x20 | E range, S use | 080635f4 |
 | HR 260 | highest PV voltage, 5 V hysteresis (DSP 0x20 or later) | 1 V | 550-595 (550) | 0x20 | E range, V use | DSP |
-| HR 261 | how long a reduced per-phase power limit is held (DSP 0x26 or later); 2 min a step is inferred | 2 min? | 0-255 (45) | 0x26 | E range, V use | DSP |
+| HR 261 | how long a reduced per-phase power limit is held (DSP 0x26 or later); 1 min a step, by a run of the DSP task that counts it | min | 0-255 (45) | 0x26 | E range, V use | DSP |
 | HR 262 | nothing: takes 0 only, reads 0 | – | 0 | 0x21 | E | |
 | HR 263 | self-test: 1 starts, 0 stops, 1-10 choose the step shown at IR 1000-1026, 11 shows nothing | – | 0-11 (0) | 0x2A | E | 0806ad34 |
 | HR 264-266 | date and time of the first start: year (low byte) + month, day + hour, minute + second | – | ignored | **0x27** (0x26 answers 0) | E filling when blank; storage on 0x27 E | 0801ed18 |
@@ -144,7 +144,7 @@ Generator start codes: 1 by hand (HR 110 b7), 2 quick charge, 3 battery may not 
 Stop: 1 not allowed or needed, 2 no battery type or a fault, 3 grid back, 4 grid back after a start by hand, 5 by hand, 6 quick charge over, 7 stop level or end of window. (S, 080635f4)
 
 ## Open
-- HR 335 codes 1, 2 and b4-15; HR 233 b8-9 codes; HR 236; the step of HR 261.
+- HR 335 codes 1, 2 and b4-15; HR 233 b8-9 codes; HR 236.
 - HR 229: requests are counted for one Modbus port of the ARM. Which connector that is wasn't traced.
 - HR 1004-1017 single words, and the signal numbers of HR 1100-1107: only the maker's lists would tell.
 - Self-test: only steps 1-5 ran in the bench, because nothing answers for the DSP. Steps 6-10 and all pass/fail limits are static.

@@ -89,16 +89,3 @@
      ACC = temp:4 + 1;               # then: ACC = temp[31:0] + 1
      <done>
      setNZ32(ACC);
---- a/src/main/java/ghidra/program/emulation/TMS320C28xEmulateInstructionStateModifier.java
-+++ b/src/main/java/ghidra/program/emulation/TMS320C28xEmulateInstructionStateModifier.java
-@@ -172,7 +172,9 @@
- 
- 	private void tryRegister(String name, OpBehaviorOther behavior) {
- 		try {
--			registerPcodeOpBehavior(name, behavior);
-+			// Ghidra passes the pcodeop's index as inputs[0]; the behaviors below count from the first operand.
-+			registerPcodeOpBehavior(name, (emu, out, in) -> behavior.evaluate(emu, out,
-+				java.util.Arrays.copyOfRange(in, 1, in.length)));
- 		}
- 		catch (LowlevelError e) {
- 			// pcodeop not defined in this language revision -- leave it opaque.

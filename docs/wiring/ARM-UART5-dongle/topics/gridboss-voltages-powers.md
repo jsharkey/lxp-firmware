@@ -42,8 +42,8 @@
 | IR 29 | Pload_L2 | Non-backup load power, L2 | Active power of L2 at the non-backup load port. Never negative. Under 80 W it reads 0. | firmware trace |
 | IR 30 | Pgen_L1 | Generator power, L1 | Active power of L1 at the generator port. Never negative; 0 while the generator relay is open. Under 80 W it reads 0. | firmware trace |
 | IR 31 | Pgen_L2 | Generator power, L2 | Active power of L2 at the generator port. Never negative; 0 while the generator relay is open. Under 80 W it reads 0. | firmware trace |
-| IR 32 | Pups_L1 | Backup load power, L1 | Active power of L1 at the backup load (UPS) port. Never negative. Under 80 W it reads 0. | firmware trace |
-| IR 33 | Pups_L2 | Backup load power, L2 | Active power of L2 at the backup load (UPS) port. Never negative. Under 80 W it reads 0. | firmware trace |
+| IR 32 | Pups_L1 | Backup load power, L1 | Active power of L1 at the backup load (UPS) port. Never negative. Under 80 W it reads 0. Without the smart ports: the unit adds those to get the house load. | firmware trace |
+| IR 33 | Pups_L2 | Backup load power, L2 | Active power of L2 at the backup load (UPS) port. Never negative. Under 80 W it reads 0. Without the smart ports: the unit adds those to get the house load. | firmware trace |
 | IR 34 | Pport1_L1 | Smart port 1 power, L1 | Active power of L1 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |
 | IR 35 | Pport1_L2 | Smart port 1 power, L2 | Active power of L2 at smart port 1, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |
 | IR 36 | Pport2_L1 | Smart port 2 power, L1 | Active power of L1 at smart port 2, signed by its mode: a smart load reads 0 or positive (out of the unit), an AC couple 0 or negative (into it). Under 80 W it reads 0. | firmware trace |

@@ -29,7 +29,7 @@
 | HR 179 b7 | GridPeakShavingEn | all | Grid peak shaving, enable | The battery helps to keep the grid import under a set power. The Modbus PDF doesn't name this bit. **12000XP:** Stored, but nothing uses it. **18kPV:** Without it, writes to HR 206 and 232 are refused. **XR 60:** Without it, writes to HR 206 and 232 are refused. | HMI trace |
 | HR 179 b8 | GenBoostEn | all | Generator boost, enable | PV and the battery help the generator, so that it stays within HR 177. The Modbus PDF doesn't name this bit. **12000XP:** While it is off, only AC charging is held back, so the loads can go above HR 177. **18kPV:** On no screen. Needs release FAAB-1818 (2024-02) or later. **6000XP:** While it is off, only AC charging is held back, so the loads can go above HR 177. Works from DSP 0x0D. **XR 60:** Holds the generator under HR 177 by cutting battery charging. | HMI trace |
 | HR 179 b9 | ACChgOperatingMode | all | AC charge control by | What starts and stops charging from the grid and from the generator. The Modbus PDF doesn't name this bit. 0 = SOC; 1 = battery voltage. **12000XP:** HR 120 makes this choice. EG4 Connect offers this one, but App 0x07 never reads it. **18kPV:** ⚠️ From App 0x20 this bit and bit 10 are tied: a write that changes one gives the other the same value. **6000XP:** HR 120 makes this choice. **XR 60:** Charging ends at HR 227 (SOC) or HR 228 (voltage). Also used for the generator. **GridBOSS:** Decides for the generator and for the AC-couple ports. | HMI trace |
-| HR 179 b10 | DischgOperatingMode | all | Discharge control by | What stops the battery's discharge. The Modbus PDF doesn't name this bit. 0 = SOC; 1 = battery voltage. **12000XP:** HR 120 bits 4-5 make this choice. EG4 Connect offers this one, but App 0x07 never reads it. **18kPV:** ⚠️ From App 0x20 this bit and bit 9 are tied: a write that changes one gives the other the same value. **6000XP:** HR 120 bits 4-5 make this choice. **XR 60:** The discharge limits: HR 105 and 125 (SOC), or HR 169 and 100 (voltage). Also used by the smart load. **GridBOSS:** Decides for the smart loads. | HMI trace |
+| HR 179 b10 | DischgOperatingMode | all | Discharge control by | What stops the battery's discharge. The Modbus PDF doesn't name this bit. 0 = SOC; 1 = battery voltage. **12000XP:** HR 120 bits 4-5 make this choice. EG4 Connect offers this one, but App 0x07 never reads it. **18kPV:** ⚠️ From App 0x20 this bit and bit 9 are tied: a write that changes one gives the other the same value. It also picks SOC or voltage for AC couple (HR 220-223) and smart load (HR 213-216). **6000XP:** HR 120 bits 4-5 make this choice. **XR 60:** The discharge limits: HR 105 and 125 (SOC), or HR 169 and 100 (voltage). Also used by the smart load. **GridBOSS:** Decides for the smart loads. | HMI trace |
 | HR 179 b11 | ACCoupleEn | all | AC couple, enable | For a grid-tie inverter on the generator or smart-load port. It can't be on together with bit 13. The Modbus PDF doesn't name this bit. **18kPV:** Setting it also sets HR 110 bit 9. **6000XP:** Works from DSP 0x0E. **XR 60:** Setting it also sets HR 110 bit 9. | HMI trace |
 | HR 179 b12 | PVArcEn | all | PV arc detection, enable | Enables the detection of arcs in the PV wiring (AFCI). The Modbus PDF doesn't name this bit. **12000XP:** On ceaa-07xx only the screen can set it, and any accepted write to HR 179 turns it off. Older versions take a write. **6000XP:** The manual gives enabled as the default. The DSP gets it and never uses it. | HMI trace |
 | HR 179 b13 | SmartLoadEn | all | Smart load, enable | Uses the generator port as a smart-load output. It can't be on together with bit 11. The Modbus PDF doesn't name this bit. **6000XP:** Works from DSP 0x0E. | HMI trace |
@@ -37,9 +37,10 @@
 | HR 179 b15 | GridAlwaysOn | all | Smart load always on with the grid | Keeps the smart-load output on whenever the grid is present. The Modbus PDF doesn't name this bit. **6000XP:** Works from DSP 0x0E. | HMI trace |
 | HR 226 b2 | GridCTConnection | all | Grid CT connected | Says that a current transformer measures the grid connection. **12000XP:** Shows the CT ratio and direction rows on the screen. In a parallel system it also makes the units share their CT readings (DSP code, not run). From App 0x07 a change also sets HR 119 (0 when on, 20 when off), and it is refused while HR 0 bits 0-4 are 1 or 5. **18kPV:** Stored. No screen shows it. **6000XP:** Setting 23 on the screen. | HMI trace |
 | HR 226 b3 | RunWithoutGrid | all | Run without grid | For a system with no AC input. **12000XP:** Stored, but nothing uses it. **18kPV:** Hides the three grid warnings, W016-W018 (no AC, voltage, frequency). It changes nothing else that was found. **6000XP:** No screen shows it. **XR 60:** While on, warnings 16-18 are kept out of IR 63. | HMI trace |
-| HR 226 b4 | NPEConnectInner | all | Neutral-ground bond | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. **18kPV:** Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master. **6000XP:** The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable. **XR 60:** ⚠️ Don't set it. While on, the unit closes a neutral-ground relay whenever the grid relay is open; the manual says this model never makes that bond. | HMI trace |
+| HR 226 b4 | NPEConnectInner | all | Neutral-ground bond | Bonds neutral to ground inside the inverter while it runs off grid. The relay opens as soon as the grid or the generator is connected. **12000XP:** A dynamic bond: the relay closes only while the inverter makes its own output, on the parallel master. **18kPV:** Stored. No screen shows it. From DSP 0x17 it closes a relay output on the parallel master. It closes only while the grid relay is open, and only on boards that have the strap for it. **6000XP:** The factory restore leaves it off. The v1.7.3 manual gives Enable as the default, the LuxPower manual Disable. A dynamic bond: the relay closes only while the inverter makes its own output, on the parallel master. **XR 60:** ⚠️ Don't set it. While on, the unit closes a neutral-ground relay whenever the grid relay is open; the manual says this model never makes that bond. | HMI trace |
 | HR 226 b5 | ForceStandby | 12000XP, 6000XP | Force standby | Puts the inverter in standby. | firmware trace |
 | HR 226 b6 | OfflineTimeoutEn | 12000XP, 6000XP | Offline timeout, enable | Goes to standby when no Modbus request has come for the set time. **12000XP:** The time is in HR 229. **6000XP:** The time is in HR 229. | firmware trace |
+| HR 226 b7 | ParaSettingsSync | 18kPV, XR 60 | Parallel settings sync | Sends this unit's settings to the other units of a parallel system. The name is ours. **18kPV:** Sends this unit's settings to the other units of a parallel system, a few at a time. HR 0, 1, 21, 90, 91, 110 and 179 go whatever it says. No screen shows it. The name is ours. **XR 60:** Sends this unit's settings to the other units of a parallel system, as on the 18kPV. Read in the code, not run. | firmware trace |
 | HR 226 b10 | GridBossEnable | 18kPV, XR 60 | Smart port box, enable | Says that EG4's smart port box is connected, by the name EG4's apps give it. **18kPV:** EG4 Connect calls it GridBOSS Enable.  From App 0x1E it only stays on with DSP firmware 0x1D or later, on a single or master unit. It tells the DSP (0x1E and up) that a GridBOSS is there. Also a switch on the inverter's own screen (Advanced, page 2, Grid Boss). **XR 60:** EG4 Connect calls it GridBOSS Enable. What it switches isn't traced. | EG4 Connect app |
 | HR 226 b15 | GenQuickChargeStart | all | Generator quick charge, start | Starts a generator charge of 20 minutes, then clears itself. **12000XP:** Starts a 20-minute generator charge and clears itself. It isn't saved. **18kPV:** Stored. No screen shows it. **6000XP:** Starts a 20-minute generator charge and clears itself. It isn't saved. | firmware trace |
 
@@ -96,8 +97,8 @@ fields below. Check the device type before you write any of them.
 | HR 226 b2 | GridCTConnection | bool | — | — | yes | high | HMI 0-1; Modbus 0-1 (0) |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | yes | high | HMI 0-1; Modbus 0-1 (0) |
-| HR 226 b5 | ForceStandby | bool | — | — | no | low | Modbus 0-1 |
-| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b5 | ForceStandby | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | medium | HMI 0-1; Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
@@ -214,11 +215,12 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 179 b13 | SmartLoadEn | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 179 b14 | RSDDisable | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 179 b15 | GridAlwaysOn | bool | — | — | yes | high | Modbus 0-1 (0) |
-| HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 |
-| HR 226 b3 | RunWithoutGrid | bool | — | — | yes | high | LCD 0-1; Modbus 0-1 |
-| HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b3 | RunWithoutGrid | bool | — | — | yes | high | LCD 0-1; Modbus 0-1 (0) |
+| HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b7 | ParaSettingsSync | — | — | — | no | medium | Modbus 0-1 (1) |
 | HR 226 b10 | GridBossEnable | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
 
@@ -320,8 +322,8 @@ the same label counts as manual agreement even when the text skips it.
 | HR 226 b2 | GridCTConnection | bool | — | — | yes | high | Modbus 0-1 (0) |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 226 b5 | ForceStandby | bool | — | — | no | low | Modbus 0-1 |
-| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | low | Modbus 0-1 |
+| HR 226 b5 | ForceStandby | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b6 | OfflineTimeoutEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
 
 <!-- End of the generated part. -->
@@ -410,6 +412,7 @@ exception 3, illegal value):
 | HR 226 b2 | GridCTConnection | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b3 | RunWithoutGrid | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 226 b4 | NPEConnectInner | bool | — | — | no | low | Modbus 0-1 (0) |
+| HR 226 b7 | ParaSettingsSync | — | — | — | no | low | Modbus 0-1 |
 | HR 226 b10 | GridBossEnable | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 226 b15 | GenQuickChargeStart | bool | — | — | no | low | Modbus 0-1 (0) |
 

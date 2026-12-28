@@ -34,12 +34,12 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 213 | SmartLoadStartVolt | Smart load start voltage | The smart load goes on at or above this battery voltage, when it goes by voltage. | HMI trace |
-| HR 214 | SmartLoadEndVolt | Smart load end voltage | The smart load goes off below this battery voltage, when it goes by voltage. **12000XP:** At exactly this voltage it stays on. | HMI trace |
+| HR 214 | SmartLoadEndVolt | Smart load end voltage | The smart load goes off below this battery voltage, when it goes by voltage. **12000XP:** At exactly this voltage it stays on. **18kPV:** Goes off at the value itself, not only below it. | HMI trace |
 | HR 215 | SmartLoadStartSOC | Smart load start SOC | The smart load goes on at or above this SOC, when it goes by SOC. | HMI trace |
-| HR 216 | SmartLoadEndSOC | Smart load end SOC | The smart load goes off below this SOC, when it goes by SOC. **12000XP:** At exactly this SOC it stays on. | HMI trace |
+| HR 216 | SmartLoadEndSOC | Smart load end SOC | The smart load goes off below this SOC, when it goes by SOC. **12000XP:** At exactly this SOC it stays on. **18kPV:** Goes off at the value itself, not only below it. | HMI trace |
 | HR 217 | SmartLoadStartPVPower | Smart load start PV power | The smart load also needs this much PV power. **12000XP:** Stays on while the PV power, in whole steps of 100 W, is above it: 600 W is on and 599 W off at the default. Not checked in Battery or PV off-grid. **6000XP:** The manual prints the default as .05 kW, a misprint. | HMI trace |
 | HR 220 | ACCoupleStartSOC | AC couple start SOC | AC coupling goes on at or below this SOC, when it goes by SOC. **12000XP:** Works only in Battery off-grid, unless HR 21 bit 15 (export) is on. The 99 % is the manual's advice; its portal picture shows a range that ends at 80 %. **18kPV:** The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %. Before App 0x17: 0-89, default 50. | HMI trace |
-| HR 221 | ACCoupleEndSOC | AC couple end SOC | AC coupling goes off at or above this SOC, when it goes by SOC. **18kPV:** Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90. **6000XP:** What 101 means isn't traced. | HMI trace |
+| HR 221 | ACCoupleEndSOC | AC couple end SOC | AC coupling goes off at or above this SOC, when it goes by SOC. **12000XP:** 101 means never. **18kPV:** Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90. **6000XP:** 101 means never. | HMI trace |
 | HR 222 | ACCoupleStartVolt | AC couple start voltage | AC coupling goes on at or below this battery voltage, when it goes by voltage. **18kPV:** The factory default is 59.5 V. Before App 0x17: default 50.0 V. | HMI trace |
 | HR 223 | ACCoupleEndVolt | AC couple end voltage | AC coupling goes off at or above this battery voltage, when it goes by voltage. **18kPV:** A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. | HMI trace |
 
@@ -158,7 +158,7 @@ Both controllers were driven through their real thresholds over Modbus
 | | AC Couple (bit 2) | Smart Load (bit 4) |
 |---|---|---|
 | on | ≤ HR 222 / HR 220 start | ≥ HR 213 / HR 215 start, and on-grid PV > HR 217 at each pass (bypassed in states `0x40`/`0x80`); or HR 179 b15 Grid Always On while on-grid |
-| off | ≥ HR 223 / HR 221 end | below HR 214 / HR 216 end |
+| off | ≥ HR 223 / HR 221 end | below HR 214 / HR 216 end (18kPV: at or below) |
 | states | battery off-grid, or on-grid with HR 21 b15 | — |
 
 - HR 120 DischgCtrlType chooses voltage or SOC limits.
@@ -264,13 +264,13 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 213 | SmartLoadStartVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 420-590; follows HR 214; Monitor Center 400-590; EG4 Connect 480-590 (540) |
-| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 400-570; follows HR 213; Monitor Center 400-590; EG4 Connect 400-520 |
-| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 5-100; follows HR 216; Monitor Center 0-100; EG4 Connect 0-100 |
-| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-95; follows HR 215; Monitor Center 0-100; EG4 Connect 0-100 |
-| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-120 |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-100; Monitor Center 0-100; EG4 Connect 0-99 (100) |
+| HR 214 | SmartLoadEndVolt | V | 0.1 | 1 | yes | high | manual 400-590; Modbus 400-570; follows HR 213; Monitor Center 400-590; EG4 Connect 400-520 (480) |
+| HR 215 | SmartLoadStartSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 5-100; follows HR 216; Monitor Center 0-100; EG4 Connect 0-100 (90) |
+| HR 216 | SmartLoadEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 0-95; follows HR 215; Monitor Center 0-100; EG4 Connect 0-100 (60) |
+| HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | yes | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-120 (5) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | yes | high | manual 0-99; Modbus 0-100; follows HR 221; Monitor Center 0-100; EG4 Connect 0-99 (100) |
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | yes | high | manual 0-100; Modbus 1-255; follows HR 220; Monitor Center 0-255; EG4 Connect 0-100 (255) |
-| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-520; Modbus 400-595; Monitor Center 400-595; EG4 Connect 400-595 (595) |
+| HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | yes | high | manual 400-520; Modbus 400-595; follows HR 223; Monitor Center 400-595; EG4 Connect 400-595 (595) |
 | HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 420-800; follows HR 222; Monitor Center 420-800; EG4 Connect 420-800 (800) |
 
 <!-- End of the generated part. -->
@@ -515,7 +515,7 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 | HR 215 | SmartLoadStartSOC | % | 1 | 0 | no | high | Modbus 5-100; follows HR 216; EG4 Connect 0-100 (90) |
 | HR 216 | SmartLoadEndSOC | % | 1 | 0 | no | high | Modbus 0-95; follows HR 215; EG4 Connect 0-100 (60) |
 | HR 217 | SmartLoadStartPVPower | kW | 0.1 | 1 | no | high | Modbus 0-255; EG4 Connect 0-120 (5) |
-| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-100; Monitor Center 0-80; EG4 Connect 0-99 (100) |
+| HR 220 | ACCoupleStartSOC | % | 1 | 0 | no | high | Modbus 0-100; follows HR 221; Monitor Center 0-80; EG4 Connect 0-99 (100) |
 | HR 221 | ACCoupleEndSOC | % | 1 | 0 | no | high | Modbus 1-255; follows HR 220; Monitor Center 0-100; EG4 Connect 0-100 (255) |
 | HR 222 | ACCoupleStartVolt | V | 0.1 | 1 | no | high | Modbus 750-1130; follows HR 223; Monitor Center 750-1180 (750) |
 | HR 223 | ACCoupleEndVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 222; Monitor Center 750-1180 (1180) |
@@ -593,15 +593,15 @@ SNA-US 6000 manual gives 0-25.5 kW, default 0.5 kW (p.37 setting 31 `Smart Load 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 213 | SmartLoadStartVolt | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) |
-| HR 214 | SmartLoadEndVolt | — | — | — | no | n/a (inherited) | (0) |
-| HR 215 | SmartLoadStartSOC | — | — | — | no | n/a (inherited) | Modbus 5-100 (0) |
-| HR 216 | SmartLoadEndSOC | — | — | — | no | n/a (inherited) | (0) |
-| HR 217 | SmartLoadStartPVPower | — | — | — | no | n/a (inherited) | Modbus 0-255 (0) |
-| HR 220 | ACCoupleStartSOC | — | — | — | no | n/a (inherited) | (0) |
-| HR 221 | ACCoupleEndSOC | — | — | — | no | n/a (inherited) | Modbus 0-100 (0) |
-| HR 222 | ACCoupleStartVolt | — | — | — | no | n/a (inherited) | (0) |
-| HR 223 | ACCoupleEndVolt | — | — | — | no | n/a (inherited) | Modbus 0-590 (0) |
+| HR 213 | SmartLoadStartVolt | — | — | — | no | n/a (inherited) | Modbus 400-590 (540) |
+| HR 214 | SmartLoadEndVolt | — | — | — | no | n/a (inherited) | Modbus 400-570 (480) |
+| HR 215 | SmartLoadStartSOC | — | — | — | no | n/a (inherited) | Modbus 5-100 (90) |
+| HR 216 | SmartLoadEndSOC | — | — | — | no | n/a (inherited) | Modbus 0-95 (60) |
+| HR 217 | SmartLoadStartPVPower | — | — | — | no | n/a (inherited) | Modbus 0-255 (5) |
+| HR 220 | ACCoupleStartSOC | — | — | — | no | n/a (inherited) | Modbus 0-99 (50) |
+| HR 221 | ACCoupleEndSOC | — | — | — | no | n/a (inherited) | Modbus 0-100 (90) |
+| HR 222 | ACCoupleStartVolt | — | — | — | no | n/a (inherited) | Modbus 400-589 (500) |
+| HR 223 | ACCoupleEndVolt | — | — | — | no | n/a (inherited) | Modbus 0-590 (540) |
 
 <!-- End of the generated part. -->
 

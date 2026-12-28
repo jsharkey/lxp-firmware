@@ -442,8 +442,10 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
   module's folder (`patch -p1`) and run `support/sleigh` again. The shift fix is not
   from TI's manual. Two things support it: the firmware computes one value two ways, and across five images the raw field runs 1-7 and
   is never 0, as it must if shifts 2-8 are stored less one.
-- **Two more fixes in that patch (2026-12):** `MOVIZ` kept the old low half of the register, and the emulator handed the module's floating-point helpers
-  their operands shifted by one, which turned divisions into NaN. The XR 60 runs of [docs/61](61-xr60-dsp-emulator.md), 63 and 64 were repeated with both fixes (all ten
+- **Another fix in that patch (2026-12):** `MOVIZ` kept the old low half of the register. The patch also used to change how the emulator hands operands to
+  the module's floating-point helpers. **Ghidra 12.1.2 already does that right**, so with the change `DIVF32`, `SQRTF32`, `MAXF32` and `MINF32` stopped with
+  "uninitialized word in unique space"; it is out of the patch now. Check a setup with `python3 tools/dsp_emu.py`. The published 18kPV and XR 60 tools were
+  run again without it: no published number changed, and where the change matters the tools had stopped with an error, not with a wrong number. The XR 60 runs of [docs/61](61-xr60-dsp-emulator.md), 63 and 64 were repeated with both fixes (all ten
   groups of `tools/xr60_behave.py`), and every result published there still holds.
 - **Earlier DSP results rechecked (2026-12):** each image was decompiled with and without the fixes, and every function that changed was
   compared with what these docs say about it. Changed functions: 12000XP `CEAA-xx09` 36 of 625, 6000XP `CCAA-xxxx12` 30 of 420 and

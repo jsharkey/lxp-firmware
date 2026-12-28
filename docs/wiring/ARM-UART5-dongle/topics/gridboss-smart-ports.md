@@ -74,8 +74,8 @@
 | HR 321 | BusbarRating | Busbar current rating | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips. | firmware trace |
 | HR 322 | PendingSaveMask | Settings waiting to be saved | Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored. | firmware trace |
 | HR 2002 | SmartPortMode_alias | Smart port modes (second address) | The same byte as HR 20, read and write. | black-box test |
-| HR 2003-2097 | SmartPort_alias | Smart port settings (second address) | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. Ranges and defaults as at the first address, HR 224-318. EG4 Connect uses these addresses, so each counts as high where the first one does. | black-box test |
-| HR 2098 | SmartPort_alias | Smart port settings (second address) | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. | black-box test |
+| HR 2003-2097 | SmartPort_alias | Smart port settings (second address) | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 checks its limit against HR 252 the wrong way round, so write HR 253 instead. Ranges and defaults as at the first address, HR 224-318. EG4 Connect uses these addresses, so each counts as high where the first one does. | black-box test |
+| HR 2098 | SmartPort_alias | Smart port settings (second address) | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 checks its limit against HR 252 the wrong way round, so write HR 253 instead. | black-box test |
 | HR 2099 | BusbarRating_alias | Second address of HR 321 | Same word as HR 321. | black-box test |
 | HR 2100 | RestartRequest_alias | Second address of HR 320 | Same byte as HR 320. | black-box test |
 | HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. Checks the current fed toward the grid against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures. | firmware trace |
@@ -161,6 +161,8 @@ Each port's mode is in [HR 20](#hr-20--smartportmode). Set it first.
 The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--smartportmode) and [HR 224-321](#hr-224-322--smart-ports-generator-timing-busbar-rating).
 
 ⚠️ **HR 2103-2107 need IAAB-14 or later.** Older versions read them as 0 and acknowledge writes without storing them. IAAB-11 does the same with HR 2102.
+
+⚠️ **HR 2101-2107 can't be read in standard Modbus**, without the serial number: the reply holds what the last reply left behind, and no error. Read them with the dongle's framing. Never change a bit of HR 2101 from a standard read ([docs/31 Q80](../../../31-factory-quirks.md)).
 
 ⚠️ **HR 2101 changed at IAAB-14.** Before it, the busbar protection always works, and bit 0 only picks what it measures. Bits 5-8 were stored but had no effect.
 
@@ -251,9 +253,9 @@ The rest of this block, HR 2002-2100, repeats lower registers: [HR 20](#hr-20--s
 | HR 320 | RestartRequest | bool | 1 | 0 | no | low | Modbus 0-1 (0) |
 | HR 321 | BusbarRating | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
 | HR 322 | PendingSaveMask | bits | 1 | 0 | no | low | any value; not stored (0) |
-| HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | high | — |
+| HR 2002 | SmartPortMode_alias | bits | 1 | 0 | no | high | Modbus 0-255 (0) |
 | HR 2003-2097 | SmartPort_alias | — | — | — | no | medium | — |
-| HR 2098 | SmartPort_alias | — | — | — | no | n/a (inherited) | — |
+| HR 2098 | SmartPort_alias | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
 | HR 2099 | BusbarRating_alias | A | 1 | 0 | no | high | Modbus 50-5000 (240) |
 | HR 2100 | RestartRequest_alias | bool | 1 | 0 | no | low | Modbus 0-1 |
 | HR 2101 b0 | BusbarProtectionEn | bool | 1 | 0 | no | medium | Modbus 0-1 (0) |

@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 177, 237, 256-259; 18kPV IR 121-126, 195-196, HR 177, 194-195, 198, 237, 256-259; 6000XP IR 195-196, HR 194, 198, 237, 256-259; XR 60 IR 123.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 177, 198, 237, 256-259; 18kPV IR 121-126, 195-196, HR 177, 194-195, 198, 237, 256-259; 6000XP IR 195-196, HR 177, 194, 198, 237, 256-259; XR 60 IR 123.
 
 **Also on this subject:**
 
@@ -26,7 +26,7 @@
 | IR 121 | GenVolt | all | Generator voltage | Voltage at the generator port. **12000XP:** The same word as IR 13: the generator input shares the S-phase sense. **18kPV:** From App 0x21, with the generator as AC input and HR 110 bit 2 on: the grid input's value. **6000XP:** The same RAM as IR 13. Which leg or line it is isn't traced. | HMI trace |
 | IR 122 | GenFreq | all | Generator frequency | Frequency at the generator port. **18kPV:** From App 0x21, with the generator as AC input and HR 110 bit 2 on: the grid input's value. | HMI trace |
 | IR 123 | UptimeSeconds | 12000XP, 6000XP | Uptime counter | Free-running seconds counter that wraps at 65536. | firmware trace |
-| IR 123 | GenPower | 18kPV, XR 60 | Generator power | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. **18kPV:** The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven. From App 0x1F only inbound power; outbound goes to IR 232. **XR 60:** The power that the generator energy counters add up. | firmware trace |
+| IR 123 | GenPower | 18kPV, XR 60 | Generator power | Power at the GEN port. The port also carries AC-coupled PV, so it isn't always a generator's. **18kPV:** The generator's power on generator input, the AC-coupled power while AC couple is on. Which of the two it carries in mixed cases isn't proven. From App 0x1F only inbound power; outbound goes to IR 232. With a GridBOSS (DSP 0x1D and later): this unit's share of the GridBOSS's generator or AC-couple power, whatever HR 179 bits 11 and 13 say. **XR 60:** The power that the generator energy counters add up. | firmware trace |
 | IR 124 | StatusBytes | 12000XP, 6000XP | Status bytes | Two unrelated status bytes, both only read in the code. Bits 8-15: Message number of this unit on the parallel link; Bits 0-7: Failed saves to the storage chip, 0 when all are saved: bit 0 settings, bit 1 energy counters, bits 3-5 other settings blocks. | firmware trace |
 | IR 124 | Egen_day | 18kPV, XR 60 | Generator energy today | Today's energy at the GEN port, from the same power as GenPower. **18kPV:** Counted while a generator is the AC input or AC coupling is engaged, above 100 W. **XR 60:** Counted while the generator flag is set. | firmware trace |
 | IR 125/126 | ArmFlags | 12000XP, 6000XP | ARM flag word | The App's own flags. First register: bit 8 remote stop contact, bit 12 quick charge running, bit 13 DSP link ready, bit 15 inside a generator charging window. Second: bit 3 firmware update running, bit 6 lithium battery full, bit 7 AC charge window, bit 8 AC First window. | firmware trace |
@@ -38,12 +38,12 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 177 | GenRatePower | Generator input power, limit | The most power to take from the generator. The unit depends on the model. **12000XP:** Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534. EG4 Connect sends 0.1 kW steps, so its number is wrong here. The DSP also uses it to limit battery charging from the generator, from version 0x08. **18kPV:** Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. App 0x0A-0x13 accept at most 255. The DSP uses it from version 0x12. **6000XP:** The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here. **XR 60:** Sent to the DSP in place of HR 176 while the generator is the source. **GridBOSS:** Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. EG4 Connect sends whole watts, so its number is wrong here. | HMI trace |
-| HR 194 | GenChgStartVolt | Generator charge start voltage | Generator charging starts below this battery voltage, when it goes by voltage. **GridBOSS:** Must stay below HR 195. | HMI trace |
-| HR 195 | GenChgEndVolt | Generator charge end voltage | Generator charging stops at or above this battery voltage, when it goes by voltage. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 194. | HMI trace |
-| HR 196 | GenChgStartSOC | Generator charge start SOC | Generator charging starts below this SOC, when it goes by SOC. **GridBOSS:** Must stay below HR 197. | HMI trace |
-| HR 197 | GenChgEndSOC | Generator charge end SOC | Generator charging stops at or above this SOC, when it goes by SOC. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. **GridBOSS:** Must stay above HR 196. | HMI trace |
-| HR 198 | MaxGenChgBatCurr | Generator charge current | The most battery current while charging from the generator. **12000XP:** The 250 A is worked out as it runs. **18kPV:** The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. **XR 60:** Does nothing on the grid. **GridBOSS:** Sent to the inverters. | HMI trace |
-| HR 237 | GenCoolTime | Generator cool-down time | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. **12000XP:** The screen goes to 99.9 min, but only one byte is stored. What each timer holds off isn't traced. The DSP never uses it. **18kPV:** Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it. **6000XP:** No screen shows it. What each timer holds off isn't traced. The DSP never uses it. **XR 60:** Values under 4 act as 4 (0.4 min). | HMI trace |
+| HR 194 | GenChgStartVolt | Generator charge start voltage | Generator charging starts below this battery voltage, when it goes by voltage. **12000XP:** Also closes the generator's start contact, in a generator window and without a good grid. **6000XP:** Also closes the generator's start contact, in a generator window and without a good grid. **GridBOSS:** Must stay below HR 195. | HMI trace |
+| HR 195 | GenChgEndVolt | Generator charge end voltage | Generator charging stops at or above this battery voltage, when it goes by voltage. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. Also ends the start contact, after 2 minutes of unloaded run. **6000XP:** Also ends the start contact, after 2 minutes of unloaded run. **GridBOSS:** Must stay above HR 194. | HMI trace |
+| HR 196 | GenChgStartSOC | Generator charge start SOC | Generator charging starts below this SOC, when it goes by SOC. **12000XP:** Also closes the generator's start contact, in a generator window and without a good grid. **6000XP:** Also closes the generator's start contact, in a generator window and without a good grid. **GridBOSS:** Must stay below HR 197. | HMI trace |
+| HR 197 | GenChgEndSOC | Generator charge end SOC | Generator charging stops at or above this SOC, when it goes by SOC. **12000XP:** The stop also waits for the DSP to confirm, so charging can run past it. Also ends the start contact, after 2 minutes of unloaded run. **6000XP:** Also ends the start contact, after 2 minutes of unloaded run. **GridBOSS:** Must stay above HR 196. | HMI trace |
+| HR 198 | MaxGenChgBatCurr | Generator charge current | The most battery current while charging from the generator. **12000XP:** The 250 A is worked out as it runs. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. **18kPV:** The manual's 250 A is its highest charge current (v2.7.6 p.2), not a range for this setting. **XR 60:** Does nothing on the grid. **GridBOSS:** Sent to the inverters. | HMI trace |
+| HR 237 | GenCoolTime | Generator cool-down time | How long to leave the generator's input alone after a run has ended. A fixed unloaded run of 2 minutes comes before it. **12000XP:** The screen goes to 99.9 min, but only one byte is stored. The DSP never uses it. Starts when the generator's start contact opens: for this time the inverter refuses the generator's input. The unloaded warm-up and cool-down runs, with the contact closed, are fixed at 2 minutes each. **18kPV:** Values under 4 act as 4 (0.4 min). Needs release FAAB-1818 or later. No screen shows it. **6000XP:** No screen shows it. The DSP never uses it. Starts when the generator's start contact opens: for this time the inverter refuses the generator's input. The unloaded warm-up and cool-down runs, with the contact closed, are fixed at 2 minutes each. **XR 60:** Values under 4 act as 4 (0.4 min). | HMI trace |
 | HR 256 b0-7 | GenT1StartHour | Generator window 1 start, hour | The hour that generator run window 1 starts. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
 | HR 256 b8-15 | GenT1StartMinute | Generator window 1 start, minute | The minute that generator run window 1 starts. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
 | HR 257 b0-7 | GenT1EndHour | Generator window 1 end, hour | The hour that generator run window 1 ends. **6000XP:** Setting 25 on the panel, as P1 and P2. **18kPV:** Not served. | firmware trace |
@@ -97,6 +97,9 @@
   `sub_080130dc`. The dry-contact warm-up isn't traced on any model.
 
 ### HR 177 — generator power cap, and generator boost
+
+- ⚠️ **6000XP App `0x12`: HR 177 (and HR 176) goes back to its maximum at every restart**
+  ([docs/31 Q71](../../../31-factory-quirks.md)).
 
 #### Rules a register map needs
 
@@ -525,7 +528,7 @@ EG4 Connect lists these for the 18kPV, but `FAAB-1Bxx` doesn't serve them: they 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | manual 0-7369; Modbus 0-7370; Monitor Center 0-7370; EG4 Connect 0-255 (7370) |
+| HR 177 | GenRatePower | W | 1 | 0 | yes | very high | manual 0-7369; Modbus 0-7370, 0-65534 parallel; Monitor Center 0-7370; EG4 Connect 0-255 (7370) |
 | HR 194 | GenChgStartVolt | V | 0.1 | 1 | yes | very high | manual 384-520; Modbus 384-570; follows HR 195; EG4 Connect 384-520 (464) |
 | HR 195 | GenChgEndVolt | V | 0.1 | 1 | yes | very high | manual 480-590; Modbus 480-590; follows HR 194; EG4 Connect 480-590 (480) |
 | HR 196 | GenChgStartSOC | % | 1 | 0 | yes | very high | manual 1-90; Modbus 1-90; follows HR 197; EG4 Connect 0-90 (20) |
@@ -716,7 +719,7 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 | HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-99; follows HR 197; EG4 Connect 0-90 (10) |
 | HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 1-100; follows HR 196; EG4 Connect 20-100 (100) |
 | HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | Modbus 0-2240; EG4 Connect 0-4000 (60) |
-| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | Modbus 1-255; EG4 Connect 1-255 (4) |
+| HR 237 | GenCoolTime | min | 0.1 | 1 | no | high | Modbus 1-255; kept at boot 4-255; EG4 Connect 1-255 (4) |
 | HR 256 b0-7 | GenT1StartHour | h | 1 | 0 | no | high | Modbus 0-23 (0) |
 | HR 256 b8-15 | GenT1StartMinute | min | 1 | 0 | no | high | Modbus 0-59 (0) |
 | HR 257 b0-7 | GenT1EndHour | h | 1 | 0 | no | high | Modbus 0-23 (23) |
@@ -827,12 +830,12 @@ The first window defaults to 0:00-23:59, the second to 0:00-0:00.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-65535 |
-| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570; EG4 Connect 384-520 |
-| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590; EG4 Connect 480-590 |
-| HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-95; EG4 Connect 0-90 |
-| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 20-100 |
-| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250; EG4 Connect 0-250 |
+| HR 177 | GenRatePower | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-65535 (120) |
+| HR 194 | GenChgStartVolt | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570; EG4 Connect 384-520 (400) |
+| HR 195 | GenChgEndVolt | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590; EG4 Connect 480-590 (560) |
+| HR 196 | GenChgStartSOC | % | 1 | 0 | no | high | Modbus 0-95; EG4 Connect 0-90 (10) |
+| HR 197 | GenChgEndSOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 20-100 (100) |
+| HR 198 | MaxGenChgBatCurr | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250; EG4 Connect 0-250 (60) |
 
 <!-- End of the generated part. -->
 

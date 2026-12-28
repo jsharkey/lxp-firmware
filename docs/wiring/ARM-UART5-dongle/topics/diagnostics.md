@@ -97,7 +97,7 @@
 | HR 224 | HoldWord224 | all | Unknown setting 224 | A holding register of unknown meaning. The name is ours. **12000XP:** Refuses every write, and nothing reads it. **18kPV:** Refuses every write. **6000XP:** Refuses every write, and nothing reads it. | firmware trace |
 | HR 225 | HoldWord225 | 12000XP, 6000XP, XR 60 | Unknown setting 225 | A holding register of unknown meaning. The name is ours. **12000XP:** Stored, but nothing uses it. **6000XP:** Stores any word. Nothing reads it. **XR 60:** Stored, but nothing uses it. | firmware trace |
 | HR 225 | LCDServicePassword | 18kPV | Service page password | The number that opens a protected page of the inverter's own screen. **18kPV:** Typed on the screen, it opens a protected page. Anyone on the Modbus port can read it. | firmware trace |
-| HR 229 | OfflineTimeout | all | Offline timeout | How long the inverter keeps running without a Modbus request before it goes to standby, when that is switched on. It starts again at the second request. **12000XP:** Refused unless HR 226 bit 6 is set. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. **6000XP:** Refused unless HR 226 bit 6 is set. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. **18kPV/XR 60:** Not served. | firmware trace |
+| HR 229 | OfflineTimeout | all | Offline timeout | How long the inverter keeps running without a Modbus request before it goes to standby, when that is switched on. It starts again at the second request. **12000XP:** Stored at any time, but used only with HR 226 bit 6. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. **6000XP:** Stored at any time, but used only with HR 226 bit 6. How long the unit runs without a Modbus request on the dongle port before it goes to standby. It starts again at the second request. 360 is 36 hours. **18kPV/XR 60:** Not served. | firmware trace |
 | HR 233 b0 | QuickChargeEnable | all | Quick charge, enable | Starts a quick charge of the battery. The time is in HR 234. **12000XP/6000XP:** Not served. | firmware trace |
 | HR 233 b1 | BatteryBackupCharge | 12000XP, 18kPV, 6000XP | Battery backup | Charges the battery from the grid at once, up to a full battery. **18kPV:** ⚠️ Turning it on also sets HR 67 to 100, or HR 159 to 57.6 V, and ends a quick charge. **12000XP/6000XP:** Not served. | firmware trace |
 | HR 234 | QuickChargeMinutes | all | Quick charge minutes | How many minutes of the quick charge are left, which also sets how long it lasts. EG4's website calls it SNA_HOLD_QUICK_CHARGE_MINUTE. **12000XP:** Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds. **18kPV:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off (run on App 0x2A). **6000XP:** Writing it starts a quick charge from the grid at once, for that many minutes, and 0 ends it. IR 210 counts it down, in seconds. **XR 60:** Refused unless HR 233 bit 0 is set. Turning quick charge on sets it to 60, and off to 0. It falls by 1 a minute, and at 0 quick charge turns itself off. | firmware trace |
@@ -258,23 +258,23 @@ in [IR 521-598](#ir-521-598--undocumented-extended-input-block-inventory).
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | (0) |
-| HR 224 | HoldWord224 | — | 1 | 0 | no | n/a (unused) | (0) |
-| HR 225 | HoldWord225 | — | 1 | 0 | no | n/a (unused) | (0) |
-| HR 229 | OfflineTimeout | h | 0.1 | 1 | no | low | (360) |
+| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 224 | HoldWord224 | — | 1 | 0 | no | n/a (unused) | read-only (0) |
+| HR 225 | HoldWord225 | — | 1 | 0 | no | n/a (unused) | Modbus 0-65535 (0) |
+| HR 229 | OfflineTimeout | h | 0.1 | 1 | no | low | Modbus 1-65535 (360) |
 | HR 233 b0 | QuickChargeEnable | — | — | — | no | n/a (not served) | — |
 | HR 233 b1 | BatteryBackupCharge | — | — | — | no | n/a (not served) | — |
 | HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 0-65535 (0) |
 | HR 236 | AbsorptionEndCurrent | — | — | — | no | n/a (not served) | — |
 | HR 241 | HoldWord241 | — | — | — | no | n/a (not served) | — |
 | HR 242 | NeutralFaultVolt | — | — | — | no | n/a (not served) | — |
-| HR 255 | HoldWord255 | — | 1 | 0 | no | n/a (unused) | (0) |
+| HR 255 | HoldWord255 | — | 1 | 0 | no | n/a (unused) | read-only (0) |
 | HR 601 | BatVoltSampleDisable | — | — | — | no | n/a (not served) | — |
-| HR 603 | FreqSelfAdaptEn | bool | — | — | no | low | Modbus 0-1 |
+| HR 603 | FreqSelfAdaptEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 604 | FanSpeedManual | % | 1 | 0 | no | low | Modbus 0-100 (0) |
-| HR 605 | OutputPhaseOrder | enum | — | — | no | low | Modbus 0-1 |
-| HR 606 | BatWarningBuzzerEn | bool | — | — | no | low | Modbus 0-255 |
-| HR 607 | HoldWord607 | — | — | — | no | low | Modbus 0-1 |
+| HR 605 | OutputPhaseOrder | enum | — | — | no | low | Modbus 0-1 (0) |
+| HR 606 | BatWarningBuzzerEn | bool | — | — | no | low | Modbus 0-255 (0) |
+| HR 607 | HoldWord607 | — | — | — | no | low | Modbus 0-1 (0) |
 | HR 608 | HoldWord608 | — | — | — | no | n/a (unused) | Modbus 0-200 (50) |
 | HR 609 | HoldWord609 | — | — | — | no | n/a (unused) | Modbus 0-1 |
 | HR 610 | BMSChgTaperEn | bool | — | — | no | low | Modbus 0-1 |
@@ -525,8 +525,8 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | any value; not stored |
-| HR 224 | HoldWord224 | — | 1 | 0 | no | low | read-only |
+| HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | Modbus 0-65535 (0) |
+| HR 224 | HoldWord224 | — | 1 | 0 | no | low | read-only (0) |
 | HR 225 | LCDServicePassword | — | 1 | 0 | no | medium | Modbus 0-65535 (0) |
 | HR 229 | OfflineTimeout | — | — | — | no | n/a (not served) | — |
 | HR 233 b0 | QuickChargeEnable | bool | — | — | no | high | Modbus 0-1 (0) |
@@ -534,7 +534,7 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | HR 234 | QuickChargeMinutes | min | 1 | 0 | no | high | Modbus 1-65535; EG4 Connect 0-65535 (0) |
 | HR 236 | AbsorptionEndCurrent | % | 1 | 0 | no | low | Modbus 1-255 (1) |
 | HR 241 | HoldWord241 | bool | — | — | no | low | Modbus 0-1 (1) |
-| HR 242 | NeutralFaultVolt | V | 0.1 | 1 | no | low | Modbus 0-65535 (300) |
+| HR 242 | NeutralFaultVolt | V | 0.1 | 1 | no | low | Modbus 0-65535; kept at boot 1-65535 (300) |
 | HR 255 | HoldWord255 | — | — | — | no | n/a (not served) | — |
 | HR 601 | BatVoltSampleDisable | — | — | — | no | n/a (not served) | — |
 | HR 603 | FreqSelfAdaptEn | — | — | — | no | n/a (not served) | — |
@@ -775,10 +775,10 @@ still after an IR 0-1 read (`tools/hist_inject.py 18kpv`).
 | HR 241 | HoldWord241 | — | — | — | no | n/a (not served) | — |
 | HR 242 | NeutralFaultVolt | — | — | — | no | n/a (not served) | — |
 | HR 255 | HoldWord255 | — | 1 | 0 | no | n/a (unused) | read-only (0) |
-| HR 601 | BatVoltSampleDisable | — | — | — | no | low | Monitor Center 0-2 (0) |
+| HR 601 | BatVoltSampleDisable | — | — | — | no | low | Modbus 0-2; Monitor Center 0-2 (0) |
 | HR 603 | FreqSelfAdaptEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 604 | FanSpeedManual | % | 1 | 0 | no | low | Modbus 0-100 (0) |
-| HR 605 | OutputPhaseOrder | enum | — | — | no | low | Modbus 0-1 |
+| HR 605 | OutputPhaseOrder | enum | — | — | no | low | Modbus 0-1 (0) |
 | HR 606 | BatWarningBuzzerEn | bool | — | — | no | low | Modbus 0-255 (0) |
 | HR 607 | HoldWord607 | — | — | — | no | n/a (not served) | — |
 | HR 608 | HoldWord608 | — | — | — | no | n/a (not served) | — |
@@ -990,7 +990,7 @@ exception 3, illegal value):
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 170 | RelayOverrideCmd | bits | 1 | 0 | no | low | read-only (0) |
-| HR 224 | HoldWord224 | — | — | — | no | low | (0) |
+| HR 224 | HoldWord224 | — | — | — | no | low | read-only (0) |
 | HR 225 | HoldWord225 | — | — | — | no | n/a (unused) | Modbus 0-65535 (0) |
 | HR 229 | OfflineTimeout | — | — | — | no | n/a (not served) | — |
 | HR 233 b0 | QuickChargeEnable | bool | — | — | no | high | Modbus 0-1 (0) |

@@ -191,7 +191,7 @@ Not covered yet:
 | HR 14 b0-7 | Time_Minute | Clock: minute | min | 1 | 0 | no | high | Modbus 0-59 (0) | HMI trace | [device-settings](topics/device-settings.md) |
 | HR 14 b8-15 | Time_Second | Clock: second | s | 1 | 0 | no | high | Modbus 0-59 (0) | HMI trace | [device-settings](topics/device-settings.md) |
 | HR 15 | Com Addr | Modbus address | — | 1 | 0 | no | medium | Modbus 0-150 (1) | HMI trace | [device-settings](topics/device-settings.md) |
-| HR 16 | Language | Display language | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [device-settings](topics/device-settings.md) |
+| HR 16 | Language | Display language | — | — | — | no | n/a (inherited) | Modbus 0-1 (1) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [device-settings](topics/device-settings.md) |
 | HR 17 | ServiceFlag | Service flag | bool | 1 | 0 | no | low | Modbus 0-1 (0) | firmware trace | [gridboss-service](topics/gridboss-service.md) |
 | HR 18 | FactoryTest | Factory test mode | enum | 1 | 0 | no | low | Modbus 0-10 (0) | firmware trace | [gridboss-service](topics/gridboss-service.md) |
 | HR 19 b0-7 | DeviceType | Device type | code | 1 | 0 | no | medium | read-only (50) | firmware trace | [gridboss-service](topics/gridboss-service.md) |
@@ -255,7 +255,7 @@ Not covered yet:
 | HR 58 | V2H | Q(V) curve, high voltage 2 | — | — | — | no | n/a (inherited) | Modbus 2401-3200 (2592) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
 | HR 59 | ReactivePowerCMDType | Reactive power mode | — | — | — | no | n/a (inherited) | Modbus 0-7 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
 | HR 60 | ActivePowerPercentCMD | Active power limit | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
-| HR 61 | ReactivePowerPercentCMD | Reactive power setpoint | — | — | — | no | n/a (inherited) | Modbus 0-80, 100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
+| HR 61 | ReactivePowerPercentCMD | Reactive power setpoint | — | — | — | no | n/a (inherited) | Modbus 0-80 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
 | HR 62 | PFCMD | Power factor setpoint | — | — | — | no | n/a (inherited) | Modbus 750-1000, 1750-2000 (1000) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [grid-protection](topics/grid-protection.md) |
 | HR 63 | PowerSoftStartSlope | Power soft-start rate | — | — | — | no | n/a (inherited) | Modbus 0-60000 (1000) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [inverter-power](topics/inverter-power.md) |
 | HR 64 | ChargePowerPercentCMD | Charge power limit | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [schedules](topics/schedules.md) |
@@ -310,7 +310,7 @@ Not covered yet:
 | HR 95 | LockOutPowerForQVCurve | Q(V) curve, lock-out power | — | — | — | no | n/a (inherited) | Modbus 0-100 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 96 | DelayTimeForQVCurve | Q(V) curve, delay | — | — | — | no | n/a (inherited) | Modbus 0-65535 (5) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 97 | DelayTimeForOverFDerate | Over-frequency derating, delay | — | — | — | no | n/a (inherited) | Modbus 0-1000 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
-| HR 98 | LeftoverWord98 | Leftover word 98 | — | — | — | no | n/a (inherited) | (0) | black-box test | [gridboss-service](topics/gridboss-service.md) |
+| HR 98 | LeftoverWord98 | Leftover word 98 | — | — | — | no | n/a (inherited) | read-only (0) | black-box test | [gridboss-service](topics/gridboss-service.md) |
 | HR 99 | ChargeVoltRef | Charge voltage | — | — | — | no | n/a (inherited) | Modbus 540-590 (550) | HMI trace | [battery-setup](topics/battery-setup.md) |
 | HR 100 | CutVoltForDischg | Off-grid discharge cut-off voltage | — | — | — | no | n/a (inherited) | Modbus 400-400 (400) | HMI trace | [battery-setup](topics/battery-setup.md) |
 | HR 101 | ChargeCurr | Charge current limit | — | — | — | no | n/a (inherited) | Modbus 0-104 (104) | HMI trace | [battery-setup](topics/battery-setup.md) |
@@ -318,10 +318,10 @@ Not covered yet:
 | HR 103 | MaxBackFlow | Export (feed-in) power limit | — | — | — | no | n/a (inherited) | Modbus 0-255 (120) | HMI trace | [grid-power](topics/grid-power.md) |
 | HR 104 | DischgChgSWCMD | Switch between charge and discharge (command) | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [discharge-limits](topics/discharge-limits.md) |
 | HR 105 | EOD | On-grid discharge cut-off SOC | — | — | — | no | n/a (inherited) | Modbus 0-90 (10) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
-| HR 106 | TemprLowerLimitDischg | Discharge temperature, lowest | — | — | — | no | n/a (inherited) | Modbus -32768..100 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [battery-setup](topics/battery-setup.md) |
-| HR 107 | TemprUpperLimitDischg | Discharge temperature, highest | — | — | — | no | n/a (inherited) | Modbus 300-32767 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [battery-setup](topics/battery-setup.md) |
+| HR 106 | TemprLowerLimitDischg | Discharge temperature, lowest | — | — | — | no | n/a (inherited) | Modbus -32768..100 (-200) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [battery-setup](topics/battery-setup.md) |
+| HR 107 | TemprUpperLimitDischg | Discharge temperature, highest | — | — | — | no | n/a (inherited) | Modbus 300-32767 (550) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [battery-setup](topics/battery-setup.md) |
 | HR 108 | TemprLowerLimitChg | Charge temperature, lowest | — | — | — | no | n/a (inherited) | Modbus -32768..100 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [battery-setup](topics/battery-setup.md) |
-| HR 109 | TemprUpperLimitChg | Charge temperature, highest | — | — | — | no | n/a (inherited) | Modbus 300-32767 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [battery-setup](topics/battery-setup.md) |
+| HR 109 | TemprUpperLimitChg | Charge temperature, highest | — | — | — | no | n/a (inherited) | Modbus 300-32767 (400) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [battery-setup](topics/battery-setup.md) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | Off-grid without a battery | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 110 b1 | FunctionEn1.ubFastZeroExport | Fast zero export | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | Micro-grid | bool | — | — | no | medium | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
@@ -334,13 +334,13 @@ Not covered yet:
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | Green function | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | Battery ECO | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 111 | HistoryDays | Send stored history (command) | days | 1 | 0 | no | low | Modbus 0-90 (0) | firmware trace | [gridboss-service](topics/gridboss-service.md) |
-| HR 112 | SetSystemType | Parallel system type | — | — | — | no | n/a (inherited) | Modbus 17-17 (17) | HMI trace | [parallel](topics/parallel.md) |
-| HR 113 | SetComposedPhase | Phase in a parallel system | — | — | — | no | n/a (inherited) | Modbus 17-17 (17) | HMI trace | [parallel](topics/parallel.md) |
+| HR 112 | SetSystemType | Parallel system type | — | — | — | no | n/a (inherited) | Modbus 1-4 (1) | HMI trace | [parallel](topics/parallel.md) |
+| HR 113 | SetComposedPhase | Phase in a parallel system | — | — | — | no | n/a (inherited) | any value; not stored (17) | HMI trace | [parallel](topics/parallel.md) |
 | HR 114 | ClearFunction | Clear parallel fault (command) | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [discharge-limits](topics/discharge-limits.md) |
 | HR 115 | OVFDerateStartPoint | Over-frequency derating, start | — | — | — | no | n/a (inherited) | Modbus 5001-6303 (6004) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [discharge-limits](topics/discharge-limits.md) |
-| HR 116 | PtoUserStartdischg | Grid import that starts discharge | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
-| HR 117 | LeftoverWord117 | Leftover word 117 | — | — | — | no | n/a (inherited) | (0) | black-box test | [gridboss-service](topics/gridboss-service.md) |
-| HR 118 | VbatStartDerating | Discharge derating, start voltage | — | — | — | no | n/a (inherited) | Modbus 400-529 (0) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
+| HR 116 | PtoUserStartdischg | Grid import that starts discharge | — | — | — | no | n/a (inherited) | Modbus 0-65535 (100) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
+| HR 117 | LeftoverWord117 | Leftover word 117 | — | — | — | no | n/a (inherited) | Modbus 0-99 (-50) | black-box test | [gridboss-service](topics/gridboss-service.md) |
+| HR 118 | VbatStartDerating | Discharge derating, start voltage | — | — | — | no | n/a (inherited) | Modbus 400-529 (400) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
 | HR 119 | wCT_PowerOffset | CT power offset | — | — | — | no | n/a (inherited) | Modbus -9999..9999 (0) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | Half-hour AC-charge start enable | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [function-switches](topics/function-switches.md) |
 | HR 120 b1-3 | stSysEnable.ACChargeType | AC charge based on | — | — | — | no | n/a (inherited) | Modbus 0-7 (0) | HMI trace | [function-switches](topics/function-switches.md) |
@@ -349,7 +349,7 @@ Not covered yet:
 | HR 120 b7 | stSysEnable.GenChargeType | Generator charge based on | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches](topics/function-switches.md) |
 | HR 121 | Q2_QV | Q(V) curve, Q2 | — | — | — | no | n/a (inherited) | Modbus 0-80 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 122 | LeftoverWord122 | Leftover word 122 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) | black-box test | [gridboss-service](topics/gridboss-service.md) |
-| HR 123 | RegionFlags | Region and service flags | bits | 1 | 0 | no | low | any value; not stored (1) | firmware trace | [gridboss-service](topics/gridboss-service.md) |
+| HR 123 | RegionFlags | Region and service flags | bits | 1 | 0 | no | low | Modbus 0-1 (0) | firmware trace | [gridboss-service](topics/gridboss-service.md) |
 | HR 124 | OVFDerateEndPoint | Over-frequency derating, end | — | — | — | no | n/a (inherited) | Modbus 6005-6700 (6304) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 125 | SOCLowLimitForEPSDischg | Off-grid discharge cut-off SOC | — | — | — | no | n/a (inherited) | Modbus 0-10 (0) | HMI trace | [reactive-power](topics/reactive-power.md) |
 | HR 126 | OptimalChg_DisChg.Time0-Time7 | Half-hour marks, 00:00-04:00 | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [ac-charge](topics/ac-charge.md) |
@@ -375,20 +375,20 @@ Not covered yet:
 | HR 149 | EqualizationVolt | Equalization voltage | — | — | — | no | n/a (not served) | — | HMI trace | [battery-setup](topics/battery-setup.md) |
 | HR 150 | EqualizationInterval | Equalization interval | — | — | — | no | n/a (not served) | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [battery-setup](topics/battery-setup.md) |
 | HR 151 | EqualizationTime | Equalization duration | — | — | — | no | n/a (not served) | — | EG4-18KPV-12LV-Modbus-Protocol.pdf | [battery-setup](topics/battery-setup.md) |
-| HR 158 | ACChgStartVolt | AC charge start voltage | — | — | — | no | n/a (inherited) | — | HMI trace | [ac-charge](topics/ac-charge.md) |
-| HR 159 | ACChgEndVolt | AC charge end voltage | — | — | — | no | n/a (inherited) | Modbus 480-590 (0) | HMI trace | [ac-charge](topics/ac-charge.md) |
-| HR 160 | ACChgStartSOC | AC charge start SOC | — | — | — | no | n/a (inherited) | Modbus 5-90 | HMI trace | [ac-charge](topics/ac-charge.md) |
+| HR 158 | ACChgStartVolt | AC charge start voltage | — | — | — | no | n/a (inherited) | Modbus 385-520 (385) | HMI trace | [ac-charge](topics/ac-charge.md) |
+| HR 159 | ACChgEndVolt | AC charge end voltage | — | — | — | no | n/a (inherited) | Modbus 480-590 (560) | HMI trace | [ac-charge](topics/ac-charge.md) |
+| HR 160 | ACChgStartSOC | AC charge start SOC | — | — | — | no | n/a (inherited) | Modbus 0-90 (5) | HMI trace | [ac-charge](topics/ac-charge.md) |
 | HR 161 | ACChgEndSOC | AC charge end SOC | — | — | — | no | n/a (not served) | — | HMI trace | [ac-charge](topics/ac-charge.md) |
 | HR 162 | BatLowVoltage | Low-battery warning voltage | — | — | — | no | n/a (not served) | — | HMI trace | [discharge-limits](topics/discharge-limits.md) |
 | HR 163 | — | not served | — | — | — | no | n/a (not served) | — | firmware trace | [discharge-limits](topics/discharge-limits.md) |
 | HR 164 | BatLowSOC | Low-battery warning SOC | — | — | — | no | n/a (not served) | — | HMI trace | [discharge-limits](topics/discharge-limits.md) |
 | HR 165-167 | — | not served | — | — | — | no | n/a (not served) | — | firmware trace | [discharge-limits](topics/discharge-limits.md) |
 | HR 168 | ACChgBatCurrent | AC charge current | — | — | — | no | n/a (not served) | — | HMI trace | [discharge-limits](topics/discharge-limits.md) |
-| HR 169 | OngridEOD_Voltage | On-grid discharge cut-off voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (0) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
+| HR 169 | OngridEOD_Voltage | On-grid discharge cut-off voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (400) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
 | HR 170 | RelayOverrideCmd | Relay override (service command) | bits | — | — | no | low | Modbus 0-65535 (0) | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 171-175 | — | not served | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
-| HR 176 | MaxGridInputPower | Max grid input power | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) | HMI trace | [grid-power](topics/grid-power.md) |
-| HR 177 | GenRatePower | Generator input power, limit | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-65535 | HMI trace | [generator](topics/generator.md) |
+| HR 176 | MaxGridInputPower | Max grid input power | — | — | — | no | n/a (inherited) | Modbus 0-65535 (65535) | HMI trace | [grid-power](topics/grid-power.md) |
+| HR 177 | GenRatePower | Generator input power, limit | kW | 0.1 | 1 | no | high | manual 0-255; Modbus 0-255; Monitor Center 0-255; EG4 Connect 0-65535 (120) | HMI trace | [generator](topics/generator.md) |
 | HR 178 b0 | Fan1Slope | Fan 1 custom limit, enable | — | — | — | no | n/a (not served) | — | HMI trace | [temperatures-fans](topics/temperatures-fans.md) |
 | HR 178 b1-7 | Fan1MaxSpeed | Fan 1 speed limit | — | — | — | no | n/a (not served) | — | HMI trace | [temperatures-fans](topics/temperatures-fans.md) |
 | HR 178 b8 | Fan2Slope | Fan 2 custom limit, enable | — | — | — | no | n/a (not served) | — | HMI trace | [temperatures-fans](topics/temperatures-fans.md) |
@@ -409,7 +409,7 @@ Not covered yet:
 | HR 179 b13 | SmartLoadEn | Smart load, enable | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches-2](topics/function-switches-2.md) |
 | HR 179 b14 | RSDDisable | Rapid shutdown, disable | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches-2](topics/function-switches-2.md) |
 | HR 179 b15 | GridAlwaysOn | Smart load always on with the grid | — | — | — | no | n/a (inherited) | Modbus 0-1 (0) | HMI trace | [function-switches-2](topics/function-switches-2.md) |
-| HR 180 | AFCIArcThreshold | Arc threshold | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [arc-fault](topics/arc-fault.md) |
+| HR 180 | AFCIArcThreshold | Arc threshold | — | — | — | no | n/a (inherited) | Modbus 0-65535 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [arc-fault](topics/arc-fault.md) |
 | HR 181 | VoltWatt_V1 | Volt-watt curve, V1 | — | — | — | no | n/a (inherited) | Modbus 2520-2616 (2544) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 182 | VoltWatt_V2 | Volt-watt curve, V2 | — | — | — | no | n/a (inherited) | Modbus 2568-2640 (2640) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 183 | VoltWatt_DelayTime | Volt-watt response time | — | — | — | no | n/a (inherited) | Modbus 0-65535 (10) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
@@ -423,20 +423,20 @@ Not covered yet:
 | HR 191 | P3_QP | Q(P) curve, P3 | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 192 | P4_QP | Q(P) curve, P4 | — | — | — | no | n/a (inherited) | Modbus 0-100 (100) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
 | HR 193 | UVFIncreaseRatio | Under-frequency response, slope | — | — | — | no | n/a (inherited) | Modbus 0-100 (20) | EG4-18KPV-12LV-Modbus-Protocol.pdf | [reactive-power](topics/reactive-power.md) |
-| HR 194 | GenChgStartVolt | Generator charge start voltage | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570; EG4 Connect 384-520 | HMI trace | [generator](topics/generator.md) |
-| HR 195 | GenChgEndVolt | Generator charge end voltage | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590; EG4 Connect 480-590 | HMI trace | [generator](topics/generator.md) |
-| HR 196 | GenChgStartSOC | Generator charge start SOC | % | 1 | 0 | no | high | Modbus 0-95; EG4 Connect 0-90 | HMI trace | [generator](topics/generator.md) |
-| HR 197 | GenChgEndSOC | Generator charge end SOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 20-100 | HMI trace | [generator](topics/generator.md) |
-| HR 198 | MaxGenChgBatCurr | Generator charge current | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250; EG4 Connect 0-250 | HMI trace | [generator](topics/generator.md) |
+| HR 194 | GenChgStartVolt | Generator charge start voltage | V | 0.1 | 1 | no | high | Modbus 400-570; Monitor Center 400-570; EG4 Connect 384-520 (400) | HMI trace | [generator](topics/generator.md) |
+| HR 195 | GenChgEndVolt | Generator charge end voltage | V | 0.1 | 1 | no | high | Modbus 420-590; Monitor Center 420-590; EG4 Connect 480-590 (560) | HMI trace | [generator](topics/generator.md) |
+| HR 196 | GenChgStartSOC | Generator charge start SOC | % | 1 | 0 | no | high | Modbus 0-95; EG4 Connect 0-90 (10) | HMI trace | [generator](topics/generator.md) |
+| HR 197 | GenChgEndSOC | Generator charge end SOC | % | 1 | 0 | no | high | Modbus 5-100; Monitor Center 0-100; EG4 Connect 20-100 (100) | HMI trace | [generator](topics/generator.md) |
+| HR 198 | MaxGenChgBatCurr | Generator charge current | A | 1 | 0 | no | high | manual 0-250; Modbus 0-4000; Monitor Center 0-250; EG4 Connect 0-250 (60) | HMI trace | [generator](topics/generator.md) |
 | HR 199-200 | — | unnamed | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
-| HR 201 | PVChgFirstStopVolt | PV charge priority, stop voltage | — | — | — | no | n/a (inherited) | Modbus 480-590 (0) | HMI trace | [schedules](topics/schedules.md) |
-| HR 202 | ForcedDischgStopVolt | Forced discharge stop voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (0) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
+| HR 201 | PVChgFirstStopVolt | PV charge priority, stop voltage | — | — | — | no | n/a (inherited) | Modbus 480-590 (560) | HMI trace | [schedules](topics/schedules.md) |
+| HR 202 | ForcedDischgStopVolt | Forced discharge stop voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (400) | HMI trace | [discharge-limits](topics/discharge-limits.md) |
 | HR 203 | GridRegulation | Grid regulation | enum | — | — | no | low | Modbus 0-2, 5-6 (0) | HMI trace | [grid](topics/grid.md) |
 | HR 204 | BatCapacityMirror | Lead-acid battery capacity (HR 204) | — | — | — | no | n/a (inherited) | Modbus 50-850 (0) | HMI trace | [battery-setup](topics/battery-setup.md) |
 | HR 205 | GridType | Grid type | enum | — | — | no | low | Modbus 0-1 (0) | HMI trace | [grid](topics/grid.md) |
-| HR 206 | PeakShavingPower1 | Grid peak shaving, power 1 | — | — | — | no | n/a (inherited) | (0) | HMI trace | [grid-power](topics/grid-power.md) |
-| HR 207 | PeakShavingStartSOC1 | Grid peak shaving, start SOC 1 | — | — | — | no | n/a (inherited) | Modbus 11-100 (0) | HMI trace | [grid-power](topics/grid-power.md) |
-| HR 208 | PeakShavingStartVolt1 | Grid peak shaving, start voltage 1 | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) | HMI trace | [grid-power](topics/grid-power.md) |
+| HR 206 | PeakShavingPower1 | Grid peak shaving, power 1 | — | — | — | no | n/a (inherited) | Modbus 0-255 (0) | HMI trace | [grid-power](topics/grid-power.md) |
+| HR 207 | PeakShavingStartSOC1 | Grid peak shaving, start SOC 1 | — | — | — | no | n/a (inherited) | Modbus 11-100 (50) | HMI trace | [grid-power](topics/grid-power.md) |
+| HR 208 | PeakShavingStartVolt1 | Grid peak shaving, start voltage 1 | — | — | — | no | n/a (inherited) | Modbus 400-590 (520) | HMI trace | [grid-power](topics/grid-power.md) |
 | HR 209 b0-7 | PeakShavingT1StartHour | Peak shaving window 1 start, hour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) | HMI trace | [grid-power](topics/grid-power.md) |
 | HR 209 b8-15 | PeakShavingT1StartMinute | Peak shaving window 1 start, minute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) | HMI trace | [grid-power](topics/grid-power.md) |
 | HR 210 b0-7 | PeakShavingT1EndHour | Peak shaving window 1 end, hour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) | HMI trace | [grid-power](topics/grid-power.md) |
@@ -445,17 +445,17 @@ Not covered yet:
 | HR 211 b8-15 | PeakShavingT2StartMinute | Peak shaving window 2 start, minute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) | HMI trace | [grid-power](topics/grid-power.md) |
 | HR 212 b0-7 | PeakShavingT2EndHour | Peak shaving window 2 end, hour | — | — | — | no | n/a (inherited) | Modbus 0-23 (0) | HMI trace | [grid-power](topics/grid-power.md) |
 | HR 212 b8-15 | PeakShavingT2EndMinute | Peak shaving window 2 end, minute | — | — | — | no | n/a (inherited) | Modbus 0-59 (0) | HMI trace | [grid-power](topics/grid-power.md) |
-| HR 213 | SmartLoadStartVolt | Smart load start voltage | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
-| HR 214 | SmartLoadEndVolt | Smart load end voltage | — | — | — | no | n/a (inherited) | (0) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
-| HR 215 | SmartLoadStartSOC | Smart load start SOC | — | — | — | no | n/a (inherited) | Modbus 5-100 (0) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
-| HR 216 | SmartLoadEndSOC | Smart load end SOC | — | — | — | no | n/a (inherited) | (0) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
-| HR 217 | SmartLoadStartPVPower | Smart load start PV power | — | — | — | no | n/a (inherited) | Modbus 0-255 (0) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
-| HR 218 | PeakShavingStartSOC2 | Grid peak shaving, start SOC 2 | — | — | — | no | n/a (inherited) | Modbus 11-100 (0) | HMI trace | [grid-power](topics/grid-power.md) |
-| HR 219 | PeakShavingStartVolt2 | Grid peak shaving, start voltage 2 | — | — | — | no | n/a (inherited) | Modbus 400-590 (0) | HMI trace | [grid-power](topics/grid-power.md) |
-| HR 220 | ACCoupleStartSOC | AC couple start SOC | — | — | — | no | n/a (inherited) | (0) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
-| HR 221 | ACCoupleEndSOC | AC couple end SOC | — | — | — | no | n/a (inherited) | Modbus 0-100 (0) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
-| HR 222 | ACCoupleStartVolt | AC couple start voltage | — | — | — | no | n/a (inherited) | (0) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
-| HR 223 | ACCoupleEndVolt | AC couple end voltage | — | — | — | no | n/a (inherited) | Modbus 0-590 (0) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
+| HR 213 | SmartLoadStartVolt | Smart load start voltage | — | — | — | no | n/a (inherited) | Modbus 400-590 (540) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
+| HR 214 | SmartLoadEndVolt | Smart load end voltage | — | — | — | no | n/a (inherited) | Modbus 400-570 (480) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
+| HR 215 | SmartLoadStartSOC | Smart load start SOC | — | — | — | no | n/a (inherited) | Modbus 5-100 (90) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
+| HR 216 | SmartLoadEndSOC | Smart load end SOC | — | — | — | no | n/a (inherited) | Modbus 0-95 (60) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
+| HR 217 | SmartLoadStartPVPower | Smart load start PV power | — | — | — | no | n/a (inherited) | Modbus 0-255 (5) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
+| HR 218 | PeakShavingStartSOC2 | Grid peak shaving, start SOC 2 | — | — | — | no | n/a (inherited) | Modbus 11-100 (50) | HMI trace | [grid-power](topics/grid-power.md) |
+| HR 219 | PeakShavingStartVolt2 | Grid peak shaving, start voltage 2 | — | — | — | no | n/a (inherited) | Modbus 400-590 (520) | HMI trace | [grid-power](topics/grid-power.md) |
+| HR 220 | ACCoupleStartSOC | AC couple start SOC | — | — | — | no | n/a (inherited) | Modbus 0-99 (50) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
+| HR 221 | ACCoupleEndSOC | AC couple end SOC | — | — | — | no | n/a (inherited) | Modbus 0-100 (90) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
+| HR 222 | ACCoupleStartVolt | AC couple start voltage | — | — | — | no | n/a (inherited) | Modbus 400-589 (500) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
+| HR 223 | ACCoupleEndVolt | AC couple end voltage | — | — | — | no | n/a (inherited) | Modbus 0-590 (540) | HMI trace | [ac-couple-smart-load](topics/ac-couple-smart-load.md) |
 | HR 224 b0 | GenSOCVoltEnable | Generator start by SOC or voltage | bool | 1 | 0 | no | high | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 225 | GenRemoteStart | Generator remote start | bool | 1 | 0 | no | high | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 226 | GenWarmUpTime | Generator warm-up time | s | 1 | 0 | no | high | Modbus 30-600; Monitor Center 30-600; EG4 Connect 30-600 (120) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
@@ -518,9 +518,9 @@ Not covered yet:
 | HR 609 | HoldWord609 | Unknown switch 609 | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 610 | BMSChgTaperEn | Taper charging near the BMS limit | — | — | — | no | n/a (not served) | — | firmware trace | [diagnostics](topics/diagnostics.md) |
 | HR 2000-2001 | — | unnamed | — | — | — | no | — | — | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 2002 | SmartPortMode_alias | Smart port modes (second address) | bits | 1 | 0 | no | high | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 2002 | SmartPortMode_alias | Smart port modes (second address) | bits | 1 | 0 | no | high | Modbus 0-255 (0) | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2003-2097 | SmartPort_alias | Smart port settings (second address) | — | — | — | no | medium | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
-| HR 2098 | SmartPort_alias | Smart port settings (second address) | — | — | — | no | n/a (inherited) | — | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
+| HR 2098 | SmartPort_alias | Smart port settings (second address) | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2099 | BusbarRating_alias | Second address of HR 321 | A | 1 | 0 | no | high | Modbus 50-5000 (240) | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2100 | RestartRequest_alias | Second address of HR 320 | bool | 1 | 0 | no | low | Modbus 0-1 | black-box test | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |
 | HR 2101 b0 | BusbarProtectionEn | Busbar (NEC) protection enable | bool | 1 | 0 | no | medium | Modbus 0-1 (0) | firmware trace | [gridboss-smart-ports](topics/gridboss-smart-ports.md) |

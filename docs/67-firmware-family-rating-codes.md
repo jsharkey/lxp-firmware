@@ -118,8 +118,10 @@ letter there (it reports `ceaa`). Rating defaults were traced via
 - Per-size defaults for HR 101/102 and the top of HR 168/198 (AC- and
   generator-charge current): 7.5 kW → 180 A, 10 kW → 230 A, 12/12.6/15 kW →
   250 A, 14 kW → 270 A.
-- But the firmware **accepts the same HR 101/102 range at every size**, so a
-  7.5 kW unit will take 250 A — the rating sets the default, not the limit.
+- **Correction (2026-12):** this page said that the firmware accepts the same HR 101/102
+  range at every size. That holds up to App 0x06 (250 A). On 0x07 the limit follows the
+  rating too, once the periodic recalculation has run: a 7.5 kW unit refuses more than
+  180 A ([docs/78](78-setting-dependencies.md)).
 - HR 168/198 have an apparent overflow that lets very large values through
   (e.g. ~6554-6803 on a 12 kW unit).
 

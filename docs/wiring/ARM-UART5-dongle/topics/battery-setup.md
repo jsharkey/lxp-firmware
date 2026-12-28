@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 99, 144, 149, 228; 18kPV HR 99, 101-102, 134-135, 144, 204, 227-228; 6000XP HR 99-102, 133, 144, 147, 149, 204, 227-228.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 99, 101-102, 144, 149, 228; 18kPV HR 99-102, 134-135, 144, 204, 227-228; 6000XP HR 99-102, 133, 144, 147, 149, 204, 227-228.
 
 **Also on this subject:**
 
@@ -21,8 +21,8 @@
 |---|---|---|---|---|
 | HR 99 | ChargeVoltRef | Charge voltage | The lead-acid charge (absorb) voltage. **12000XP:** It also caps the charge voltage that a lithium battery asks for (IR 83). Choosing lead-acid sets it to 56.4 V. Before App 0x07 the minimum is 50.0 V. | HMI trace |
 | HR 100 | CutVoltForDischg | Off-grid discharge cut-off voltage | Off grid, the battery stops discharging at this voltage. It counts only when discharge is controlled by voltage. | HMI trace |
-| HR 101 | ChargeCurr | Charge current limit | The most battery charging current, for lithium and lead-acid. **12000XP:** With a shared battery, the master's value is for the whole system. **18kPV:** Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000. **6000XP:** Up to 125 A on rating codes 6 and 7 (HR 0 bits 5-7), and up to 3520 A in parallel. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
-| HR 102 | DischgCurr | Discharge current limit | The most battery discharging current. **12000XP:** With a shared battery, the master's value is for the whole system. **18kPV:** Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000. **6000XP:** EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused on rating codes 1-5. Codes 6 and 7 accept 140 A, and a parallel system up to 3520 A. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
+| HR 101 | ChargeCurr | Charge current limit | The most battery charging current, for lithium and lead-acid. **12000XP:** With a shared battery, the master's value is for the whole system. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. **18kPV:** Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000. **6000XP:** Up to 125 A on rating codes 6 and 7 (HR 0 bits 5-7), and up to 3520 A in parallel. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
+| HR 102 | DischgCurr | Discharge current limit | The most battery discharging current. **12000XP:** With a shared battery, the master's value is for the whole system. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. **18kPV:** Up to App 0x1C the highest value follows the rating (250 only at 12 kW). From 0x1E it is 4000. **6000XP:** EG4's Monitor Center scripts also give 140 A, but a write above 110 is refused on rating codes 1-5. Codes 6 and 7 accept 140 A, and a parallel system up to 3520 A. **XR 60:** The inverter and battery limits are far below the write range. | HMI trace |
 | HR 106 | TemprLowerLimitDischg | Discharge temperature, lowest | The lowest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Discharging stops below it and is allowed again 5 °C above. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 107 | TemprUpperLimitDischg | Discharge temperature, highest | The highest battery temperature for discharging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Discharging stops above it and is allowed again 5 °C below. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 108 | TemprLowerLimitChg | Charge temperature, lowest | The lowest battery temperature for charging. It is for lead-acid batteries, by the Modbus PDF. **18kPV:** Acts only with lead-acid, HR 1 bit 3 clear and HR 0 bits 0-4 = 2 or 3 (Australia, New Zealand), so not on a US unit. Charging stops below it and is allowed again 5 °C above. **XR 60:** The firmware compares it with a temperature, with a margin of 5 °C. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -33,7 +33,7 @@
 | HR 133 b8-15 | BatCellParaNum | Cells in parallel | The number of battery cells in parallel. **12000XP:** Stored and range-checked, but nothing uses it. **18kPV:** Stored, but its value changes nothing. Writing the register still rewrites HR 99 and 100 from the low byte. **6000XP:** Setting 03 shows it as BAT PAR after the capacity, only for lithium types 30 and 31 (no battery communication). The inverter multiplies the capacity by it when it counts the state of charge itself. **XR 60:** Its value changes neither HR 99 nor 100, and no other use was found. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 134 | UVFDerateStartPoint | Under-frequency response, start | Below this grid frequency the inverter changes its power. **18kPV:** ⚠️ From App 0x25 the unit is 0.001 Hz, not 0.01 Hz, and the range 0-60000. **XR 60:** Needs HR 21 bit 1. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 135 | UVFDerateEndPoint | Under-frequency response, end | The grid frequency at which that change is complete. **XR 60:** For grid type 8: full output at this frequency. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 136 | OVFDerateRatio | Frequency derating, slope | How steeply the power follows the frequency. The Modbus PDF names it over-frequency but describes under-frequency. **XR 60:** 20 is a 5 % droop. The Modbus PDF says per Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 136 | OVFDerateRatio | Frequency derating, slope | How steeply the power follows the frequency. The Modbus PDF names it over-frequency but describes under-frequency. **18kPV:** Run on the DSP: % of rated power per 0.6 Hz, so 40 takes away 66.7 % per Hz. The Modbus PDF says per Hz. **XR 60:** 20 is a 5 % droop. The Modbus PDF says per Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 137 | SpecLoadCompensate | Special-load compensation, limit | The most power of the special-load compensation, by the Modbus PDF. **XR 60:** Read-only here: an averaged analog input, not this setting. **12000XP/6000XP/GridBOSS:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 144 | FloatChargeVolt | Float voltage | The lead-acid float voltage. **12000XP:** Refused unless the battery type is lead-acid. Before App 0x07 the minimum is 50.0 V. **18kPV:** From 48.0 V from App 0x23. **6000XP:** Refused unless the battery type is lead-acid. | HMI trace |
 | HR 147 | Battery capacity | Battery capacity (setting) | The capacity of a battery without BMS communication, such as lead-acid. **12000XP:** It follows the capacity index in HR 0 bits 10-14. Set it directly only when that index is 31, custom. Choosing lead-acid sets 350. **6000XP:** Used only when the capacity index in HR 0 bits 10-14 is 31, custom. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
@@ -99,6 +99,7 @@
 - **HR 149 can't be set to 0.** The manuals say to zero all three for a lithium pack in lead-acid mode, but only HR 150 and
   HR 151 take 0 ([Conflicts](#conflicts-hr-149-151)).
 - **Not served on the 18kPV.**
+- ⚠️ **12000XP and 6000XP: the HR 151 timer never ends equalization** ([docs/31 Q63](../../../31-factory-quirks.md)).
 
 ### HR 132-143 — BatCell params / under-frequency derate / 0.1 % power commands
 
@@ -411,7 +412,7 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 144; Monitor Center 500-590 |
+| HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 144; Monitor Center 500-590 (550) |
 | HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-520; Modbus 400-560; follows HR 169; Monitor Center 400-560; EG4 Connect 400-520 (400) |
 | HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250; Monitor Center 0-4000; EG4 Connect 0-250 |
 | HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 0-250; Modbus 0-250; Monitor Center 0-4000; EG4 Connect 0-250 |
@@ -421,13 +422,13 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 109 | TemprUpperLimitChg | °C | 0.1 (signed) | 1 | no | medium | Modbus 300-32767 (400) |
 | HR 132 b0-7 | BatCellVoltLow | V | 0.1 | 1 | no | medium | Modbus 1-200 (0) |
 | HR 132 b8-15 | BatCellVoltHigh | V | 0.1 | 1 | no | medium | Modbus 1-200 (0) |
-| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 1-200 |
-| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | n/a (unused) | Modbus 1-200 |
-| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 |
-| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 |
-| HR 136 | OVFDerateRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100 |
+| HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 1-200 (0) |
+| HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | n/a (unused) | Modbus 1-200 (0) |
+| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 (4996) |
+| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 (5696) |
+| HR 136 | OVFDerateRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100 (20) |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored |
-| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 99; Monitor Center 500-560 |
+| HR 144 | FloatChargeVolt | V | 0.1 | 1 | yes | very high | Modbus 500-590; follows HR 99; Monitor Center 500-560 (540) |
 | HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |
 | HR 148 | Battery nominal Voltage | — | — | — | no | n/a (not served) | — |
 | HR 149 | EqualizationVolt | — | — | — | no | n/a (not served) | — |
@@ -614,8 +615,8 @@ the same label counts as manual agreement even when the text skips it.
 |---|---|---|---|---|---|---|---|
 | HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | manual 500-590; Modbus 480-590; EG4 Connect 500-590 (574) |
 | HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169; EG4 Connect 400-520 (420) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110; Monitor Center 0-140; EG4 Connect 0-250 (110) |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 10-140; Modbus 0-110; Monitor Center 0-140; EG4 Connect 0-250 (110) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110, 0-3520 parallel; Monitor Center 0-140; EG4 Connect 0-250 (110) |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 10-140; Modbus 0-110, 0-3520 parallel; Monitor Center 0-140; EG4 Connect 0-250 (110) |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (-200) |
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (0) |
@@ -839,9 +840,9 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 132 b8-15 | BatCellVoltHigh | V | 0.1 | 1 | no | medium | Modbus 1-200 (0) |
 | HR 133 b0-7 | BatCellSerialNum | — | 1 | 0 | no | medium | Modbus 1-200 (0) |
 | HR 133 b8-15 | BatCellParaNum | — | 1 | 0 | no | n/a (unused) | Modbus 1-200 (0) |
-| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 (0) |
-| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 (0) |
-| HR 136 | OVFDerateRatio | % of rated power per 0.6 Hz | — | — | no | medium | Modbus 0-100 (0) |
+| HR 134 | UVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 135 (4996) |
+| HR 135 | UVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 0-6000; follows HR 134 (5696) |
+| HR 136 | OVFDerateRatio | % of rated power per 0.6 Hz | — | — | no | medium | Modbus 0-100 (20) |
 | HR 137 | SpecLoadCompensate | W | 1 | 0 | no | low | any value; not stored (0) |
 | HR 144 | FloatChargeVolt | V | 0.1 | 1 | no | high | Modbus 800-1180; follows HR 99; Monitor Center 750-1180 (1000) |
 | HR 147 | Battery capacity | — | — | — | no | n/a (not served) | — |
@@ -999,10 +1000,10 @@ Only HR 227 and 228 are traced on the LCD.
 | HR 100 | CutVoltForDischg | — | — | — | no | n/a (inherited) | Modbus 400-400 (400) |
 | HR 101 | ChargeCurr | — | — | — | no | n/a (inherited) | Modbus 0-104 (104) |
 | HR 102 | DischgCurr | — | — | — | no | n/a (inherited) | Modbus 0-104 (104) |
-| HR 106 | TemprLowerLimitDischg | — | — | — | no | n/a (inherited) | Modbus -32768..100 (0) |
-| HR 107 | TemprUpperLimitDischg | — | — | — | no | n/a (inherited) | Modbus 300-32767 (0) |
+| HR 106 | TemprLowerLimitDischg | — | — | — | no | n/a (inherited) | Modbus -32768..100 (-200) |
+| HR 107 | TemprUpperLimitDischg | — | — | — | no | n/a (inherited) | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | — | — | — | no | n/a (inherited) | Modbus -32768..100 (0) |
-| HR 109 | TemprUpperLimitChg | — | — | — | no | n/a (inherited) | Modbus 300-32767 (0) |
+| HR 109 | TemprUpperLimitChg | — | — | — | no | n/a (inherited) | Modbus 300-32767 (400) |
 | HR 132 b0-7 | BatCellVoltLow | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) |
 | HR 132 b8-15 | BatCellVoltHigh | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) |
 | HR 133 b0-7 | BatCellSerialNum | — | — | — | no | n/a (inherited) | Modbus 0-200 (0) |

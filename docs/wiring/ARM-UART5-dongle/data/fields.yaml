@@ -3122,6 +3122,11 @@ GridCTConnection:
   description: Says that a current transformer measures the grid connection.
   topic: grid-power
   source: HMI trace
+ParaSettingsSync:
+  name: Parallel settings sync
+  description: Sends this unit's settings to the other units of a parallel system. The name is ours.
+  topic: parallel
+  source: firmware trace
 RunWithoutGrid:
   name: Run without grid
   description: For a system with no AC input.
@@ -3129,7 +3134,7 @@ RunWithoutGrid:
   source: HMI trace
 NPEConnectInner:
   name: Neutral-ground bond
-  description: Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals.
+  description: Bonds neutral to ground inside the inverter while it runs off grid. The relay opens as soon as the grid or the generator is connected.
   topic: off-grid-output
   source: HMI trace
 GenQuickChargeStart:
@@ -4155,7 +4160,7 @@ PendingSaveMask:
   source: firmware trace
 SmartPort_alias:
   name: Smart port settings (second address)
-  description: "The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written."
+  description: "The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 checks its limit against HR 252 the wrong way round, so write HR 253 instead."
   topic: gridboss-smart-ports
   source: black-box test
 BusbarRating_alias:

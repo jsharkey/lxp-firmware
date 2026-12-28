@@ -54,6 +54,10 @@
 - **Writing HR 0 rewrites other settings** on the 12000XP and 6000XP. Changing the battery type reloads battery defaults there,
   but no other register on the 18kPV. So write HR 0 and HR 1 [first](../write-order.md).
 - **Battery type 3 is refused on every model.** HR 1 accepts any word.
+- ⚠️ **18kPV, XR 60, GridBOSS: never write HR 0 alone with function `0x10`.** It puts the frame's CRC into HR 1
+  ([docs/31 Q58](../../../31-factory-quirks.md)). Function `0x06` is fine.
+- ⚠️ **6000XP App `0x0A`-`0x0D`: any HR 0 write resets the battery limits**, even with an unchanged value
+  ([docs/31 Q61](../../../31-factory-quirks.md)).
 
 ### HR 2-6 — SN (device serial number)
 
@@ -313,7 +317,7 @@ The Modbus PDF has no HR 0 or HR 1 row, so nothing here can reach very high.
 |---|---|---|---|---|---|---|---|
 | HR 0 | Model (low word) | hex | 1 | 0 | yes | high | (0xc0) |
 | HR 0 b0-4 | GridDefaultSel | enum | — | — | no | high | Modbus 0-20 (0) |
-| HR 0 b5-7 | PowerRatingCode | enum | — | — | no | high | (6) |
+| HR 0 b5-7 | PowerRatingCode | enum | — | — | no | high | Modbus 0-7 (6) |
 | HR 0 b8-9 | BatteryType | enum | — | — | yes | high | LCD 0-2; Modbus 0-2; Monitor Center 0-2 (0) |
 | HR 0 b10-14 | LithiumType | enum | — | — | no | high | Modbus 0-31; Monitor Center 0-3, 5-6, 8, 11, 14, 18-22, 28, 30-31 (0) |
 | HR 0 b10-14 | LeadAcidCapacity | enum | — | — | no | high | Modbus 0-31; Monitor Center 0-31 |

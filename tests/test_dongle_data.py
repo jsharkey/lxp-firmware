@@ -74,6 +74,12 @@ def test_behavior():
     assert set(out["protocol"]["serial_check"]["answers"]) == set(d.MODELS)
 
 
+def test_batteries():
+    assert not d.check_batteries(d.BATTERIES)
+    assert d.check_batteries([e for e in d.BATTERIES if 2 not in e["codes"]])  # a code is missing
+    assert d.check_batteries(d.BATTERIES + d.BATTERIES[:1])  # one is there twice
+
+
 def test_protocol():
     assert not d.check_protocol(d.PROTOCOL)
     assert d.check_protocol({"q": {"question": "?", "answers": {"12000XP": {"open": "why"}}}})  # the other models are missing

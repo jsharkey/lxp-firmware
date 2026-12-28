@@ -18,6 +18,9 @@ The question: when two (up to 16) 12000XPs run in parallel, how do they talk, do
 a slave stop serving or start ignoring its dongle Modbus registers, and does the
 master add up its slaves' values?
 
+> **Added 2026-12:** the 18kPV was run as two whole units, and what every model's registers show in a parallel system or with a
+> GridBOSS is in [`protocol.md`](wiring/ARM-UART5-dongle/generated/protocol.md) (from "In a parallel system, which readings are the group's" on).
+
 ## Short answer
 
 1. **The ARM is not on the parallel bus; the DSP is.** The ARM's CAN1 is the
@@ -92,7 +95,7 @@ on completion it sets `0x2000da3c` bit 8 ("tag 7 seen").
 | frame off | width | → RAM | meaning |
 |---|---|---|---|
 | `+0x15` | u8 | `0x2000d7c4+0` | battery SOC % |
-| `+0x16` | u8 | `+0x13` | battery flags (bit 0 = comm-lost, as `fn_FreedWON` uses it) |
+| `+0x16` | u8 | `+0x13` | battery flags (bit 0 = the sender's battery link is **alive**; while it is 1, a unit without its own battery doesn't raise W000. Corrected 2026-12: this said comm-lost) |
 | `+0x17` | u8 | `+0x12` | battery status (IR 95 byte) |
 | `+0x18` | BE16 | `+4` | charge-voltage ref (IR 83) |
 | `+0x1a` | BE16 | `+6` | discharge cut-off V (IR 84) |
@@ -134,7 +137,7 @@ three-phase U/V/W. Two branches use it:
 - **Lithium** (HR 0 bits 8-9 = 2). If the unit's own CAN BMS link is live
   (`0x2000db3c`/`db43` bit 0), the block is built from its own BMS. Otherwise, if
   paralleled **and** battery-shared (HR 110 bit 3), the relayed image `0x2000d7c4`
-  is copied in whole (`sub_08005130`, 20 bytes, `0x08035cbc`) and the comm-lost bit
+  is copied in whole (`sub_08005130`, 20 bytes, `0x08035cbc`) and the unit's own link bit
   is cleared. This branch does **not** check the role, so a master without its own
   BMS link adopts the relayed image too.
 - **Lead-acid** (bits 8-9 = 1). If paralleled, shared **and** role ≠ 1, the relayed

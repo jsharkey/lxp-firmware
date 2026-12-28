@@ -440,6 +440,8 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   idle but **recovers** once the idle gap is long enough for the flush to fire
   (~10 cycles) ([`docs/44`](44-dongle-modbus-crash-surface.md)). Garbage and
   bad-CRC floods recover immediately (an invalid function byte resyncs at once).
+- **How long (emulated, through the UART interrupt):** the port forgets a cut request after about 0.1 s of silence on the
+  12000XP and 6000XP, and after about 4 to 4.5 s on the 18kPV, XR 60 and GridBOSS.
 - **Our firmware:** the transport layer should resync on the RTU inter-frame
   gap so a partial frame never consumes the next one; verify our `modbus_port.c`
   gap handling does this (it is framing-timeout based, not a 10-cycle counter).
@@ -569,6 +571,8 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   - The LCD's value 0 is the role `2 x 208 master`, which the PDF instead calls "non-parallel". So that role can only be set over the dongle by writing 4.
   - In the same byte, HR 113 (bits 0-1) writes are acknowledged and marked dirty, but the byte is left unchanged.
 - **Our firmware:** on an 18kPV build, accept 0-3 and store them as-is. Don't copy the off-by-mask acceptance of 4.
+- **Corrected 2026-12:** 4 isn't an accident of the mask. From App 0x16 a stored 0 is read back as 4, also when the LCD set it, so 4 is
+  simply the dongle's number for `2 x 208 master`. Before 0x16, 4 is refused and the role reads 0. Every version from 0A to 2A was run.
 - **Status:** emulated on App 1B; not checked on a unit. HR 113 writes were re-tested with the role seeded to 1, 2 and 3: they are acknowledged and ignored in every role.
 
 ## Q19 — 18kPV write gates: HR 1 bit 3 (grid standard/type) and peak-shaving enable
@@ -660,7 +664,8 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   (docs/39 T06b).
 - **Our firmware:** an 18kPV build needs the override to match the LCD and the LEDs. The 12000XP build
   keeps the pass-through.
-- **Status:** static trace; not emulated end to end (the frame task blocks on its UART).
+- **Status:** confirmed in emulation, end to end: with the DSP's port silent, the frame task itself ran 101 empty passes of 30 ms, then set IR 60 bit 0 and IR 0 = 1.
+  App `0x2A` and the XR 60 (App `0x07`) do the same. The DSP's measurements keep their last values; the powers read 0.
 
 ## Q23 — 12000XP IR 22 splices a second status byte into ExitReason2's low nibble
 
@@ -1040,3 +1045,682 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** the same write frames on App `0x1C` and all three `0x1E` builds in emulation.
 - **Verdict:** likely deliberate as a lock, but the reply misleads a client. Read these registers back after a write.
 - **Status:** confirmed in emulation; no real-unit check. The code depends on the serial number; how it is made wasn't worked out. See [docs/69](69-registers-by-firmware.md).
+
+## Q51 — GridBOSS HR 2032 checks its limit the wrong way round
+
+- **What:** HR 2032 is the second address of HR 253, the AC couple stop voltage of smart port 4. It takes only values *below* HR 252, the start voltage, and stores them. HR 253 itself wants at least 2.0 V *above* HR 252.
+- **Expected:** the same rule at both addresses, as for ports 1-3 (HR 2026, 2028, 2030).
+- **Evidence:** writes on all four images in emulation; the write handler is at `0x0800EDC0` on `IAAB-16xx_20250925_APP_preENC`. With HR 252 at 50.0 V, HR 2032 takes 40.0-49.9 V (on App `0x11` from 0) and HR 253 then reads the wrong value.
+- **Verdict:** a bug. A client must write HR 253. EG4 Connect uses the second addresses, so it can't set a sensible stop voltage for port 4 (inferred, not tried).
+- **Status:** confirmed in emulation; no real-unit check. See [docs/78](78-setting-dependencies.md).
+
+## Q52 — 12000XP and 6000XP current limits overflow and take very large values
+
+- **What:** HR 101, 102 and 168 take values from 32768 up: with a limit of 250 A also 32768-33018. In a parallel system HR 101 and 102 also take 6554-16627 and 32768-55948.
+- **Expected:** exception 3 for anything above the limit.
+- **Evidence:** all windows measured on every image in emulation; 6000XP App `0x0A` and `0x0B` don't have it. The bands fit a check that multiplies the value by 10 in 16 bits (inferred).
+- **Verdict:** a bug. A client must check the limit itself. What the unit then does with such a current wasn't run.
+- **Status:** confirmed in emulation; no real-unit check. See [docs/78](78-setting-dependencies.md).
+
+## Q53 — A generator run behind a GridBOSS leaves the grid frequency limits at 45/65 Hz
+
+- **What:** with GridBOSS enable on (HR 226 bit 10), the App writes 45.00/65.00 Hz to HR 27/28, 42/43, 46/47 and 50/51, and 100 to HR 67, when the DSP starts to report the generator as the
+  source. Nothing puts the old values back when the generator stops. No Modbus write is involved, and there is no warning.
+- **Versions:** 18kPV App `0x1E`-`0x2A` and XR 60 App `0x06` and `0x07`. Not 18kPV App `0x0A`-`0x1C`.
+- **Expected:** the limits from before the generator run, once back on the grid. The wide window while the generator runs looks intended.
+- **Evidence:** emulated on all of these images (parser at `0x08010bf8` on App `0x2A`, `0x080152a8` on `0x1E`, `0x080197b0` on XR 60 `0x07`). End to end with App `0x2A` and DSP `0x2B`, from the
+  GridBOSS CAN frame to the trip routine `0x896c9`: before, 55 and 63 Hz trip on the third call; afterwards, back on the grid, 55-64 Hz don't trip in 1500 calls. HR 226 bit 10 was set in RAM for the test.
+- **Persistence:** the change itself isn't saved, but the next saved setting in the same block saves it too (tried with HR 64). A power cycle before that probably undoes it (inferred).
+- **Recovery:** write the eight limits again, set HR 91 to 50 and back to 60, or HR 11 = 2 (factory defaults). Writing HR 91 = 60 over 60, or clearing HR 226 bit 10, doesn't help.
+- **Verdict:** a bug. A client should check the eight limits after a generator run. Our firmware should restore them.
+- **Status:** confirmed in emulation; no real-unit check. The safety CPU may have limits of its own; its firmware isn't available.
+
+## Q54 — Micro-grid on and off again leaves the grid frequency limits open and anti-islanding off
+
+- **What:** setting HR 110 bit 2 overwrites the eight frequency limits with 45.00/65.00 Hz (known, [Q27](#q27--cross-register-hr-write-rules-one-sided-checks-silent-rewrites-a-region-lock)).
+  Clearing the bit doesn't bring them back. HR 21 bits 2, 4 (anti-islanding) and 15 are cleared too, and stay cleared: at the write on 18kPV App `0x0A`-`0x17` and GridBOSS, where bit 13 (GFCI)
+  goes as well, and at the next start with the bit on from 18kPV App `0x18` and on the XR 60.
+- **Versions:** all 18kPV, XR 60 and GridBOSS images.
+- **Expected:** the limits and switches from before.
+- **Evidence:** emulated on every image; the full on, restart, off, restart sequence on 18kPV App `0x1B`, `0x1C`, `0x25`, `0x2A` and XR 60 App `0x07`: HR 21 goes from `0xf255` to `0x7241`. With XR 60 App `0x07`
+  and DSP `0x09`, 46-64 Hz then doesn't trip.
+- **Recovery:** HR 11 = 2, or rewrite the limits and HR 21. From 18kPV App `0x18` and on the XR 60, HR 91 to 50 and back also restores the limits, but not HR 21.
+- **Verdict:** a bug.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q55 — GridBOSS link lost during an outage leaves the inverter's grid trips off
+
+- **What:** while a GridBOSS reports off-grid, the DSP skips its own grid voltage, frequency and grid-loss trips. If the CAN link is then lost, the flag for this (`0x11ec5` bit 6) stays set, so the trips stay off
+  until a GridBOSS frame clears it. With HR 226 bit 10 off (the default) the XR 60 gives no warning.
+- **Versions:** 18kPV DSP `0x1E`-`0x2B` and XR 60 DSP `0x08` and `0x09`. Not 18kPV DSP `0x1C` and older.
+- **Expected:** a lost link clears the flag along with the others.
+- **Evidence:** the clean-up at `0x989a9` (18kPV DSP `0x2B`) masks out other flags but not this one. Emulated on 18kPV `0x2B` and XR 60 `0x09`: 50 V, 300 V, 55 Hz and 65 Hz trip normally and never trip with the
+  flag stuck. The other versions have the same code pattern (static).
+- **Limits:** the GridBOSS's own grid checks still open its relay, and in emulation (App `0x16`) it closes the grid relay only onto a dead bus. The inverter still checks the grid before it connects. That it can run
+  on-grid with the flag stuck is inferred. With HR 226 bit 10 on, the XR 60 stays off-grid and warns.
+- **Verdict:** a bug.
+- **Status:** the lost trips are confirmed in emulation; no real-unit check.
+
+## Q56 — A failed GFCI self-test turns leakage protection off until restart
+
+- **What:** if the leakage-sensor self-test before connecting fails, the DSP marks the test as done, sets an internal fault bit and skips the leakage check from then on. The inverter can still connect. The only trace
+  is in IR 6 (bit 0 on the 18kPV, the low byte on the XR 60); IR 60-63 show nothing.
+- **Versions:** 18kPV DSP `0x1C` and `0x2B`, XR 60 DSP `0x08` and `0x09`; probably 18kPV `0x26`. Other 18kPV versions weren't checked.
+- **Expected:** a fault that keeps the inverter from connecting.
+- **Evidence:** emulated on 18kPV `0x2B` (`FUN_0008ce36`) and XR 60 `0x09` (`0x8caab`). With the same large leakage, the `0x2B` trips on the first check after a passed test and never in 200 checks after a
+  failed one. 18kPV `0x1C` (`FUN_0008c0d8`) and XR 60 `0x08` are static. Nothing in DSP `0x2B` clears the bit until a restart.
+- **Verdict:** a bug, unless separate hardware or the safety CPU covers it, which can't be seen from here.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q57 — HR 203 takes unlisted grid codes, and the next power cycle then wipes every setting
+
+- **What:** on a non-US unit (HR 1 bit 3 = 0), HR 203 accepts codes past the end of its table. The start-up check rejects the stored code and loads full factory defaults, which are those of a US unit (HR 1 bit 3 = 1,
+  HR 203 = 0).
+- **Versions:** 18kPV App `0x0A` and `0x0D` take 25-35, `0x0E`-`0x26` and XR 60 `0x06`/`0x07` take 26-36, 18kPV `0x27` and `0x2A` take 28-37. App `0x20` couldn't be run. US units refuse these codes. GridBOSS stores
+  them, but its start-up wasn't run.
+- **No way back over Modbus** from 18kPV App `0x1E` and on the XR 60: HR 1 bit 3 is locked there ([Q50](#q50--18kpv-app-0x1e-and-up-acknowledge-writes-to-locked-settings-without-storing-them)), the non-US codes
+  are then refused, and HR 11 = 2 keeps the US setting. It needs the service code. On App `0x1B`, HR 1 bit 3 can be cleared again.
+- **Expected:** exception 3 at the write.
+- **Evidence:** emulated write and cold start on every image above; the attempts to undo it on 18kPV App `0x1B`, `0x25`, `0x2A` and XR 60 `0x07`.
+- **Verdict:** a bug. A client must only write codes that are in the firmware's list.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q58 — Writing HR 0 alone with function 0x10 puts the frame's CRC into HR 1
+
+- **What:** the function `0x10` handler takes HR 0 with a count of 1, but always stores two registers. HR 1 gets the next two bytes of the frame, which are its CRC.
+- **Versions:** all 18kPV, XR 60 and GridBOSS images.
+- **Effect:** on 18kPV App `0x0A`-`0x1C` and GridBOSS, HR 1 bit 3 (US or not) flips about half the time. On App `0x17`-`0x1C` a US unit then gets a 50 Hz table (59.5-60.1 Hz becomes 47.5-51.5 Hz). On `0x17`, `0x1B`
+  and `0x1C` that survives a restart, and writing HR 1 back alone doesn't undo it: write HR 203 and HR 91 again too. From App `0x1E` and on the XR 60 bit 3 is locked, and only bits such as the meter choice change.
+- **Expected:** one register written, or an exception.
+- **Evidence:** emulated on every image with valid frames for 40 serial numbers (handler `0x08020b8e` on App `0x1B`, `0x08047cb8` on `0x2A`, `0x08056880` on XR 60 `0x07`, `0x08016b06` on GridBOSS `0x16`). Writing HR 0
+  and HR 1 together (count 2) is fine.
+- **Verdict:** a bug. A client must use function `0x06`, or a count of 2.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q59 — XR 60 App 0x07 keeps the last battery limits after a BMS silence, and ignores the BMS until reboot
+
+- **What:** with battery brands 0, 2, 6, 8 and 18, about 60 s without a CAN frame makes the App switch to an RS485 BMS, but this version has no RS485 BMS task. The last charge and discharge permissions and limits
+  stay in force, no loss is flagged, and CAN frames from the BMS are ignored until a restart, even ones that forbid charging.
+- **Expected:** permissions cleared after the loss, and the new values taken when the BMS is back, as in App `0x06` and 18kPV App `0x2A`.
+- **Evidence:** emulated (CAN task `08034cf8`): after the silence the DSP is still told 150 A with both permissions; a BMS that comes back with 0 A and both forbidden changes nothing. The 60 s is inferred from the
+  wait time. Brands 1, 3, 14, 17, 19 and 21 are fine.
+- **Limits:** the App's default is brand 3, which is not affected. Which brand real units use wasn't checked. The DSP's own pack voltage limits stay in place (static).
+- **Verdict:** a regression in App `0x07`.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q60 — E025 can't clear below 0 °C
+
+- **What:** once raised, the temperature fault E025 stays on while the hottest sensor is below 0 °C. The clear test compares a signed temperature as unsigned.
+- **Versions:** 18kPV DSP `0x1E`-`0x2B` and XR 60 DSP `0x08` and `0x09`. Not 18kPV DSP `0x1C` and older, the 12000XP or the 6000XP.
+- **Expected:** the signed compare of DSP `0x1C`, which clears at -10 °C.
+- **Evidence:** `FUN_000a14c9` on 18kPV DSP `0x2B`, emulated against `0x1C`: `0x2B` stays on at -10 and -1 °C and clears at 0 °C. A spread of 20 °C between sensors, with the coldest at -5 °C or below, can raise it on the
+  18kPV while PV input is active. Other versions by their code pattern.
+- **Effect:** the inverter probably stays off, backup power included, until it warms up or restarts (static and inferred).
+- **Verdict:** a bug, and a regression at DSP `0x1E`.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q61 — 6000XP App 0x0A-0x0D: any HR 0 write resets the battery limits
+
+- **What:** every write of HR 0, even of the value it already has, loads battery defaults into HR 99, 101, 102, 105, 168 and 198; on `0x0A` and `0x0B` also HR 147, and on `0x0D` also HR 227 and 228. For example, on `0x0D`
+  HR 101 goes from 60 to 125 A, HR 102 from 70 to 140 A and HR 105 from 40 to 15 %.
+- **Expected:** a reset only when the battery type changes, if at all. 6000XP App `0x10` and up and all 12000XP versions leave them alone when the value doesn't change.
+- **Evidence:** emulated on all 6000XP images.
+- **Verdict:** a bug. A client should read these registers before a write to HR 0 and put them back afterwards.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q62 — HR 17 = 1 silently stops arc faults from latching
+
+- **What:** HR 17, which isn't in the Modbus PDF, takes 1 without a lock. The PV arc alarm then never latches, with no sign of it. The setting survives a restart. While it is on, any HR 0 write also loads defaults.
+- **Versions:** 12000XP App `0x03`-`0x07` and 6000XP App `0x0D` and up. 6000XP `0x0A`-`0x0C` still latch.
+- **Evidence:** emulated on all images: arcs of 900 on every channel latch nothing (`FUN_0803d90c` on 12000XP App `0x07`).
+- **Recovery:** HR 17 = 0, or factory defaults (HR 11 bit 1).
+- **Verdict:** probably a service switch. A client must not write HR 17.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q63 — 12000XP and 6000XP lead-acid equalization never ends by its timer
+
+- **What:** the hour counter that HR 151 is compared with never advances, so equalization goes on past the set time.
+- **Versions:** 12000XP App `0x03`-`0x07` and 6000XP App `0x0A`-`0x15`.
+- **Expected:** equalization ends after HR 151 hours.
+- **Evidence:** `FUN_08034158` on 12000XP App `0x07` counts an hour after 18000 passes of a sub-counter (`0x2000dae6`) that is only ever set to 0. Emulated on 12000XP `0x07` and 6000XP `0x15`: with HR 151 = 1 the stage
+  is still on after what would be 3 hours.
+- **What does end it:** HR 151 = 0, charging stopping (such as at night), a high load, or a restart. The voltage is still held at HR 149. HR 151 = 0 is the default, so only those who turned it on are affected.
+- **Verdict:** a bug.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q64 — The anti-islanding disturbance can fade to nothing on a noisy grid
+
+- **What:** from the fifth frequency event of a grid session, each event lowers the ceiling of the active anti-islanding disturbance by one. Only a DSP start sets it back to 200. At 0 there is no disturbance, while HR 21
+  bit 4 still reads on.
+- **Versions:** 18kPV DSP `0x09`-`0x2B`, XR 60 DSP `0x08` and `0x09`.
+- **Expected:** the ceiling recovers once the grid is quiet, or on a new connection.
+- **Evidence:** the decrement at `0x83095` and the only reset, in the start-up code, on 18kPV DSP `0x2B`. Emulated there with a very noisy grid: 0 after about 3400 cycles, with the inverter state held by hand. 600 clean
+  cycles and HR 21 bit 4 off and on don't restore it. Other versions by their code pattern.
+- **Limits:** voltage and frequency trips still work. Lowering the disturbance may be meant to avoid nuisance trips.
+- **Verdict:** the missing recovery is probably a bug.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q65 — 12000XP E020 (LOAD connection fault) can never fire
+
+- **What:** the DSP check for a source wired to the LOAD terminals reports "done" and "passed" without looking.
+- **Versions:** 12000XP DSP `0x03`-`0x09`. The 6000XP's check works.
+- **Expected:** E020, as the manual lists it.
+- **Evidence:** `FUN_0009d88f` on DSP `0x09`. Emulated: 120 or 240 V on the LOAD terminals in standby raises nothing, where 6000XP DSP `0x15` raises the fault. `0x03`-`0x07` by the same instructions (static).
+- **Effect:** an off-grid start isn't blocked by this check. That the inverter then drives into the other source is inferred, and a check on the ARM side isn't ruled out.
+- **Verdict:** still to decide; it may have been taken out on purpose.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q66 — 18kPV and XR 60 factory reset turns PV arc-fault detection off
+
+- **What:** HR 11 = 2 clears HR 179 bit 12 on every 18kPV and XR 60 App version but 18kPV `0x25`, which leaves it on for US units.
+- **Expected:** protection on after a reset, or left as it was.
+- **Evidence:** emulated on every archived image of both models, with a US unit: bit set, reset, read back.
+- **Recovery:** set HR 179 bit 12 again; every version takes it over Modbus.
+- **Verdict:** check HR 179 bit 12 after every factory reset.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q67 — 6000XP updated from App 0x0A-0x0C keeps the old arc-detector channels
+
+- **What:** HR 602 picks the PV channels that can raise an arc alarm. Its default is 5 (channels 1 and 3) on App `0x0A`-`0x0C` and 10 (channels 2 and 4) from `0x0D`. An update keeps the stored 5, so an updated unit
+  watches the opposite pair from a new one.
+- **Expected:** the update moves the setting to the new default, if the default was changed to match the hardware.
+- **Evidence:** emulated: settings saved by `0x0C`, then a cold start of `0x0D`, `0x10`, `0x12`, `0x14` and `0x15`. HR 602 stays 5; an arc of 900 on channels 2 and 4 latches nothing, and on 1 and 3 it does. With HR 602 =
+  10 it is the other way round.
+- **Effect:** if the inputs are wired to channels 2 and 4, as the later default suggests, an updated unit misses every arc (inferred). Which channels are wired on a real unit isn't known.
+- **Recovery:** HR 602 = 10 (the new default), or 15 for all four channels. A factory reset (HR 11 bit 1) also sets 10.
+- **Verdict:** probably a bug. Read HR 602 on a 6000XP that was updated from one of these versions.
+- **Status:** confirmed in emulation; no real-unit check. See also [Q20](#q20--afci-pv-arc-cant-be-switched-on-over-modbus-default-mask-watches-ch2ch4-only-hr-180-unchecked-and-signed).
+
+## Q68 — 12000XP and 6000XP battery-voltage calibration (HR 4100) is unlocked and can't be read back
+
+- **What:** a single write to HR 4100, which isn't in the Modbus PDF, sets the gain of the battery-voltage reading. The value written is the true voltage in 0.1 V, and any that puts the gain within about ±10 % is taken.
+  No service code is needed, the register reads 0 afterwards, and the gain survives a restart and a factory reset (HR 11 bit 1).
+- **Versions:** all 12000XP and 6000XP images.
+- **Expected:** a lock, or at least a value that can be read back.
+- **Evidence:** emulated with a reading of 53.0 V: 12000XP App `0x07` takes 47.8-58.3 V and refuses 47.0 and 58.4 V; writing 48.0 V changes the gain from 1024 to 927. In 12000XP DSP `0x09` the gain (`0xac71`, limited to
+  922-1126) scales the battery voltage (`0xa95d`) that the 63 V and 38 V trips compare (static).
+- **Effect:** with the lowest gain the 63 V trip would act at about 70 V, and charging would overshoot in the same proportion (inferred).
+- **Recovery:** write HR 4100 again with the voltage from a meter.
+- **Verdict:** a client must not write HR 4097 and up, and a register scanner must not write there either.
+- **Status:** the write is confirmed in emulation, the DSP side is static; no real-unit check.
+
+## Q69 — 18kPV App 0x1E, 0x1F and 0x20 can't read their own settings backup
+
+- **What:** the App keeps a copy of the settings in its internal flash, for when the main copy in the SPI flash is bad. These versions save it at `0x0807c000` but look for it at `0x0803f800`, which is inside the App.
+- **Expected:** one address for both, as in `0x1C` and older (`0x0803f800`) and `0x21` and newer (`0x0807c000`).
+- **Evidence:** emulated cold start with a good copy at `0x0807c000`: all six images of these versions read only `0x0803f800` and load defaults, and all `0x21` images load the copy. The save address is static (`0x08040082` on
+  `0x1E` and `0x1F`, `0x08025a62` on `0x20`).
+- **Effect:** only when the main copy is bad. The unit then falls back to factory defaults, grid protection included.
+- **Verdict:** a bug, fixed in App `0x21`.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q70 — 18kPV and XR 60 never notice a lost BMS with battery brand 5
+
+- **What:** with brand 5 in HR 0 bits 10-14, the App accepts the battery's CAN frames but has no timeout for them. When they stop, the charge and discharge permissions and the SOC keep their last values and no loss is flagged.
+- **Versions:** 18kPV App `0x1B` and `0x2A`, XR 60 App `0x06` and `0x07`; other 18kPV versions weren't run.
+- **Expected:** permissions cleared, as with brand 1 on all four images.
+- **Evidence:** emulated on those four images: after more than 600 silent waits of the CAN task (about 60 s, inferred) both permissions stay on and the SOC stays at 50 %. When the frames return, the new values are taken.
+- **Verdict:** a bug. The DSP's own battery voltage limits aren't affected.
+- **Status:** confirmed in emulation; no real-unit check. Compare [Q59](#q59--xr-60-app-0x07-keeps-the-last-battery-limits-after-a-bms-silence-and-ignores-the-bms-until-reboot).
+
+## Q71 — 6000XP App 0x12 loses HR 176 and HR 177 at every restart
+
+- **What:** the grid input limit (HR 176) and the generator power limit (HR 177) go back to their maximum, 9.0 kW and 7370 W, at every start.
+- **Expected:** the saved values, as on every other version that has them.
+- **Evidence:** emulated save and cold start on all 6000XP and 12000XP images: HR 176 = 30 and HR 177 = 5000 come back as 90 and 7370 on `0x12` only.
+- **Effect:** a limit set for a small generator or a weak grid connection is silently gone after a restart.
+- **Which units:** only rating codes 1, 6 and 7 (HR 0 bits 5-7). With codes 2-5, the default 4 among them, both values survive (emulated, codes 1-7). HR 176 is also lost with any code when it is 0 or 9990.
+- **Verdict:** a bug, fixed in App `0x14`. On `0x12`, write both again after each restart.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q72 — 18kPV and XR 60: a read inside HR 500-723 starts at 500 or 612, whatever start was asked for
+
+- **What:** in requests with a serial number, a read that starts anywhere in 501-611 is answered with the values from HR 500 on, and one that starts in 613-722 with those from HR 612 on. There is no error.
+  In standard Modbus the start counts for 500-611, but 612-723 (556-723 on 18kPV App `0x1E`) returns what the last reply left in the buffer.
+- **Versions:** 18kPV from App `0x1E`, XR 60 App `0x06` and `0x07`.
+- **Expected:** the values of the registers that were asked for.
+- **Evidence:** emulated on all of these images: each register marked, every start with 1 and 10 registers.
+- **Verdict:** a bug. A client should read 500-611 and 612-723 as whole blocks.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
+
+## Q73 — 18kPV and XR 60: a read that starts at HR 248 gets no reply the first time
+
+- **What:** with HR 1 bits 1-2 = 1 (WattNode meter), a read that starts exactly at HR 248 gets no reply and starts a query to the meter. A later one returns the meter's four values once, or exception 3 if the query failed.
+  A read from HR 247 or lower returns 0 for the same registers and asks nothing.
+- **Versions:** 18kPV App `0x1E` to `0x2A`, XR 60.
+- **Expected:** a reply to every read, and the same value from every start.
+- **Evidence:** emulated on all of these images. The meter's answer was put in RAM; no meter was emulated.
+- **Verdict:** odd on purpose, it seems. A client that counts a missing reply as a lost link shouldn't start a read there.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q74 — 18kPV and XR 60: a read across register 5000 returns the previous reply's data
+
+- **What:** a read that starts below 5000 and runs past it is accepted, and carries whatever the reply buffer held before, also for registers that exist. Input and holding registers alike.
+- **Versions:** 18kPV from App `0x0E`, XR 60 `0x06` and `0x07`. App `0x2A` refuses it when the request has a serial number.
+- **Expected:** exception 3, or the right values.
+- **Evidence:** emulated on all of these images, and on the XR 60 repeated with a second program: after a read of HR 0-39, a read of 10 registers from 4995 returned HR 0-9.
+- **Verdict:** a bug. A client should start a new read at 5000.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q75 — GridBOSS: long input reads come back with a wrong length, or wrong data past 499
+
+- **What:** up to 150 input registers are accepted, but the byte count has only 8 bits, so 150 registers say 44 bytes. On App `0x13` to `0x16` a read that starts below 500 and runs past 499 returns old or shifted data from IR 500 on.
+- **Expected:** exception 3 above 127 registers, and a register's own value from every start. 18kPV App `0x0A` and `0x0D` have no limit at all and wrap the same way.
+- **Evidence:** emulated on all four images, with every start on `0x16`.
+- **Verdict:** a bug. A client should ask for 127 at most and start a new read at IR 500.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q76 — 12000XP and 6000XP: energy totals go on counting after the DSP falls silent
+
+- **What:** the App adds up energy from the last power it got. When the DSP falls silent, the powers stay at their last value and the totals (IR 28-59) go on rising. IR 60 bit 0 is set after 5 s.
+- **Expected:** no counting without data. The 18kPV and XR 60 set the powers to 0 after 3 s, and their totals stop.
+- **Evidence:** emulated: the images' own tasks ran 40 s with every port silent, on App `0x07` (12000XP) and `0x12` (6000XP).
+- **Verdict:** a bug, small in practice, since the unit reports a fault.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
+
+## Q77 — 18kPV, 12000XP, 6000XP: the battery's last SOC and voltage stay for good when the battery falls silent
+
+- **What:** nothing clears IR 4, IR 5 or the battery words in IR 81-84 and 97-106. Only IR 62 bit 0 and IR 95 bits 0-1 (which go to 0) tell, 60 to 70 s after the last frame.
+- **Expected:** a value that says that it isn't known.
+- **Evidence:** emulated: 70 s of the images' own tasks on 18kPV App `0x1B` and `0x2A`, XR 60 `0x07`, 12000XP `0x07`, 6000XP `0x12` and `0x15`. With battery brand 5 on the 18kPV and XR 60 not even the flag comes
+  ([Q70](#q70--18kpv-and-xr-60-never-notice-a-lost-bms-with-battery-brand-5)).
+- **When the SOC does go to 0:** on the XR 60 (Q105), after a restart until the battery's first frame, and on a 12000XP or 6000XP in parallel with
+  *Battery shared* (HR 110 bit 3) on when no other unit sends a battery. An 18kPV slave also goes to 0 some time after its master is gone.
+- **Checked again 2026-12:** the battery lost on every archived App: 12000XP `0x03`-`0x07`, 6000XP `0x0A`-`0x15`, 18kPV `0x0A`-`0x2A`, each a unit alone. All keep SOC and voltage.
+  No DSP ran in it, and no real unit was tried.
+- **Verdict:** a client should treat the SOC as unknown while IR 62 bit 0 is set.
+- **XR 60:** different, see Q105. An earlier run found the same there, but it used battery brand 0, which never notices a loss on that model.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
+
+## Q78 — 18kPV: the frequency slopes HR 136 and HR 193 are per 0.6 Hz, not per Hz
+
+- **What:** HR 136 = 40 takes away 66.7 % of the rated power per Hz, not 40 %. HR 193 works the same way.
+- **Expected:** the unit in the Modbus PDF, % of rated power per Hz. The XR 60 does the same ([docs/61](61-xr60-dsp-emulator.md)).
+- **Evidence:** emulated on DSP `0x1C` and `0x2B`, with the routine run alone.
+- **Verdict:** the PDF's unit is wrong by a factor of 0.6. This is a grid setting; leave it to the installer.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q79 — 12000XP and 6000XP: with an App and DSP that don't match, the DSP loses the battery type
+
+- **What:** the App's settings block carries a format number. A DSP that doesn't know the number takes the battery type (HR 0 bits 8-9) as 0, and its own low battery cut-off and warning stop working. HR 0 still reads back as written.
+- **Versions:** App `0x07` with DSP `0x08`, and App `0x05` or `0x06` with DSP `0x09` (12000XP); App `0x12` or later with DSP `0x11`, and App `0x10` with DSP `0x12` (6000XP).
+- **Expected:** the DSP keeps the last type, or a fault bit shows the mismatch.
+- **Evidence:** emulated: every format number 0-9 into four DSP parsers, with the matching pairs as controls.
+- **Verdict:** real in the code. Whether any unit runs such a pair, as after half an update, isn't known. Update App and DSP together.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q80 — GridBOSS: standard Modbus can't read HR 2101, and returns other data without an error
+
+- **What:** the standard Modbus read handler fills in only HR 0-499 and 4500-4999. For HR 2000-2499 and 4097-4199 it sends what the last reply left in its buffer, with a good CRC. Writes work.
+- **Expected:** the register's value, as with the dongle's framing (with a serial number), or exception 3.
+- **Evidence:** emulated on App `0x11`, `0x13`, `0x14` and `0x16`: HR 2101 read as HR 64 after a read of HR 64, and as HR 7 after a read of HR 7, whether it held 0 or 0x155. The dongle's framing read it right. The handler's code shows the same two ranges.
+- **Verdict:** a bug. A client that reads HR 2101 this way, changes one bit and writes it back also overwrites the other ports' bits and the busbar protection bit. lxp-esphome did so up to 1.11.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q81 — 12000XP and 6000XP: the dongle port changes between two framings by itself
+
+- **What:** the port starts in the dongle's framing. After three standard requests in a row without a reply, it answers only standard Modbus. Five requests in a row with a bad CRC, or in the dongle's framing, change it back. Requests less than about 0.1 s apart don't count.
+- **Expected:** both framings at any time, as on the other models.
+- **Evidence:** emulated on App `0x07` (12000XP) and `0x12` (6000XP), `tools/wirelab/modbus_probe.py`.
+- **Verdict:** intended, but a standard client loses its first three requests after every restart.
+- **Status:** confirmed in emulation; no real-unit check. Older App versions weren't run.
+
+## Q82 — 12000XP and 6000XP: a refused write in standard Modbus gets a malformed exception
+
+- **What:** the reply has the 2-byte register before the exception code: 7 bytes instead of 5. Refused reads have the right form.
+- **Expected:** address, function + 0x80, code, CRC.
+- **Evidence:** emulated: HR 64 = 251 gets `01 86 00 40 03` and the CRC.
+- **Verdict:** a bug. A normal client sees a bad CRC and a timeout instead of a refusal.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q83 — All inverters: a refused multiple write (0x10) can be stored in part
+
+- **What:** the 12000XP and 6000XP store the registers before the refused one. The others keep the clock bytes before the bad one. In standard Modbus, 18kPV App `0x2A` and the XR 60 store every other value. With a wrong byte count the 18kPV, XR 60 and GridBOSS report exception 3 but set the clock all the same. On the 12000XP and 6000XP, a register count above the data takes the CRC bytes as values.
+- **Expected:** all or nothing.
+- **Evidence:** emulated on six images.
+- **Verdict:** a bug. After an exception, read the registers back.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q84 — GridBOSS acknowledges writes to numbers that have no register
+
+- **What:** HR 400, 499, 3000 and 65535 get a normal reply.
+- **Expected:** exception 3, as on the 18kPV and XR 60.
+- **Evidence:** emulated on App `0x16`. In the same run a value out of range in HR 64 was refused.
+- **Verdict:** a bug. A reply proves nothing here; read the register back.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q85 — 12000XP and 6000XP: the Green function works at a few watts, not at 60 W
+
+- **What:** with HR 110 b14 on and no grid, the output goes off after 10 s under 2.5 W (12000XP) or 1.0 W (6000XP). It then comes on for 0.2 s every 3 s to look for a load.
+- **Expected:** 60 W for 10 minutes, by the 6000XP manual.
+- **Evidence:** emulated on DSP `0x09` and `0x12`. Never with the bit off or on grid. The watts assume 0.1 W per count.
+- **Verdict:** the manual doesn't match the firmware. A few LED lamps keep the output on.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q86 — Neutral-ground bond, HR 226 b4: dynamic, not static
+
+- **What:** the relay output closes only while the inverter makes its own supply, and opens when the grid relay closes, or on the 12000XP and 6000XP the generator relay. Only the parallel master does it. On the 18kPV it needs DSP `0x17` and a board with the strap for it.
+- **Expected:** a static bond, by the 12000XP manual.
+- **Evidence:** emulated on 12000XP DSP `0x09`, 6000XP `0x12` and 18kPV `0x1C`. That the pin drives the bond relay is inferred from the setting and its logic.
+- **Verdict:** the manual doesn't match. Have an electrician decide on the setting; don't rely on this note for safety.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q87 — SOH and capacity mislead with lead-acid
+
+- **What:** with lead-acid the 12000XP and 6000XP read SOH as 0 %. On the 18kPV SOH and IR 97 are 0 or the last lithium battery's values until a restart, and the set capacity (HR 204) isn't served there.
+- **Expected:** no value, and the capacity that was set, as in IR 97 of the 12000XP.
+- **Evidence:** emulated: the App's battery task with each battery type, on 12000XP App `0x07`, 6000XP `0x12` and 18kPV `0x1B`.
+- **Verdict:** a client should show SOH only with a lithium battery.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q88 — 18kPV App 0x1B: the default of HR 61 gives no reactive power
+
+- **What:** the DSP uses HR 61 only from 1 to 80. The factory value is 100, so HR 59 = 4 or 5 gives 0 var until HR 61 is written.
+- **Expected:** some reactive power, or a default in range.
+- **Evidence:** emulated: 40 gives 4800 var on a 12 kW unit; 100 and 0 give 0.
+- **Verdict:** a bug in the defaults.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q89 — 18kPV Charge last: the battery may get no PV all day
+
+- **What:** with HR 110 b4 on, PV goes to the house and then to the grid. The battery gets some only once the output is within about 50 W of its limit.
+- **Expected:** the battery charges once loads are served.
+- **Evidence:** emulated on App `0x1B` with DSP `0x1C`: 0 W allowed at 11.9 of 12 kW, all at 11.96.
+- **Verdict:** as designed, but on a day that never reaches the limit the battery gets no PV.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q90 — 18kPV: house load and AC-coupled power freeze while the inverter's screen shows a settings page
+
+- **Area:** IR 114 and IR 153; IR 170 with AC coupling on (HR 179 bit 11).
+- **Observed:** they are worked out by the code that fills the inverter's own screen, and only for certain pages (6, 8, 12-16, 35, 48, 49). On any other page they keep the last value; IR 27 beside them stays live.
+- **Expected:** the same value whatever the screen shows.
+- **Evidence:** emulated, App `0x0D`, `0x0E`, `0x1B`, `0x2A` (page 8 not on `0x0D`), all tasks running, pages 0-63 (`lcdpages.py`).
+- **Verdict:** real in the code. How long a real screen stays on a settings page isn't known.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q91 — 18kPV: a 0 written to the GridBOSS bit comes back on
+
+- **Area:** HR 226 bit 10, HR 110 bit 15.
+- **Observed:** while the DSP (0x1D or later) reports a GridBOSS, the App sets HR 226 bit 10 and clears HR 110 bit 15. A write of 0 is acknowledged and undone within a second.
+- **Expected:** a refusal, or the value as written.
+- **Evidence:** emulated on App `0x1E` and `0x2A` (`settings.py dspwrites`); not on `0x1C`, nor with DSP `0x1C`.
+- **Verdict:** probably meant as automatic detection.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q92 — 18kPV: the clash check of HR 233 bits 13-15 looks at the wrong field
+
+- **Area:** HR 233 bits 13-15 and bits 4-7, App `0x1E`.
+- **Observed:** while the DSP reports a port in use, 1 or 2 in bits 13-15 is refused, but taken if bits 4-7 already hold the same number.
+- **Expected:** the new value compared with the old bits 13-15.
+- **Evidence:** emulated with the port word put in RAM (`settings.py port`).
+- **Verdict:** likely a slip. App `0x2A` refuses none of these values with the same port words.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q93 — 18kPV: the arc board's channel 3 and 4 maxima have their bytes swapped
+
+- **Area:** IR 151, 152 on App `0x25` and `0x26`; IR 140-143 and 149-152 on `0x0A`.
+- **Observed:** 13 from the board reads 3328 (`0x0D00`).
+- **Expected:** the byte order of the other registers.
+- **Evidence:** emulated with a made-up arc board that answers with a valid CRC (`afci.py`).
+- **Verdict:** real in the code; a client has to swap them on these versions.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q94 — 18kPV: the arc threshold HR 180 has no effect on App 0x25 and 0x26
+
+- **Area:** HR 180, IR 62 bit 2 (W002).
+- **Observed:** the arc words are compared with HR 180 and flags are set, but nothing reads the flags. W002 never comes.
+- **Expected:** the warning, as on App `0x0A`.
+- **Evidence:** emulated (`afci2.py`, `bitfuzz.py`); that the flags have no reader was read.
+- **Verdict:** the board or the DSP may act on its own; that isn't covered here. Don't rely on HR 180 on these versions.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q95 — 18kPV App 0x27: a lost arc board isn't reported
+
+- **Area:** IR 6 bit 7, IR 62 bit 1.
+- **Observed:** `0x25`, `0x26` and `0x2A` report a board that doesn't answer; `0x27` doesn't even ask it unless a factory test bit is set.
+- **Expected:** the same report as on the versions around it.
+- **Evidence:** emulated without a board, 45 s (`afci2.py`).
+- **Verdict:** real in the code for the settings tried (HR 1 bit 3 and HR 179 bit 12 on). Why isn't known.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q96 — 12000XP and 6000XP: charging stays off for 10 minutes after its reason has gone
+
+- **Area:** IR 95 bit 0, HR 227, HR 228, CAN 0x35C bit 7. 12000XP App `0x04`, `0x07`; 6000XP App `0x10`, `0x12`, `0x15` (`0x0A` for the battery's stop).
+- **What:** after HR 227 (SOC), HR 228 (voltage), a SOC of 100 or the battery stopped lithium charging, raising HR 227 or a new permit from the battery has no effect for 30000 passes (10 minutes at 50 a second). No register says so.
+- **Expected:** charging allowed again within seconds, or a visible reason.
+- **Evidence:** emulated, `xp_chg_hold.py`; the stop through the tasks, the 10 minutes by calling the battery routine alone. Repeated blind through the tasks on App `0x07` and `0x12`: 611-613 s after each of the four causes, and a second stop starts the time again.
+- **Verdict:** probably a wanted hold; a surprise for an automation that toggles HR 227.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
+
+## Q97 — 6000XP DSP `0x14`: the connect wait is off by default
+
+- **Area:** HR 23, 24, HR 0 bit 15.
+- **What:** the DSP skips both waits while HR 0 bit 15 is 1, the App's default. With 0 the waits are exact. DSP `0x15` ignores the bit.
+- **Expected:** grid codes 3 and 4 wait HR 23 / 24 seconds whatever bit 15.
+- **Evidence:** emulated, `dsp_wait.py`, from the Modbus write to the DSP's wait routine (run alone).
+- **Verdict:** bug, or a unit variant that bit 15 names; gone in DSP `0x15`.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q98 — 6000XP: App and DSP `0x14` / `0x15` mixed connect without a wait
+
+- **Area:** HR 23, 24.
+- **What:** App `0x12` or `0x14` with DSP `0x15` connects at once the first time and waits over 30 s after a grid loss with 12 s set. App `0x15` with DSP `0x14` (HR 0 b15 = 0) waits HR 24 the first time and not at all after a loss.
+- **Expected:** the settings frame's format number should refuse the pair; both take the same number.
+- **Evidence:** emulated, `dsp_wait.py`, three Apps against two DSPs.
+- **Verdict:** real, only after an incomplete update.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q99 — 6000XP App `0x0B`: IR 88-89 stuck at 0
+
+- **What:** if CAN 0x35C comes before the first 0x359, IR 88, 89 stay 0 for 10 minutes while IR 99, 100 show the battery's warnings.
+- **Expected:** the same as on the versions around it.
+- **Evidence:** emulated, `xp6_hold.py`.
+- **Verdict:** bug, fixed in `0x0C`.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q100 — 6000XP App `0x0A`, `0x0B`: battery current limits ten times too large
+
+- **What:** IR 81, 82 in 0.01 A; 50.0 A reads 5000.
+- **Expected:** 0.1 A as from `0x0C`.
+- **Evidence:** emulated, `bat.py limits`, through the tasks.
+- **Verdict:** a client has to check HR 9.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
+
+## Q101 — GridBOSS App `0x16`: W006 outlives its cause by up to 120 s
+
+- **What:** IR 124 bit 6 is only checked every 120 s. `0x11` to `0x14` clear it at once.
+- **Expected:** the same as on the versions around it.
+- **Evidence:** emulated, `gb_warn.py w006`, through CAN handler and tasks.
+- **Verdict:** harmless delay, but looks like a stuck warning.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q102 — GridBOSS App `0x11`: W015 while the generator is simply off
+
+- **What:** IR 124 bit 15 is on whenever the generator input is outside its limits. From `0x13` only after a generator that was the source has failed.
+- **Expected:** the same as on the versions around it.
+- **Evidence:** emulated, `gb_w015.py`, routines alone.
+- **Verdict:** false warning, fixed in `0x13`.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q103 — XR 60 App `0x07`: rating code 11 still accepts 15.5 kW in HR 66
+
+- **What:** HR 74 and 82 end at 15.0 kW, HR 66 at 15.5.
+- **Expected:** the same as on the versions around it.
+- **Evidence:** emulated, `xr_rating.py`.
+- **Verdict:** a limit that was missed when the rating changed; no effect shown.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q104 — XR 60: the battery voltage reads 0.5 V too high
+
+- **What:** IR 4 is the battery's voltage word plus 5. Without a battery frame it reads 0.5 V.
+- **Expected:** the battery's own value. The 18kPV, 12000XP and 6000XP show it unchanged.
+- **Evidence:** emulated, App `0x07`, brands 0, 1, 2, 3, 20, 21: 1020 gives 1025. The App stores the word times 10 (`0x080325ec`) and serves (stored + 50) ÷ 10, which adds 50 where rounding needs 5. So the word is in 0.1 V.
+- **Verdict:** a bug; subtract 0.5 V, or use IR 107.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
+
+## Q105 — XR 60: SOC and voltage drop to 0 when the battery is lost, unlike the other models
+
+- **What:** 60 s after the last CAN frame IR 5 low, IR 98 and IR 95 go to 0 and IR 4 to 0.5 V, with IR 62 bit 0, for brands 1, 3, 14, 17, 20 and 21. The limits, the SOH and the cells stay. With brands 0 and 2 (Q59) and 5 (Q70) nothing changes.
+- **Expected:** the same on every model. The others keep the last values (Q77).
+- **Evidence:** emulated: real frames, 300 s of silence, frames again; frames going on as control.
+- **Verdict:** a SOC of 0 here can mean "no battery communication": look at IR 62 bit 0.
+- **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.
+
+## Q106 — 18kPV: current and limits ten times higher than on the 12000XP and 6000XP with a Pylontech-protocol battery on RS485
+
+- **What:** with brands 2 and 8 on RS485, the same reply gives IR 98, 81 and 82 ten times the value that the 12000XP and 6000XP give. Above 3276 units the current wraps.
+- **Expected:** the same reading. If the protocol's unit is 0.1 A, as is generally said (not checked), the 18kPV is the one that is wrong.
+- **Evidence:** emulated on `0x1B`, `0x2A`, 12000XP and 6000XP: current -123 gives -1230 and -123; limit 370 gives 3700 and 370.
+- **Verdict:** a bug on one side. What the DSP makes of these limits wasn't checked.
+- **Status:** confirmed in emulation; the unit is open.
+
+## Q107 — 12000XP, 6000XP: a discharge current reads as +643 A with brands 9 and 20
+
+- **What:** the battery's current loses its sign: -12.3 A reads +643.0 A in IR 98.
+- **Expected:** -12.3 A, as with brand 21, whose decoder is otherwise alike.
+- **Evidence:** emulated, both models: the word is divided by 10 as an unsigned number.
+- **Verdict:** a bug. A reading above 327.6 A stands for itself minus 655.4 A.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q108 — 12000XP, 6000XP: the battery voltage is a running sum with brand 23 on RS485
+
+- **What:** IR 4 changes with every reply, although the battery sends the same cells: 12.7 V, 47.1 V, 1.9 V.
+- **Expected:** the sum of the cells.
+- **Evidence:** emulated, both models: the sum isn't cleared between replies.
+- **Verdict:** a bug; on CAN the same brand reads right.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q109 — Three Pylontech-protocol packs on RS485: the discharge limit comes from the charge limit
+
+- **What:** with brand 2 and three packs, IR 82 is three times pack 1's *charge* limit. With two packs it is right. A fourth pack is ignored.
+- **Expected:** the lowest discharge limit times the number of packs, as with two.
+- **Evidence:** emulated, 18kPV `0x1B` and 12000XP: charge 37.0-39.0, discharge 50.0-70.0 (reply units) give 111.0 instead of 150.0. SOC and voltage are the average, current and capacity the sum.
+- **Verdict:** a bug.
+- **Status:** confirmed in emulation; no real-unit check. The reply's status word and packs that drop out weren't varied.
+
+## Q110 — 18kPV, XR 60: a new battery brand shows the old battery's values
+
+- **What:** after a write of HR 0 with another lithium brand, SOC, voltage, current, limits and cells keep the old battery's values until the new one sends its own. Registers that the new protocol never sends keep them for good.
+- **Expected:** 0, as on the 12000XP and 6000XP, which clear everything at once.
+- **Evidence:** emulated: brand 0 to 1, 2, 3, 5, 8, 17, 20, 28 on the 18kPV, brand 3 to 1, 2, 5, 8, 17, 20, 28 on the XR 60, 90 s each.
+- **Verdict:** restart after a change of brand. A restart wasn't part of this run.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q111 — All inverters: one missing kind of battery frame is never noticed
+
+- **What:** when the SOC frame (`0x355`) alone stops, the SOC stays for good without any sign. The same for `0x351`, `0x356` and `0x359`. When it never comes, SOC and SOH read 0 without a sign.
+- **Expected:** a time-out for each frame.
+- **Evidence:** emulated, 90 s, standard set.
+- **Verdict:** a stale SOC can't be told from a steady one here.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q112 — 18kPV: the pack registers stay empty with brand 0
+
+- **What:** the App takes the `0x4xx` pack frames only with brands 1 and 6, and only when the battery's name frame says EG4-LL or HINAESS. With brand 0, Standard, IR 5000-5119 read 0. The XR 60 takes them with 0, 1, 3 and 6; the 12000XP and 6000XP with 0, 1, 2, 6, 8, 10, 16, 17 and 19, without looking at the name.
+- **Expected:** the same packs with every brand that uses the same decoder.
+- **Evidence:** emulated: three packs, brands 0-29, three names on the 18kPV, two on the XR 60.
+- **Verdict:** a client that finds no packs on an 18kPV should mention the brand. Pack values also stay for good after a loss on the 18kPV and XR 60.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q113 — All inverters: a SOC above 100 is shown as it is
+
+- **What:** bytes from 101 to 255 in the battery's SOC or SOH reach IR 5 unchanged. On the 12000XP and 6000XP a SOC of 100 or more also ends charging.
+- **Expected:** a cut at 100, as on RS485 with the Pylontech protocol.
+- **Evidence:** emulated, standard set.
+- **Verdict:** a client should treat a value above 100 as wrong.
+- **Status:** confirmed in emulation; no real-unit check. EG4's own images compute the SOC as a percentage; no value above 100 was looked for.
+
+## Q114 — 18kPV App 0x1B and XR 60 App 0x07: a write of HR 1 is lost at the next restart
+
+- **Area:** HR 1 (model word, high half) written alone with function `0x06`.
+- **What:** it reads back and works, but isn't saved, not even after 25,000 ms. A cold start brings the old value back. It is saved along with any other setting that is written after it (HR 0, 6 and 64 tried).
+  On the 18kPV the same holds for HR 2.
+- **Expected:** saved like every other setting. write-order.md says that the 18kPV's periodic save writes it after about 1.9 s; in these runs no such save happened.
+- **Evidence:** emulated: the whole App with its tasks and its config flash, power cut after 1,000, 3,500, 10,000 and 25,000 ms, then a cold start. Control: HR 64 written alone is kept.
+- **Verdict:** a bug. After a write of HR 1, write any other setting too.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q115 — XR 60 App 0x07: HR 184 acknowledges 1001-1200 and stores another number
+
+- **Area:** HR 184 (Volt-Watt P2).
+- **What:** 1001-1200 gets a normal reply, but only the low byte is kept: 1001 reads back as 233 and 1044 as 20.
+- **Expected:** exception 3, or the value.
+- **Evidence:** emulated from the defaults. Control: 0-200 is stored unchanged, 201 and 1000 are refused.
+- **Verdict:** a bug. Write only 0-200.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q116 — GridBOSS App 0x16: HR 111 = 0 gets no reply
+
+- **Area:** HR 111 (send stored history).
+- **What:** 1-90 is stored and acknowledged, 91 up is refused, and 0, which would stop it, gets no reply and changes nothing.
+- **Expected:** a reply, and the sending stops.
+- **Evidence:** emulated in seven starting states. Control in the same run: 1 is acknowledged and reads back.
+- **Verdict:** a bug. A client that takes a missing reply as a lost link shouldn't write 0 here.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q117 — 18kPV and XR 60: HR 181 refuses every value at 208 V
+
+- **Area:** HR 181 (Volt-Watt V1) with HR 205 = 1 (208 V).
+- **What:** all 74 values tried get exception 3, the present one (2205) included. HR 182 can be written.
+- **Expected:** a window around 208 V.
+- **Evidence:** emulated on App `0x1B` and `0x07`. Control: with HR 205 = 0, 2520-2616 is stored.
+- **Verdict:** looks like a limit that wasn't moved with the nominal voltage. The 208 V value can't be changed over Modbus.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q118 — 18kPV, XR 60 and GridBOSS: writing the present value can restart the unit
+
+- **Area:** HR 203 on all three, HR 205 on the inverters, HR 0 on the 18kPV and GridBOSS. HR 1 restarts the 12000XP and 6000XP only when it changes; HR 112 = 0 there always does.
+- **What:** an accepted write raises the same restart request as HR 11 bit 7, even when the value is the one already there.
+- **Expected:** nothing happens when nothing changes.
+- **Evidence:** emulated: the request variable was compared after every write from the defaults. The reset itself wasn't run.
+- **Verdict:** a client must not write these again "to be sure"; read first and write only a new value.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q119 — 18kPV: settings copied between parallel units skip the range check
+
+- **Area:** settings sync, App 0x1B with DSP 0x1C (the list and receiver are the same on XR 60, App 0x2A read only in part).
+- **What:** HR 101 = 900 on one unit (limit 250, put there by hand) arrived on the other as 900 after 44 rounds. A Modbus write of the same value is refused.
+- **Expected:** the receiver checks the range as for a write.
+- **Evidence:** `two18k.py slow`, two whole units. Control: HR 226 bit 7 off, HR 101 isn't carried (`gate`).
+- **Verdict:** likely bug. The same as Q29 on the 12000XP. A bad value needs another fault first.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q120 — 18kPV: a slave with a battery of its own shows the master's SOC and voltage
+
+- **Area:** IR 4, 5 with HR 110 bit 3 on.
+- **What:** the slave's BMS says 33 % and 48.0 V, its registers say 77 % and 53.2 V, the master's.
+- **Expected:** with a BMS link of its own, its own values (the XPs do that).
+- **Evidence:** `two18k.py battery`; with bit 3 off its own values come back.
+- **Verdict:** by design for one shared bank, a trap when the bit is on with separate batteries.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q121 — 18kPV: a slave keeps the dead master's SOC after the fault is already set
+
+- **Area:** parallel loss, DSP 0x1C.
+- **What:** E008 comes after 20-29 passes, IR 4 and 5 keep the last values until 40-100, then 0. IR 113 bits 0-1 say slave although the unit has taken over as master.
+- **Expected:** SOC cleared with the fault, or marked as old.
+- **Evidence:** `two18k.py silence`. Time of a pass not measured.
+- **Verdict:** harmless on the unit, misleading over Modbus.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q122 — 18kPV: IR 113 calls a single unit "master", and HR 114 stays 1 after the partner is gone
+
+- **What:** alone 0x0101; HR 112 = 2 on a single unit gives 0x0102. HR 114 reads 1 as long as the parallel bus runs.
+- **Evidence:** `two18k.py phase, silence`.
+- **Verdict:** the field repeats the setting. Use the count.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q123 — 18kPV: grid power is an average when units are in parallel
+
+- **What:** own CTs 4875 W and 1598 W on the same phase give 3236 W on both units.
+- **Expected:** each unit's own CT.
+- **Evidence:** `two18k.py grid`; on different phases each unit shows its own.
+- **Verdict:** by design (each unit controls on its share). With one CT per phase the dongles' sum is right.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q124 — 18kPV with a GridBOSS: warning 30 needs HR 226 bit 10 to stay
+
+- **What:** when the GridBOSS goes silent, W030 stays with bit 10 on. With it off the warning is there for one pass and the unit goes back to its own CT without another sign.
+- **Evidence:** `gb18k.py silence`, App 0x2A with DSP 0x2B; bit 10 set by hand in the DSP's word.
+- **Verdict:** by design; the App turns bit 10 on by itself once it has seen a GridBOSS.
+- **Status:** confirmed in emulation; no real-unit check.

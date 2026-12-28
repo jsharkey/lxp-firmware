@@ -202,8 +202,8 @@ register-to-screen link is proven, but no document defines the label. Such rows 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 146 | LineMode | — | — | — | no | n/a (not served) | — |
-| HR 203 | GridRegulation | enum | — | — | yes | high | LCD 0-31; Modbus 0-31; EG4 Connect 0-5 |
-| HR 205 | GridType | enum | — | — | yes | high | LCD 0-4; Modbus 0-1, 3-4; Monitor Center 0-4; EG4 Connect 0-4 |
+| HR 203 | GridRegulation | enum | — | — | yes | high | LCD 0-31; Modbus 0-31; EG4 Connect 0-5 (0) |
+| HR 205 | GridType | enum | — | — | yes | high | LCD 0-4; Modbus 0-1, 3-4; Monitor Center 0-4; EG4 Connect 0-4 (0) |
 
 <!-- End of the generated part. -->
 
@@ -293,10 +293,14 @@ The gates were found by diffing the write handler's executed path for an accepte
 
   Grid type 2 (`240V`) is accepted with neither. The emulator boots with the flag clear. A US 18kPV would normally have it
   set, and the Monitor Center agrees: it calls this part of the model code the US version, and lists a real EG4 18kPV as one.
+- ⚠️ **Only write a code from the list.** With HR 1 bit 3 = 0, HR 203 also takes some codes past the end of the table, and
+  the next power cycle then wipes every setting ([docs/31 Q57](../../../31-factory-quirks.md)). The XR 60 does the same.
 - **Writing HR 203 also sets HR 0 bits 0-4**, the [grid rule](identity.md#the-grid-rule-hr-0-bits-0-4-on-the-18kpv). A write to HR 0 bits 0-4
   doesn't change HR 203.
 - **`Regulation1` to `Regulation5` have names** in the Monitor Center: 26 Poland (type A), 27 Spain, 28 C10/11, 29 TOR and 30 Denmark DK2. It
   disagrees with itself on 31 (CGC or Brazil).
+- **HR 1 bit 3 and HR 205 also move the grid voltage limits** that a write accepts, to a middle of 208, 220, 230 or 240 V, and other settings follow the grid type
+  as well: [docs/78](../../../78-setting-dependencies.md).
 - **`Regulation1` to `Regulation6` load limits for a 60 Hz grid, also on a 50 Hz unit.** With HR 1 bit 3 clear and HR 91 at 50 Hz, 26-31 on
   App 0x1B set HR 27 to 57.50-59.50 Hz and HR 28 to 60.15-61.50 Hz, where 4 (General) sets 47.50 and 51.50 Hz. The number runs past the
   50 Hz table. From App 0x27 it is 28 and up, and 26 and 27 load what 10 and 7 did on 0x1B: the limits of `CGC` and `VDE 0126`. The
@@ -457,8 +461,8 @@ same place in the tag, and both getters apply the same transform (`tools/tag49_m
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
 | HR 146 | LineMode | — | — | — | no | n/a (not served) | — |
-| HR 203 | GridRegulation | enum | — | — | no | high name, conflict unit | Modbus 3-4, 7-65535; EG4 Connect 0-5 (0) |
-| HR 205 | GridType | enum | — | — | no | high | Modbus 0-1, 3-4; EG4 Connect 0-4 (0) |
+| HR 203 | GridRegulation | enum | — | — | no | high name, conflict unit | Modbus 0-65535; EG4 Connect 0-5 (0) |
+| HR 205 | GridType | enum | — | — | no | high | Modbus 0-1, 3-5; EG4 Connect 0-4 (0) |
 
 <!-- End of the generated part. -->
 

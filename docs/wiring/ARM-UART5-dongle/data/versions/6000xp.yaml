@@ -114,11 +114,11 @@ changes:
   - reg: "HR 100, 125"
     at: 0x0B
     kind: effect
-    before: "0x0A and 0x0B com_2: cut-off with the older hysteresis"
-    now: "0x0B build 6: the low-SOC and low-voltage cut-off code was rewritten around the new limits"
-    client: false
-    proof: static
-    evidence: "0B com_2 08015680 against 0B build 6 080156fc; the thresholds stay HR 100 and HR 125; release points not run"
+    before: "0x0A and 0x0B com_2: with HR 125 = 15 the SOC cut-off starts at 10 % and ends at 15 %; with 8 at 5 and 8 %"
+    now: "0x0B build 6 on: one lower to start and one higher to end (15: 9 % and 16 %; 8: 4 % and 9 %). The voltage part didn't change"
+    client: true
+    proof: emulated
+    evidence: "xp6_batt.py cutoff, routine alone, flag read in RAM, SOC swept down and up on 0x0A, 0x0B com_2, 0x0B build 6, 0x0C-0x10, HR 125 = 15 and 8"
   - reg: "IR 193-196"
     at: 0x0C
     kind: added
@@ -153,12 +153,12 @@ changes:
     evidence: "battery routine run with equal inputs, 0B 08015f68 against 0C 080167b8. For plain values the low seven bits read the same; the high byte does not."
   - reg: "IR 81-82, 98"
     at: 0x0C
-    kind: source
-    before: "BMS currents kept in 0.01 A inside the App and brought to 0.1 A on the way"
-    now: "kept in 0.1 A throughout. The served unit is 0.1 A before and after for IR 81 and 82."
-    client: false
-    proof: static
-    evidence: "every BMS decoder of 0B and 0C read (x10 dropped, or /10 added), getter factor dropped with it"
+    kind: scale
+    before: "IR 81 and 82 are served in 0.01 A"
+    now: "In 0.1 A"
+    client: true
+    proof: emulated
+    evidence: "bat.py limits, own tasks: BMS limits 50.0 and 60.0 A: IR 81, 82 = 5000, 6000 on 0x0A and 0x0B, 500, 600 from 0x0C. Lead-acid with HR 101, 102 = 110 A: 11000, then 1100"
   - reg: "IR 98"
     at: 0x0C
     kind: scale
@@ -173,8 +173,8 @@ changes:
     before: "once one of the three is non-zero they are frozen and refreshed only every 30000 passes of the routine. IR 558 alone starts the hold."
     now: "IR 558 is live and no longer starts the hold. IR 88 and 89 are still held once one of them is non-zero."
     client: false
-    proof: static
-    evidence: "0B 080146c4 against 0C 08014e40, read; the random run differs in these registers accordingly. Applies to the default brands; brands 7, 14 and 15 hold IR 85-88 instead, on all versions."
+    proof: emulated
+    evidence: "xp6_hold.py, own tasks: 0x35C first on 0x0B: IR 88, 89 stay 0 and 558 frozen while 99, 100 move; on 0x0C 88, 89 take the first value and 558 is live. Refresh after 30000 passes on 0x0B, 0x0C, 0x12"
   - reg: "HR 204"
     at: 0x0C
     kind: added
@@ -231,6 +231,22 @@ changes:
     client: true
     proof: emulated
     evidence: "HR 0 writes, all images"
+  - reg: "HR 0 b8-9"
+    at: {dsp: 0x11}
+    kind: condition
+    before: "The numbers that an older DSP accepts weren't compared here."
+    now: "The DSP takes the battery type only with format number 0-5: App 0x0A-0x10. With App 0x12, 0x14 or 0x15 (number 8) the type becomes 0, with the same effect as at DSP 0x12."
+    client: true
+    proof: emulated
+    evidence: "exp_fmt.py: HR 0 bits 8-9 = 2 written in App 0x12 (DSP xx11), its frames into the parser with every format number 0-9. App numbers read in the frame builder of each App."
+  - reg: "HR 0 b8-9"
+    at: {dsp: 0x12}
+    kind: condition
+    before: "The numbers that an older DSP accepts weren't compared here."
+    now: "The DSP takes the battery type only with format number 0-4 or 8: App 0x0A-0x0D, 0x12, 0x14 and 0x15. With App 0x10 (number 5) the type becomes 0, and the DSP then has no low battery cut-off or warning of its own."
+    client: true
+    proof: emulated
+    evidence: "exp_fmt.py: HR 0 bits 8-9 = 2 written in App 0x12 (DSP xx12), its frames into the parser with every format number 0-9. App numbers read in the frame builder of each App."
   - reg: "HR 110 b2"
     at: 0x0C
     kind: side effect
@@ -437,16 +453,32 @@ changes:
     before: "low byte only (0x0B and 0x0C; the second byte went to word 4, where the next frame overwrote it). 0x0A had both bytes."
     now: "both bytes, as on 0x0A"
     client: false
-    proof: static
-    evidence: "pack parsers and row layout of 0A, 0B, 0C and 0D read; rows served identically"
+    proof: emulated
+    evidence: "bat.py brands, pack frames through own tasks: IR 5002 = 0x1113 on 0x0A, 0x0013 on 0x0B and 0x0C, 0x1113 from 0x0D"
   - reg: "IR 144"
     at: 0x0D
     kind: condition
-    before: "arc-fault flags are set whenever the module reports them"
-    now: "not set while one of the App's own arc-fault status bits is on"
+    before: "An arc is reported whenever the reading passes its limit, whatever HR 17"
+    now: "HR 17 b0 = 1 switches the report off: IR 144 stays 0"
     client: true
-    proof: static
-    evidence: "0C 0803a71c against 0D 08021986 read; which bit that is was not traced"
+    proof: emulated
+    evidence: "xp_arc.py, check alone: a reading over HR 180 gives IR 144 = 5 on 0x0A-0x0C whatever HR 17; from 0x0D 10 with HR 17 = 0 and 0 with HR 17 = 1"
+  - reg: "HR 110 b5-6"
+    at: 0x0D
+    kind: condition
+    before: "Any mix is accepted."
+    now: "Both can't be set at once."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
+  - reg: "HR 179 b11, b13"
+    at: 0x0D
+    kind: condition
+    before: "Any mix is accepted."
+    now: "Both can't be set at once."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
   - reg: "IR 170, 174, 213, 582"
     at: 0x10
     kind: added
@@ -583,22 +615,22 @@ changes:
     client: true
     proof: emulated
     evidence: "every HR written with a value ladder in three setting states, plus an accepted-range search, on each image's own write handler"
-  - reg: "IR 5000-5126"
+  - reg: "IR 5, 81-106, 5000-5126"
     at: 0x10
     kind: meaning
-    before: "brand 19 is not decoded"
+    before: "brand 19 is not decoded: SOC, limits, currents and pack data stay 0"
     now: "brand 19 is decoded with the standard layout"
-    client: false
-    proof: static
-    evidence: "pack decoders read"
+    client: true
+    proof: emulated
+    evidence: "bat.py brands, own tasks, CAN: brand 19 on 0x0D shows nothing, IR 5 and 81-106 included; on 0x10 the same as brand 1"
   - reg: "HR 5000-5015"
     at: 0x10
     kind: meaning
     before: "brand 19 is not decoded"
     now: "brand 19 is decoded with the standard layout"
     client: false
-    proof: static
-    evidence: "pack decoders read"
+    proof: emulated
+    evidence: "bat.py brands, own tasks, CAN pack frames: 0x0D leaves the words empty, 0x10 fills them as for brand 1"
   - reg: "IR 71-75, 210-212, 232-235, 583-589"
     at: 0x12
     kind: added
@@ -645,16 +677,16 @@ changes:
     before: "for lithium brand codes 30 and 31 as for the other brands"
     now: "for codes 30 and 31 the App estimates them itself, as it does for lead-acid"
     client: true
-    proof: static
-    evidence: "battery routine 10 08018b1c against 12 0801b390 read; equal for the other brands in random runs"
+    proof: emulated
+    evidence: "xp6_batt.py own, estimate alone, 52.0 V without a BMS: brands 30, 31 give 0 on 0x0D, 0x10; on 0x12, 0x14 IR 4 = 520, SOC 100, IR 95 = 2, IR 97 = 150. Brand 1 gives 0, lead-acid values on all"
   - reg: "IR 81-82"
     at: 0x12
     kind: condition
     before: "ramp towards the BMS's limits"
     now: "brand codes 30 and 31 also get a worked-out target, lead-acid needs a detected battery, and a change of brand restarts the ramp"
     client: true
-    proof: static
-    evidence: "10 08017202 against 12 080194f4 read; equal in random runs that don't reach those cases"
+    proof: emulated
+    evidence: "xp6_batt.py ramp, limit routine alone: brand changed at 80.0 A, 55.5 V: 0x10 keeps 800, 0x12 and 0x14 go to 439. Lead-acid without a detected battery: 0x10 falls to 500, the others hold 1000"
   - reg: "HR 176"
     at: 0x12
     kind: scale
@@ -725,8 +757,8 @@ changes:
     before: "voltage cut-off always evaluated"
     now: "evaluated only while a battery is detected"
     client: false
-    proof: static
-    evidence: "10 08017f10 split into 12 0801a46c, 0801a6e0 and 0801a918"
+    proof: emulated
+    evidence: "xp6_batt.py detect, cut-off alone: no battery detected, 40 V or 0 V, HR 100 = 42.0 V: cut on 0x10, no cut on 0x12, 0x14. With a detected battery all cut"
   - reg: "IR 557"
     at: 0x14
     kind: added
@@ -741,24 +773,24 @@ changes:
     before: "own SOC estimate (brand codes 30 and 31) reaches empty below 46.01 V"
     now: "below 45.01 V"
     client: true
-    proof: static
-    evidence: "12 08018ef6 against 14 08019172"
+    proof: emulated
+    evidence: "xp6_batt.py empty, estimate alone: brand 30 goes to 0 % at 46.00 V on 0x12 and 45.00 V on 0x14, 0x15"
   - reg: "IR 81-82"
     at: 0x14
     kind: condition
-    before: "for brand codes 30 and 31 the current tapers 10 % before the limit SOC"
-    now: "20 % before it; other brands keep 10 %"
+    before: "for brand codes 30 and 31 the current falls in a line from 1.0 V under the charge voltage limit to 10 % at the limit"
+    now: "from 2.0 V under it to 10 % at 1.0 V under it; other brands keep 1.0 V"
     client: true
-    proof: static
-    evidence: "12 080194f4 against 14 08019770"
+    proof: emulated
+    evidence: "xp6_batt.py taper, limit routine alone, limits 56.0 V, 100.0 A. 0x14: 54.1 V 909, 54.5 V 549, 54.9 V 189, 55.1 V and up 99. On 0x12 and for brand 1 the fall starts at 55.0 V"
   - reg: "IR 581 b7"
     at: 0x14
     kind: condition
     before: "cleared without a battery, set at once"
     now: "set only after 100 checks in a row, and set without a battery"
     client: false
-    proof: static
-    evidence: "12 0801b2e0 against 14 0801b650"
+    proof: emulated
+    evidence: "xp6_batt.py flag, routine alone: 0x12 sets and clears after 1 pass and clears without a battery; 0x14 and 0x15 need 100 passes both ways and set it without a battery"
   - reg: "HR 82-89"
     at: 0x14
     kind: added
@@ -791,6 +823,14 @@ changes:
     client: true
     proof: emulated
     evidence: "HR 0 writes, 14 write handler"
+  - reg: "HR 83, 202"
+    at: 0x14
+    kind: condition
+    before: "HR 83 doesn't check HR 105."
+    now: "HR 83 starts at HR 105 and HR 202 at HR 169."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
   - reg: "IR 238"
     at: 0x15
     kind: added
@@ -837,24 +877,24 @@ changes:
     before: "brand code 22 has a CAN protocol of its own"
     now: "brand code 22 uses the standard protocol, and its packs fill the pack table"
     client: true
-    proof: static
-    evidence: "BMS dispatch and decoders of 14 and 15 read; other brands unchanged"
+    proof: emulated
+    evidence: "bat.py brands, own tasks: the standard frames with brand 22 give nothing on 0x14 and the standard values and pack table on 0x15"
   - reg: "IR 5000-5126"
     at: 0x15
     kind: meaning
     before: "brand 22 is not decoded"
     now: "brand 22 is decoded with the standard layout"
     client: false
-    proof: static
-    evidence: "pack decoders read"
+    proof: emulated
+    evidence: "bat.py brands, own tasks: standard pack frames, brand 22: empty on 0x14, filled on 0x15"
   - reg: "IR 153, 232-234"
     at: {dsp: 0x0E}
     kind: added
     before: "The DSP doesn't send the AC couple / Smart Load power, so these registers can't rise above 0 with an older DSP, whatever the App version."
     now: "The DSP sends the power of the AC couple or Smart Load port (record 3, offset 0x2b, 32 bits). It is filled from the same two per-leg powers that the DSP also subtracts or adds elsewhere."
     client: true
-    proof: static
-    evidence: "Record builder: the field is absent in xx0A-xx0D and written from xx0E on (xx0E 3f1c62 sums and averages it). Register names from the App's emulated record map (dmap_15)."
+    proof: emulated
+    evidence: "dsp_rec.py: record builder alone on random RAM: bytes 0x2b-0x2e of record 3 follow the RAM on DSP 0x0E and are never written on 0x0D. Where the power comes from was read"
   - reg: "IR 153, 232-234"
     at: {dsp: 0x11}
     kind: source
@@ -874,59 +914,59 @@ changes:
   - reg: "IR 26-27"
     at: {dsp: 0x0E}
     kind: condition
-    before: "Small powers around zero (up to 20 W on grid, 50 W otherwise) are shown as 0."
+    before: "Small negative powers (up to 20 W on grid while the battery runs the unit, 50 W otherwise) are shown as 0. Positive ones aren't touched."
     now: "The 20 W dead band isn't applied while AC couple is enabled (HR 179 bit 11)."
     client: false
-    proof: static
-    evidence: "xx0D 3f1419 against xx0E 3f1c62."
+    proof: emulated
+    evidence: "dsp_6k.py dead, power routine alone, on grid with the battery running the unit: -15.0 and -19.0 W show as 0 on both DSPs, and as they are on 0x0E with HR 179 b11 = 1; -21 W always shows"
   - reg: "IR 13, 121, 122, 195, 196"
     at: {dsp: 0x0E}
     kind: condition
     before: "The generator voltages are always measured. Below 10 V they read 0."
     now: "Same measurement and the same 10 V floor. While Smart Load or AC couple is enabled, the port isn't watched as a generator input, so the generator flags in IR 92 and 93 stay clear."
     client: false
-    proof: static
-    evidence: "xx0D 3ecd0a against xx0E 3ecf45: the generator present flags are cleared while HR 179 bit 13 or bit 11 is set."
+    proof: emulated
+    evidence: "dsp_6k.py gen, port check alone, 240 V, 60.00 Hz: present flags come on at both DSPs, and stay 0 on 0x0E with HR 179 b11 or b13 on. 0x0D doesn't take these bits in (dsp_parse.py). The 10 V floor wasn't run"
   - reg: "IR 6"
     at: {dsp: 0x0E}
     kind: added
     before: "Bit 7 is never set."
     now: "Bit 7 is a further bus overvoltage detail. It raises fault E019 (IR 61 bit 3), as bits 1 and 2 already did."
     client: false
-    proof: static
-    evidence: "xx0E 3ea123 sets it, 3ef95f turns it into the fault bit. In xx0D neither exists."
+    proof: emulated
+    evidence: "dsp_6k.py fault, fault routine alone: detail bit 7 raises the bit of E019 on DSP 0x0E and nothing on 0x0D; bits 1 and 2 raise it on both. The interrupt that sets bit 7 was only read"
   - reg: "IR 14"
     at: {dsp: 0x0B}
     kind: condition
     before: "The low battery voltage flags (bits 1 and 2) use thresholds that are lowered with load for every battery type."
     now: "With a lithium battery (HR 0 bits 8-9 = 2) the thresholds aren't lowered. Seen from a client, HR 100 and HR 162 act at the set voltage. See HR 100."
     client: false
-    proof: static
-    evidence: "xx0A against xx0B, the function that later is xx11 3f0e0e."
+    proof: emulated
+    evidence: "dsp_lowbat.py, flag routine alone, HR 100, 162 = 42.0, 44.0 V at 30 and 60 A: with lithium both flags come 1.2 and 3.6 V lower on 0x0A and at the set voltage on 0x0B, 0x0C, 0x0D"
   - reg: "IR 14"
     at: {dsp: 0x0E}
     kind: condition
     before: "Bits 13 and 14 follow the grid input and the generator input."
     now: "Bits 13 and 14 are also set while AC couple runs without the grid. Bit 10 is cleared while HR 179 bit 8 is on."
     client: false
-    proof: static
-    evidence: "xx0D 3f04ff and 3f0a5a against xx0E 3f0c1c and 3f11a0."
+    proof: emulated
+    evidence: "dsp_ir14.py, dsp_6k.py bit10, routines alone: with no grid and no generator but AC couple running (word 9cc8 b9), bits 13, 14 are 1 on 0x0E and 0 on 0x0D; HR 179 b8 clears bit 10 on 0x0E only"
   - reg: "IR 14"
     at: {dsp: 0x11}
     kind: condition
     before: "Bit 10 has a rule of its own for HR 0 bits 0-4 = 1, and is cleared by HR 179 bit 8."
     now: "Bit 10 follows the generator input alone, and is always clear while Smart Load or AC couple is enabled (HR 179 bits 13 and 11)."
     client: false
-    proof: static
-    evidence: "xx0E 3f11a0 against xx11 3f12d4."
+    proof: emulated
+    evidence: "dsp_6k.py bit10, routine alone, 16 input mixes: 0x0E has the rule for code 1 and clears the bit with HR 179 b8; 0x11 gives the same for codes 1 and 2, ignores b8 and holds 0 with b11 or b13"
   - reg: "IR 14"
     at: {dsp: 0x12}
     kind: condition
     before: "Bits 1, 2, 3 and 5 clear at fixed margins above their limits."
     now: "They clear at the margins from HR 253 and 254."
     client: false
-    proof: static
-    evidence: "See HR 253 and 254."
+    proof: emulated
+    evidence: "exp_xp.py x11 and x12, flag routine behind Modbus writes: HR 253 = 10/30 moves the clearing SOC on 0x12 only, HR 254 = 3.0/6.0 V the voltages of bits 1, 2 and 15; 0x11 keeps its margins"
   - reg: "IR 21"
     at: {dsp: 0x14}
     kind: added
@@ -957,8 +997,8 @@ changes:
     before: "Raised by two hardware or software bus limits."
     now: "Raised by a third one too (IR 6 bit 7). Same meaning."
     client: false
-    proof: static
-    evidence: "xx0D 3ef40e's counterpart against xx0E 3ef95f."
+    proof: emulated
+    evidence: "As IR 6, DSP 0x0E (dsp_6k.py fault)"
   - reg: "IR 63 b3"
     at: {dsp: 0x0E}
     kind: condition
@@ -981,64 +1021,72 @@ changes:
     before: "No effect. Discharging starts again at a fixed 10 % above the limit (HR 105, 125 and the warning at HR 164)."
     now: "Sets that margin in %. The DSP starts with 10 %, so nothing changes until it is written."
     client: true
-    proof: static
-    evidence: "xx11 3f0e0e adds a constant 10. xx12 3f1c42 adds the high byte of the word that block 9, item 0 fills (App 0x12: HR 253 and 254). Start value 0x0A1E in xx12 3f4cd2. xx0A-xx11 don't parse block 9."
+    proof: emulated
+    evidence: "exp_xp.py (routine run alone): cut-off SOC 20 with HR 253 = 10 / 30 clears at 31 / 51 % on xx12 and at 31 / 31 on xx11; warning SOC 25 at 36 / 56 against 36 / 36. xx12 3f1c42, xx11 3f0e0e."
   - reg: "HR 254"
     at: {dsp: 0x12}
     kind: effect
     before: "No effect. The fixed margins are 3.0 V above HR 100, but never below 48.0 V, 3.0 V above HR 169, and 2.0 V above HR 162."
     now: "Sets one margin for HR 100, HR 162 and HR 169, in 0.1 V. The DSP starts with 3.0 V, and the 48.0 V floor is gone. So with an untouched HR 254 the HR 162 warning now clears 3.0 V above it instead of 2.0 V."
     client: true
-    proof: static
-    evidence: "xx11 3f0e0e against xx12 3f1c42, as for HR 253."
+    proof: emulated
+    evidence: "exp_xp.py (routine run alone): HR 254 = 30 / 60 with HR 100 = 420: clears at 45.1 / 48.1 V on xx12, 48.1 / 48.1 on xx11; HR 162 = 440: 47.1 / 50.1 against 46.1; HR 169 = 450: 48.1 / 51.1 against 48.1."
   - reg: "HR 176"
     at: {dsp: 0x12}
     kind: effect
     before: "The DSP doesn't get it. It holds the AC input at a fixed limit: 8000 W up to DSP 0x0D, the unit's rated power plus 3000 W from DSP 0x0E."
     now: "The DSP holds the AC charging power so that the AC input stays below HR 176, in 0.1 kW, up to the same ceiling. In a parallel system it uses each unit's share."
     client: true
-    proof: static
-    evidence: "xx0D 3f191c, xx0E 3f217c and xx11 against xx12 3f1e9e and 3f228b: block 9, item 4, high word, times 1000 in tenths of a watt. App 0x12 sends HR 176 there, and App 0x12 is also the first to store it in 0.1 kW."
+    proof: emulated
+    evidence: "exp_xp.py (routine run alone): xx12 with HR 176 = 20 / 40 / 80 gives 2 / 4 / 6 kW AC charging without load, 50 with 1 / 4 / 5.5 kW load 4 / 1 / 0 kW. xx11 ignores it: 9 kW less the load. The 8000 W of DSP 0x0D and older were only read."
   - reg: "HR 100, 162"
     at: {dsp: 0x0B}
     kind: condition
     before: "Under load the DSP lowers both voltage limits, by 1.2 V from 20 A and by 3.6 V from 50 A battery current, for every battery type."
     now: "With a lithium battery (HR 0 bits 8-9 = 2) the limits aren't lowered. For lead-acid nothing changes."
     client: true
-    proof: static
-    evidence: "xx0A against xx0B: the extra battery type test in the flag function (xx11 3f0e0e). DSP 0x0C uses a filtered battery current for the same test."
+    proof: emulated
+    evidence: "dsp_lowbat.py, flag routine alone, limits 42.0 and 44.0 V: lithium on 0x0A flags 1.2 V lower at 30 A and 3.6 V lower at 60 A, on 0x0B, 0x0C and 0x0D at the limit itself. Lead-acid lower on all four"
   - reg: "HR 179 b8"
     at: {dsp: 0x0D}
     kind: effect
     before: "The DSP gets the bit and never reads it."
     now: "The DSP acts on it, in the generator power limit and the charging power."
     client: true
-    proof: static
-    evidence: "Block 0, offset 0x1b, bit 15: tested in none of the functions of xx0A-xx0C, in 4 of xx0D (3f17be to 3f1e86), in 4 or 5 later."
+    proof: emulated
+    evidence: "dsp_toggle.py, generator and charge power routines alone on 100 random states: the bit changes the outcome in 12 and 65 of them on 0x0D, in none on 0x0A and 0x0C. It lands in the DSP's RAM on all (dsp_parse.py)"
+  - reg: "HR 179 b8"
+    at: {dsp: 0x12}
+    kind: condition
+    before: "Boost runs whenever the bit is set and the unit runs on the generator."
+    now: "It also needs three more flags: the working bit of the battery flag word, and two bits of the grid state word (one set, one clear)."
+    client: false
+    proof: emulated
+    evidence: "exp_boost.py (routine run alone): with 5 kW on the generator and HR 177 = 2 / 4 kW the inverter is asked for 3 / 1 kW. Each of the three flags stops it on xx12 3f237c and none on xx11 3f23ba."
   - reg: "HR 179 b11, b13, b15"
     at: {dsp: 0x0E}
     kind: effect
     before: "No effect: the DSP doesn't read the word that carries them."
     now: "Act as described in the docs."
     client: true
-    proof: static
-    evidence: "Block 0, offset 0x2b: not parsed in xx0A-xx0D. xx0E tests bits 0, 1 and 7 in 6, 1 and 7 functions."
+    proof: emulated
+    evidence: "dsp_parse.py, App 0x12's own frames: b11, b13, b15 change no RAM word of DSP 0x0C and 0x0D and one word on 0x0E and 0x11. dsp_port.py, dsp_6k.py: there they move the port's relay, the generator flags and the dead band"
   - reg: "HR 179 b0, 110 b5-6"
     at: {dsp: 0x0E}
     kind: effect
     before: "No effect on the measured CT power."
     now: "With an external CT (HR 226 bit 2) the CT power is multiplied by 1, 3 or 2 (1000:1, 3000:1, 2000:1) and by -1 for the reversed direction."
     client: true
-    proof: static
-    evidence: "xx0D 3f0cdf against xx0E 3f1426."
+    proof: emulated
+    evidence: "dsp_ct.py, from the Modbus write to the CT current: one ADC reading gives 206, 618, 412 for HR 110 b5-6 = 0, 1, 2, negative with HR 179 b0 = 1, only with HR 226 b2 = 1, on 0x0E; 206 always on 0x0D"
   - reg: "HR 226 b2, b4"
     at: {dsp: 0x0E}
     kind: source
     before: "The DSP reads both from block 0, offset 0x28."
     now: "The DSP reads both from block 0, offset 0x1b. The App (0x10 and later) sends them in both places."
     client: false
-    proof: static
-    evidence: "xx0D 3f0cdf and 3f3bca against xx0E 3f1426 and 3f4531. No App from before DSP 0x0E was compared here."
+    proof: emulated
+    evidence: "dsp_ext.py, the two routines alone with only one of the two words set: 0x0D follows the word from offset 0x28, 0x0E the one from 0x1b. App 0x12 fills both (dsp_parse.py)"
   - reg: "HR 1 b3"
     at: {dsp: 0x11}
     kind: effect
@@ -1053,8 +1101,8 @@ changes:
     before: "Only the feed-in power depends on it."
     now: "With AC couple enabled it also decides whether the AC couple port stays connected while the grid is there."
     client: true
-    proof: static
-    evidence: "xx0E 3f4551 against xx11 3f440c."
+    proof: emulated
+    evidence: "dsp_port.py, relay routine alone, grid relay closed: with AC couple on, the port's relay closes for HR 21 b15 = 1 on 0x11 and opens for 0; 0x0E opens it for both. With Smart Load HR 179 b15 decides on both"
   - reg: "HR 146"
     at: {dsp: 0x12}
     kind: effect
@@ -1067,18 +1115,18 @@ changes:
     at: {dsp: 0x14}
     kind: effect
     before: "The DSP doesn't get them."
-    now: "With HR 0 bits 0-4 = 3 or 4 the DSP waits HR 23 seconds before it goes on grid, or HR 24 seconds after it has lost the grid. With other values there is no wait."
+    now: "With HR 0 bits 0-4 = 3 or 4 the DSP waits HR 23 seconds before it goes on grid, or HR 24 seconds after it has lost the grid. DSP 0x14 does so only with HR 0 bit 15 = 0; it is 1 by default, and then there is no wait. DSP 0x15 ignores bit 15"
     client: true
-    proof: static
-    evidence: "xx14 3f087f and xx15 3f0872: block 8, offset 0x19, times 50 (20 ms steps)."
+    proof: emulated
+    evidence: "dsp_wait.py: writes in App 0x12 and 0x14, their frames, wait routine alone: 5 / 10 s and after a grid loss 12 / 20 s on DSP 0x14 with HR 0 b15 = 0, none with b15 = 1 or code 1. DSP 0x12 has no such routine"
   - reg: "HR 23, 24"
     at: {dsp: 0x15}
     kind: source
     before: "The DSP takes them as two single bytes, as App 0x12 and 0x14 send them."
-    now: "The DSP takes them as two 16-bit words, as App 0x15 sends them. App and DSP have to match: DSP 0x15 with App 0x12 or 0x14, or DSP 0x14 with App 0x15, uses wrong delays."
+    now: "The DSP takes them as two 16-bit words, as App 0x15 sends them. App and DSP have to match. DSP 0x15 with App 0x12 or 0x14: no wait on the first connect, a far too long one after a grid loss. DSP 0x14 with App 0x15: waits HR 24 on the first connect and not at all after a grid loss"
     client: true
-    proof: inferred
-    evidence: "DSP side: xx14 3f087f splits one word into two bytes, xx15 3f0872 uses two words. App side: emulated block 8 of App 0x12 and 0x15."
+    proof: emulated
+    evidence: "dsp_wait.py, frames of App 0x12, 0x14, 0x15 into both DSPs. App 0x12 or 0x14 with DSP 0x15: no wait at first, over 30 s after a loss (set 12). App 0x15 with DSP 0x14: HR 24 at first, none after a loss"
   - reg: "HR 112, 113"
     at: {dsp: 0x0E}
     kind: condition
@@ -1098,11 +1146,27 @@ changes:
   - reg: "HR 99"
     at: {dsp: 0x12}
     kind: effect
-    before: "With a lithium battery at 99 % or more, or while the BMS forbids charging, the DSP lowers the charge voltage to 0.5 V above the battery voltage."
+    before: "With a lithium battery at 100 %, or while the BMS forbids charging, the DSP lowers the charge voltage to 0.5 V above the battery voltage (at least 48.0 V)."
     now: "The DSP no longer does this and uses the voltage that the App sends."
     client: false
-    proof: static
-    evidence: "xx11 3f10d1 against xx12 3f1e9e. Whether App 0x12 does it instead isn't checked here."
+    proof: emulated
+    evidence: "exp_boost.py (routine run alone), App target 56.0 V, battery 52.0 V: xx11 3f10d1 gives 56.0 V at 99 %, 52.5 V at 100 % and with charging forbidden; xx12 3f1e9e gives 56.0 V in all three."
+  - reg: "HR 0 b15"
+    at: {dsp: 0x15}
+    kind: effect
+    before: "DSP 0x14: 1 (the default) switches off the wait of HR 23 and 24"
+    now: "DSP 0x15 doesn't look at it for the wait"
+    client: true
+    proof: emulated
+    evidence: "dsp_wait.py: HR 0 written with bit 15 = 1 and 0 in App 0x14 and 0x15: with DSP 0x14 the wait is 1 call or 250-1000 calls, with DSP 0x15 and App 0x15 the same 250-1000 calls for both"
+  - reg: "HR 176, 177"
+    at: 0x14
+    kind: side effect
+    before: "0x12: with rating codes 1, 6 and 7 (HR 0 b5-7) both go back to their maximum at every start (code 6: 90 and 7370). Codes 2 to 5 keep them"
+    now: "Kept over a restart for codes 6 and 7 too"
+    client: true
+    proof: emulated
+    evidence: "xp_restart.py: written, saved by the image's own tasks, image booted again on that flash. HR 176, 177 = 30, 5000 come back as 80 / 90 / 95 and 7370 for codes 1 / 6 / 7 on 0x12, as written for 2-5 and for 6, 7 on 0x14, 0x15"
 same:
   - {reg: "IR 0, 60-63", from: 0x0A, to: 0x15, how: "same variable and transform (emulated, each getter with marked RAM); writer run from equal random states on every pair (0A 08010220... 15 080137dc): equal"}
   - {reg: "IR 12-13, 15, 18, 20-23, 38-39, 65-66, 90-94, 105, 107, 120-122, 127-128, 527-549, 552-554", from: 0x0A, to: 0x15, how: "same variable and transform (emulated, each getter with marked RAM); each image's own tag parser run on marked frames: same tag and offset"}
@@ -1160,14 +1224,14 @@ open:
   - {reg: "HR 177", why: "cold boot gives 7370 on 0x12 and 0 on 0x14 and 0x15, but there the default is copied from the runtime limit before the emulated boot has worked it out. What a real unit gets is not proven. 0x0A-0x10 give 0."}
   - {reg: "IR 68, 76, 79, 113 b2-15, 125, 126 b0-7, b9-15, 174, 563, 564, 581", why: "status words. Same RAM word and transform on every version (emulated), but not each bit was followed. Several functions that set the bits changed. Cold-boot values change, so bits were added: IR 581 0x0080 (0x0D), 0x0180 (0x10), 0xF100 (0x12), 0xF180 (0x14, 0x15); IR 174 0x8100 (0x10 on); IR 125 and 126 0x71C1 and 0x0014 up to 0x10, 0xE1C1 and 0x0015 from 0x12."}
   - {reg: "IR 154-169", why: "0x12 and later serve them from RAM words whose meaning is not traced"}
-  - {reg: "IR 81-104, 106", why: "only the standard CAN decoder was run (current) or compared line by line; the decoders of the other brands were read, not run"}
+  - {reg: "IR 81-104, 106", why: "Run on every App for all 32 brand codes with the standard frames. Brands with a protocol of their own, and RS485 batteries, weren't."}
   - {reg: "IR 28-37, 40-59", why: "the condition that clears the daily counters after a clock change was rewritten at 0x12 (10 0801d0a0, 12 08033444). Read only; the counting itself is proven."}
-  - {reg: "HR 100, 105, 120, 125, 158-164, 169, 194-198", why: "storage, limits and the push to the DSP are proven. The charge and cut-off code that uses them was restructured at 0x0B build 6, 0x0C, 0x10 and 0x12. It reads as the same logic, except for the battery check at 0x12, but it was not run."}
+  - {reg: "HR 100, 105, 120, 125, 158-164, 169, 194-198", why: "Storage, limits, the push to the DSP and the cut-off at HR 100 and 125 are run. That HR 105, 158-164, 169 and 194-198 act the same on every version was only read."}
   - {reg: "HR 16, 25-66, 98, 126-131, 225, 227-229, 234-237, 253-254, 256-259, 264-266, 601-609, 5016-5017", why: "the register side is proven; what the setting does was not followed on each version"}
   - {reg: "HR 0 b0-4", why: "side effects of standard 1 and 5 come from reading"}
   - {reg: "IR 19", why: "same variable and transform everywhere, but nothing that fills it was found on any version"}
   - {reg: "IR 565-567", why: "The battery maker's name from CAN on App 0x12 (docs/71). Same variable and transform everywhere, but the code that fills it was only read on 0x12."}
   - {reg: "IR 210, 213, 583, 586-587", why: "same variable and transform (emulated); writers read as the same logic with field moves, not run on every pair"}
   - {reg: "IR 14, 90-93, 532-535, 585, 589", why: "Flag words. Their setters were compared, and the changes named above are the main ones. The bits are listed for App and DSP 0x12 (docs/71), not one by one for each version. IR 585 and 589 are frame header bytes 0x11-0x13: 0x11 holds one flag bit up to DSP 0x0D and a full byte from 0x0E, and 0x12 and 0x13 are sent from DSP 0x12 on."}
-  - {reg: "HR 23-24", why: "App 0x14 still sends single bytes and App 0x15 words, like the DSPs of the same number. That a unit always gets a matching pair is assumed"}
+  - {reg: "HR 23-24", why: "A pair of App and DSP that don't match waits wrongly (see above). Whether an updater ever leaves such a pair isn't known."}
   - {reg: "HR 600", why: "Run on App 0x12 with DSP 0x12 only (docs/73). Other versions weren't checked."}

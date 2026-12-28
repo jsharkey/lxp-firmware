@@ -121,18 +121,18 @@ changes:
     at: 0x1E
     kind: meaning
     before: "this unit's own EPS power"
-    now: "on the parallel master, or with a GridBOSS connected, the group's load power (record 7 bytes 7-8 x 10 W) divided by the number of units (IR 113 high byte); otherwise as before"
+    now: "on the parallel master, or with a GridBOSS connected, in the states 0x80 and 0x88 (and 0x60 with 2 or more units): with 2 or more units word 1 + 8 + 9 - 7 of record 7 (x 10 W), divided by the number of units (IR 113 high byte); with one unit word 4 (bytes 7-8); otherwise as before"
     client: true
-    proof: static
-    evidence: "lux1115 (1E V4) 0x8046bdc; same function found in every later image"
+    proof: emulated
+    evidence: "Each word of record 7 varied alone, own tasks (group.py): 1C none. 1E, 3 units, state 0x80: words 1, 8, 9 add and 7 takes away 1/3 each, word 4 nothing; one unit: word 4 alone."
   - reg: "IR 26, 27"
     at: 0x0E
     kind: condition
     before: "below 50 W reads 0 while HR 1 bit 0 is set"
     now: "below 100 W reads 0 while HR 1 bit 0 is set"
     client: false
-    proof: static
-    evidence: "0D against 0E writer functions compared whole"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): 60, 75 and 90 W read 60, 75, 90 on 0D and 0 on 0E; 110 W reads 110 on both."
   - reg: "IR 26, 27"
     at: 0x26
     kind: meaning
@@ -147,16 +147,16 @@ changes:
     before: "energy is counted from 50 W of export, import, generator or load power"
     now: "energy is counted from 100 W"
     client: false
-    proof: static
-    evidence: "0D 0x8034fe8 against 0E 0x8037b50"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): 75 W steps IR 36, 37, 56, 58, 124, 125, 171 and 172 on 0D, not on 0E; 110 W steps them on both. The totals beside them (57, 59, 126, 173) weren't watched."
   - reg: "IR 56-59"
     at: 0x1E
     kind: source
     before: "own counters of exported and imported energy"
     now: "with a WattNode meter (HR 1 bits 1-2 = 1) the meter's own totals"
     client: true
-    proof: static
-    evidence: "1C against 1E V3: serializers differ only here for this case (random-RAM run), branch read in the code"
+    proof: emulated
+    evidence: "Register code alone, own counters and meter totals put in RAM (banks.py wattnode): 1E shows the meter's with HR 1 b1-2 = 1 only, 1C never."
   - reg: "IR 56-59"
     at: 0x26
     kind: condition
@@ -177,26 +177,26 @@ changes:
     at: 0x25
     kind: added
     before: "the ARM never sets bit 7"
-    now: "the ARM can set and clear bit 7"
+    now: "set by the ARM while HR 1 b3 and HR 179 b12 are on and the arc-fault board gives no valid answer for 12-30 s; cleared by an answer. So: communication with the arc board lost"
     client: false
-    proof: static
-    evidence: "constant bit writes to the variable's bytes compared on all 26 images; what the bit means isn't traced"
+    proof: emulated
+    evidence: "Own tasks with an arc board on the serial line (afci.py, afci2.py): on 25 set 12-30 s after the last valid answer and cleared by one; on 23 never."
   - reg: "IR 62 b1-2"
     at: 0x0D
     kind: removed
     before: "the ARM itself sets W001 (AFCI communication) and W002 (AFCI arc)"
     now: "the ARM has no code that sets either bit"
     client: true
-    proof: static
-    evidence: "0A against 0D: constant bit writes to the warning word. A bit arriving from the DSP isn't excluded, see open"
+    proof: emulated
+    evidence: "Own tasks with an arc board (afci.py): 0A sets W001 without a board (45 s) and W002 when the words are above HR 180; 0D does neither. Board answers with a wrong CRC as control."
   - reg: "IR 62 b1"
     at: 0x25
     kind: added
     before: "the ARM never sets W001"
-    now: "the ARM sets and clears W001 again (AFCI board on the ARM side)"
-    client: true
-    proof: static
-    evidence: "23 against 25, same check"
+    now: "W001 is set without an answer of the arc board only in a factory test mode; in normal use the lost board shows in IR 6 b7 alone"
+    client: false
+    proof: emulated
+    evidence: "Own tasks without an arc board (afci2.py): W001 stays 0 on 25 and 26, and comes with the variable behind HR 17 or 18, or bit 5 of the one behind HR 170, put in RAM. 23 never."
   - reg: "IR 67"
     at: 0x26
     kind: moved
@@ -209,18 +209,18 @@ changes:
     at: 0x21
     kind: side effect
     before: "bits 0-1, set during a firmware transfer, stay set until a restart"
-    now: "a write to a holding register clears them (build 20250429 and later, not 20250409)"
+    now: "an accepted write of HR 170 (locked by a service code) clears IR 76; other writes don't (build 20250429 and later, not 20250409)"
     client: false
-    proof: static
-    evidence: "ind0034 against eu0308, writer list"
+    proof: emulated
+    evidence: "Func 06 at HR 64 and HR 170 on 20, ind0034, eu0308, lux1220, 23 (settings.py ir76). HR 170's service-code check was stepped over for the run."
   - reg: "HR 120 b1-3"
     at: 0x20
     kind: added
     before: "2 acts as 0: charges in the time windows, whenever below the stop limit."
     now: "2 charges in the time windows, once the battery is at the start threshold."
     client: true
-    proof: static
-    evidence: "AC-charge task of 1E, 1F, 20, 21, 25 and 27 read; every value run at hours inside and outside the windows on 1B and 2A"
+    proof: emulated
+    evidence: "AC-charge task alone, SOC 0-100 both ways, HR 160 = 30, HR 67 = 90 (settings.py acmode): value 2 starts at 89 on 1F and at 29 on lux1151 and eg40169, both in the window only."
   - reg: "IR 77 b3-7"
     at: 0x20
     kind: added
@@ -288,11 +288,11 @@ changes:
   - reg: "IR 85-95"
     at: 0x10
     kind: condition
-    before: "filled for brand 0x0D, not for 0x15 and 1"
-    now: "filled for 0x15 and 1, no longer for 0x0D"
+    before: "brand 0x0D has a layout of its own; 0x15 and 1 use the general one"
+    now: "brand 1 uses the layout of brands 0, 5, 6, 0x12, 0x13; 0x15 that of 0x14; 0x0D the general one"
     client: false
-    proof: static
-    evidence: "0E against 10, brand branches of the serializer"
+    proof: emulated
+    evidence: "Register code alone with a battery block that holds its own offsets, all 32 brand codes (banks.py brands), 0E against 10."
   - reg: "IR 90"
     at: 0x11
     kind: condition
@@ -320,11 +320,11 @@ changes:
   - reg: "IR 105"
     at: 0x0E
     kind: meaning
-    before: "state of a battery update as the ARM's remote module reports it (codes 2, 4, 6)"
-    now: "result code of a battery firmware update (1, 3, 4)"
+    before: "state of a file update of the inverter's own screen (0-6)"
+    now: "battery firmware update: 1 accepted and running, 3 refused, 2 no answer in time"
     client: false
-    proof: static
-    evidence: "0D against 0E writers"
+    proof: emulated
+    evidence: "0D: the two routines alone (0x08010424, 0x0801309a) step it 0 to 1 when a block goes to the screen, 2 on its answer. 0E: CAN answers of a battery give 1 and 3 (banks.py ir105); 2 is read."
   - reg: "IR 105, 106"
     at: 0x13
     kind: meaning
@@ -337,10 +337,10 @@ changes:
     at: 0x2A
     kind: added
     before: "0"
-    now: "set while a state byte is neither 0 nor 3"
+    now: "set while the inverter is changing over to or from the grid"
     client: false
     proof: emulated
-    evidence: "27 against 2A serializers; meaning not traced"
+    evidence: "27 against 2A serializers. The meaning is read in DSP 0x2B: value 1 when all connect checks hold (89990), 2 during a transfer (959e0)."
   - reg: "IR 113 b4-5"
     at: 0x16
     kind: added
@@ -355,16 +355,24 @@ changes:
     before: "any house load power"
     now: "0 at 100 W or less"
     client: true
-    proof: static
-    evidence: "0D against 0E writers"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): 40, 60 and 90 W of load read as such on 0D and 0 on 0E; 110 W is the same on both. The home page of the screen has to show (see the behavior entry)."
   - reg: "IR 114"
     at: 0x21
     kind: meaning
     before: "this unit's house load"
-    now: "with two or more units in parallel the group's load divided by the number of units (build 20250429 and later, not 20250409)"
+    now: "with two or more units in parallel the group's load (build 20250429 and later, not 20250409): in the EPS states (0x40, 0x80) word 1 + 8 + 9 - 7 of record 7 (x 10 W), divided by the number of units (IR 113 high byte); in the others words 1 - 2 + 3 + 5 - 6, 0 if that is negative"
     client: true
-    proof: static
-    evidence: "ind0034 against eu0308; 0x8040dea in lux1220"
+    proof: emulated
+    evidence: "Each word of record 7 varied alone, own tasks (group.py): 3 units, ind0034 none, eu0308, 23 and 2A as given; one unit: none on all. IR 170 uses the same sums."
+  - reg: "IR 114"
+    at: 0x18
+    kind: meaning
+    before: "while the generator is the AC input, generator power less rectifier power only"
+    now: "the inverter's output is added"
+    client: true
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): generator as the input, 0 W from it: 0 on 17, 4800 on 18."
   - reg: "IR 121, 122, 123, 125, 126"
     at: 0x21
     kind: condition
@@ -385,50 +393,50 @@ changes:
     at: 0x1F
     kind: condition
     before: "power of the GEN port in either direction"
-    now: "only inbound power; outbound goes to IR 232 and IR 123 reads 0 (with a DSP that reports 0x1F or later)"
+    now: "only inbound power; with outbound power IR 123 reads 0, whatever the DSP version. IR 232 shows the outbound power if the DSP reports 0x1F or later"
     client: true
-    proof: static
-    evidence: "1E V6 against 1F writers; marked record 2 bytes 23-26"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): -3000 W reads 62536 on 1E V6 and 0 on 1F, with DSP 0x1E and 0x1F alike. IR 232 shows 3000 with DSP 0x1F, 0 with 0x1E."
   - reg: "IR 124, 125"
     at: 0x10
     kind: condition
     before: "counted while a generator is the AC input"
     now: "also counted off-grid with AC coupling engaged"
     client: true
-    proof: static
-    evidence: "0E against 10 accumulator"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): state 0x40, HR 179 b11 on, 3000 W: the counters stay on 0E and step on 10."
   - reg: "IR 124, 125"
     at: 0x1E
     kind: condition
     before: "as above"
     now: "also counted when a GridBOSS reports the generator (HR 226 bit 10 and record 5 byte 20 bit 2)"
     client: true
-    proof: static
-    evidence: "1C against 1E accumulator"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): HR 226 b10 on, record 5 byte 20 bit 2, 3000 W: the counters stay on 1C and step on 1E. Without HR 226 b10 they don't."
   - reg: "IR 131, 132"
     at: 0x10
     kind: condition
     before: "split per leg for the two-leg versions only"
     now: "single-leg form when HR 1 bit 3 = 0 and HR 0 bits 0-4 are not 11"
     client: false
-    proof: static
-    evidence: "0E against 10 writers"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): HR 1 b3 = 0 and HR 0 b0-4 = 11 read 0, 0 on 0E and 2400, 2541 W on 10. The other codes weren't compared one by one."
   - reg: "IR 139"
     at: 0x18
     kind: meaning
     before: "a word of internal save flags, not a measurement"
     now: "reactive power, from apparent and active power (root of S squared minus P squared, divided by 10)"
     client: true
-    proof: static
-    evidence: "17 against 18: 0x8011898 in lux0784; serializers differ here"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): 0 on 17 and about 4800 on 18 from apparent and active power."
   - reg: "IR 140-152"
     at: 0x0D
     kind: removed
-    before: "AFCI arc data, bytes swapped"
+    before: "AFCI arc data: 140-143 and 149-152 (maxima) byte-swapped, 144 alarm bits, 145-148 plain"
     now: "0"
     client: true
-    proof: static
-    evidence: "0A against 0D writers; IR 140-152 have no writer 0D-16"
+    proof: emulated
+    evidence: "Own tasks with an arc board on the serial line (afci.py): 0A shows the words that the board sent, 0D reads 0 for all 13. A wrong CRC shows nothing on 0A."
   - reg: "IR 140-146"
     at: 0x17
     kind: meaning
@@ -473,10 +481,10 @@ changes:
     at: 0x25
     kind: added
     before: "0"
-    now: "AFCI maximum arc value of channel 3"
+    now: "AFCI maximum arc value of channel 3, with its two bytes swapped"
     client: true
-    proof: static
-    evidence: "23 against 25 writers"
+    proof: emulated
+    evidence: "Own tasks with an arc board (afci.py): 0 on 23; on 25 a word of 13 reads 3328 (0x0D00)."
   - reg: "IR 151"
     at: 0x26
     kind: moved
@@ -489,34 +497,34 @@ changes:
     at: 0x25
     kind: added
     before: "0"
-    now: "AFCI maximum arc value of channel 4"
+    now: "AFCI maximum arc value of channel 4, with its two bytes swapped"
     client: true
-    proof: static
-    evidence: "23 against 25 writers"
+    proof: emulated
+    evidence: "Own tasks with an arc board (afci.py): 0 on 23; on 25 a word of 13 reads 3328 (0x0D00)."
   - reg: "IR 152"
     at: 0x2A
     kind: meaning
-    before: "AFCI maximum arc value of channel 4"
+    before: "AFCI maximum arc value of channel 4 on 0x25 and 0x26; 0 on 0x27 in normal use"
     now: "number of arc-fault events"
     client: true
-    proof: static
-    evidence: "27 against 2A serializers and writers"
+    proof: emulated
+    evidence: "27 always 0; on 2A 0, 1, 2 as the arc event flag was put in RAM twice, own tasks running (afci.py). The event itself wasn't made from the board's side."
   - reg: "IR 153"
     at: 0x1E
     kind: condition
     before: "GEN-port power while the AC-couple setting is on, 0 below 135 W"
     now: "also while the DSP reports AC coupling behind a GridBOSS (record 5 byte 20 bit 3)"
     client: true
-    proof: static
-    evidence: "1C against 1E writer"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): record 5 byte 20 bit 3, 3000 W, HR 179 b11 off: 0 on 1C, 3000 on 1E; 135 W reads 135 and 134 W reads 0."
   - reg: "IR 153"
     at: 0x1F
     kind: condition
     before: "as above"
     now: "also while the generator is the AC input with HR 179 bit 11 off"
     client: true
-    proof: static
-    evidence: "0x8049e10 in lux1124"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): generator as the input, HR 179 b11 off, 3000 W: 0 on 1E V6, 3000 on 1F."
   - reg: "IR 170"
     at: 0x0E
     kind: scale
@@ -539,8 +547,8 @@ changes:
     before: "generator case = EPS + generator - rectifier power"
     now: "generator case adds the inverter output; the AC-couple flag of a GridBOSS also selects the CT-based case"
     client: true
-    proof: static
-    evidence: "1C against 1E writer"
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): generator case with 0 W from it: 0 on 1C, 4400 on 1E; GridBOSS AC-couple flag: 4900 and 5300. The energy counters IR 171, 172 follow."
   - reg: "IR 170"
     at: 0x21
     kind: meaning
@@ -627,8 +635,8 @@ changes:
     before: "0"
     now: "seconds left of a quick charge"
     client: true
-    proof: static
-    evidence: "25 against 26 writers"
+    proof: emulated
+    evidence: "Own tasks, HR 233 b0 on, HR 234 = 60 (settings.py quick): 0 on 25; 3598, 3596, 3594 on 26, 27 and 2A."
   - reg: "IR 233-239"
     at: 0x27
     kind: added
@@ -641,10 +649,10 @@ changes:
     at: 0x2A
     kind: added
     before: "0"
-    now: "reason of the last generator start or stop"
+    now: "low byte = why the generator was last started: 1 by hand (HR 110 b7), 2 quick charge, 3 charge mode without grid charge, 4 grid lost, 5 an input flag, 6 low battery, 7 and 8 not named; high byte = why it was stopped: 2 not allowed, 3 the request ended, 4 stopped by hand, 5-7 not named"
     client: true
-    proof: static
-    evidence: "27 against 2A writers"
+    proof: emulated
+    evidence: "Generator contact task alone, same contact action on both (banks.py gen): 27 reads 0. Codes in the text were run except stop codes 5-7 and start codes 7, 8 (read)."
   - reg: "IR 240-255"
     at: 0x2A
     kind: added
@@ -683,16 +691,16 @@ changes:
     before: "a pack that is no longer present keeps its old values"
     now: "its slot reads 0"
     client: true
-    proof: static
-    evidence: "16 against 17 bank builders"
+    proof: emulated
+    evidence: "The routine that files the packs alone, then the register code (banks.py packs): pack 2 of 3 stops reporting: 16 keeps its values, 17 reads 0."
   - reg: "IR 5026-5029"
     at: 0x23
     kind: meaning
     before: "register 26 = the last characters of a 16-character name, 27-29 as before"
-    now: "the name is 15 characters, register 26 high byte and register 27 are two new pack bytes, 28-29 are 0"
+    now: "the name is 15 characters: register 26 low byte is its last one, its high byte and register 27 are two new pack bytes (record 0x37 and 0x26), 28-29 are 0"
     client: true
-    proof: static
-    evidence: "21 LUMA against 23 bank builders"
+    proof: emulated
+    evidence: "Register code alone with a record that holds its own offsets (banks.py name), 21 LUMA against 23."
   - reg: "HR 177"
     at: 0x0D
     kind: range
@@ -715,8 +723,8 @@ changes:
     before: "The ARM compares the arc signal with it."
     now: "Stored and read back, but nothing on the ARM uses it, up to 0x23."
     client: false
-    proof: static
-    evidence: "users of the stored setting listed in every image"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): 0A's arc routine (0x0800d8be) follows it, no function of 0D does. With a board, 0A sets W002 above it and 0D doesn't (afci.py)."
   - reg: "HR 67"
     at: 0x0E
     kind: range
@@ -841,10 +849,10 @@ changes:
     at: 0x11
     kind: effect
     before: "Stored, not used by the ARM."
-    now: "First tested by the ARM."
+    now: "Used by the forced-discharge routine of the ARM (the setting for export of PV power only)."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): 0x0800f444 changes on 11, no function on 10."
   - reg: "HR 99"
     at: 0x13
     kind: default
@@ -896,19 +904,19 @@ changes:
   - reg: "HR 112"
     at: 0x16
     kind: range
-    before: "1-3."
-    now: "1-4."
+    before: "1-3. 2 x 208 master reads 0."
+    now: "1-4. 2 x 208 master reads 4, also when it was set on the LCD, though it is stored as 0."
     client: true
     proof: emulated
-    evidence: "all 65536 values written with 0x06 on both images from the booted state"
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; the stored byte set to 0 by hand and read on 10, 16, 1B and 2A, and 0-5 written on every version from 0A to 2A"
   - reg: "HR 113 b6-7"
     at: 0x16
     kind: effect
     before: "Stored, not used by the ARM."
-    now: "A mode field that the ARM uses."
+    now: "Set by the ARM itself from the phase that the DSP reports (record 4 byte 10 bits 4-5). HR 113 doesn't show them."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Own tasks (settings.py dspwrites): record 4 byte 10 bits 4 and 5 put 0 or 1 into the bits on 16, and clear b2-3; on 13 they stay. HR 113 doesn't show them: seen in RAM."
   - reg: "HR 119"
     at: 0x16
     kind: default
@@ -1065,18 +1073,18 @@ changes:
     at: 0x17
     kind: effect
     before: "Stored, not used by the ARM."
-    now: "Used by the ARM."
+    now: "Write handlers and the factory reset set or clear them by themselves; no ARM routine acts on them. The DSP tests them from 0x16."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): no function of 17 changes. Uses read on 17 and 1E: only write handlers and the factory reset, which set the bits to 2 or 0."
   - reg: "HR 206"
     at: 0x17
     kind: effect
     before: "Stored, no ARM user."
-    now: "Used by the ARM."
+    now: "Sent to the DSP. No other ARM use was found."
     client: false
-    proof: static
-    evidence: "users of the stored setting listed in every image"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): on 17 only the builder of the DSP frame (0x08024ef4) changes."
   - reg: "HR 110 b2"
     at: 0x18
     kind: side effect
@@ -1089,10 +1097,10 @@ changes:
     at: 0x18
     kind: side effect
     before: "A write sets the nominal frequency only."
-    now: "A write reloads the frequency limits and times (HR 27, 28, 31, 32, 35, 36, 39, 40, 42-53, 115, 124; with HR 1 b3 set the whole grid table). Values that a client had set are lost."
+    now: "A write that changes the frequency reloads the frequency limits and times (HR 27, 28, 31, 32, 35, 36, 39, 40, 42-53, 115, 124; with HR 1 b3 set the whole grid table). Values that a client had set are lost."
     client: true
     proof: emulated
-    evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back"
+    evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back. Writing the present value again leaves changed limits alone (App 0x1B, 0x2A)"
   - reg: "HR 120"
     at: 0x18
     kind: condition
@@ -1155,16 +1163,16 @@ changes:
     before: "Only sent to the DSP."
     now: "The ARM also uses it for the generator overload warning."
     client: false
-    proof: static
-    evidence: "users of the stored setting listed in every image"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): the generator overload routine 0x08012fec follows it on 18; on 17 only the DSP frame does."
   - reg: "HR 179 b8"
     at: 0x18
     kind: effect
     before: "Stored, not used by the ARM."
-    now: "Used by the ARM."
+    now: "Used by two routines of the ARM that also test the generator and HR 110 b2."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): 0x08010780 and 0x08010a08 follow it on 18, none on 17. What it switches there wasn't run."
   - reg: "HR 22"
     at: 0x1B
     kind: default
@@ -1195,8 +1203,8 @@ changes:
     before: "Stored, not used by the ARM."
     now: "Used, and driven by HR 241."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): the settings check 0x08017d54 follows it on 1B. That HR 241 drives it is still only read."
   - reg: "HR 231"
     at: 0x1C
     kind: added
@@ -1265,10 +1273,10 @@ changes:
     at: 0x1E
     kind: effect
     before: "Stored, not used by the ARM."
-    now: "Used by the ARM."
+    now: "Used by the ARM: shorter waits in the set-up of a WattNode meter."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): the WattNode poll 0x0803eb24 follows it on 1E: other waiting times (30 and 5 instead of 400 passes) for one step of the meter's set-up."
   - reg: "HR 2-6"
     at: 0x1E
     kind: condition
@@ -1345,26 +1353,26 @@ changes:
     at: 0x1E
     kind: condition
     before: "Stored like any other bit, no ARM use."
-    now: "Kept only when the unit is single or the parallel role is master (0 or 4) and the DSP firmware version is at least 0x1D; otherwise the write is acknowledged and the bit stays 0."
+    now: "Kept only with brand code 0 or 4 (HR 19 bits 9-12) and DSP firmware 0x1D or later; otherwise the write is acknowledged and the bit stays 0. The App also sets it by itself while the DSP reports a GridBOSS."
     client: true
     proof: emulated
-    evidence: "DSP version and parallel role varied"
+    evidence: "Own tasks, 1E and 2A (brand.py): stays with brand 0 and 4 only, with any role byte, 1 or 3 units; not with DSP 0x1C. By itself: record 4 byte 10 bit 7 (settings.py dspwrites)."
   - reg: "HR 233 b13-15"
     at: 0x1E
     kind: condition
     before: "Stored freely."
-    now: "1 or 2 here is refused when the port function that it needs is absent."
+    now: "1 or 2 here is refused while the DSP reports that this port is in use, unless the value equals bits 4-7 (docs/31). A unit as booted takes both. App 0x2A took them with the same port words."
     client: true
-    proof: static
-    evidence: "handler of 1E and later; not refused in the booted single unit"
+    proof: emulated
+    evidence: "Func 06 on 1C and 1E with the DSP's port word put in RAM (settings.py port): 1 refused at 0x1008, 2 at 0x0088, nothing at 0 or 0x1000, and never on 1C. 2A refuses none of these."
   - reg: "HR 233 b4-7"
     at: 0x1E
     kind: meaning
     before: "Stored, not used."
-    now: "Mode field of the port/dry contact; 2 selects the low-battery load function."
+    now: "What the port or contact does: 1 = the default, 2 = low-battery load (needs HR 226 b8), 3 = smart load, 4 = on while off-grid. 0 turns into 1."
     client: true
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Routines alone (settings.py portalone, portuse): on 1E 2 moves the contact pin by 0x08045900, 3 by 0x080460b4 (off at SOC 5, on at 95), 4 in state 0x40; on 1C no value does. 0 becomes 1 by itself."
   - reg: "HR 238-239"
     at: 0x1E
     kind: added
@@ -1425,18 +1433,18 @@ changes:
     at: 0x1E
     kind: added
     before: "Exception."
-    now: "A read is answered with 0; nothing is stored there. Exception again from 0x2A, which answers 500-723 only."
-    client: false
+    now: "Not registers, but a read is answered with the content of the last reply; nothing is stored there. Exception again from 0x2A, in frames with a serial number."
+    client: true
     proof: emulated
-    evidence: "Run on both images"
+    evidence: "Run on all images 0x1E-0x27: after a read of IR 0-126, HR 724 returned the value of IR 0. The 0 noted earlier was an empty reply buffer."
   - reg: "HR 110 b15"
     at: 0x1E
-    kind: effect
+    kind: side effect
     before: "Stored, not used by the ARM."
-    now: "Used by the ARM."
+    now: "The ARM clears it when the DSP (0x1D or later) reports a GridBOSS."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Own tasks (settings.py dspwrites): record 4 byte 10 bit 7 with DSP 0x1E clears it on 1E and 2A; DSP 0x1C doesn't, nor 1C. No function follows the bit (bitfuzz.py)."
   - reg: "HR 105"
     at: 0x1F
     kind: range
@@ -1456,11 +1464,11 @@ changes:
   - reg: "HR 169"
     at: 0x1F
     kind: range
-    before: "Must be above HR 100."
-    now: "May equal HR 100."
+    before: "Must be at least HR 100 by a register write, on 0x1E too."
+    now: "No change for a register write. Only the check of the inverter's own screen changed."
     client: false
-    proof: static
-    evidence: "comparison read in both images"
+    proof: emulated
+    evidence: "Func 06 on 1E V6, 1F, 20 with HR 100 = 40.0 V (settings.py r169): 399 refused, 400 taken on all three. The comparison that changed is in 0x0804e774."
   - reg: "HR 203"
     at: 0x1F
     kind: range
@@ -1497,10 +1505,10 @@ changes:
     at: 0x20
     kind: condition
     before: "Stored freely."
-    now: "Always cleared on 0x20-0x25, except when b10 is set and accepted by the same write. From 0x26 kept with the same condition as b10."
+    now: "Always cleared on 0x20-0x25, except when b10 is set and accepted by the same write. From 0x26 kept with the same condition as b10: brand code 0 or 4 (HR 19 bits 9-12) and DSP 0x1D or later."
     client: true
     proof: emulated
-    evidence: "DSP version and parallel role varied on 1E-2A"
+    evidence: "Own tasks, brand code 0, 1, 4 and 5 and DSP 0x1C, on 1E, 20, 25, 26 and 2A (brand.py)"
   - reg: "HR 256-259"
     at: 0x20
     kind: added
@@ -1555,16 +1563,16 @@ changes:
     before: "Stored, not used."
     now: "Selects the weekly schedule table (HR 500-723) in place of the daily windows."
     client: true
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "AC-charge task alone, week table with 11:00-12:00 only (settings.py weekly): 20 charges at 1:30 whatever b3; ind0034 and eu0308 with b3 at 11:30 instead."
   - reg: "HR 233 b12"
     at: 0x21
     kind: effect
     before: "Stored, not used."
     now: "Used: while AC charge runs, its power is capped at a new random value each minute, between 2 % and the set power (HR 66)."
     client: true
-    proof: static
-    evidence: "Run on App 0x2A (0805c30c, called each minute by 0805c378). Both 0x21 images (0805539e, 08055416) and 0x23 have the same routine. EG4's release note says the same. Corrects an earlier reading as a stop SOC."
+    proof: emulated
+    evidence: "Routine alone (settings.py sporadic): HR 66 = 40 % gives 3-39 % on ind0034, 23 and 2A with b12, 100 % and no change without. 20 has no such routine."
   - reg: "HR 500-723"
     at: 0x21
     kind: added
@@ -1647,12 +1655,12 @@ changes:
     evidence: "all 65536 values written with 0x06 on both images from the booted state"
   - reg: "HR 179 b4, b6"
     at: 0x23
-    kind: effect
+    kind: source
     before: "Stored, not used by the ARM."
-    now: "Used by the ARM."
+    now: "Mirrored into the unit's SunSpec registers, from where they can also be written (read)."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Own tasks on 23: the bits only change two bytes of the table at 0x20005a38 (+0x20a, +0x16f). The builder that serves the table was read (0x0806423c)."
   - reg: "HR 40068, 40251-40717"
     at: 0x23
     kind: moved
@@ -1697,10 +1705,10 @@ changes:
     at: 0x25
     kind: effect
     before: "No ARM user."
-    now: "Used by the ARM again (arc detection)."
+    now: "The ARM compares the arc words with it again, without any effect: W002 isn't set."
     client: false
-    proof: static
-    evidence: "users of the stored setting listed in every image"
+    proof: emulated
+    evidence: "Own tasks with a board (afci2.py): W002 stays 0 with words above HR 180. Routine alone, random RAM, only this field flipped (bitfuzz.py): 0x080150f6 sets channel flags that no function reads."
   - reg: "HR 205"
     at: 0x25
     kind: range
@@ -1725,14 +1733,14 @@ changes:
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back"
-  - reg: "HR 179 b2, b5"
+  - reg: "HR 179 b2"
     at: 0x25
     kind: effect
     before: "Stored, not used by the ARM."
-    now: "Used by the ARM."
+    now: "Clears the arc fault and then itself, on 0x25 and 0x26. Bit 5 is still only stored."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Func 06 then a read (afci.py): b2 written as 1 reads 0 again on 25 and 26, and stays 1 on 23, 27 and 2A. No function follows b5 (bitfuzz.py)."
   - reg: "HR 107"
     at: 0x26
     kind: default
@@ -1755,32 +1763,32 @@ changes:
     before: "Stored, not used."
     now: "Off-grid mode in the windows of HR 269-274."
     client: true
-    proof: static
-    evidence: "users of the stored setting listed in every image; name from the EG4 app note"
+    proof: emulated
+    evidence: "Task 0x0806aa9c alone (settings.py offgrid): on 26 the off-grid flag is on inside the window of HR 269 only, and off without b14. 25 refuses HR 269-274 and has no such task."
   - reg: "HR 226 b5-6"
     at: 0x26
     kind: effect
     before: "Stored, not used."
     now: "b6 arms a standby watchdog with the time in HR 229; b5 forces standby."
     client: true
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "b5: own tasks, run flag 1 to 0 on 26 and 27, not on 23, 25 (settings.py standby). b6: task alone, standby after 36000 passes with HR 229 = 2 (watchdog). Which event restarts the count wasn't run."
   - reg: "HR 226 b12"
     at: 0x26
     kind: condition
     before: "Stored freely."
-    now: "Kept only with the same parallel role and DSP version condition as b10; used by the ARM."
+    now: "Kept only with the same brand code and DSP version condition as b10; used by the ARM."
     client: true
     proof: emulated
-    evidence: "Run on both images"
+    evidence: "Own tasks, brand code 0, 1, 4 and 5 and DSP 0x1C: kept with every one on 25, with 0 and 4 only on 26 and 2A (brand.py)"
   - reg: "HR 226 b13"
     at: 0x26
     kind: effect
     before: "Stored, not used."
-    now: "Used by the ARM."
+    now: "Used by the ARM: with lead-acid, the charge voltage follows the battery temperature."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): 0x08012bfc, the charge voltage of a lead-acid battery by temperature, follows it on 26. It isn't used on 25."
   - reg: "HR 229"
     at: 0x26
     kind: added
@@ -1913,18 +1921,18 @@ changes:
     at: 0x2A
     kind: effect
     before: "No ARM use."
-    now: "The restart margin (SOC %, V) after the discharge stop, off-grid cutoff, AC charge and system charge limits, in place of the fixed 5 % and 2.0 V."
+    now: "The restart margin (SOC %, V) after the discharge stop, on-grid and off-grid cut-off, AC charge and system charge limits, in place of the fixed 5 % and 2.0 V. The off-grid cut-off ends at margin - 2 % (3 % before)."
     client: true
-    proof: static
-    evidence: "both sides compared at the same use sites"
+    proof: emulated
+    evidence: "Routines alone (settings.py fdstop, margin): restart at stop + 5 % and + 2.0 V on 27 whatever they are, at stop + 12 % and + 5.0 V on 2A with 12 and 50. AC charge: bitfuzz.py."
   - reg: "HR 260"
     at: 0x2A
     kind: effect
     before: "Only sent to the DSP."
-    now: "Also the ARM PV voltage limit."
+    now: "Also the PV voltage limit in the unit's self-check (0x0806ad34): above it, that step fails."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Step 3 of the self-check alone (0x0806ad34, settings.py pvcheck): PV at 560 V fails with HR 260 = 550, passes with 600. 27 has no such routine."
   - reg: "HR 263"
     at: 0x2A
     kind: added
@@ -2001,18 +2009,18 @@ changes:
     at: 0x2A
     kind: effect
     before: "Stored, no ARM user."
-    now: "Used by the ARM."
+    now: "Shown on the inverter's own screen. No ARM routine acts on it."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): no function of 27 or 2A changes. Uses read on 2A: the screen's table (0x08054a14), the DSP frame and the write handlers."
   - reg: "HR 226 b4"
     at: 0x2A
     kind: effect
     before: "Stored, no ARM user."
-    now: "Used by the ARM."
+    now: "No change: sent to the DSP as before, no ARM routine acts on it."
     client: false
-    proof: static
-    evidence: "Code of both images read"
+    proof: emulated
+    evidence: "Routine alone, random RAM, only this field flipped (bitfuzz.py): on 27 and 2A alike only the DSP frame changes."
   - reg: "HR 1000-1020"
     at: 0x2A
     kind: added
@@ -2059,8 +2067,32 @@ changes:
     before: "A func 0x10 write is refused"
     now: "Func 0x10 with these 4 registers writes the CT ratings, with a WattNode-type meter only"
     client: true
-    proof: static
-    evidence: "handler of 1E and 2A"
+    proof: emulated
+    evidence: "Func 0x10 (settings.py meterct): with HR 1 b1-2 = 1 the first request gets an exception but starts the hand-over; it is answered once the meter took it. Other meter codes and 1C refuse it."
+  - reg: "HR 100, 125"
+    at: 0x2A
+    kind: condition
+    before: "HR 100 ends at HR 169, and HR 125 at HR 105."
+    now: "HR 100 ends at the lowest of HR 169, 202, 277 and 278, and HR 125 at the lowest of HR 105, 83, 279 and 280. Those can't go below them either."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
+  - reg: "HR 0 b8-9"
+    at: 0x2A
+    kind: condition
+    before: "The battery type blocks nothing."
+    now: "With a battery type chosen, HR 110 b0 (no battery) can't be set."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
+  - reg: "HR 220, 222"
+    at: 0x2A
+    kind: condition
+    before: "They follow only HR 221 and 223."
+    now: "They must also stay below HR 227 and 228."
+    client: true
+    proof: emulated
+    evidence: "range of every register measured again after each setting, all images, tools/hr_dependencies.py (docs/78)"
   - reg: "IR 19"
     at: {dsp: 0x0E}
     kind: source
@@ -2235,8 +2267,8 @@ changes:
     before: "Set after 99 passes when the highest PV voltage, or the second bus voltage (IR 39), is more than 50.0 V above the bus voltage (IR 38). The code has no statement that clears the bit."
     now: "The PV voltage must also be at least HR 22 less 25.0 V, or IR 39 at least 100.0 V. The DSP clears the bit again when the condition has gone and two config bytes are 0."
     client: true
-    proof: static
-    evidence: "xx0E and xx10 8ea4a, both chip variants. That the compared value is the highest PV voltage is read from the test against HR 22."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): 100 passes: PV 300.0 V sets it with the bus at 249.0 and not 251.0; IR 39 alone at 110.0 and not 90.0; HR 22 = 200 V needs PV 180, not 170. xx0E and xx10 (8ea4a) and the clearing only read."
   - reg: "IR 62-63 b12"
     at: {dsp: 0x16}
     kind: condition
@@ -2249,18 +2281,18 @@ changes:
     at: {dsp: 0x1E}
     kind: added
     before: "Never set."
-    now: "GridBOSS: its input has voltage, the unit sees more than 100.0 V less at its own grid input, and nothing explains it. Set after 6 passes, cleared below 25.0 V. An open breaker or wire between the two."
+    now: "GridBOSS: its input has voltage, the unit sees more than 100.0 V less at its own grid input, and nothing explains it. Set after 30 calls of the routine (the test runs on every fifth), cleared below 25.0 V after 625. An open breaker or wire between the two."
     client: true
-    proof: static
-    evidence: "xx1E 91a3a. Only with a GridBOSS (HR 226 bit 10 or reported by a parallel unit)."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): 110.0 V less sets it after 30 calls, 90.0 V less never; clears at 24.9 and not at 25.1 V. The same test on 1C never sets it. Start at xx1E (91a3a) read."
   - reg: "IR 62-63 b30"
     at: {dsp: 0x1E}
     kind: added
     before: "Never set (0x09-0x1C)."
-    now: "GridBOSS: the unit was ready to connect for more than 1249 passes and the GridBOSS didn't take it. Not the meter warning that this bit had in the xx04 line."
+    now: "GridBOSS: the unit was ready to connect for 1250 calls and the GridBOSS didn't take it, or for 50 calls while a state bit is set. Not the meter warning that this bit had in the xx04 line."
     client: true
-    proof: static
-    evidence: "xx1E 91a3a. In xx04 the bit means a reversed meter: with fast zero export on, the grid power goes the wrong way for 3000 passes."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): set after 1250 calls, 50 with the state bit; never on 1C. Start at xx1E (91a3a) and the xx04 meaning (reversed meter) read."
   - reg: "IR 60-61 b28"
     at: {dsp: 0x26}
     kind: removed
@@ -2281,18 +2313,18 @@ changes:
     at: {dsp: 0x23}
     kind: condition
     before: "Several separate overload conditions, 8 to 10 of them."
-    now: "One combined condition with a new long-time counter (9000)."
+    now: "One combined condition. By load in % of the rated power: over 110 % for 36000 passes, 125 % for 18000, 135 % for 3000, 150 % for 50, 200 % for 25. Beside them a counter of 9000 and five more (50 to 60000) that also look at the output voltage. The passes look like the 30 ms task's: 18 min, 9 min, 90 s, 1.5 s, 0.75 s."
     client: true
-    proof: static
-    evidence: "Setter compare: xx22 against xx23 and xx2B."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): 105 % starts no counter; 115, 130, 140, 160 % start one more each; 205 % sets the bit within 120 calls. Read: the long ends, the 9000 and voltage counters (91c22), xx22 against xx23. 30 ms inferred."
   - reg: "IR 60-61 b23"
     at: {dsp: 0x1B}
     kind: condition
     before: "Set above a fixed 30.0 V, cleared below 20.1 V."
-    now: "Set above HR 242, cleared 3.0 V below it. Start value 5.0 V."
+    now: "Set above HR 242 for 100 mains cycles (2 s at 50 Hz), cleared 3.0 V below it after as many. Start value 5.0 V."
     client: true
-    proof: static
-    evidence: "xx19 against xx1B 8c85a, 98b27. Same 100 passes, same switch (HR 21 bit 5)."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x1C and 0x2B): HR 242 = 30.0 V: set after 100 calls at 30.1 V, cleared at 27.0 and not at 27.1 V; HR 21 b5 off: never. Before 0x1B only read (xx19)."
   - reg: "IR 60-61 b21"
     at: {dsp: 0x2B}
     kind: condition
@@ -2307,8 +2339,8 @@ changes:
     before: "Set above a fixed 595 V."
     now: "Set above HR 260."
     client: true
-    proof: static
-    evidence: "xx1F 9abf0 (start value 0x1A72) against xx20 82b91, 82d36."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): HR 260 = 550 / 580 / 594 sets it at 550.0 / 580.1 / 594.1 V and clears it about 5 V lower. The fixed 595 V up to xx1F is read."
   - reg: "IR 62-63 b21, b22"
     at: {dsp: 0x25}
     kind: condition
@@ -2328,19 +2360,27 @@ changes:
   - reg: "HR 206"
     at: {dsp: 0x10}
     kind: effect
-    before: "With peak shaving on, the DSP regulates the grid power to 500 W below the limit."
-    now: "It regulates to 1000 W below the limit. Separately, a status flag of the DSP now depends on the grid power reaching 3000 W and 1000 W below the limit."
+    before: "With peak shaving on, the DSP starts discharging at 50 W below the limit."
+    now: "It starts at 100 W below the limit, and holds charging back to stay 200 W below. A status flag of the DSP now depends on the grid power reaching 300 W and 100 W below the limit."
     client: true
-    proof: static
-    evidence: "xx0E 8b576 (offset 500) against xx10 8b5d8 (offset 1000); flag in xx10 8b1b3, not in xx0E."
+    proof: emulated
+    evidence: "exp_18k_shave.py (routine run alone, 1C): discharging starts above 1.9 / 4.9 kW of grid import for HR 206 = 2.0 / 5.0. xx0E (offset 50 W), xx10, the 200 W (8aaef) and the flag (8be86) read."
   - reg: "HR 206"
     at: {dsp: 0x12}
     kind: range
     before: "No lower limit in the DSP."
-    now: "A value under 2 kW acts as 2 kW."
+    now: "A value under 0.2 kW acts as 0.2 kW."
     client: true
-    proof: static
-    evidence: "Block 3 byte 0x17 in the parser, xx10 against xx12."
+    proof: emulated
+    evidence: "exp_18k_shave.py, exp_18k_gen.py (1C): byte 0 and 1 are stored as 200 W, 10 as 1.0 kW, 19 as 1.9 kW; HR 206 = 0.1 and 0.2 kW both start at 0.1 kW. Start at xx12 read (floor constant in the parser)."
+  - reg: "HR 206"
+    at: {dsp: 0x1E}
+    kind: effect
+    before: "Discharging starts at 100 W below the limit, charging is held back to stay 200 W below, and values under 0.2 kW act as 0.2 kW."
+    now: "Discharging starts at 200 W below, charging is held back to stay 400 W below, and values under 0.4 kW act as 0.4 kW."
+    client: false
+    proof: emulated
+    evidence: "exp_18k_shave.py (routine run alone): HR 206 = 2.0 / 5.0 starts at 1.9 / 4.9 kW on 1C and 1.8 / 4.8 on 2B; bytes 0-1 stored as 200 / 400 W. Start at 0x1E and the charging side read in every image."
   - reg: "HR 176"
     at: {dsp: 0x12}
     kind: effect
@@ -2409,26 +2449,26 @@ changes:
     at: {dsp: 0x18}
     kind: added
     before: "Not tested."
-    now: "With the generator as input, its power is held at HR 177 less 0.2 kW and the battery helps out."
+    now: "With the generator as input, its power is held under HR 177 and the battery helps out: 0.2 kW under it, from about 0x1E 0.4 kW."
     client: true
-    proof: static
-    evidence: "xx18 8aa7a; the limit is HR 177 times a share factor less 200 W."
+    proof: emulated
+    evidence: "exp_18k_gen.py (routine run alone): HR 177 = 4 / 8 kW gives 3.8 / 7.8 kW on 1C and 3.6 / 7.6 on 2B; bit off: no such limit. Start at 0x18 (8aa7a) and the change at 0x1E (8ae3f) read."
   - reg: "HR 237"
     at: {dsp: 0x18}
     kind: added
     before: "The DSP doesn't get it."
     now: "Used; values under 4 act as 4."
     client: true
-    proof: static
-    evidence: "Block 3 byte 0x1C, xx18."
+    proof: emulated
+    evidence: "exp_18k_gen.py (parser run alone, 1C and 2B): 0, 1, 3 become 4; 4, 5, 60 stay. What the DSP does with the value wasn't run; start at 0x18 read."
   - reg: "HR 242"
     at: {dsp: 0x1B}
     kind: added
     before: "Fixed 30.0 V."
     now: "The limit for E023, in 0.1 V."
     client: true
-    proof: static
-    evidence: "xx1B 8c85a. Block 6 bytes 0x1D-0x1E."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x1C and 0x2B): 8d780 on 2B: HR 242 = 300 / 100 sets at 30.1 / 10.1 V, not at 30.0 / 10.0. That it starts at 0x1B, and the fixed 30.0 V before, are read."
   - reg: "HR 226 b8, b10"
     at: {dsp: 0x1E}
     kind: added
@@ -2449,10 +2489,10 @@ changes:
     at: {dsp: 0x1E}
     kind: added
     before: "The DSP doesn't get it."
-    now: "A breaker rating in A, at least 50. When a phase current times 1.25 goes above it for a while, the unit limits its power. Only the master of a parallel system does so. xx1E and xx1F test it in one or two places, xx20 and later in about 15."
+    now: "A breaker rating in A, at least 50. When a phase current times 1.25 is above it for 1000 mains cycles (20 s), the unit limits its power, and frees it after 1500 without (30 s). Only with the US flag. By reading, only the master of a parallel system does so."
     client: true
-    proof: static
-    evidence: "Block 3 bytes 0x1D-0x1E. xx1E 8dae6, xx1F 8672d and 8dbca, xx20 86467 and following, xx2B 86725."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): HR 252 = 100 limits at 81 A and not at 80; 200 at 161 and not 159; 1000 calls to limit and 1500 to release at 50 Hz, 1200 and 1800 at 60 Hz; never without the US flag. xx1E-xx20 read."
   - reg: "HR 110 b5-6, b12-13"
     at: {dsp: 0x1F}
     kind: range
@@ -2467,8 +2507,8 @@ changes:
     before: "Fixed: 595 V, back in range below 590 V."
     now: "The limit in V, with 5 V hysteresis. The DSP takes 550 to 594. Any other value acts as 595 V."
     client: true
-    proof: static
-    evidence: "xx20 99283 parses block 5 bytes 0x1D-0x1E: 0x226-0x252, else 0x1A72. Raw = V x 4096 / 360."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): flag at 550.0 / 580.1 / 594.1 V for 550 / 580 / 594, clears at 544.8 / 574.9 / 588.9 V. xx20's parser range (99283) and the old fixed limit are read."
   - reg: "HR 226 b11"
     at: {dsp: 0x20}
     kind: added
@@ -2489,18 +2529,18 @@ changes:
     at: {dsp: 0x26}
     kind: added
     before: "The DSP doesn't get it. The reduced limit below applies without a time limit."
-    now: "A time, in steps of 120 passes of a timer that by its other uses runs once a second, so 2 minutes. When the unit is in state 0x20 and block 5 byte 0x0C is 1, a per-phase power limit is held at a reduced share for this time. After it, the normal limit applies."
+    now: "A time in minutes. When the unit is in state 0x20 and block 5 byte 0x0C is 1, a per-phase power limit is held at a reduced share for this time. After it, the normal limit applies."
     client: true
-    proof: static
-    evidence: "Block 2 byte 0x20. xx26 81363 and 9ffd9 count, 8760f, 8eecc, 8f267 and 8f5fb use the flag. The same reduced share is in xx25 without the flag. The length of a step is inferred."
+    proof: emulated
+    evidence: "exp_18k_hr261.py, exp_ticks.py (task run alone, DSP 0x2B): the reduced state ends after 120 passes per step for HR 261 = 1, 2, 5, and the task is woken twice in 1000 ticks of 1 ms (tick length read from the timer setup). The limit itself: read."
   - reg: "HR 336"
     at: {dsp: 0x27}
     kind: added
     before: "The DSP doesn't get it."
-    now: "Speed of a power ramp: each pass adds HR 336 / (10 x grid frequency in 0.01 Hz) of the rated value to a power limit, starting at 2000 W or more. The DSP takes 1-1000; 0 or a higher value acts as 1000."
+    now: "Speed of a power ramp in 0.1 % of the rated power per second: each mains cycle adds HR 336 / (10 x grid frequency in 0.01 Hz) of it, starting at 200 W or more. Only with soft start on (HR 21 bit 6). The DSP takes 1-1000; 0 or a higher value acts as 1000."
     client: true
-    proof: static
-    evidence: "Block 6 bytes 0x1F-0x20. xx27 8b9f7-8bacf and 913a0. The second one runs only with soft start on (HR 21 bit 6). xx26 has only the ramp by HR 63."
+    proof: emulated
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): 1000 / 500 / 100 add 2 / 1 / 0.2 % per call at 50 Hz, 1000 needs 60 calls at 60 Hz; HR 21 b6 off: no ramp. One call per mains cycle is read. Parser range and start value read. The old '2000 W' was in 0.1 W."
   - reg: "HR 20"
     at: {dsp: 0x2B}
     kind: removed
@@ -2549,6 +2589,86 @@ changes:
     client: true
     proof: emulated
     evidence: "Every value written with 0x06 on both images from the booted state (tools/regver.py limits)"
+  - reg: "IR 25"
+    at: 0x10
+    kind: condition
+    before: "0 in state 0x60 (off-grid with battery and PV)"
+    now: "the EPS power in state 0x60 too"
+    client: true
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): state 0x60 reads 0 on 0E and 1500 on 10; the other states are the same."
+  - reg: "IR 25"
+    at: 0x1E
+    kind: meaning
+    before: "this unit's own EPS power in state 0x60"
+    now: "in state 0x60, with 2 or more units or a GridBOSS, the group's load divided by the number of units, as IR 24"
+    client: true
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): state 0x60, 3 units: 1500 on 1C, 23673 on 1E; one unit with GridBOSS 1500 and 10010."
+  - reg: "IR 25"
+    at: 0x23
+    kind: meaning
+    before: "this unit's own EPS power in the states 0x80 and 0x88"
+    now: "on the parallel master, or with a GridBOSS, the group's load divided by the number of units, as IR 24 since 0x1E"
+    client: true
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): states 0x80 and 0x88 with 3 units, master: 4941 on 21 (lux1220), 23673 on 23. Words as IR 24 (group.py)."
+  - reg: "IR 6 b7, 62 b1"
+    at: 0x27
+    kind: condition
+    before: "IR 6 b7 shows a lost arc board in normal use"
+    now: "neither bit comes in normal use: the arc board isn't polled unless a factory test bit is set"
+    client: true
+    proof: emulated
+    evidence: "Own tasks without an arc board (afci2.py): 26 sets IR 6 b7; 27 sets neither, unless bit 5 of the variable behind HR 170 is put in RAM (then both)."
+  - reg: "IR 6 b7, 62 b1"
+    at: 0x2A
+    kind: condition
+    before: "neither bit comes in normal use"
+    now: "a lost arc board sets both IR 6 b7 and W001"
+    client: true
+    proof: emulated
+    evidence: "Own tasks without an arc board (afci2.py): 27 sets neither in normal use, 2A both after about 30 s."
+  - reg: "IR 77 b1, 114, 153, 170"
+    at: 0x0D
+    kind: added
+    before: "with AC coupling on (HR 179 b11), IR 114 is the GEN-port power alone and IR 153 stays 0"
+    now: "AC-coupled power is counted: IR 153 shows it, IR 77 b1 is set, and IR 114 and 170 add it to the house load"
+    client: true
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): HR 179 b11 on, 3000 W at the GEN port: IR 153 0 on 0A, 3000 on 0D; IR 77 4 and 6; IR 114 follows (0 W: 0 and 5300)."
+  - reg: "IR 114, 170"
+    at: 0x1F
+    kind: condition
+    before: "power that leaves by the GEN port is taken off the house load"
+    now: "it isn't taken off any more (IR 123 is 0 then)"
+    client: true
+    proof: emulated
+    evidence: "Own tasks of both images with the same DSP frames (scen.py): -3000 W at the GEN port, generator case: IR 114 1800 on 1E V6 and 4800 on 1F, IR 170 1400 and 4400."
+  - reg: "HR 83, 202, 277-280"
+    at: 0x2A
+    kind: effect
+    before: "Forced discharge also ends at the on-grid cut-off (HR 105, or HR 169 in volts), if that is higher."
+    now: "Inside a forced-discharge window its own stop level takes the place of the on-grid cut-off, so the battery can go below HR 105 or 169."
+    client: true
+    proof: emulated
+    evidence: "Forced-discharge and cut-off routine alone (settings.py fdstop): HR 83 = 20, HR 105 = 40, falling SOC: in the window the cut-off comes at 40 on 27 and at 20 on 2A; outside at 40 on both. Volts alike."
+  - reg: "HR 100"
+    at: 0x25
+    kind: condition
+    before: "Without effect while discharge goes by SOC (HR 179 b10 = 0)."
+    now: "With brand code 4 (HR 19 bits 9-12) it also cuts off by voltage while discharge goes by SOC, until the voltage is 2.0 V higher."
+    client: false
+    proof: emulated
+    evidence: "Cut-off routine alone at SOC 90 %, HR 100 = 42.0 V, code put in RAM (settings.py cutvolt): 25, 27, 2A cut off at 42.0 V and release at 44.0 V; 21 and 23 don't. With code 0 none does."
+  - reg: "HR 233 b0"
+    at: 0x2A
+    kind: effect
+    before: "A quick charge doesn't start the generator."
+    now: "A quick charge can start the generator."
+    client: true
+    proof: emulated
+    evidence: "Generator contact task alone (banks.py gen): with a quick charge running and a low battery 2A closes the contact (IR 231 low byte 2), 27 doesn't."
 same:
   - {reg: "IR 0-5, 7-11, 14, 16-22, 25, 28-35, 40-55", from: 0x0A, to: 0x2A, how: "same variable and transform (random-RAM runs of neighbouring serializers), writers compared whole (static); DSP-fed ones confirmed by marked frames on all 26 images"}
   - {reg: "IR 23", from: 0x0A, to: 0x2A, how: "same variable; it follows IR 15 in the states that copy the grid (see the IR 15 change)"}
@@ -2592,18 +2712,13 @@ same:
   - {reg: "HR 179 b0, b4, b5, b11, b13", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Tested in every version."}
   - {reg: "HR 204, 236", from: {dsp: 0x18}, to: {dsp: 0x2B}, how: "Stored, and used only to work out one product in the parser."}
 open:
-  - {reg: "IR 6", why: "The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). What sets bits 2-4 isn't found, and the code list wasn't redone on DSP 0x2B."}
-  - {reg: "IR 62 b2", why: "no ARM code sets it from 0x0D on by a constant; whether the DSP's state frame does isn't checked"}
-  - {reg: "IR 79 b8-15, 105, 148, 149, 185", why: "The bits are listed in docs/74, partly on App 0x2A only. Open: IR 105 b5, and codes 2, 3, 11 and 12 of IR 148's high byte."}
+  - {reg: "IR 6", why: "The bits and codes are listed for App 0x1B and DSP 0x1C (docs/74). Bits 2-4 come from the DSP (record 5 byte 9 bits 0-2); what sets them there isn't found. On DSP 0x2B, 1881 of 1950 random cases gave the same code as on 0x1C and none a new one."}
+  - {reg: "IR 79 b8-15, 105, 148, 149, 185", why: "The bits are listed in docs/74, partly on App 0x2A only. docs/76 has the codes of IR 148."}
   - {reg: "IR 80-84, 96-106", why: "new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that"}
-  - {reg: "IR 24, 114, 170", why: "the ten group words of record 7 are matched by their use in the ARM; the dsp part should confirm which is the load"}
-  - {reg: "IR 186-499", why: "the words that the holding-register serializer leaves behind per version weren't measured here"}
   - {reg: "HR 225", why: "The password of a protected page of the screen (docs/75). The comparison was run on 0x2A and read on 0x1B and 0x27."}
   - {reg: "HR 231", why: "Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part."}
-  - {reg: "HR 236", why: "1-255, default 1. The DSP uses it only with HR 204, in one product in its parser; what that product is for isn't traced."}
-  - {reg: "HR 335 b4-15", why: "Stored; a factory reset clears b4 and b5. No use found. b0-3 choose what the meter port is for (docs/75), codes 1 and 2 open."}
+  - {reg: "HR 335 b4-15", why: "Stored; a factory reset clears b4 and b5. No function follows them on 0x2A. b0-3 choose what the meter port is for (docs/75), codes 1 and 2 open."}
   - {reg: "HR 226 b11-12", why: "On 0x2A a two-bit field that matters with a GridBOSS: 0 = AC couple follows the GridBOSS, not 0 = it uses this unit's own HR 220-223. The names of 1-3 aren't known."}
-  - {reg: "HR 226 b13", why: "On 0x2A, with lead-acid, the charge voltage follows the battery temperature instead of the setting (read). In which version it starts wasn't checked."}
   - {reg: "HR 11 b8", why: "On 0x2A it clears the first-start date (HR 264-266), after a check that isn't traced (docs/75)."}
   - {reg: "HR 1004-1017", why: "Settings of the arc-fault board, passed on. What each word means is the maker's (docs/75)."}
   - {reg: "HR 1100-1107", why: "Trigger and signals of the DSP's debug console (docs/75). Which signal each number stands for isn't traced."}
@@ -2615,4 +2730,3 @@ open:
   - {reg: "IR 14, 21, 22", why: "They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed."}
   - {reg: "HR 231", why: "App 0x1C sends it in block 7; from App 0x1E the bytes are flags of the ARM. xx1C stores the word; what it does wasn't traced."}
   - {reg: "HR 21 b6", why: "From 0x1C the soft start is skipped under one more internal flag, whose source isn't traced."}
-  - {reg: "IR 62-63 b30", why: "On DSP 0x2B: a GridBOSS didn't take the unit in time (docs/74, read only). DSP 0x1C never sets it. In which version it starts wasn't checked."}

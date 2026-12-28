@@ -271,5 +271,7 @@ if __name__ == "__main__":
         if p in sys.argv[1:]:
             dsp_group(p)
     if "dsp" in sys.argv[1:]:                                      # one Ghidra per part
-        for q in [subprocess.Popen([sys.executable, __file__, p], stdout=subprocess.PIPE, text=True) for p in PARTS]:
+        parts = [subprocess.Popen([sys.executable, __file__, p], stdout=subprocess.PIPE, text=True) for p in PARTS]
+        for q in parts:
             sys.stdout.write(q.communicate()[0])
+        sys.exit(any(q.returncode for q in parts))

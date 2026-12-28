@@ -16,6 +16,7 @@ own Daybreak blocks (IR and HR 10000-10039) aren't in the data: they keep a file
 | a register that only newer firmware than the reference serves | its file in [`newer/`](newer), and a change in `versions/` |
 | what happens when a register is read or written: side effects, what is kept, stale values | its file in [`behavior/`](behavior) |
 | how requests are answered: addresses, functions, limits, errors | [`protocol.yaml`](protocol.yaml) |
+| what each battery brand code decodes, and which battery registers stay empty | [`batteries.yaml`](batteries.yaml) |
 | which file explains a register | [`files.yaml`](files.yaml), then move the text yourself |
 | linked limits | [`write-order.md`](../write-order.md) and `limits` in `models/`, both for now |
 | evidence, behaviour, reasons for a rating, tests, history | the topic file, by hand |
@@ -42,6 +43,7 @@ make dongle-docs
 | [`settings.md`](../generated/settings.md) | each setting per device: ranges, default, options, write order; then the linked limits |
 | [`behavior.md`](../generated/behavior.md) | side effects of writes, what survives a restart, and what can go wrong with a read |
 | [`protocol.md`](../generated/protocol.md) | how each model answers requests |
+| [`batteries.md`](../generated/batteries.md) | what each battery brand code fills in, and from what |
 | [`registers.json`](../generated/registers.json) | the same, for lxp-esphome |
 
 ## How to write an entry
@@ -99,7 +101,7 @@ make dongle-docs
 - **`since` and `older`** hold a unit, scale and range that changed with the firmware, by HR 9's high byte.
 - **`renumbered`** in a model's file lists registers that have another number on other firmware, by HR 9's high byte. `at` gives the
   first number of each run there. `by-register.md` shows it above its table, and the JSON carries it.
-- **`needs`** names the setting that must be on first. **`tranche`** is the [write order](../write-order.md).
+- **`needs`** names the setting that must be on first: without it a write is refused. **`used_with`** names one that the register only has an effect with; a write is taken anyway. **`tranche`** is the [write order](../write-order.md).
 - **`limits`** holds windows that follow other registers. `min` is the highest of its terms and `max` the lowest, so
   `105: {min: [10, HR 125], max: 100}` accepts 10 or HR 125, whichever is higher, up to 100. Registers in one group check each other;
   those under `one-sided` are checked only when written themselves.
@@ -165,7 +167,7 @@ register can be rated low and still have proven behavior. The two never change e
 | `on_write` | other registers or bits that a write changes |
 | `ack_unstored` | which writes are acknowledged, but not stored |
 | `refused_when` | a state in which a write that is otherwise fine is refused |
-| `func10` | what a 0x10 write does: `stored`, `refused`, `ignored` or `no reply` |
+| `func10` | what a 0x10 write does in requests with a serial number: `stored`, `refused`, `ignored` or `no reply`. Standard Modbus can differ: see `protocol.yaml` |
 | `restart`, `factory_reset` | what becomes of a written value: `kept`, `default`, `lost` or `cleared` |
 | `read_hazard` | `split` (the words of one value from two moments), `stale`, `leftover` (what another read or write left behind), `changes_state`, `delayed` |
 | `open` | what isn't known, and what would settle it |
@@ -176,6 +178,13 @@ register can be rated low and still have proven behavior. The two never change e
 - **Ranges, defaults and preconditions** stay in `models/`, and version differences in `versions/`.
 - **In `registers.json`** a register carries its entries as `behavior`, and the answers of `protocol.yaml` are under `protocol`, both without the evidence.
 
+## Batteries (`batteries.yaml`)
+
+One entry for each decoder: `model`, `apps` (versions run), `bus` (`CAN`, `RS485` or `none`), `codes` (HR 0 bits 10-14),
+`proof` and `evidence`, and where they apply `name`, `asks` (frames taken, or what is asked for on RS485), `fields` (register: source) and
+`missing` (registers this protocol never fills). The checker wants every code from 0 to 29 on every version listed. In `registers.json` the list
+is `batteries`, without the evidence.
+
 ## Leads for later
 
 - **GridBOSS fault and warning bits:** the prose tables of `gridboss-status` say how each bit was found, but don't rate it, so the data has no
@@ -185,6 +194,8 @@ register can be rated low and still have proven behavior. The two never change e
 - **12000XP HR 120:** our docs don't say what a Modbus write accepts for bits 1-5 and 7, only what the screen offers.
 - **18kPV HR 0 b10-14, `LithiumType`:** the name is rated high but the brand names only medium, and the table shows one rating.
 
+- **18kPV and XR 60 defaults** are those of a blank unit after a factory reset (HR 11 bit 1): US hardware (HR 1 bit 3 set), 50 Hz, grid rule 0.
+  Until 2026-12 the grid limits here were those with HR 1 bit 3 clear, which are for 230 V. On an installed unit the grid rule (HR 203) decides them.
 - **18kPV HR 61, default:** an emulated boot serves 100, but a write accepts only 0-80.
 - **XR 60 HR 203:** the write test took only the codes that suit the power-up state, and EG4 Connect's codes differ from ours from 3 up.
 - **HR 226 b10 on the XR 60:** the name is EG4's; what the bit switches isn't traced. On the 18kPV it tells the DSP (from 0x1E) that a GridBOSS is present.

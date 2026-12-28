@@ -9,6 +9,7 @@
 **Also on this subject:**
 
 - [function-switches](function-switches.md): HR 110 b3 Shared battery
+- [function-switches-2](function-switches-2.md): HR 226 b7 Parallel settings sync
 
 <!-- End of the generated part. -->
 
@@ -18,14 +19,14 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 113 b0-1 | MasterOrSlave | Parallel role | This unit's role in a parallel system. **12000XP:** 0 = master, no parallel system; 1 = master, single-phase system; 2 = not master; 3 = master, three-phase system. A master sends its HR 112 setting. **18kPV:** 1 = master; 2 = slave. **6000XP:** 0 = master, no parallel system; 1 = master, single-phase system; 2 = not master; 3 = master, three-phase system. A master sends its HR 112 setting. **XR 60:** 1 = master or single unit; 2 = slave. 2 when the system type (HR 112) is 2, otherwise 1. | HMI trace |
+| IR 113 b0-1 | MasterOrSlave | Parallel role | This unit's role in a parallel system. **12000XP:** 0 = master, no parallel system; 1 = master, single-phase system; 2 = not master; 3 = master, three-phase system. A master sends its HR 112 setting, a single unit 0. Every unit reads 2 until the DSP's first record 7. **18kPV:** 1 = master; 2 = slave. Repeats HR 112: 2 when that is 2, else 1. A single unit reads 1. After its master went silent a slave still reads 2. **6000XP:** 0 = master, no parallel system; 1 = master, single-phase system; 2 = not master; 3 = master, three-phase system. A master sends its HR 112 setting, a single unit 0. Every unit reads 2 until the DSP's first record 7. **XR 60:** 1 = master or single unit; 2 = slave. 2 when the system type (HR 112) is 2, otherwise 1. | HMI trace |
 | IR 113 b2-3 | SingleOrThreePhase | Parallel phase | The leg this unit is assigned to in a parallel system. The Modbus PDF's name is misleading: it doesn't tell single from three phase. 1 = U or R; 2 = V or S; 3 = W or T. | HMI trace |
 | IR 113 b8-15 | ParallelNum | Units in parallel | How many inverters are in the parallel system. **18kPV:** The manual allows up to 10 units. **6000XP:** The manual allows up to 16 units. **XR 60:** 1 to 16: this unit plus the others it hears. | HMI trace |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 112 | SetSystemType | Parallel system type | This unit's role in a parallel system. The codes depend on the model. **12000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. A write also sets HR 110 bit 3 and HR 113, and from App 0x07 HR 176 and HR 177. **18kPV:** 0 = 2 x 208 master; 1 = 1-phase master; 2 = slave; 3 = 3-phase master. A single unit uses 1, the manual's default. A write of 0 is refused, but 4 stores 0. **6000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. **XR 60:** 1 = 1-phase master; 2 = slave; 3 = 3-phase master; 4 = 2 x 208 master. | HMI trace |
-| HR 113 | SetComposedPhase | Phase in a parallel system | This unit's output phase in a three-phase parallel system. 0 is unset. 1 = U (R); 2 = V (S); 3 = W (T). **12000XP:** A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. **18kPV:** The inverter finds its phase by itself. **6000XP:** A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. | HMI trace |
+| HR 112 | SetSystemType | Parallel system type | This unit's role in a parallel system. The codes depend on the model. **12000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. A write also sets HR 110 bit 3 and HR 113, and from App 0x07 HR 176 and HR 177. **18kPV:** 0 = 2 x 208 master; 1 = 1-phase master; 2 = slave; 3 = 3-phase master; 4 = 2 x 208 master. A single unit uses 1, the manual's default. A write of 0 is refused. From App 0x16, 4 sets 2 x 208 master: it is stored as 0, and a stored 0 (also one set on the LCD) reads 4. Before, 4 is refused and it reads 0. **6000XP:** 0 = not parallel; 1 = single-phase; 3 = three-phase. A write also sets HR 110 bit 3 and HR 113, and HR 176 and HR 177. **XR 60:** 1 = 1-phase master; 2 = slave; 3 = 3-phase master; 4 = 2 x 208 master. | HMI trace |
+| HR 113 | SetComposedPhase | Phase in a parallel system | This unit's output phase in a three-phase parallel system. 0 is unset. 1 = U (R); 2 = V (S); 3 = W (T). **12000XP:** A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. **18kPV:** The inverter finds its phase by itself: a write is acknowledged and changes nothing. **6000XP:** A write needs HR 112 = 3. With HR 112 = 1 only 1 is accepted. | HMI trace |
 
 <!-- End of the generated part. -->
 
@@ -55,12 +56,13 @@
 
   | value | 12000XP, 6000XP | 18kPV |
   |---|---|---|
-  | 0 | not parallel | `2 x 208 master` |
+  | 0 | not parallel | `2 x 208 master`, before App 0x16 |
   | 1 | single-phase parallel | `1 phase master`, also a single unit |
   | 2 | refused | `Slave` |
   | 3 | three-phase parallel | `3 phase master` |
+  | 4 | refused | `2 x 208 master`, from App 0x16 |
 - **The 18kPV has no non-parallel value.** A single unit is set to 1.
-- **On the 18kPV a write of 0 is refused**, and a write of 4 stores 0.
+- **On the 18kPV a write of 0 is refused**. From App 0x16, 4 is the value for `2 x 208 master`, in writes and in reads.
 - **On the 12000XP a write also changes HR 110 bit 3, HR 113, HR 176 and HR 177**
   ([details](#writes-and-side-effects)).
 - **HR 112/113 are settings; [IR 113](#ir-113--parallelinfo) is the status.** They are different register spaces.
@@ -204,7 +206,7 @@ Writes accept 0, 1 and 3; anything else gets exception 3. The value is persisted
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0-3; Modbus 1-4; Monitor Center 1-4; EG4 Connect 0-4 |
+| HR 112 | SetSystemType | enum | 1 | 0 | yes | very high | LCD 0-3; Modbus 1-4; Monitor Center 1-4; EG4 Connect 0-4 (1) |
 | HR 113 | SetComposedPhase | enum | 1 | 0 | yes | very high | any value; not stored; Monitor Center 1-3 |
 
 <!-- End of the generated part. -->
@@ -255,8 +257,8 @@ Information Display*, figure `Pnum : 02`, `Role : P`, `Phase : 1`, and text) and
 - **Proof of the LCD link:** VP `511A` = bits 4-5 of `0x200089e0` and VP `511B` (HR 113) = bits 0-1, seeded with
   `tools/dwin_vp_trace.py`'s emulator: byte `0x10`/`0x20`/`0x30` → `511A` = 1/2/3, `511B` = 0; byte 1/2/3 → `511A` = 0,
   `511B` = 1/2/3. The HR bank serializer serves HR 112 from the same byte.
-- **Writes:** 1, 2 and 3 store as-is. 0 is refused. 4 is accepted and stores 0, because only the low two bits of the value are
-  kept. So over the dongle role 0 can only be reached by writing 4 ([Q18](../../../31-factory-quirks.md)).
+- **Writes:** 1, 2 and 3 store as-is. 0 is refused. 4 is accepted from App 0x16 and stored as 0, because only the low two bits of
+  the value are kept. A read then gives 4 for a stored 0, so over the dongle the role is always 4 ([Q18](../../../31-factory-quirks.md)).
 
 #### Why these ratings (18kPV, HR 112)
 
@@ -437,8 +439,8 @@ count:
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 112 | SetSystemType | — | — | — | no | n/a (inherited) | Modbus 17-17 (17) |
-| HR 113 | SetComposedPhase | — | — | — | no | n/a (inherited) | Modbus 17-17 (17) |
+| HR 112 | SetSystemType | — | — | — | no | n/a (inherited) | Modbus 1-4 (1) |
+| HR 113 | SetComposedPhase | — | — | — | no | n/a (inherited) | any value; not stored (17) |
 
 <!-- End of the generated part. -->
 
@@ -535,7 +537,8 @@ The Monitor Center is silent on: IR 113 b0-1 MasterOrSlave, IR 113 b2-3 SingleOr
 - **12000XP bits 0-1:** the Modbus PDF promises 1 master / 2 slave, but the register carries HR 112's system type for a
   master and 2 for every other role byte. The HMI's role text and the register agree only for slaves and for a master with
   HR 112 = 1. No screen renders the register's own bits, so the HMI can't back the Modbus PDF's meaning, and the firmware
-  shows it doesn't hold for a master.
+  shows it doesn't hold for a master. A single unit sends 0, but every unit reads 2 until the DSP's first record 7, which explains
+  a single unit seen with 2 (emulated with whole DSP frames, `tools/parlab/xp_parallel.py`).
 - **6000XP bits 0-1** are packed the same way as on the 12000XP, but are rated `medium` on the 6000XP and `conflict` on the 12000XP.
 - **6000XP home cells** say "manual only, untraced", but the LCD trace shows this information on the home screen, and bits 2-3
   and 8-15 are marked traced.

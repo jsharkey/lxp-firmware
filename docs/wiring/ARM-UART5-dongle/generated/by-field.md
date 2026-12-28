@@ -484,9 +484,9 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `OngridEOD_Voltage` | With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105. | **HR 169** | **HR 169** | **HR 169** | **HR 169** | HR 169 | [discharge-limits](../topics/discharge-limits.md) |
 | `RelayOverrideCmd` | A service word whose bits drive relays directly. It isn't a user setting. The name is ours. | HR 170 | HR 170 | HR 170 | HR 170 | HR 170 | [diagnostics](../topics/diagnostics.md) |
 | `GenRatePower` | The most power to take from the generator. The unit depends on the model. | **HR 177** | **HR 177** | **HR 177** | **HR 177** | **HR 177** | [generator](../topics/generator.md) |
-| `Fan1Slope` | Holds fan 1 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b0** | — | HR 178 b0 | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
+| `Fan1Slope` | Holds fan 1 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b0** | — | **HR 178 b0** | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan1MaxSpeed` | The highest speed of fan 1, while its custom limit is on. | **HR 178 b1-7** | — | **HR 178 b1-7** | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
-| `Fan2Slope` | Holds fan 2 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b8** | — | HR 178 b8 | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
+| `Fan2Slope` | Holds fan 2 to its speed limit. While it is off, the limit is 100 %. | **HR 178 b8** | — | **HR 178 b8** | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `Fan2MaxSpeed` | The highest speed of fan 2, while its custom limit is on. | **HR 178 b9-15** | — | **HR 178 b9-15** | — | — | [temperatures-fans](../topics/temperatures-fans.md) |
 | `ACCTDirection` | For a grid CT that is fitted backwards. | HR 179 b0 | **HR 179 b0** | HR 179 b0 | **HR 179 b0** | HR 179 b0 | [function-switches-2](../topics/function-switches-2.md) |
 | `PVCTDirection` | For a PV CT that is fitted backwards, by the Modbus PDF. | HR 179 b1 | HR 179 b1 | HR 179 b1 | HR 179 b1 | HR 179 b1 | [function-switches-2](../topics/function-switches-2.md) |
@@ -553,8 +553,9 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `HoldWord224` | A holding register of unknown meaning. The name is ours. | HR 224 | HR 224 | HR 224 | HR 224 | — | [diagnostics](../topics/diagnostics.md) |
 | `HoldWord225` | A holding register of unknown meaning. The name is ours. | HR 225 | — | HR 225 | HR 225 | — | [diagnostics](../topics/diagnostics.md) |
 | `GridCTConnection` | Says that a current transformer measures the grid connection. | **HR 226 b2** | HR 226 b2 | **HR 226 b2** | HR 226 b2 | — | [function-switches-2](../topics/function-switches-2.md) |
+| `ParaSettingsSync` | Sends this unit's settings to the other units of a parallel system. The name is ours. | — | HR 226 b7 | — | HR 226 b7 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `RunWithoutGrid` | For a system with no AC input. | HR 226 b3 | **HR 226 b3** | HR 226 b3 | HR 226 b3 | — | [function-switches-2](../topics/function-switches-2.md) |
-| `NPEConnectInner` | Turns the internal bond between neutral and ground on or off. It is a fixed bond, by the manuals. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — | [function-switches-2](../topics/function-switches-2.md) |
+| `NPEConnectInner` | Bonds neutral to ground inside the inverter while it runs off grid. The relay opens as soon as the grid or the generator is connected. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `GenQuickChargeStart` | Starts a generator charge of 20 minutes, then clears itself. | HR 226 b15 | HR 226 b15 | HR 226 b15 | HR 226 b15 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `QuickChargeEnable` | Starts a quick charge of the battery. The time is in HR 234. | — | **HR 233 b0** | — | **HR 233 b0** | — | [diagnostics](../topics/diagnostics.md) |
 | `GridBossEnable` | Says that EG4's smart port box is connected, by the name EG4's apps give it. | — | **HR 226 b10** | — | **HR 226 b10** | — | [function-switches-2](../topics/function-switches-2.md) |
@@ -741,7 +742,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `RestartRequest` | Writing 1 saves the energy counters and then restarts the unit, like HR 11 bit 7. Nothing is cleared. Changing some settings raises it too. | — | — | — | — | HR 320 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `BusbarRating` | The busbar's rated current. The protection acts when the measured current goes over 80 % of it. | — | — | — | — | **HR 321** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `PendingSaveMask` | Bits set when a setting changes and still has to be written to storage. Writes are acknowledged and ignored. | — | — | — | — | HR 322 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
-| `SmartPort_alias` | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 can be read but not written. | — | — | — | — | HR 2003-2097, HR 2098 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
+| `SmartPort_alias` | The same settings as HR 224-319: HR 2003 + n is HR 224 + n. HR 2032 checks its limit against HR 252 the wrong way round, so write HR 253 instead. | — | — | — | — | HR 2003-2097, HR 2098 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `BusbarRating_alias` | Same word as HR 321. | — | — | — | — | **HR 2099** | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `RestartRequest_alias` | Same byte as HR 320. | — | — | — | — | HR 2100 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |
 | `BusbarProtectionEn` | Turns on the 80 % busbar check against HR 321. Cleared while HR 2102 bit 0 is set. | — | — | — | — | HR 2101 b0 | [gridboss-smart-ports](../topics/gridboss-smart-ports.md) |

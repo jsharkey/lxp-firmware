@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 24, 129-130, 175, HR 90-91; 6000XP IR 25, 131-132, HR 90; GridBOSS IR 132-138.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 24-25, 129-130, 175, HR 90-91; 6000XP IR 25, 131-132, HR 90; GridBOSS IR 132-138.
 
 **Also on this subject:**
 
@@ -41,7 +41,7 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 90 | EPSVoltageSet | Off-grid output voltage | The voltage of the off-grid (EPS) output. Only the listed values are accepted. **12000XP:** `0x7F` = 127/220 V; `0xC8` = 200/100 V; `0xD0` = 208/120 V; `0xDC` = 220/110 V; `0xE6` = 230/115 V; `0xF0` = 240/120 V. 127 is per phase, for the three-phase 127/220 V option. **18kPV:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. **6000XP:** `0x7F` = 127/220 V; `0xC8` = 200 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. 127 is per phase, for the three-phase 127/220 V option. The screen has it, the manual doesn't. The default is for a US unit. **XR 60:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. **GridBOSS:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. | HMI trace |
+| HR 90 | EPSVoltageSet | Off-grid output voltage | The voltage of the off-grid (EPS) output. Only the listed values are accepted. **12000XP:** `0x7F` = 127/220 V; `0xC8` = 200/100 V; `0xD0` = 208/120 V; `0xDC` = 220/110 V; `0xE6` = 230/115 V; `0xF0` = 240/120 V. 127 is per phase, for the three-phase 127/220 V option. **18kPV:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. Off grid, below 70 % of it the output is taken as failed. **6000XP:** `0x7F` = 127/220 V; `0xC8` = 200 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. 127 is per phase, for the three-phase 127/220 V option. The screen has it, the manual doesn't. The default is for a US unit. **XR 60:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. **GridBOSS:** `0xCA` = 202 V; `0xD0` = 208 V; `0xDC` = 220 V; `0xE6` = 230 V; `0xF0` = 240 V. | HMI trace |
 | HR 91 | EPSFreqSet | Off-grid output frequency | The frequency of the off-grid (EPS) output. `0x32` = 50 Hz; `0x3C` = 60 Hz. **12000XP:** A cold boot reads 50, but the manual says 60. **18kPV:** ⚠️ Writing 60 also reloads the 60 Hz grid protection (HR 25-62) and HR 21. The screen calls it Grid Freq. ⚠️ From App 0x18 a write also resets the grid frequency limits and times to their defaults. **6000XP:** The default is for a US unit. | HMI trace |
 | HR 145 | — | not served | Not served on any model: reads 0. | firmware trace |
 
@@ -272,7 +272,7 @@ The manual's Monitor Center chapter also has both settings (§16.2, p.67, Fig 16
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (230) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (240) |
 | HR 91 | EPSFreqSet | Hz | 1 | 0 | yes | very high | LCD 50, 60; Modbus 50, 60 (50) |
 | HR 145 | — | — | — | — | no | n/a (not served) | — |
 
@@ -585,7 +585,7 @@ HR 145 reads a constant 0 (no RAM read) and isn't on the segment LCD (`tools/seg
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (230) |
+| HR 90 | EPSVoltageSet | V | 1 | 0 | no | high | Modbus 202, 208, 220, 230, 240; EG4 Connect 208, 220, 230, 240, 277 (240) |
 | HR 91 | EPSFreqSet | Hz | 1 | 0 | no | high | Modbus 50, 60 (50) |
 | HR 145 | — | — | — | — | no | n/a (not served) | — |
 

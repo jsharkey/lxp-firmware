@@ -97,7 +97,7 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | HMI 0, 3, 4; Modbus 0-7; kept at boot 0, 3, 4; Monitor Center 0, 3, 4; EG4 Connect 0-4 (4) |
+| HR 20 | PVInputModel | enum | 1 | 0 | yes | high | HMI 0, 3, 4; Modbus 0-4; kept at boot 0, 3, 4; Monitor Center 0, 3, 4; EG4 Connect 0-4 (4) |
 | HR 22 | StartPVVolt | — | — | — | no | n/a (not served) | — |
 
 <!-- End of the generated part. -->
@@ -218,8 +218,8 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 20 | PVInputModel | enum | 1 | 0 | yes | very high | Modbus 0-7; Monitor Center 0-7 |
-| HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | Modbus 1400-4500; PDF 900-5000; Monitor Center 900-3700; EG4 Connect 900-5000 |
+| HR 20 | PVInputModel | enum | 1 | 0 | yes | very high | Modbus 0-7; Monitor Center 0-7 (0) |
+| HR 22 | StartPVVolt | V | 0.1 | 1 | yes | very high | Modbus 1400-4500; PDF 900-5000; Monitor Center 900-3700; EG4 Connect 900-5000 (2000) |
 
 <!-- End of the generated part. -->
 

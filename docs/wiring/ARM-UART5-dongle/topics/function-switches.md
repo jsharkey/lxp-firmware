@@ -28,24 +28,24 @@
 | HR 21 b7 | FuncEn.ACChargeEn | all | AC charging | Lets the grid charge the battery. **12000XP:** HR 120 bits 1-3 decide it instead. | HMI trace |
 | HR 21 b8 | FuncEn.SWSeamlesslyEn | all | Seamless off-grid switching | Switches to backup output without a gap when the grid fails. | HMI trace |
 | HR 21 b9 | FuncEn.SetToStandby | all | Normal or standby | The run state. 0 = Standby; 1 = Normal. **12000XP:** Standby doesn't survive a restart. **GridBOSS:** Every boot sets it back to 1, and it has no effect. | HMI trace |
-| HR 21 b10 | FuncEn.ForcedDischgEn | all | Forced discharge | Enables forced discharge in its time windows (HR 82-89). **12000XP:** Reaches the DSP, but its time windows aren't served here. If bits 10 and 11 are both set, a restart clears both. **6000XP:** Setting it reads back 0. | HMI trace |
+| HR 21 b10 | FuncEn.ForcedDischgEn | all | Forced discharge | Enables forced discharge in its time windows (HR 82-89). **12000XP:** Reaches the DSP, but its time windows aren't served here. If bits 10 and 11 are both set, a restart clears both. **6000XP:** If bits 10 and 11 are both set, a restart clears both. | HMI trace |
 | HR 21 b11 | FuncEn.ForcedChgEn | all | PV charge priority | Charges the battery from PV first. The Modbus PDF calls it forced charging. **12000XP:** Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). **6000XP:** Reaches the DSP, which never acts on it. PV priority is AC First here (HR 152-157). | HMI trace |
 | HR 21 b12 | FuncEn.ISOEn | all | PV insulation check | Checks the insulation resistance of the PV strings. **18kPV:** Off, the DSP skips the insulation test. | HMI trace |
 | HR 21 b13 | FuncEn.GFCIEn | all | Ground-fault detection | Enables ground-fault (GFCI) detection, by the Modbus PDF. **12000XP:** Reaches the DSP from App 0x07, but DSP 0x09 never tests it. **18kPV:** Off, the DSP clears W021. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 21 b14 | FuncEn.DCIEn | all | DC-injection check | Enables the DC-injection check, by the Modbus PDF. **18kPV:** Off, there is no W022. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 21 b15 | FuncEn.FeedInGridEn | all | Export to grid | Allows export to the grid. **12000XP:** Not published: the owner's decision. Grid defaults 1 and 5 clear it. **18kPV:** Clearing it zeroes HR 103. **6000XP:** Not published: the owner's decision. **XR 60:** Clearing it zeroes HR 103. | HMI trace |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | all | Off-grid without a battery | Lets the inverter supply its off-grid output from PV alone, with no battery. **18kPV:** The screen calls it No Battery. | HMI trace |
-| HR 110 b1 | FunctionEn1.ubFastZeroExport | all | Fast zero export | Tightens the control that keeps power from being exported. **12000XP:** Stored, but nothing uses it. **XR 60:** Sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103. | HMI trace |
-| HR 110 b2 | FunctionEn1.ubMicroGridEn | all | Micro-grid | For a generator wired to the grid terminal. **12000XP:** Stored, but nothing uses it. **XR 60:** Widens the grid frequency window to 45-65 Hz. **GridBOSS:** Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back. | HMI trace |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | all | Fast zero export | Tightens the control that keeps power from being exported. **12000XP:** Stored, but nothing uses it. **18kPV:** The DSP's export limit goes to 0 W. **XR 60:** Sets the export limit to 0. Writing it also clears HR 21 bit 15 and HR 103. | HMI trace |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | all | Micro-grid | For a generator wired to the grid terminal. **12000XP:** Stored, but nothing uses it. **18kPV:** Exports nothing, takes 45-65 Hz, caps the input at HR 177 and charges to HR 197 or HR 195, after about 5 minutes. **XR 60:** Widens the grid frequency window to 45-65 Hz. **GridBOSS:** Setting it opens the frequency limits (HR 27, 28, 42, 43, 46, 47, 50, 51) to 45-65 Hz and clears several bits of HR 21. Clearing it doesn't bring them back. | HMI trace |
 | HR 110 b3 | FunctionEn1.ubBatShared | all | Shared battery | The units of a parallel system share one battery bank. **12000XP:** Writing HR 112 sets or clears it. While HR 112 isn't 0, it widens the limits of HR 101 and 102 to the whole system. | HMI trace |
-| HR 110 b4 | FunctionEn1.ubChgLastEn | all | Charge last | Battery charging gets PV power last. **12000XP:** Stored, but nothing uses it. **XR 60:** While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV. | HMI trace |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | all | Charge last | Battery charging gets PV power last. **12000XP:** Stored, but nothing uses it. **18kPV:** The battery gets PV only when the inverter can't put out more: its output is within about 50 W of its limit. **XR 60:** While it is set and nothing asks for charging, the battery gets no charge power, even from surplus PV. | HMI trace |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | all | CT ratio | The winding ratio of the grid CT. **12000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The screen shows it only while HR 226 bit 2 (grid CT connection) is on. **18kPV:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. The CT that comes with it is 3000:1. From DSP 0x1F it forms one number with bits 12-13: bits 12-13 times 4 plus this. 3 is then 4000:1 and 4 is 6000:1. **6000XP:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. Works only with HR 226 bit 2 on, from DSP 0x0E. **XR 60:** 0 = 1000:1; 1 = 3000:1; 2 = 2000:1. 3 is on no list. The DSP scales it like 1000:1. **GridBOSS:** ⚠️ Changing it restarts the unit. | HMI trace |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | 12000XP, 6000XP | Buzzer | Enables the buzzer. The Modbus PDF doesn't name this bit. **GridBOSS:** Cleared at every start. | HMI trace |
 | HR 110 b7 | GeneratorTestRun | 18kPV, XR 60 | Generator test run | Runs the generator for a while without charging from it, then clears itself. The name is ours. **18kPV:** 1 starts the generator although the battery doesn't need it, for about 20 minutes, without charging from it. It clears itself then, or if no generator power comes within 2 minutes, and at every start. Other models have the buzzer switch here. **XR 60:** Starts the generator for 20 minutes, then clears itself. Not the buzzer that other models have here. | firmware trace |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | all | Hybrid mode | Enables hybrid mode. The Modbus PDF doesn't name this bit. **12000XP:** Never published: the owner's decision. Exporting also needs HR 21 bit 15. **18kPV:** Off, the DSP doesn't go into the grid-tied states. On by default, and HR 241 writes it. Don't change it. On no screen; read in the DSP's code, not run. **6000XP:** Never published: the owner's decision. **XR 60:** While it is clear, the inverter doesn't connect to the grid. | HMI trace |
 | HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | 12000XP, 6000XP | PV CT ratio | The winding ratio of a CT on the PV side, by the Modbus PDF. 0 = 1000:1; 1 = 3000:1. **12000XP:** Stored, but nothing uses it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 110 b12-13 | CTSampleRatio_high | 18kPV, XR 60 | CT ratio, upper part | The upper two bits of the CT ratio. The Modbus PDF calls them the ratio of a PV CT. **18kPV:** With bits 5-6 one number: 0 = 1000:1, 1 = 3000:1, 2 = 2000:1, 3 = 4000:1, 4 = 6000:1. From DSP 0x1F; before, it has no effect. **XR 60:** With bits 5-6 one number: bits 12-13 times 4 plus bits 5-6. | firmware trace |
-| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | 12000XP, 6000XP | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. | HMI trace |
+| HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | 12000XP, 6000XP | Green function | Saves power by switching off an idle off-grid output. The Modbus PDF doesn't name this bit. **12000XP:** Off grid, the output goes off after 10 s under 2.5 W, then tests for a load for 0.2 s every 3 s. The 60 W and 10 minutes in the manuals aren't in the firmware. **6000XP:** Off grid, the output goes off after 10 s under 1.0 W, then tests for a load for 0.2 s every 3 s. The 60 W and 10 minutes in the manual aren't in the firmware. | HMI trace |
 | HR 110 b14 | OffGridMode | 18kPV, XR 60 | Off-grid mode | Runs from PV and battery, with the grid as a backup only. It isn't a grid outage. The Modbus PDF doesn't name this bit. **18kPV:** On no screen. With DSP 0x12-0x25 it works all day. From App 0x26 only in the time windows of HR 269-274, which cover the whole day by default. The other models have the green function here. **XR 60:** Stays off the grid while the battery is above the on-grid discharge limit (HR 105, or HR 169 by voltage), and connects again below it. | EG4 Connect app |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | all | Battery ECO | Switches to bypass once the battery is down to the on-grid cut-off while AC charging is off. The Modbus PDF doesn't name this bit. **18kPV:** The DSP takes it once at power-up, and it changes how the relays are switched. The inverter clears it at start with some DSP versions. On no screen. **XR 60:** Not Battery ECO here: read once at start on single units, where it changes the order in which the relays are switched. | HMI trace |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | all | Half-hour AC-charge start enable | By the Modbus PDF, the enable for the half-hour schedule table in HR 126-131. No reader is traced. **18kPV:** Stored, but nothing uses it. **6000XP:** Stored, but nothing uses it. **XR 60:** Stored, but nothing uses it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -70,6 +70,8 @@
 - **Bits 10 and 11 can't both stay set** on the 12000XP: the boot check clears both.
 - **Bit 11 is PV-first charging** on the 18kPV LCD (`Charge first(PV)`), despite the Modbus PDF's "force charge" name.
 - **HR 21 and HR 110 share one 32-bit RAM word** on the 12000XP, HR 21 being the low half.
+- ⚠️ **Bit 4 (anti-islanding), 18kPV and XR 60:** it can read on while the disturbance has faded to nothing
+  ([docs/31 Q64](../../../31-factory-quirks.md)).
 
 ### HR 110 — FunctionEn1 (bitfield)
 
@@ -83,6 +85,8 @@
   6000XP. Bits 7, 14 and 15 are named only on the 12000XP and 6000XP, and bit 10 only on the 12000XP. No model shows the PV CT ratio (bits
   12-13).
 - The further feature word `uFunctionEn2` is HR 179 ([function-switches-2](function-switches-2.md)).
+- ⚠️ **Bit 2 (micro-grid), 18kPV, XR 60 and GridBOSS:** turning it off doesn't restore the frequency limits or the
+  HR 21 bits it changed ([docs/31 Q54](../../../31-factory-quirks.md)).
 
 ### HR 120 — stSysEnable (bitfield)
 
@@ -101,38 +105,38 @@
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
 | HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
 | HR 21 b9 | FuncEn.SetToStandby | enum | — | — | yes | very high | Modbus 0-1; kept at boot 1-1 (1) |
 | HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b12 | FuncEn.ISOEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | yes | low (user override) | Modbus 0-1 (0) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | Modbus 0-1 (1) |
-| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | Modbus 0-1 |
-| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | Modbus 0-1 |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (0) |
-| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | Modbus 0-1 |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | high | HMI 0-2; Modbus 0-2 (0) |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (1) |
-| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | Modbus 0-1 |
-| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | PDF 0-1 |
+| HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | Modbus 0-1 (0) |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | Modbus 0-3; PDF 0-1 (0) |
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (0) |
-| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 |
-| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | — |
-| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | HMI 0-5; Monitor Center 0-5; EG4 Connect 0-5 (0) |
-| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | HMI 0-1; Monitor Center 0-1 (1) |
+| HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (0) |
+| HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 120 b1-3 | stSysEnable.ACChargeType | enum | — | — | yes | very high | HMI 0-5; Modbus 0-7; Monitor Center 0-5; EG4 Connect 0-5 (0) |
+| HR 120 b4-5 | stSysEnable.DischgCtrlType | enum | — | — | yes | very high | HMI 0-1; Modbus 0-3; Monitor Center 0-1 (1) |
 | HR 120 b6 | stSysEnable.OnGridEODType | enum | — | — | no | low | Modbus 0-1 (0) |
-| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | HMI 0-1; Monitor Center 0-1; EG4 Connect 0-1 (1) |
+| HR 120 b7 | stSysEnable.GenChargeType | enum | — | — | yes | very high | HMI 0-1; Modbus 0-1; Monitor Center 0-1; EG4 Connect 0-1 (1) |
 
 <!-- End of the generated part. -->
 
@@ -261,26 +265,26 @@ Served from u16 `0x2000c88f` raw (settings `+0x33`). Boot value `0x0090`: ACChar
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 b0 | FuncEn.EPSEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | yes | very high | Modbus 0-1 (1) |
 | HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | high | Modbus 0-1; EG4 Connect 0-1 (0) |
-| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | high | Modbus 0-1 (0) |
+| HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | high | Modbus 0-1 (1) |
 | HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b9 | FuncEn.SetToStandby | enum | — | — | yes | very high | Modbus 0-1 (1) |
 | HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | yes | high | Modbus 0-1 (0) |
-| HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | medium | Modbus 0-1 (0) |
-| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
-| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (0) |
+| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | yes | very high | Modbus 0-1 (1) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | yes | very high | Modbus 0-1 (0) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | yes | very high | LCD 0-2; Modbus 0-2; Monitor Center 0-2; EG4 Connect 0-2 (0) |
 | HR 110 b7 | GeneratorTestRun | bool | — | — | no | low | Modbus 0-1 (0) |
@@ -361,7 +365,7 @@ Bits 7-15 reach no VP. That includes the Modbus PDF's PV CT ratio at bits 12-13;
 | bit 3 | **very high:** LCD `Share battery` + 18kPV manual p.51, p.31 (parallel set-up step 7) + Modbus PDF `ubBatShared` |
 | bit 4 | **very high:** LCD `Charge last` + 18kPV manual p.50 + Modbus PDF |
 | bits 5-6 | **very high:** LCD `CT ratio`, three values + 18kPV manual p.26 (CT Clamp Ratio: 1000:1, 2000:1 and 3000:1, with 3000:1 supplied; the p.50 figure shows the drop-down) + Modbus PDF 0/1. **Value 2 high:** the Modbus PDF omits it |
-| bit 14 | **high:** EG4 Connect (18KPV) has "Off-Grid Mode" here. Also firmware trace: DSP 0x12-0x25 treats the unit as one without a grid while it is set, and App 0x26 and later does so in the windows of HR 269-274. That is only for joining the grid: on DSP 0x1C a connected unit stayed connected, and with a good grid it still left battery off-grid ([docs/79](../../../79-simulating-a-grid-outage.md)). No LCD field |
+| bit 14 | **high:** EG4 Connect (18KPV) has "Off-Grid Mode" here. Also firmware trace: DSP 0x12-0x25 treats the unit as one without a grid while it is set, and App 0x26 and later does so in the windows of HR 269-274. That is only for joining the grid: on DSP 0x1C a connected unit stayed connected, and with a good grid it still left battery off-grid ([docs/80](../../../80-simulating-a-grid-outage.md)). No LCD field |
 | bits 7, 10, 15 | **low:** traced, but no document names them and no LCD field shows them ([docs/76](../../../76-raising-confidence.md)) |
 | bits 12-13 | **high:** the LCD's CT ratio (page 19) is one number made of these and bits 5-6, run on App `0x2A` + 18kPV manual ([docs/76](../../../76-raising-confidence.md)) |
 
@@ -433,31 +437,31 @@ flipping HR 120 bit 7 changed none of the eight results:
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
-| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b0 | FuncEn.EPSEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
 | HR 21 b1 | FuncEn.OVFLoadDerateEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b2 | FuncEn.DRMSEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 21 b3 | FuncEn.LVRTEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 21 b4 | FuncEn.AntiIslandEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b5 | FuncEn.NeutralDetectEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b6 | FuncEn.GridOnPowerSSEn | bool | — | — | no | low | Modbus 0-1 (0) |
-| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b7 | FuncEn.ACChargeEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
+| HR 21 b8 | FuncEn.SWSeamlesslyEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (1) |
 | HR 21 b9 | FuncEn.SetToStandby | enum | — | — | no | high | Modbus 0-1 (1) |
 | HR 21 b10 | FuncEn.ForcedDischgEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b11 | FuncEn.ForcedChgEn | bool | — | — | no | low | Modbus 0-1 (0) |
 | HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | n/a (unused) | — |
-| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | — |
+| HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | no | low (user override) | Modbus 0-1 (0) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | high | Modbus 0-1 (1) |
-| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | — |
-| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | — |
+| HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
+| HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | — |
+| HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | high (user override) | LCD 0-2; Modbus 0-2 (0) |
 | HR 110 b7 | FunctionEn1 bit 7 (unnamed in the Modbus PDF) | bool | — | — | yes | high | Modbus 0-1 (1) |
 | HR 110 b10 | FunctionEn1 bit 10 (unnamed in the Modbus PDF) | bool | — | — | no | low (user override) | Modbus 0-1 (0) |
-| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | — |
+| HR 110 b12-13 | FunctionEn1.PVCTSampleRatio | enum | — | — | no | n/a (unused) | Modbus 0-3 (0) |
 | HR 110 b14 | FunctionEn1 bit 14 (unnamed in the Modbus PDF) | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b15 | FunctionEn1 bit 15 (unnamed in the Modbus PDF) | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 120 b0 | stSysEnable.HalfHourACChrStartEn | bool | — | — | no | n/a (unused) | Modbus 0-1 (0) |
@@ -589,11 +593,11 @@ Writes were tried with the rest of the word at its boot value (`tools/write6k.py
 | HR 21 b12 | FuncEn.ISOEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b13 | FuncEn.GFCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 21 b14 | FuncEn.DCIEn | bool | — | — | no | medium | Modbus 0-1 (1) |
-| HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | no | high | Modbus 0-1 (1) |
+| HR 21 b15 | FuncEn.FeedInGridEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b0 | FunctionEn1.ubPVGridOffEn | bool | — | — | no | medium | Modbus 0-1 (0) |
 | HR 110 b1 | FunctionEn1.ubFastZeroExport | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b2 | FunctionEn1.ubMicroGridEn | bool | — | — | no | high | Modbus 0-1 (0) |
-| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | medium | Modbus 0-1 (0) |
+| HR 110 b3 | FunctionEn1.ubBatShared | bool | — | — | no | medium | Modbus 0-1 (1) |
 | HR 110 b4 | FunctionEn1.ubChgLastEn | bool | — | — | no | high | Modbus 0-1 (0) |
 | HR 110 b5-6 | FunctionEn1.CTSampleRatio | enum | — | — | no | high | Modbus 0-3; EG4 Connect 0-2 (0) |
 | HR 110 b7 | GeneratorTestRun | bool | — | — | no | low | Modbus 0-1 (0) |
@@ -972,6 +976,7 @@ the sync and echo copies as readers.
 |  | 12000XP manual p.53 | `Green Function Enable` (Fig 14.17) | EPS idle power saving, default Disable |
 |  | 6000XP manual p.45 | setting 20 `Power Save Function` (Green Function) | default disabled |
 |  | Monitor Center: 6000XP manual v1.6.3 p.27 | `Green Function Enable` | cut output if the load stays under 60 W for over 10 min |
+|  | ✅ DSP, emulated (12000XP `0x09`, 6000XP `0x12`) | — | off grid only: output off after 10 s under 2.5 W (6000XP 1.0 W), then a 0.2 s test for a load every 3 s; the manual's 60 W and 10 min aren't in the firmware |
 | HR 110 bit 15 | Modbus PDF | — | not listed |
 |  | 12000XP HMI | `Battery ECO Enable:` checkbox, Settings › Common p1/2 | checkbox |
 |  | 12000XP manual p.53 | `Battery ECO Enable` (Fig 14.17) | go to bypass once On-Grid EOD is reached with AC charge off |

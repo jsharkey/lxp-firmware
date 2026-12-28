@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV HR 97, 124; 6000XP HR 125; XR 60 HR 181-182.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV HR 97, 124-125; 6000XP HR 125; XR 60 HR 181-182.
 
 **Also on this subject:**
 
@@ -31,7 +31,7 @@
 | HR 181 | VoltWatt_V1 | all | Volt-watt curve, V1 | Above this grid voltage the output power falls. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 182 | VoltWatt_V2 | all | Volt-watt curve, V2 | The grid voltage at which the power has fallen to P2 (HR 184). **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 183 | VoltWatt_DelayTime | all | Volt-watt response time | How slowly the power follows the volt-watt curve. **18kPV:** Time to settle after a voltage change. 10000 is about 167 s at 60 Hz. The Modbus PDF says ms. **XR 60:** A filter that settles in about this many cycles. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 184 | VoltWatt_P2 | all | Volt-watt curve, P2 | The output power at V2. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 184 | VoltWatt_P2 | all | Volt-watt curve, P2 | The output power at V2. **18kPV:** The power at the voltage of HR 182. Above that the line goes on down to 0, so it isn't a lowest level as on the XR 60. HR 181-184 only work on a US grid setting; on others HR 57 and 58 set the line. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 185 | Vref_QV | all | Q(V) reference voltage | The centre voltage of the Q(V) curve. **18kPV:** The default is 2080 or 2400, by grid standard. **XR 60:** Only reported (SunSpec model 705). It doesn't move the curve. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 186 | Vref_filtertime | all | Q(V) reference filter time | The time constant with which the Q(V) reference voltage follows the grid. **18kPV:** Used with HR 59 = 7 on US units. It has settled after about this time. **XR 60:** Used only while HR 59 is 7. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 187 | Q3_QP | 12000XP, 18kPV, 6000XP | Q(P) curve, Q3 | The reactive power at the last point of the Q(P) curve (HR 191) and above. The Modbus PDF puts it in the Q(V) curve. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
@@ -41,7 +41,7 @@
 | HR 190 | P2_QP | all | Q(P) curve, P2 | Power point P2 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 191 | P3_QP | all | Q(P) curve, P3 | Power point P3 of the Q(P) curve, by the Modbus PDF. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 192 | P4_QP | all | Q(P) curve, P4 | Power point P4 of the Q(P) curve, by the Modbus PDF. **18kPV:** Stored, but nothing uses it: the curve has three points. **XR 60:** Changing it changed nothing: the Q(P) curve stops at the third point. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 193 | UVFIncreaseRatio | all | Under-frequency response, slope | How steeply the power rises as the frequency falls. **XR 60:** The Modbus PDF says per Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 193 | UVFIncreaseRatio | all | Under-frequency response, slope | How steeply the power rises as the frequency falls. **18kPV:** % of rated power per 0.6 Hz, as HR 136. The Modbus PDF says per Hz. **XR 60:** The Modbus PDF says per Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 
 <!-- End of the generated part. -->
 
@@ -167,24 +167,24 @@
 | HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | Modbus 0-3000; PDF 1500-3000 (2300) |
 | HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
 | HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (5) |
-| HR 96 | DelayTimeForQVCurve | s or mains cycles | 1 | 0 | no | medium | Modbus 0-65535; PDF 0-2000 (0) |
+| HR 96 | DelayTimeForQVCurve | s or mains cycles | 1 | 0 | no | medium | Modbus 0-65535; PDF 0-2000 (5) |
 | HR 97 | DelayTimeForOverFDerate | 4 ms or 0.5 ms | 1 | 0 | no | medium | Modbus 0-1000 (0) |
-| HR 121 | Q2_QV | — | — | — | no | medium | Modbus 0-80 |
-| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115; PDF 5000-5200 (5200) |
-| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105; Monitor Center 0-90; EG4 Connect 0-90 |
+| HR 121 | Q2_QV | — | — | — | no | medium | Modbus 0-80 (0) |
+| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115; PDF 5000-5200 (6304) |
+| HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 105; Monitor Center 0-90; EG4 Connect 0-90 (0) |
 | HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
 | HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
-| HR 183 | VoltWatt_DelayTime | mains cycles | 1 | 0 | no | medium | Modbus 0-65535 (10000) |
+| HR 183 | VoltWatt_DelayTime | mains cycles | 1 | 0 | no | medium | Modbus 0-65535 (10) |
 | HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | Modbus 0-200 (20) |
-| HR 185 | Vref_QV | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-65535 |
-| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000; PDF 300-5000 |
-| HR 187 | Q3_QP | % | 1 | 0 | no | medium | Modbus 0-80 |
-| HR 188 | Q4_QV | % | 1 | 0 | no | n/a (unused) | Modbus 0-80 |
-| HR 189 | P1_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
-| HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
-| HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 |
-| HR 192 | P4_QP | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 |
-| HR 193 | UVFIncreaseRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100; PDF 1-100 |
+| HR 185 | Vref_QV | V | 0.1 | 1 | no | n/a (unused) | Modbus 0-65535 (2400) |
+| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000; PDF 300-5000 (300) |
+| HR 187 | Q3_QP | % | 1 | 0 | no | medium | Modbus 0-80 (0) |
+| HR 188 | Q4_QV | % | 1 | 0 | no | n/a (unused) | Modbus 0-80 (44) |
+| HR 189 | P1_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
+| HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 (50) |
+| HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 192 | P4_QP | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
+| HR 193 | UVFIncreaseRatio | %Pm/Hz | 1 | 0 | no | medium | Modbus 0-100; PDF 1-100 (20) |
 
 <!-- End of the generated part. -->
 
@@ -379,24 +379,24 @@ HR 121 and HR 124 aren't served (constant, no RAM read).
 | HR 93 | LockOutGridVForPFCurve | V | 0.1 | 1 | no | medium | Modbus 0-3000 (2300) |
 | HR 94 | LockInPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (20) |
 | HR 95 | LockOutPowerForQVCurve | % | 1 | 0 | no | medium | Modbus 0-100 (5) |
-| HR 96 | DelayTimeForQVCurve | s | 1 | 0 | no | medium | Modbus 0-65535 (0) |
+| HR 96 | DelayTimeForQVCurve | s | 1 | 0 | no | medium | Modbus 0-65535 (5) |
 | HR 97 | DelayTimeForOverFDerate | mains cycles | 1 | 0 | no | medium | Modbus 0-1000 (0) |
 | HR 121 | Q2_QV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (0) |
-| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115 (5200) |
+| HR 124 | OVFDerateEndPoint | Hz | 0.01 | 2 | no | medium | Modbus 5002-6700; follows HR 115 (6304) |
 | HR 125 | SOCLowLimitForEPSDischg | % | 1 | 0 | no | high | Modbus 0-100; follows HR 105; EG4 Connect 0-90 (0) |
 | HR 181 | VoltWatt_V1 | V | 0.1 | 1 | no | medium | Modbus 2520-2616; follows HR 182 (2544) |
 | HR 182 | VoltWatt_V2 | V | 0.1 | 1 | no | medium | Modbus 2544-2640; follows HR 181 (2640) |
-| HR 183 | VoltWatt_DelayTime | mains cycles | — | — | no | medium | Modbus 0-65535 (10000) |
-| HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | Modbus 0-200, 1001-1200 (20) |
-| HR 185 | Vref_QV | V | 0.1 | 1 | no | medium | Modbus 0-65535 (0) |
-| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000 (0) |
+| HR 183 | VoltWatt_DelayTime | mains cycles | — | — | no | medium | Modbus 0-65535 (10) |
+| HR 184 | VoltWatt_P2 | % | 1 | 0 | no | medium | Modbus 0-200 (20) |
+| HR 185 | Vref_QV | V | 0.1 | 1 | no | medium | Modbus 0-65535 (2400) |
+| HR 186 | Vref_filtertime | s | 1 | 0 | no | medium | Modbus 0-8000 (300) |
 | HR 187 | Q3_QV | % | 1 | 0 | no | medium | Modbus 0-80, 100-180 (0) |
-| HR 188 | Q4_QV | % | 1 | 0 | no | low | Modbus 0-80 (0) |
+| HR 188 | Q4_QV | % | 1 | 0 | no | low | Modbus 0-80 (44) |
 | HR 189 | P1_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
-| HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
-| HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 (0) |
-| HR 192 | P4_QP | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (0) |
-| HR 193 | UVFIncreaseRatio | % of rated power per 0.6 Hz | — | — | no | medium | Modbus 0-100 (0) |
+| HR 190 | P2_QP | % | 1 | 0 | no | medium | Modbus 0-100 (50) |
+| HR 191 | P3_QP | % | 1 | 0 | no | medium | Modbus 0-100 (100) |
+| HR 192 | P4_QP | % | 1 | 0 | no | n/a (unused) | Modbus 0-100 (100) |
+| HR 193 | UVFIncreaseRatio | % of rated power per 0.6 Hz | — | — | no | medium | Modbus 0-100 (20) |
 
 <!-- End of the generated part. -->
 

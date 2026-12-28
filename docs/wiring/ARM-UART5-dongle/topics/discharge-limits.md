@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 105, 164, 253-254; 18kPV HR 105, 115, 119, 253-254; 6000XP HR 105, 162, 164, 168, 202, 253-254.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 105, 164, 168, 253-254; 18kPV HR 105, 115, 119, 202, 253-254; 6000XP HR 105, 162, 164, 168, 202, 253-254.
 
 **Also on this subject:**
 
@@ -19,17 +19,17 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| HR 104 | DischgChgSWCMD | Switch between charge and discharge (command) | Flips the direction of the battery power, by the Modbus PDF. No model takes a write or shows an effect. 0 = none; 1 = discharge to charge; 2 = charge to discharge. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 104 | DischgChgSWCMD | Switch between charge and discharge (command) | Flips the direction of the battery power, by the Modbus PDF. No model takes a write or shows an effect. 0 = none; 1 = discharge to charge; 2 = charge to discharge. **18kPV:** Refused unless HR 0 bits 0-4 are 8 (Italy); then 0-2. **XR 60:** Refused unless HR 0 bits 0-4 are 8 (Italy); then 0-2. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 105 | EOD | On-grid discharge cut-off SOC | With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169. **12000XP:** HR 120 bits 4-5 choose between this and the voltage. App 0x03-0x04 accept at most 90. **18kPV:** HR 179 bit 10 chooses between this and the voltage. Up to 100 from App 0x1F. **6000XP:** HR 120 bits 4-5 choose between this and the voltage. | HMI trace |
-| HR 114 | ClearFunction | Clear parallel fault (command) | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear Function button. **XR 60:** It clears the seven parallel-system faults (E008-E011, E015, E028, E029) and the three parallel warnings (W012-W014), and nothing else. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 114 | ClearFunction | Clear parallel fault (command) | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear Function button. **18kPV:** A read gives 1 while the parallel bus is in use, else 0; a write is a command. **XR 60:** It clears the seven parallel-system faults (E008-E011, E015, E028, E029) and the three parallel warnings (W012-W014), and nothing else. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 115 | OVFDerateStartPoint | Over-frequency derating, start | Power falls above this grid frequency. **18kPV:** ⚠️ From App 0x25 the unit is 0.001 Hz, not 0.01 Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 116 | PtoUserStartdischg | Grid import that starts discharge | The battery starts discharging for the loads once the grid import is above this. **18kPV:** The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. **XR 60:** Discharge starts 50 W below it. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 118 | VbatStartDerating | Discharge derating, start voltage | Below this voltage the discharge power of a lead-acid battery is reduced. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 119 | wCT_PowerOffset | CT power offset | Added to the power that the grid CT measures. Import is positive. **12000XP:** The screen goes in steps of 5 W. **18kPV:** A write takes any word. The Monitor Center allows -1000 to 1000. **6000XP:** The Lux version's manual gives -200 to 200. | HMI trace |
-| HR 162 | BatLowVoltage | Low-battery warning voltage | The inverter warns at this battery voltage, when discharge control goes by voltage. It isn't the cut-off, which is HR 100. **12000XP:** Raises the low-battery warning, IR 14 bit 1. **6000XP:** Raises the low-battery warning, IR 14 bit 1. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
-| HR 164 | BatLowSOC | Low-battery warning SOC | The inverter warns at this SOC, when discharge control goes by SOC. It isn't the cut-off, which is HR 125. **12000XP:** Raises the low-battery warning, IR 14 bit 5. App 0x03-0x04 accept at most 90. **6000XP:** Raises the low-battery warning, IR 14 bit 5. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
-| HR 168 | ACChgBatCurrent | AC charge current | The most battery current while charging from the grid. **12000XP:** The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once. **6000XP:** Same limit as HR 101. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
-| HR 169 | OngridEOD_Voltage | On-grid discharge cut-off voltage | With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105. **12000XP:** The manual gives no range. | HMI trace |
+| HR 162 | BatLowVoltage | Low-battery warning voltage | The inverter warns at this battery voltage, when discharge control goes by voltage. It isn't the cut-off, which is HR 100. **12000XP:** Raises the low-battery warning, IR 14 bit 1. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 254 above the value. **6000XP:** Raises the low-battery warning, IR 14 bit 1. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 254 above the value. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
+| HR 164 | BatLowSOC | Low-battery warning SOC | The inverter warns at this SOC, when discharge control goes by SOC. It isn't the cut-off, which is HR 125. **12000XP:** Raises the low-battery warning, IR 14 bit 5. App 0x03-0x04 accept at most 90. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 253 above the value. **6000XP:** Raises the low-battery warning, IR 14 bit 5. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 253 above the value. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
+| HR 168 | ACChgBatCurrent | AC charge current | The most battery current while charging from the grid. **12000XP:** The 250 A is worked out as it runs. The manual gives 0-250 A twice and 0-100 A once. From App 0x07 the highest value follows the rating (HR 0 bits 5-7): 180 A at 7.5 kW, 230 A at 10 kW, 270 A at 14 kW, else 250 A. **6000XP:** Same limit as HR 101. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |
+| HR 169 | OngridEOD_Voltage | On-grid discharge cut-off voltage | With the grid present, the battery stops discharging at this voltage, when discharge control goes by voltage. The SOC form is HR 105. **12000XP:** The manual gives no range. Works whether or not the inverter runs beside the grid. **6000XP:** Works whether or not the inverter runs beside the grid. | HMI trace |
 | HR 202 | ForcedDischgStopVolt | Forced discharge stop voltage | Forced discharge stops when the battery falls to this voltage. **18kPV:** Used while HR 179 bit 10 is on; otherwise HR 83 stops it by SOC. Discharging can start again 2.0 V above. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 253 | RecoveryThresholdSOC | Discharge recovery margin, SOC | How far the SOC must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackSOC (HR 165). **12000XP:** The manual gives a margin of 5 %. Works only from DSP 0x09. Before, the margin is fixed at 10 %. **6000XP:** The manual gives the same 10 % as a fixed margin, not as a setting. Works only from DSP 0x12. Before, the margin is fixed at 10 %. **XR 60:** Stored, but nothing uses it. **18kPV:** Not served. | HMI trace |
 | HR 254 | RecoveryThresholdVolt | Discharge recovery margin, voltage | How far the battery voltage must rise above the discharge cut-off before discharging starts again. It isn't the Modbus PDF's BatLowBackVoltage (HR 163). **12000XP:** The manual gives a margin of 2 V. Works only from DSP 0x09. Before, the margins are fixed at 3.0 V (HR 100, 169) and 2.0 V (HR 162). **6000XP:** The manual gives the same 3 V as a fixed margin, not as a setting. Works only from DSP 0x12. Before, the margins are fixed at 3.0 V (HR 100, 169) and 2.0 V (HR 162). **XR 60:** Stored, but nothing uses it. **18kPV:** Not served. | HMI trace |
@@ -107,7 +107,7 @@ fields below. Check the device type before you write any of them.
 | HR 115 | OVFDerateStartPoint | — | — | — | no | n/a (not served) | — |
 | HR 116 | PtoUserStartdischg | — | — | — | no | n/a (not served) | — |
 | HR 118 | VbatStartDerating | — | — | — | no | n/a (not served) | — |
-| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | yes | very high | HMI -200..200; Modbus -199..199; Monitor Center -199..199 (0) |
+| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | yes | very high | HMI -200..200; Modbus -199..199; Monitor Center -199..199 (20) |
 | HR 162 | BatLowVoltage | V | 0.1 | 1 | yes | very high | HMI 400-560; manual 400-560; Modbus 400-560; follows HR 100; Monitor Center 400-560; EG4 Connect 400-500 (440) |
 | HR 164 | BatLowSOC | % | 1 | 0 | yes | very high | HMI 0-100; manual 0-90; Modbus 0-100; follows HR 125; Monitor Center 0-90; EG4 Connect 0-90 (20) |
 | HR 168 | ACChgBatCurrent | A | 1 | 0 | yes | very high | HMI 0-250; manual 0-250; Modbus 0-250; Monitor Center 0-250; EG4 Connect 0-140 (30) |
@@ -288,15 +288,15 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | HR 104 | DischgChgSWCMD | enum | 1 | 0 | no | low | read-only (0) |
 | HR 105 | EOD | % | 1 | 0 | yes | very high | manual 0-90; Modbus 0-90; follows HR 125; Monitor Center 0-90; EG4 Connect 10-90 (10) |
 | HR 114 | ClearFunction | — | 1 | 0 | no | high | write-only command |
-| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124; PDF 5000-5200 (5025) |
-| HR 116 | PtoUserStartdischg | W | 1 | 0 | yes | very high | manual 50-100; Modbus 1-65535; follows HR 117; EG4 Connect 0-65535 |
-| HR 118 | VbatStartDerating | V | 0.1 | 1 | yes | very high | Modbus 400-569; follows HR 99; Monitor Center 0-1000 |
-| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | no | high | Modbus -32768..32767; Monitor Center -1000..1000; EG4 Connect -1000..1000 (-400) |
+| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124; PDF 5000-5200 (5004) |
+| HR 116 | PtoUserStartdischg | W | 1 | 0 | yes | very high | manual 50-100; Modbus 1-65535; follows HR 117; EG4 Connect 0-65535 (100) |
+| HR 118 | VbatStartDerating | V | 0.1 | 1 | yes | very high | Modbus 400-569; follows HR 99, HR 100; Monitor Center 0-1000 (400) |
+| HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | no | high | Modbus -9999..9999; Monitor Center -1000..1000; EG4 Connect -1000..1000 (-400) |
 | HR 162 | BatLowVoltage | — | — | — | no | n/a (not served) | — |
 | HR 164 | BatLowSOC | — | — | — | no | n/a (not served) | — |
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
 | HR 169 | OngridEOD_Voltage | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 100; Monitor Center 400-560; EG4 Connect 400-560 (400) |
-| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 400-560; Monitor Center 400-560; EG4 Connect 400-560 |
+| HR 202 | ForcedDischgStopVolt | V | 0.1 | 1 | yes | high | manual 400-560; Modbus 400-560; Monitor Center 400-560; EG4 Connect 400-560 (400) |
 | HR 253 | RecoveryThresholdSOC | — | — | — | no | n/a (not served) | — |
 | HR 254 | RecoveryThresholdVolt | — | — | — | no | n/a (not served) | — |
 | HR 163 | — | — | — | — | no | n/a (not served) | — |
@@ -577,7 +577,7 @@ exception 3, illegal value):
 | HR 104 | DischgChgSWCMD | — | — | — | no | low | read-only (0) |
 | HR 105 | EOD | % | 1 | 0 | no | high | Modbus 0-100; follows HR 125; EG4 Connect 10-90 (10) |
 | HR 114 | ClearFunction | — | 1 | 0 | no | medium | write-only command (0) |
-| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124 (5025) |
+| HR 115 | OVFDerateStartPoint | Hz | 0.01 | 2 | no | medium | Modbus 5001-6699; follows HR 124 (5004) |
 | HR 116 | PtoUserStartdischg | W | 1 | 0 | no | high | Modbus 1-65535; follows HR 117; EG4 Connect 0-65535 (100) |
 | HR 118 | VbatStartDerating | V | 0.1 | 1 | no | medium | Modbus 750-1159; follows HR 99, HR 100 (750) |
 | HR 119 | wCT_PowerOffset | W | 1 (signed) | 0 | no | high | Modbus -9999..9999; EG4 Connect -1000..1000 (0) |
@@ -719,14 +719,14 @@ exception 3, illegal value):
 | HR 105 | EOD | — | — | — | no | n/a (inherited) | Modbus 0-90 (10) |
 | HR 114 | ClearFunction | — | — | — | no | n/a (inherited) | Modbus 0-0 (0) |
 | HR 115 | OVFDerateStartPoint | — | — | — | no | n/a (inherited) | Modbus 5001-6303 (6004) |
-| HR 116 | PtoUserStartdischg | — | — | — | no | n/a (inherited) | Modbus 0-65535 (0) |
-| HR 118 | VbatStartDerating | — | — | — | no | n/a (inherited) | Modbus 400-529 (0) |
+| HR 116 | PtoUserStartdischg | — | — | — | no | n/a (inherited) | Modbus 0-65535 (100) |
+| HR 118 | VbatStartDerating | — | — | — | no | n/a (inherited) | Modbus 400-529 (400) |
 | HR 119 | wCT_PowerOffset | — | — | — | no | n/a (inherited) | Modbus -9999..9999 (0) |
 | HR 162 | BatLowVoltage | — | — | — | no | n/a (not served) | — |
 | HR 164 | BatLowSOC | — | — | — | no | n/a (not served) | — |
 | HR 168 | ACChgBatCurrent | — | — | — | no | n/a (not served) | — |
-| HR 169 | OngridEOD_Voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (0) |
-| HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (inherited) | Modbus 400-560 (0) |
+| HR 169 | OngridEOD_Voltage | — | — | — | no | n/a (inherited) | Modbus 400-560 (400) |
+| HR 202 | ForcedDischgStopVolt | — | — | — | no | n/a (inherited) | Modbus 400-560 (400) |
 | HR 163 | — | — | — | — | no | n/a (not served) | — |
 | HR 165-167 | — | — | — | — | no | n/a (not served) | — |
 
@@ -950,7 +950,7 @@ The Monitor Center is silent on: HR 166 BatLowtoUtilityVoltage, HR 167 BatLowtoU
 #### Names and terminology (HR 166-169)
 
 - **HR 168:** the Modbus PDF's `ACCharge Bat Current`, the 12000XP HMI's `AC Charge Battery Current` and the 12000XP manual's "AC Chg Battery Current" (p.55) are the same setting.
-- **HR 169:** the Modbus PDF's `OngridEOD_Voltage`, "active when TakeLoadTogether", the 12000XP manual's "inverter changes to on-grid mode at this voltage" and the 18kPV's `On-grid Cut-off(V)` are the same threshold. Neither HMI has a TakeLoadTogether label.
+- **HR 169:** the Modbus PDF's `OngridEOD_Voltage`, "active when TakeLoadTogether", the 12000XP manual's "inverter changes to on-grid mode at this voltage" and the 18kPV's `On-grid Cut-off(V)` are the same threshold. Neither HMI has a TakeLoadTogether label. ✅ The limit works with that bit (HR 110 b10) on or off (12000XP DSP `0x09`, 6000XP `0x12`, emulated): off, the inverter runs the loads from the battery until the limit and then hands them to the grid; on, it stays on the grid and only stops discharging there.
 - **HR 166/167:** the Modbus PDF's "battery low → switch to utility" thresholds.
 
 #### Conflicts (HR 166-169)

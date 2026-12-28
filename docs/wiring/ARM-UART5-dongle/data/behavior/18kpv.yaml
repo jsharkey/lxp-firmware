@@ -1,3 +1,607 @@
 # How registers behave on this model when read or written, apart from their value. See ../README.md.
 model: 18kPV
 firmware: App 0x1B
+IR:
+  0:
+    read_hazard:
+      delayed: "0 after a start until the DSP's first frame, and 1 (fault) from 3 s without one"
+    proof: emulated
+    evidence: "101 empty reads, one each 30 ms. Run from a cold boot with no frame (read_boot.py, App 0x1B)."
+  1-3:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  4:
+    read_hazard:
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. Brand 5 on CAN never gives a sign. A new lithium brand in HR 0 doesn't clear it either (App 0x1B). on a parallel slave with HR 110 bit 3 on it is the master's battery, even when the slave has a battery of its own. When the master goes silent the value stays for 40-100 passes of the parallel task, then becomes 0 without an own battery"
+    proof: emulated
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py. Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py battery, silence). Control: bit 3 off gives the slave's own 48.0 V."
+  5:
+    read_hazard:
+      delayed: "0 after a start until the battery's first frame"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. Brand 5 on CAN never gives a sign. A new lithium brand in HR 0 doesn't clear it either (App 0x1B). as IR 4: the master's SOC on a slave with HR 110 bit 3 on, and it stays for a while after the master goes silent"
+    proof: emulated
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py. Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py battery, silence). Control: bit 3 off gives the slave's own 33 %."
+  6:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  7-11:
+    read_hazard:
+      stale: "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+    proof: emulated
+    evidence: "Same run with the DSP's time-out counter held at 0: the powers stay. Without: 0, and the energy totals stop (App 0x1B, states 0x04 and 0x10)."
+  12-15:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  16-17:
+    read_hazard:
+      stale: "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+    proof: emulated
+    evidence: "Same run with the DSP's time-out counter held at 0: the powers stay. Without: 0, and the energy totals stop (App 0x1B, states 0x04 and 0x10)."
+  18-22:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  24-25:
+    read_hazard:
+      stale: "the last power stays for the 3 s until the DSP counts as lost, then it reads 0"
+    proof: emulated
+    evidence: "Same run with the DSP's time-out counter held at 0: the powers stay. Without: 0, and the energy totals stop (App 0x1B, states 0x04 and 0x10)."
+  26-27:
+    read_hazard:
+      stale: "with an external meter (HR 1 bit 0 = 0) the last value stays when the meter goes silent, and reads 0 after about 13 s, with IR 62 bit 3"
+    proof: emulated
+    evidence: "Seen at 13.5 s after the start gate in a run with HR 1 = 0 and the meter silent (App 0x1B); the counter was read in the meter task of App 0x1B."
+  38-39:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  64-67:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  81-84:
+    read_hazard:
+      delayed: "defaults (IR 81-82 66.0 A, IR 83 53.5 V, IR 84 40.0 V with blank settings) from a few seconds after a start until the battery's first frame"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. Brand 5 on CAN never gives a sign. A new lithium brand in HR 0 doesn't clear it either (App 0x1B)"
+    proof: emulated
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py"
+  95:
+    read_hazard:
+      stale: "bits 0 and 1 go to 0 with IR 62 bit 0 when the battery is lost, after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. With brand 5 on CAN they stay. A new lithium brand in HR 0 doesn't clear it either (App 0x1B)"
+    proof: emulated
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py"
+  97-104:
+    read_hazard:
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. Brand 5 on CAN never gives a sign. A new lithium brand in HR 0 doesn't clear it either (App 0x1B)"
+    proof: emulated
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py"
+  106:
+    read_hazard:
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with brands 1, 14, 17, 20, 21 and 22 (0x2A), 70 s with 0, 2 and 8, 10 s with RS485. Brand 5 on CAN never gives a sign. A new lithium brand in HR 0 doesn't clear it either (App 0x1B)"
+    proof: emulated
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, App 0x1B brands 0, 1, 2, 5, 14 and others; App 0x2A too). Brand change: t_behave.py"
+  107-108:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  113 b0-3:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s. bits 0-1 only repeat HR 112: a unit alone reads 1 (master), a slave that took over from a silent master still reads 2. Bits 8-15 follow the bus: 1 again after 10-20 passes"
+      delayed: "0x0001 from a start until the DSP's first record 4"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py phase, silence). HR 112 = 1-4, alone and in pairs."
+  113 b4-7:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  113 b8-15:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s. bits 0-1 only repeat HR 112: a unit alone reads 1 (master), a slave that took over from a silent master still reads 2. Bits 8-15 follow the bus: 1 again after 10-20 passes"
+      delayed: "0x0001 from a start until the DSP's first record 4"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py phase, silence). HR 112 = 1-4, alone and in pairs."
+  114:
+    read_hazard:
+      stale: "worked out only while the inverter's own screen shows certain pages (home 6 and 8, data 12-16, 35, 48, 49). On any other page, such as the settings, the last value stays"
+    proof: emulated
+    evidence: "Own tasks, screen pages 0-63 answered in turn (lcdpages.py, App 0x1B, 0x0D, 0x0E, 0x2A; page 8 not on 0x0D). IR 27 follows on every page. That page 6 is the home page is read, not seen."
+  120-123:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  127-130:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  140-146:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  153:
+    read_hazard:
+      stale: "as IR 114: the last value stays while the inverter's screen is on another page"
+    proof: emulated
+    evidence: "Same run as IR 114: 300 W sent on page 6 reads 300; 700 W sent on page 20 still reads 300, and 700 back on page 6."
+  170:
+    read_hazard:
+      stale: "with AC coupling on (HR 179 bit 11) it is made from IR 114, and stays as long as that does"
+    proof: emulated
+    evidence: "Same run as IR 114, HR 179 b11 on: 5600 stays on page 20 and becomes 6400 on page 6. Without b11 it wasn't varied by page."
+  175:
+    read_hazard:
+      stale: "the last value stays when the DSP goes silent; IR 0 = 1 and IR 60 bit 0 shows it after 3 s"
+    proof: emulated
+    evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x1B, read_stale.py)."
+  5000-5019:
+    read_hazard:
+      changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "filled only with brands 1 and 6, and only while the battery's CAN frame 0x35E gives the name EG4-LL or HINAESS. With brand 0 (Standard) and the others it reads 0. The last values stay when the battery goes silent (90 s) or the brand changes"
+    proof: emulated
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
+  5030-5049:
+    read_hazard:
+      changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "as IR 5000-5019"
+    proof: emulated
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
+  5060-5079:
+    read_hazard:
+      changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "as IR 5000-5019"
+    proof: emulated
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
+  5090-5109:
+    read_hazard:
+      changes_state: "with more than four battery packs, each read that starts in IR 5000-5126 moves on to the next four packs, for every client"
+      stale: "as IR 5000-5019"
+    proof: emulated
+    evidence: "Three packs' 0x4xx frames next to the bank's frames, brands 0-29, names EG4-LL, HINAESS, PYLON (t_packs.py). Page turning: RAM writes hooked (tools/perpack_probe.py)"
+HR:
+  0 b0-7:
+    on_write:
+      - {when: "it comes in a 0x10 write", changes: "the next word goes into HR 1 even if the request has only one, the grid limits HR 23-58 are loaded again, and it is taken while the unit runs too"}
+      - {changes: "the inverter restarts, as with HR 11 bit 7", warn: "Any change here, such as the battery type or brand, restarts the inverter."}
+    refused_when: "while it runs (IR 0 above 1)"
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "The restart request of HR 11 bit 7 was raised by every accepted write, the present value included. IR 0 from 2 up refused it. Others as in the common entries (0x10, cold boot, reset)."
+  0 b8-14:
+    on_write:
+      - {when: "it comes in a 0x10 write", changes: "the next word goes into HR 1 even if the request has only one, the grid limits HR 23-58 are loaded again, and it is taken while the unit runs too"}
+      - {changes: "the inverter restarts, as with HR 11 bit 7", warn: "Any change here, such as the battery type or brand, restarts the inverter."}
+      - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same bits (battery type and brand) on every other unit, almost at once (1-2 rounds of the bus)"}
+    refused_when: "while it runs (IR 0 above 1)"
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "The restart request of HR 11 bit 7 was raised by every accepted write, the present value included. IR 0 from 2 up refused it. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared). Bits 9-11 and 14 seen, the rest read in the DSP's code. Control: bit 3 off, not carried."
+  0 b15:
+    on_write:
+      - {when: "it comes in a 0x10 write", changes: "the next word goes into HR 1 even if the request has only one, the grid limits HR 23-58 are loaded again, and it is taken while the unit runs too"}
+      - {changes: "the inverter restarts, as with HR 11 bit 7", warn: "Any change here, such as the battery type or brand, restarts the inverter."}
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    refused_when: "while it runs (IR 0 above 1)"
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "The restart request of HR 11 bit 7 was raised by every accepted write, the present value included. IR 0 from 2 up refused it. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py shared). With HR 110 bit 3 on and off. Control: HR 0 bits 0 and 5 aren't carried."
+  1 b0-2:
+    refused_when: "while it runs (IR 0 above 1)"
+    func10: refused
+    restart: lost
+    factory_reset: kept
+    proof: emulated
+    evidence: "Kept in RAM for 25,000 ms of run time without a save; a cold boot gave the old value. With a write of HR 64 or 0 after it, the new one was kept. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). Control: bits 3 and 15 aren't carried. A running unit refuses HR 1."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+  1 b3-15:
+    refused_when: "while it runs (IR 0 above 1)"
+    func10: refused
+    restart: lost
+    factory_reset: kept
+    proof: emulated
+    evidence: "Kept in RAM for 25,000 ms of run time without a save; a cold boot gave the old value. With a write of HR 64 or 0 after it, the new one was kept. Others as in the common entries (0x10, cold boot, reset)."
+  2:
+    on_write:
+      - {changes: "the inverter's serial number, which spans HR 2-6, changes"}
+    func10: stored
+    restart: lost
+    factory_reset: kept
+    proof: emulated
+    evidence: "0x10 with exactly five words from HR 2 stored the serial number, four got exception 3. 0x06 stores it word by word. Cold boot after HR 2 alone: the old one. Others as in the common entries (0x10, cold boot, reset)."
+  7:
+    ack_unstored: "every value"
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  9:
+    ack_unstored: "every value"
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  10:
+    ack_unstored: "every value"
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  11, 104, 114, 132, 224, 247:
+    func10: refused
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing)."
+  12-14:
+    func10: stored
+    factory_reset: kept
+    proof: emulated
+    evidence: "A 0x10 write of the three in one request set the clock. With only two, the seconds became the byte that followed. Others as in the common entries (0x10, cold boot, reset)."
+  15-16, 20, 22-24, 27-28, 31-32, 34-40, 42-55, 57, 62-63, 96-97, 106-109, 115, 119, 121, 124, 134-136, 180-193, 236-237:
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
+  21 b0-8:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    proof: emulated
+    evidence: "Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared, gate). All 16 bits, with HR 110 bit 3 on and off and HR 226 bit 7 on and off."
+  21 b9:
+    func10: refused
+    restart: default
+    factory_reset: default
+    proof: emulated
+    evidence: "Written with the bit at 0, saved, cold boot: 1 again. The code forces it on. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared, gate). All 16 bits, with HR 110 bit 3 on and off and HR 226 bit 7 on and off."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+  21 b10-14:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    proof: emulated
+    evidence: "Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared, gate). All 16 bits, with HR 110 bit 3 on and off and HR 226 bit 7 on and off."
+  21 b15:
+    on_write:
+      - {when: "it is turned off", changes: "HR 103 goes to 0"}
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    refused_when: "to turn it on while HR 110 bit 1 (zero export) is on"
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared, gate). All 16 bits, with HR 110 bit 3 on and off and HR 226 bit 7 on and off."
+  25-26, 29-30, 33, 41, 56, 58:
+    refused_when: "when it crosses the nominal voltage: 240 V on the US version, 208 V with HR 205 = 1, 230 V otherwise"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Edges probed with HR 205 at each code and HR 1 bit 3 on and off. Others as in the common entries (0x10, cold boot, reset)."
+  59-61, 64-82, 84-89, 99, 101-102, 105, 116, 118, 125, 144, 158-159, 169, 176-177, 194-198, 201-202, 207-223, 225, 227-228:
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2. Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py slow, gate). 169 registers changed on one unit; these came within 4-130 rounds, HR 101 = 900 without a check. Controls: HR 226 b7 off, not carried; HR 25-58, 92-97 never."
+    on_write:
+      - {when: "two or more units are linked and HR 226 bit 7 is on (the default)", changes: "the same register on every other unit, but slowly (a list of 28 groups goes round) and without a range check there"}
+  83:
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Cut-off and forced-discharge routines alone (settings.py fdstop): HR 83 = 20, HR 105 = 40: cut-off at 20 in the window, at 40 outside; 0x27 at 40 in both. 0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2. Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py slow, gate). 169 registers changed on one unit; these came within 4-130 rounds, HR 101 = 900 without a check. Controls: HR 226 b7 off, not carried; HR 25-58, 92-97 never."
+    on_write:
+      - {when: "App 0x2A, forced discharge on", changes: "nothing at the write; inside the window HR 83 takes the place of the on-grid cut-off HR 105", warn: "the battery goes down to HR 83 even if HR 105 is higher; before 0x2A the higher of the two counted"}
+      - {when: "two or more units are linked and HR 226 bit 7 is on (the default)", changes: "the same register on every other unit, but slowly (a list of 28 groups goes round) and without a range check there"}
+    firmware: "App 0x1B; the forced discharge App 0x2A"
+  90:
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2. Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared). 208, 230 and 240 carried; 241 is stored but not sent on. Control: HR 92-97, not carried."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+  91:
+    on_write:
+      - {when: "the value changes", changes: "the grid protection limits go to the grid rule's values for that frequency (HR 23-58, 115, 134)", warn: "Changing the grid frequency also resets the grid protection limits."}
+      - {when: "two or more units are linked", changes: "the same register on every other unit, which then loads its grid limits HR 27, 28, 42, 43, 46, 47, 50 and 51 anew"}
+    func10: refused
+    restart: kept
+    proof: emulated
+    evidence: "60 over 50 and back, from the defaults and from changed limits (HR 27, 29), which were lost. The same value again changed nothing. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). 50 to 60 and back. The DSP takes only 50 and 60."
+  92-95:
+    func10: refused
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
+  100:
+    func10: refused
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py slow, gate). 169 registers changed on one unit; these came within 4-130 rounds, HR 101 = 900 without a check. Controls: HR 226 b7 off, not carried; HR 25-58, 92-97 never."
+    on_write:
+      - {when: "two or more units are linked and HR 226 bit 7 is on (the default)", changes: "the same register on every other unit, but slowly (a list of 28 groups goes round) and without a range check there"}
+  103:
+    refused_when: "while HR 21 bit 15 (feed-in) is off"
+    func10: refused
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py slow, gate). 169 registers changed on one unit; these came within 4-130 rounds, HR 101 = 900 without a check. Controls: HR 226 b7 off, not carried; HR 25-58, 92-97 never."
+    on_write:
+      - {when: "two or more units are linked and HR 226 bit 7 is on (the default)", changes: "the same register on every other unit, but slowly (a list of 28 groups goes round) and without a range check there"}
+  110 b0:
+    refused_when: "to change it while the inverter runs (IR 0 above 1)"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). All 16 bits. Control: HR 112, not carried."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+  110 b1:
+    on_write:
+      - {when: "it is turned on", changes: "HR 21 bit 15 (feed-in) and HR 103 (export limit) go to 0; the DSP's export limit goes to 0 W, whatever HR 21 bit 15 and HR 103 say", warn: "Turning it on also switches grid export off and sets its limit to 0. Turning it off again doesn't bring them back."}
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "words18.py 1 and 2. Bit by bit from the defaults and with feed-in on. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). All 16 bits. Control: HR 112, not carried."
+  110 b2:
+    on_write:
+      - {when: "it is turned on", changes: "HR 27, 42, 46, 50 = 45.00 Hz and HR 28, 43, 47, 51 = 65.00 Hz; HR 67 = 100; at the next restart HR 21 bits 1, 2, 4, 5, 8, 10 and 15 go to 0; export stops (limit 0 W) and the DSP takes 45-65 Hz", warn: "Turning it on widens the grid protection's frequency limits to 45-65 Hz. Turning it off again doesn't bring them back."}
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "microgrid_18k.py, words18.py; DSP 0x1C and 0x2B. Bit by bit. The clearing of HR 21 bits at start is read in the code. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). All 16 bits. Control: HR 112, not carried."
+  110 b3-4:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    proof: emulated
+    evidence: "Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). All 16 bits. Control: HR 112, not carried."
+  110 b5-6:
+    on_write:
+      - {when: "it changes", changes: "the inverter restarts, as with HR 11 bit 7", warn: "Changing the CT ratio restarts the inverter."}
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "The request of HR 11 bit 7 was raised by a change of either bit, not by other bits. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). All 16 bits. Control: HR 112, not carried."
+  110 b7:
+    func10: refused
+    restart: cleared
+    factory_reset: default
+    proof: emulated
+    evidence: "Set alone, saved, cold boot: 0. The other bits of HR 110 stayed. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). All 16 bits. Control: HR 112, not carried."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+  110 b10:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    proof: emulated
+    evidence: "Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). All 16 bits. Control: HR 112, not carried."
+  110 b12-14:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    proof: emulated
+    evidence: "Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). All 16 bits. Control: HR 112, not carried."
+  110 b15:
+    on_write:
+      - {when: "it changes", changes: "the inverter restarts, as with HR 11 bit 7"}
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    refused_when: "to change it while the inverter runs (IR 0 above 1)"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync). All 16 bits. Control: HR 112, not carried."
+  112:
+    refused_when: "while the inverter runs (IR 0 above 1)"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. 1, 2, 3 and 4 are stored in standby. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py phase). Master on 1, 3 and 4 with a slave on 2. Two masters give W014, two slaves W013."
+    on_write:
+      - {when: "two or more units are linked", changes: "the system type of the whole group follows the unit that isn't set to slave. The register itself isn't copied"}
+  113:
+    ack_unstored: "any value: it reads what the unit found out by itself, 1 alone or in a single-phase system"
+    refused_when: "while the inverter runs (IR 0 above 1)"
+    func10: refused
+    proof: emulated
+    evidence: "Values 0-3 at HR 112 = 1, 2 and 3 all read back 1. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py phase). Control: HR 112 written the same way stays."
+  120 b0-7:
+    on_write:
+      - {when: "two or more units are linked and HR 226 bit 7 is on (the default)", changes: "the same register on every other unit, but slowly (a list of 28 groups goes round) and without a range check there"}
+    proof: emulated
+    evidence: "Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py slow, gate). 169 registers changed on one unit; these came within 4-130 rounds, HR 101 = 900 without a check. Controls: HR 226 b7 off, not carried; HR 25-58, 92-97 never."
+  120 b8-15:
+    ack_unstored: "every value: only the low byte is kept"
+    func10: refused
+    restart: kept
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. HR 11 = 2 as well. Others as in the common entries (0x10, cold boot, reset)."
+  126-131:
+    func10: stored
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10: only a request for exactly these six was taken; any other gets exception 3. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py slow, gate). 169 registers changed on one unit; these came within 4-130 rounds, HR 101 = 900 without a check. Controls: HR 226 b7 off, not carried; HR 25-58, 92-97 never."
+    on_write:
+      - {when: "two or more units are linked and HR 226 bit 7 is on (the default)", changes: "the same register on every other unit, but slowly (a list of 28 groups goes round) and without a range check there"}
+  133:
+    on_write:
+      - {changes: "HR 99 and HR 100, worked out from the cell voltages in HR 132; with HR 132 = 0 they become 6543.6 V and 0 V", warn: "This rewrites the battery's charge and cut-off voltages, and with no cell voltages set they become useless values."}
+    func10: refused
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "Six values with HR 132 at its default 0. Others as in the common entries (0x10, cold boot, reset)."
+  137:
+    ack_unstored: "every value"
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  160:
+    on_write:
+      - {when: "it is below 5", changes: "it becomes 5 at the next restart"}
+      - {when: "two or more units are linked and HR 226 bit 7 is on (the default)", changes: "the same register on every other unit, but slowly (a list of 28 groups goes round) and without a range check there"}
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "0 written, saved, cold boot: 5. 10, 20, 37 and 90 stayed. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py slow, gate). 169 registers changed on one unit; these came within 4-130 rounds, HR 101 = 900 without a check. Controls: HR 226 b7 off, not carried; HR 25-58, 92-97 never."
+  170:
+    func10: refused
+    restart: lost
+    factory_reset: kept
+    proof: emulated
+    evidence: "Three values, saved, cold boot: 0. Others as in the common entries (0x10, cold boot, reset)."
+  179 b1:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    proof: emulated
+    evidence: "Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared). With HR 110 bit 3 on and off. Control: bit 0 (CT direction) isn't carried."
+  179 b2:
+    func10: refused
+    restart: cleared
+    proof: emulated
+    evidence: "Set, saved, cold boot: 0. Other bits stayed. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared). With HR 110 bit 3 on and off. Control: bit 0 (CT direction) isn't carried."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+  179 b3-4:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    proof: emulated
+    evidence: "Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared). With HR 110 bit 3 on and off. Control: bit 0 (CT direction) isn't carried."
+  179 b5:
+    on_write:
+      - {when: "it is on", changes: "every grid trip time counts ten times longer", warn: "This makes every grid protection trip time ten times longer."}
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    func10: refused
+    proof: emulated
+    evidence: "docs/76. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared). With HR 110 bit 3 on and off. Control: bit 0 (CT direction) isn't carried."
+  179 b6-10:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    proof: emulated
+    evidence: "Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared). With HR 110 bit 3 on and off. Control: bit 0 (CT direction) isn't carried."
+  179 b11:
+    on_write:
+      - {changes: "HR 110 bit 9 takes the same value"}
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    func10: refused
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared). With HR 110 bit 3 on and off. Control: bit 0 (CT direction) isn't carried."
+  179 b12-15:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same on every other unit, almost at once (1-2 rounds of the bus)"}
+    proof: emulated
+    evidence: "Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py sync, shared). With HR 110 bit 3 on and off. Control: bit 0 (CT direction) isn't carried."
+  203:
+    on_write:
+      - {when: "the code changes", changes: "HR 0 bits 0-4 and the whole grid table: the voltage and frequency limits, trip times and curves (HR 21, 23-59, 62, 63, 90, 96, 97, 115, 124, 134-136, 181-193)"}
+      - {changes: "the inverter restarts, as with HR 11 bit 7", warn: "Any write here replaces the grid protection limits and restarts the inverter."}
+    refused_when: "when the code doesn't fit HR 1 bit 3 (US version): on, 0, 1, 2, 5, 6; off, 3, 4 and from 7 up"
+    func10: refused
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "Each accepted code, from the defaults and with about 40 limits changed first. The request of HR 11 bit 7 was raised even by the present value. Others as in the common entries (0x10, cold boot, reset)."
+  204:
+    on_write:
+      - {when: "the battery is lead-acid", changes: "HR 0 bits 10-14, HR 101 and HR 102 follow it"}
+      - {when: "two or more units are linked and HR 226 bit 7 is on (the default)", changes: "the same register on every other unit, but slowly (a list of 28 groups goes round) and without a range check there"}
+    func10: refused
+    restart: kept
+    factory_reset: kept
+    proof: emulated
+    evidence: "Battery types tried: none, lead-acid, lithium. Others as in the common entries (0x10, cold boot, reset). Two whole units on one bus (App 0x1B, DSP 0x1C, two18k.py slow, gate). 169 registers changed on one unit; these came within 4-130 rounds, HR 101 = 900 without a check. Controls: HR 226 b7 off, not carried; HR 25-58, 92-97 never."
+  205:
+    on_write:
+      - {when: "the code changes", changes: "the whole grid table: the voltage and frequency limits, trip times and curves (HR 21, 23-59, 62, 63, 90, 96, 97, 115, 124, 134-136, 181-193), for the new grid type"}
+      - {changes: "the inverter restarts, as with HR 11 bit 7", warn: "Any write here replaces the grid protection limits and restarts the inverter."}
+    refused_when: "when the code doesn't fit HR 1 bit 3 (US version): on, 0, 1; off, 3 and 4"
+    func10: refused
+    restart: kept
+    proof: emulated
+    evidence: "Each accepted code, from the defaults and with about 40 limits changed first. The request of HR 11 bit 7 was raised even by the present value. Others as in the common entries (0x10, cold boot, reset)."
+  206:
+    refused_when: "while HR 179 bit 7 (peak shaving) is off"
+    func10: refused
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset). In the same list of the sender and the receiver (0x08024ef4, 0x08026e44); no test value was taken, so not seen to arrive."
+    on_write:
+      - {when: "two or more units are linked and HR 226 bit 7 is on (the default)", changes: "the same register on every other unit, but slowly (a list of 28 groups goes round) and without a range check there (read in the code, not run)"}
+  226 b0-9:
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
+  226 b10:
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Own tasks with record 4 byte 10 bit 7 (settings.py dspwrites, App 0x1E, 0x2A): HR 226 0x0080 to 0x0480, HR 110 0x8400 to 0x0400. Not with DSP 0x1C or App 0x1C. A 0 written back is 1 again within 1 s. 0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
+    on_write:
+      - {when: "bit 10 (GridBOSS), App 0x1E and later", changes: "nothing by the write; but the App sets bit 10 and clears HR 110 bit 15 by itself when the DSP (0x1D or later) reports a GridBOSS", warn: "a 0 written to bit 10 comes back on while the DSP reports it"}
+    firmware: "App 0x1B; setting itself App 0x1E"
+  226 b11-15:
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: exception 3, nothing stored (dongle framing); up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
+  232:
+    refused_when: "while HR 179 bit 7 (peak shaving) is off"
+    func10: refused
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+  233 b0:
+    on_write:
+      - {when: "it is turned on", changes: "HR 234 = 60"}
+      - {when: "it is turned off, or bit 1 is turned on", changes: "HR 234 = 0"}
+    ack_unstored: "1 together with bit 1: only bit 1 stays"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Others as in the common entries (0x10, cold boot, reset)."
+  234:
+    refused_when: "while HR 233 bit 0 (quick charge) is off"
+    func10: refused
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+  241:
+    on_write:
+      - {changes: "HR 110 bit 10 takes the same value"}
+      - {changes: "at the next restart it is set from HR 110 bit 10"}
+    ack_unstored: "values from 2 up"
+    func10: refused
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. HR 110 written last with bit 10 off: HR 241 read 0 after a cold boot. Others as in the common entries (0x10, cold boot, reset)."
+  242:
+    on_write:
+      - {when: "it is 0", changes: "it becomes 300 at the next restart"}
+    func10: refused
+    factory_reset: default
+    proof: emulated
+    evidence: "0 written, saved, cold boot: 300. Four other values stayed. Others as in the common entries (0x10, cold boot, reset)."
