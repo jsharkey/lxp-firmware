@@ -9,7 +9,7 @@ Goal: make the inverter leave a normal 240 V / 60 Hz grid, so that everything be
 
 | Model | Leave the grid | Come back | Basis |
 |---|---|---|---|
-| 18kPV | HR 43 (over-frequency trip point 1) to 58.00 Hz, with HR 45 (its trip time) short | restore HR 43, then HR 45 | emulated on DSP 1C with App 1B, and on DSP 2B alone |
+| 18kPV | HR 43 (over-frequency trip point 1) to 55.01 Hz. A short HR 45 (its trip time) makes it quicker | restore HR 43 | emulated on DSP 1C with App 1B, and on DSP 2B alone |
 | XR 60 | the same | the same | emulated on DSP 09 with App 07 |
 | 12000XP, 6000XP | HR 105 (or HR 169 by voltage), the on-grid cut-off, under the battery's level, with AC First, AC charge and hybrid mode off | put it above the battery's level, or restore it | emulated from the Modbus write to the DSP's choice of state |
 
@@ -18,7 +18,7 @@ checked before connecting: with 54.50-55.50 Hz, a connected 18kPV stayed on the 
 
 ## 18kPV and XR 60
 
-A pass is one run of the grid check, one per mains cycle. The grid was 240 V and 60.00 Hz throughout.
+A pass is one run of the grid check, one per mains cycle. The grid was 240 V and 60.00 Hz throughout, HR 43 = 58.00 and HR 45 = 13.
 
 | Check | 18kPV DSP 1C | 18kPV DSP 2B | XR 60 DSP 09 |
 |---|---|---|---|
@@ -31,10 +31,15 @@ A pass is one run of the grid check, one per mains cycle. The grid was 240 V and
 | HR 43 restored, HR 24 = 1 and 2 | back after about 60 and 120 passes | the same | the same |
 
 - **The trip point is exact** (1C): with HR 43 = 59.00, 58.99 Hz stays and 59.01 Hz trips.
-- **The EPS isn't touched.** Changing HR 43 changes one DSP word (`0x10a07` on 1C, `0x11847` on 09), and HR 45 one other. The EPS voltage and frequency (HR 90,
-  91) are elsewhere. HR 91 itself must be left alone: it moves many limits.
-- **HR 45 is usually far too long.** The Rule 21 preset, seen on a real 18kPV's screen, is 30598, or 306 s
-  ([trip times](wiring/ARM-UART5-dongle/topics/grid-protection.md)). At 13 (0.13 s) it tripped in 13 to 16 passes. HR 179 bit 5 makes the unit 0.1 s on the XR 60.
+- **How far under 60 Hz doesn't matter much.** 58.00, 55.00 and 50.01 Hz tripped in the same way on 1C. 50.01 is the lowest value that App 1B takes. The trip clears only
+  with the grid between HR 42 and HR 43, so once HR 43 is under HR 42 (58.50 Hz in the Rule 21 preset) no frequency at all is accepted. 55.01 is well under anything a working
+  60 Hz grid does, and is easy to recognise as ours.
+- **The EPS keeps its own settings.** Changing HR 43 changes one DSP word (`0x10a07` on 1C, `0x11847` on 09). The EPS voltage and frequency (HR 90, 91) are elsewhere. HR 91
+  itself must be left alone: it moves many limits. One exception, read on 1C only: with a bit that looks like AC coupling set, `0x88fb5` uses HR 43 as an upper bound for what looks
+  like the off-grid frequency target, and with HR 43 low it falls back to the plain 60 Hz. AC-coupled PV may so behave differently from a real outage.
+- **HR 45 can stay as it is; the outage only starts later.** The Rule 21 preset, seen on a real 18kPV's screen, is 30598, or 306 s
+  ([trip times](wiring/ARM-UART5-dongle/topics/grid-protection.md)). The DSP turned it into 18358 passes, and with its counter moved to just before that it tripped as usual. The register's
+  maximum is 655 s. It plays no part in the return. At 13 (0.13 s) the trip came in 13 to 16 passes. HR 179 bit 5 makes the unit 0.1 s on the XR 60.
 - **HR 24** is the wait before reconnecting. Rule 21 has 300 s.
 - **Limits:** HR 43 can't be above HR 47. App 1B, with US limits loaded, took 50.01 to 62.00 Hz, and it may be under HR 42.
 - **Warning:** the DSP's over-frequency warning is on while the trip holds, and clears after it. No fault.
@@ -97,13 +102,18 @@ Mostly yes, until the battery itself gives out. The evidence is thin, and **no s
 | 6000XP manual | standby about 50 W from the battery, less than 30 W from PV, less than 50 W from AC |
 | 12000XP manual | standby under 70 W |
 | EG4 support, [12000XP thread](https://forum.eg4electronics.com/community/forum/xp12000-start-up-procedure-after-dead-battery/), 2026-02 | at the cut-off it "goes into standby, waiting for solar", and still draws a little from the battery. With the cut-off set too low the battery runs down in standby, the inverter shuts down completely, and it can't restart or let PV or AC-coupled sources back |
+| 18kPV manual | LCD on from 100 V of PV; loads can run from PV with no battery (the *No Battery* setting, HR 110 bit 0) |
+| Luxpower LXP-LB-US 12K manual | shows an on-grid system without a battery that still has a backup output |
+| 12000XP manual | "With battery power off, PV can wake up the battery automatically" |
 | EG4 280 Ah battery manual | under its own low-voltage protection the BMS is in sleep mode, with no LED on |
 
 - **Two stages, then:** at the cut-off the AC output stops and the inverter stays on in standby. Later the BMS opens, or the battery is empty, and everything goes, the 12 V with it. The DSP
   agrees with the first stage: `0x00` is an ordinary running state, and the return from it was emulated.
 - **How long:** (cut-off - BMS limit) × capacity / standby power. 10 % of a 14.3 kWh battery is about 20 h at 70 W, or 80 h at 18 W. This is arithmetic, not a measurement, and which of the two powers applies after a cut-off isn't known.
+- **Starting again with a dead battery:** the support answer is about a 12000XP, and that model's own manual says that PV can wake the battery. An 18kPV is made to run without one, so
+  PV should bring it up. Nothing found says if the grid alone does.
 - **Emergency stop:** where the 12 V is the rapid-shutdown supply, pressing it takes the dongle down too.
-- **Not known:** if the 12 V dips during a transfer; if the 12 V of each model is one supply or several; if a unit with an empty battery starts from the grid alone, with HR 43 still at 58.00 Hz.
+- **Not known:** if the 12 V dips during a transfer; if the 12 V of each model is one supply or several; if a unit with an empty battery starts from the grid alone, with HR 43 still low.
 
 ## Bench test
 
