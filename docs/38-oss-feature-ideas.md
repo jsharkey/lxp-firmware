@@ -19,6 +19,8 @@ Assistant (HA), and could HA get raw controls such as direct Smart Port
 switching?" Both are covered (§3, §4), along with integration plumbing (§5),
 diagnostics (§6) and the factory quirks we could fix (§7).
 
+What can be done over Modbus **without** changing the firmware is in [`docs/81`](81-esphome-only-feature-ideas.md).
+
 Factory feature baseline: the EG4 12000XP user manual (its private summary lives
 in the factory-artifacts repo; facts used here are restated in our own words)
 plus [`docs/11`](11-12000xp-revisions.md) for what the 07-series added.

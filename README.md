@@ -123,6 +123,8 @@ work in two phases:
    HR 10000–10007, default off). Out of the box the firmware is the factory mirror
    and passes every parity test unchanged. See
    [`docs/51-daybreak-feature-flags.md`](docs/51-daybreak-feature-flags.md).
+   What [lxp-esphome](https://github.com/jsharkey/lxp-esphome) could do with the factory firmware unchanged is in
+   [`docs/81-esphome-only-feature-ideas.md`](docs/81-esphome-only-feature-ideas.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log

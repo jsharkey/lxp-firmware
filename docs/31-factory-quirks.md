@@ -125,6 +125,11 @@ read back what it produced — see each entry's *How found*.
 
 ## Q5 — `OptimalChg_DisChg` (HR 126-131) is defined but never evaluated
 
+> ⚠️ **Corrected 2026-12: the table is not dormant.** On ceaa-07xx, mark 1 allows AC charging in its half hour while HR 120 bits 1-3 aren't 0;
+> marks 2 and 3 do nothing ([docs/76](76-raising-confidence.md), App `08034590`). The gate is those bits, not bit 0 as assumed below. The runs below
+> probably had them at 0, where the function returns before it reads the table. The 18kPV acts on marks 1, 2 and 3
+> ([ac-charge](wiring/ARM-UART5-dongle/topics/ac-charge.md)). The rest of this entry is the original text.
+
 - **Area:** dongle Modbus / scheduler (`docs/25`, `docs/wiring/ARM-UART5-dongle/topics/ac-charge.md`)
 - **Observed:** the 48-slot × 2-bit half-hour charge/discharge table is fully
   writable and reads back (stored at RAM `0x2000D814`, next to the RTC), and the
@@ -152,7 +157,7 @@ read back what it produced — see each entry's *How found*.
   then a full-RAM and DSP-config differential across an in-slot vs out-of-slot
   clock sweep (gate on) — nothing moved — plus static tracing of every
   `0x2000D814` reference and a runtime read-hook.
-- **Status:** confirmed (for this image; a later image could wire it up).
+- **Status:** ❌ wrong as first written; see the correction at the top.
 
 ---
 
