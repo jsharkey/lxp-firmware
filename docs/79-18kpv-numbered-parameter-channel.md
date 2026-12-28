@@ -187,19 +187,32 @@ The parallel **read** surface helps anchor these: the getter table `0x0a3ad8`
 pulls its signals from two measurement blocks (≈ `0x14a8`–`0x14d6` and
 ≈ `0x11b9a`–`0x11c1e`) — the live measured quantities the settable values act on.
 
-## What is left
+## Why exact physical channels cannot be pinned by emulation here
 
-Turning the role-level names into exact physical channels (this voltage, that
-current) means mapping the measurement variables the getters and integrators use
-to their output registers. The repo has the *method* for the sibling part
-(`tools/xr60_dsp.py`: seed each DSP measurement word, run the telemetry builder
-per tag, run the matching ARM parser, and read which output register each value
-lands in), but the equivalent harness is **not** wired for the 18kPV — doing it
-needs the 18kPV DSP telemetry builder, the 18kPV App frame parser, and the frame
-offsets, then the two-stage run. That is a self-contained next effort rather than
-a quick step, and until it is done the measurement-variable names stay inferred,
-not pinned. The byte-by-byte roles inside the `0x155c`–`0x1574` struct follow the
-same way, reading each field's consumer further.
+The obvious way to attach a named physical channel (this voltage, that current) to
+each value would be to seed every DSP measurement word, let the DSP build its
+output-register telemetry, run the matching parser on the host side, and read
+which register each value lands in. That method works on the sibling model, but it
+**does not transfer to the 18kPV**, for an architectural reason confirmed in this
+image:
+
+- The DSP's two host-facing links carry almost nothing. One is host→DSP only
+  (configuration push plus firmware update). The other sends just the DSP's
+  working-state byte (`DAT_0001230e`) and a 2-bit flag — no voltages, currents,
+  frequency or power.
+- There is **no rich measurement frame builder** in the DSP at all. The DSP's own
+  measurements never leave it for the host processor directly; the host's
+  PV / grid / frequency registers are populated from a *separate* measuring
+  controller, not from these DSP variables.
+
+So there is no DSP-variable → output-register mapping to emulate for this model,
+and the integrator/accumulator outputs the settable values drive are read only by
+their own compute paths (confirmed: the accumulator's and integrator's result
+words have no other consumers in the image). The names therefore rest on the
+control-math role, as tabled above. Pinning a value to a named physical quantity
+would need the separate measuring controller's image or a live bus capture — not
+an emulation harness. The byte-by-byte roles inside the `0x155c`–`0x1574` struct
+remain reachable the ordinary way, by reading each field's consumer further.
 
 ## Rerun
 
