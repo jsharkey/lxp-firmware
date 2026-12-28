@@ -315,6 +315,9 @@ no longer divides it by 10. Addresses below are for 27xx (serializer `0x0805c61c
   the grid on/off count), and the LCD filler puts it at the same offset, `+0x100`, of its shadow block (`0x080342ce`). Only the register moved.
 - **HR 226 bit 13** has no known name. Only its effect here was traced. The release notes for FAAB-2626 add charge-voltage adjustment from the battery
   temperature probe, so it may be the switch for that (a guess).
+- **The automatic fan speed changed in the same build** (emulated): from App 26xx the fans start at 65.0 °C instead of 75.0 °C, except for the
+  transformer temperature (IR 65), which still starts them at 75.0 °C. The fan code uses neither the OCP count nor IR 67's temperature
+  ([docs/68](../../../68-ocp-trip-counter.md#app-which-register)).
 - **On a real unit:** two reports of a constant 5, one of them on FAAB-2727. An 18kPV on FAAB-1B1C read 16 all day, which fits a count
   ([docs/65](../../../65-monitor-center-working-mode.md#the-live-data-page-and-the-stored-history)). Nobody has compared IR 151 with the LCD's `OCP` value yet.
 

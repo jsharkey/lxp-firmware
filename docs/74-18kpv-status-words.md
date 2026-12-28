@@ -124,6 +124,7 @@ IR 105:
 IR 185 low byte is the higher of two curves, and only when IR 0 is 3 or more:
 - **Load:** starts at 50 % of 12 kW (40 % speed), 100 % at 75 % load, stops below 40 % load.
 - **Temperature** (hottest of IR 64, 65, 66, 108): starts at 75.0 °C (30 % speed), 65 % at 85.0 °C, 100 % at 95.0 °C, stops below 65.0 °C.
+  This is App 0x1B to 0x25. From App 0x26 it starts at 65.0 °C ([docs/68](68-ocp-trip-counter.md#app-which-register)).
 - 100 % on hardware over-current (emulated), on rapid shutdown and in the fan test HR 170 b3 (static). Some early units are limited to 20 % (static).
 
 ### The rest

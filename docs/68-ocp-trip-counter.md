@@ -57,6 +57,20 @@ gives 0 + 5 = **5**. The details are in
 [temperatures-fans](wiring/ARM-UART5-dongle/topics/temperatures-fans.md#ir-67-changed-at-faab-26xx). The vendor's release notes don't mention
 the move. The one for FAAB-2626 does add charge-voltage adjustment from the battery temperature probe, which may be why (🟡).
 
+**The fan logic changed in the same build.** ✅ The App's fan routine was run at no load on 1B, 21, 23, 25, 26, 27 and 2A (`tools/fan18k.py`):
+
+| temperature (register) | App 1B-25: starts at | full speed at | App 26-2A: starts at | full speed at |
+|---|---|---|---|---|
+| IR 64, 66, 108 | 75.0 °C, 30 % | 95.0 °C | **65.0 °C, 10 %** | **80.0 °C** |
+| IR 65 (transformer) | 75.0 °C, 30 % | 95.0 °C | 75.0 °C, 10 % | 90.0 °C |
+
+- The new routine takes 10.0 °C off the transformer temperature before it picks the hottest one (`0x0801ccc4` on 26xx). IR 65 itself isn't changed.
+- Its instructions are the same on 21, 23 and 25, and the same on 26 and 27.
+- **The two changes share a build, not code:** on no version does the fan routine read the OCP count or the temperature that feeds IR 67. So
+  the fan change isn't the direct cause of the move. Whether both came from one piece of work can't be seen in the images (⚠️).
+- **The release notes make it look like a 2727 change.** EG4's own notes go from FAAB-2525 straight to FAAB-2727, and the 2727 one lists fans that start
+  at a lower temperature. The change was already in FAAB-2626, whose notes (not EG4's) only mention less fan noise.
+
 **For a client:** HR 9's high byte is the App version. Below `0x26` read IR 67, from `0x26` read IR 151.
 
 ### DSP: what is counted
