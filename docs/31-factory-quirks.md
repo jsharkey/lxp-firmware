@@ -1324,6 +1324,10 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** a value that says that it isn't known.
 - **Evidence:** emulated: 70 s of the images' own tasks on 18kPV App `0x1B` and `0x2A`, XR 60 `0x07`, 12000XP `0x07`, 6000XP `0x12` and `0x15`. With battery brand 5 on the 18kPV and XR 60 not even the flag comes
   ([Q70](#q70--18kpv-and-xr-60-never-notice-a-lost-bms-with-battery-brand-5)).
+- **When the SOC does go to 0:** on the XR 60 (Q105), after a restart until the battery's first frame, and on a 12000XP or 6000XP in parallel with
+  *Battery shared* (HR 110 bit 3) on when no other unit sends a battery. An 18kPV slave also goes to 0 some time after its master is gone.
+- **Checked again 2026-12:** the battery lost on every archived App: 12000XP `0x03`-`0x07`, 6000XP `0x0A`-`0x15`, 18kPV `0x0A`-`0x2A`, each a unit alone. All keep SOC and voltage.
+  No DSP ran in it, and no real unit was tried.
 - **Verdict:** a client should treat the SOC as unknown while IR 62 bit 0 is set.
 - **XR 60:** different, see Q105. An earlier run found the same there, but it used battery brand 0, which never notices a loss on that model.
 - **Status:** confirmed in emulation, and again by a second check made without knowing this answer; no real-unit check.

@@ -9167,7 +9167,7 @@
       {
        "on": 4,
        "read_hazard": {
-        "stale": "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. on a unit without a BMS link of its own and with HR 110 bit 3 on it is another unit's battery, and it stays as it is when nothing new comes over the bus"
+        "stale": "when the battery goes silent, the last value stays on a unit that is alone, or that has HR 110 bit 3 (shared battery) off. In parallel with that bit on, the voltage becomes the one another unit sends, 0 if none does. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. on a unit without a BMS link of its own and with HR 110 bit 3 on it is another unit's battery, and it stays as it is when nothing new comes over the bus"
        },
        "proof": "emulated"
       }
@@ -9192,7 +9192,7 @@
        "on": 5,
        "read_hazard": {
         "delayed": "0 after a start until the battery's first frame",
-        "stale": "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
+        "stale": "when the battery goes silent, the last value stays on a unit that is alone, or that has HR 110 bit 3 (shared battery) off. In parallel with that bit on, the SOC becomes the one another unit sends, 0 if none does. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
        },
        "proof": "emulated"
       }
@@ -9216,7 +9216,7 @@
        "on": 5,
        "read_hazard": {
         "delayed": "0 after a start until the battery's first frame",
-        "stale": "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
+        "stale": "when the battery goes silent, the last value stays on a unit that is alone, or that has HR 110 bit 3 (shared battery) off. In parallel with that bit on, the SOC becomes the one another unit sends, 0 if none does. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
        },
        "proof": "emulated"
       }
@@ -44835,7 +44835,7 @@
       {
        "on": 4,
        "read_hazard": {
-        "stale": "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. on a unit without a BMS link of its own and with HR 110 bit 3 on it is another unit's battery, and it stays as it is when nothing new comes over the bus"
+        "stale": "when the battery goes silent, the last value stays on a unit that is alone, or that has HR 110 bit 3 (shared battery) off. In parallel with that bit on, the voltage becomes the one another unit sends, 0 if none does. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. on a unit without a BMS link of its own and with HR 110 bit 3 on it is another unit's battery, and it stays as it is when nothing new comes over the bus"
        },
        "proof": "emulated"
       }
@@ -44860,7 +44860,7 @@
        "on": 5,
        "read_hazard": {
         "delayed": "0 after a start until the battery's first frame",
-        "stale": "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
+        "stale": "when the battery goes silent, the last value stays on a unit that is alone, or that has HR 110 bit 3 (shared battery) off. In parallel with that bit on, the SOC becomes the one another unit sends, 0 if none does. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
        },
        "proof": "emulated"
       }
@@ -44883,7 +44883,7 @@
        "on": 5,
        "read_hazard": {
         "delayed": "0 after a start until the battery's first frame",
-        "stale": "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
+        "stale": "when the battery goes silent, the last value stays on a unit that is alone, or that has HR 110 bit 3 (shared battery) off. In parallel with that bit on, the SOC becomes the one another unit sends, 0 if none does. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
        },
        "proof": "emulated"
       }

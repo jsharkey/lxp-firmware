@@ -14,15 +14,15 @@ IR:
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
   4:
     read_hazard:
-      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. on a unit without a BMS link of its own and with HR 110 bit 3 on it is another unit's battery, and it stays as it is when nothing new comes over the bus"
+      stale: "when the battery goes silent, the last value stays on a unit that is alone, or that has HR 110 bit 3 (shared battery) off. In parallel with that bit on, the voltage becomes the one another unit sends, 0 if none does. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. on a unit without a BMS link of its own and with HR 110 bit 3 on it is another unit's battery, and it stays as it is when nothing new comes over the bus"
     proof: emulated
-    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07. Whole DSP frames with marked values, then 30 s without them (xp_parallel.py roles, silence). Control: bit 3 off gives 0."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07. Whole DSP frames with marked values, then 30 s without them (xp_parallel.py roles, silence). Control: bit 3 off gives 0. Battery lost, alone and with HR 112 = 1, on every App version: the value stays, or is 0 with nothing from a partner."
   5:
     read_hazard:
       delayed: "0 after a start until the battery's first frame"
-      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
+      stale: "when the battery goes silent, the last value stays on a unit that is alone, or that has HR 110 bit 3 (shared battery) off. In parallel with that bit on, the SOC becomes the one another unit sends, 0 if none does. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
     proof: emulated
-    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07. Same runs as IR 4."
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07. Same runs as IR 4. Battery lost, alone and with HR 112 = 1, on every App version: the value stays, or is 0 with nothing from a partner."
   6:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
