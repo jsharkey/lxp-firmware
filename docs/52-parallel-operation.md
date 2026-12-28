@@ -18,6 +18,9 @@ The question: when two (up to 16) 12000XPs run in parallel, how do they talk, do
 a slave stop serving or start ignoring its dongle Modbus registers, and does the
 master add up its slaves' values?
 
+> **Added 2026-12:** the 18kPV was run as two whole units, and what every model's registers show in a parallel system or with a
+> GridBOSS is in [`protocol.md`](wiring/ARM-UART5-dongle/generated/protocol.md) (from "In a parallel system, which readings are the group's" on).
+
 ## Short answer
 
 1. **The ARM is not on the parallel bus; the DSP is.** The ARM's CAN1 is the

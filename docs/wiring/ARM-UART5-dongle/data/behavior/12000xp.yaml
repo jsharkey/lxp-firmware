@@ -14,15 +14,15 @@ IR:
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
   4:
     read_hazard:
-      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. on a unit without a BMS link of its own and with HR 110 bit 3 on it is another unit's battery, and it stays as it is when nothing new comes over the bus"
     proof: emulated
-    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07"
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07. Whole DSP frames with marked values, then 30 s without them (xp_parallel.py roles, silence). Control: bit 3 off gives 0."
   5:
     read_hazard:
       delayed: "0 after a start until the battery's first frame"
-      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485"
+      stale: "the last value stays when the battery goes silent. IR 62 bit 0 and IR 95 bits 0-1 = 0 are the only signs: after 60 s without a battery frame with CAN-only brands (1, 7, 18), 70 s with those that try RS485 too (0), 10 s with RS485. as IR 4: another unit's SOC and SOH, and they stay when nothing new comes over the bus"
     proof: emulated
-    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07"
+    evidence: "Real frames through the CAN interrupt, then silence of 300 s; frames going on as control (t_silence.py, brands 0, 1, 7, 18; RS485: t_rs485.py). App 0x07. Same runs as IR 4."
   6:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
@@ -164,6 +164,18 @@ IR:
       stale: "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
     proof: emulated
     evidence: "The image's own tasks ran 70 s with every port silent and plausible values in RAM (App 0x07, read_stale.py)."
+  113 b0-3:
+    read_hazard:
+      stale: "role, phase and count stay when the DSP stops sending them"
+      delayed: "2 (not master) from a start until the DSP's first record 7, on a single unit too"
+    proof: emulated
+    evidence: "Whole DSP frames for role, phase and count (xp_parallel.py roles, silence): alone 0, master 1 or 3, slave 2."
+  113 b8-15:
+    read_hazard:
+      stale: "role, phase and count stay when the DSP stops sending them"
+      delayed: "2 (not master) from a start until the DSP's first record 7, on a single unit too"
+    proof: emulated
+    evidence: "Whole DSP frames for role, phase and count (xp_parallel.py roles, silence): alone 0, master 1 or 3, slave 2."
   120-122:
     read_hazard:
       stale: "the last value stays when the DSP goes silent; IR 60 bit 0 shows it after 5 s"
@@ -241,32 +253,40 @@ HR:
       - {when: "it is 3 or 4", changes: "HR 90 = 127 V and HR 91 = 60 Hz"}
       - {when: "it is 5", changes: "HR 226 bit 4 (neutral-ground bond) goes to 1, and stays 1 when another code is chosen"}
       - {when: "it is 8", changes: "HR 27 = 49.90, 28 = 50.10, 42 = 49.80, 43 = 50.20, 46 = 47.50, 47 = 51.50 Hz and shorter trip times in HR 31-33, 36, 44, 45, 48, 49"}
+      - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}
     refused_when: "while firmware is being updated (IR 0 = 2)"
     func10: stored
     restart: kept
     factory_reset: kept
     proof: emulated
-    evidence: "Every value of the edge set from the factory defaults, all HR compared. IR 0 = 2 is a firmware update. Others as in the common entries (0x10, cold boot, reset)."
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. IR 0 = 2 is a firmware update. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code."
   0 b5-7:
     on_write:
       - {changes: "HR 101 and 102 take the limit of the new rating"}
+      - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}
     refused_when: "while firmware is being updated (IR 0 = 2)"
     func10: stored
     restart: kept
     factory_reset: kept
     proof: emulated
-    evidence: "Every value of the edge set from the factory defaults, all HR compared. Codes 1, 3, 5 and 6 were seen. Others as in the common entries (0x10, cold boot, reset)."
+    evidence: "Every value of the edge set from the factory defaults, all HR compared. Codes 1, 3, 5 and 6 were seen. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code."
   0 b8-9:
     on_write:
       - {when: "the type changes", changes: "HR 99 (56.4 V, or 57.4 V for lithium) and HR 120 bits 4-7 take the new type's defaults; for lead-acid or no battery also HR 147 and 204 = 50 Ah x (HR 0 bits 10-14 + 1)", warn: "Changing the battery type also resets the charge voltage, the battery capacity and the AC charging mode."}
       - {when: "the DSP is 0x08", changes: "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"}
       - {when: "the battery type changes", changes: "IR 4, 5 and 97 are cleared, or taken from the new source, at once"}
+      - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}
     refused_when: "while firmware is being updated (IR 0 = 2)"
     func10: stored
     restart: kept
     factory_reset: kept
     proof: emulated
-    evidence: "exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known. IR 4, 5, 97: the App's battery task 080359dc run with each type. Every value of the edge set from the factory defaults, all HR compared. From lithium to each other type and back. The DSP part: exp_fmt.py. Others as in the common entries (0x10, cold boot, reset)."
+    evidence: "exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known. IR 4, 5, 97: the App's battery task 080359dc run with each type. Every value of the edge set from the factory defaults, all HR compared. From lithium to each other type and back. The DSP part: exp_fmt.py. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code."
+  0 b10-15:
+    on_write:
+      - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}
+    proof: emulated
+    evidence: "Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code."
   1:
     on_write:
       - {when: "the value changes", changes: "the inverter restarts, as with HR 11 bit 7"}
@@ -305,20 +325,33 @@ HR:
     factory_reset: default
     proof: emulated
     evidence: "Written, saved, cold boot: 1 and 2 came back as 4; 0, 3 and 4 stayed. Others as in the common entries (0x10, cold boot, reset)."
-  21 b10-11:
+  21 b0-8:
     on_write:
-      - {when: "both are 1", changes: "both are 0 after the next restart"}
-    func10: stored
-    factory_reset: default
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
     proof: emulated
-    evidence: "Both set and saved, cold boot: both 0. Others as in the common entries (0x10, cold boot, reset)."
+    evidence: "Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
   21 b9:
     func10: stored
     restart: default
     factory_reset: default
     proof: emulated
-    evidence: "Written with the bit at 0, saved, cold boot: 1 again. Others as in the common entries (0x10, cold boot, reset)."
-  23-40, 42-53, 59-62, 64-66, 68-73, 75, 99-103, 105-109, 119, 125, 133, 146, 148-162, 164, 168-169, 177, 194-198, 201, 213-217, 220-223, 228, 237, 253-254, 256-259, 602-603, 605-607:
+    evidence: "Written with the bit at 0, saved, cold boot: 1 again. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
+  21 b10-11:
+    on_write:
+      - {when: "both are 1", changes: "both are 0 after the next restart"}
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
+    func10: stored
+    factory_reset: default
+    proof: emulated
+    evidence: "Both set and saved, cold boot: both 0. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
+  21 b12-15:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
+    proof: emulated
+    evidence: "Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
+  23-40, 42-53, 59-62, 64-66, 75, 106-109, 119, 133, 148, 201, 228, 237, 256-259, 602-603, 605-607:
     func10: stored
     restart: kept
     factory_reset: default
@@ -331,47 +364,108 @@ HR:
     factory_reset: default
     proof: emulated
     evidence: "Every value but multiples of 10 read back changed. Others as in the common entries (0x10, cold boot, reset)."
-  90-91:
+  68-73, 99-100, 103, 105, 125, 149-162, 164, 168-169, 194-198, 213-217, 220-223, 253-254:
+    func10: stored
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: same answer and same registers changed; up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2. Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code."
+    on_write:
+      - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}
+  90:
     refused_when: "while firmware is being updated (IR 0 = 2)"
     func10: stored
     restart: kept
     factory_reset: default
     proof: emulated
     evidence: "Each variable that the handler reads was changed in turn. HR 0 bits 0-4 also decide which values HR 90 takes. Others as in the common entries (0x10, cold boot, reset)."
+  91:
+    refused_when: "while firmware is being updated (IR 0 = 2)"
+    func10: stored
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "Each variable that the handler reads was changed in turn. HR 0 bits 0-4 also decide which values HR 90 takes. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
+  101:
+    func10: stored
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: same answer and same registers changed; up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2. Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code. Limits: xp_parallel.py writes."
+    on_write:
+      - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}
+    refused_when: "over 250 A alone (HR 112 = 0); with HR 112 = 1 or 3 up to 3520"
+  102:
+    func10: stored
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: same answer and same registers changed; up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2. Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code. Limits: xp_parallel.py writes."
+    on_write:
+      - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}
+    refused_when: "over 250 A alone (HR 112 = 0); with HR 112 = 1 or 3 up to 3520"
+  110 b0-7:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
+    proof: emulated
+    evidence: "Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
   110 b10:
     refused_when: "to turn it on while HR 0 bits 0-4 are 1 or 5"
     func10: stored
     restart: kept
     factory_reset: default
     proof: emulated
-    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
+  110 b12-13:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
+    proof: emulated
+    evidence: "Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
   110 b14:
     on_write:
       - {when: "off grid, load under 2.5 W for 10 s", changes: "the output goes off, and on for 0.2 s every 3 s to look for a load", warn: "Small loads such as chargers or a router on standby can lose power."}
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
     proof: emulated
-    evidence: "dsp_xp.py; DSP 0x09"
+    evidence: "dsp_xp.py; DSP 0x09. Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
+  110 b15:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
+    proof: emulated
+    evidence: "Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
   112:
     on_write:
       - {when: "it is 1 or 3", changes: "HR 110 bit 3 = 1, HR 176 = 9990 and HR 177 = 65534"}
       - {when: "it is 0 or 1", changes: "HR 113 = 1"}
       - {when: "it is 0", changes: "the inverter restarts, as with HR 11 bit 7", warn: "Choosing the single-inverter setting restarts the inverter."}
+      - {when: "1 or 3", changes: "HR 110 bit 3 (shared battery) goes on, HR 176 to 9990 (999.0 kW, no limit) and HR 177 to 65534; the write limits of HR 101, 102, 176 and 177 go up", warn: "The limits you had set for grid and generator power are lost."}
+      - {when: "0", changes: "HR 110 bit 3 goes off and the limits go back"}
     func10: stored
     restart: kept
     factory_reset: default
     proof: emulated
-    evidence: "Values 0, 1 and 3, from each other. 0 set the request bit of HR 11 bit 7 even when it was 0 already. Others as in the common entries (0x10, cold boot, reset)."
+    evidence: "Values 0, 1 and 3, from each other. 0 set the request bit of HR 11 bit 7 even when it was 0 already. Others as in the common entries (0x10, cold boot, reset). xp_parallel.py writes and track C's sweep. The same as master and as slave. HR 112 isn't copied to other units."
   113:
     refused_when: "while HR 112 is 0; with HR 112 = 1 only 1 is taken"
     proof: emulated
     evidence: "Values 0-4 with HR 112 at 0, 1 and 3."
+  120 b0:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
+    proof: emulated
+    evidence: "Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
   120 b1-7:
     on_write:
       - {when: "they are 6 or 7", changes: "bits 1-3 become 1 at the next restart"}
       - {when: "they are 3", changes: "bits 4-5 become 1 at the next restart (lithium)"}
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
     func10: stored
     factory_reset: default
     proof: emulated
-    evidence: "Written, saved, cold boot. Type tried at restart: lithium. Others as in the common entries (0x10, cold boot, reset)."
+    evidence: "Written, saved, cold boot. Type tried at restart: lithium. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
   126-131:
     func10: stored
     restart: lost
@@ -381,7 +475,17 @@ HR:
   144:
     refused_when: "unless the battery type is lead-acid (HR 0 bits 8-9 = 1)"
     proof: emulated
-    evidence: "Tried with all three battery types."
+    evidence: "Tried with all three battery types. Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code."
+    on_write:
+      - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}
+  146:
+    func10: stored
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: same answer and same registers changed; up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2. Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
   147, 204:
     on_write:
       - {changes: "the other of the two: HR 147 and 204 are one value"}
@@ -405,7 +509,17 @@ HR:
     restart: kept
     factory_reset: default
     proof: emulated
-    evidence: "0 and, after HR 112 = 1, 9990 written and saved: a cold boot gave the default. Others as in the common entries (0x10, cold boot, reset)."
+    evidence: "0 and, after HR 112 = 1, 9990 written and saved: a cold boot gave the default. Others as in the common entries (0x10, cold boot, reset). Written over Modbus as master and as slave (xp_parallel.py writes): 3520, 1234 and 20000 taken, 3521 and 9991 refused."
+    refused_when: "over 24.0 kW alone; with HR 112 = 1 or 3 up to 999.0"
+  177:
+    func10: stored
+    restart: kept
+    factory_reset: default
+    proof: emulated
+    evidence: "0x10 against 0x06 with one register: same answer and same registers changed; up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2. Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code. Limits: xp_parallel.py writes."
+    on_write:
+      - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}
+    refused_when: "over 15000 W alone; with HR 112 = 1 or 3 up to 65534"
   178, 246:
     on_write:
       - {when: "it is far below the factory value", changes: "it is changed at the next restart"}
@@ -416,12 +530,13 @@ HR:
   179:
     on_write:
       - {changes: "bit 12 (PV arc detection) goes to 0, whatever the write is for", warn: "Any write turns PV arc-fault protection off, and only the inverter's screen can turn it on again."}
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
     ack_unstored: "a 1 in bit 12 (PV arc detection); a 1 in bit 2 goes back to 0 by itself"
     refused_when: "to set bit 0 while HR 0 bits 0-4 are 1 or 5, and when bits 11 and 13 (AC couple and smart load) would both be on"
     func10: stored
     factory_reset: default
     proof: emulated
-    evidence: "docs/77 for bit 12 (not on Apps 0x03 to 0x06); every edge value here. Bit 2 with the tasks running for 2 s. Refusals: each variable read was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+    evidence: "docs/77 for bit 12 (not on Apps 0x03 to 0x06); every edge value here. Bit 2 with the tasks running for 2 s. Refusals: each variable read was changed in turn. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
   180:
     on_write:
       - {when: "it is outside the range the start-up check allows", changes: "it becomes 150 at the next restart"}
@@ -435,21 +550,29 @@ HR:
     factory_reset: kept
     proof: emulated
     evidence: "0x10 against 0x06 with one register: same answer and same registers changed; up to 5 accepted values written, saved, cold boot from that flash; up to 3 values, then HR 11 = 2."
-  226 b15:
-    func10: stored
-    restart: lost
-    factory_reset: default
-    proof: emulated
-    evidence: "Set, saved, cold boot: 0. Others as in the common entries (0x10, cold boot, reset)."
   226 b2:
     on_write:
       - {when: "it is turned on", changes: "HR 119 goes to 0"}
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
     refused_when: "to turn it on while HR 0 bits 0-4 are 1 or 5"
     func10: stored
     restart: kept
     factory_reset: default
     proof: emulated
-    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset)."
+    evidence: "Each variable that the handler reads was changed in turn. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
+  226 b3-6:
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
+    proof: emulated
+    evidence: "Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
+  226 b15:
+    func10: stored
+    restart: lost
+    factory_reset: default
+    proof: emulated
+    evidence: "Set, saved, cold boot: 0. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. That the sender's DSP passes it on is read in code."
+    on_write:
+      - {when: "two or more units are linked", changes: "the same register on every other unit, without a range check there"}
   227:
     func10: stored
     restart: kept

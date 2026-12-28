@@ -12,13 +12,13 @@ Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual
 where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high
 to a very high.
 
-652 fields. 12000XP: 208 traced (an HMI attribute backed by a
+653 fields. 12000XP: 208 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 601 assessed, 255 traced (an LCD field backed by a
+18kPV: 602 assessed, 255 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
 6000XP: 592 assessed, 124 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
-XR 60: 585 assessed. It has no LCD, so nothing is traced, no home page exists
+XR 60: 586 assessed. It has no LCD, so nothing is traced, no home page exists
 and only a setting that the EG4 Connect app lists can be above medium
 (see provenance.md).
 Main overview (home) page: 24 fields on the 12000XP, 41 on the 18kPV,
@@ -639,6 +639,7 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | HR 226 b4 | NPEConnectInner | Neutral-ground bond | bool | — | — | yes | high | no | low | no | high | no | low | HMI trace | — | — | — | — | 3 | 6 | 3 | 6 | [function-switches-2](topics/function-switches-2.md) |
 | HR 226 b5 | ForceStandby | Force standby | bool | — | — | no | low | no | n/a (other meaning) | no | low | no | n/a (other meaning) | firmware trace | — | — | — | — | 3 | 6 | 3 | 6 | [function-switches-2](topics/function-switches-2.md) |
 | HR 226 b6 | OfflineTimeoutEn | Offline timeout, enable | bool | — | — | no | low | no | n/a (other meaning) | no | low | no | n/a (other meaning) | firmware trace | — | — | — | — | 3 | 6 | 3 | 6 | [function-switches-2](topics/function-switches-2.md) |
+| HR 226 b7 | ParaSettingsSync | Parallel settings sync | — | — | — | no | n/a (other meaning) | no | medium | no | n/a (other meaning) | no | low | firmware trace | — | — | — | — | 3 | 6 | 3 | 6 | [function-switches-2](topics/function-switches-2.md) |
 | HR 227 | SystemChargeSOCLimit | System charge limit, SOC | % | 1 | 0 | yes | high | no | high | yes | high | no | high | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [battery-setup](topics/battery-setup.md) |
 | HR 228 | SystemChargeVoltLimit | System charge limit, voltage | V | 0.1 | 1 | yes | high | no | high | yes | high | no | high | HMI trace | — | — | — | — | 6 | 6 | 6 | 6 | [battery-setup](topics/battery-setup.md) |
 | HR 229 | OfflineTimeout | Offline timeout | h | 0.1 | 1 | no | low | no | n/a (not served) | no | low | no | n/a (not served) | firmware trace | — | — | — | — | 6 | — | 6 | — | [diagnostics](topics/diagnostics.md) |

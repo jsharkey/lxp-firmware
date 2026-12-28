@@ -553,6 +553,7 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `HoldWord224` | A holding register of unknown meaning. The name is ours. | HR 224 | HR 224 | HR 224 | HR 224 | — | [diagnostics](../topics/diagnostics.md) |
 | `HoldWord225` | A holding register of unknown meaning. The name is ours. | HR 225 | — | HR 225 | HR 225 | — | [diagnostics](../topics/diagnostics.md) |
 | `GridCTConnection` | Says that a current transformer measures the grid connection. | **HR 226 b2** | HR 226 b2 | **HR 226 b2** | HR 226 b2 | — | [function-switches-2](../topics/function-switches-2.md) |
+| `ParaSettingsSync` | Sends this unit's settings to the other units of a parallel system. The name is ours. | — | HR 226 b7 | — | HR 226 b7 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `RunWithoutGrid` | For a system with no AC input. | HR 226 b3 | **HR 226 b3** | HR 226 b3 | HR 226 b3 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `NPEConnectInner` | Bonds neutral to ground inside the inverter while it runs off grid. The relay opens as soon as the grid or the generator is connected. | **HR 226 b4** | HR 226 b4 | **HR 226 b4** | HR 226 b4 | — | [function-switches-2](../topics/function-switches-2.md) |
 | `GenQuickChargeStart` | Starts a generator charge of 20 minutes, then clears itself. | HR 226 b15 | HR 226 b15 | HR 226 b15 | HR 226 b15 | — | [function-switches-2](../topics/function-switches-2.md) |

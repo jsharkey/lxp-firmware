@@ -40,7 +40,10 @@ KINDS = ("number", "select", "switch", "datetime")
 # (start of the target, entity, what a FAIL starts with): why
 TIED = "HR 179 bits 9 and 10 are one choice from App 0x20: the firmware copies it to both"
 SHAVING = "needs an on-grid cut-off SOC (HR 105) below it, and we offer that from 10"
+AC_STOP = "it must be above the AC charge start SOC (HR 160), which we offer from 5: a restart turns 0 into 5"
 EXPECTED = {
+    ("18kpv", "ACChgSOCLimit", "1, 2 refused"): AC_STOP,
+    ("xr60", "ACChgSOCLimit", "1, 2 refused"): AC_STOP,
     ("12000xp", "PVArcEn", "on: shows 0"): "every write to HR 179 turns it off, and only the screen turns it on (topics/arc-fault.md)",
     ("18kpv-2a", "ACChgOperatingMode", "Voltage: other bits of HR 179"): TIED,
     ("18kpv-2a", "DischgOperatingMode", "Voltage: other bits of HR 179"): TIED,

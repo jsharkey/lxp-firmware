@@ -571,6 +571,8 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   - The LCD's value 0 is the role `2 x 208 master`, which the PDF instead calls "non-parallel". So that role can only be set over the dongle by writing 4.
   - In the same byte, HR 113 (bits 0-1) writes are acknowledged and marked dirty, but the byte is left unchanged.
 - **Our firmware:** on an 18kPV build, accept 0-3 and store them as-is. Don't copy the off-by-mask acceptance of 4.
+- **Corrected 2026-12:** 4 isn't an accident of the mask. From App 0x16 a stored 0 is read back as 4, also when the LCD set it, so 4 is
+  simply the dongle's number for `2 x 208 master`. Before 0x16, 4 is refused and the role reads 0. Every version from 0A to 2A was run.
 - **Status:** emulated on App 1B; not checked on a unit. HR 113 writes were re-tested with the role seeded to 1, 2 and 3: they are acknowledged and ignored in every role.
 
 ## Q19 — 18kPV write gates: HR 1 bit 3 (grid standard/type) and peak-shaving enable
@@ -1668,4 +1670,53 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Expected:** nothing happens when nothing changes.
 - **Evidence:** emulated: the request variable was compared after every write from the defaults. The reset itself wasn't run.
 - **Verdict:** a client must not write these again "to be sure"; read first and write only a new value.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q119 — 18kPV: settings copied between parallel units skip the range check
+
+- **Area:** settings sync, App 0x1B with DSP 0x1C (the list and receiver are the same on XR 60, App 0x2A read only in part).
+- **What:** HR 101 = 900 on one unit (limit 250, put there by hand) arrived on the other as 900 after 44 rounds. A Modbus write of the same value is refused.
+- **Expected:** the receiver checks the range as for a write.
+- **Evidence:** `two18k.py slow`, two whole units. Control: HR 226 bit 7 off, HR 101 isn't carried (`gate`).
+- **Verdict:** likely bug. The same as Q29 on the 12000XP. A bad value needs another fault first.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q120 — 18kPV: a slave with a battery of its own shows the master's SOC and voltage
+
+- **Area:** IR 4, 5 with HR 110 bit 3 on.
+- **What:** the slave's BMS says 33 % and 48.0 V, its registers say 77 % and 53.2 V, the master's.
+- **Expected:** with a BMS link of its own, its own values (the XPs do that).
+- **Evidence:** `two18k.py battery`; with bit 3 off its own values come back.
+- **Verdict:** by design for one shared bank, a trap when the bit is on with separate batteries.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q121 — 18kPV: a slave keeps the dead master's SOC after the fault is already set
+
+- **Area:** parallel loss, DSP 0x1C.
+- **What:** E008 comes after 20-29 passes, IR 4 and 5 keep the last values until 40-100, then 0. IR 113 bits 0-1 say slave although the unit has taken over as master.
+- **Expected:** SOC cleared with the fault, or marked as old.
+- **Evidence:** `two18k.py silence`. Time of a pass not measured.
+- **Verdict:** harmless on the unit, misleading over Modbus.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q122 — 18kPV: IR 113 calls a single unit "master", and HR 114 stays 1 after the partner is gone
+
+- **What:** alone 0x0101; HR 112 = 2 on a single unit gives 0x0102. HR 114 reads 1 as long as the parallel bus runs.
+- **Evidence:** `two18k.py phase, silence`.
+- **Verdict:** the field repeats the setting. Use the count.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q123 — 18kPV: grid power is an average when units are in parallel
+
+- **What:** own CTs 4875 W and 1598 W on the same phase give 3236 W on both units.
+- **Expected:** each unit's own CT.
+- **Evidence:** `two18k.py grid`; on different phases each unit shows its own.
+- **Verdict:** by design (each unit controls on its share). With one CT per phase the dongles' sum is right.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q124 — 18kPV with a GridBOSS: warning 30 needs HR 226 bit 10 to stay
+
+- **What:** when the GridBOSS goes silent, W030 stays with bit 10 on. With it off the warning is there for one pass and the unit goes back to its own CT without another sign.
+- **Evidence:** `gb18k.py silence`, App 0x2A with DSP 0x2B; bit 10 set by hand in the DSP's word.
+- **Verdict:** by design; the App turns bit 10 on by itself once it has seen a GridBOSS.
 - **Status:** confirmed in emulation; no real-unit check.

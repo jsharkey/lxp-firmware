@@ -615,8 +615,8 @@ the same label counts as manual agreement even when the text skips it.
 |---|---|---|---|---|---|---|---|
 | HR 99 | ChargeVoltRef | V | 0.1 | 1 | yes | very high | manual 500-590; Modbus 480-590; EG4 Connect 500-590 (574) |
 | HR 100 | CutVoltForDischg | V | 0.1 | 1 | yes | very high | manual 400-560; Modbus 400-560; follows HR 162, HR 169; EG4 Connect 400-520 (420) |
-| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110; Monitor Center 0-140; EG4 Connect 0-250 (110) |
-| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 10-140; Modbus 0-110; Monitor Center 0-140; EG4 Connect 0-250 (110) |
+| HR 101 | ChargeCurr | A | 1 | 0 | yes | very high | manual 0-125; Modbus 0-110, 0-3520 parallel; Monitor Center 0-140; EG4 Connect 0-250 (110) |
+| HR 102 | DischgCurr | A | 1 | 0 | yes | very high | manual 10-140; Modbus 0-110, 0-3520 parallel; Monitor Center 0-140; EG4 Connect 0-250 (110) |
 | HR 106 | TemprLowerLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (-200) |
 | HR 107 | TemprUpperLimitDischg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus 300-32767 (550) |
 | HR 108 | TemprLowerLimitChg | °C | 0.1 (signed) | 1 | no | n/a (unused) | Modbus -32768..100 (0) |

@@ -3122,6 +3122,11 @@ GridCTConnection:
   description: Says that a current transformer measures the grid connection.
   topic: grid-power
   source: HMI trace
+ParaSettingsSync:
+  name: Parallel settings sync
+  description: Sends this unit's settings to the other units of a parallel system. The name is ours.
+  topic: parallel
+  source: firmware trace
 RunWithoutGrid:
   name: Run without grid
   description: For a system with no AC input.

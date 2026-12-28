@@ -19,8 +19,8 @@
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
-| IR 26 | Ptogrid | Export power | Power sent to the grid. 0 while importing. **12000XP:** 0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set. **18kPV:** From App 0x26, with HR 1 bit 0 on and bit 3 off: the mean of the last 100 samples, and 0 until there are 100. **6000XP:** 0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set. | HMI trace |
-| IR 27 | Ptouser | Import power | Power drawn from the grid. 0 while exporting. **12000XP:** With a generator on the AC input (IR 77 bit 0), this is the generator's power. **18kPV:** From App 0x26 averaged like IR 26. | HMI trace |
+| IR 26 | Ptogrid | Export power | Power sent to the grid. 0 while importing. **12000XP:** 0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set. **18kPV:** From App 0x26, with HR 1 bit 0 on and bit 3 off: the mean of the last 100 samples, and 0 until there are 100. In parallel: the average of the CT readings of all units on the same phase. With a GridBOSS: its grid power divided by the number of units. **6000XP:** 0 unless export is on (HR 21 bit 15), hybrid mode is on (HR 110 bit 10), HR 103 isn't 0 and the surplus is over 100 W; or AC couple is engaged; or HR 17 bit 0 is set. | HMI trace |
+| IR 27 | Ptouser | Import power | Power drawn from the grid. 0 while exporting. **12000XP:** With a generator on the AC input (IR 77 bit 0), this is the generator's power. **18kPV:** From App 0x26 averaged like IR 26. In parallel and with a GridBOSS as IR 26. | HMI trace |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
