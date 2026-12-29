@@ -31,9 +31,10 @@ they describe what each *firmware* does, not the board.
 
 ## Commonalities — same codebase family, same ARM↔DSP contract
 
-1. **Same silicon class.** Both are **TI C28x / F2837x-class** (flash word-base
-   `0x80000`; ePWM, 4× ADC, CLA peripherals labelled on both).
-   ⚠️ Later correction: the 12000XP's is probably an F28003x, so not the same chip ([docs/07](07-dsp-ac-first-mode.md#how-the-dsp-image-was-opened-reproducible)).
+1. **Same CPU core, different chips.** Both are **TI C28x** with flash at word
+   `0x80000`, but the 12000XP is an **F28003x** and the 18kPV an **F2807x**
+   (`Para075`) or most likely **F2837x** (`Para375`). **Correction (2026-12-29):**
+   this used to say "same silicon class, F2837x". See [`docs/83`](83-dsp-chips.md).
 2. **Same vendor image format.** Intel HEX with byte addresses = 2× the C28x
    word address, and **byte-swapped** (each 16-bit word stored high-byte-first).
    Both needed the identical swap to decode — `LCR` opcode counts jump
@@ -55,8 +56,8 @@ they describe what each *firmware* does, not the board.
    (AC First)**, gated by **bit 3 of a grid-charge-enable flags word**:
    - 12kXP: `DAT_0000ADA8 == 2 && (DAT_0000AD84 & 8) == 8` (see [`docs/07`](07-dsp-ac-first-mode.md))
    - 18kPV: `(DAT_0000154D == 2 || DAT_0000154A == 2) || (DAT_00001551 & 8) == 8`
-7. **I2C‑A parked, not used.** Both init the I2C‑A frame once and issue no master
-   transactions — no I2C storage/RTC on either (see [`docs/09`](09-dsp-persistence-and-clock.md)).
+7. **I2C‑A not used.** Neither refers to its registers directly, so there is no sign of
+   I2C storage/RTC on either. (The "parked I2C‑A frame" was the input X-BAR.) (see [`docs/09`](09-dsp-persistence-and-clock.md)).
 8. **ePWM-based power control** in both.
 
 ## Differences
@@ -104,7 +105,7 @@ none of the 12kXP addresses transfer.
 
 ## Confidence & open items
 
-- **High confidence:** sizes, byte-swap, F2837x class, sector-0 comms handler,
+- **High confidence:** sizes, byte-swap, sector-0 comms handler,
   SCI-B link, `0x21/0x22/0x23` protocol presence, AC-First `==2 + enable-bit`
   gating in both, and the low same-address identity (separate builds).
 - **Unconfirmed:** the 18kPV's CRC being table-driven (inferred from the absence

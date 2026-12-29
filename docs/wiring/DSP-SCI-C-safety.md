@@ -9,6 +9,9 @@ with the safety CPU; the safety CPU votes, checks agreement, and **gates whether
 the DSP is allowed to run**. The safety CPU then reports the consolidated result
 to the ARM over [`ARM-USART2.md`](ARM-USART2-safety.md).
 
+> **18kPV only.** This link was read from the 18kPV's DSP. The 12000XP's chip has no SCI-C
+> ([docs/83](../83-dsp-chips.md)); whether that model has a safety CPU on another port is open.
+
 ## Endpoints
 
 | end | port | confidence |

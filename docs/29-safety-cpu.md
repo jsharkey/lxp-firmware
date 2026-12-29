@@ -126,7 +126,7 @@ unresolved detail.
   links) — not separately provable from firmware alone.
 - **Open:** the safety CPU's part/identity (not derivable from these images); the
   exact physical quantities in the 7-value `'T'` record (grid V/F vs other); and
-  the **12000XP** arrangement — it has only SCI-A/B, its SCI-A carries a *different*
+  the **12000XP** arrangement — its chip has only SCI-A/B ([docs/83](83-dsp-chips.md)), its SCI-A carries a *different*
   bulk `LS4_RAM` stream (not a `'T'`/`'D'` cross-check), so whether the smaller
   model has an external safety CPU or folds the redundancy in differently is
   unresolved (E027 lives in the 18kPV-superset map).

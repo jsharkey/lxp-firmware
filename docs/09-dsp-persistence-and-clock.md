@@ -27,9 +27,9 @@ peripheral frame):
 | Interface | Finding | Evidence |
 |---|---|---|
 | **SPI-A/B/C** (`0x6100/10/20`) | **unused** | zero register accesses, zero base-address loads anywhere in the image — no SPI flash / SPI EEPROM / SPI RTC |
-| **I2C-A** (`0x7900`) | **not functionally used** | the frame is only *parked* during the big GPIO/peripheral init (`I2CIER/STR/CLK/CNT` written once inside `FUN_0009420A`); there is **no** write to `I2CSAR` (slave address), `I2CMDR` (start/mode) or `I2CDXR` (TX data) — i.e. no master transaction is ever issued, so there is no I2C EEPROM/RTC on the bus |
-| **I2C-B**, **McBSP** | **unused** | no accesses (the 22 `#0x6000` hits are the bit-mask immediate `0x6000` in `AND/OR`, not a McBSP base) |
-| **EMIF** external memory | **unused** | no external-window symbols (`_DAT_8xxxxxxx`) and no EMIF config-register writes — no parallel NOR/SRAM |
+| **I2C-A** (`0x7300`) | **unused** | no direct reference to its registers. **Correction (2026-12-29):** this row used to say that `FUN_0009420A` "parks" I2C-A at `0x7900`. That address is the **input X-BAR** (which pin feeds which internal signal), so those writes are pin routing ([docs/83](83-dsp-chips.md)) |
+| **I2C-B**, **McBSP** | **unused** | no accesses, and McBSP does not exist on this chip (the 22 `#0x6000` hits are the bit-mask immediate `0x6000` in `AND/OR`, not a McBSP base) |
+| **EMIF** external memory | **unused** | not on this chip ([docs/83](83-dsp-chips.md)); no external-window symbols (`_DAT_8xxxxxxx`) and no EMIF config-register writes — no parallel NOR/SRAM |
 | **Internal flash** program/erase | **bootloader only** | the flash API (`FUN_0000C47B` program / `FUN_0000C6E3` erase / `FUN_0000C792`) is called **only** from the SCI-B bootloader `FUN_00080AA8` — the firmware-update path ([`docs/05`](05-dsp-link.md)). No *runtime* code writes flash, so settings are **not** journaled to a flash sector. |
 
 **The only non-volatile content on the DSP is its own firmware image**, in
@@ -39,7 +39,7 @@ sequence. There is no settings region, no EEPROM, no SPI flash.
 ### The config RAM is volatile and boot-empty
 
 The settings the DSP runs on live in plain data RAM (the `0x00AB??`/`0x00AD??`/
-`0x00B2??` block — e.g. output priority at `0x00ADA8`). On F2837x this SRAM is
+`0x00B2??` block — e.g. output priority at `0x00ADA8`). On the F28003x this SRAM is
 not retained across power-off. At startup the receive buffer is cleared
 (`FUN_0009EE62` zeros `0x00AC80`) and the comms task waits until **every** config
 block has been received — it only marks configuration valid once all of the
@@ -53,7 +53,7 @@ every boot.**
 
 ## 2. The clock — no power-off survival; the DSP keeps no wall time
 
-- **No RTC peripheral.** The C28x/F2837x family has no on-chip real-time clock,
+- **No RTC peripheral.** The F28003x has no on-chip real-time clock,
   and nothing here adds one off-chip: an external RTC would sit on SPI or I2C,
   both of which have no driver (above).
 - **Timers are free-running, not dated.** `CPU_TIMER0` is configured with
@@ -95,9 +95,9 @@ power-electronics inner loop needs, and nothing that needs to know the date.
 - **High confidence (firmware-level):** no SPI/I2C/McBSP/EMIF storage driver; no
   runtime internal-flash writes; config RAM is volatile and boot-empty with a
   full-set wait; no RTC peripheral/driver; timers free-running.
-- The "I2C not used" verdict rests on the **absence** of `I2CSAR/I2CMDR/I2CDXR`
-  activity — a parked peripheral frame, not a bus device. If a later build added
-  an I2C device it would show those registers.
+- The "I2C not used" verdict rests on the **absence** of direct references to the
+  I2C-A registers at `0x7300` (checked in `CEAA-xx09`). Accesses through a pointer
+  were not checked.
 - Static RE cannot see the board. The conclusions are about what the *firmware*
   can do; a schematic/photo would corroborate "no SPI-flash/EEPROM/RTC chip is
   fitted," but the firmware would have to drive one for it to matter, and it does
@@ -109,7 +109,7 @@ power-electronics inner loop needs, and nothing that needs to know the date.
 |---|---|---|
 | `FUN_00080AA8` | `0x80AA8` | SCI-B bootloader; **only** caller of the flash program/erase API |
 | `FUN_0000C47B` / `C6E3` / `C792` | `0xC47B`/`0xC6E3`/`0xC792` | RAM-resident flash program / erase API (update-only) |
-| `FUN_0009420A` | `0x9420A` | GPIO/peripheral init; parks the I2C-A frame (no transactions) |
+| `FUN_0009420A` | `0x9420A` | GPIO/peripheral init, with the input X-BAR at `0x7900` |
 | `CPU_TIMER0` | `0xC00` | free-running counter (`PRD=0xFFFFFFFF`); read once as a seed |
 | `FUN_0009D592` | `0x9D592` | the sole `CPU_TIMER0_TIM` reader (entropy seed, not time) |
 | `DAT_0000AC80` | `0xAC80` | volatile RX/config buffer, cleared at boot |
