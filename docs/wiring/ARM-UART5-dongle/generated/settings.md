@@ -1239,7 +1239,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 1 % | — | — | — | — | 0-100 | 100 | n/a (unused) | 6 | Stored, but nothing uses it. |
 | 18kPV | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 | Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit. |
 | 6000XP | 1 % | — | — | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
-| XR 60 | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 |  |
+| XR 60 | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 | Nothing uses it from App 0x08. |
 | GridBOSS | — | — | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
 
 ## HR 66: AC charge power
@@ -2143,7 +2143,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 18kPV | 1 W | — | 50-100 | — | 0-65535 | 1-65535 | 100 | very high | 4 dischg-start | The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. Follows HR 117: see Linked limits. |
-| XR 60 | 1 W | — | — | — | 0-65535 | 1-65535 | 100 | high | 4 dischg-start | Discharge starts 50 W below it. Follows HR 117: see Linked limits. |
+| XR 60 | 1 W | — | — | — | 0-65535 | 1-65535 | 100 | high | 4 dischg-start | Discharge starts 50 W below it. From App 0x08 a write goes up to 32767. Follows HR 117: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 0-65535 | 100 | n/a (inherited) | — |  |
 
 ## HR 117: Leftover word 117
@@ -3505,7 +3505,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | — | 420-800 | 400-560 | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
 | 18kPV | 0.1 V | — | 400-560 | 420-800 | 420-800 | 420-800 | 800 | high | 4 ac-couple-volt | A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. Follows HR 222: see Linked limits. |
 | 6000XP | 0.1 V | — | 400-590 | — | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1180 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1180 | high | 4 ac-couple-volt | The default is 1130 from App 0x08, and updating to it resets this setting. Follows HR 222: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 0-590 | 540 | n/a (inherited) | — |  |
 
 ## HR 224: Unknown setting 224

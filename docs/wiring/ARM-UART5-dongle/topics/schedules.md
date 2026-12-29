@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 75, 201; 18kPV HR 66-67, 74, 77, 82-83; 6000XP HR 64-67, 74-89, 201.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 75, 201; 18kPV HR 66-67, 74, 77, 82-83; 6000XP HR 64-67, 74-89, 201; XR 60 HR 64-89, 201.
 
 **Also on this subject:**
 
@@ -19,7 +19,7 @@
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
 | HR 64 | ChargePowerPercentCMD | Charge power limit | The most charging power, in % of rated power. **12000XP:** Stored, but nothing uses it. **18kPV:** Stored and copied to parallel units, but nothing uses it. **XR 60:** Stored, but nothing uses it. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 65 | DischgPowerPercentCMD | Discharge power limit | The most discharging power, in % of rated power. **12000XP:** Stored, but nothing uses it. **18kPV:** Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
+| HR 65 | DischgPowerPercentCMD | Discharge power limit | The most discharging power, in % of rated power. **12000XP:** Stored, but nothing uses it. **18kPV:** Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit. **XR 60:** Nothing uses it from App 0x08. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 66 | ACChgPowerCMD | AC charge power | The most power taken from the grid to charge the battery. **12000XP:** Stored, but nothing uses it. **18kPV:** A write goes up to the rated power: 120 on the 12 kW model. It limits charging from the grid at all times. On generator input HR 198 is used instead. **XR 60:** A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. | HMI trace |
 | HR 67 | ACChgSOCLimit | AC charge stop SOC | The SOC at which charging from the grid stops. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 68 b0-7 | ACChgStartHour | AC charge window 1, start hour | The hour at which AC charge window 1 starts. **12000XP:** Used only in the time modes of HR 120 bits 1-3 (1, 4 and 5). | HMI trace |

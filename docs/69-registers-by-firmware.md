@@ -38,9 +38,14 @@ Marks: ✅ ran in an emulator or was compared by running both images' code, 📖
 | 6000XP | HR 24 | App `0x0D` | from a percentage to the reconnect time ✅ |
 | 6000XP | HR 228 | App `0x10` only | the 12000XP's fault: only the low byte is stored ✅ |
 | XR 60 | IR 150-152 | App `0x07` | the arc-fault count moves from IR 150 to IR 152, and 150 and 151 become something else (📖 for 150 and 152) |
+| XR 60 | IR 5026, 5056, 5086, 5116 | App `0x08` | the high byte is a letter of the pack's name, no longer the pack number ✅. A client that sorts packs by it mixes them up |
+| XR 60 | HR 65 | App `0x08`, DSP `0x0B` | the discharge power limit in % no longer does anything ✅ |
+| XR 60 | HR 223, 242 | App `0x08` | the update resets them to new defaults, 113.0 V and 70 ✅ |
 | GridBOSS | IR 567-599 | App `0x13`, `0x14` | at IR 132-166 on `0x11` 📖, one number higher on `0x13` ✅, and at their final numbers from `0x14` ✅ |
 | GridBOSS | HR 321, 2099 | App `0x14` | the busbar limit goes from 0.1 A to 1 A ✅ |
 
+- **From App 0x08, the XR 60 stores a setting 15 to 30 minutes after the write** ✅. It acts at once, and a restart by Modbus stores it first, but a power
+  cut before that loses it.
 - **From App 0x1E, some 18kPV settings are locked** ✅. HR 17-19 and 170 refuse a normal write. HR 0 bits 5-7, HR 1 bits 3, 8, 14 and 15,
   HR 2-6 and the record-clear commands of HR 11 are worse for a client: the write is acknowledged and nothing changes. Read such a register
   back after writing it.
@@ -54,7 +59,7 @@ Marks: ✅ ran in an emulator or was compared by running both images' code, 📖
 | 12000XP | 03, 04, 05, 06, 07 | 03-09 | App 07 |
 | 18kPV family | 0A, 0D, 0E, 10, 11, 13, 16, 17, 18, 19, 1B, 1C, 1E, 1F, 20, 21, 23, 25, 26, 27, 2A | 09-2B, and the separate 04 line; both chip variants | App 1B |
 | 6000XP | 0A, 0B, 0C, 0D, 10, 12, 14, 15 | 0A-0E, 11, 12, 14, 15 | App 12 |
-| XR 60 | 06, 07 | 08, 09 | App 07 |
+| XR 60 | 06, 07, 08 | 08, 09, 0B | App 07 |
 | GridBOSS | 11, 13, 14, 16 | none | App 16 |
 
 The image names are in [`data/versions/`](wiring/ARM-UART5-dongle/data/versions). Encrypted releases were decrypted and hold the same code as
@@ -110,7 +115,7 @@ the same, nor as open.
 - **6000XP serial number (HR 2-6):** it can be written, but only with all five registers in one write ✅.
 - **GridBOSS App 0x14** wasn't available to [docs/62](62-gridboss-iaab.md). It has the layout of `0x16`, and the load shedding and separate SOC
   options that we dated to `0x16` began there ✅.
-- **XR 60 IR 77 bit 1** is always 0 on App `0x07` ✅. [docs/64](64-xr60-input-registers-traced.md) had set the flag behind it by hand.
+- **XR 60 IR 77 bit 1** is always 0 on App `0x07` ✅, and works again from `0x08` ✅. [docs/64](64-xr60-input-registers-traced.md) had set the flag behind it by hand.
 
 ## Rerunning it
 

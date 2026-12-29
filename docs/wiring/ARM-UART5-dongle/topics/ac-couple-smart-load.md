@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP IR 77, 232-235; 18kPV IR 77, 153, 232-235, HR 220-223; 6000XP IR 77, 153, 232-235, HR 213-217, 220-223; XR 60 IR 77, HR 222-223; GridBOSS IR 153.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP IR 77, 232-235; 18kPV IR 77, 153, 232-235, HR 220-223; 6000XP IR 77, 153, 232-235, HR 213-217, 220-223; XR 60 IR 77, HR 213-217, 220-223; GridBOSS IR 153.
 
 **Also on this subject:**
 
@@ -20,7 +20,7 @@
 | reg | field | models | name | description | metadata source |
 |---|---|---|---|---|---|
 | IR 77 b0 | ACInputType | all | AC input source | Which source is on the AC input. Mask the bit: the rest of the word holds other flags. 0 = grid; 1 = generator. **12000XP:** The path from a live generator input isn't traced end to end. | HMI trace |
-| IR 77 b1 | ACCoupleFlow | all | AC-couple power present | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. **18kPV:** More than 135 W from the AC couple, and the settings allow it. Off-grid only while the battery may take it (HR 220-223). **XR 60:** Only on App 0x06: more than about 135 W flows in at the generator port with AC couple on. On 0x07 it is always 0. | firmware trace |
+| IR 77 b1 | ACCoupleFlow | all | AC-couple power present | Set while AC couple is active and its power (IR 153) isn't 0. The name is ours. **18kPV:** More than 135 W from the AC couple, and the settings allow it. Off-grid only while the battery may take it (HR 220-223). **XR 60:** More than about 135 W flows in at the generator port with AC couple on. Not on App 0x07, where it is always 0. | firmware trace |
 | IR 77 b2 | ACCoupleActive | all | AC couple active | Whether AC couple is on. The name is ours. **12000XP:** Enabled (HR 179 bit 11) and engaged. **18kPV:** A copy of the enable setting (HR 179 bit 11) only. **6000XP:** Enabled (HR 179 bit 11) and engaged. **XR 60:** A copy of the enable setting (HR 179 bit 11) only. | HMI trace |
 | IR 77 b3 | SmartLoadFlow | all | Smart-load power present | Set while Smart Load is active and its power (IR 232) isn't 0. The name is ours. **18kPV:** Always 0 before App 0x20. From then on: the smart load draws more than 135 W. **XR 60:** More than about 135 W flows out with Smart Load on. | firmware trace |
 | IR 77 b4 | SmartLoadActive | all | Smart Load active | Whether Smart Load is on. The name is ours. **12000XP:** Enabled (HR 179 bit 13) and engaged. 0 also when the firmware is older than 07xx, which has no Smart Load flags. The rating waits for a test on a real unit. **18kPV:** Always 0 before App 0x20. From then on: a copy of the enable setting (HR 179 bit 13). **6000XP:** Enabled (HR 179 bit 13) and engaged. The rating waits for a test on a real unit. **XR 60:** A copy of the enable setting (HR 179 bit 13) only. | firmware trace |
@@ -41,7 +41,7 @@
 | HR 220 | ACCoupleStartSOC | AC couple start SOC | AC coupling goes on at or below this SOC, when it goes by SOC. **12000XP:** Works only in Battery off-grid, unless HR 21 bit 15 (export) is on. The 99 % is the manual's advice; its portal picture shows a range that ends at 80 %. **18kPV:** The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %. Before App 0x17: 0-89, default 50. | HMI trace |
 | HR 221 | ACCoupleEndSOC | AC couple end SOC | AC coupling goes off at or above this SOC, when it goes by SOC. **12000XP:** 101 means never. **18kPV:** Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90. **6000XP:** 101 means never. | HMI trace |
 | HR 222 | ACCoupleStartVolt | AC couple start voltage | AC coupling goes on at or below this battery voltage, when it goes by voltage. **18kPV:** The factory default is 59.5 V. Before App 0x17: default 50.0 V. | HMI trace |
-| HR 223 | ACCoupleEndVolt | AC couple end voltage | AC coupling goes off at or above this battery voltage, when it goes by voltage. **18kPV:** A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. | HMI trace |
+| HR 223 | ACCoupleEndVolt | AC couple end voltage | AC coupling goes off at or above this battery voltage, when it goes by voltage. **18kPV:** A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. **XR 60:** The default is 1130 from App 0x08, and updating to it resets this setting. | HMI trace |
 
 <!-- End of the generated part. -->
 

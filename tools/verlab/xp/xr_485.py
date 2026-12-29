@@ -57,7 +57,7 @@ for b in [int(x) for x in sys.argv[2:]]:
         queue.clear()
         answer[0] = a
         w.run(1000)
-        w.w({6: 0x2000DAFA, 7: 0x2000E904}[w.ver], 595, 2)         # the CAN task's count of 100 ms rounds without a frame: it gives up at 601
+        w.w({6: 0x2000DAFA, 7: 0x2000E904, 8: w.at(0x2000E904, "eg40266")}[w.ver], 595, 2)         # the CAN task's count of 100 ms rounds without a frame: it gives up at 601
         w.run(15000)
         v = w.ir(*REGS)
         print("  brand", b, "answering" if a else "silent", "sent in 16 s:", dict(sent), "| IR 5 =", v[0], "IR 80-107 =", v[5:], flush=True)

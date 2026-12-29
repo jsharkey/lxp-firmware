@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 105, 164, 168, 253-254; 18kPV HR 105, 115, 119, 202, 253-254; 6000XP HR 105, 162, 164, 168, 202, 253-254.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 105, 164, 168, 253-254; 18kPV HR 105, 115, 119, 202, 253-254; 6000XP HR 105, 162, 164, 168, 202, 253-254; XR 60 HR 104-105, 114-116, 118-119, 162-169, 202, 253-254.
 
 **Also on this subject:**
 
@@ -23,7 +23,7 @@
 | HR 105 | EOD | On-grid discharge cut-off SOC | With the grid present, the battery stops discharging at this SOC. The voltage form is HR 169. **12000XP:** HR 120 bits 4-5 choose between this and the voltage. App 0x03-0x04 accept at most 90. **18kPV:** HR 179 bit 10 chooses between this and the voltage. Up to 100 from App 0x1F. **6000XP:** HR 120 bits 4-5 choose between this and the voltage. | HMI trace |
 | HR 114 | ClearFunction | Clear parallel fault (command) | Writing 1 clears the fault code of the parallel system, by the Modbus PDF. EG4's site has it as the Clear Function button. **18kPV:** A read gives 1 while the parallel bus is in use, else 0; a write is a command. **XR 60:** It clears the seven parallel-system faults (E008-E011, E015, E028, E029) and the three parallel warnings (W012-W014), and nothing else. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
 | HR 115 | OVFDerateStartPoint | Over-frequency derating, start | Power falls above this grid frequency. **18kPV:** ⚠️ From App 0x25 the unit is 0.001 Hz, not 0.01 Hz. **12000XP/6000XP:** Not served. | EG4-18KPV-12LV-Modbus-Protocol.pdf |
-| HR 116 | PtoUserStartdischg | Grid import that starts discharge | The battery starts discharging for the loads once the grid import is above this. **18kPV:** The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. **XR 60:** Discharge starts 50 W below it. **12000XP/6000XP:** Not served. | HMI trace |
+| HR 116 | PtoUserStartdischg | Grid import that starts discharge | The battery starts discharging for the loads once the grid import is above this. **18kPV:** The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. **XR 60:** Discharge starts 50 W below it. From App 0x08 a write goes up to 32767. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 118 | VbatStartDerating | Discharge derating, start voltage | Below this voltage the discharge power of a lead-acid battery is reduced. **12000XP/6000XP:** Not served. | HMI trace |
 | HR 119 | wCT_PowerOffset | CT power offset | Added to the power that the grid CT measures. Import is positive. **12000XP:** The screen goes in steps of 5 W. **18kPV:** A write takes any word. The Monitor Center allows -1000 to 1000. **6000XP:** The Lux version's manual gives -200 to 200. | HMI trace |
 | HR 162 | BatLowVoltage | Low-battery warning voltage | The inverter warns at this battery voltage, when discharge control goes by voltage. It isn't the cut-off, which is HR 100. **12000XP:** Raises the low-battery warning, IR 14 bit 1. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 254 above the value. **6000XP:** Raises the low-battery warning, IR 14 bit 1. It shows as W026 (IR 62-63 bit 26) after 1 s, and clears HR 254 above the value. **18kPV/XR 60/GridBOSS:** Not served. | HMI trace |

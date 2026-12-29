@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 177, 198, 237, 256-259; 18kPV IR 121-126, 195-196, HR 177, 194-195, 198, 237, 256-259; 6000XP IR 195-196, HR 177, 194, 198, 237, 256-259; XR 60 IR 123.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 177, 198, 237, 256-259; 18kPV IR 121-126, 195-196, HR 177, 194-195, 198, 237, 256-259; 6000XP IR 195-196, HR 177, 194, 198, 237, 256-259; XR 60 IR 123, HR 177, 194-198, 237, 256-259.
 
 **Also on this subject:**
 

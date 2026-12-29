@@ -3,6 +3,9 @@
 > **Dongle Modbus** (`IR` input registers, `HR` holding registers). [Index](../registers.md) · [by register](../generated/by-register.md) · [by field](../generated/by-field.md) · [settings](../generated/settings.md) · [write order and linked limits](../write-order.md) (they win over any fixed write range here) · [method and rating scale](../provenance.md)
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
+
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): XR 60 HR 152-157.
+
 <!-- End of the generated part. -->
 
 ## Fields

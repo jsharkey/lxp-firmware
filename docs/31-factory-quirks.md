@@ -1729,3 +1729,35 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** `gb18k.py silence`, App 0x2A with DSP 0x2B; bit 10 set by hand in the DSP's word.
 - **Verdict:** by design; the App turns bit 10 on by itself once it has seen a GridBOSS.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q125 — XR 60 App `0x08`: a setting is stored 15 to 30 minutes after the write
+
+- **What:** a write acts at once, but goes to flash after 15 minutes, or after 30 when there were 20 writes or more in that time. `0x07` stores at once. HR 0, 122, 323 and 336 still do.
+- **Expected:** saving flash wear is fine, but nothing tells the user that a power cut loses the change.
+- **Evidence:** emulated, `xr_08.py save, restart, flags`. A restart through HR 11 bit 7 stores first. The loss at a power cut is inferred.
+- **Verdict:** by design, with a risk.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q126 — XR 60 App `0x08`: the pack number is overwritten by the pack's name
+
+- **What:** the last register of each pack's block (IR 5026, 5056, 5086, 5116) had the pack number in its high byte. The name now has 16
+  characters instead of 15, and its last one is there.
+- **Expected:** a register of its own for the number, which `0x08` still keeps in RAM.
+- **Evidence:** emulated, `xr_08.py pack`.
+- **Verdict:** breaks clients that sort packs by the number. Up to four packs are still told apart by their slot.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q127 — XR 60 App `0x08`: the update throws away two user settings
+
+- **What:** the first start after `0x07` sets HR 223 (AC couple end voltage) to 113.0 V and HR 242 to 70, whatever was stored.
+- **Expected:** only values outside the new range are changed, as for HR 116 and 252.
+- **Evidence:** emulated, `xr_08.py upgrade`.
+- **Verdict:** check HR 223 after the update.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q128 — XR 60 App `0x07` and `0x08`: IR 113 bits 6-7 are leftovers
+
+- **What:** the two bits come from the stack, so they can read anything.
+- **Evidence:** emulated, `xr_08.py frames`: 0 on `0x07` and 3 on `0x08` with the same input.
+- **Verdict:** harmless when the register is masked.
+- **Status:** confirmed in emulation; no real-unit check.

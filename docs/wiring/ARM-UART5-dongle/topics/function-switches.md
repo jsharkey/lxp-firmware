@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 21, 110, 120; 18kPV HR 21, 110, 120; 6000XP HR 21, 110, 120; XR 60 HR 21.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 21, 110, 120; 18kPV HR 21, 110, 120; 6000XP HR 21, 110, 120; XR 60 HR 21, 110, 120.
 
 **Also on this subject:**
 

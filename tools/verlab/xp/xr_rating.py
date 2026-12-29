@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""XR 60: highest accepted HR 66, 74, 82, 103 for each rated-power code, on App 0x06 and 0x07 (the limit setup of each image alone, then its write code).
+"""XR 60: highest accepted HR 66, 74, 82, 103 for each rated-power code, on App 0x06, 0x07 and 0x08 (the limit setup of each image alone, then its write code).
     xr_rating.py [CODE ...]"""
 import sys
 import vlab as V
-for part in ("eg40259", "eg40266"):
+for part in ("eg40259", "eg40266", "eg40277"):
     w = V.World(part)
-    cfg = {6: 0x2000C630, 7: 0x2000D570}[w.ver]
+    cfg = {6: 0x2000C630, 7: 0x2000D570, 8: 0x2000D590}[w.ver]
     code_at, setup = w.at(0x2000EBB7, "eg40266"), w.at(0x08021A38, "eg40266")
     s = w.snap()
     print("==", w.tag(), "code at %08x, setup %08x" % (code_at, setup))

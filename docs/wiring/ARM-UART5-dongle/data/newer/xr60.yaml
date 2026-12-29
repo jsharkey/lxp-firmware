@@ -1,0 +1,19 @@
+# Registers that newer firmware of this model serves and the reference version in ../models/ doesn't.
+# `since` is the first App version (HR 9 high byte) that serves the number with this meaning. The keys are those of ../models/.
+# Evidence: ../versions/xr60.yaml. A field that only these registers use is described under `fields` here.
+model: XR 60
+IR:
+  244-248: {since: 0x08, field: FanSpeed, rating: low, note: "Fans 1-5. With the default fan type it is only 5000 (turning) or 0."}
+HR:
+  264-266: {since: 0x08, field: FirstStartDate, rating: low, range: {write: none}, note: "The form of HR 12-14. Set from the clock when the memory is blank."}
+fields:
+  FanSpeed:
+    name: "Fan speed"
+    description: "Speed of one fan, worked out from its pulses. The unit isn't confirmed."
+    topic: "diagnostics"
+    source: "firmware trace"
+  FirstStartDate:
+    name: "First start, date and time"
+    description: "When the inverter was first started with this memory: year since 2000 and month, day and hour, minute and second, each pair with the first in the low byte."
+    topic: "diagnostics"
+    source: "firmware trace"

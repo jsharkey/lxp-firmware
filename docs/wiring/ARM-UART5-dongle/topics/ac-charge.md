@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV HR 126-131, 158-160; 6000XP HR 126-131, 158.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV HR 126-131, 158-160; 6000XP HR 126-131, 158; XR 60 HR 126-131, 158-161.
 
 **Also on this subject:**
 

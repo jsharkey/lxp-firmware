@@ -90,7 +90,7 @@ IR:
   75: {field: uwAutoTestTripTime, unit: ms, scale: 1, decimals: 0, rating: medium}
   76: {field: StatusBits76, rating: low, unconfirmed: true, note: "Flag words, with bits for battery updates and CAN among them. Not decoded."}
   77 b0: {field: ACInputType, unit: enum, scale: 1, decimals: 0, rating: high}
-  77 b1: {field: ACCoupleFlow, unit: bool, rating: high, note: "Only on App 0x06: more than about 135 W flows in at the generator port with AC couple on. On 0x07 it is always 0."}
+  77 b1: {field: ACCoupleFlow, unit: bool, rating: high, note: "More than about 135 W flows in at the generator port with AC couple on. Not on App 0x07, where it is always 0."}
   77 b2: {field: ACCoupleActive, unit: bool, rating: medium, note: "A copy of the enable setting (HR 179 bit 11) only."}
   77 b3: {field: SmartLoadFlow, unit: bool, rating: medium, note: "More than about 135 W flows out with Smart Load on."}
   77 b4: {field: SmartLoadActive, unit: bool, rating: medium, note: "A copy of the enable setting (HR 179 bit 13) only."}
@@ -187,7 +187,7 @@ IR:
   5016+30k x4: {field: PackCellTempSensors, scale: 1, decimals: 0, rating: high}
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: high}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: high}
-  5019+30k x4: {field: PackName, unit: ASCII, rating: high}
+  5019+30k x4: {field: PackName, unit: ASCII, rating: high, note: "The high byte of the last register is the pack number, from 0. From App 0x08 it is the 16th character instead."}
 not_served: {IR: "109-112, 193-204, 211-213, 400-519, 554, 568-576, 582, 600-899, 1000-1119", HR: "138-143, 145-157, 161-168, 171-175, 178, 229, 246, 255"}
 always_0: {IR: "147, 210, 233-235"}
 not_assessed: {IR: "521-553, 555-567, 577-581, 583-598", HR: "199-200, 230-231, 235-236, 238-245, 248-252, 600-610"}
@@ -288,7 +288,7 @@ HR:
   62: {field: PFCMD, scale: 0.001, decimals: 3, rating: medium, range: {write: "750-1000, 1750-2000"}, default: 1000}
   63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: medium, range: {write: 0-60000}, default: 1000, note: "Used only with HR 21 bit 6 set."}
   64: {field: ChargePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 0-100}, default: 100, note: "Stored, but nothing uses it."}
-  65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100}
+  65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100, note: "Nothing uses it from App 0x08."}
   66: {field: ACChgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-165, site: 0-540, app: 0-255}, default: 50, note: "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set."}
   67: {field: ACChgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 1-100, app: 0-100}, default: 100}
   68 b0-7: {field: ACChgStartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
@@ -365,7 +365,7 @@ HR:
   113: {field: SetComposedPhase, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: ignored}, default: 1}
   114: {field: ClearFunction, scale: 1, decimals: 0, rating: medium, range: {write: command}, default: 0, note: "It clears the seven parallel-system faults (E008-E011, E015, E028, E029) and the three parallel warnings (W012-W014), and nothing else."}
   115: {field: OVFDerateStartPoint, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6699}, default: 5004}
-  116: {field: PtoUserStartdischg, unit: W, scale: 1, decimals: 0, rating: high, range: {write: 1-65535, app: 0-65535}, default: 100, note: "Discharge starts 50 W below it."}
+  116: {field: PtoUserStartdischg, unit: W, scale: 1, decimals: 0, rating: high, range: {write: 1-65535, app: 0-65535}, default: 100, note: "Discharge starts 50 W below it. From App 0x08 a write goes up to 32767."}
   118: {field: VbatStartDerating, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 750-1159}, default: 750}
   119: {field: wCT_PowerOffset, unit: W, scale: 1, decimals: 0, rating: high, range: {write: -9999..9999, app: -1000..1000}, default: 0}
   120 b0: {field: stSysEnable_HalfHourACChrStartEn, unit: bool, rating: unused, range: {write: 0-1}, default: 0, note: "Stored, but nothing uses it."}
@@ -459,7 +459,7 @@ HR:
   220: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, site: 0-80, app: 0-99}, default: 100}
   221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 1-255, site: 0-100, app: 0-100}, default: 255}
   222: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 750-1130, site: 750-1180}, default: 750}
-  223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 800-1180, site: 750-1180}, default: 1180}
+  223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 800-1180, site: 750-1180}, default: 1180, note: "The default is 1130 from App 0x08, and updating to it resets this setting."}
   224: {field: HoldWord224, rating: low, range: {write: none}, default: 0}
   225: {field: HoldWord225, rating: unused, range: {write: 0-65535}, default: 0, note: "Stored, but nothing uses it."}
   226 b2: {field: GridCTConnection, unit: bool, rating: low, range: {write: 0-1}, default: 0}

@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 24-25, 129-130, 175, HR 90-91; 6000XP IR 25, 131-132, HR 90; GridBOSS IR 132-138.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 24-25, 129-130, 175, HR 90-91; 6000XP IR 25, 131-132, HR 90; XR 60 HR 90-91, 145; GridBOSS IR 132-138.
 
 **Also on this subject:**
 

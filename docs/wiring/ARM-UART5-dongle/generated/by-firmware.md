@@ -663,7 +663,7 @@ Reference: `ccaa-xx12xx_comm_250806`. Checked: App 0A, 0B, 0C, 0D, 10, 12, 14, 1
 
 ## XR 60
 
-Reference: `FCAA-07xx_M3_App_20260713`. Checked: App 06, 07; DSP 08, 09.
+Reference: `FCAA-07xx_M3_App_20260713`. Checked: App 06, 07, 08; DSP 08, 09, 0B.
 
 ### XR 60: what a client must handle
 
@@ -672,6 +672,7 @@ Reference: `FCAA-07xx_M3_App_20260713`. Checked: App 06, 07; DSP 08, 09.
 | IR 6 b6 | 0x07 | new | Always 0. It shows a byte that nothing writes | A flag from the DSP: 1 when a current-sensor zero point measured at start is out of range, which stops the inverter from starting. 0 with DSP xx08 | emulated |
 | IR 50-53 | 0x07 | where it comes from | Always the inverter's own charge and discharge counters | With battery brand code 3 (HR 0 b10-14) the battery's own counters, from CAN 0x357. Other brands unchanged | emulated |
 | IR 77 b1 | 0x07 | when it applies | 1 while an AC-coupled source delivers more than about 135 W, with AC couple allowed (HR 179 b11, export on, SOC window when off grid) | Always 0. The code that sets it waits for a flag that nothing in the image ever writes | emulated |
+| IR 77 b1 | 0x08 | when it applies | Always 0 on 0x07 | Works again: 1 while the DSP reports an AC-coupled source (record 4, bytes 28-29, bit 5) and more than about 135 W flows in at the generator port | emulated |
 | IR 80-107 | 0x07 | where it comes from | Battery data come over CAN or over RS485: a battery that is silent on CAN is polled there | CAN only for those brands; the RS485 port is one more Modbus port. Brand code 3 is new. The special protocol of brand code 22 is now under code 28, and with it IR 85-94 come from that battery's own data | emulated |
 | IR 123 | DSP 0x09 | when it applies | With DSP xx08: the generator power whenever a generator-port contactor is commanded | With DSP xx09: only when an input pin of the DSP agrees with the command, or a parallel unit reports it. Otherwise 0, and the energy counters built on it stand still | emulated |
 | IR 150 | 0x07 | another quantity | Number of arc faults the AFCI module reported (8 bits) | Error flags of the last firmware update. The arc-fault count is at IR 152 | emulated |
@@ -681,18 +682,28 @@ Reference: `FCAA-07xx_M3_App_20260713`. Checked: App 06, 07; DSP 08, 09.
 | IR 237 | 0x07 | another quantity | One letter of FCAA (C; IR 236-239 hold F, C, A, A) | 1 once the App has changed HR 205 to the grid voltage type that the DSP found (240 or 208 V), else 0. The type itself is in HR 205 | emulated |
 | IR 240 | 0x07 | new | Not served. A read answers with leftover data | Low bits: three AFCI module flags; bit 1 comes on after as many arc reports of the same kind in a row as HR 1020 says. The high byte is 0 | emulated |
 | IR 241 | 0x07 | new | Not served. A read answers with leftover data | What a battery of brand code 3 answers to the command in HR 353: bits 0-1 to b0, bits 2-3 to b1. 0 for all others | emulated |
+| IR 5026, 5056, 5086, 5116 | 0x08 | another quantity | The low byte is the 15th character of the pack's name, and the high byte the pack's number from 0, written by the inverter | The high byte is the 16th character of the name. The pack number isn't served any more: slot k holds pack 4 x page + k | emulated |
 | HR 0-1 | 0x07 | what it does | Rating codes 10 and 11 mean 14.5 and 15.5 kW | 14.0 and 15.0 kW. It moves the percent scaling and the kW limits for those two codes only | emulated |
 | HR 9 | 0x07 | default | 0x0600 | 0x0700 | emulated |
 | HR 10 | DSP 0x09 | default | Low byte 8 (DSP xx08) | Low byte 9 (DSP xx09) | emulated |
+| HR 15-260, 1020 | 0x08 | side effect | A write is stored to flash at once | For nearly all of them: a write acts at once but is stored 15 minutes later, or 30 minutes later when there were 20 writes or more in that time. A restart through HR 11 bit 7 stores first. A power cut before that loses the change. HR 0, 122, 323 and 336 are still stored at once | emulated |
 | HR 19 b9-13 | 0x07 | side effect | The brand code is kept over a restart as it is | On the first start after the update from 06, bits 9-12 become 4 and bit 13 is set, whatever was there (0x030C becomes 0x290C) | emulated |
 | HR 21 b1 | 0x07 | default | Off for grid type 1 (US) | On for grid type 1 (US). Takes effect when the grid type is set | emulated |
 | HR 22 | 0x07 | accepted values | 1000-4500 | 1000-3700 | emulated |
+| HR 25-53, 63, 256-260, 336 | 0x08 | side effect | A write stays on the unit that got it | In a parallel system a write is copied to the other units: grid protection limits, generator windows and ramp rate | static |
 | HR 27 | 0x07 | accepted values | 4500-5999 | 4500-4999 | emulated |
 | HR 63 | DSP 0x09 | what it does | After a connect the power ramps by HR 63. A later rise of the limit adds a fixed 0.2 % of the rated power per mains cycle (10 s to full at 50 Hz), and so does the start itself when HR 21 bit 6 is off. Another limit ramps by HR 63 again when the rated power limit rises (read). | A later rise follows HR 336. With HR 21 bit 6 off there is no ramp after a connect, except with grid type 2 or 3. | emulated |
+| HR 65 | 0x08 | what it does | Limits the discharge power | Stored, but the App no longer sends it to the DSP | emulated |
+| HR 65 | DSP 0x0B (0x09 is still old) | what it does | The byte limits every discharge | The byte counts only during forced discharge; at other times the limit is 100 % | emulated |
+| HR 82 | 0x08 | what it does | Sent to the DSP only during forced discharge; at other times the byte holds HR 65 | Always in that byte. DSP xx0B uses it only during forced discharge. ⚠️ With App 0x08 and DSP xx09 together it would limit every discharge | emulated |
+| HR 90 | DSP 0x0B (0x09 is still old) | what it does | Off-grid overload counts from 16.2, 20 and 24 kW in all, and half of that on one leg, whatever HR 90 says | The three limits are for 240 V and fall with HR 90: 15.5, 19.2 and 23.0 kW at 230 V, and 14.0, 17.3 and 20.8 kW at 208 V. A fourth limit of 10.8 kW at 240 V counts while the App reports that fan 5 stands still | emulated |
+| HR 116 | 0x08 | accepted values | 1-65535 | 0-32767 | emulated |
 | HR 179 b4 | 0x07 | default | Volt-Watt off for grid type 3 (US) | Volt-Watt on for grid type 3 (US). Takes effect when the grid type is set | emulated |
 | HR 181-182 | DSP 0x09 | what it does | With Volt-Watt on, the power follows the voltage directly and returns as soon as the voltage falls (DSP xx08) | The DSP filters the voltage. In US grid type 1, once the voltage has passed HR 182 the power stays at the lowest point of the curve until the voltage is at or under HR 323 (DSP xx09) | emulated |
 | HR 222 | 0x07 | default | 1180, which is outside its own write range of 750-1130 | 750. The update from 06 also changes a stored 1180 to 750 | emulated |
+| HR 222 | 0x08 | accepted values | 750-1130 with the default HR 223 | 750-1080, only because the default of HR 223 fell: it must stay 5.0 V under it, as before | emulated |
 | HR 223 | 0x07 | when it applies | Must be more than 5.0 V above HR 222. With the default HR 222 of 1180 every write is refused | The same rule, but with the default HR 222 of 750 it takes 800-1180 | emulated |
+| HR 223 | 0x08 | default | 1180 | 1130. ⚠️ The update from 0x07 sets it to 1130 whatever the user had | emulated |
 | HR 323 | 0x07 | new | Not served: reads 0, every write refused | Volt-Watt return voltage, 0.1 V: 2300 up to HR 181. Default 2544. See HR 181. The update from 06 sets it to HR 181's value. Works only with DSP xx09 | emulated |
 | HR 336 | 0x07 | new | Not served: reads 0, every write refused | Power ramp while the unit runs, after the soft start: 1-1000, default 1000, probably 0.1 % of rated power per second. Works with HR 21 b6 and only with DSP xx09 | emulated |
 | HR 353 | 0x07 | new | Not served: reads 0, every write refused | Command for a battery of brand code 3, sent over CAN: b0 and b1 not both on, b2-5 a duration code 0-8 for 15, 30, 60, 90, 120, 150, 180, 240 or 300. Higher bits are accepted | emulated |
@@ -707,12 +718,24 @@ Reference: `FCAA-07xx_M3_App_20260713`. Checked: App 06, 07; DSP 08, 09.
 | IR 13 b8-15 | DSP 0x09 | accepted values | Codes 1-3 for why charging isn't allowed | Code 4 is new: blocked by a DSP warning flag | emulated |
 | IR 62 b1 | 0x07 | when it applies | AFCI communication warning after 120 passes without an answer | Same warning, set after 135 passes without an answer | emulated |
 | IR 62 b2 | 0x07 | when it applies | With HR 179 b2 set, the arc-fault warning clears after 120 passes | After 270 passes | emulated |
+| IR 105 b8-15 | 0x08 | another quantity | Fan flags: bits 0-3 = fans 1-4 stand still when they should run, bits 4-7 = they run when they shouldn't | Bits 0-4 = fans 1-5 stand still when they should run. The other kind of flag is in the high byte of IR 185 | emulated |
 | IR 147 b8-15 | 0x07 | default | 0 | Always 0x16 | emulated |
+| IR 147 b8-15 | DSP 0x0B (0x09 is still old) | default | 0x16 with DSP xx09 | 0xEC with DSP xx0B: a build number | emulated |
+| IR 151 b8-15 | 0x08 | where it comes from | Always 0 | The high byte of an internal fan word that only takes 0 and 1, so still 0 in practice. Mask the register to its low byte | emulated |
+| IR 185 | 0x08 | another quantity | Low byte: fan duty. High byte: flags of fan 5 | Low byte: fan duty. High byte: bits 0-4 = fans 1-5 run when they shouldn't | emulated |
 | IR 233-235 | 0x07 | gone | Battery debug words | Always 0: nothing writes them | static |
+| IR 233 | 0x08 | new | A debug word | Bit 0 is a relay command flag of the inverter | emulated |
+| IR 234-239 | 0x08 | another quantity | Debug words, and 0 at IR 238-239 | Debug words of the fan control: what each temperature and current asks of the fans | emulated |
 | IR 238-239 | 0x07 | gone | The letters A and A (IR 236-239 hold F, C, A, A) | Always 0 | emulated |
+| IR 242-243, 249-256 | 0x08 | new | 0 | Fan pulse times and other debug words of the fan control | emulated |
+| IR 244-248 | 0x08 | new | 0 | Speed of fans 1-5. With the default fan type it is only 5000 (turning) or 0 | emulated |
 | HR 65 | DSP 0x09 | what it does | Test mode 5 of the DSP forces it to 90 %, mode 6 to 100 % (DSP xx08) | Mode 5 no longer does, mode 6 forces 90 % (DSP xx09). Normal running is unchanged | emulated |
 | HR 200 | 0x07 | default | 0 | 0x1600 | emulated |
+| HR 200 | 0x08 | default | 0x1600 | 0xEC00 | emulated |
+| HR 242 | 0x08 | default | 100 | 70. The update from 0x07 sets it to 70 whatever the user had | emulated |
+| HR 252 | 0x08 | accepted values | 50-65535 | 50-5000 | emulated |
 | HR 262-322, 324-335, 337-352 | 0x07 | new | Outside the image's table: read as 0, writes refused | In the table but unused: read as 0, writes refused | emulated |
+| HR 264-266 | 0x08 | new | 0 | Read-only: a date and time in the form of HR 12-14, set from the clock when the memory is blank | emulated |
 | HR 1004-1017 | 0x07 | default | 0 | 0 on a new unit. The first start after the update from 06 fills them with AFCI parameters. Read-only on both | emulated |
 | HR 1019 | 0x07 | gone | Served, read-only | Reads 0, writes refused | emulated |
 
@@ -726,6 +749,11 @@ Reference: `FCAA-07xx_M3_App_20260713`. Checked: App 06, 07; DSP 08, 09.
 | HR 353 | What the brand 3 battery does with the command, and whether the duration is in seconds or minutes. |
 | HR 23-67, 91-97, 121-136, 176-193 | Their control routines were run alone on both DSPs and act the same, apart from the listed changes and 0.6 % in the frequency curve. Not run on xx08: HR 116, 176 and 177. DSP xx09 also changed controller gains and one limit constant (1300 to 1200) that no register shows |
 | HR 9 | That App 06 always ships with DSP xx08 and App 07 with xx09 is assumed from the file dates. The DSP changes (IR 6, 13, 123, 151, HR 63, 181, 323, 336) follow HR 10, not HR 9 |
+| IR 113 b6-7 | Leftover bits of the stack on 0x07 and 0x08, so they can be anything. Mask the register |
+| IR 1-49, 54-79, 108-175 | DSP xx09 against xx0B: the record layouts are the same and 443 of 560 matched routines are unchanged. The changed ones were read or run only where a setting or limit uses them. xx0B has new power scaling factors and lower internal limits that no register shows |
+| HR 63, 100-105, 181-182, 336 | Their DSP routines were not run on xx0B |
+| HR 353 | 0x08 sends the brand 3 command from reordered code; not run |
+| HR 9 | That App 0x08 always ships with DSP xx0B is assumed from the release. EG4's demo unit ran 0x08 with DSP xx0A, which we don't have |
 
 ## GridBOSS
 

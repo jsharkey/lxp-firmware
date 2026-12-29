@@ -192,3 +192,19 @@ Reference: `FAAB-1Bxx_20240528_App`.
 | IR 1002 | 0x2A | SelfTestResult | Self-test, result of the step | How the shown step went. 0 = not run yet; 1 = running; 2 = passed; 3 = failed; 4 = skipped. | enum | — | — | low |
 | IR 1003 | 0x2A | SelfTestReasons | Self-test, reasons | Bits that say why the shown step failed or was skipped. They differ per step. | bits | — | — | low |
 | IR 1004-1026 | 0x2A | SelfTestValues | Self-test, measured values | Limits and measured values of the shown step. Which is which differs per step. What each word holds depends on the step (IR 1001); docs/76 lists them. Powers in 0.1 kW, voltages in 0.1 V, frequencies in 0.01 Hz. 1019-1026 are always 0. | raw | — | — | low |
+
+## XR 60
+
+Reference: `FCAA-07xx_M3_App_20260713`.
+
+### XR 60: settings
+
+| register | from App | field | name | what it is | unit | scale | write range (default) | confidence |
+|---|---|---|---|---|---|---|---|---|
+| HR 264-266 | 0x08 | FirstStartDate | First start, date and time | When the inverter was first started with this memory: year since 2000 and month, day and hour, minute and second, each pair with the first in the low byte. The form of HR 12-14. Set from the clock when the memory is blank. | — | — | read-only | low |
+
+### XR 60: readings
+
+| register | from App | field | name | what it is | unit | scale | write range (default) | confidence |
+|---|---|---|---|---|---|---|---|---|
+| IR 244-248 | 0x08 | FanSpeed | Fan speed | Speed of one fan, worked out from its pulses. The unit isn't confirmed. Fans 1-5. With the default fan type it is only 5000 (turning) or 0. | — | — | — | low |

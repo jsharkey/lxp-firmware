@@ -32,7 +32,7 @@ Its power is one signed value, split over three registers:
 | IR 232 | power out | always, even with smart load off |
 
 IR 77 bits 2 and 4 copy the AC-couple and smart-load settings. Bits 1 and 3 say that more than about 135 W is flowing that way. Bit 1 also
-needs a flag that was set by hand here. Nothing in this App ever sets it, so bit 1 is always 0 on 0x07; on 0x06 it works ([docs/69](69-registers-by-firmware.md)).
+needs a flag that was set by hand here. Nothing in this App ever sets it, so bit 1 is always 0 on 0x07; on 0x06 and from 0x08 it works ([docs/69](69-registers-by-firmware.md)).
 
 ⚠️ **Don't add IR 123 and IR 153:** with AC couple on they show the same power.
 

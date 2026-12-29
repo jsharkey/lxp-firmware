@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """XR 60: battery CAN frames in the receive ring, the image's own tasks, and the registers after it, for every brand code (HR 0 bits 10-14).
-    xr_bat.py eg40259|eg40266 [BRAND ...]
+    xr_bat.py eg40259|eg40266|eg40277 [BRAND ...]
 """
 import struct
 import sys
 import bat
 import vlab as V
 W = struct.pack
-A = {6: dict(ring=0x20005FA8, head=0x2000DAC3, tail=0x2000DC82), 7: dict(ring=0x200060B4, head=0x2000EA81, tail=0x2000EA82)}
+A = {6: dict(ring=0x20005FA8, head=0x2000DAC3, tail=0x2000DC82), 7: dict(ring=0x200060B4, head=0x2000EA81, tail=0x2000EA82),
+     8: dict(ring=0x200060B4, head=0x2000EAEF, tail=0x2000EAF0)}
 X357 = [(0x357, W("<4H", 1111, 2222, 3333, 4444)), (0x357, W("<4H", 1111, 2222, 3333, 4444))]
 EXTRA = [(0x306, bytes(range(1, 9))), (0x30F, bytes(range(1, 9))), (0x399, bytes(range(1, 9)))]
 

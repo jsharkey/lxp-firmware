@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 5000-5026, 5030-5056, 5060-5086, 5090-5116; 6000XP IR 5000-5026, 5030-5056, 5060-5086, 5090-5116.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 5000-5026, 5030-5056, 5060-5086, 5090-5116; 6000XP IR 5000-5026, 5030-5056, 5060-5086, 5090-5116; XR 60 IR 5026, 5056, 5086, 5116.
 
 <!-- End of the generated part. -->
 
@@ -33,7 +33,7 @@
 | IR 5016+30k | PP_S4_W0 | Pack: hottest and coldest sensor | Which temperature sensors read highest and lowest, counted from 1. Bits 0-7: Hottest sensor; Bits 8-15: Coldest sensor. | firmware trace + battery firmware |
 | IR 5017+30k | PP_S4_W1 | Pack: highest and lowest cell | Which cells have the highest and lowest voltage, counted from 1. Bits 0-7: Highest cell; Bits 8-15: Lowest cell. | firmware trace + battery firmware |
 | IR 5018+30k | PP_S4_W2 | Pack: firmware version | The battery's firmware version: 0x0203 is Z02T03. Bits 0-7: Number after T; Bits 8-15: Number after Z. | firmware trace + battery firmware |
-| IR 5019-5026+30k | PP_S5/S6 | Pack: name | The battery pack's name in ASCII, two characters per register, the first in the low byte. Some batteries send their serial number, so treat it as private. The high byte of the last register isn't text: it is the pack number, from 0. | firmware trace |
+| IR 5019-5026+30k | PP_S5/S6 | Pack: name | The battery pack's name in ASCII, two characters per register, the first in the low byte. Some batteries send their serial number, so treat it as private. The high byte of the last register isn't text: it is the pack number, from 0. **XR 60:** The high byte of the last register is the pack number, from 0. From App 0x08 it is the 16th character instead. | firmware trace |
 
 <!-- End of the generated part. -->
 
@@ -46,7 +46,9 @@ Slot `k` = 0 … 3, one battery pack each ([paging](#paging) with more than 4).
 - **A slot reads 0** when its pack isn't present. With more than 4 packs, the slots page through them on every model
   ([Paging](#paging)).
 - **Each slot says which pack it holds:** the high byte of its last register (IR 5026 / 5056 / 5086 / 5116) is the pack
-  number, from 0. The inverter writes it, not the battery.
+  number, from 0. The inverter writes it, not the battery. ⚠️ **Not on the XR 60 from App `0x08`** ✅: the 16th character of the
+  name is there instead. Slot `k` still holds pack 4 × page + `k`, so with up to four packs the slot is the number
+  (`tools/verlab/xp/xr_08.py pack`).
 - **The meanings come from both ends:** a live 12000XP capture compared with aggregate registers, and the
   [battery firmware that builds the frames](#what-the-battery-sends). No panel and no Modbus PDF row names the fields; the Monitor
   Center names nine of them.

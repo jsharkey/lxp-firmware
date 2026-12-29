@@ -59824,7 +59824,7 @@
      "field": "ACCoupleFlow",
      "unit": "bool",
      "rating": "high",
-     "note": "Only on App 0x06: more than about 135 W flows in at the generator port with AC couple on. On 0x07 it is always 0.",
+     "note": "More than about 135 W flows in at the generator port with AC couple on. Not on App 0x07, where it is always 0.",
      "high": true
     },
     {
@@ -61572,6 +61572,7 @@
      "field": "PackName",
      "unit": "ASCII",
      "rating": "high",
+     "note": "The high byte of the last register is the pack number, from 0. From App 0x08 it is the 16th character instead.",
      "high": true,
      "behavior": [
       {
@@ -64499,6 +64500,7 @@
       "write": "0-100"
      },
      "default": 100,
+     "note": "Nothing uses it from App 0x08.",
      "high": false,
      "tranche": 6,
      "offer": [
@@ -67187,7 +67189,7 @@
       "app": "0-65535"
      },
      "default": 100,
-     "note": "Discharge starts 50 W below it.",
+     "note": "Discharge starts 50 W below it. From App 0x08 a write goes up to 32767.",
      "high": true,
      "tranche": "4 dischg-start",
      "offer": [
@@ -70417,6 +70419,7 @@
       "site": "750-1180"
      },
      "default": 1180,
+     "note": "The default is 1130 from App 0x08, and updating to it resets this setting.",
      "high": true,
      "tranche": "4 ac-couple-volt",
      "offer": [
@@ -71436,6 +71439,55 @@
      }
     }
    },
+   "newer": {
+    "fields": {
+     "FanSpeed": {
+      "name": "Fan speed",
+      "description": "Speed of one fan, worked out from its pulses. The unit isn't confirmed.",
+      "topic": "diagnostics",
+      "source": "firmware trace"
+     },
+     "FirstStartDate": {
+      "name": "First start, date and time",
+      "description": "When the inverter was first started with this memory: year since 2000 and month, day and hour, minute and second, each pair with the first in the low byte.",
+      "topic": "diagnostics",
+      "source": "firmware trace"
+     }
+    },
+    "registers": [
+     {
+      "space": "IR",
+      "register": 244,
+      "registers": [
+       244,
+       245,
+       246,
+       247,
+       248
+      ],
+      "since": 8,
+      "field": "FanSpeed",
+      "rating": "low",
+      "note": "Fans 1-5. With the default fan type it is only 5000 (turning) or 0."
+     },
+     {
+      "space": "HR",
+      "register": 264,
+      "registers": [
+       264,
+       265,
+       266
+      ],
+      "since": 8,
+      "field": "FirstStartDate",
+      "rating": "low",
+      "range": {
+       "write": "none"
+      },
+      "note": "The form of HR 12-14. Set from the clock when the memory is blank."
+     }
+    ]
+   },
    "versions": {
     "images": {
      "arm": [
@@ -71446,6 +71498,10 @@
       {
        "version": 7,
        "name": "eg40266_FCAA-07xx_M3_App_20260713"
+      },
+      {
+       "version": 8,
+       "name": "eg40277_FCAA-08xx_M3_App_20261118"
       }
      ],
      "dsp": [
@@ -71456,6 +71512,10 @@
       {
        "version": 9,
        "name": "eg40267_FCAA-xx09_DSP_260715"
+      },
+      {
+       "version": 11,
+       "name": "eg40278_FCAA-xx0B_DSP_20261104"
       }
      ]
     },
@@ -71483,6 +71543,26 @@
      {
       "reg": "HR 9",
       "why": "That App 06 always ships with DSP xx08 and App 07 with xx09 is assumed from the file dates. The DSP changes (IR 6, 13, 123, 151, HR 63, 181, 323, 336) follow HR 10, not HR 9"
+     },
+     {
+      "reg": "IR 113 b6-7",
+      "why": "Leftover bits of the stack on 0x07 and 0x08, so they can be anything. Mask the register"
+     },
+     {
+      "reg": "IR 1-49, 54-79, 108-175",
+      "why": "DSP xx09 against xx0B: the record layouts are the same and 443 of 560 matched routines are unchanged. The changed ones were read or run only where a setting or limit uses them. xx0B has new power scaling factors and lower internal limits that no register shows"
+     },
+     {
+      "reg": "HR 63, 100-105, 181-182, 336",
+      "why": "Their DSP routines were not run on xx0B"
+     },
+     {
+      "reg": "HR 353",
+      "why": "0x08 sends the brand 3 command from reordered code; not run"
+     },
+     {
+      "reg": "HR 9",
+      "why": "That App 0x08 always ships with DSP xx0B is assumed from the release. EG4's demo unit ran 0x08 with DSP xx0A, which we don't have"
      }
     ],
     "changes": [
@@ -71554,12 +71634,30 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 77 b1",
+      "at": 8,
+      "kind": "condition",
+      "before": "Always 0 on 0x07",
+      "now": "Works again: 1 while the DSP reports an AC-coupled source (record 4, bytes 28-29, bit 5) and more than about 135 W flows in at the generator port",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 80-107",
       "at": 7,
       "kind": "source",
       "before": "Battery data come over CAN or over RS485: a battery that is silent on CAN is polled there",
       "now": "CAN only for those brands; the RS485 port is one more Modbus port. Brand code 3 is new. The special protocol of brand code 22 is now under code 28, and with it IR 85-94 come from that battery's own data",
       "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 105 b8-15",
+      "at": 8,
+      "kind": "meaning",
+      "before": "Fan flags: bits 0-3 = fans 1-4 stand still when they should run, bits 4-7 = they run when they shouldn't",
+      "now": "Bits 0-4 = fans 1-5 stand still when they should run. The other kind of flag is in the high byte of IR 185",
+      "client": false,
       "proof": "emulated"
      },
      {
@@ -71583,6 +71681,17 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 147 b8-15",
+      "at": {
+       "dsp": 11
+      },
+      "kind": "default",
+      "before": "0x16 with DSP xx09",
+      "now": "0xEC with DSP xx0B: a build number",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 150",
       "at": 7,
       "kind": "meaning",
@@ -71601,12 +71710,30 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 151 b8-15",
+      "at": 8,
+      "kind": "source",
+      "before": "Always 0",
+      "now": "The high byte of an internal fan word that only takes 0 and 1, so still 0 in practice. Mask the register to its low byte",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 152",
       "at": 7,
       "kind": "meaning",
       "before": "A battery debug word",
       "now": "Number of arc faults the AFCI module reported (now 16 bits), moved from IR 150",
       "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 185",
+      "at": 8,
+      "kind": "meaning",
+      "before": "Low byte: fan duty. High byte: flags of fan 5",
+      "now": "Low byte: fan duty. High byte: bits 0-4 = fans 1-5 run when they shouldn't",
+      "client": false,
       "proof": "emulated"
      },
      {
@@ -71617,6 +71744,24 @@
       "now": "Always 0: nothing writes them",
       "client": false,
       "proof": "static"
+     },
+     {
+      "reg": "IR 233",
+      "at": 8,
+      "kind": "added",
+      "before": "A debug word",
+      "now": "Bit 0 is a relay command flag of the inverter",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 234-239",
+      "at": 8,
+      "kind": "meaning",
+      "before": "Debug words, and 0 at IR 238-239",
+      "now": "Debug words of the fan control: what each temperature and current asks of the fans",
+      "client": false,
+      "proof": "emulated"
      },
      {
       "reg": "IR 236",
@@ -71664,6 +71809,33 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 242-243, 249-256",
+      "at": 8,
+      "kind": "added",
+      "before": "0",
+      "now": "Fan pulse times and other debug words of the fan control",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 244-248",
+      "at": 8,
+      "kind": "added",
+      "before": "0",
+      "now": "Speed of fans 1-5. With the default fan type it is only 5000 (turning) or 0",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 5026, 5056, 5086, 5116",
+      "at": 8,
+      "kind": "meaning",
+      "before": "The low byte is the 15th character of the pack's name, and the high byte the pack's number from 0, written by the inverter",
+      "now": "The high byte is the 16th character of the name. The pack number isn't served any more: slot k holds pack 4 x page + k",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 0-1",
       "at": 7,
       "kind": "effect",
@@ -71689,6 +71861,15 @@
       "kind": "default",
       "before": "Low byte 8 (DSP xx08)",
       "now": "Low byte 9 (DSP xx09)",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 15-260, 1020",
+      "at": 8,
+      "kind": "side effect",
+      "before": "A write is stored to flash at once",
+      "now": "For nearly all of them: a write acts at once but is stored 15 minutes later, or 30 minutes later when there were 20 writes or more in that time. A restart through HR 11 bit 7 stores first. A power cut before that loses the change. HR 0, 122, 323 and 336 are still stored at once",
       "client": true,
       "proof": "emulated"
      },
@@ -71720,6 +71901,15 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 25-53, 63, 256-260, 336",
+      "at": 8,
+      "kind": "side effect",
+      "before": "A write stays on the unit that got it",
+      "now": "In a parallel system a write is copied to the other units: grid protection limits, generator windows and ramp rate",
+      "client": true,
+      "proof": "static"
+     },
+     {
       "reg": "HR 27",
       "at": 7,
       "kind": "range",
@@ -71741,6 +71931,15 @@
      },
      {
       "reg": "HR 65",
+      "at": 8,
+      "kind": "effect",
+      "before": "Limits the discharge power",
+      "now": "Stored, but the App no longer sends it to the DSP",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 65",
       "at": {
        "dsp": 9
       },
@@ -71748,6 +71947,46 @@
       "before": "Test mode 5 of the DSP forces it to 90 %, mode 6 to 100 % (DSP xx08)",
       "now": "Mode 5 no longer does, mode 6 forces 90 % (DSP xx09). Normal running is unchanged",
       "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 65",
+      "at": {
+       "dsp": 11
+      },
+      "kind": "effect",
+      "before": "The byte limits every discharge",
+      "now": "The byte counts only during forced discharge; at other times the limit is 100 %",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 82",
+      "at": 8,
+      "kind": "effect",
+      "before": "Sent to the DSP only during forced discharge; at other times the byte holds HR 65",
+      "now": "Always in that byte. DSP xx0B uses it only during forced discharge. ⚠️ With App 0x08 and DSP xx09 together it would limit every discharge",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 90",
+      "at": {
+       "dsp": 11
+      },
+      "kind": "effect",
+      "before": "Off-grid overload counts from 16.2, 20 and 24 kW in all, and half of that on one leg, whatever HR 90 says",
+      "now": "The three limits are for 240 V and fall with HR 90: 15.5, 19.2 and 23.0 kW at 230 V, and 14.0, 17.3 and 20.8 kW at 208 V. A fourth limit of 10.8 kW at 240 V counts while the App reports that fan 5 stands still",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 116",
+      "at": 8,
+      "kind": "range",
+      "before": "1-65535",
+      "now": "0-32767",
+      "client": true,
       "proof": "emulated"
      },
      {
@@ -71780,11 +72019,29 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 200",
+      "at": 8,
+      "kind": "default",
+      "before": "0x1600",
+      "now": "0xEC00",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 222",
       "at": 7,
       "kind": "default",
       "before": "1180, which is outside its own write range of 750-1130",
       "now": "750. The update from 06 also changes a stored 1180 to 750",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 222",
+      "at": 8,
+      "kind": "range",
+      "before": "750-1130 with the default HR 223",
+      "now": "750-1080, only because the default of HR 223 fell: it must stay 5.0 V under it, as before",
       "client": true,
       "proof": "emulated"
      },
@@ -71798,11 +72055,47 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 223",
+      "at": 8,
+      "kind": "default",
+      "before": "1180",
+      "now": "1130. ⚠️ The update from 0x07 sets it to 1130 whatever the user had",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 242",
+      "at": 8,
+      "kind": "default",
+      "before": "100",
+      "now": "70. The update from 0x07 sets it to 70 whatever the user had",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 252",
+      "at": 8,
+      "kind": "range",
+      "before": "50-65535",
+      "now": "50-5000",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 262-322, 324-335, 337-352",
       "at": 7,
       "kind": "added",
       "before": "Outside the image's table: read as 0, writes refused",
       "now": "In the table but unused: read as 0, writes refused",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 264-266",
+      "at": 8,
+      "kind": "added",
+      "before": "0",
+      "now": "Read-only: a date and time in the form of HR 12-14, set from the clock when the memory is blank",
       "client": false,
       "proof": "emulated"
      },
