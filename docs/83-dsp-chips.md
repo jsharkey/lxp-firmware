@@ -21,7 +21,7 @@ guess from the file names.
   C2000Ware. The best wrong family scores 189 on the 12000XP and 218 on `Para075`. All 47 `375` image files tested (18kPV and older models) give 215.
 - **Code (12000XP).** Start-up and clock routines that TI ships only for the F28003x match `CEAA-xx09` word for word, register
   addresses included.
-- **`Para375`.** It is not an exact fit: nine entries differ from the F2837x table that was compared. But the image sets up ADC-C
+- **`Para375`.** It is not an exact fit: nine entries differ from the F2837x table that was compared. But `fAAB-xx1C`, the one image checked, sets up ADC-C
   (`0x7501`, code at `0x9bb5b`) and uses the flash pump semaphore (`0x50024`, code at `0x9a6b2`). Both exist on the F2837x and not on
   the F2807x.
 
