@@ -1,7 +1,7 @@
 # One line or several? And a plan for a complete change log
 
 Two questions. Do the archived versions of a model form one line, or did LuxPower's and EG4's firmware fork? And how would we write a change log that
-leaves nothing out? The first part is done, with [`tools/lineage.py`](../tools/lineage.py). **The second part is a plan, waiting for the owner's review.**
+leaves nothing out? The first part is done, with [`tools/lineage.py`](../tools/lineage.py). **The second part is a plan. The owner agreed to it on 2026-12-29, with the suggested answers at the end, and the pilot is running.**
 
 Marks: ✅ measured or run, 📖 read or taken from file names and release notes, 🟡 a judgment, ⚠️ open.
 
@@ -105,7 +105,7 @@ showing it: control logic, timing, protection limits, battery protocols, the scr
 | `same` | only looks changed: compiler, moved data, a neighbor's change |
 | `unknown` | read, and not understood. Is published as open, never dropped |
 
-A step is done when no function is without a verdict. Changed constants, tables and defaults outside functions are listed the same way.
+[`tools/changelog_ledger.py`](../tools/changelog_ledger.py) builds the ledger and checks that it is full. A step is done when no function is without a verdict. Changed constants, tables and defaults outside functions are listed the same way.
 
 ### Phases
 
@@ -166,7 +166,7 @@ A lane is a run of steps on one processor, so that its reader learns the code on
 - Nothing is tried on a real unit. The bootloaders inside the inverters and the missing releases (`FAAB-1A`, `1D`, `CEAA-080A` and others) stay unknown. A step over a gap says so.
 - Reading finds what changed, not always why. Reasons are given only when the vendor's notes state them.
 
-## Decisions for the owner
+## Decisions (all four agreed as suggested, 2026-12-29)
 
 1. **Scope of the first wave.** Suggested: the 12000XP, App and DSP. It is small, it has the possible fork, and its result can stop or reshape the rest.
 2. **How deep on the DSP.** Suggested: all of it, but `unknown` is acceptable there. Leaving it out would save 12 of 28 lanes and lose most changes in power control.
