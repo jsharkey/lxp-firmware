@@ -39,6 +39,26 @@ def decompiled(name):
     return {int(a, 16): c for a, c in zip(parts[1::2], parts[2::2])}
 
 
+def pools(img):
+    """{address: value} of the literals that instructions load"""
+    out = {}
+    with open(os.path.join(regver.DIR, "refs", img.name + ".txt")) as h:
+        for line in h:
+            text = line.split("\t")[2]
+            hit = re.search(r"\[0x([0-9a-f]{8})\]", text)
+            if hit and text.startswith("ldr"):
+                out[int(hit[1], 16)] = img.word(int(hit[1], 16))
+    return out
+
+
+def literals(text, pool):
+    """C with the value of each literal in place of its address, which differs in every version"""
+    def swap(hit):
+        v = pool.get(int(hit[1], 16))
+        return hit[0] if v is None else "%#x" % v if v < FLASH or v >= 0x40000000 else "0x%08x" % v
+    return re.sub(r"\b_?(?:PTR_)?(?:DAT|LAB|FUN)?_(08[0-9a-f]{6})\b", swap, text)
+
+
 def translate(text, m):
     """A's C with its RAM and function names turned into B's, so that a diff shows only real differences"""
     def swap(hit):
@@ -157,7 +177,9 @@ def build(a, b, where):
     A, B = regver.image(regver.find(a)), regver.image(regver.find(b))
     m = regver.Match(A, B)
     pair_rest(m)
-    ca, cb, items = decompiled(A.name), decompiled(B.name), []
+    pa, pb = pools(A), pools(B)
+    ca = {x: literals(c, pa) for x, c in decompiled(A.name).items()}
+    cb, items = {y: literals(c, pb) for y, c in decompiled(B.name).items()}, []
 
     def item(kind, x, y, size, note, text):
         n = len(items) + 1
