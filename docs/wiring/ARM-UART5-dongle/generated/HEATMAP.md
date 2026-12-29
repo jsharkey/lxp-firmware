@@ -509,7 +509,7 @@ Registers that no DSP version changed aren't listed. DSP 04 isn't the oldest one
 
 ## 6000XP
 
-**Changed most often:** HR 0 🟧 (9 versions: 0C, 0D, 10, 12, 14, 15, DSP 11, DSP 12, DSP 15); IR 14 🟨 (5 versions: 12, DSP 0B, DSP 0E, DSP 11, DSP 12); HR 110 🟧 (5 versions: 0B, 0C, 0D, 10, DSP 0E); IR 153 🟧 (4 versions: 0D, 10, DSP 0E, DSP 11); HR 23 🟧 (4 versions: 0D, 15, DSP 14, DSP 15); HR 24 🟥 (4 versions: 0D, 15, DSP 14, DSP 15); HR 176 🟥 (4 versions: 0D, 12, 14, DSP 12); HR 179 🟧 (4 versions: 0D, DSP 0D, DSP 0E, DSP 12).
+**Changed most often:** HR 0 🟧 (8 versions: 0C, 0D, 10, 12, 14, DSP 11, DSP 12, DSP 15); IR 14 🟨 (5 versions: 12, DSP 0B, DSP 0E, DSP 11, DSP 12); HR 110 🟧 (5 versions: 0B, 0C, 0D, 10, DSP 0E); IR 153 🟧 (4 versions: 0D, 10, DSP 0E, DSP 11); HR 23 🟧 (4 versions: 0D, 15, DSP 14, DSP 15); HR 24 🟥 (4 versions: 0D, 15, DSP 14, DSP 15); HR 176 🟥 (4 versions: 0D, 12, 14, DSP 12); HR 179 🟧 (4 versions: 0D, DSP 0D, DSP 0E, DSP 12).
 
 **Not in the colors:**
 
@@ -632,7 +632,7 @@ Registers that no App version changed aren't listed.
 | IR 582 | ▫️ | ▫️ | ▫️ | ▫️ | 🟩 | 🟦 | 🟦 | 🟦 |
 | IR 583-589 | ▫️ | ▫️ | ▫️ | ▫️ | ▫️ | 🟩 | 🟦 | 🟦 |
 | IR 5002-5126 | ▫️ | ▫️ | ▫️ | 🟩 | 🟦 | 🟦 | 🟦 | 🟦 |
-| HR 0 | 🟦 | 🟦 | 🟧 | 🟧 | 🟧 | 🟧 | 🟧 | 🟧 |
+| HR 0 | 🟦 | 🟦 | 🟧 | 🟧 | 🟧 | 🟧 | 🟧 | 🟦 |
 | HR 1 | 🟦 | 🟦 | 🟨 | 🟦 | 🟧 | 🟦 | 🟦 | 🟦 |
 | HR 2-6 | 🟦 | 🟦 | 🟨 | 🟦 | 🟦 | 🟦 | 🟦 | 🟦 |
 | HR 16 | 🟦 | 🟦 | 🟧 | 🟦 | 🟦 | 🟦 | 🟦 | 🟦 |
