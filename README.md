@@ -125,6 +125,8 @@ work in two phases:
    [`docs/51-daybreak-feature-flags.md`](docs/51-daybreak-feature-flags.md).
    What [lxp-esphome](https://github.com/jsharkey/lxp-esphome) could do with the factory firmware unchanged is in
    [`docs/81-esphome-only-feature-ideas.md`](docs/81-esphome-only-feature-ideas.md).
+   How the factory versions descend from each other, and the plan for a complete change log, is in
+   [`docs/82-firmware-lineage-and-changelog-plan.md`](docs/82-firmware-lineage-and-changelog-plan.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log

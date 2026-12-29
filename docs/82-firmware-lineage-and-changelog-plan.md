@@ -1,0 +1,174 @@
+# One line or several? And a plan for a complete change log
+
+Two questions. Do the archived versions of a model form one line, or did LuxPower's and EG4's firmware fork? And how would we write a change log that
+leaves nothing out? The first part is done, with [`tools/lineage.py`](../tools/lineage.py). **The second part is a plan, waiting for the owner's review.**
+
+Marks: ✅ measured or run, 📖 read or taken from file names and release notes, 🟡 a judgment, ⚠️ open.
+
+## Short answers
+
+- **Each model's App is one line** ✅. "EG4" and "LuxPower" aren't separate tracks: both publish picks from the same line, often the same bytes.
+  Small side builds exist, for one market or one vendor, and all but one differ from the line in 0 to 8 functions.
+- **The 12000XP is where a fork could be starting** ⚠️. EG4's `07` was built on LuxPower's `06` ✅, but LuxPower hasn't published a `07`, so we can't see whether it will
+  take EG4's changes over.
+- **The five models are separate products.** No two of their Apps share more than 56% of their functions, and the XR 60 at most 13% ✅. Flashing across them isn't a case to plan for.
+- **The risk isn't crossing tracks. It is long jumps and mismatched halves.** A server offers only its newest files, so an old unit jumps over many versions at once, and an
+  App can end up with a DSP image from another release.
+- **So the change log should have one entry per step of the line**, and add steps up for a jump. A log per vendor would mostly repeat itself.
+
+## The lines
+
+### Method
+
+Every App is cut into functions, and each function is hashed with its addresses and structure offsets masked. Then:
+
+- **`new`**: functions that the version before doesn't have, so changed or added.
+- **`back`**, the fork test: functions that both neighbors have and this version lacks. On one line, code that went away stays away, so `back` is about 0. A side branch lacks what
+  the line changed around it, so it scores higher.
+
+**The test can fail, which was checked:** other products' Apps, put between two real versions, score 5 to 70. The real ones score 0, and 1 twice.
+
+```bash
+python3 tools/lineage.py steps       # the numbers below, about 20 s
+python3 tools/lineage.py controls    # the check on known side branches
+python3 tools/lineage.py families    # the nearest App of every other firmware code
+```
+
+### Result
+
+| model | App versions | steps | changed or new functions, all steps | highest `back` | least alike neighbors |
+|---|---|---|---|---|---|
+| 18kPV | 0A to 2A | 26 | 769 | 1 | 1C to 1E: 0.71 |
+| 6000XP | 0A to 15 | 9 | 480 | 0 | 10 to 12: 0.77 |
+| 12000XP | 03 to 07 | 4 | 318 | 0 | 04 to 05: 0.80 |
+| XR 60 | 06 to 08 | 2 | 157 | 0 | 06 to 07: 0.80 |
+| GridBOSS | 11 to 16 | 3 | 97 | 0 | 14 to 16: 0.90 |
+
+**Side builds**, which share their version number with a build on the line or belong to one vendor:
+
+| build | against | differs in |
+|---|---|---|
+| 18kPV `11` (EG4) | `10`, the same day | 13 functions. LuxPower took them over later ([docs/54](54-luxpower-vs-eg4-firmware.md) §8d) |
+| 18kPV `1C` LUMA, 2024-12-31 | `1C` of 2024-07-10 | 8 functions. **A true side branch:** built after `1E`, on the old flash layout |
+| 18kPV `1E` V3 (EG4), V4, V6 LUMA | each other | 1 and 2 functions |
+| 18kPV `20` V0B, V0C (EG4) | each other | 1 function |
+| 18kPV `21`: 2025-04-09, 04-29, 05-21 LUMA | each other | 7 and 2 functions |
+| 6000XP `0B`, two builds | each other | 5 functions |
+| 6000XP `15`: EG4, LuxPower | each other | 3 bytes, which the masking hides (docs/54 §7) |
+
+### Limits
+
+- `back` can't judge the first and last version of a line, so nothing proves that 12000XP `07` stays on it.
+- A side branch with very few changes can score 0. The LUMA `1C` does: its date and flash layout give it away, not the test.
+- **The DSP isn't settled** ⚠️. Only raw words were compared, which moved addresses disturb. The nearest image is nearly always a neighbor in version, as on one line.
+  The exception is `FAAB-xx04` (2024-04-15), a branch nearest to `1C` and `1B`. `FAAB-xx1B` lacks code that `19` and `1C` share, so it may be another.
+  Phase 0 below settles it with real functions.
+
+### A gap this turned up
+
+The archive has the 18kPV's ordinary App `1C`, as `other/lux1112_EXT2-1Cxx_20240710`. `data/versions/` lists only the later LUMA `1C`, and `unanalysed.py`
+doesn't look in `other/`. So [docs/69](69-registers-by-firmware.md)'s `1B` to `1C` changes, some of them LUMA defaults, may belong to the LUMA build only.
+
+## How likely is each kind of jump?
+
+Nobody publishes which versions are in use, so the ratings are 🟡 judgments from what the servers offer (2026-12-29) and what owners report.
+
+| jump | how likely | why |
+|---|---|---|
+| forward, over many versions | **very common** | the public lists hold only the newest files |
+| App and DSP from different releases | **common** | some servers list such pairs as current: `sea` has App `27`, DSP `2B` for one chip and `28` for the other; `af` has App `27` with DSP `28` |
+| between builds with one version number | common, and invisible | the version registers are the same (docs/69) |
+| EG4 unit to a LuxPower release, or back | uncommon | most files are the same anyway. It matters on the 12000XP, where LuxPower offers `06`+`08` and EG4 `05`+`07`, with `07`+`09` released since |
+| back to an older version | uncommon | not offered. On the 18kPV, [EG4 says](https://eg4electronics.com/wp-content/uploads/2024/11/ChangeLog-1E1E-Firmware-Benefits-At-A-Glance.pdf) that it isn't possible after `1E1E` |
+| to another model's firmware | very unlikely | different code and another list on the server |
+
+**Mismatched halves do harm.** On the 18kPV, one of the DSP's records has another layout from `1E` on, and is read rightly only if App and DSP are both `1E` or later, or both older
+(`data/versions/18kpv.yaml`, IR 170 and 174-185, read in the code only 📖).
+
+**The 18kPV has a one-way door at `1E`.** The App moves from `0x0800C800` to `0x08010000` and may fill 512 KB instead of 256 ✅. The archive holds a bridge, `EXT3-CC01`: a new bootloader
+at the old App's address, and a complete App at the new one ✅. So the way up seems to be old App, bridge, new App 📖. A unit stopped halfway shows `CC` as its App
+version, which would explain [an owner stuck on `fAAB-CC1C`](https://forum.eg4electronics.com/community/inverters/eg4-18kpv-stuck-on-firmware-faab-cc1c) 🟡. Every jump across `1E` needs its own entry in the change log.
+
+## The plan
+
+### What exists, and what is missing
+
+docs/69 already covers every **register** on every version: 666 recorded changes. It doesn't cover what the firmware does without a register
+showing it: control logic, timing, protection limits, battery protocols, the screen, parallel operation, and most of the DSP.
+
+**"Complete" has to be countable.** Every changed function of every step gets one line in a ledger, with one of these verdicts:
+
+| verdict | meaning |
+|---|---|
+| `behavior` | something a user, an installer or a client could notice. Becomes a change log entry |
+| `internal` | changed, with no visible effect. Says why |
+| `same` | only looks changed: compiler, moved data, a neighbor's change |
+| `unknown` | read, and not understood. Is published as open, never dropped |
+
+A step is done when no function is without a verdict. Changed constants, tables and defaults outside functions are listed the same way.
+
+### Phases
+
+| phase | who | what | done when |
+|---|---|---|---|
+| 0. Prepare | 1 agent | Ghidra dumps of all images; DSP functions matched; order of the DSP versions; plain `1C` added; one empty ledger per step, functions already paired | every step has its ledger, and the DSP lines are known |
+| 1. Pilot | 2 readers, 2 checkers | two steps: 18kPV `10` to `11`, whose answer we know (docs/54), and 6000XP `14` to `15` | the known changes are found; cost per function is known; **the owner reviews the format** |
+| 2. Read | 28 lanes, up to 8 at once | the lanes below | every ledger is full |
+| 3. Check | 1 fresh agent per lane | gets the claim and the two images, not the reasoning, and tries to disprove it, in the emulator where possible. Also re-reads 10% of `internal` and `same` | each entry is confirmed, corrected or marked unproven |
+| 4. Compare with the notes | 1 agent per model | each line of the vendor's notes against our entries | each is `found`, `not found` or `contradicted`; each of ours is `announced` or `silent` |
+| 5. Jumps | 1 agent per model | add steps up: from any version to any other; mismatched halves; which stored settings keep, change or lose their meaning | one table per model |
+
+The `silent` list from phase 4 is the answer to what was forgotten.
+
+### Lanes for phase 2
+
+A lane is a run of steps on one processor, so that its reader learns the code once. The number is changed or new App functions.
+
+| model | App lanes | DSP lanes |
+|---|---|---|
+| 12000XP | `03`-`05` (109), `06` (108), `07` (101) | `03`-`07`, `08`-`09` |
+| 18kPV | `0A`-`13` (139), `16`-`1C` (126), `1E` (121), `1E` builds-`21` (90), `23`-`25` (122), `26`-`27` (83), `2A` (88) | `09`-`12`, `16`-`19`, `1B`-`1C` with `04`, `1E`-`22`, `23`-`25`, `26`-`2B` |
+| 6000XP | `0A`-`0D` (157), `10` (97), `12` (117), `14`-`15` (109) | `0A`-`0D`, `0E`-`12`, `14`-`15` |
+| GridBOSS | all (97) | none |
+| XR 60 | all (157) | all |
+
+- That is 16 App lanes and 12 DSP lanes. DSP lanes are resized after phase 0, when their functions can be counted.
+- The 18kPV's DSP exists for two chips. Only `Para075` is read. `Para375` is compared with it by tool, and only differences are read.
+- **Order:** 12000XP, 18kPV from `1E`, 6000XP, XR 60 and GridBOSS, then the old 18kPV versions. Each wave can be published by itself.
+
+### Keeping parallel agents apart
+
+- The dumps are built once and then only read. Agents share them and don't run Ghidra themselves.
+- **A lane writes only its own files**: `docs/wiring/ARM-UART5-dongle/data/changelog/<model>/<cpu>-<from>-<to>.yaml`. Numbered docs, generated pages and
+  `data/versions/` belong to one merging agent, since those are where agents have collided before.
+- A lane that finds a register change that docs/69 lacks notes it in its own file. The merging agent moves it.
+- Decompiled code and the working ledger stay outside every repo. Only facts, in our own words, go into this one.
+
+### An entry
+
+```yaml
+- at: 0x11
+  cpu: arm
+  area: battery            # battery, pv, grid, generator, off-grid, parallel, protection, screen, update, other
+  what: "Per-pack data of battery brand 17 is read from CAN."
+  before: "The messages were ignored."
+  who: "Owners of brand 17 batteries"
+  builds: [eg40014]        # only if not every build of the version has it
+  notes: silent            # announced, silent
+  proof: static            # emulated, static, inferred
+  evidence: "0802d450, new; called from 0802d790 when the brand is 17"
+```
+
+`make dongle-docs` would turn these into one page per model, newest first, with silent changes marked, plus the table of jumps.
+
+### What it won't do
+
+- Nothing is tried on a real unit. The bootloaders inside the inverters and the missing releases (`FAAB-1A`, `1D`, `CEAA-080A` and others) stay unknown. A step over a gap says so.
+- Reading finds what changed, not always why. Reasons are given only when the vendor's notes state them.
+
+## Decisions for the owner
+
+1. **Scope of the first wave.** Suggested: the 12000XP, App and DSP. It is small, it has the possible fork, and its result can stop or reshape the rest.
+2. **How deep on the DSP.** Suggested: all of it, but `unknown` is acceptable there. Leaving it out would save 12 of 28 lanes and lose most changes in power control.
+3. **Old 18kPV versions, before `1E`.** Suggested: last. They matter only to units that never took the one-way step.
+4. **Where the change log lives.** Suggested: here, as facts in our own words. The vendor's notes stay in the private repo, and we only say `announced` or `silent`.
