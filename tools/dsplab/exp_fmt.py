@@ -1,6 +1,6 @@
 """Which settings format numbers (block 0, byte 10) each XP DSP takes the battery type from. HR 0 bits 8-9 are set to 2 (lithium) in the
 App, its frames go into the DSP's parser, starting from the DSP's own defaults routine (type 1, lead-acid).
-    python3 exp_fmt.py [xx08|xx09|x12]
+    python3 exp_fmt.py [xx08|xx09|x12|x11]
 Routines run alone: defaults, frame parser."""
 import sys
 from rig_xp import Xp

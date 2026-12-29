@@ -10,7 +10,7 @@ stays in lxp-factory. Environment:
     GHIDRA_HOME       Ghidra with the C28x module installed
     DSP_PROJECT       project folder/name/program, e.g. ~/gh/proj/xr/fcaa09.bin
     C28X_SCRIPTS      the module's ghidra_scripts folder (optional)
-The C28x module needs tools/ghidra/c28x-module-fixes.patch, or divisions and some shifts come out wrong. Check a new
+The C28x module needs tools/ghidra/c28x-module-fixes.patch, or divisions, some shifts and byte stores come out wrong. Check a new
 setup with `python3 tools/dsp_emu.py`, on an 18kPV or XR 60 DSP project: it divides and compares a few floats.
 Only the CPU and RAM are emulated: no peripherals, interrupts, CLA or second core. Reads of a peripheral register
 return what the project holds there, usually 0. RAM starts empty unless the caller runs the startup code.

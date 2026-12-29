@@ -273,7 +273,7 @@ HR:
   0 b8-9:
     on_write:
       - {when: "the type changes", changes: "HR 99 (56.4 V, or 57.4 V for lithium) and HR 120 bits 4-7 take the new type's defaults; for lead-acid or no battery also HR 147 and 204 = 50 Ah x (HR 0 bits 10-14 + 1)", warn: "Changing the battery type also resets the charge voltage, the battery capacity and the AC charging mode."}
-      - {when: "the DSP is 0x08", changes: "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"}
+      - {when: "App 0x07 runs with DSP 0x07 or 0x08", changes: "the DSP keeps treating the battery as lead-acid, whatever is written: the low battery cut-off and warning voltages fall under load"}
       - {when: "the battery type changes", changes: "IR 4, 5 and 97 are cleared, or taken from the new source, at once"}
       - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}
     refused_when: "while firmware is being updated (IR 0 = 2)"
@@ -281,7 +281,7 @@ HR:
     restart: kept
     factory_reset: kept
     proof: emulated
-    evidence: "exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type kept). The low battery test ran alone. Whether such a pair exists in the field isn't known. IR 4, 5, 97: the App's battery task 080359dc run with each type. Every value of the edge set from the factory defaults, all HR compared. From lithium to each other type and back. The DSP part: exp_fmt.py. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code."
+    evidence: "exp_fmt.py: App 0x07's frames (format number 3) into the parsers of DSP xx08 and xx09 (control: type taken): xx08 stays at its start value 1. An earlier run gave type 0: the emulator cleared the high byte where the CPU keeps it. The low battery test ran alone with types 1 and 2. IR 4, 5, 97: the App's battery task 080359dc run with each type. Every value of the edge set from the factory defaults, all HR compared. From lithium to each other type and back. The DSP part: exp_fmt.py. Others as in the common entries (0x10, cold boot, reset). Settings echo with the group's adopt bits set in whole DSP frames (docs/52 §5.3, parallel_probe.py sync); with the bits clear nothing changes. Sending, and bit 3 as its switch, are read in the DSP's code."
   0 b10-15:
     on_write:
       - {when: "two or more units are linked and HR 110 bit 3 is on", changes: "the same register on every other unit, without a range check there"}

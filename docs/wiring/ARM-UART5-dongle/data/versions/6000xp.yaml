@@ -235,18 +235,18 @@ changes:
     at: {dsp: 0x11}
     kind: condition
     before: "The numbers that an older DSP accepts weren't compared here."
-    now: "The DSP takes the battery type only with format number 0-5: App 0x0A-0x10. With App 0x12, 0x14 or 0x15 (number 8) the type becomes 0, with the same effect as at DSP 0x12."
+    now: "The DSP takes the battery type only with format number 0-5: App 0x0A-0x10. With App 0x12, 0x14 or 0x15 (number 8) it stays at the type the DSP starts with, 1 (lead-acid), whatever HR 0 says."
     client: true
     proof: emulated
-    evidence: "exp_fmt.py: HR 0 bits 8-9 = 2 written in App 0x12 (DSP xx11), its frames into the parser with every format number 0-9. App numbers read in the frame builder of each App."
+    evidence: "exp_fmt.py: HR 0 bits 8-9 = 2 written in App 0x12 (DSP xx11), its frames into the parser with every format number 0-9. App numbers read in the frame builder of each App. An earlier run gave type 0: the emulator cleared the high byte where the CPU keeps it."
   - reg: "HR 0 b8-9"
     at: {dsp: 0x12}
     kind: condition
     before: "The numbers that an older DSP accepts weren't compared here."
-    now: "The DSP takes the battery type only with format number 0-4 or 8: App 0x0A-0x0D, 0x12, 0x14 and 0x15. With App 0x10 (number 5) the type becomes 0, and the DSP then has no low battery cut-off or warning of its own."
+    now: "The DSP takes the battery type only with format number 0-4 or 8: App 0x0A-0x0D, 0x12, 0x14 and 0x15. With App 0x10 (number 5) it stays at the type the DSP starts with, 1 (lead-acid), whatever HR 0 says."
     client: true
     proof: emulated
-    evidence: "exp_fmt.py: HR 0 bits 8-9 = 2 written in App 0x12 (DSP xx12), its frames into the parser with every format number 0-9. App numbers read in the frame builder of each App."
+    evidence: "exp_fmt.py: HR 0 bits 8-9 = 2 written in App 0x12 (DSP xx12), its frames into the parser with every format number 0-9. App numbers read in the frame builder of each App. An earlier run gave type 0: the emulator cleared the high byte where the CPU keeps it."
   - reg: "HR 110 b2"
     at: 0x0C
     kind: side effect

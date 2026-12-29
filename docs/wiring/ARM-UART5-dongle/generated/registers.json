@@ -13506,8 +13506,8 @@
          "warn": "Changing the battery type also resets the charge voltage, the battery capacity and the AC charging mode."
         },
         {
-         "when": "the DSP is 0x08",
-         "changes": "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+         "when": "App 0x07 runs with DSP 0x07 or 0x08",
+         "changes": "the DSP keeps treating the battery as lead-acid, whatever is written: the low battery cut-off and warning voltages fall under load"
         },
         {
          "when": "the battery type changes",
@@ -13679,8 +13679,8 @@
          "warn": "Changing the battery type also resets the charge voltage, the battery capacity and the AC charging mode."
         },
         {
-         "when": "the DSP is 0x08",
-         "changes": "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+         "when": "App 0x07 runs with DSP 0x07 or 0x08",
+         "changes": "the DSP keeps treating the battery as lead-acid, whatever is written: the low battery cut-off and warning voltages fall under load"
         },
         {
          "when": "the battery type changes",
@@ -49245,7 +49245,7 @@
         },
         {
          "when": "the DSP is 0x11 or older",
-         "changes": "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+         "changes": "with App 0x12 or newer the DSP keeps treating the battery as lead-acid, whatever is written"
         },
         {
          "when": "the battery type changes",
@@ -49412,7 +49412,7 @@
         },
         {
          "when": "the DSP is 0x11 or older",
-         "changes": "whatever is written, the DSP takes the battery type as 0 and has no low battery cut-off or warning of its own; HR 100, 125 and 162-169 then do nothing there"
+         "changes": "with App 0x12 or newer the DSP keeps treating the battery as lead-acid, whatever is written"
         },
         {
          "when": "the battery type changes",
@@ -58124,7 +58124,7 @@
       },
       "kind": "condition",
       "before": "The numbers that an older DSP accepts weren't compared here.",
-      "now": "The DSP takes the battery type only with format number 0-5: App 0x0A-0x10. With App 0x12, 0x14 or 0x15 (number 8) the type becomes 0, with the same effect as at DSP 0x12.",
+      "now": "The DSP takes the battery type only with format number 0-5: App 0x0A-0x10. With App 0x12, 0x14 or 0x15 (number 8) it stays at the type the DSP starts with, 1 (lead-acid), whatever HR 0 says.",
       "client": true,
       "proof": "emulated"
      },
@@ -58135,7 +58135,7 @@
       },
       "kind": "condition",
       "before": "The numbers that an older DSP accepts weren't compared here.",
-      "now": "The DSP takes the battery type only with format number 0-4 or 8: App 0x0A-0x0D, 0x12, 0x14 and 0x15. With App 0x10 (number 5) the type becomes 0, and the DSP then has no low battery cut-off or warning of its own.",
+      "now": "The DSP takes the battery type only with format number 0-4 or 8: App 0x0A-0x0D, 0x12, 0x14 and 0x15. With App 0x10 (number 5) it stays at the type the DSP starts with, 1 (lead-acid), whatever HR 0 says.",
       "client": true,
       "proof": "emulated"
      },

@@ -80,6 +80,15 @@
          [ ctx_fimm16 = (fimm_lo3 << 13) | fimm_hi13; ] {
 --- a/data/languages/tms320c28x_more.sinc
 +++ b/data/languages/tms320c28x_more.sinc
+@@ -177,7 +177,7 @@
+ # (Spec writes only 8 bits of loc16, the other byte by address parity; we approximate
+ # with a 16-bit zero-extended store, which is fine for decompilation.)
+ # NB: the AR0/AR1-indexed byte forms are BYTE-ADDRESSED (see below) and are excluded here.
+-:MOVB loc16, AX^".LSB"  is rpt_phase=1 & op_hi7=0x1E & AX & loc_mode5!=0b10010 & loc_mode5!=0b10011 & loc16  { loc16 = AX & 0xFF; }
++:MOVB loc16, AX^".LSB"  is rpt_phase=1 & op_hi7=0x1E & AX & loc_mode5!=0b10010 & loc_mode5!=0b10011 & loc16  { loc16 = (loc16 & 0xFF00) | (AX & 0xFF); }
+ # Byte-addressed store counterparts of the MOVB AX.LSB,*+XARn[ARm] loads above: effective byte
+ # addr = (XARn<<1)+ARm, byte lane = ARm&1. A whole-word store would clobber the adjacent packed
+ # byte, so read-modify-write only the target lane (fatal otherwise for a byte-packed array such
 @@ -312,7 +312,7 @@
      # V and OVC are documented as unaffected. N/Z reflect the FINAL ACC (both branches).
      $(C) = !(num < den);
