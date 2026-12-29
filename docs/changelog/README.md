@@ -6,5 +6,6 @@ What each firmware version changed, read from the factory images, with the chang
 
 | model | steps | changes | silent |
 |---|---|---|---|
+| [12000XP](12000xp.md) | 10 | 161 | 130 |
 | [6000XP](6000xp.md) | 1 | 11 | 8 |
 | [18kPV](18kpv.md) | 1 | 7 | 0 |

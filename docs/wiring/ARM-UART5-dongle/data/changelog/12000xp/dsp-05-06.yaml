@@ -1,0 +1,83 @@
+# lux1111_CEAA-xx05_vE_241219 -> lux1148_CEAA-xx06_vE_250221: 12 differences judged. Fields: docs/82.
+- at: 0x06
+  cpu: dsp
+  area: off-grid
+  what: At 60 Hz the fast change from off-grid to bypass gets a valid switching moment. The unit makes this change when a fault shuts its power stages off
+    while it runs off-grid and the grid can carry the load.
+  before: The switching point for 60 Hz was calculated as a negative position that the wave never reaches, so the change could hang and the output could
+    stay off. 50 Hz was not affected.
+  who: 60 Hz users who run off-grid with the grid connected. A change to the generator used another, correct time.
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '92984 -> 92984, order 14, requested in 98233. Run at five wave positions: 05 gives an unreachable position at 60 Hz except at wave position
+    0; 06 gives valid ones. 50 Hz gives the same in both.'
+  open: What ends the hang in 0x05 was not traced; only the switching position was run.
+- at: 0x06
+  cpu: dsp
+  area: battery
+  what: On grid the fast control loop holds the battery discharge limit again.
+  before: In 0x05 the cap was calculated and thrown away, so it stayed at 95.00 A on the battery-side bus.
+  who: On-grid users with a discharge limit.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '96e2d -> 96e37. Run with discharge limits of 50, 100 and 200 A: 05 never writes the cap, 06 stores 8.33, 16.66 and 33.33 A.'
+- at: 0x06
+  cpu: dsp
+  area: protection
+  what: The over-temperature warning of the second temperature sensor (IR 66, the motherboard, T2 on the screen) starts above 95.0 C. The stop above 105.0
+    C did not change.
+  before: It started above 90.0 C.
+  who: Users in hot places or under high load.
+  registers:
+  - IR 66
+  - IR 62 b13
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '97f6c -> 97f77. Both run: at 91.0 C only 05 warns, at 96.0 C both; the warning clears under 85.0 C.'
+- at: 0x06
+  cpu: dsp
+  area: pv
+  what: The gain of the solar current regulators is back at 70.
+  before: 0x05 had raised it to 100.
+  who: Anyone with solar; calmer solar current.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '9d2bd -> 9d2db: two constants 100 to 70.'
+- at: 0x06
+  cpu: dsp
+  area: other
+  what: In standby an old wish to change into another state is cleared in every pass.
+  before: The old wish could stay and act later.
+  who: Everyone; seen only in rare start cases.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '943d0 -> 943d6: the high byte of the state word is cleared first. Read only.'
+  open: No case with a visible effect was found.
+- at: 0x06
+  cpu: dsp
+  area: modbus
+  what: The DSP counts how often a fault appeared since the start and sends the count with the diagnosis words.
+  before: No such counter.
+  who: Only people who read the diagnosis registers.
+  registers:
+  - IR 604
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '9ae58 -> 9a4cf: new counter ae44. Read only.'
+  open: IR 604 comes from its place in the diagnosis table. The count is not kept over a restart.
+- at: 0x06
+  cpu: dsp
+  area: update
+  what: The DSP reports version 6.
+  before: It reported version 5.
+  who: Everyone, on the version display.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '92110 -> 92110, 938f0 -> 938f6: constant 5 to 6.'

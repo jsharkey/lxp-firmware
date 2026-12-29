@@ -1,0 +1,249 @@
+# lux1376_CEAA-xx08_vE_260128 -> CEAA-xx09_vE_260113: 443 differences judged. Fields: docs/82.
+- at: 0x09
+  cpu: dsp
+  area: update
+  what: The DSP now waits for one more group of settings from the App before it leaves standby. Only App 0x07 sends that group; App 0x03 to 0x06 do not.
+  before: It started as soon as the first nine groups had arrived.
+  who: 'Anyone who updates only the DSP: together with App 0x06 or older the inverter stays in standby. Update the App to 0x07 first.'
+  registers:
+  - IR 90 b9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x98e82 -> 0x986fe: IR 90 bit 9 needs groups 0 to 9 instead of 0 to 8. The state task 0x95ad5, protection task 0x9adac and battery task 0x9cd04
+    wait for that bit. The settings frames of every App were run into this DSP: the bit comes with App 0x07 and never with 0x03 to 0x06; DSP 0x08 sets it
+    with 0x05, 0x06 and 0x07.'
+  open: What the screen shows in this case was not looked at.
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: 'HR 176, the maximum grid input power, now limits charging from the grid: grid charging gets at most this unit''s share of HR 176, less the load,
+    and never more than the rated 12 kW. With HR 176 at 0 there is no grid charging at all.'
+  before: Grid charging was limited only by fixed figures (12 kW, and 24 kW together with the load); HR 176 had no effect in the DSP.
+  who: 'Owners who set HR 176 because of a small breaker or service: charging is now held back when the load is high. Check that it is not 0 or too low
+    if grid charging stops after the update. App 0x07 sets the value back to 24.0 kW when it is installed.'
+  registers:
+  - HR 176
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x99bfb -> 0x9a32e (limit), 0x968d0 -> 0x96e38 (share per unit). Run in both images: HR 176 = 5.0 kW allows 5 kW of charging, 2 kW with 3 kW
+    of load; 10.0 kW allows 10 and 7 kW; 0 allows none; the old image allows 12 kW in all these cases.'
+  open: Only charging is held back; the load itself still passes through. The share in a parallel set was read, not run.
+- at: 0x09
+  cpu: dsp
+  area: battery
+  what: 'How far an empty battery must recover before the inverter uses it again is now adjustable: HR 254 is the voltage margin (0.1 V steps, default 3.0
+    V) and HR 253 the state-of-charge margin (default 10 %). They apply to the low-battery warning, the off-grid cut-off and the on-grid end of discharge.'
+  before: 'The margins were fixed: 2.00 V above the limit for the warning, 3.00 V above it for the cut-off and the on-grid end, 10 % for state of charge.
+    After a cut-off the battery also had to reach at least 48.00 V; that floor is gone.'
+  who: 'Owners whose battery hovers around the cut-off, and clients that write HR 253/254: this DSP version is the first that acts on them. With default
+    settings the warning clears 1.0 V later than before, and a battery with a cut-off under 45 V may restart below 48 V.'
+  registers:
+  - HR 253
+  - HR 254
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0x93dd9 -> 0x96133, defaults 0x9a3ce -> 0x99731, new receiver 0x9b68b. Voltage part run in both images: a 42.0 V cut-off clears above 45.0
+    V with HR 254 = 3.0 V and above 47.0 V with 5.0 V, the old image waits for 48.0 V; a 44.0 V warning clears above 47.0 V instead of 46.0 V. The state-of-charge
+    part was read, not run.'
+  open: Under load the limits themselves are lowered, and the margin then counts from the lowered limit.
+- at: 0x09
+  cpu: dsp
+  area: battery
+  what: In the AC First time window (IR 94 bit 4) the battery is now charged with at most about 50 W on this path, unless the App also allows charging from
+    PV (IR 94 bit 6). Surplus PV power is then no longer put into the battery during the window.
+  before: Surplus PV power charged the battery in the window in any case.
+  who: 'Owners of AC First windows with PV: less or no charging from PV in the window unless charging is allowed there.'
+  registers:
+  - IR 94
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x96ba0 -> 0x9740a, run in both images: with bit 4 alone and 4000 W of surplus the command is 4050 W of charging in the old image and 50 W
+    in the new one; with bit 6 also set it is 4050 W in both.'
+  open: The meaning of bits 4 and 6 of IR 94 comes from the register map.
+- at: 0x09
+  cpu: dsp
+  area: parallel
+  what: DSP and App now exchange settings under format number 3, with a new group (HR 253, 254 and 176 among them). The DSP shares settings with other parallel
+    units only if its own App uses 3 too, and it takes the battery type and brand only from units that send 3.
+  before: Number 2, without that group.
+  who: 'Owners of parallel units: units on App 0x05/0x06 with DSP 0x07/0x08 still share their ordinary settings with updated ones, but not battery type
+    and brand, so set those on each unit.'
+  registers:
+  - HR 112
+  - HR 0 b8-14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'The number test in 0x92ee3, 0x933a2, 0x96d07, 0x9bc2d and 13 group receivers and their partners in the new image; new receiver 0x9b68b. The
+    receivers of DSP 0x06 to 0x09 were run with messages that carry numbers 0 to 3: with its own App at 3, DSP 0x09 takes the type only with 3 and the other
+    settings always; with its App at 1 or 2 it refuses everything.'
+  open: No run with two complete units.
+- at: 0x09
+  cpu: dsp
+  area: generator
+  what: The App, or another unit in a parallel set, can now forbid the inverter to use the generator. While forbidden, the inverter does not connect its
+    power stage to the generator, and going off-grid on battery is allowed although a generator supply is there.
+  before: No such command; a good generator supply always counted.
+  who: 'Generator users with App 0x07: it sends this in the 2 minutes of warm-up, the 2 minutes of cool-down and the cool time HR 237. With an older App
+    nothing changes.'
+  registers:
+  - HR 237
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: '0x98dba -> 0x987d7, 0x9b036 -> 0x9a779, sharing in 0x9500b -> 0x94359 and 0x936a3 -> 0x937ae: App command bit 3, shared request bit 2. App
+    0x07 sets the bit in 0801887c. Read in both images; not run together.'
+- at: 0x09
+  cpu: dsp
+  area: protection
+  what: The alarm for a lost App (E018) waits about 25 s instead of about 0.5 s while the App restarts after its own update.
+  before: Always 10 unanswered messages, about 0.5 s.
+  who: 'People who update the App from version 0x07 on: the inverter does not trip at once.'
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '0x98e82 -> 0x986fe: limit 500 instead of 10 while command bit 6 is set. App 0x07 sets that bit in 08028234 when its own update has ended and
+    the restart is due. Read in both images; not run.'
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: 'The inverter accounts for supplies whose two legs are 120 degrees apart (120/208 V): with that voltage chosen, the voltage over both legs is taken
+    as 1.73 times one leg. This matters only while one leg alone is present or used; otherwise the measured total counts, as before.'
+  before: Always 2 times one leg, which is right only for 120/240 V split phase.
+  who: 'Installations on a 208 V supply: the check of a grid or generator that shows only one leg now fits.'
+  registers:
+  - HR 90
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: Factor chosen in 0x9bdeb -> 0x9c87e; used in 0x95fb4 -> 0x95c76, 0x95c6f -> 0x95792, 0x9a9a2 -> 0x9c178, 0x94835 -> 0x950d3 and the fast grid
+    check in 0x90108 -> 0x9010b. Read in the decompiled code of both images and checked a second time independently; not run.
+  open: That codes 0 and 5 of the voltage choice stand for 208 V and 127 V comes from the register documentation, not from this code.
+- at: 0x09
+  cpu: dsp
+  area: off-grid
+  what: 'In the off-grid states the apparent power is the largest of three figures, per leg and in total: output voltage times output current, inverter
+    voltage times inverter current, and the real power.'
+  before: It was only output voltage times output current of each leg, so it could be lower than the real power.
+  who: Readers of the off-grid apparent power, and the overload logic that uses it.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x9442e -> 0x93a8a. Read in the decompiled code of both images and checked a second time independently; not run.
+  open: Which overload decisions shift because of it was not measured.
+- at: 0x09
+  cpu: dsp
+  area: parallel
+  what: Of the App's charge requests, only AC charge and generator charge (IR 94 bits 3 and 13) are now combined over all parallel units.
+  before: All request bits of all units were combined, so for example an off-grid or time-window request of one unit was seen as a request of the group.
+  who: Parallel systems whose units have different schedules.
+  registers:
+  - IR 94
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x9500b -> 0x94359. Read in the decompiled code of both images and checked a second time independently; not run.
+  open: Which decisions read the combined word was only partly followed.
+- at: 0x09
+  cpu: dsp
+  area: battery
+  what: The charge current that the DSP reports to the App as available is now the full limit. It drops to 0 only for lead-acid batteries, after the battery
+    has been within 1 V of its target and the current has tapered below about 5 A for a while, and it comes back when the voltage falls 2 V below the target.
+  before: For every battery type, as soon as the battery was within 1 V of the target the report changed to the current that was really flowing, or to 0
+    when it was small.
+  who: 'The App, and whatever uses this figure there: with lithium batteries it no longer sags near full charge.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x9ba04 -> 0x9ab59, thresholds checked on the instructions.
+  open: What the App does with the figure was not followed. The 5 A assumes the 0.1 A scale known for this value.
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: 'With Generator Boost on, while the generator is connected, the most negative value of the export limit now moves gradually between -100 W and 0:
+    down while power flows out to the generator and up while it is drawn.'
+  before: The lower end was always -100 W.
+  who: 'Sites that use Generator Boost (HR 179): a slightly different power flow around zero.'
+  registers:
+  - HR 179
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x97eee -> 0x980a1. Read in the decompiled code of both images and checked a second time independently; not run. The old version also stopped
+    export for two status bits that no code sets, so dropping that test changes nothing.
+  open: The step rate in seconds was not worked out.
+- at: 0x09
+  cpu: dsp
+  area: battery
+  what: 'While AC charging is active, the battery power command changes five times more slowly: 0.1 A per 5 control runs, counted on the 400 V side of the
+    battery converter (about 40 W).'
+  before: 0.2 A per 2 runs. Without AC charging it stays at up to 2 A per run upward.
+  who: 'Hard to see from outside: charging from grid or generator ramps up and down more slowly.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x98b5d -> 0x99687, condition checked on the instructions.
+  open: How long one run takes was not measured.
+- at: 0x09
+  cpu: dsp
+  area: modbus
+  what: 'The DSP sends the App more: insulation resistance, the result bits of the output relay check, the high byte of the shared state of charge, and
+    a new message for the extended settings. The App can send one more command byte.'
+  before: None of these were sent; the message set was marked version 2, now 3.
+  who: People who read the wire between DSP and App, and the App itself; new App screens or registers can build on it.
+  registers:
+  - IR 579
+  - IR 594
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '0x92110 (sender: message 1 longer by 4 bytes, message 7 by 1, message 15 new), 0x96f9b -> 0x968b3 (header), 0x9e22a -> 0x9da5e and 0x9e354
+    -> 0x9e117 (receiver), 0x980e4 -> 0x97a94 (relay check bits). Read in the decompiled code of both images and checked a second time independently; not
+    run.'
+  open: IR 594 bits 6 and 7 tell that the voltages on both sides of a closed grid or generator relay differ; this was only read.
+- at: 0x09
+  cpu: dsp
+  area: battery
+  what: 'The fast control of the battery converter is tuned differently: the slow (integral) part of three limiter loops corrects twice as fast, the bus-overvoltage
+    limiter is always active, the battery voltage loop may always ask for a small discharge, and the converter restarts from zero when a limiter takes over
+    at a zero crossing.'
+  before: Slower correction, the bus limiter was off while a bus fault was flagged, and the voltage loop was capped at zero while no PV input was ready.
+    The trip limits and default gains are unchanged.
+  who: Not directly visible; it affects how smoothly the battery current follows sudden load or PV changes.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: The fast interrupt 0x90108 with its helpers against the merged 0x9010b, read in full side by side. Read in the decompiled code of both images
+    and checked a second time independently; not run.
+  open: The effect in amps or milliseconds was not simulated.
+- at: 0x09
+  cpu: dsp
+  area: protection
+  what: 'The DSP has places for four more messages: fault E016 and warnings W021, W022 and W024. Nothing in this version can raise them yet.'
+  before: No code for these four.
+  who: Nobody for now; a later version may use them.
+  registers:
+  - IR 60-63
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x98a90 -> 0x9752b; every write to the flags behind them was searched for in the new image and only clears them.
+- at: 0x09
+  cpu: dsp
+  area: other
+  what: 'The service text port shows other values: the effective value and average of one more measuring channel, probably leakage current, more fields
+    on the status page, and a changed diagnosis page. A few channels of the built-in waveform recorder show scaled values instead of raw ones, and more
+    control gains can be tuned from the port.'
+  before: The channel was not measured, and the pages had fewer or other fields.
+  who: Only service staff on the DSP's text port.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Pages 0x9394e -> 0x95fa4 and 0x95754 -> 0x99fc5, measurement 0x98c29 -> 0x98458, recorder table 0x9fbe8 -> 0x9fa30 (100 channels compared one
+    by one; 34, 35, 45, 54, 55 and 77 differ), gain setters from 0x9508a on. Read in the decompiled code of both images and checked a second time independently;
+    not run.
+  open: That the channel is the leakage sensor is inferred from its use beside the insulation values.

@@ -1,0 +1,189 @@
+# lux1148_CEAA-xx06_vE_250221 -> lux1186_CEAA-xx07_vE_250325: 103 differences judged. Fields: docs/82.
+- at: 0x07
+  cpu: dsp
+  area: update
+  what: 'The DSP starts only if the App sends a valid model code (HR 19: 54 or 2102) with the settings. App 0x05 and newer send it; App 0x03 and 0x04 send
+    0.'
+  before: The settings alone were enough.
+  who: 'Anyone who updates only the DSP: with App 0x03 or 0x04 the inverter stays in standby. Update the App first.'
+  registers:
+  - HR 19
+  - IR 90 b9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '92edd -> 92ee2 reads one more word, new 9da5a checks it, 98daa -> 98f72 needs it for IR 90 bit 9 (all settings received), which the state task
+    waits for. The settings frames of every App were run into this DSP: the bit comes with App 0x05, 0x06 and 0x07 and never with 0x03 and 0x04; DSP 0x06
+    sets it with all five.'
+- at: 0x07
+  cpu: dsp
+  area: battery
+  what: The DSP takes the battery type (HR 0 bits 8-9) only when the settings carry format number 0, 1 or 2. App 0x07 sends number 3; with it the DSP stays
+    at the type it starts with, lead-acid, whatever is set.
+  before: The type was taken with every format number.
+  who: 'Anyone who runs App 0x07 with this DSP: with a lithium battery the DSP lets the voltage fall further under load before it stops. App 0x07 needs
+    DSP 0x09.'
+  registers:
+  - HR 0 b8-9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '92edd -> 92ee2, 9c6c8 -> 9bc08, start value 9a338. The start routine and then the frames of App 0x05, 0x06 and 0x07 with battery type 2 were
+    run: the type is 2, 2 and 1. DSP 0x06 takes the type from every App.'
+- at: 0x07
+  cpu: dsp
+  area: parallel
+  what: The DSP shares settings with other parallel units only when its own App uses format number 2, and it takes the battery type and brand only from
+    units that send number 2 too. Other settings are still shared with units on older versions.
+  before: Any number was accepted, so another unit could overwrite the battery type and brand, for example after an update.
+  who: Owners of parallel units. DSP 0x07 needs App 0x05 or 0x06 for it. A unit still on DSP 0x03 to 0x06 can have its battery type and brand changed by
+    an updated one, not the other way round.
+  registers:
+  - HR 0 b8-14
+  - HR 112
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 92110 -> 92110 announces 2; 93367 -> 933a1, 96a75 -> 96b10, 9c6c8 -> 9bc08 and 13 more store functions test for 2 instead of 1. The receiver
+    of DSP 0x06 to 0x09 was run with messages that carry numbers 0 to 3. No run with two complete units.
+- at: 0x07
+  cpu: dsp
+  area: protection
+  what: 'The larger power classes may give more power off-grid: the output limit is 128 % for code 7 at 240 V, 118 % for code 5 at 230 V and 115 % for code
+    4. For these units the 110 % and 150 % limits apply to the battery power instead of the output load. The code for "why off-grid ended" has a new overload
+    reason, 6.'
+  before: 'All units: 110 % and 150 % of the output load.'
+  who: Off-grid owners of units with power class 4, 5 or 7.
+  registers:
+  - HR 0
+  - IR 22
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '96f74 -> 96525, 95583 -> 955cf. Run for six class and voltage pairs: trips above the named limits after 500 passes, above 150 % after 250;
+    other units keep 110 and 150 % of the output load. The new reason shows as 0x6060 in IR 22.'
+  open: 100 % is 12 kW, less when the unit is derated. 500 passes are 8 to 10 s if one pass is one mains cycle.
+- at: 0x07
+  cpu: dsp
+  area: generator
+  what: Only the App decides about charging from the generator.
+  before: On units whose grid code (HR 0 bits 0-4) is not 1, the DSP started it by itself when the battery was low and ignored the start request of the
+    App; a battery flag could end it.
+  who: Generator owners whose grid code is not 1.
+  registers:
+  - HR 0
+  - IR 14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '9b54f -> 9db09. Both run for the start: with grid code 2, 06 starts only on the battery flag, 07 only on the request; with code 1 both start
+    on the request. The end condition was read only.'
+- at: 0x07
+  cpu: dsp
+  area: protection
+  what: For power class 7 at 240 V the first temperature sensor (IR 65, the I/O board, T1 on the screen) warns and stops above 75.0 C and clears under 70.0
+    C.
+  before: 'All units: warning above 87.0 C, stop above 95.0 C, clear under 85.0 C. The other units keep these.'
+  who: Owners of the 15 kW variant. DSP 0x08 changes the limits for all units.
+  registers:
+  - HR 0 b5-7
+  - IR 65
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '97f77 -> 97a39. Run: warning and stop at 76.0 C, still on at 84.5 C, off at 69.5 C for class 7 at 240 V; the other units as before.'
+- at: 0x07
+  cpu: dsp
+  area: grid
+  what: 'The power class in HR 0 (bits 5-7) sets the largest export: 12.6, 14, 12 or 15 kW for codes 4 to 7. The export also stays under 60 A, so code 7
+    gets 14.4 kW at 240 V. The rated power stays 12 kW.'
+  before: 12 kW for all units.
+  who: Owners of the 14 and 15 kW variants.
+  registers:
+  - HR 0
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '9bd00 -> 9becb, 984c4 -> 9868c. Run at 230, 240 and 250 V: code 5 13.8/14.0/14.0 kW, code 7 13.8/14.4/15.0 kW, 06 always 12.0 kW.'
+- at: 0x07
+  cpu: dsp
+  area: battery
+  what: Off-grid and in bypass the cap on the battery discharge is 26 kW again for the 12 kW unit (upper bound 30 kW).
+  before: 20 kW.
+  who: Off-grid users with short overloads.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '96e37 -> 97026: bound 20 to 30 kW, the sum is 2 x rated + 2 kW.'
+  open: The doubling is read from the instructions; the emulator ignores that step.
+- at: 0x07
+  cpu: dsp
+  area: grid
+  what: 'When the unit starts from bypass, the main bus counts as ready 50 V below the needed value. If the needed bus is under 213 V while an AC leg has
+    voltage (split phase), it must now reach twice that value: 300 V instead of 170 V for a needed 200 V.'
+  before: 30 V below the needed value in all cases.
+  who: Units that go from bypass to on grid.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '994ee -> 98148. Both run over the bus voltage: needed 200 V gives 170 V, now 150 V, or 300 V with an AC leg present; needed 340 V gives 310
+    V, now 290 V.'
+  open: No test of a real start.
+- at: 0x07
+  cpu: dsp
+  area: off-grid
+  what: The balancer that keeps the two halves of the main bus equal now runs whenever the battery converter runs, also on grid, and while the unit starts
+    from bypass. Its current limit is two thirds of the old one, and much lower during that start.
+  before: It ran only while the inverter fed the output off-grid.
+  who: Everyone; helps with unequal loads on the two legs and at the change from bypass to on grid.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '90108 -> 91505, 91914, 9ed54: limit 6000 to 4000, 500 during the start from bypass. 91a8e -> 91eb9 closes one fixed relay output instead of
+    one of two. Read only.'
+  open: Which relay GPIO26 drives is not known.
+- at: 0x07
+  cpu: dsp
+  area: pv
+  what: With HR 20 = 0 the solar voltage setpoint stays at least 50.0 V below the open-circuit voltage.
+  before: 20.0 V.
+  who: Users with HR 20 = 0.
+  registers:
+  - HR 20
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '96bb7 -> 96da4. Both run at 400.0 V open circuit: 380.0 V, now 350.0 V.'
+- at: 0x07
+  cpu: dsp
+  area: parallel
+  what: The check of the phase connection in a parallel three-phase system waits 50 passes before it takes its 16 samples.
+  before: It took 15 samples from the first pass, so a start-up reading could give a wrong phase.
+  who: Owners of three-phase parallel systems.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '95753 -> 957ac: samples at counts 50 to 65 instead of 1 to 15. Read only.'
+- at: 0x07
+  cpu: dsp
+  area: pv
+  what: 'A second hardware type is supported: bus setpoint and solar overvoltage limit 500.0 V, bus trip 520.0 V, and other scales for the solar and bus
+    voltage measurement.'
+  before: Fixed 480.0 V limits and 495.0 V trip. The other units keep these.
+  who: Owners of units that report hardware type 2.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 9dded -> 9bf74 sets the limits; used in 90108, 90e47, 94a36, 97d56, 98148, 99765, 9d26c and 9e321. 9bf74 was run for hardware types 0, 1 and
+    2; the type comes with the settings and does not depend on the power class in HR 0. The places that use the limits were only read.
+  open: Which units have this hardware is not known here.
+- at: 0x07
+  cpu: dsp
+  area: update
+  what: The DSP reports version 7.
+  before: It reported version 6.
+  who: Everyone, on the version display.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '92110 -> 92110, 938f6 -> 9393f: constant 6 to 7.'

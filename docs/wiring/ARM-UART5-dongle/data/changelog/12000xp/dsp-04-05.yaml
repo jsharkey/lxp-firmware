@@ -1,0 +1,109 @@
+# eg40137_CEAA-xx04_vE_241204 -> lux1111_CEAA-xx05_vE_241219: 48 differences judged. Fields: docs/82.
+- at: 0x05
+  cpu: dsp
+  area: battery
+  what: 'On grid the calculated cap on the battery discharge is thrown away: the fast control loop keeps the start value of 95.00 A on the battery-side
+    bus and does not hold the discharge limit. Only the slower power command still respects the limit.'
+  before: The cap from the discharge limit was stored and used.
+  who: 'On-grid users with a discharge limit from the battery or the settings, on version 0x05 only: DSP 0x06 corrects it.'
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '97721 -> 96e2d. Run with discharge limits of 50, 100 and 200 A: 04 stores 8.33, 16.66 and 33.33 A, 05 never writes the variable.'
+  open: How far the battery current could pass the limit for a short time was not tested. Corrected in version 0x06.
+- at: 0x05
+  cpu: dsp
+  area: battery
+  what: 'Two caps on the battery discharge replace one: one for running on grid, one for all other states. Off-grid the cap is now 2 x rated power + 2 kW
+    but at most 20 kW, so 20 kW for the 12 kW unit. The same cap holds off-grid from solar and in bypass.'
+  before: Off-grid from the battery the cap was 26 kW for the 12 kW unit. In the other states it followed the discharge limit, at most rated power.
+  who: Off-grid users with short overloads; users in bypass. DSP 0x07 allows 26 kW again.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '97721 and 9bcdd -> 96e2d and 9d20e. 04 was run: 26 kW in state 0x40, discharge limit or 12 kW in 0x10 and 0x11. The 05 value is read from the
+    instructions; the emulator ignores the doubling step.'
+- at: 0x05
+  cpu: dsp
+  area: protection
+  what: The overload check "main bus too low for the output voltage" runs only off-grid from the battery.
+  before: It also ran off-grid from solar alone, where a passing cloud could start the overload lockout.
+  who: Users who run off-grid without a battery.
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '96e2f -> 96f69. Both run with a 300.0 V bus and 240.0 V output: 04 trips after 5 passes off-grid from battery and from solar, 05 only from
+    battery.'
+  open: The cloud example is an inference.
+- at: 0x05
+  cpu: dsp
+  area: pv
+  what: The solar control got a second regulator that reduces solar power when the main bus is more than 10.0 V over its solar setpoint, protection against
+    winding up, and higher gains.
+  before: One bus regulator with half the integral gain; solar voltage gain 100 instead of 200, current gain 70 instead of 100.
+  who: Anyone with solar, when load drops suddenly.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '90eef -> 90ab2, 91db9 -> 91eaf, 9d632 -> 9d2bd: new regulator, flag b08f, gain constants. Read only.'
+  open: The aim, less overshoot of the bus, is inferred. The current gain went back to 70 in 0x06.
+- at: 0x05
+  cpu: dsp
+  area: battery
+  what: While the charge-voltage limiter holds the battery converter back, the two bus voltage regulators no longer wind up in the wrong direction, so the
+    converter leaves the limit faster. The extra charging that pulls down a too high bus may reach 2.00 A instead of 1.00 A in that case; when the charge
+    current cap is what holds, it is still the cap plus 1.00 A.
+  before: The regulators kept integrating while the limiter was active, and the extra charging stopped at 1.00 A.
+  who: Off-grid users, at sudden load changes with a nearly full battery.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 90835 -> 9083a, 9089d -> 908b1, 907fd -> 907fd, new flag b1b1. Read only.
+  open: The currents are on the battery-side bus, not at the battery terminals.
+- at: 0x05
+  cpu: dsp
+  area: grid
+  what: The pause of the export when solar voltage appears now looks at whether that string is already running, and remembers the string state in every
+    pass.
+  before: Two "already running" memories were read but never written, so each new solar voltage started the pause of 100 passes.
+  who: On-grid users who export.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '99539 -> 98305: aae8/aae9 are never written in 04; b111 is written in every pass in 05. Read only.'
+  open: The pause is about 1.7 s at 60 Hz if one pass is one mains cycle.
+- at: 0x05
+  cpu: dsp
+  area: parallel
+  what: In parallel operation the group orders its outputs off after 5 checks in a row instead of 10 when a unit wants to stop.
+  before: 10 checks in a row.
+  who: Owners of several units in parallel.
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: '93b48 -> 93b48: ad14 is 5 instead of 10; used in 99d50. A single unit uses 1 in both.'
+  open: The time between two checks was not measured.
+- at: 0x05
+  cpu: dsp
+  area: parallel
+  what: With more than one unit off-grid, the output stage scales its duty with the lower of the measured bus voltage and the bus voltage needed for the
+    output, not with the measured bus alone.
+  before: It always used the measured bus voltage.
+  who: Owners of several units in parallel off-grid (HR 112 not 0).
+  registers:
+  - HR 112
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 9de27 -> 9d249; the limits 280.0 to 480.0 V stayed. Read only.
+  open: Probably for better load sharing. DSP 0x08 goes back to the measured voltage alone.
+- at: 0x05
+  cpu: dsp
+  area: update
+  what: The DSP reports version 5.
+  before: It reported version 4.
+  who: Everyone, on the version display.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '92110 -> 92110, 938f0 -> 938f0: constant 4 to 5.'

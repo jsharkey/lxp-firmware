@@ -1,0 +1,335 @@
+# lux1110_ceaa-04xx_vE_app_241219 -> lux1185_ceaa-05xx_vE_250325: 562 differences judged. Fields: docs/82.
+- at: 0x05
+  cpu: arm
+  area: parallel
+  what: App and DSP now exchange settings under format number 2, and the App sends the battery type and brand (HR 0 bits 8-15) with that number. Together
+    with DSP 0x07 the battery type and brand of a parallel unit are taken over only from units with the same number.
+  before: The number was 1. HR 0 bit 15 was cleared in the copy for other units, and older units could overwrite the battery type and brand.
+  who: 'Owners with several units in parallel. It works only as a pair: with App 0x05 and DSP 0x06 or older the unit runs, but doesn''t share settings with
+    the others. Units with App 0x04 and DSP 0x06 still share their other settings with updated units.'
+  registers:
+  - HR 0 b8-15
+  - HR 112
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Number in the DSP frame 0x0801EB8C -> 0x08024DFC (block 0, byte 10: 1 to 2; byte 3 is new); the App''s receivers 0x0801D7D0-0x0801DE98 -> 0x08023A40-0x08024108
+    test for 2 in place of 1, apply step 0x0801D724 -> 0x08023980 (read). The App''s own frames were run into the DSPs 0x03 to 0x09, and messages of other
+    units with numbers 0 to 3 into the DSPs 0x06 to 0x09. No run with two complete units.'
+- at: 0x05
+  cpu: arm
+  area: other
+  what: 'The device type (HR 19) is now a stored setting with two possible values, 54 and 2102, and it is sent to the DSP. DSP 0x07 and newer start only
+    when they get one of the two. A write takes a code, not the value: 0 gives 54 and 4 gives 2102, while writing 54 is refused. A wrong stored value goes
+    back to 54 at start-up.'
+  before: HR 19 always read 54, but the App sent the DSP a 0 in its place. A write was accepted and ignored.
+  who: 'Everyone who updates the DSP to 0x07 or newer: this App (or a newer one) must be on the unit first. Clients that recognise the model by HR 19 can
+    now read 54 or 2102.'
+  registers:
+  - HR 19
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Every value 0-65535 written on both images. Check 0x0801319A, start-up check 0x08013230, default 0x0801283E, write handler 0x08013A90 -> 0x08033BB4,
+    settings frame 0x0801EB8C -> 0x08024DFC (block 3, bytes 0x16-0x17). Frames of all Apps run into all DSPs: App 0x03 and 0x04 send 0, 0x05 to 0x07 send
+    54.'
+- at: 0x05
+  cpu: arm
+  area: battery
+  what: 'Battery brand 19 (Beta on the 12000XP screen) uses a new RS485 protocol: 69 registers from address 0x30, with a two-byte length. The battery''s
+    own permission bits now decide whether it may charge and discharge.'
+  before: 26 registers from address 0 were read, with other scales, and the App worked out charge and discharge permission from the alarm and protection
+    words.
+  who: Owners with battery brand 19 on RS485. A battery that worked with App 04 doesn't work with 05 unless it also speaks the new protocol, and the other
+    way round.
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Poll 0x0801F970 -> 0x0802ACA0, receiver 0x08035212 -> 0x08028096, parser 0x08033288 -> 0x080262C6. Both images run with a made-up battery:
+    04 asks for register 0, count 26; 05 for register 0x30, count 69; neither accepts the other''s answer.'
+  open: Not tried with a real battery.
+- at: 0x05
+  cpu: arm
+  area: battery
+  what: The on-grid cut-off, the off-grid cut-off and the low-battery warning SOC can be set up to 100 %.
+  before: The highest value was 90 %.
+  who: Owners, on the screen and over Modbus. The on-grid cut-off at 100 % keeps the battery full while the grid is there. After going back to App 0x04
+    an on-grid cut-off above 90 % becomes 15 %.
+  registers:
+  - HR 105
+  - HR 125
+  - HR 164
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'HR 105, HR 164 and HR 125 set to 100 on both images: refused by 04, accepted by 05. Write handler 0x08013A90 -> 0x08033BB4, start-up check
+    0x08016F58 -> 0x080132A0, screen items 0x0805E110 -> 0x08009D00, 0x0805E1A4 -> 0x08009D94, 0x0805E224 -> 0x08009E14 (read only).'
+- at: 0x05
+  cpu: arm
+  area: other
+  what: A normal factory reset now keeps the offline timeout (HR 229), its enable and force-standby bits (HR 226 bits 5 and 6), the device type (HR 19)
+    and HR 225. They are reset only in the factory test mode.
+  before: A factory reset set HR 229 back to 360 and HR 226 bits 5-6 to 0. HR 19 and HR 225 weren't settings yet.
+  who: Owners and installers after a factory reset. A unit that goes to standby without a connection keeps doing so.
+  registers:
+  - HR 11
+  - HR 19
+  - HR 225
+  - HR 226 b5
+  - HR 226 b6
+  - HR 229
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Defaults 0x08016A30 -> 0x08012CCC and 0x08012CAE. Settings changed and a factory reset sent through HR 11 on both images; HR 19 and the test-mode
+    condition were read only. HR 17 goes to 0 in both.
+- at: 0x05
+  cpu: arm
+  area: battery
+  what: Battery brand 19 also works over CAN with the standard protocol, and its battery firmware can be updated through the inverter.
+  before: Over CAN nothing was read from a brand 19 battery (SOC stayed 0), and its update files were refused.
+  who: Owners with battery brand 19.
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'CAN receive 0x08018430 -> 0x080205D4, 0x08018C5C -> 0x08020E40; send and battery tasks 0x08038C20 -> 0x0802A2F8, 0x08038F28 -> 0x0802A63A.
+    Both images run with the same CAN frames: SOC, voltage, current, cells and temperatures stay 0 on 04 and are filled on 05 as for brand 6. Update file
+    check 0x08032190 -> 0x0801547C (read only).'
+- at: 0x05
+  cpu: arm
+  area: other
+  what: When the grid import is above 100 % of 12 kW, fans 4 and 5 run at 100 %, whatever fan speed limit is set. This is now also checked in the PV on-grid
+    state. The speeds that follow load and charging still keep to the limits.
+  before: High import drove fans 1 and 2 instead, and only up to the user limit. The PV on-grid state wasn't included.
+  who: 'Owners who limited the fan speed: at high grid import fans 4 and 5 now run at full speed anyway.'
+  registers:
+  - HR 178
+  - HR 246
+  - HR 247
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Fan task 0x0800616C -> 0x08018518, run on both images with import, load and limits varied. Import just above 12 kW with limits of 50 %: 04
+    fans 1 and 2 at 50 %; 05 fans 4 and 5 at 100 %.'
+- at: 0x05
+  cpu: arm
+  area: protection
+  what: On units rated 12.6, 14 or 15 kW, the fans go to 100 % when the load passes 100 % of 12 kW and stay there until it is below 90 %.
+  before: There was no such rule, and these ratings weren't accepted.
+  who: Owners of units with rating code 4, 5 or 7.
+  registers:
+  - HR 0 b5-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Fan task 0x0800616C -> 0x08018518. Run with rating 5, a 13 kW load and limits of 50 %: fans 1, 2, 4 and 5 go to 100 %. The return below 90
+    % was read only.'
+  open: The rule is skipped in one of the PV charging states; why isn't clear.
+- at: 0x05
+  cpu: arm
+  area: grid
+  what: The grid rule in HR 0 bits 0-4 can now be 4 or 5 (5 is off-grid, 50 Hz). Rule 4 loads the same start values as rule 3.
+  before: Only 0-3 were accepted.
+  who: Installers who set the grid rule over Modbus.
+  registers:
+  - HR 0 b0-4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Check 0x08016E92 -> 0x0801313C and defaults by rule 0x080168A8 -> 0x08012B10. HR 0 written on both images: rules 4 and 5 refused by 04, accepted
+    by 05; rule 4 gives the HR 90/91 of rule 3. The name of rule 5 comes from the existing register notes.'
+  open: What rule 4 is called.
+- at: 0x05
+  cpu: arm
+  area: other
+  what: 'Three more power ratings are accepted in HR 0 bits 5-7: 4 (12.6 kW), 5 (14 kW) and 7 (15 kW). Limits for grid and generator power still use 12
+    kW.'
+  before: Only code 6 (12 kW) was accepted.
+  who: 'Units with another rating: DSP 0x07 and newer use the code for the largest export and the overload limits, DSP 0x08 also for the battery current.
+    A 12 kW unit sees no difference.'
+  registers:
+  - HR 0 b5-7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Check 0x08016E92 -> 0x0801313C, run through HR 0 on both images; rated power 0x08016518 -> 0x080126D0 (read only). The rating also counts in
+    the factory self-test 0x08035888 -> 0x0803BC7C and in the fan control 0x0800616C -> 0x08018518.
+- at: 0x05
+  cpu: arm
+  area: screen
+  what: The inverter can run with a separate serial display on the screen connector instead of its built-in LCD. At start-up it looks at pin PB14; if it
+    reads high at least 6 times out of 10, the LCD is not driven and the pins become a 19200 baud serial port on which the display sends the usual register
+    requests (functions 3, 4, 6 and 16). IR 125 bit 4 is 1 while the serial display is in use.
+  before: Only the built-in LCD was supported. IR 125 bit 4 was set by a clock write (HR 14).
+  who: Owners and installers of units built with the new display. Units with the LCD behave as before.
+  registers:
+  - IR 125 b4
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Pin check 0x0803E658, called from boot 0x0803E69A. Display task 0x0800EDCC. Serial port in software: 0x080112D6, 0x0801446C, 0x080145B4, 0x080145DA,
+    0x0801466C, 0x080148FA, and the interrupts 0x080149F4, 0x08014A3A, 0x08014ADA, which the vector table now points to (it pointed to the empty handler
+    before). Requests go through 0x08014FEC (was 0x08020140) with a channel number. The pin check was run: PB14 high sets the display flag, low clears it.'
+  open: Which hardware ships with this display. The serial port itself was read, not run.
+- at: 0x05
+  cpu: arm
+  area: modbus
+  what: The serial display and the dongle have different write rights. The display can't write the serial number (HR 2-6), HR 17, HR 18, HR 19 or HR 225,
+    and bits 0-3 of HR 11 (the resets) are ignored from it. HR 224, HR 255 and register 4172 can be written only by the display.
+  before: There was one kind of client with one set of rights. HR 224 and HR 255 weren't served.
+  who: Clients on the dongle port get exception 3 when they write HR 224 or HR 255. The rest concerns only the display.
+  registers:
+  - HR 2
+  - HR 3
+  - HR 4
+  - HR 5
+  - HR 6
+  - HR 11
+  - HR 17
+  - HR 18
+  - HR 19
+  - HR 224
+  - HR 225
+  - HR 255
+  - HR 4172
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Write handler 0x08013A90 -> 0x08033BB4, run as the dongle and as the display with HR 17, 18, 224, 225, 255, 4172 and 11. HR 2-6 and HR 19 were
+    read only.
+  open: What the two flags in register 4172 do.
+- at: 0x05
+  cpu: arm
+  area: update
+  what: The display's firmware can be updated through the inverter. Two new update file types are accepted, but only while the serial display is in use.
+  before: Four targets were known (App, two DSP types, battery). Any other file was refused.
+  who: Anyone who updates a unit with the serial display.
+  registers:
+  - IR 213
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: File check 0x08032190 -> 0x0801547C, target handling 0x08032A4E -> 0x08015E0C, 0x08032B08 -> 0x08015F20, 0x08032C28 -> 0x08016078 (two more
+    file marks), 0x080328C4 -> 0x08015C56.
+  open: What the two display file types are for (perhaps two display makes).
+- at: 0x05
+  cpu: arm
+  area: update
+  what: 'A repeated or skipped packet during an update is handled: a repeat is confirmed without writing it again, and a gap is refused with the number
+    of the last good packet.'
+  before: Every packet was written, whatever its number.
+  who: 'Anyone who updates over a poor connection: fewer failed updates, and no file with a hole in it.'
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x08032190 -> 0x0801547C.
+  open: Read only; no update was run.
+- at: 0x05
+  cpu: arm
+  area: modbus
+  what: 'Load power is served in IR 170, in W: the backup output (IR 24) plus the power of the loads that run while the grid is there. The second part is
+    never negative.'
+  before: IR 170 always read 0.
+  who: Clients that read IR 170.
+  registers:
+  - IR 170
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Input register getter 0x080127C8 -> 0x0803289C; the sum is made in the measurement task 0x08007850 -> 0x08019D24. Constant 0 in 04.
+- at: 0x05
+  cpu: arm
+  area: update
+  what: 'IR 213 shows how a firmware update is going: bits 0-3 the target, bits 4-7 the stage, bits 8-14 the percentage, bit 15 set while it runs.'
+  before: IR 213 always read 0.
+  who: Clients that start or watch an update.
+  registers:
+  - IR 213
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Input register getter 0x080127C8 -> 0x0803289C; the word is built in 0x080328C4 -> 0x08015C56 and cleared when no update runs.
+- at: 0x05
+  cpu: arm
+  area: modbus
+  what: HR 120 is stored as a full 16-bit word. The old 8-bit value is carried over once at the first start, and bit 9 is cleared at every start.
+  before: Only the low 8 bits were stored; the high byte of a write was lost.
+  who: Clients that write HR 120 get back the high byte. Bits 0-7 work as before.
+  registers:
+  - HR 120
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Write handler 0x08013A90 -> 0x08033BB4. Written and read back on both images. The carry-over and the clearing of bit 9 in the start-up check
+    0x080132A0 were read only.
+  open: No use of bits 8-15 was found in the App.
+- at: 0x05
+  cpu: arm
+  area: modbus
+  what: Three more holding registers are served. HR 225 stores any word that the dongle writes. HR 224 and HR 255 give back what the serial display wrote.
+    Nothing else in the App uses the three.
+  before: They always read 0 and couldn't be written.
+  who: Clients that read or write these registers.
+  registers:
+  - HR 224
+  - HR 225
+  - HR 255
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Getter 0x08011F5C -> 0x08032000, write handler 0x08013A90 -> 0x08033BB4. Both images run: HR 225 stores all of 0-65535; HR 224 and HR 255 are
+    refused from the dongle and stored from the display.'
+  open: Their meaning.
+- at: 0x05
+  cpu: arm
+  area: other
+  what: 'The factory default of the model code''s high word (HR 1) is 11: bit 3 is now set by default.'
+  before: The default was 3.
+  who: Clients that read the model code after a factory reset. Nothing in the App was found to test bit 3.
+  registers:
+  - HR 1 b3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Defaults 0x0801653A -> 0x0801274C. Factory reset run on both images: HR 1 reads 3 and 11.'
+  open: Whether the DSP uses it.
+- at: 0x05
+  cpu: arm
+  area: other
+  what: The factory default of HR 226 bit 14 is now 0.
+  before: A factory reset set the bit (HR 226 read 16384).
+  who: Nobody that we know of. A client that compares settings after a factory reset sees another value.
+  registers:
+  - HR 226 b14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Defaults 0x08016A30 -> 0x08012CCC. Factory reset run on both images; the start-up check of 04 leaves the bit set.
+  open: What the bit does. It is passed on to the DSP.
+- at: 0x05
+  cpu: arm
+  area: screen
+  what: A check box on the LCD's hidden service pages, the one that takes manual control of the status light, shows its real state.
+  before: It was always drawn as ticked.
+  who: Service staff on the LCD.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 0x0805EE48 -> 0x0800AA38. The flag behind it is read only by the status light code 0x08005D9E -> 0x0801815A.
+  open: The label on the screen was not rendered.
+- at: 0x05
+  cpu: arm
+  area: other
+  what: The App reports itself as version 05.
+  before: It reported 04.
+  who: 'Anyone who reads the firmware version: HR 9 high byte, and the version text on the screen.'
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Getter 0x08011F5C -> 0x08032000; both images run: HR 9 reads 1024 and 1280. Version text 0x0805BADA -> 0x080076CE (read only).'

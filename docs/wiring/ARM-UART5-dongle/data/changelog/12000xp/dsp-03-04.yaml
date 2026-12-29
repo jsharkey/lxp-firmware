@@ -1,0 +1,39 @@
+# lux0999_CEAA-xx03_DSP_vE_241106 -> eg40137_CEAA-xx04_vE_241204: 42 differences judged. Fields: docs/82.
+- at: 0x04
+  cpu: dsp
+  area: pv
+  what: With a running solar tracker the solar voltage setpoint may now go up to 5.0 V above the open-circuit voltage. The lower ceiling, 5.0 V below the
+    open-circuit voltage, applies only while the solar stage takes almost no current (average demand under about 1 A) and its current limit is not rising.
+  before: As soon as a tracker ran, the setpoint always had to stay 5.0 V below the open-circuit voltage.
+  who: Solar users whose HR 20 is not 0, mostly at low sun or when solar is throttled. With HR 20 = 0 the ceiling stays 20.0 V below the open-circuit voltage.
+  registers:
+  - HR 20
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '96ced -> 96baf, new average 9d8e2, sum in 919df -> 9189f. Both run at 400.0 V open circuit: 395.0 V with any running tracker in 03; in 04 395.0
+    V only at low demand, else 405.0 V.'
+  open: The effect on the yield was not measured. The 1 A figure assumes 0.01 A per count.
+- at: 0x04
+  cpu: dsp
+  area: modbus
+  what: The DSP sends 100 diagnosis words to the App instead of 50.
+  before: Only the first 50 words were sent, so the second half of the diagnosis block stayed empty.
+  who: Only people who read the diagnosis registers.
+  registers:
+  - IR 650-699
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '92110 -> 92110: word index limit and page stride 50 to 100.'
+  open: The register numbers follow from the diagnosis table, not from a test.
+- at: 0x04
+  cpu: dsp
+  area: update
+  what: The DSP reports version 4.
+  before: It reported version 3.
+  who: Everyone, on the version display.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '92110 -> 92110, 938f0 -> 938f0: constant 3 to 4.'

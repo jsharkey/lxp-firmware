@@ -22364,10 +22364,6 @@
       "why": "Run alone on 0x07: the DSP's power word, smoothed. Whether that word is right with a real load isn't shown."
      },
      {
-      "reg": "HR 178, 246-247",
-      "why": "Limits, defaults and storage are the same (emulated), but the fan and display code that uses them was rebuilt at 05. The effect wasn't compared."
-     },
-     {
       "reg": "HR 225, 255",
       "why": "No use found."
      },
@@ -22394,11 +22390,29 @@
     ],
     "changes": [
      {
+      "reg": "IR 5",
+      "at": 6,
+      "kind": "condition",
+      "before": "Lead-acid: the SOC is worked out from the start, with 0 V until the DSP sends the voltage.",
+      "now": "It waits for the first battery block of the DSP. AC and generator charging by voltage wait too.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 5 b8-15",
       "at": 7,
       "kind": "added",
       "before": "Always 0.",
       "now": "Battery SOH from the BMS.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 5 b0-7",
+      "at": 7,
+      "kind": "condition",
+      "before": "Lead-acid: an empty battery under load falls below 0 and reads 100 %.",
+      "now": "It stays at 0.",
       "client": true,
       "proof": "emulated"
      },
@@ -22412,11 +22426,31 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 13",
+      "at": 6,
+      "kind": "effect",
+      "before": "Below 37.0 V without PV and grid the unit switches itself off, also while it runs on a generator.",
+      "now": "Not while the generator input has 40 V or more.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 14 b10",
       "at": 7,
       "kind": "source",
       "before": "The DSP's own bit 10.",
       "now": "A copy of IR 598 bit 3. The other 15 bits still come from the DSP.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 14 b13-14, 90 b8",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "effect",
+      "before": "A battery without BMS data is woken with 6.0 A.",
+      "now": "It is woken with up to 10.0 A, and the limits for grid and generator charging are 0 unless that source is on.",
       "client": false,
       "proof": "emulated"
      },
@@ -22437,8 +22471,19 @@
        "dsp": 7
       },
       "kind": "meaning",
-      "before": "Code 0xB000.",
-      "now": "The same place stores 0xAFC0, and 0x6060 is new.",
+      "before": "No code 0x6060.",
+      "now": "New code 0x6060: off-grid ended because of the overload limit of the larger power classes. Code 0xB000 is unchanged.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 22 b0-7",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "meaning",
+      "before": "The raw reading of the board detection.",
+      "now": "The board number.",
       "client": false,
       "proof": "static"
      },
@@ -22463,15 +22508,101 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 61 b9, 62 b13",
+      "at": {
+       "dsp": 7
+      },
+      "kind": "condition",
+      "before": "Sensor 1 (IR 65) warns above 87.0 C and stops above 95.0 C, both clear below 85.0 C.",
+      "now": "With rating code 7 at 240 V both come above 75.0 C and clear below 70.0 C.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 61 b9, 62 b13",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "condition",
+      "before": "Sensor 1 (IR 65) warns above 87.0 C and stops above 95.0 C, both clear below 85.0 C.",
+      "now": "Every unit warns (W013) above 75.0 C and stops (E025) above 81.0 C; both clear below 70.0 C. IR 66 keeps 95.0 and 105.0 C.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 61 b2",
+      "at": {
+       "dsp": 9
+      },
+      "kind": "condition",
+      "before": "E018 comes after about 0.5 s without the App.",
+      "now": "About 25 s while the App restarts after its own update.",
+      "client": false,
+      "proof": "static"
+     },
+     {
+      "reg": "IR 62 b13",
+      "at": {
+       "dsp": 6
+      },
+      "kind": "condition",
+      "before": "The second sensor (IR 66) warns above 90.0 C.",
+      "now": "It warns above 95.0 C.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 63 b4",
       "at": {
        "dsp": 8
       },
       "kind": "condition",
       "before": "The insulation test at PV start begins at once.",
-      "now": "The test waits until the bus is 30 V above the PV voltage, at most 250 passes. Same warning, same limits.",
+      "now": "The test waits until the bus is no more than 30 V above the higher PV voltage, at most 250 passes (5 s). Same warning, same limits.",
       "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 63 b12",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "condition",
+      "before": "W028 comes above 100.0 % load.",
+      "now": "It comes above 105.0 %.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 63 b13",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "condition",
+      "before": "W029 looks at the inverter voltage only.",
+      "now": "It takes the higher of the inverter voltage and the voltage behind the output relay.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 535 b5, 63 b9-11",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "condition",
+      "before": "The battery missing flag also stays with a full battery.",
+      "now": "With a live BMS it clears once SOC is 99 %, charging is forbidden or the charge limit is 5 A or less.",
+      "client": true,
       "proof": "static"
+     },
+     {
+      "reg": "IR 65-66",
+      "at": 7,
+      "kind": "effect",
+      "before": "The fans go to 100 % from 73.0 C (IR 65) or 80.0 C (IR 66).",
+      "now": "Only from 6 kW on; below that to 50 %.",
+      "client": false,
+      "proof": "emulated"
      },
      {
       "reg": "IR 71",
@@ -22523,7 +22654,98 @@
       "at": 7,
       "kind": "condition",
       "before": "Lead-acid: the charge counts as full from 0.2 V under HR 99 and only while charge power flows.",
-      "now": "Lead-acid: from 1.0 V under it, and also without charge power, so the reference drops from HR 99 to the float voltage (HR 144) much earlier.",
+      "now": "Lead-acid: from 1.0 V under it, and also without charge power, so the reference drops from HR 99 to the float voltage (HR 144) much earlier. The wait is 2.5 s instead of 5 s, and a short dip no longer restarts it.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 90 b2-3",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "effect",
+      "before": "Export and current limits assume both legs.",
+      "now": "With one leg of the relay closed, the export cap is halved and the current caps are doubled.",
+      "client": false,
+      "proof": "static"
+     },
+     {
+      "reg": "IR 90 b13-14, 93",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "condition",
+      "before": "On grid, the fast check for a lost supply runs only while discharge is allowed and no lockout is active.",
+      "now": "It always runs on grid.",
+      "client": false,
+      "proof": "static"
+     },
+     {
+      "reg": "IR 90 b9",
+      "at": {
+       "dsp": 9
+      },
+      "kind": "condition",
+      "before": "Set once settings blocks 0-8 have arrived.",
+      "now": "It needs block 9 too, which only App 0x07 sends. With App 0x03-0x06 the inverter stays in standby.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 94 b5, b6",
+      "at": 7,
+      "kind": "condition",
+      "before": "Bit 5 is set only without a DSP fault, in certain states and with a ready signal. Bit 6 is never set for the AC First window.",
+      "now": "Bit 5 is always set except during a firmware update. Bit 6 allows PV charging in the AC First window up to HR 75 or HR 201.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 94 b4, b6",
+      "at": {
+       "dsp": 9
+      },
+      "kind": "effect",
+      "before": "Surplus PV power charges the battery in the AC First window.",
+      "now": "Charging is held to about 50 W there unless bit 6 is set.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 94 b3, b13",
+      "at": {
+       "dsp": 9
+      },
+      "kind": "effect",
+      "before": "All request bits are combined over the parallel units.",
+      "now": "Only these two are.",
+      "client": false,
+      "proof": "static"
+     },
+     {
+      "reg": "IR 95 b6",
+      "at": 6,
+      "kind": "condition",
+      "before": "Worked out from the pack's protection flags for every brand on this RS485 protocol.",
+      "now": "Not for brand 19.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 125 b4",
+      "at": 5,
+      "kind": "meaning",
+      "before": "Set by a clock write (HR 14).",
+      "now": "Set while the serial display is in use.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 125 b12, b15, 174 b8",
+      "at": 7,
+      "kind": "added",
+      "before": "0.",
+      "now": "IR 125 bit 12: quick charge runs, bit 15: inside a generator window. IR 174 bit 8: input on pin PC13.",
       "client": false,
       "proof": "emulated"
      },
@@ -22550,7 +22772,7 @@
       "at": 7,
       "kind": "added",
       "before": "Reads 0.",
-      "now": "Quick-charge time left: HR 234 x 60, in seconds.",
+      "now": "Quick-charge time left: HR 234 x 60, in seconds. IR 125 b12 is set meanwhile.",
       "client": false,
       "proof": "emulated"
      },
@@ -22582,6 +22804,15 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 213",
+      "at": 6,
+      "kind": "effect",
+      "before": "A finished or failed update of any part ends in a restart of the App.",
+      "now": "Only an App update does. After another part the word goes back to 0 after about 1000 passes.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 232",
       "at": 7,
       "kind": "added",
@@ -22609,6 +22840,17 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 535 b9",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "condition",
+      "before": "The battery converter is ready 2 s after power-on.",
+      "now": "Without PV it waits 30 s; with PV it doesn't wait.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 557",
       "at": 7,
       "kind": "added",
@@ -22622,7 +22864,7 @@
       "at": 7,
       "kind": "added",
       "before": "Always 0: served, but nothing fills it.",
-      "now": "The DSP's word at tag 1, offsets 0x29-0x2a.",
+      "now": "The DSP's word at tag 1, offsets 0x29-0x2a: insulation resistance, sent by DSP 0x09.",
       "client": false,
       "proof": "emulated"
      },
@@ -22633,7 +22875,7 @@
       },
       "kind": "added",
       "before": "The DSP doesn't send these words (record 1, offsets 0x29-0x2c).",
-      "now": "IR 579 is a debug word. IR 594 gets bit 6 or 7 when the voltages on the two sides of the closed grid relay (6) or generator relay (7) differ, IR 596 stays 0.",
+      "now": "IR 579 is the insulation resistance from the test before the start. IR 594 gets bit 6 or 7 when the voltages on the two sides of the closed grid relay (6) or generator relay (7) differ, IR 596 stays 0.",
       "client": false,
       "proof": "emulated"
      },
@@ -22685,6 +22927,28 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 604",
+      "at": {
+       "dsp": 6
+      },
+      "kind": "added",
+      "before": "Not counted.",
+      "now": "Counts new faults since the start.",
+      "client": false,
+      "proof": "static"
+     },
+     {
+      "reg": "IR 650-699",
+      "at": {
+       "dsp": 4
+      },
+      "kind": "added",
+      "before": "Not sent.",
+      "now": "The second 50 of 100 diagnosis words are sent.",
+      "client": false,
+      "proof": "static"
+     },
+     {
       "reg": "HR 0",
       "at": 5,
       "kind": "range",
@@ -22707,9 +22971,27 @@
       "at": 5,
       "kind": "effect",
       "before": "Battery brand 19 is stored, but none of its CAN frames is decoded: IR 5, 81-106, 563 and 5000 on stay 0 while the battery talks.",
-      "now": "Brand 19 is handled like brands 0, 1, 6 and 10: SOC, limits, currents and pack data arrive.",
+      "now": "Brand 19 is handled like brands 0, 1, 6 and 10: SOC, limits, currents and pack data arrive. On RS485 the brand uses another protocol (69 registers from address 0x30 instead of 26 from 0), so a battery fits either 04 or 05, not both.",
       "client": true,
       "proof": "emulated"
+     },
+     {
+      "reg": "HR 0 b8-14",
+      "at": 6,
+      "kind": "side effect",
+      "before": "A change leaves warning W004 (IR 62 b4) of the old battery on. Lithium counts as connected after 250 passes (5 s).",
+      "now": "A change clears W004. Lithium counts as connected after 150 passes (3 s), and the limits for the DSP are held back for about 4 s after a start.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 0 b0-4",
+      "at": 6,
+      "kind": "effect",
+      "before": "Only code 1 hides the hybrid page of the screen.",
+      "now": "Code 5 hides it too.",
+      "client": false,
+      "proof": "static"
      },
      {
       "reg": "HR 0",
@@ -22734,7 +23016,7 @@
       "at": 7,
       "kind": "side effect",
       "before": "A new grid or power code rewrites HR 21, 23-45, 59-66, 90 and 91.",
-      "now": "It also rewrites HR 46-53. Codes 1 and 5 also clear HR 21 b15, HR 110 b10 and HR 103; code 8 loads its own (Italian) set. A new power code also sets HR 101 and 102 (code 1: 180, 3: 230, 5: 270, others 250), HR 176 = 240 and HR 177 = 15000 (not for code 2).",
+      "now": "It also rewrites HR 46-53. Codes 1 and 5 also clear HR 21 b15, HR 110 b10 and HR 103, code 5 also sets HR 226 b4; code 8 loads its own (Italian) set. A new power code also sets HR 101 and 102 (code 1: 180, 3: 230, 5: 270, others 250), HR 176 = 240 and HR 177 = 15000 (only when the power itself changes: codes 2 and 6 are both 12 kW).",
       "client": true,
       "proof": "emulated"
      },
@@ -22753,8 +23035,8 @@
        "dsp": 7
       },
       "kind": "effect",
-      "before": "The DSP always works with 12 kW rated power (a 6 kW case exists in the code and isn't selected by this field).",
-      "now": "The code sets the rated output power that the DSP works with: 4 = 12.6 kW, 5 = 14 kW, 7 = 15 kW, anything else 12 kW. The limit for charging stays 12 kW. The 15 kW code also uses other bus voltage limits.",
+      "before": "Largest export 12 kW, overload limits 110 % and 150 % of the output load, whatever the code.",
+      "now": "The code sets the largest export: 4 = 12.6 kW, 5 = 14 kW, 7 = 15 kW, anything else 12 kW, and never more than 60 A. The rated power (100 % load) and the limit for charging stay 12 kW. Codes 4, 5 (at 230 V) and 7 (at 240 V) may give 115, 118 and 128 % off-grid.",
       "client": false,
       "proof": "emulated"
      },
@@ -22770,24 +23052,24 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 0 b8-9",
+      "at": {
+       "dsp": 7
+      },
+      "kind": "condition",
+      "before": "The DSP takes the battery type from every App.",
+      "now": "It takes the type only when the App's settings carry format number 0-2: App 0x03-0x06 (but it doesn't start with 0x03 and 0x04, see HR 19). With App 0x07 (number 3) it stays at the type it starts with, 1 (lead-acid), whatever HR 0 says. The cut-off and warning voltages then fall under load (1.2 V from 20 %, 3.6 V from 50 %). DSP 0x08 has the same rule.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 0 b5-7",
       "at": {
        "dsp": 8
       },
       "kind": "effect",
-      "before": "Code 3 gives 12 kW.",
-      "now": "Code 3 gives 10 kW, for charging and for the output.",
-      "client": false,
-      "proof": "emulated"
-     },
-     {
-      "reg": "HR 0 b8-9",
-      "at": {
-       "dsp": 8
-      },
-      "kind": "condition",
-      "before": "The numbers that an older DSP accepts weren't compared here.",
-      "now": "The DSP takes the battery type only when the App's settings carry format number 0-2: App 0x03-0x06. With App 0x07 (number 3) the type becomes 0, and the DSP then has no low battery cut-off or warning of its own, whatever HR 100, 125 and 162-169 say.",
+      "before": "Code 3 gives 12 kW. Every code has 250 A battery current and an export cap of 60 A.",
+      "now": "Code 3 gives 10 kW, for charging and for the output, 230 A battery current and an export cap of 50 A. Code 5 has 270 A and 62 A, code 7 270 A and 63 A, the others 250 A and 60 A. The limits per PV string are 35 A and 13 kW (code 3: 26 A and 9 kW) instead of 38 A and 12 kW.",
       "client": true,
       "proof": "emulated"
      },
@@ -22797,8 +23079,8 @@
        "dsp": 9
       },
       "kind": "condition",
-      "before": "The numbers that an older DSP accepts weren't compared here.",
-      "now": "The DSP takes the battery type only with format number 0, 1 or 3: App 0x03, 0x04 and 0x07. With App 0x05 or 0x06 (number 2) the type becomes 0, with the same effect as at DSP 8.",
+      "before": "The DSP takes the battery type with format number 0-2.",
+      "now": "It takes the type only with format number 0, 1 or 3, in practice App 0x07. With App 0x05 or 0x06 it doesn't leave standby at all (see IR 90 b9).",
       "client": true,
       "proof": "emulated"
      },
@@ -22812,6 +23094,24 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 2-6, 11, 17-19, 225, 4172",
+      "at": 5,
+      "kind": "condition",
+      "before": "One set of write rights.",
+      "now": "Rights depend on the port. The serial display can't write HR 2-6, 17, 18, 19, 225 or bits 0-3 of HR 11, and only it can write HR 224, 255 and 4172. The dongle keeps its rights.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 11",
+      "at": 5,
+      "kind": "effect",
+      "before": "A factory reset sets HR 229 to 360 and HR 226 bits 5-6 to 0.",
+      "now": "A factory reset keeps HR 229, HR 226 bits 5-6, HR 19 and HR 225, except in the factory test mode.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 14",
       "at": 5,
       "kind": "side effect",
@@ -22821,10 +23121,19 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 17 b0, 18",
+      "at": 7,
+      "kind": "condition",
+      "before": "Only HR 18 = 1 stops the run request (IR 94 b0).",
+      "now": "Any HR 18 other than 0 does, with HR 17 bit 0 on.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 19",
       "at": 5,
       "kind": "meaning",
-      "before": "Always reads 54. A write is accepted and ignored.",
+      "before": "Always reads 54, but the DSP gets 0. A write is accepted and ignored.",
       "now": "A stored word that is also sent to the DSP. Writes are checked field by field (bits 0-4 one of 0, 4, 16, 20; bits 5-7 one of 0, 1, 4, 5) and land in other bit positions than written (4 reads back as 0x0836). Boot puts it back to 54.",
       "client": true,
       "proof": "emulated"
@@ -22835,6 +23144,28 @@
       "kind": "range",
       "before": "Bits 0-4 accept 0, 4, 16, 20 and bits 5-7 accept 0, 1, 4, 5.",
       "now": "Bits 0-4 accept 0 and 4, bits 5-7 accept 0 and 4.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 19",
+      "at": {
+       "dsp": 7
+      },
+      "kind": "condition",
+      "before": "Not looked at.",
+      "now": "The DSP reports all settings received (IR 90 b9) and leaves standby only with 54 or 2102. App 0x03 and 0x04 send 0, so the inverter stays in standby with them.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 20",
+      "at": {
+       "dsp": 4
+      },
+      "kind": "effect",
+      "before": "With another source than 0 the PV voltage setpoint stays 5.0 V below the open-circuit voltage as soon as a tracker runs.",
+      "now": "That ceiling only applies at almost no PV current; else it is 5.0 V above the open-circuit voltage.",
       "client": false,
       "proof": "emulated"
      },
@@ -22861,9 +23192,9 @@
      {
       "reg": "HR 21",
       "at": 7,
-      "kind": "condition",
-      "before": "Bit 15 is accepted with every grid code (04-06).",
-      "now": "Bit 15 is refused while the grid code is 1 or 5.",
+      "kind": "side effect",
+      "before": "Choosing grid code 1 or 5 leaves bit 15 as it is (04-06).",
+      "now": "Choosing grid code 1 or 5 clears bit 15 once. It can be written again afterwards with every code.",
       "client": true,
       "proof": "emulated"
      },
@@ -22875,6 +23206,17 @@
       "now": "Sent to the DSP (frame 0, offset 0x17, bit 0).",
       "client": true,
       "proof": "emulated"
+     },
+     {
+      "reg": "HR 21 b12",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "effect",
+      "before": "With the insulation check on, the test runs only on the way out of standby.",
+      "now": "It also runs in bypass, and must pass before the unit goes on grid with PV or starts to charge.",
+      "client": false,
+      "proof": "static"
      },
      {
       "reg": "HR 46-53",
@@ -22893,6 +23235,17 @@
       "now": "1-101, default 101; also sent to the DSP.",
       "client": true,
       "proof": "emulated"
+     },
+     {
+      "reg": "HR 90",
+      "at": {
+       "dsp": 9
+      },
+      "kind": "effect",
+      "before": "With one leg alone present, the voltage over both is taken as twice that leg.",
+      "now": "With voltage codes 0 and 5 it is taken as 1.73 times the leg.",
+      "client": false,
+      "proof": "static"
      },
      {
       "reg": "HR 98",
@@ -22919,7 +23272,7 @@
       },
       "kind": "effect",
       "before": "With a lithium battery at 100 %, or while the BMS forbids charging, the DSP lowers the charge voltage target to 0.5 V above the battery voltage (at least 48.0 V).",
-      "now": "The DSP no longer does this and uses the voltage that the App sends.",
+      "now": "The DSP no longer does this and uses the voltage that the App sends. In exchange it blocks charging outright when the BMS forbids it, reports 100 % or sends a charge limit of 0.",
       "client": false,
       "proof": "emulated"
      },
@@ -22960,11 +23313,42 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 112",
+      "at": {
+       "dsp": 5
+      },
+      "kind": "effect",
+      "before": "Off-grid the output is scaled with the measured bus voltage.",
+      "now": "With several units off-grid it is scaled with the lower of the measured and the needed bus voltage. DSP 0x08 goes back to the measured one.",
+      "client": false,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 112",
+      "at": {
+       "dsp": 7
+      },
+      "kind": "condition",
+      "before": "Settings of other units are taken with every format number.",
+      "now": "They are shared only if the unit's own App sends number 2, and battery type and brand (HR 0 b8-14) only between units that both send 2. DSP 0x09 needs 3 in both places. Other settings still pass between units of different versions.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 120",
       "at": 5,
       "kind": "range",
       "before": "One byte: a write to bits 8-15 is accepted, but they read back 0.",
-      "now": "All 16 bits are stored.",
+      "now": "All 16 bits are stored. Bit 9 is cleared at every start.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 125",
+      "at": 5,
+      "kind": "range",
+      "before": "Accepts up to 90.",
+      "now": "Accepts up to 100.",
       "client": true,
       "proof": "emulated"
      },
@@ -23000,7 +23384,7 @@
       "at": 7,
       "kind": "scale",
       "before": "Watts, 0-24000, default 24000. Stored and range-checked only: nothing else in the App reads it and no DSP frame carries it, so it has no effect.",
-      "now": "0.1 kW, 0-240, default 240, and sent to the DSP (frame 9).",
+      "now": "0.1 kW, 0-240, default 240, and sent to the DSP (frame 9). A value set before the update becomes 240.",
       "client": true,
       "proof": "emulated"
      },
@@ -23047,11 +23431,38 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 178, 246, 247",
+      "at": 5,
+      "kind": "effect",
+      "before": "Grid import above 12 kW runs fans 1 and 2 up to their limits.",
+      "now": "It runs fans 4 and 5 at 100 %, whatever their limits. With rating codes 4, 5 and 7 a load above 12 kW runs all fans at 100 %.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 179 b11, b13",
+      "at": 6,
+      "kind": "effect",
+      "before": "Generator charging is asked for whatever these bits say.",
+      "now": "No generator charging while either is on, unless a lithium battery asks for a charge.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 179",
       "at": 7,
       "kind": "condition",
       "before": "Bit 12 is stored. The only refusal is bits 11 and 13 set together.",
       "now": "Bit 12 is always cleared by a write, and bit 0 is refused while the grid code is 1 or 5. The rule for bits 11 and 13 stays.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 179 b11, b13",
+      "at": 7,
+      "kind": "effect",
+      "before": "No generator charging while either is on.",
+      "now": "Generator charging is asked for in any case, as on 03-05.",
       "client": true,
       "proof": "emulated"
      },
@@ -23065,6 +23476,28 @@
       "now": "It also needs three more flags: the working bit of the battery flag word, and two bits of the grid state word (one set, one clear). In a split-phase system where only one leg is wired, the limit is half.",
       "client": false,
       "proof": "emulated"
+     },
+     {
+      "reg": "HR 179 b11",
+      "at": {
+       "dsp": 8
+      },
+      "kind": "effect",
+      "before": "With AC couple engaged, AC charging on grid keeps to the limit for grid charging.",
+      "now": "It may use the full charge limit of the battery.",
+      "client": false,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 179 b8",
+      "at": {
+       "dsp": 9
+      },
+      "kind": "effect",
+      "before": "With Generator Boost on the generator the lower end of the export limit is -100 W.",
+      "now": "It moves between -100 W and 0.",
+      "client": false,
+      "proof": "static"
      },
      {
       "reg": "HR 201",
@@ -23116,7 +23549,7 @@
       "at": 7,
       "kind": "source",
       "before": "A stored bit.",
-      "now": "Read from a separate runtime byte.",
+      "now": "A command: 1 starts the generator for 20 minutes, then the bit clears itself. IR 597 b4 shows it.",
       "client": false,
       "proof": "emulated"
      },
@@ -23125,8 +23558,17 @@
       "at": 6,
       "kind": "condition",
       "before": "Reaching the limit stops lithium charging at once (IR 95 bit 0 clears).",
-      "now": "The limit must hold for 100 passes (2 s) first, and it is only applied while the DSP reports a battery.",
+      "now": "The limit must hold for 100 passes (2 s) first, and it is only applied from the first battery block that the DSP sends after a start or a DSP update.",
       "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 227-228",
+      "at": 7,
+      "kind": "side effect",
+      "before": "HR 227 keeps its value over a restart.",
+      "now": "After an update or a factory reset both go back at every restart to the values from before, until any older setting (HR 105 for example) has been written once.",
+      "client": true,
       "proof": "emulated"
      },
      {
@@ -23134,7 +23576,7 @@
       "at": 7,
       "kind": "effect",
       "before": "Faulty: an accepted write (400-595) stores only its low byte, so 595 reads back as 83. The battery is then above the limit, so lithium charging is blocked until the boot check puts 595 back.",
-      "now": "The whole value is stored.",
+      "now": "The whole value is stored. A value written before the update becomes 595.",
       "client": true,
       "proof": "emulated"
      },
@@ -23155,6 +23597,17 @@
       "now": "0-255, sent to the DSP; generator cool-down time.",
       "client": true,
       "proof": "emulated"
+     },
+     {
+      "reg": "HR 237",
+      "at": {
+       "dsp": 9
+      },
+      "kind": "effect",
+      "before": "The DSP loads the generator whatever the App asks.",
+      "now": "It stays off the generator while the App says so: warm-up, cool-down and the cool time HR 237.",
+      "client": true,
+      "proof": "static"
      },
      {
       "reg": "HR 253",
@@ -23206,11 +23659,20 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 255",
+      "at": 7,
+      "kind": "condition",
+      "before": "The serial display can write it.",
+      "now": "Nothing can: the serial port of that display is gone.",
+      "client": false,
+      "proof": "static"
+     },
+     {
       "reg": "HR 256-259",
       "at": 7,
       "kind": "added",
       "before": "Reads 0, writes are refused.",
-      "now": "Generator time windows, hour and minute checked. HR 257 defaults to 15127 (23:59), and a stored 0 becomes that at boot.",
+      "now": "Generator time windows, hour and minute checked. An emergency charge and HR 1 b15 ignore them. IR 125 b15 is set inside a window. HR 257 defaults to 15127 (23:59), and a stored 0 becomes that at boot.",
       "client": true,
       "proof": "emulated"
      },
@@ -23219,7 +23681,7 @@
       "at": 7,
       "kind": "added",
       "before": "Reads 0, writes are refused.",
-      "now": "606 0-255, 607 0-1 (= HR 17 bit 2), 608 0-200 (default 50), 609 0-1, 610 0-1. 606-609 go to the DSP.",
+      "now": "606 0-255 (not 0: the buzzer also sounds for warning 26), 607 0-1 (= HR 17 bit 2), 608 0-200 (default 50), 609 0-1, 610 0-1. 606-609 go to the DSP.",
       "client": false,
       "proof": "emulated"
      }

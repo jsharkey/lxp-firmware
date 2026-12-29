@@ -1,0 +1,71 @@
+# What to expect when versions of the 12000XP are skipped, mixed or taken back. Fields: docs/82.
+- when: "DSP 0x09 with App 0x06 or older"
+  what: "The inverter stays in standby. The DSP waits for a group of settings that only App 0x07 sends (IR 90 bit 9 stays 0)."
+  who: "Anyone who updates only the DSP to 0x09. Install App 0x07 first, or bring it back to life by updating the App afterwards."
+  proof: emulated
+  evidence: "The settings frames that each App builds were run into the parser and link task of DSP 0x09. That the state task waits for the bit was read."
+- when: "DSP 0x07 or 0x08 with App 0x03 or 0x04"
+  what: "The inverter stays in standby. The DSP wants a valid model code (HR 19), which App 0x05 and newer send and 0x03 and 0x04 don't."
+  who: "Anyone who updates only the DSP. Install App 0x05 or newer first."
+  proof: emulated
+  evidence: "As above, all pairs run. The App sends 0 in place of the code."
+- when: "App 0x07 with DSP 0x07 or 0x08"
+  what: "The inverter runs, but the DSP works as with a lead-acid battery, whatever type is set. Its voltage cut-off drops by 1.2 V from 20 % load and by 3.6 V from 50 %, and it charges with up to 2 A when a lithium battery asks for 0. HR 176 (most grid power) and HR 253/254 (recovery margins) have no effect, the generator gets no warm-up without load, and settings aren't shared in parallel."
+  who: "Anyone who updates only the App to 0x07, above all with a lithium battery. Update the DSP to 0x09 as well."
+  proof: emulated
+  evidence: "Settings frames of App 0x07 run into both DSPs: ready, battery type stays 1. Cut-off, voltage and charge limits run on DSP 0x08 with type 1 and 2. The other effects were read."
+- when: "Which versions belong together"
+  what: "App 0x03/0x04 with DSP 0x03-0x06, App 0x05/0x06 with DSP 0x07/0x08, App 0x07 with DSP 0x09. Within a group every mix starts, takes the battery type and shares settings: App 0x06 with DSP 0x07 and App 0x05 with DSP 0x08 are fine."
+  who: "Anyone who updates App and DSP separately, or moves between the LuxPower and EG4 packages."
+  proof: emulated
+  evidence: "All 35 pairs of App and DSP run: settings complete, battery type, format number. Only the exchange of settings was run, not a whole inverter."
+- when: "Order of an update to App 0x07 and DSP 0x09, or from App 0x04 to 0x05 and newer"
+  what: "App first, then the DSP. With the new App and the old DSP the inverter still starts; with the new DSP and the old App it stays in standby until the App follows."
+  who: "Anyone who installs the two files one by one."
+  proof: emulated
+  evidence: "Follows from the pairs above."
+- when: "App 0x05, 0x06 or 0x07 with DSP 0x06 or older"
+  what: "The inverter runs and takes the battery type, but doesn't share its settings with other parallel units. A changed setting has to be made on each unit."
+  who: "Owners of parallel units who updated only the App."
+  proof: emulated
+  evidence: "Frames run into DSP 0x03-0x06. That the App ignores and doesn't pass on settings with another number was read."
+- when: "Parallel units on different versions, each with an App and DSP that belong together"
+  what: "Ordinary settings, such as battery limits, are still shared. Battery type and brand are not: DSP 0x07/0x08 take them only from each other, DSP 0x09 only from 0x09. DSP 0x03-0x06 take them from any unit, so an updated unit can change the battery type and brand of an old one."
+  who: "Owners who update parallel units one after the other. Check battery type and brand on every unit afterwards, and better update all of them."
+  proof: emulated
+  evidence: "Messages with every format number run into the receivers of DSP 0x06-0x09. No run with two complete units."
+- when: "Any App to 0x07"
+  what: "HR 176, the most grid power, goes to 24.0 kW and counts in 0.1 kW instead of W. A generator limit HR 177 above 15 kW goes to 15 kW. The charge limit by voltage HR 228 goes to 59.5 V. HR 227 (charge limit by SOC), HR 99, 105 and 179 were kept."
+  who: "Owners who limit grid power, generator power or charge level: set them again. With DSP 0x09 the limit in HR 176 really acts, so a forgotten value matters."
+  proof: emulated
+  evidence: "Settings saved by 0x05 and 0x06 were loaded by 0x07 on an emulated settings memory and all settings compared."
+- when: "Setting HR 227 or HR 228 on App 0x07 after the update or a factory reset"
+  what: "The new value is lost at every restart until any older setting has been changed once."
+  who: "Users of the system charge limits. Change another setting too, restart, and check."
+  proof: emulated
+  evidence: "Several restarts run on an emulated settings memory, with and without a write to HR 105."
+- when: "App 0x07 back to 0x06"
+  what: "HR 176 goes back to 24000 W and the settings that are new in 0x07 are lost, HR 227 and 228 (charge limits) included. A lead-acid charge voltage under 50.0 V (HR 99) goes to 56.4 V."
+  who: "Anyone who takes the App back. HR 176 has no effect on App 0x06 anyway. Take the DSP back too: 0x09 doesn't start with it."
+  proof: emulated
+  evidence: "Settings saved by 0x07 were loaded by 0x06 on an emulated settings memory."
+- when: "App 0x07 back to 0x06 with a grid standard above 5 or a 7.5 or 10 kW rating, or App 0x05 back to 0x04 with grid standard 4 or 5 or a rating other than 12 kW"
+  what: "The older App doesn't know the code and resets the whole of HR 0: grid standard, power rating, battery type (to lithium) and brand (to 2)."
+  who: "Owners in these cases, above all with a lead-acid battery: check battery type and grid standard before the inverter runs."
+  proof: emulated
+  evidence: "0x07 with standard 8, 10 kW and lead-acid, 0x07 with standard 6, and 0x05 with standard 5, each loaded by the older App: HR 0 becomes 35520."
+- when: "App 0x05 or newer back to 0x04"
+  what: "An on-grid cut-off (HR 105) above 90 % goes to 15 %, and HR 120 goes to 0. The battery is then discharged much deeper than set."
+  who: "Owners who used the new range up to 100 %."
+  proof: emulated
+  evidence: "Settings saved by 0x05 were loaded by 0x04: 100 becomes 15, 261 becomes 0."
+- when: "DSP 0x07 or older to 0x08 or 0x09"
+  what: "The temperature limits of the I/O board (IR 65) are lower: warning above 75 C and stop above 81 C, before 87 and 95 C."
+  who: "Owners whose inverter runs hot: a unit that ran at 85 C before now stops."
+  proof: emulated
+  evidence: "Run on DSP 0x07, 0x08 and 0x09, from the temperature word to the fault bits."
+- when: "Signed update packages"
+  what: "Only App 0x06 and newer accept them. App 0x05 or older has to be updated with a plain file first."
+  who: "Anyone who skips versions."
+  proof: static
+  evidence: "The code for function codes 0x31 to 0x33 is new in App 0x06. The plain way still exists in 0x06."

@@ -1,0 +1,263 @@
+# lux1185_ceaa-05xx_vE_250325 -> lux1375_ceaa-06xx_vE_260117: 587 differences judged. Fields: docs/82.
+- at: 0x06
+  cpu: arm
+  area: protection
+  what: The automatic power-off at a very low battery (below 37.00 V, no PV, no grid) no longer happens while the generator input has 40 V or more. A running
+    countdown is reset when the generator comes on.
+  before: 'Only the grid voltage was looked at, so a unit running on a generator could switch itself off: about a second after the battery fell below 37
+    V without PV, or about 10 minutes after PV went away.'
+  who: Owners who run on a generator with a very low or missing battery.
+  registers:
+  - IR 13
+  - IR 12
+  - IR 107
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801f72a -> 0801f6ba run at 36.00 V with 240 V on the generator: power-off command after 53 passes without PV, 30053 after PV went away ->
+    none. At 39.9 V it still comes, at 40.0 V not.'
+- at: 0x06
+  cpu: arm
+  area: generator
+  what: No longer asks for generator charging when AC couple or Smart Load is enabled, and ends a running request when one of them is switched on. A lithium
+    battery that itself asks for a forced charge still gets it.
+  before: The request ignored those two settings, although all three use the generator port.
+  who: Owners with a generator on automatic start who also enable AC couple or Smart Load. App 0x07 takes this rule back.
+  registers:
+  - HR 179 b11
+  - HR 179 b13
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801e608 -> 0801e444 run with a low battery, by voltage and by SOC, with each setting: request in every case -> none with HR 179 b11 or b13
+    set, unless the battery asks for charge.'
+- at: 0x06
+  cpu: arm
+  area: battery
+  what: After a restart or an update of the DSP, functions that go by the battery voltage wait for the first battery reading from the DSP. This covers the
+    lead-acid SOC, AC and generator charging, Smart Load, AC couple, the current limits and the automatic power-off.
+  before: 'They used the still empty reading of 0 V, so for a moment after a start the App could take the battery for empty: ask for charging, open or close
+    Smart Load and AC couple, or estimate a wrong SOC.'
+  who: Owners who restart the unit with voltage-based settings.
+  registers:
+  - IR 4
+  - IR 5
+  - IR 107
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801e608 -> 0801e444, 0801d700 -> 0801d4b0, 0801f72a -> 0801f6ba and 0801f11c -> 0801efd8 run with an empty reading: requests for charging
+    -> none until the first DSP frame. Smart Load (0801ed28 -> 0801ebc0), AC couple (0801eeb0 -> 0801ed50) and the discharge limit (0801d8dc -> 0801d69e)
+    were read only. 08022c40 -> 08024608 run: the readings are cleared, now with the flag that says they are valid; its use after a DSP update was read
+    only.'
+- at: 0x06
+  cpu: arm
+  area: battery
+  what: Changing the battery type or brand now clears warning W004 (the battery's BMS reports a fault).
+  before: The warning came from the old battery's last message and nothing cleared it, so it stayed on after a change from lithium to lead-acid.
+  who: Owners who changed from a lithium battery to lead-acid and kept seeing W004.
+  registers:
+  - HR 0 b8-14
+  - IR 62 b4
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: '0801f1a0 -> 0801f0c4: at a change the App clears warning bit 4 as well as bit 0. Only the battery message decoders clear it in 0x05. Read only.
+    The vendor names this fix with the next version.'
+- at: 0x06
+  cpu: arm
+  area: update
+  what: 'Accepts a second kind of firmware file over Modbus: a signed and compressed package for the App or the DSP. The App unpacks it and installs it
+    only if its hash and digital signature fit a key built into the firmware.'
+  before: Only plain, unsigned updates existed. They are still accepted.
+  who: 'Anyone who updates the inverter through a dongle or a Modbus client: function codes 0x31, 0x32 and 0x33 now work beside 0x21-0x23.'
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 0x05 08014fec, 0801c3e6, 0801547c -> 0x06 08014c08, 0801c126, 0801503c (function codes 0x31-0x33), 08036818 (SHA-256 and P-256 check), 08005694
+    (unpacking). The new start code was answered and the hash code gave the right result in a run; the signature check and the installation were read only.
+  open: Which versions are shipped as signed packages.
+- at: 0x06
+  cpu: arm
+  area: update
+  what: Only an update of the App itself still ends in a restart of the App. After an update of another part, such as the DSP, finished or failed, the App
+    now just clears the update state after about 10 to 15 seconds.
+  before: About a second after any finished or failed App, DSP or similar update the App asked for a restart, through the same code that also switches the
+    unit off.
+  who: 'People updating the DSP: the App, its screen and the Modbus link stay up, and several updates in a row need only the restart of the App.'
+  registers:
+  - IR 213
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08015c56 -> 08015960 run with a finished update of each type: restart asked at pass 100 for all types -> only for the App, others cleared at
+    pass 1000. 0801f63a, 0801f61a -> 0801f6ba read only.'
+- at: 0x06
+  cpu: arm
+  area: battery
+  what: The system charge limit now has to be reached, or left, for about 2 s before the App stops or allows charging.
+  before: It switched on every pass, so a voltage near the limit could make charging start and stop quickly.
+  who: Owners who use the system charge limit with a lithium battery.
+  registers:
+  - HR 227
+  - HR 228
+  - IR 95 b0
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801f11c -> 0801efd8 run: 1 pass -> 100 passes of the nominal 20 ms battery task, both ways.'
+- at: 0x06
+  cpu: arm
+  area: battery
+  what: A lithium battery counts as connected about 3 s after its first valid data. After a start the App also holds back the battery limits for the DSP,
+    for about 4 s with lithium. A change of battery type or brand clears more of the old battery's data.
+  before: It took about 5 s, and the App sent the limits from the start, when they were still 0.
+  who: Owners after a restart or after changing the battery type or brand.
+  registers:
+  - HR 0 b8-9
+  - HR 0 b10-14
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0801f1a0 -> 0801f0c4 run: connected after 250 -> 150 passes of the nominal 20 ms battery task; limits released after 200 passes with lithium,
+    1 with lead-acid or none, and not held again after a change of battery. 080258ca -> 0802730a (frame to the DSP) and 0801d69e read only.'
+  open: DSP 0x08 takes a limit of 0 as "no charging". Whether App 0x05 with that DSP holds charging back at the start wasn't run.
+- at: 0x06
+  cpu: arm
+  area: battery
+  what: Lead-acid charging stages (bulk, absorption, float) now also run when the unit is off grid and an AC-coupled PV inverter is active.
+  before: Off grid without own PV charging the charge stage wasn't worked out, even if AC-coupled power charged the battery.
+  who: Owners of lead-acid batteries with AC-coupled PV off grid.
+  registers:
+  - IR 0
+  - IR 77 b2
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801ddc0 -> 0801dbe0 run with a lead-acid battery that is being charged: in state 0x40 with IR 77 b2 set the stage logic is idle -> runs.'
+- at: 0x06
+  cpu: arm
+  area: other
+  what: Counts the energy from an AC-coupled PV inverter, for the day and for the unit's life, and serves both over Modbus. The counters are saved, and
+    the daily one starts again each day.
+  before: The three registers read 0. The AC-couple power (IR 153) was already served.
+  who: Modbus clients and owners with an AC-coupled PV inverter.
+  registers:
+  - IR 233
+  - IR 234
+  - IR 235
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801f960 -> 0801f94c and 0803289c run with AC-couple power: IR 233-235 stay 0 -> count in steps of 0.1 kWh in the working states 0x04, 0x10,
+    0x11, 0x19 and 0x40. Saving and the daily reset (0801fc88, 08012c24) were read only.'
+- at: 0x06
+  cpu: arm
+  area: screen
+  what: Shows cell temperatures below 0 with a minus sign on the battery page (Tcellmax, Tcellmin).
+  before: A negative temperature showed as a wrong number, for example 6724.6 for -5.0 degrees.
+  who: Owners with a lithium battery in the cold.
+  registers:
+  - IR 103
+  - IR 104
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800db42 -> 0800d732 and 0800bedc -> 0800bad4 run with -5.0 and -12.3: "6724.6", "6717.3" -> "-5.0", "-12.3".'
+- at: 0x06
+  cpu: arm
+  area: screen
+  what: With the grid rule "EU off-grid" (5) the settings menu leaves out the hybrid page, with Export to Grid, export percent and CT settings.
+  before: Only grid rule 1 (US off-grid) hid that page.
+  who: Owners of units set to the European off-grid rule.
+  registers:
+  - HR 0 b0-4
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '0800cb38 -> 0800c734: rule 5 now takes the short menu of rule 1; the page is 0800c59c. Read only.'
+- at: 0x06
+  cpu: arm
+  area: screen
+  what: The Language item is gone from the settings, and with it the Chinese texts and their characters. The screen is English only.
+  before: The settings offered a Language choice with English and a Chinese set of labels. The choice was kept in RAM only, so it went back to English at
+    a restart.
+  who: Anyone who used the Language item.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08005e44 -> 08005be4, 0800d47c -> 0800d088: start-up and label code of both images run, 108 -> 107 menu labels, only Language is gone. The
+    second label set exists in 0x05 only.'
+- at: 0x06
+  cpu: arm
+  area: update
+  what: In a plain App update, blocks sent without an address must now carry 4 extra bytes before the data. An updater that uses the old layout loses the
+    first 4 bytes of every block.
+  before: The data followed directly after the length.
+  who: Writers of update tools. Blocks sent with an address work as before.
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '0801547c -> 0801503c run with one 32-byte block: all 32 bytes stored -> the first 4 dropped. Blocks with an address were read only.'
+  open: Which update tools send App blocks without an address.
+- at: 0x06
+  cpu: arm
+  area: update
+  what: A battery firmware update that loses replies starts over from the first block, up to twice, before it is given up.
+  before: It was given up after 10 lost replies in a row.
+  who: Installers who update battery packs through the inverter.
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 08036d20 -> 08036f7e, 0802a760 -> 0802a134. Read only.
+  open: Not run. The behaviour at the battery's end wasn't looked at.
+- at: 0x06
+  cpu: arm
+  area: update
+  what: Accepts one more file code for battery firmware, "atez", beside "DPOT".
+  before: Battery firmware was recognised by "DPOT" only.
+  who: Installers who update battery packs through the inverter.
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0801547c -> 0801503c; text at 0802f2d4. Only taken with battery brand 0, 1, 6 or 19. Read only.
+  open: Which battery maker the code belongs to.
+- at: 0x06
+  cpu: arm
+  area: modbus
+  what: Reports App version 6.
+  before: Reported version 5.
+  who: Anyone who reads the version on the screen or over Modbus.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0803289c, 08032000: both images started and HR 9 read over Modbus, 0x0500 -> 0x0600.'
+- at: 0x06
+  cpu: arm
+  area: battery
+  what: For the battery brand Beta (19) on RS485 the App no longer sets bit 6 of the battery status word (IR 95), which it works out from the pack's protection
+    flags.
+  before: The bit was set or cleared from those flags for every brand that uses this protocol.
+  who: Clients that read the battery status with a Beta battery. No effect on charging was found.
+  registers:
+  - HR 0 b10-14
+  - IR 95
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '08027174 -> 0803af8c run with brands 0, 2 and 19: bit follows the flags -> no longer written for brand 19.'
+  open: What bit 6 means, and who acts on it.
+- at: 0x06
+  cpu: arm
+  area: modbus
+  what: On units with the separate serial display that App 0x05 brought in, requests on that connector no longer get their answer there; it goes to the
+    main Modbus link. Firmware updates for the parts LAA1 and SA22 are no longer passed on to that connector either.
+  before: The answer went back to where the request came from, and those updates were passed on.
+  who: Only units or test setups with a serial display on the screen connector.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08014fec -> 08014c08, 0800edcc -> 0800e9dc (replies), 08015372 -> 08014f56 (updates passed on). Read only.
+  open: Whether any 12000XP uses this connector for serial data, and what LAA1 and SA22 are.

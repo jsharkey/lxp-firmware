@@ -1,0 +1,389 @@
+# lux1186_CEAA-xx07_vE_250325 -> lux1376_CEAA-xx08_vE_260128: 119 differences judged. Fields: docs/82.
+- at: 0x08
+  cpu: dsp
+  area: protection
+  what: The temperature of the I/O board (IR 65, T1 on the screen) now gives a warning (W013) above 75.0 C and stops the inverter (E025) above 81.0 C. Both
+    clear below 70.0 C. This holds for every power class.
+  before: Warning above 87.0 C, stop above 95.0 C, clear below 85.0 C. Only the 15 kW class at 240 V had 75.0 C for both, clear at 70.0 C.
+  who: 'Anyone running at high load in a hot place: the inverter warns and stops 12-14 C earlier. A 15 kW unit at 240 V now stops 6 C later than before.'
+  registers:
+  - IR 65
+  - IR 61 b9
+  - IR 62 b13
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '97a39 -> 981d9, run on both images: each limit must hold for 51 passes. The scale is 0.1 C: the DSP sends the same word to the App, which divides
+    it by 10 for IR 65 and shows it as T1. From a value of 75.1 C the run gives W013, from 81.1 C also E025, below 70.0 C neither; DSP 0x09 gives the same.
+    The motherboard sensor (IR 66, T2) keeps 95.0 / 105.0 C, clear 85.0 C.'
+- at: 0x08
+  cpu: dsp
+  area: battery
+  what: When a lithium BMS says that charging is not allowed, that SOC is 100 % or that its charge limit is 0, the battery converter can no longer push
+    in the charge direction at all. The voltage target stays at the charge voltage of the BMS.
+  before: With charging not allowed or SOC 100 %, the voltage target was lowered to battery voltage + 0.5 V (at least 48.0 V) and later raised again in
+    0.1 V steps, so some charge current could still flow. A BMS limit of 0 did not trigger this, and a unit without its own BMS used a target from the other
+    unit.
+  who: 'Owners with a lithium battery and BMS link: a full or blocked battery is no longer charged by a trickle.'
+  registers:
+  - HR 99
+  - IR 535 b12
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: '9520c -> 968d0, 97026 -> 96764. In 08 the new cap was run: 0 with charging not allowed, SOC 100 or BMS limit 0; unrestricted at SOC 99 or without
+    a live BMS. The old target and the use of the cap in the fast loop were read.'
+  open: The effect on the real current is inferred from the cap of 0 on the charge side.
+- at: 0x08
+  cpu: dsp
+  area: other
+  what: 'The power-rating code in HR 0 bits 5-7 now sets the DSP limits per class. Code 3 is a real 10 kW unit: 10.0 kW rated and export, battery 230 A,
+    export cap 50 A, 26.00 A and 9 kW per PV string. Code 5 (14 kW) gets battery 270 A and export cap 62 A, code 7 (15 kW) 270 A and 63 A; the others keep
+    250 A and 60 A.'
+  before: Every code had 12 kW rated power, 250 A battery current and 60 A export cap. Code 3 also had 12 kW of export and the same PV limits as the others.
+  who: 'Owners of units with code 3, 5 or 7: other limits for battery, export and (code 3) PV. On a 10 kW unit the load percentage is now relative to 10
+    kW.'
+  registers:
+  - HR 0 b5-7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '9becb -> 99801. The function was run on both images: codes 0-7, limits read back. Code 3 also has an export peak of 74.0 A (was 86.0) and 52.00
+    A for the PV bus loop. How the limits act on real currents was not run.'
+  open: Names of the codes come from docs/wiring topics/identity.md. In test mode a value that is already 10 kW is kept.
+- at: 0x08
+  cpu: dsp
+  area: pv
+  what: 'The limits for one PV string changed: 35.00 A, 13 kW, and at most 70.00 A in the bus loop (10 kW class: 26.00 A, 9 kW, 52.00 A). The instant PV
+    overcurrent trip is now 44.00 A for every class.'
+  before: Current 38.00 A, power 12 kW, bus loop 76.00 A, instant trip 49.00 A.
+  who: 'Owners with strong PV strings: a little less current, a little more power at high string voltage. Shorts trip earlier.'
+  registers:
+  - HR 0 b5-7
+  - IR 6 b7-8
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Tables 9becb -> 99801 (run on both images), limiter 9d408 -> 9d30c and trip in the fast loop 90e47 -> 90e4c (read).
+- at: 0x08
+  cpu: dsp
+  area: generator
+  what: Generator power for load and battery charging together is held under 15 kW. Charging gets what the load leaves.
+  before: The ceiling was 18 kW.
+  who: 'Owners who set the generator limit (HR 177) above about 15.8 kW: less charging while the load is high.'
+  registers:
+  - HR 177
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '9a0ea -> 99bfb. The function was run on both images: with a 20 kW limit and a 10 kW load, charging is held to 8 kW before and 5 kW now; at
+    15.7 kW both give the same. The lower of the ceiling and 95 % of HR 177 counts.'
+- at: 0x08
+  cpu: dsp
+  area: battery
+  what: Without PV the battery converter waits 30 s before it starts. As soon as PV is present it starts without the wait.
+  before: It waited 2 s.
+  who: 'Off-grid owners at night: after power-on or a restart the output comes about 28 s later.'
+  registers:
+  - IR 535 b9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '9d73b -> 9d63f. The function was run on both images: ready at pass 100 before, at pass 1500 now, and at once with PV. 20 ms per pass comes
+    from the task table. Test mode keeps 10 s (read).'
+  open: The counter seems to start only at power-on or restart.
+- at: 0x08
+  cpu: dsp
+  area: off-grid
+  what: The protection against too high off-grid voltage (W029), which locks the off-grid output for a while, uses the higher of the inverter voltage and
+    the voltage behind the output relay.
+  before: It looked only at the inverter side.
+  who: 'Off-grid and parallel owners: a high voltage on the output side is noticed too.'
+  registers:
+  - IR 63 b13
+  - IR 127-128
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '9bcbe -> 9b6a0. The function was run on both images: 136 V behind the relay at a 120 V setting trips only the new one. The limit is still the
+    setpoint + 15.0 V for 5 passes, the lock 15000 passes.'
+- at: 0x08
+  cpu: dsp
+  area: grid
+  what: The fast check for loss of the grid or generator now runs in the on-grid state whether or not the battery may discharge, and also during the lockout
+    after a too high voltage or a short on the off-grid output.
+  before: It ran in that state only while discharge was allowed and no lockout was active.
+  who: 'Owners with a battery at its cut-off: a quicker reaction when the grid fails.'
+  registers:
+  - IR 90 b13-14
+  - IR 93
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9d9a6 -> 9e115 sets the flag, the fast loop 90c5f -> 90c64 (around 90de6) uses it to switch over at once. Read only.
+  open: The gain in time was not measured.
+- at: 0x08
+  cpu: dsp
+  area: pv
+  what: The lower limit of the PV tracker (83 % of the open-circuit voltage) is now calculated correctly.
+  before: The product overflowed 16 bits above about 8 V, so the limit was a meaningless small number.
+  who: 'PV owners: the tracker ends its downward search at the intended voltage rather than far too low.'
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '96da4 -> 96e56. The function was run on both images: at 400 V the limit was 1.4 % of the voltage, now 83 %. The trackers 973b4 -> 97454 and
+    96396 -> 96151 use it (read).'
+  open: How much PV yield this changes was not measured. The scan also ends at 100.0 V or after a count.
+- at: 0x08
+  cpu: dsp
+  area: off-grid
+  what: The warning for load above the rated power (W028) comes above 105.0 % load.
+  before: It came above 100.0 %.
+  who: 'Off-grid owners near full load: fewer warnings.'
+  registers:
+  - IR 63 b12
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '9d802 -> 9d738. The function was run on both images: the flag came at 100.1 % and now at 105.1 %, after 5 passes. The link to W028 was read.'
+- at: 0x08
+  cpu: dsp
+  area: battery
+  what: While the inverter wakes a battery that sends no BMS data (lead-acid, or lithium without a link), it now charges with up to 10.0 A. The limits for
+    grid and generator charging are now 0 A unless charging from that source is on.
+  before: 6.0 A during the wake-up. The two source limits were not tied to the source.
+  who: Owners who wake an empty battery. Normal charging with a lead-acid battery keeps its set limit.
+  registers:
+  - IR 90 b8
+  - IR 14 b13-14
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '9520c -> 968d0. The function was run on both images: lead-acid and lithium, waking on and off, sources on and off.'
+  open: That a user sees 10 A instead of 6 A also depends on the App limit, which was not traced.
+- at: 0x08
+  cpu: dsp
+  area: battery
+  what: With AC coupling on and its port relay closed, AC charging on grid may use the full charge limit of the battery.
+  before: In this state it was held to the limit for grid charging.
+  who: Owners with an AC-coupled inverter whose battery charges while on grid.
+  registers:
+  - HR 179 b11
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '96c5f used 9b5a9, which allowed the full limit only in the off-grid battery state. 96ba0 uses 9b766 (07: 9b73f), which has no such condition.
+    9b5a9 is gone. Read only.'
+  open: 'The effect is inferred: that state never holds where the function is used.'
+- at: 0x08
+  cpu: dsp
+  area: battery
+  what: The flag for a missing battery, which feeds warnings W025-W027, clears more easily. With a live BMS that allows discharge, missing charge power
+    keeps the flag only if charging is allowed, SOC is below 99 % and the BMS limit is above 5.0 A.
+  before: Missing charge power kept the flag also with a full battery.
+  who: 'Owners with a full lithium battery: the battery missing warning goes away after about 10 s.'
+  registers:
+  - IR 535 b5
+  - IR 63 b9-11
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 99813 -> 9900d. 500 passes, charge below 240 W counts as missing. Read only.
+- at: 0x08
+  cpu: dsp
+  area: pv
+  what: With the PV insulation check on, the test is now requested in one place, in standby and also in bypass. In bypass the test must pass before the
+    unit goes on grid with PV or starts to charge. Waiting for it has its own trace codes.
+  before: The test was requested only on the way out of standby, and PV on grid was allowed while a test was still pending.
+  who: 'Owners who switched the insulation check on (it is off by default): it now also works when the unit starts from bypass, with a short wait.'
+  registers:
+  - HR 21 b12
+  - IR 21 b8-15
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9441f -> 95e13, 9883a -> 977a6, 98ab4 -> 98dba, 9d1b3 -> 9b9a6, 9cba4 -> 9cddf, 9cff0 -> 9d25c, 9d8f0 -> 9db5d. Read only.
+- at: 0x08
+  cpu: dsp
+  area: pv
+  what: The PV insulation test waits until the main bus is no more than 30.0 V above the higher PV voltage, for at most 5 s.
+  before: The test started at once.
+  who: 'Owners with the insulation check on: probably fewer false W020 warnings after a restart.'
+  registers:
+  - HR 21 b12
+  - IR 63 b4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '97706 -> 97204. The function was run on both images: with the bus 31 V or more above PV the test began after 250 passes (5 s in the 20 ms task),
+    at 29 V at once; before, always at once.'
+  open: Fewer false warnings is inferred.
+- at: 0x08
+  cpu: dsp
+  area: grid
+  what: Export is no longer held at 0 for 100 passes when a PV string appears.
+  before: Export was held at zero for that time (about 1.7 s, if a pass is one 60 Hz cycle), also after one of the states.
+  who: 'Owners who export: no short gap in the morning.'
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 984d8 and its call are gone (9bf74 -> 9c22c). The two flags are still read in 97eee, but nothing sets them. Read only.
+- at: 0x08
+  cpu: dsp
+  area: grid
+  what: When only one leg of the grid or generator relay is closed, the export power cap is halved and the current caps are doubled for the same power,
+    as one leg has half the voltage.
+  before: These two calculations always assumed both legs.
+  who: 'Owners with one-leg AC operation: export and charge power fit the single leg.'
+  registers:
+  - IR 90 b2-3
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9868c -> 97eee, 98c50 -> 9857e. The function for charge power did this already. Read only.
+- at: 0x08
+  cpu: dsp
+  area: generator
+  what: Generator Boost only changes the battery power while a battery is present, its converter has reached its reference and no battery is being woken.
+  before: The switch and a closed generator relay were enough.
+  who: 'Generator owners with HR 179 b8 on: normal charge control during battery start and wake-up.'
+  registers:
+  - HR 179 b8
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 96c5f -> 96ba0, 99c9f -> 98b5d. Read only.
+- at: 0x08
+  cpu: dsp
+  area: battery
+  what: The charge-voltage regulator uses the mean of the last 16 battery voltage samples and other gains (proportional about 5.9 instead of 2.0, integral
+    10 instead of 100, both raw).
+  before: Raw samples with constant gains built into the loop.
+  who: Perhaps visible as steadier charge current near the end of charge.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: RAM loop 907a4, 907e1, 90858 (both versions), new averaging in 91700 -> 9147f, start values for the two gains in the initial data at 9f02f.
+    Read only.
+  open: Gains are raw numbers. That the result is steadier is inferred.
+- at: 0x08
+  cpu: dsp
+  area: parallel
+  what: The output stage always uses the measured main bus voltage for its scaling.
+  before: Since DSP 0x05 it used, off-grid in parallel, the lower of the measured voltage and the setpoint.
+  who: 'Owners of parallel off-grid systems: perhaps a more exact output voltage.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9d26c -> 9debb. Read only.
+  open: The effect on the output is inferred.
+- at: 0x08
+  cpu: dsp
+  area: parallel
+  what: In a parallel system, all units agree on the AC source only if one is actually chosen (grid or generator).
+  before: All units without a source also counted as agreeing.
+  who: Owners of parallel systems, when the AC comes and goes.
+  registers:
+  - IR 90 b5-7
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 99d3f -> 99ab5, 9b399 -> 9b2ea. Read only.
+- at: 0x08
+  cpu: dsp
+  area: parallel
+  what: 'Start orders between parallel units are timed and cleaned up differently: one order is sent 35 samples before the end of the cycle, another is
+    also accepted in the fault and programming states, and leftover flags are cleared when an order ends.'
+  before: 70 samples ahead, the order only in later states, and flags could stay.
+  who: 'Owners of parallel systems: starts together should be more reliable.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 92989 (both), 913d7 -> 9133f. Read only.
+  open: More reliable is inferred. The purpose of both orders comes from the notes on the state machine.
+- at: 0x08
+  cpu: dsp
+  area: parallel
+  what: Of the settings messages that parallel units send each other, only numbers 10-18 and the even numbers 20-30 now count as a received settings change.
+  before: All numbers from 10 up counted.
+  who: Owners of parallel systems, perhaps when a setting is changed on one unit.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 933a1 -> 933a2. Read only.
+  open: What the flag starts, and what the odd numbers carry, was not followed to the end.
+- at: 0x08
+  cpu: dsp
+  area: grid
+  what: 'The lock to the grid phase uses lower gains: 90 / 10 for a single unit, for a slave and for a master alone (raw).'
+  before: 180 / 32 for these, and 100 / 16 for a master alone.
+  who: 'Perhaps units on a generator or a weak grid: slower but calmer lock.'
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 97163 -> 970d9. A master with other units keeps 90 / 3. Read only.
+  open: Raw gains. The effect is inferred.
+- at: 0x08
+  cpu: dsp
+  area: other
+  what: The DSP turns the two board-detection inputs into board numbers, and IR 22 shows the number in its low byte. From board 2 on, the fixed-ratio battery
+    stage runs with a slightly longer period (1538 / 709 raw), else with 1500 / 692.
+  before: IR 22 carried the raw reading and every board used 1500 / 621.
+  who: Someone who reads IR 22. Newer boards get their own timing, and all boards a wider pulse.
+  registers:
+  - IR 22 b0-7
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 99a17 -> 99c9e, 9b802 -> 9a340, 9ca3d -> 9c8e0, 91b5c -> 91bac, start values at 9f5e7. Read only.
+  open: The App may show only part of the byte in IR 22. Which boards have number 2 is not known.
+- at: 0x08
+  cpu: dsp
+  area: battery
+  what: The charge current that the DSP offers in its status goes to 0 a little earlier at the end of charge (threshold 85 raw, probably 0.85 A).
+  before: Threshold 50 raw, probably 0.50 A.
+  who: 'Hardly anyone: a value in the status message to the App.'
+  registers:
+  - IR 581
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 9b9df -> 9ba04, frame tag 1. Read only here. It applies once the battery is within 1.00 V of the charge target; further below, the value is
+    the charge limit.
+  open: The scale is not settled.
+- at: 0x08
+  cpu: dsp
+  area: modbus
+  what: The grid bypass state with number 0x19 has its own trace codes 0x44-0x4a.
+  before: It used the same codes 0x1c-0x23 as state 0x11.
+  who: Someone who reads Run_Trace on the screen or in IR 21.
+  registers:
+  - IR 21 b8-15
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 99602 -> 9969e, 9883a -> 977a6. Read only.
+- at: 0x08
+  cpu: dsp
+  area: other
+  what: The receiver for messages from the App processor checks the start bytes and the length while it receives, finds the next start by itself, and drops
+    an unfinished message after 12 ms.
+  before: It checked only at the end and waited 100 ms.
+  who: Nobody directly. Probably fewer lost messages between the two processors.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 91771 -> 91641, 9e11b -> 9e022, 1 ms timer. Read only.
+  open: Fewer lost messages is inferred.
+- at: 0x08
+  cpu: dsp
+  area: update
+  what: The DSP reports version 08.
+  before: It reported 07.
+  who: Everyone who looks at the firmware version.
+  registers:
+  - HR 10 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Frame builder 92110 (both) and the text port 9393f -> 9394e. The layout of the frames did not change. Read only.

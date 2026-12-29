@@ -1,0 +1,28 @@
+# lux0998_ceaa-03xx_CommApp_vE_241104 -> lux1110_ceaa-04xx_vE_app_241219: 5 differences judged. Fields: docs/82.
+- at: 0x04
+  cpu: arm
+  area: grid
+  what: Export to the grid can now be switched on over Modbus when the grid rule is 1 (US off-grid, 60 Hz).
+  before: A write to HR 21 with bit 15 set was refused with exception 3 while HR 0 bits 0-4 were 1.
+  who: Anyone who writes HR 21 through the dongle, on a unit with the US off-grid grid rule. Any HR 21 write that carried bit 15 failed as a whole before.
+  registers:
+  - HR 21 b15
+  - HR 0 b0-4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write handler 0x08013A90 -> 0x08013A90. Both images run: HR 21 = 0x8004 with grid rule 1 is refused by 03 and accepted by 04; with rules 0,
+    2 and 3, or without bit 15, both accept it. A sweep of HR 0-259 found no other difference apart from HR 9.'
+  open: Whether the DSP then exports with this grid rule was not traced.
+- at: 0x04
+  cpu: arm
+  area: other
+  what: The App reports itself as version 04.
+  before: It reported 03.
+  who: 'Anyone who reads the firmware version: HR 9 high byte, and the version text on the screen.'
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Register getter 0x08011F5C -> 0x08011F5C; both images run: HR 9 reads 0x300 and 0x400. Version text 0x0805BADA -> 0x0805BADA (read only).'

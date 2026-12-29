@@ -19,26 +19,40 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | register | from | what changed | before | since | proof |
 |---|---|---|---|---|---|
 | IR 5 b8-15 | 0x07 | new | Always 0. | Battery SOH from the BMS. | emulated |
+| IR 5 b0-7 | 0x07 | when it applies | Lead-acid: an empty battery under load falls below 0 and reads 100 %. | It stays at 0. | emulated |
 | IR 10-11 | 0x07 | when it applies | In state 0x11 (bypass) the battery power shows as in other states. | In state 0x11, while the DSP's second status is below 4, IR 11 is always 0 and IR 10 is 0 up to 50 W. Charging above 50 W still shows. | emulated |
+| IR 13 | 0x06 | what it does | Below 37.0 V without PV and grid the unit switches itself off, also while it runs on a generator. | Not while the generator input has 40 V or more. | emulated |
 | IR 61 b0 | 0x07 | where it comes from | Fault 16 (relay fault) comes only from the DSP's fault word. | It is also set while IR 92 bit 6 or 7 is set. | emulated |
+| IR 61 b9, 62 b13 | DSP 0x07 | when it applies | Sensor 1 (IR 65) warns above 87.0 C and stops above 95.0 C, both clear below 85.0 C. | With rating code 7 at 240 V both come above 75.0 C and clear below 70.0 C. | emulated |
+| IR 61 b9, 62 b13 | DSP 0x08 | when it applies | Sensor 1 (IR 65) warns above 87.0 C and stops above 95.0 C, both clear below 85.0 C. | Every unit warns (W013) above 75.0 C and stops (E025) above 81.0 C; both clear below 70.0 C. IR 66 keeps 95.0 and 105.0 C. | emulated |
+| IR 62 b13 | DSP 0x06 | when it applies | The second sensor (IR 66) warns above 90.0 C. | It warns above 95.0 C. | emulated |
+| IR 63 b12 | DSP 0x08 | when it applies | W028 comes above 100.0 % load. | It comes above 105.0 %. | emulated |
+| IR 535 b5, 63 b9-11 | DSP 0x08 | when it applies | The battery missing flag also stays with a full battery. | With a live BMS it clears once SOC is 99 %, charging is forbidden or the charge limit is 5 A or less. | static |
 | IR 77 b3-5 | 0x07 | new | Always 0, also with Smart Load on. | Bit 3 Smart Load power flows, bit 4 Smart Load engaged, bit 5 always set after boot (so the idle word reads 0x20). | emulated |
+| IR 90 b9 | DSP 0x09 | when it applies | Set once settings blocks 0-8 have arrived. | It needs block 9 too, which only App 0x07 sends. With App 0x03-0x06 the inverter stays in standby. | emulated |
+| IR 94 b4, b6 | DSP 0x09 | what it does | Surplus PV power charges the battery in the AC First window. | Charging is held to about 50 W there unless bit 6 is set. | emulated |
 | IR 170 | 0x05 | new | Reads 0. | Load power: off-grid IR 24, on-grid inverter plus grid power plus AC-couple inflow, never negative. | emulated |
 | IR 211 | 0x07 | new | Reads 0. | EPS port power in every state. | emulated |
 | IR 212 | 0x07 | new | Reads 0. | On-grid: inverter plus grid plus AC-couple power, never negative. 0 off-grid. | emulated |
 | IR 232 | 0x07 | new | Reads 0. It isn't the old IR 202. | Smart Load power in W, smoothed. 0 unless Smart Load is engaged. | emulated |
 | IR 233 | 0x06 | new | Reads 0. | AC-couple energy today, 0.1 kWh, reset with the other day counters. | emulated |
 | IR 234-235 | 0x06 | new | Reads 0. | AC-couple energy total, 0.1 kWh, 32 bits. | emulated |
+| IR 535 b9 | DSP 0x08 | when it applies | The battery converter is ready 2 s after power-on. | Without PV it waits 30 s; with PV it doesn't wait. | emulated |
 | HR 0 | 0x05 | accepted values | Bits 0-4 (grid code) accept 0-3, bits 5-7 (power code) accept only 6. | Grid code 0-5, power code 4-7. Bits 8-9 (0-2) and 10-15 (any) as before. | emulated |
-| HR 0 b10-14 | 0x05 | what it does | Battery brand 19 is stored, but none of its CAN frames is decoded: IR 5, 81-106, 563 and 5000 on stay 0 while the battery talks. | Brand 19 is handled like brands 0, 1, 6 and 10: SOC, limits, currents and pack data arrive. | emulated |
+| HR 0 b10-14 | 0x05 | what it does | Battery brand 19 is stored, but none of its CAN frames is decoded: IR 5, 81-106, 563 and 5000 on stay 0 while the battery talks. | Brand 19 is handled like brands 0, 1, 6 and 10: SOC, limits, currents and pack data arrive. On RS485 the brand uses another protocol (69 registers from address 0x30 instead of 26 from 0), so a battery fits either 04 or 05, not both. | emulated |
+| HR 0 b8-14 | 0x06 | side effect | A change leaves warning W004 (IR 62 b4) of the old battery on. Lithium counts as connected after 250 passes (5 s). | A change clears W004. Lithium counts as connected after 150 passes (3 s), and the limits for the DSP are held back for about 4 s after a start. | emulated |
 | HR 0 | 0x07 | accepted values | Grid code 0-5, power code 4-7. | Grid code 0-16, power code 1-7. | emulated |
 | HR 0 | 0x07 | default | Factory default 35520 (battery brand 2). | Factory default 39616 (battery brand 6). | emulated |
-| HR 0 | 0x07 | side effect | A new grid or power code rewrites HR 21, 23-45, 59-66, 90 and 91. | It also rewrites HR 46-53. Codes 1 and 5 also clear HR 21 b15, HR 110 b10 and HR 103; code 8 loads its own (Italian) set. A new power code also sets HR 101 and 102 (code 1: 180, 3: 230, 5: 270, others 250), HR 176 = 240 and HR 177 = 15000 (not for code 2). | emulated |
+| HR 0 | 0x07 | side effect | A new grid or power code rewrites HR 21, 23-45, 59-66, 90 and 91. | It also rewrites HR 46-53. Codes 1 and 5 also clear HR 21 b15, HR 110 b10 and HR 103, code 5 also sets HR 226 b4; code 8 loads its own (Italian) set. A new power code also sets HR 101 and 102 (code 1: 180, 3: 230, 5: 270, others 250), HR 176 = 240 and HR 177 = 15000 (only when the power itself changes: codes 2 and 6 are both 12 kW). | emulated |
 | HR 0 b0-4 | 0x07 | when it applies | Code 5 blocks nothing. | Code 5 also refuses HR 179 b0 and HR 226 b2, as code 1 does. | emulated |
-| HR 0 b8-9 | DSP 0x08 | when it applies | The numbers that an older DSP accepts weren't compared here. | The DSP takes the battery type only when the App's settings carry format number 0-2: App 0x03-0x06. With App 0x07 (number 3) the type becomes 0, and the DSP then has no low battery cut-off or warning of its own, whatever HR 100, 125 and 162-169 say. | emulated |
-| HR 0 b8-9 | DSP 0x09 | when it applies | The numbers that an older DSP accepts weren't compared here. | The DSP takes the battery type only with format number 0, 1 or 3: App 0x03, 0x04 and 0x07. With App 0x05 or 0x06 (number 2) the type becomes 0, with the same effect as at DSP 8. | emulated |
-| HR 19 | 0x05 | another quantity | Always reads 54. A write is accepted and ignored. | A stored word that is also sent to the DSP. Writes are checked field by field (bits 0-4 one of 0, 4, 16, 20; bits 5-7 one of 0, 1, 4, 5) and land in other bit positions than written (4 reads back as 0x0836). Boot puts it back to 54. | emulated |
+| HR 0 b8-9 | DSP 0x07 | when it applies | The DSP takes the battery type from every App. | It takes the type only when the App's settings carry format number 0-2: App 0x03-0x06 (but it doesn't start with 0x03 and 0x04, see HR 19). With App 0x07 (number 3) it stays at the type it starts with, 1 (lead-acid), whatever HR 0 says. The cut-off and warning voltages then fall under load (1.2 V from 20 %, 3.6 V from 50 %). DSP 0x08 has the same rule. | emulated |
+| HR 0 b5-7 | DSP 0x08 | what it does | Code 3 gives 12 kW. Every code has 250 A battery current and an export cap of 60 A. | Code 3 gives 10 kW, for charging and for the output, 230 A battery current and an export cap of 50 A. Code 5 has 270 A and 62 A, code 7 270 A and 63 A, the others 250 A and 60 A. The limits per PV string are 35 A and 13 kW (code 3: 26 A and 9 kW) instead of 38 A and 12 kW. | emulated |
+| HR 0 b8-9 | DSP 0x09 | when it applies | The DSP takes the battery type with format number 0-2. | It takes the type only with format number 0, 1 or 3, in practice App 0x07. With App 0x05 or 0x06 it doesn't leave standby at all (see IR 90 b9). | emulated |
+| HR 11 | 0x05 | what it does | A factory reset sets HR 229 to 360 and HR 226 bits 5-6 to 0. | A factory reset keeps HR 229, HR 226 bits 5-6, HR 19 and HR 225, except in the factory test mode. | emulated |
+| HR 19 | 0x05 | another quantity | Always reads 54, but the DSP gets 0. A write is accepted and ignored. | A stored word that is also sent to the DSP. Writes are checked field by field (bits 0-4 one of 0, 4, 16, 20; bits 5-7 one of 0, 1, 4, 5) and land in other bit positions than written (4 reads back as 0x0836). Boot puts it back to 54. | emulated |
+| HR 19 | DSP 0x07 | when it applies | Not looked at. | The DSP reports all settings received (IR 90 b9) and leaves standby only with 54 or 2102. App 0x03 and 0x04 send 0, so the inverter stays in standby with them. | emulated |
 | HR 21 | 0x04 | when it applies | A write with bit 15 (feed-in) set is refused (exception 3) while the grid code in HR 0 bits 0-4 is 1. | Accepted. | emulated |
-| HR 21 | 0x07 | when it applies | Bit 15 is accepted with every grid code (04-06). | Bit 15 is refused while the grid code is 1 or 5. | emulated |
+| HR 21 | 0x07 | side effect | Choosing grid code 1 or 5 leaves bit 15 as it is (04-06). | Choosing grid code 1 or 5 clears bit 15 once. It can be written again afterwards with every code. | emulated |
 | HR 21 b13 | 0x07 | what it does | Stored, but not sent to the DSP. | Sent to the DSP (frame 0, offset 0x17, bit 0). | emulated |
 | HR 46-53 | 0x07 | new | Reads 0, writes are refused. | Grid protection levels 2 and 3 for frequency: HR 46/50 accept 4501-5999, 47/51 5001-6499, 48/49/52/53 anything. | emulated |
 | HR 75 | 0x07 | new | Reads 0, writes are refused. | 1-101, default 101; also sent to the DSP. | emulated |
@@ -47,70 +61,102 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | HR 105 | 0x05 | accepted values | Accepts up to 90. A stored value outside 10-90 becomes 15 at boot. | Accepts up to 100, also at boot. | emulated |
 | HR 110 | 0x07 | when it applies | Bit 10 is accepted with every grid code. | Bit 10 is refused while the grid code is 1 or 5. | emulated |
 | HR 112 | 0x07 | side effect | A change to parallel only changes HR 110 b3 and HR 113. | It also sets HR 176 = 9990 and HR 177 = 65534; back to 0 sets 240 and 15000. | emulated |
-| HR 120 | 0x05 | accepted values | One byte: a write to bits 8-15 is accepted, but they read back 0. | All 16 bits are stored. | emulated |
+| HR 112 | DSP 0x07 | when it applies | Settings of other units are taken with every format number. | They are shared only if the unit's own App sends number 2, and battery type and brand (HR 0 b8-14) only between units that both send 2. DSP 0x09 needs 3 in both places. Other settings still pass between units of different versions. | emulated |
+| HR 120 | 0x05 | accepted values | One byte: a write to bits 8-15 is accepted, but they read back 0. | All 16 bits are stored. Bit 9 is cleared at every start. | emulated |
+| HR 125 | 0x05 | accepted values | Accepts up to 90. | Accepts up to 100. | emulated |
 | HR 144 | 0x07 | accepted values | Accepts 500 and up (lead-acid only). | Accepts 480 and up. | emulated |
 | HR 149 | 0x07 | accepted values | Accepts 500 and up. | Accepts 480 and up. | emulated |
 | HR 164 | 0x05 | accepted values | Accepts up to 90. | Accepts up to 100. | emulated |
-| HR 176 | 0x07 | unit or scale | Watts, 0-24000, default 24000. Stored and range-checked only: nothing else in the App reads it and no DSP frame carries it, so it has no effect. | 0.1 kW, 0-240, default 240, and sent to the DSP (frame 9). | emulated |
+| HR 176 | 0x07 | unit or scale | Watts, 0-24000, default 24000. Stored and range-checked only: nothing else in the App reads it and no DSP frame carries it, so it has no effect. | 0.1 kW, 0-240, default 240, and sent to the DSP (frame 9). A value set before the update becomes 240. | emulated |
 | HR 176 | DSP 0x09 | what it does | Fixed limit: rated power plus 12 kW. | The DSP holds the AC charging power so that the AC input stays below HR 176, in 0.1 kW, up to 24 kW. In a parallel system it uses each unit's share. | emulated |
 | HR 177 | 0x07 | accepted values | 0-18000, default 18000. | 0-15000, default 15000, for every power code. | emulated |
 | HR 177 | DSP 0x08 | what it does | It also limits battery charging from the generator: charging plus load stays below 95 % of HR 177, and below 18 kW. | The ceiling is 15 kW instead of 18 kW. The 95 % of HR 177 stay. | emulated |
+| HR 178, 246, 247 | 0x05 | what it does | Grid import above 12 kW runs fans 1 and 2 up to their limits. | It runs fans 4 and 5 at 100 %, whatever their limits. With rating codes 4, 5 and 7 a load above 12 kW runs all fans at 100 %. | emulated |
+| HR 179 b11, b13 | 0x06 | what it does | Generator charging is asked for whatever these bits say. | No generator charging while either is on, unless a lithium battery asks for a charge. | emulated |
 | HR 179 | 0x07 | when it applies | Bit 12 is stored. The only refusal is bits 11 and 13 set together. | Bit 12 is always cleared by a write, and bit 0 is refused while the grid code is 1 or 5. The rule for bits 11 and 13 stays. | emulated |
+| HR 179 b11, b13 | 0x07 | what it does | No generator charging while either is on. | Generator charging is asked for in any case, as on 03-05. | emulated |
 | HR 201 | 0x07 | new | Reads 0, writes are refused. | 400-595, default 595; also sent to the DSP. | emulated |
 | HR 226 b2 | 0x07 | side effect | Changes nothing else. | Setting it zeroes HR 119, clearing it sets HR 119 to 20. Refused while the grid code is 1 or 5. | emulated |
-| HR 228 | 0x07 | what it does | Faulty: an accepted write (400-595) stores only its low byte, so 595 reads back as 83. The battery is then above the limit, so lithium charging is blocked until the boot check puts 595 back. | The whole value is stored. | emulated |
+| HR 227-228 | 0x07 | side effect | HR 227 keeps its value over a restart. | After an update or a factory reset both go back at every restart to the values from before, until any older setting (HR 105 for example) has been written once. | emulated |
+| HR 228 | 0x07 | what it does | Faulty: an accepted write (400-595) stores only its low byte, so 595 reads back as 83. The battery is then above the limit, so lithium charging is blocked until the boot check puts 595 back. | The whole value is stored. A value written before the update becomes 595. | emulated |
 | HR 234 | 0x07 | new | Reads 0, writes are refused. | Quick-charge minutes, any value: a write starts a quick charge. IR 210 has it in seconds. | emulated |
 | HR 237 | 0x07 | new | Reads 0, writes are refused. | 0-255, sent to the DSP; generator cool-down time. | emulated |
+| HR 237 | DSP 0x09 | what it does | The DSP loads the generator whatever the App asks. | It stays off the generator while the App says so: warm-up, cool-down and the cool time HR 237. | static |
 | HR 253 | 0x07 | new | Reads 0, writes are refused. | 2-100, default 10, sent to the DSP. | emulated |
 | HR 253 | DSP 0x09 | what it does | No effect. Discharging starts again at a fixed 10 % above the limit (HR 105, 125 and the warning at HR 164). | Sets that margin in %. The DSP starts with 10 %, so nothing changes until it is written. | emulated |
 | HR 254 | 0x07 | new | Reads 0, writes are refused. | 10-250, default 30, sent to the DSP. | emulated |
 | HR 254 | DSP 0x09 | what it does | No effect. The fixed margins are 3.0 V above HR 100, but never below 48.0 V, 3.0 V above HR 169, and 2.0 V above HR 162 (1.6 V or 0.8 V under a high load). | Sets one margin for HR 100, HR 162 and HR 169, in 0.1 V. The DSP starts with 3.0 V, and the 48.0 V floor is gone. So with an untouched HR 254 the HR 162 warning now clears 3.0 V above it instead of 2.0 V. | emulated |
-| HR 256-259 | 0x07 | new | Reads 0, writes are refused. | Generator time windows, hour and minute checked. HR 257 defaults to 15127 (23:59), and a stored 0 becomes that at boot. | emulated |
+| HR 256-259 | 0x07 | new | Reads 0, writes are refused. | Generator time windows, hour and minute checked. An emergency charge and HR 1 b15 ignore them. IR 125 b15 is set inside a window. HR 257 defaults to 15127 (23:59), and a stored 0 becomes that at boot. | emulated |
 
 ### 12000XP: other differences
 
 | register | from | what changed | before | since | proof |
 |---|---|---|---|---|---|
+| IR 5 | 0x06 | when it applies | Lead-acid: the SOC is worked out from the start, with 0 V until the DSP sends the voltage. | It waits for the first battery block of the DSP. AC and generator charging by voltage wait too. | emulated |
 | IR 14 b10 | 0x07 | where it comes from | The DSP's own bit 10. | A copy of IR 598 bit 3. The other 15 bits still come from the DSP. | emulated |
+| IR 14 b13-14, 90 b8 | DSP 0x08 | what it does | A battery without BMS data is woken with 6.0 A. | It is woken with up to 10.0 A, and the limits for grid and generator charging are 0 unless that source is on. | emulated |
 | IR 21 | DSP 0x08 | another quantity | The exit reasons 0x1C-0x21 and 0x23 stand for two different places each. | One of the two places has codes of its own, 0x44-0x4A. New codes 0x4D and 0xB1. | static |
-| IR 22 | DSP 0x07 | another quantity | Code 0xB000. | The same place stores 0xAFC0, and 0x6060 is new. | static |
+| IR 22 | DSP 0x07 | another quantity | No code 0x6060. | New code 0x6060: off-grid ended because of the overload limit of the larger power classes. Code 0xB000 is unchanged. | emulated |
+| IR 22 b0-7 | DSP 0x08 | another quantity | The raw reading of the board detection. | The board number. | static |
 | IR 60-63 | DSP 0x09 | new | E016, W021, W022 and W024 have no code in the DSP. | The DSP copies four more internal flags to E016 (IR 61 bit 0), W021, W022 and W024 (IR 63 bits 5, 6 and 8). No code that we can read ever sets those flags, so the bits stay 0. | static |
-| IR 63 b4 | DSP 0x08 | when it applies | The insulation test at PV start begins at once. | The test waits until the bus is 30 V above the PV voltage, at most 250 passes. Same warning, same limits. | static |
+| IR 61 b2 | DSP 0x09 | when it applies | E018 comes after about 0.5 s without the App. | About 25 s while the App restarts after its own update. | static |
+| IR 63 b4 | DSP 0x08 | when it applies | The insulation test at PV start begins at once. | The test waits until the bus is no more than 30 V above the higher PV voltage, at most 250 passes (5 s). Same warning, same limits. | emulated |
+| IR 63 b13 | DSP 0x08 | when it applies | W029 looks at the inverter voltage only. | It takes the higher of the inverter voltage and the voltage behind the output relay. | emulated |
+| IR 65-66 | 0x07 | what it does | The fans go to 100 % from 73.0 C (IR 65) or 80.0 C (IR 66). | Only from 6 kW on; below that to 50 %. | emulated |
 | IR 71 | 0x07 | new | Reads 0. | Auto-test start, status and step. | emulated |
 | IR 72-75 | 0x07 | new | Reads 0. | Auto-test limit, default time, trip value and trip time. | emulated |
 | IR 77 b2 | 0x06 | when it applies | With voltage control, AC couple can engage straight after boot, because the battery voltage still reads 0 and so is under HR 222. | It waits for the first battery frame from the DSP. Smart Load's voltage check waits too, but it doesn't show (IR 77 b4 is new in 07). | emulated |
 | IR 83 | 0x06 | when it applies | Lead-acid: the charge stage (bulk, float, equalise) advances only in states where the DSP charges from PV or AC. | Lead-acid: off-grid (0x40) with AC couple engaged counts as well. | emulated |
-| IR 83 | 0x07 | when it applies | Lead-acid: the charge counts as full from 0.2 V under HR 99 and only while charge power flows. | Lead-acid: from 1.0 V under it, and also without charge power, so the reference drops from HR 99 to the float voltage (HR 144) much earlier. | emulated |
+| IR 83 | 0x07 | when it applies | Lead-acid: the charge counts as full from 0.2 V under HR 99 and only while charge power flows. | Lead-acid: from 1.0 V under it, and also without charge power, so the reference drops from HR 99 to the float voltage (HR 144) much earlier. The wait is 2.5 s instead of 5 s, and a short dip no longer restarts it. | emulated |
+| IR 90 b2-3 | DSP 0x08 | what it does | Export and current limits assume both legs. | With one leg of the relay closed, the export cap is halved and the current caps are doubled. | static |
+| IR 90 b13-14, 93 | DSP 0x08 | when it applies | On grid, the fast check for a lost supply runs only while discharge is allowed and no lockout is active. | It always runs on grid. | static |
+| IR 94 b5, b6 | 0x07 | when it applies | Bit 5 is set only without a DSP fault, in certain states and with a ready signal. Bit 6 is never set for the AC First window. | Bit 5 is always set except during a firmware update. Bit 6 allows PV charging in the AC First window up to HR 75 or HR 201. | emulated |
+| IR 94 b3, b13 | DSP 0x09 | what it does | All request bits are combined over the parallel units. | Only these two are. | static |
+| IR 95 b6 | 0x06 | when it applies | Worked out from the pack's protection flags for every brand on this RS485 protocol. | Not for brand 19. | emulated |
+| IR 125 b4 | 0x05 | another quantity | Set by a clock write (HR 14). | Set while the serial display is in use. | emulated |
+| IR 125 b12, b15, 174 b8 | 0x07 | new | 0. | IR 125 bit 12: quick charge runs, bit 15: inside a generator window. IR 174 bit 8: input on pin PC13. | emulated |
 | IR 154-169 | 0x07 | new | Reads 0. | Sixteen words of the settings block that is saved to flash. They look like room for auto-test results, but no code was found that fills them. | emulated |
-| IR 210 | 0x07 | new | Reads 0. | Quick-charge time left: HR 234 x 60, in seconds. | emulated |
+| IR 210 | 0x07 | new | Reads 0. | Quick-charge time left: HR 234 x 60, in seconds. IR 125 b12 is set meanwhile. | emulated |
 | IR 213 | 0x05 | new | Reads 0. | Firmware update state: bits 0-3 file number, 4-7 state, 8-14 percent, 15 busy. | emulated |
+| IR 213 | 0x06 | what it does | A finished or failed update of any part ends in a restart of the App. | Only an App update does. After another part the word goes back to 0 after about 1000 passes. | emulated |
 | IR 557 | 0x07 | new | Reads 0. | A byte next to the BMS fault word (IR 99), filled by the same CAN decoders. | emulated |
-| IR 579 | 0x07 | new | Always 0: served, but nothing fills it. | The DSP's word at tag 1, offsets 0x29-0x2a. | emulated |
-| IR 594, 596, 579 | DSP 0x09 | new | The DSP doesn't send these words (record 1, offsets 0x29-0x2c). | IR 579 is a debug word. IR 594 gets bit 6 or 7 when the voltages on the two sides of the closed grid relay (6) or generator relay (7) differ, IR 596 stays 0. | emulated |
+| IR 579 | 0x07 | new | Always 0: served, but nothing fills it. | The DSP's word at tag 1, offsets 0x29-0x2a: insulation resistance, sent by DSP 0x09. | emulated |
+| IR 594, 596, 579 | DSP 0x09 | new | The DSP doesn't send these words (record 1, offsets 0x29-0x2c). | IR 579 is the insulation resistance from the test before the start. IR 594 gets bit 6 or 7 when the voltages on the two sides of the closed grid relay (6) or generator relay (7) differ, IR 596 stays 0. | emulated |
 | IR 581 | DSP 0x08 | when it applies | Raw debug power. Values below 50 (raw) are shown as 0. | The dead band is 85 (raw). | emulated |
 | IR 590-593 | 0x07 | new | Reads 0. | Fan duty in %: fans 1, 2, 4 and 5 in that order. | emulated |
 | IR 594, 596 | 0x07 | new | Reads 0. | DSP bytes at tag 1, offsets 0x2b and 0x2c. | emulated |
 | IR 595 | 0x07 | new | Reads 0. | DSP byte 0x13 of the frame header. | emulated |
 | IR 597-598 | 0x07 | new | Reads 0. | App status words. IR 598 bit 3 is also IR 14 bit 10. | emulated |
+| IR 604 | DSP 0x06 | new | Not counted. | Counts new faults since the start. | static |
+| IR 650-699 | DSP 0x04 | new | Not sent. | The second 50 of 100 diagnosis words are sent. | static |
 | HR 0 b15 | 0x05 | side effect | Only a Modbus write or a factory reset changes the bit. | The DSP's settings echo (tag 9, offset 0x28, bit 7) can change it too. The high byte of HR 0 is also sent to the DSP (frame 0, offset 0x03). | emulated |
-| HR 0 b5-7 | DSP 0x07 | what it does | The DSP always works with 12 kW rated power (a 6 kW case exists in the code and isn't selected by this field). | The code sets the rated output power that the DSP works with: 4 = 12.6 kW, 5 = 14 kW, 7 = 15 kW, anything else 12 kW. The limit for charging stays 12 kW. The 15 kW code also uses other bus voltage limits. | emulated |
+| HR 0 b0-4 | 0x06 | what it does | Only code 1 hides the hybrid page of the screen. | Code 5 hides it too. | static |
+| HR 0 b5-7 | DSP 0x07 | what it does | Largest export 12 kW, overload limits 110 % and 150 % of the output load, whatever the code. | The code sets the largest export: 4 = 12.6 kW, 5 = 14 kW, 7 = 15 kW, anything else 12 kW, and never more than 60 A. The rated power (100 % load) and the limit for charging stay 12 kW. Codes 4, 5 (at 230 V) and 7 (at 240 V) may give 115, 118 and 128 % off-grid. | emulated |
 | HR 0 b0-4 | DSP 0x07 | what it does | IR 14 bit 10 follows one generator input bit with grid default 1 and another one with all other codes. | It follows the input that code 1 had, whatever the code. | emulated |
-| HR 0 b5-7 | DSP 0x08 | what it does | Code 3 gives 12 kW. | Code 3 gives 10 kW, for charging and for the output. | emulated |
 | HR 1 | 0x05 | default | Factory default 3. | Factory default 11 (bit 3 set as well). | emulated |
+| HR 2-6, 11, 17-19, 225, 4172 | 0x05 | when it applies | One set of write rights. | Rights depend on the port. The serial display can't write HR 2-6, 17, 18, 19, 225 or bits 0-3 of HR 11, and only it can write HR 224, 255 and 4172. The dongle keeps its rights. | emulated |
 | HR 14 | 0x05 | side effect | A clock write also changes bookkeeping bits in IR 125/126. | It doesn't. | emulated |
+| HR 17 b0, 18 | 0x07 | when it applies | Only HR 18 = 1 stops the run request (IR 94 b0). | Any HR 18 other than 0 does, with HR 17 bit 0 on. | emulated |
 | HR 19 | 0x07 | accepted values | Bits 0-4 accept 0, 4, 16, 20 and bits 5-7 accept 0, 1, 4, 5. | Bits 0-4 accept 0 and 4, bits 5-7 accept 0 and 4. | emulated |
+| HR 20 | DSP 0x04 | what it does | With another source than 0 the PV voltage setpoint stays 5.0 V below the open-circuit voltage as soon as a tracker runs. | That ceiling only applies at almost no PV current; else it is 5.0 V above the open-circuit voltage. | emulated |
 | HR 20 | DSP 0x07 | what it does | With a DC source, the PV regulator's lower voltage limit is 20 V below the highest input voltage. | It is 50 V below. The other two values work as before. | emulated |
+| HR 21 b12 | DSP 0x08 | what it does | With the insulation check on, the test runs only on the way out of standby. | It also runs in bypass, and must pass before the unit goes on grid with PV or starts to charge. | static |
+| HR 90 | DSP 0x09 | what it does | With one leg alone present, the voltage over both is taken as twice that leg. | With voltage codes 0 and 5 it is taken as 1.73 times the leg. | static |
 | HR 98 | 0x07 | new | Reads 0. | Auto-test state (same byte as IR 71); a write gets exception 3. | emulated |
-| HR 99 | DSP 0x08 | what it does | With a lithium battery at 100 %, or while the BMS forbids charging, the DSP lowers the charge voltage target to 0.5 V above the battery voltage (at least 48.0 V). | The DSP no longer does this and uses the voltage that the App sends. | emulated |
+| HR 99 | DSP 0x08 | what it does | With a lithium battery at 100 %, or while the BMS forbids charging, the DSP lowers the charge voltage target to 0.5 V above the battery voltage (at least 48.0 V). | The DSP no longer does this and uses the voltage that the App sends. In exchange it blocks charging outright when the BMS forbids it, reports 100 % or sends a charge limit of 0. | emulated |
+| HR 112 | DSP 0x05 | what it does | Off-grid the output is scaled with the measured bus voltage. | With several units off-grid it is scaled with the lower of the measured and the needed bus voltage. DSP 0x08 goes back to the measured one. | static |
 | HR 176 | DSP 0x08 | what it does | The DSP doesn't get it. It holds the AC charging power so that charging plus load stays below the unit's rated power plus 12 kW. | The same. | emulated |
 | HR 179 b8 | DSP 0x08 | when it applies | Boost runs whenever the bit is set and the unit runs on the generator. | It also needs three more flags: the working bit of the battery flag word, and two bits of the grid state word (one set, one clear). In a split-phase system where only one leg is wired, the limit is half. | emulated |
+| HR 179 b11 | DSP 0x08 | what it does | With AC couple engaged, AC charging on grid keeps to the limit for grid charging. | It may use the full charge limit of the battery. | static |
+| HR 179 b8 | DSP 0x09 | what it does | With Generator Boost on the generator the lower end of the export limit is -100 W. | It moves between -100 W and 0. | static |
 | HR 224 | 0x05 | new | Reads 0. | Served, read-only (a write gets exception 3). | emulated |
 | HR 225 | 0x05 | new | Reads 0. | Served, stores 0-65535. | emulated |
 | HR 226 | 0x05 | default | Factory default 16384 (bit 14 set). | Factory default 0. | emulated |
-| HR 226 b15 | 0x07 | where it comes from | A stored bit. | Read from a separate runtime byte. | emulated |
-| HR 227-228 | 0x06 | when it applies | Reaching the limit stops lithium charging at once (IR 95 bit 0 clears). | The limit must hold for 100 passes (2 s) first, and it is only applied while the DSP reports a battery. | emulated |
+| HR 226 b15 | 0x07 | where it comes from | A stored bit. | A command: 1 starts the generator for 20 minutes, then the bit clears itself. IR 597 b4 shows it. | emulated |
+| HR 227-228 | 0x06 | when it applies | Reaching the limit stops lithium charging at once (IR 95 bit 0 clears). | The limit must hold for 100 passes (2 s) first, and it is only applied from the first battery block that the DSP sends after a start or a DSP update. | emulated |
 | HR 255 | 0x05 | new | Reads 0. | Served, read-only (a write gets exception 3). | emulated |
-| HR 606-610 | 0x07 | new | Reads 0, writes are refused. | 606 0-255, 607 0-1 (= HR 17 bit 2), 608 0-200 (default 50), 609 0-1, 610 0-1. 606-609 go to the DSP. | emulated |
+| HR 255 | 0x07 | when it applies | The serial display can write it. | Nothing can: the serial port of that display is gone. | static |
+| HR 606-610 | 0x07 | new | Reads 0, writes are refused. | 606 0-255 (not 0: the buzzer also sounds for warning 26), 607 0-1 (= HR 17 bit 2), 608 0-200 (default 50), 609 0-1, 610 0-1. 606-609 go to the DSP. | emulated |
 
 ### 12000XP: not proven
 
@@ -119,7 +165,6 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | IR 123 | Uptime. The variable is the same; the counting wasn't run. |
 | IR 589 | Status word of the App with changed writers on every step. Not compared bit by bit with HMI and network running. |
 | IR 232 | Run alone on 0x07: the DSP's power word, smoothed. Whether that word is right with a real load isn't shown. |
-| HR 178, 246-247 | Limits, defaults and storage are the same (emulated), but the fan and display code that uses them was rebuilt at 05. The effect wasn't compared. |
 | HR 225, 255 | No use found. |
 | HR 0 b0-4 | DSP 0x09 treats all codes alike, except that 8 and 16 have a wait before going on grid (emulated, docs/73). What codes 6-16 set in the App isn't traced. |
 | HR 23, 24 | DSP 0x09 has the new reconnect delay as on the 6000XP, for grid default 8 and 16 only. But no code was found that stores the two times in this image, and App 0x07 doesn't send them. No start value was found either, so the delay is 0 if the start-up clears RAM, which wasn't checked (docs/73). |
