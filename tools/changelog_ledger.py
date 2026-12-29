@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-The ledger of one firmware step: everything that differs between two versions of an App, for a reader to judge (docs/82).
+The ledger of one firmware step: everything that differs between two versions of an App or a DSP, for a reader to judge (docs/82).
 
     python3 tools/changelog_ledger.py build A B DIR      write DIR/ledger.yaml and one diff per item in DIR/diff/
     python3 tools/changelog_ledger.py check DIR          is every item judged? Exit code 1 if not
+    python3 tools/changelog_ledger.py where A B ADDR...  where A's functions and variables are in B, any two images of one model
 
-A and B are parts of image names, as for tools/regver.py, whose function matching this uses ($REGVER_DIR). The diffs are decompiled
+A and B are parts of image names, as for tools/regver.py, whose function matching this uses ($REGVER_DIR). DSP images come from
+$LXP_WORK/dspdump (tools/workbench.py), with addresses in words. The diffs are decompiled
 proprietary code: DIR must be outside every repo, and `build` refuses one inside.
 
 Kinds of item:
@@ -32,9 +34,76 @@ VERDICTS = ("behavior", "internal", "same", "unknown")
 FLASH = regver.FLASH
 
 
-def decompiled(name):
+WORK = os.path.abspath(os.environ.get("LXP_WORK", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "work")))
+DSP_RAM = 0x1C000                               # words, F28377D; the F2803x of the 6000XP has less
+
+
+class Dsp:
+    """A C28x image with the parts of regver.Image that regver.Match uses"""
+
+    def __init__(self, name):
+        self.name, self.dsp = name, True
+        self.base = 0x3E8000 if name.split("_", 1)[-1].startswith("CCAA") or name.startswith("CCAA") else 0x80000
+        with open(os.path.join(WORK, "dsp", name + ".bin"), "rb") as h:
+            raw = h.read()
+        self.words = struct.unpack("<%dH" % (len(raw) // 2), raw[:len(raw) & ~1])
+        self.end, self.funcs, self.code, rows = self.base + len(self.words), {}, bytearray(len(self.words)), []
+        with open(refs_of(self)) as h:
+            for line in h:
+                a, fn, text, refs = line.rstrip("\n").split("\t")
+                rows.append((int(a, 16), fn, text, [(int(t, 16), k) for t, k in re.findall(r"->([0-9a-f]{8}):(\w+)", refs)]))
+        used = {t >> 6 for _, _, _, refs in rows for t, k in refs if t < DSP_RAM and k in ("READ", "WRITE", "READ_WRITE")}
+        self.pages, by_name = used, {}
+        for n, (a, fn, text, refs) in enumerate(rows):
+            size = min(2, rows[n + 1][0] - a if n + 1 < len(rows) else 2)
+            for x in range(a - self.base, min(a - self.base + size, len(self.words))):
+                self.code[x] = 1
+            if fn == "-":
+                continue
+            ram = [(t, "W" if "WRITE" in k else "R") for t, k in refs if t < DSP_RAM and k in ("READ", "WRITE", "READ_WRITE")]
+            call = next((t for t, k in refs if "CALL" in k), None)
+            text = re.sub(r"^S?BF? ", "B ", text)                                   # the short and the long branch
+            text = re.sub(r"^MOVW DP,#0x[0-9a-f]+", "MOVW DP,#page", text)          # the variable is in the reference
+            if ram:
+                text = re.sub(r"@0x[0-9a-f]+", "@o", text)
+            key = text
+            for v in {int(x, 16) for x in re.findall(r"0x([0-9a-f]{4,8})\b", text)}:
+                if self.base <= v < self.end:
+                    key = re.sub(r"0x0*%x\b" % v, "@", key)
+                elif call == v < DSP_RAM:                                           # code that was copied to RAM
+                    key = re.sub(r"0x0*%x\b" % v, "@ram", key)
+                elif (0x8000 <= v < DSP_RAM or 0x400 < v < DSP_RAM and v >> 6 in used) and re.match(r"MOVL X?AR|MOVL XT|MOV\w? AR|ADDL? ", text):
+                    key = re.sub(r"0x0*%x\b" % v, "ptr", key)                       # maybe only a number: see odd_pointers()
+                    ram.append((v, "P"))
+            if fn not in by_name:
+                by_name[fn] = self.funcs[a] = regver.Func(a, fn)
+            by_name[fn].ins.append((a, key, ram, call, key))
+        # code in RAM is stored in flash and copied at start: the distance at which most of its call targets are functions
+        targets = {t for _, _, _, refs in rows for t, k in refs if "CALL" in k and 0x8000 <= t < DSP_RAM}
+        votes = collections.Counter(f - t for t in targets for f in self.funcs if f > DSP_RAM)
+        self.ram_code = {"calls_into_ram": len(targets), "add_for_flash_address": ["0x%x (%d)" % v for v in votes.most_common(3) if v[1] > 2]}
+        for f in self.funcs.values():
+            f.key = tuple(i[1] for i in f.ins)
+            f.bag = collections.Counter(zip(f.key, f.key[1:], f.key[2:]))
+
+
+def is_dsp(img):
+    return hasattr(img, "dsp")
+
+
+def refs_of(img):
+    return os.path.join(WORK, "dspdump", img.name + ".refs.txt") if is_dsp(img) else os.path.join(regver.DIR, "refs", img.name + ".txt")
+
+
+def image(part):
+    """The App or DSP image with this in its name"""
+    names = [n[:-9] for n in os.listdir(os.path.join(WORK, "dspdump")) if n.endswith(".refs.txt") and part in n] if os.path.isdir(os.path.join(WORK, "dspdump")) else []
+    return Dsp(names[0]) if len(names) == 1 else regver.image(regver.find(part))
+
+
+def decompiled(img):
     """{address: C} of an image"""
-    with open(os.path.join(regver.DIR, "dec", name + ".c")) as h:
+    with open(os.path.join(WORK, "dspdump", img.name + ".c") if is_dsp(img) else os.path.join(regver.DIR, "dec", img.name + ".c")) as h:
         parts = re.split(r"^// ===== \S+ @([0-9a-f]{8})\n", h.read(), flags=re.M)
     return {int(a, 16): c for a, c in zip(parts[1::2], parts[2::2])}
 
@@ -42,7 +111,9 @@ def decompiled(name):
 def pools(img):
     """{address: value} of the literals that instructions load"""
     out = {}
-    with open(os.path.join(regver.DIR, "refs", img.name + ".txt")) as h:
+    if is_dsp(img):             # it has none
+        return out
+    with open(refs_of(img)) as h:
         for line in h:
             text = line.split("\t")[2]
             hit = re.search(r"\[0x([0-9a-f]{8})\]", text)
@@ -65,14 +136,28 @@ def translate(text, m):
         a = int(hit[2], 16)
         to = m.fmap.get(a) if hit[1] in ("FUN_", "func_0x") else regver.base(m, a)
         return hit[1] + "%08x" % to if to else hit[0]
+    if is_dsp(m.a):
+        return re.sub(r"(FUN_|func_0x|_?DAT_|0x)([0-9a-f]{8})\b", swap, text)
     return re.sub(r"(FUN_|func_0x|_?DAT_|PTR_DAT_|0x)([02][08][0-9a-f]{6})\b", swap, text)
 
 
 def data_words(img):
     """[(address, value)] of the halfwords no instruction covers, with pointers and blank flash masked. Ghidra marks literal pools as data,
     but they are only constants and addresses of code that is compared anyway, so the ones that instructions load are left out."""
+    if is_dsp(img):
+        w, out, o = img.words, [], 0
+        while o < len(w) - 1:
+            v = w[o] | w[o + 1] << 16
+            if not img.code[o] and not img.code[o + 1] and (img.base <= v < img.end or 0x400 < v < DSP_RAM and v >> 6 in img.pages):
+                out.append((img.base + o, "ptr"))
+                o += 2
+                continue
+            if not img.code[o] and w[o] not in (0, 0xFFFF):
+                out.append((img.base + o, w[o]))
+            o += 1
+        return out
     n, code = len(img.data), bytearray(len(img.data))
-    with open(os.path.join(regver.DIR, "refs", img.name + ".txt")) as h:
+    with open(refs_of(img)) as h:
         for line in h:
             a, _, text, refs = line.rstrip("\n").split("\t")
             o = int(a, 16) - FLASH
@@ -139,6 +224,15 @@ def data_changes(A, B):
     return a, b, left, moved
 
 
+def odd_pointers(m, x, y):
+    """[(old, new)] of the numbers taken for DSP pointers that don't move as the variables around them do: maybe a changed constant"""
+    if not is_dsp(m.a):
+        return []
+    f, g = m.a.funcs[x], m.b.funcs[y]
+    pairs = {(p, q) for i, j in zip(f.ins, g.ins) for (p, k), (q, _) in zip(i[2], j[2]) if k == "P" and p != q}
+    return sorted((p, q) for p, q in pairs if not any(m.ram.get(p + d) == q + d for d in range(-96, 97) if d))
+
+
 def pair_rest(m):
     """Partners for what Match leaves over: equal little functions in order, then rewritten ones that are weakly alike"""
     fa, fb = m.a.funcs, m.b.funcs
@@ -174,12 +268,12 @@ def build(a, b, where):
         sys.exit(where + " is inside a git repository. The diffs are proprietary: choose a place outside.")
     if os.path.exists(os.path.join(where, "ledger.yaml")):
         sys.exit("there is a ledger already: " + where)
-    A, B = regver.image(regver.find(a)), regver.image(regver.find(b))
+    A, B = image(a), image(b)
     m = regver.Match(A, B)
     pair_rest(m)
     pa, pb = pools(A), pools(B)
-    ca = {x: literals(c, pa) for x, c in decompiled(A.name).items()}
-    cb, items = {y: literals(c, pb) for y, c in decompiled(B.name).items()}, []
+    ca = {x: literals(c, pa) for x, c in decompiled(A).items()}
+    cb, items = {y: literals(c, pb) for y, c in decompiled(B).items()}, []
 
     def item(kind, x, y, size, note, text):
         n = len(items) + 1
@@ -194,7 +288,8 @@ def build(a, b, where):
     for x, y in sorted(m.fmap.items(), key=lambda p: p[1]):
         f, g = A.funcs[x], B.funcs[y]
         raw = [i[4] for i in f.ins] != [i[4] for i in g.ins]
-        if f.key == g.key and not raw and m.same(x):
+        odd = odd_pointers(m, x, y) if f.key == g.key else []
+        if f.key == g.key and not raw and m.same(x) and not odd:
             continue
         kind = "changed" if f.key != g.key else "offsets"
         old, new = translate(ca.get(x, ""), m).splitlines(True), cb.get(y, "").splitlines(True)
@@ -206,6 +301,7 @@ def build(a, b, where):
             pairs = collections.Counter("%08x -> %08x (matched elsewhere to %s)" % (p, q, "%08x" % m.ram[p]) for i, j in zip(f.ins, g.ins)
                                         for (p, _), (q, _) in zip(i[2], j[2]) if m.ram.get(p, q) != q)
             text += ["\n## variables that differ from the usual match\n"] + ["%s, %d times\n" % t for t in pairs.items()]
+            text += ["number or pointer: %#x -> %#x\n" % t for t in odd]
         item(kind, x, y, len(g.ins), "likeness %.3f" % m.like(f, g), text)
     taken = set(m.fmap.values())
     for kind, img, code, skip in (("new", B, cb, taken), ("gone", A, ca, m.fmap)):
@@ -224,12 +320,28 @@ def build(a, b, where):
         item("data", wa[min(i, len(wa) - 1)][0], wb[min(k, len(wb) - 1)][0], max(j - i, n - k), "%d -> %d halfwords" % (j - i, n - k), text)
     loose = {}
     for img in (A, B):
-        with open(os.path.join(regver.DIR, "refs", img.name + ".txt")) as h:
+        with open(refs_of(img)) as h:
             loose[img.name] = sum(line.split("\t")[1] == "-" for line in h)
     with open(os.path.join(where, "ledger.yaml"), "w") as h:
         yaml.safe_dump({"a": A.name, "b": B.name, "functions": {"a": len(A.funcs), "b": len(B.funcs), "matched": len(m.fmap)},
-                        "instructions_outside_functions": loose, "data_only_moved": moved, "items": items}, h, sort_keys=False, width=140)
+                        "instructions_outside_functions": loose, "data_only_moved": moved, **({"ram_code": {"a": A.ram_code, "b": B.ram_code}} if is_dsp(A) else {}), "items": items}, h, sort_keys=False, width=140)
     print(A.name, "->", B.name, dict(collections.Counter(i["kind"] for i in items)), "matched", len(m.fmap), "outside functions", loose, "data moved", moved, "halfwords")
+
+
+def where(a, b, addrs):
+    m = regver.Match(image(a), image(b))
+    pair_rest(m)
+    for t in addrs:
+        x = int(t, 16)
+        y = m.fmap.get(x)
+        if y is not None:
+            print("%08x -> %08x  function, %s" % (x, y, "same" if m.same(x) else "%.2f alike" % m.like(m.a.funcs[x], m.b.funcs[y])))
+            continue
+        y = m.ram.get(x) or regver.base(m, x)
+        near = min((q for q in m.ram if q != x), key=lambda q: abs(q - x), default=None)
+        votes = ", ".join("%08x %d" % v for v in m.votes.get(x, collections.Counter()).most_common(3))
+        print("%08x -> %s  variable, votes: %s; nearest matched %s -> %s" % (
+            x, "%08x" % y if y else "?", votes or "none", "%08x" % near if near else None, "%08x" % m.ram[near] if near else None))
 
 
 def check(where):
@@ -251,6 +363,8 @@ def check(where):
 if __name__ == "__main__":
     if len(sys.argv) == 5 and sys.argv[1] == "build":
         build(*sys.argv[2:])
+    elif len(sys.argv) > 4 and sys.argv[1] == "where":
+        where(sys.argv[2], sys.argv[3], sys.argv[4:])
     elif len(sys.argv) == 3 and sys.argv[1] == "check":
         check(sys.argv[2])
     else:
