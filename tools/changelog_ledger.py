@@ -12,7 +12,7 @@ proprietary code: DIR must be outside every repo, and `build` refuses one inside
 
 Kinds of item:
     changed   a matched function whose instructions or constants differ
-    offsets   the same instructions, but another structure offset or another variable: usually a moved field, sometimes a real change
+    offsets   the same instructions, but another structure offset, variable or called function: usually a moved field, sometimes a real change
     new gone  a function without a partner in the other version. Two of them may still be one that was rewritten
     data      bytes outside the code that differ, once pointers are masked: tables, defaults, strings
 The verdicts are behavior, internal, same and unknown. The last three need a reason in `why`, and behavior needs entry numbers in `entries`.
@@ -233,6 +233,37 @@ def odd_pointers(m, x, y):
     return sorted((p, q) for p, q in pairs if not any(m.ram.get(p + d) == q + d for d in range(-96, 97) if d))
 
 
+def moved_calls(m, x, y):
+    """[(A's callee, B's callee, A's callee in B)] where equal code calls, or points to, something else than the same function"""
+    out = set()
+    for i, j in zip(m.a.funcs[x].ins, m.b.funcs[y].ins):
+        for p, q in ((i[3], j[3]), *([] if is_dsp(m.a) else [(target(m.a, i[0]), target(m.b, j[0]))])):
+            if p in m.a.funcs and q in m.b.funcs and m.fmap.get(p) != q:
+                if m.a.funcs[p].key != m.b.funcs[q].key or p in m.fmap and not twin(m, p, q):
+                    out.add((p, q, m.fmap.get(p, 0)))
+    return sorted(out)
+
+
+def twin(m, p, q):
+    """Is q as good a partner for p as the one it has? Then the pairing of the twins is arbitrary, and nothing changed"""
+    f, g, h = m.a.funcs[p], m.b.funcs[q], m.b.funcs[m.fmap[p]]
+    return g.key == h.key and [(m.ram.get(a, a)) for i in f.ins for a, _ in i[2]] in ([a for i in g.ins for a, _ in i[2]],)
+
+
+def target(img, at):
+    """The function that a Thumb `ldr rN,[pc,#]` loads the address of"""
+    o = at - FLASH
+    h, k = struct.unpack_from("<HH", img.data, o)
+    if h >> 11 == 9:
+        lit = (at + 4 & ~3) + 4 * (h & 0xFF)
+    elif h & 0xFF7F == 0xF85F:
+        lit = (at + 4 & ~3) + (k & 0xFFF) * (1 if h & 0x80 else -1)
+    else:
+        return None
+    v = img.word(lit)
+    return v - 1 if v and v & 1 else None
+
+
 def pair_rest(m):
     """Partners for what Match leaves over: equal little functions in order, then rewritten ones that are weakly alike"""
     fa, fb = m.a.funcs, m.b.funcs
@@ -289,7 +320,8 @@ def build(a, b, where):
         f, g = A.funcs[x], B.funcs[y]
         raw = [i[4] for i in f.ins] != [i[4] for i in g.ins]
         odd = odd_pointers(m, x, y) if f.key == g.key else []
-        if f.key == g.key and not raw and m.same(x) and not odd:
+        calls = moved_calls(m, x, y) if f.key == g.key else []
+        if f.key == g.key and not raw and m.same(x) and not odd and not calls:
             continue
         kind = "changed" if f.key != g.key else "offsets"
         old, new = translate(ca.get(x, ""), m).splitlines(True), cb.get(y, "").splitlines(True)
@@ -301,6 +333,7 @@ def build(a, b, where):
             pairs = collections.Counter("%08x -> %08x (matched elsewhere to %s)" % (p, q, "%08x" % m.ram[p]) for i, j in zip(f.ins, g.ins)
                                         for (p, _), (q, _) in zip(i[2], j[2]) if m.ram.get(p, q) != q)
             text += ["\n## variables that differ from the usual match\n"] + ["%s, %d times\n" % t for t in pairs.items()]
+            text += ["calls %08x in A, %08x in B, though A's function is %08x in B\n" % t for t in calls]
             text += ["number or pointer: %#x -> %#x\n" % t for t in odd]
         item(kind, x, y, len(g.ins), "likeness %.3f" % m.like(f, g), text)
     taken = set(m.fmap.values())
