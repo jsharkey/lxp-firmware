@@ -56,7 +56,7 @@ def data_words(img):
         for line in h:
             a, _, text, refs = line.rstrip("\n").split("\t")
             o = int(a, 16) - FLASH
-            size = 4 if ".w" in text.split(" ")[0] or text.startswith(("bl ", "movw", "movt")) else 2
+            size = 4 if struct.unpack_from("<H", img.data, o)[0] >= 0xE800 else 2      # Thumb-2's 32-bit instructions
             code[o:o + size] = b"\1" * size
             pool = re.search(r"\[0x([0-9a-f]{8})\]", text)
             if text.startswith("ldr") and pool:
