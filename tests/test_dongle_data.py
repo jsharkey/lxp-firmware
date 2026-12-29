@@ -159,6 +159,21 @@ def test_versions():
     assert d.last_old(v, 0x25) == 0x23
 
 
+def test_heatmap():
+    """A square per version: absent before it is added and after it is removed, and the hottest change where there are two."""
+    c = lambda kind, client=True, reg="IR 5": {"reg": reg, "kind": kind, "client": client}  # noqa: E731
+    line = lambda at, cpu="arm": "".join({d.NOTHING: "-", **{x: k[0] for k, x in d.HEAT.items()}}[x] for x in d.heat_line([1, 2, 3, 4], at, cpu))  # noqa: E731
+    assert line({2: [c("added")], 4: [c("scale"), c("range")]}) == "-nsb"
+    assert line({2: [c("removed")], 4: [c("added")]}) == "sb-n"
+    assert line({2: [c("removed")], 3: [c("meaning")]}) == "sbbs"  # it came back as something else
+    assert line({2: [c("added", reg="IR 5 b1")], 3: [c("range")], 4: [c("meaning", False)]}) == "sncm"
+    assert line({2: [c("added")]}, "dsp") == "snss"
+    v = {"images": {"arm": [{"version": 1}, {"version": 1}, {"version": 2}], "dsp": []},
+         "changes": [{**c("scale"), "at": 2}, {**c("range", reg="IR 1-99"), "at": 2, "aside": "x"}, {**c("range"), "at": {"dsp": 3}}]}
+    versions, rows = d.heat_rows(v, "arm")
+    assert versions == [1, 2] and list(rows) == [("IR", 5)] and len(rows["IR", 5][2]) == 1
+
+
 def test_bad_versions_are_caught():
     ok = {"reg": "IR 5", "at": 2, "kind": "scale", "before": "a", "now": "b", "client": True, "proof": "static", "evidence": "x"}
     v = {"images": {"arm": [{"version": 1, "name": "a"}, {"version": 2, "name": "b"}], "dsp": []}, "changes": [ok], "same": [{"reg": "IR 6"}], "open": []}

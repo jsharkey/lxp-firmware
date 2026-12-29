@@ -672,6 +672,7 @@ changes:
   - reg: "IR 500-1599"
     at: 0x0E
     kind: removed
+    aside: "reads past the end of the registers"
     before: "0A and 0D accept any start 0-1599 and more than 127 registers a read (129 tried); words the serializer doesn't write are old buffer content"
     now: "only reads that end at 499 or below, at most 127 registers (plus 5000-5126)"
     client: true

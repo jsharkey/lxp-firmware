@@ -9,7 +9,7 @@ behavior/*.yaml (how a register reacts to being read and written), protocol.yaml
 files.yaml (which topic file explains which registers). See data/README.md. It writes
 
   * the field and model tables inside each topic file, in place. The text around them is written by hand;
-  * generated/: by-register.md, by-firmware.md, newer-registers.md, by-field.md, fault-codes.md, settings.md, behavior.md,
+  * generated/: by-register.md, by-firmware.md, HEATMAP.md, newer-registers.md, by-field.md, fault-codes.md, settings.md, behavior.md,
     protocol.md and registers.json (for lxp-esphome).
 
     python3 tools/dongle_data.py                       # regenerate
@@ -52,7 +52,7 @@ FILES = {"12000XP": "12000xp", "18kPV": "18kpv", "6000XP": "6000xp", "XR 60": "x
 KINDS = {"meaning": "another quantity", "moved": "moved", "added": "new", "removed": "gone", "scale": "unit or scale", "condition": "when it applies",
          "range": "accepted values", "default": "default", "side effect": "side effect", "source": "where it comes from", "effect": "what it does"}
 PROOFS = {"emulated", "static", "inferred"}
-CHANGE_KEYS = {"reg", "at", "kind", "before", "now", "client", "proof", "evidence"}
+CHANGE_KEYS = {"reg", "at", "kind", "before", "now", "client", "proof", "evidence"}  # and maybe "aside"
 # behavior/: what a register does when it is read or written, apart from its value
 BEHAVIOR_KEYS = {"proof", "firmware", "evidence", "on_write", "ack_unstored", "refused_when", "func10", "restart", "factory_reset", "read_hazard", "open"}
 ON_WRITE_KEYS = {"when", "changes", "warn"}
@@ -406,7 +406,7 @@ def check_versions(name, data, held):
     known = {cpu: {i["version"] for i in v["images"][cpu]} for cpu in v["images"]}
     for c in v["changes"]:
         where = f"{name}: {c.get('reg')} at {c.get('at')}"
-        if set(c) - CHANGE_KEYS or CHANGE_KEYS - set(c):
+        if set(c) - CHANGE_KEYS - {"aside"} or CHANGE_KEYS - set(c):
             errors.append(f"{where}: wrong or missing keys")
             continue
         cpu, first = ("dsp", c["at"]["dsp"]) if isinstance(c["at"], dict) else ("arm", c["at"])
@@ -875,6 +875,111 @@ def render_by_firmware(_fields, models):
     return "\n".join(out) + "\n"
 
 
+HEAT = {"same": "🟦", "new": "🟩", "minor": "🟨", "client": "🟧", "breaks": "🟥"}  # cold to hot
+BREAKS = {"meaning", "moved", "removed", "scale"}  # an old client reads a wrong number, or writes a wrong setting
+UNPROVEN, NOTHING = "⬜", "▫️"
+TIMELINE_NOTES = {("18kPV", "dsp"): "DSP 04 isn't the oldest one: it is a separate line."}
+
+
+def heat_of(c):
+    """How much a change matters: a key of HEAT."""
+    if c["kind"] == "added":
+        return "new"
+    if not c["client"]:
+        return "minor"
+    return "breaks" if c["kind"] in BREAKS else "client"
+
+
+def hottest(heats):
+    return max(heats, key=list(HEAT).index, default="same")
+
+
+def heat_rows(v, cpu):
+    """The versions of one processor, and {(space, register): {version: the changes that start there}}."""
+    rows = {}
+    for c in v["changes"]:
+        if "aside" not in c and isinstance(c["at"], dict) == (cpu == "dsp"):
+            space, regs = change_regs(c["reg"])
+            for r in regs:
+                rows.setdefault((space, r), {}).setdefault(c["at"]["dsp"] if cpu == "dsp" else c["at"], []).append(c)
+    return sorted({i["version"] for i in v["images"][cpu]}), dict(sorted(rows.items(), key=lambda x: (x[0][0] == "HR", x[0][1])))
+
+
+def heat_line(versions, at, cpu):
+    """One register's squares, a square per version. Only the App decides whether a register is there."""
+    whole = [(n, c["kind"]) for n in versions for c in sorted(at.get(n, ()), key=lambda c: c["kind"] != "removed")
+             if cpu == "arm" and not re.search(r"\bb\d", c["reg"])]
+    line = []
+    for n in versions:
+        past, later = [k for i, k in whole if i <= n], [k for i, k in whole if i > n]
+        there = past[-1] != "removed" if past else later[:1] != ["added"]
+        line.append(HEAT[hottest(map(heat_of, at[n]))] if n in at else HEAT["same"] if there else NOTHING)
+    return tuple(line)
+
+
+def render_heatmap(_fields, models):
+    out = ["# Heatmap: how stable is each register?", "",
+           "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py) from [`data/versions/`](../data/README.md). Do not edit by hand.", "",
+           "The colder the color, the safer it is to use a register without checking the firmware version. It covers every firmware version in our",
+           "archive. [By firmware version](by-firmware.md) says what each change is, and [docs/69](../../../69-registers-by-firmware.md) how it was found.", "",
+           "| | in a map: the hottest change on any version | in a timeline: what this version changed |", "|---|---|---|",
+           f"| {HEAT['same']} | no change found | nothing |",
+           f"| {HEAT['new']} | newer firmware added it, or some of its bits or an effect | the same |",
+           f"| {HEAT['minor']} | only changes that a program can ignore | the same |",
+           f"| {HEAT['client']} | a program must handle a change: another range, default, condition, side effect, source or effect | the same |",
+           f"| {HEAT['breaks']} | **it moved, went away, or changed its meaning or unit**: an old program reads or writes the wrong thing | the same |",
+           f"| {UNPROVEN} | no change found, but something about it isn't proven | not used |",
+           f"| {NOTHING} | not in our register map | not there on this version |", "",
+           "- A color is for the whole register, even if only one of its bits changed.",
+           "- A change that says little about the single register, such as one for a single battery brand, isn't colored. It is listed under *Not in the colors*.",
+           "- A version we don't have may hide the real start of a change: it shows at the next version we have.",
+           "- **App** is HR 9's high byte, **DSP** is HR 10's low byte. The two are updated separately, so each has its own timeline.", "",
+           "| model | registers | " + " | ".join([*HEAT.values(), UNPROVEN]) + " |", "|---|" + "---:|" * (len(HEAT) + 2)]
+    body = []
+    for m in MODELS:
+        v, squares = models[m]["versions"], {}
+        tables = {cpu: heat_rows(v, cpu) for cpu in ("arm", "dsp") if v["images"][cpu]}
+        unproven = {(space, r) for e in v["open"] for space, regs in [change_regs(e["reg"])] for r in regs}
+        for space in ("IR", "HR"):
+            for r in sorted({r for source in (models[m], models[m].get("newer", {})) for key, _ in entries(source, space) for r in parse_key(key)[0]}):
+                found = [heat_of(c) for _, rows in tables.values() for some in rows.get((space, r), {}).values() for c in some]
+                squares[space, r] = HEAT[hottest(found)] if found or (space, r) not in unproven else UNPROVEN
+        count = list(squares.values()).count
+        out.append(f"| [{m}](#{m.lower().replace(' ', '-')}) | {len(squares)} | " + " | ".join(str(count(x)) for x in [*HEAT.values(), UNPROVEN]) + " |")
+        body += ["", f"## {m}", ""]
+        busy = {}  # per register: when it changed
+        for cpu, (_, rows) in tables.items():
+            for key, at in rows.items():
+                if key in squares:
+                    busy.setdefault(key, []).extend(f"{'DSP ' if cpu == 'dsp' else ''}{n:02X}" for n in sorted(at))
+        most = sorted((x for x in busy.items() if len(x[1]) > 2), key=lambda x: -len(x[1]))[:8]
+        if most:
+            body += ["**Changed most often:** " + "; ".join(f"{space} {r} {squares[space, r]} ({len(at)} versions: {', '.join(at)})" for (space, r), at in most) + ".", ""]
+        aside = [c for c in changes(models[m]) if "aside" in c]
+        if aside:
+            body += ["**Not in the colors:**", ""] + [f"- {c['reg']} from {at_text(c['at'])} ({c['aside']}). Before: {c['before']}. Since: {c['now']}." for c in aside] + [""]
+        for space, title in (("IR", "readings (IR)"), ("HR", "settings (HR)")):
+            body += [f"### {m}: map of the {title}", "", "| registers | first ten | second ten |", "|---|---|---|"]
+            for start in sorted({r // 20 * 20 for s, r in squares if s == space}):
+                body.append(f"| {space} {start}-{start + 19} | " + " | ".join(
+                    "".join(squares.get((space, r), NOTHING) for r in range(ten, ten + 10)) for ten in range(start, start + 20, 10)) + " |")
+            body.append("")
+        for cpu, (versions, rows) in tables.items():
+            word = "App" if cpu == "arm" else "DSP"
+            body += [f"### {m}: {word} timeline", "", f"Registers that no {word} version changed aren't listed." + (" " + TIMELINE_NOTES[m, cpu] if (m, cpu) in TIMELINE_NOTES else ""), "",
+                     "| register | " + " | ".join(f"{n:02X}" for n in versions) + " |", "|---|" + ":-:|" * len(versions)]
+            groups = []
+            for (space, r), at in rows.items():
+                line = heat_line(versions, at, cpu)
+                if groups and groups[-1][0] == (space, line) and groups[-1][1][-1] == r - 1:
+                    groups[-1][1].append(r)
+                else:
+                    groups.append(((space, line), [r]))
+            body += [f"| {space} {old.ranges(regs)} | " + " | ".join(line) + " |" for (space, line), regs in groups] + [""]
+        body.pop()
+    return "\n".join(out + body) + "\n"
+
+
 def render_newer(fields, models):
     out = ["# Registers that newer firmware added", "",
            "**Generated** by [`tools/dongle_data.py`](../../../../tools/dongle_data.py) from [`data/newer/`](../data/README.md). Do not edit by hand.", "",
@@ -1274,7 +1379,7 @@ def render_json(fields, models):
                 {"space": space, "register": parse_key(key)[0][0], "registers": parse_key(key)[0], **({"mask": sum(1 << n for n in parse_key(key)[1])} if parse_key(key)[1] else {}), **e}
                 for space in SCOPE for key, e in entries(data["newer"], space)]}
         out["models"][m]["versions"] = {"images": data["versions"]["images"], "open": data["versions"]["open"],
-                                        "changes": [{k: x for k, x in c.items() if k != "evidence"} for c in changes(data)]}
+                                        "changes": [{k: x for k, x in c.items() if k not in ("evidence", "aside")} for c in changes(data)]}
     return json.dumps(out, indent=1, ensure_ascii=False) + "\n"
 
 
@@ -1527,7 +1632,8 @@ def main():
         print(f"{checked} published entities checked, {hidden} internal ones skipped, {len(errors)} errors")
     else:
         outputs = {os.path.join(GEN, name): render(fields, models) for name, render in (
-            ("by-register.md", render_by_register), ("by-firmware.md", render_by_firmware), ("newer-registers.md", render_newer), ("by-field.md", render_by_field),
+            ("by-register.md", render_by_register), ("by-firmware.md", render_by_firmware), ("HEATMAP.md", render_heatmap),
+            ("newer-registers.md", render_newer), ("by-field.md", render_by_field),
             ("fault-codes.md", render_flags), ("settings.md", render_settings), ("behavior.md", render_behavior),
             ("protocol.md", render_protocol), ("batteries.md", render_batteries), ("registers.json", render_json))}
         for name in FILES_YAML:

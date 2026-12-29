@@ -5,8 +5,8 @@ a confusing report ([docs/68](68-ocp-trip-counter.md) is one). This note compare
 version of all five models, and says how that was proven.
 
 **The results are in [by firmware version](wiring/ARM-UART5-dongle/generated/by-firmware.md)**, one table per model, and in
-[`registers.json`](wiring/ARM-UART5-dongle/generated/registers.json) under `models.<model>.versions`. This note holds the short list, the
-method and its limits.
+[`registers.json`](wiring/ARM-UART5-dongle/generated/registers.json) under `models.<model>.versions`. The [heatmap](wiring/ARM-UART5-dongle/generated/HEATMAP.md) shows
+them as colors. This note holds the short list, the method and its limits.
 
 Marks: ✅ ran in an emulator or was compared by running both images' code, 📖 read in the code only, ⚠️ open.
 

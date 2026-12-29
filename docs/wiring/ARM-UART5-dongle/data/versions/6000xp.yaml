@@ -618,6 +618,7 @@ changes:
   - reg: "IR 5, 81-106, 5000-5126"
     at: 0x10
     kind: meaning
+    aside: "battery brand code 19 only"
     before: "brand 19 is not decoded: SOC, limits, currents and pack data stay 0"
     now: "brand 19 is decoded with the standard layout"
     client: true
@@ -626,6 +627,7 @@ changes:
   - reg: "HR 5000-5015"
     at: 0x10
     kind: meaning
+    aside: "battery brand code 19 only"
     before: "brand 19 is not decoded"
     now: "brand 19 is decoded with the standard layout"
     client: false
@@ -874,6 +876,7 @@ changes:
   - reg: "IR 5, 81-106"
     at: 0x15
     kind: source
+    aside: "battery brand code 22 only"
     before: "brand code 22 has a CAN protocol of its own"
     now: "brand code 22 uses the standard protocol, and its packs fill the pack table"
     client: true
@@ -882,6 +885,7 @@ changes:
   - reg: "IR 5000-5126"
     at: 0x15
     kind: meaning
+    aside: "battery brand code 22 only"
     before: "brand 22 is not decoded"
     now: "brand 22 is decoded with the standard layout"
     client: false

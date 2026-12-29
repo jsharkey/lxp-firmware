@@ -16,7 +16,7 @@ different things.
 | a subject, such as PV, battery or generator | [`topics/`](topics/README.md): one file per subject, with the full explanation |
 | a register number | [`by-register.md`](generated/by-register.md): what each number holds on every model |
 | a field name, such as `SOC` | [`by-field.md`](generated/by-field.md): where each model keeps it |
-| your inverter's firmware version | [`by-firmware.md`](generated/by-firmware.md): what is different on older and newer firmware; [`newer-registers.md`](generated/newer-registers.md): registers that newer firmware added |
+| your inverter's firmware version | [`by-firmware.md`](generated/by-firmware.md): what is different on older and newer firmware; [`HEATMAP.md`](generated/HEATMAP.md): how stable each register is, in colors; [`newer-registers.md`](generated/newer-registers.md): registers that newer firmware added |
 | a setting you want to change | [`settings.md`](generated/settings.md): ranges, defaults and options per model |
 | a fault or warning code | [`fault-codes.md`](generated/fault-codes.md): what each bit means per model |
 | a program to feed | [`registers.json`](generated/registers.json): the same facts as JSON |

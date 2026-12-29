@@ -421,6 +421,7 @@ changes:
   - reg: "HR 15-260, 1020"
     at: 0x08
     kind: side effect
+    aside: "the same for nearly every setting"
     before: "A write is stored to flash at once"
     now: "For nearly all of them: a write acts at once but is stored 15 minutes later, or 30 minutes later when there were 20 writes or more in that time. A restart through HR 11 bit 7 stores first. A power cut before that loses the change. HR 0, 122, 323 and 336 are still stored at once"
     client: true

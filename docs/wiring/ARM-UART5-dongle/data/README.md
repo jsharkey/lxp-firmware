@@ -37,6 +37,7 @@ make dongle-docs
 | the tables in each topic file | its registers: one table per section and register type. Everything between the two *generated* comments is replaced |
 | [`by-register.md`](../generated/by-register.md) | every number across the devices, conflicts marked |
 | [`by-firmware.md`](../generated/by-firmware.md) | what differs on other firmware of each model |
+| [`HEATMAP.md`](../generated/HEATMAP.md) | the same changes as colors: how stable each register is over the firmware versions |
 | [`newer-registers.md`](../generated/newer-registers.md) | registers that only newer firmware serves, with field, unit and range |
 | [`by-field.md`](../generated/by-field.md) | every field, and where each device keeps it |
 | [`fault-codes.md`](../generated/fault-codes.md) | what each fault and warning bit means per model, with its rating |
@@ -142,6 +143,8 @@ proven is in [docs/69](../../../69-registers-by-firmware.md).
 - **`kind`** is one of `meaning`, `moved`, `added`, `removed`, `scale`, `condition`, `range`, `default`, `side effect`, `source`, `effect`.
 - **`client: true`** means that a program reading or writing the register must handle it.
 - **`proof`** is `emulated` (the image's own code was run), `static` (read in the code) or `inferred`.
+- **`aside`** (optional) says why a change isn't about its registers one by one, such as `"battery brand code 19 only"`. The
+  [heatmap](../generated/HEATMAP.md) then lists it in words instead of coloring all of them.
 - **`same`** lists the registers that keep their variable, unit and place, and how that was shown. One can also be under `changes` when only a condition differs, and **`open`** what isn't proven.
 - **`--check` fails** if a register that the model uses is in none of the three lists, or if a version has no image listed.
 - **In `registers.json`** the changes are under `models.<model>.versions`, without the evidence.
