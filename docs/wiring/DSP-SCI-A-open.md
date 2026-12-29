@@ -36,9 +36,10 @@ USART2 was once suspected to be a direct DSP SCI (SCI-A). That is **refuted**:
 - SCI-A's traffic is the bulk `LS4_RAM` dump above.
 - Baud decides it: the DSP has exactly one 19200 port (SCI-B), already = USART3.
 
-So the DSP's three serial roles are: **SCI-A** = bulk `LS4_RAM` dump (peer
+So the DSP's serial roles, across both models, are: **SCI-A** = bulk `LS4_RAM` dump (peer
 unknown), **SCI-B** = [`ARM-USART3`](ARM-USART3-DSP/README.md), **SCI-C** =
-[`DSP-SCI-C`](DSP-SCI-C-safety.md) (safety CPU).
+[`DSP-SCI-C`](DSP-SCI-C-safety.md) (safety CPU, 18kPV only: the 12000XP's chip
+has no SCI-C, [docs/83](../83-dsp-chips.md)).
 
 ## Open
 

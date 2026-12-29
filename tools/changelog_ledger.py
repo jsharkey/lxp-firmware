@@ -35,7 +35,7 @@ FLASH = regver.FLASH
 
 
 WORK = os.path.abspath(os.environ.get("LXP_WORK", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "work")))
-DSP_RAM = 0x1C000                               # words, F28377D; the F2803x of the 6000XP has less
+DSP_RAM = 0x1C000                               # words, F28377D; the 12000XP (F28003x) and 6000XP (F2803x) have less
 
 
 class Dsp:

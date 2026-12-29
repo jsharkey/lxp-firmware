@@ -81,7 +81,7 @@ ports, pins, framing — lives in [`docs/wiring/`](docs/wiring/README.md).)
                                          v                     +-----------+ | +------------------+
                                   +--------------------------+  | config    | | | graphic LCD      |
                                   |  TI C2000 Control DSP    |  | NOR flash | | | 240x160 mono     |
-                                  |  (F2837x) real-time FSM  |  | (ARM-SPI1)| | | MIPI-DCS, 1bpp   |
+                                  |  real-time FSM (docs/83) |  | (ARM-SPI1)| | | MIPI-DCS, 1bpp   |
                                   |  measures PV & grid      |  +-----------+ | | (ARM-LCD)        |
                                   +--+-------------------+---+                | +------------------+
                 MPPT USART1 0x42      | DSP = master  [~]|  SCI-C 9600 TTL     |
@@ -127,6 +127,8 @@ work in two phases:
    [`docs/81-esphome-only-feature-ideas.md`](docs/81-esphome-only-feature-ideas.md).
    How the factory versions descend from each other, and the plan for a complete change log, is in
    [`docs/82-firmware-lineage-and-changelog-plan.md`](docs/82-firmware-lineage-and-changelog-plan.md).
+   Which TI chip each model's DSP is, and which register names that changes, is in
+   [`docs/83-dsp-chips.md`](docs/83-dsp-chips.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log

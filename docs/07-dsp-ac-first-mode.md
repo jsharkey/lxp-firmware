@@ -31,13 +31,16 @@ Modbus map as a Rosetta stone).
 
 ## How the DSP image was opened (reproducible)
 
-The DSP is a **TI C28x** (C2000). Confirmed device class from the peripheral
-map Ghidra labelled: ePWM1–12, 4× ADC (A/B/C/D), CLA, eCAP/eQEP, DACs — an
-**F2837x-class** motor/power-control MCU. Flash runs from word `0x80000`.
+The DSP is a **TI C28x** (C2000), an **F28003x**. Flash runs from word `0x80000`.
+
+> **Correction (2026-12-29):** this section used to say F2837x, from the peripheral
+> names in Ghidra. Those names came from the F28377D set-up script used below, so they
+> were no evidence. Some peripheral names are wrong for this chip: see
+> [`docs/83`](83-dsp-chips.md).
 
 1. **Disassembler.** Ghidra **12.1.2** + the community SLEIGH processor module
    [`outlandnish/ghidra-tms320c28x`](https://github.com/outlandnish/ghidra-tms320c28x)
-   (language `TMS320C28x:LE:32:default`, target F28377D). No mainline Ghidra /
+   (language `TMS320C28x:LE:32:default`, whose set-up script is for the F28377D). No mainline Ghidra /
    capstone / objdump supports C28x; this module does.
 2. **`.hex` → flat image.** `tools/hex2bin.py <dsp>.hex out.bin --base 0x00100000`.
    The Intel-HEX byte addresses are `2 ×` the C28x **word** address (word

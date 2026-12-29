@@ -27,7 +27,7 @@ is noted when only one side is proven) · **~** strong inference · **?** open.
 > **Key topology fact (settled).** The ARM's classified operating state, core
 > input registers and fault word are built from the **safety CPU** over USART2 —
 > *not* directly from the DSP. The safety CPU cross-checks the DSP's redundant
-> samples over **SCI-C** and relays a consolidated mode + its **own** grid/PV
+> samples over **SCI-C** (read on the 18kPV; the 12000XP's chip has no SCI-C) and relays a consolidated mode + its **own** grid/PV
 > measurements + the fault word (agreement bit **E027**) + grid warnings to the
 > ARM over **USART2**. (The W008 FW-version-mismatch warning is ARM-computed, not
 > relayed.) The DSP's *own* `0x49` telemetry still reaches the ARM directly on
@@ -48,7 +48,7 @@ is noted when only one side is proven) · **~** strong inference · **?** open.
 | [ARM-UART4](ARM-UART4-open.md) | UART4 `0x40004c00` | PC10/PC11 (DE PA15) | *meter? (open)* | RS-485, 2400 | *(EG4 family, presumed)* | open | ? |
 | [ARM-USART1](ARM-USART1-open.md) | USART1 `0x40013800` | PA9/PA10 *(presumed)* | *open* | *off this boot (UE=0)* | — | — | ? |
 | [DSP-CAN-A](DSP-CAN-A-parallel.md) | DSP CAN-A `0x48000` | parallel cable | **other inverters' DSPs** | CAN, 500 kbit/s, 29-bit IDs | 4-word msgs: class/item + 3 data | multi-master (sync); master polls | ✔ (DSP, static) |
-| [DSP-SCI-C](DSP-SCI-C-safety.md) | DSP SCI-C | — | **redundant/safety CPU** | TTL, ~9600 | `'T'` in / `'D'` out, 30-byte, CRC-16 BE | DSP = master | ✔ (DSP) |
+| [DSP-SCI-C](DSP-SCI-C-safety.md) | DSP SCI-C (18kPV only) | — | **redundant/safety CPU** | TTL, ~9600 | `'T'` in / `'D'` out, 30-byte, CRC-16 BE | DSP = master | ✔ (DSP) |
 | [DSP-SCI-A](DSP-SCI-A-open.md) | DSP SCI-A | — | *open* | TTL, ~9600 | bulk `LS4_RAM` strided records | DSP→? | ✔ exists / ? peer |
 | [MPPT-USART1](MPPT-USART1-DSP.md) | MPPT USART1 `0x40013800` | — | **Control DSP** *(inferred)* | UART, Modbus-family | `0x42` SOF, big-endian registers | MPPT→DSP (DSP = master) | ✔ MPPT / ~ peer |
 

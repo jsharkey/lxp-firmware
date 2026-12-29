@@ -302,7 +302,7 @@ Ghidra (12.1.2 + the `outlandnish/ghidra-tms320c28x` module, setup below) on bot
 `CEAA-xx09_vE_260113` (12000XP) and `CCAA-xxxx12_dsp_251010_3` (6000XP).
 
 **The 6000XP DSP is a different, smaller chip.** Its flash sits at word `0x3E8000`-`0x3F7FFF` with the
-reset branch at `0x3F7FF6` (F2803x-class C28x; the 12000XP's is the F28377D at `0x80000`). It sends
+reset branch at `0x3F7FF6` (F2803x-class C28x; the 12000XP's is an F28003x with flash at `0x80000`, [docs/83](83-dsp-chips.md)). It sends
 the frame on its **SCI-A** (`0x7050` block), where the 12000XP's DSP uses SCI-B. The code that builds
 the frame is nonetheless the same, routine for routine:
 
@@ -425,7 +425,7 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
   `Processors/TMS320C28x/lib`).
 - **Import:** `analyzeHeadless … -loader BinaryLoader -loader-baseAddr 0x80000` (12000XP) or
   `0x3e8000` (6000XP). The base is in words. Use `-processor TMS320C28x:LE:32:default`, preScripts
-  `SetupF28377D.java CPU1` (12000XP) or `tools/ghidra/SetupF2803x.java` (6000XP), then
+  `SetupF28377D.java CPU1` (12000XP; its chip is an F28003x, so some peripheral names come out wrong, see [docs/83](83-dsp-chips.md)) or `tools/ghidra/SetupF2803x.java` (6000XP), then
   `SeedFunctions.java`.
 - **Script path:** give `-scriptPath` the module's `ghidra_scripts` and `tools/ghidra` joined with `;` (a `:` makes Ghidra report `Script not found`).
 - **Module install (2026-12):** after `buildExtension`, unzip `dist/*.zip` and copy its `c28x/data`,
