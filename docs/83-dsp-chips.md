@@ -59,5 +59,6 @@ Only registers that the code addresses directly were checked. Accesses through a
 
 ## Ghidra
 
-`tools/workbench.py` still loads the 12000XP with `SetupF28377D.java`. Code and RAM come out right, but use the table above for
-peripheral names. A map for the F28003x has not been written.
+`tools/workbench.py` loads the 12000XP with `tools/ghidra/SetupF28003x.java` since 2026-12-29. The script maps the RAM and labels the
+start of each peripheral, with base addresses from TI's `hw_memmap.h` for the F28003x. It doesn't name single registers, so use the table
+above or TI's headers for those. Dumps made before that date still have the F28377D names.

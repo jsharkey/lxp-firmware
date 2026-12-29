@@ -55,7 +55,7 @@ Only a DSP restart clears the array (`static`).
 over-limit bits (b0/b1 PV1/PV2 power, b2/b3 PV1/PV2 current). 649 afae converter stages running. 650/651 add4/add5 converter enable and
 status. 652 ac56 bus voltage setpoint, 0.1 V. 653 acbb: 654 plus 10.0 V, capped. 654 ade2 bus reference for PV. 655 ac58 lowest bus voltage
 needed. 656 ade5 PV input mode (1 PV1 only, 2 PV2 only, 3 separate, 4 parallel). 657 b22a flags. 658 b2c0 = IR 14.
-659/660 b426/b427 = IR 533/534. 661/662 add2/add3 = IR 90/91. 663 ade0 command bits from the ARM. 664 b413 status. 665 b300 = IR 535.
+659/660 b426/b427 = IR 534/533. 661/662 add2/add3 = IR 91/90 (both pairs corrected 2026-12-29: the DSP sends the high word first, `0x92146`-`0x92157` and `0x923e0`-`0x923f1`). 663 ade0 command bits from the ARM. 664 b413 status. 665 b300 = IR 535.
 666 ae02 = IR 94. 667 aa3c = IR 6. 668 adc0 flags (b5 waiting to go on grid, b6 wait over, b7 has been on grid).
 669 ae75 current-loop reference. 670 aeca current limit.
 

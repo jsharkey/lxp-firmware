@@ -139,7 +139,7 @@ def dump(model, cpu, name):
         scripts = os.environ["C28X_SCRIPTS"]
         how = ["-processor", "TMS320C28x:LE:32:default", "-loader", "BinaryLoader", "-loader-baseAddr", hex(dsp_base(model)),
                "-scriptPath", scripts + ";" + os.path.join(HERE, "ghidra"),
-               *(["-preScript", "SetupF2803x.java"] if model == "6000XP" else ["-preScript", "SetupF28377D.java", "CPU1"]), "-preScript", "SeedFunctions.java"]
+               "-preScript", *{"6000XP": ["SetupF2803x.java"], "12000XP": ["SetupF28003x.java"]}.get(model, ["SetupF28377D.java", "CPU1"]), "-preScript", "SeedFunctions.java"]
     with open(log, "w") as h:
         subprocess.run([os.path.join(home, "support", "analyzeHeadless"), proj, name, "-import", img, *how, "-overwrite", "-max-cpu", "2",
                         "-postScript", "FillGaps.java", "-postScript", "DumpRefs.java", "-postScript", "DecAll.java"], env=env, stdout=h, stderr=subprocess.STDOUT)

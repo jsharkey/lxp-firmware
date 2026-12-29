@@ -420,12 +420,17 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
 - **Ghidra:** release asset `ghidra_12.1.2_PUBLIC_20260605.zip`
   (`github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.2_build/…`). The release
   page and API are refused here; the date in the file name was found by probing.
+- **Without GitHub release downloads (2026-12-29):** Kali packages Ghidra. Take `ghidra_12.2+ds-0kali2_amd64.deb` from
+  `https://kali.download/kali/pool/main/g/ghidra/` (https; allow the host), check its SHA-256 against the `Packages` index, unpack it with
+  `dpkg-deb -x`, and install `openjdk-25-jdk-headless`. On 12.2 the module's `tms320c28x_fpu.sinc` compiles only after renaming its macro
+  parameter `round`. Without gradle, `javac` the module's `src/main` against Ghidra's jars and put the jar in `Processors/TMS320C28x/lib`.
+  Tested on the 12000XP image: `tools/statusxp.py 12k --dsp` ends with 0 DIFF.
 - **C28x module:** git clone, `support/sleigh` on both `.slaspec` files, and
   `gradle -PGHIDRA_INSTALL_DIR=… buildExtension` for the analyzers (copy the jar into
   `Processors/TMS320C28x/lib`).
 - **Import:** `analyzeHeadless … -loader BinaryLoader -loader-baseAddr 0x80000` (12000XP) or
   `0x3e8000` (6000XP). The base is in words. Use `-processor TMS320C28x:LE:32:default`, preScripts
-  `SetupF28377D.java CPU1` (12000XP; its chip is an F28003x, so some peripheral names come out wrong, see [docs/83](83-dsp-chips.md)) or `tools/ghidra/SetupF2803x.java` (6000XP), then
+  `tools/ghidra/SetupF28003x.java` (12000XP, see [docs/83](83-dsp-chips.md); before 2026-12-29 this was `SetupF28377D.java CPU1`) or `tools/ghidra/SetupF2803x.java` (6000XP), then
   `SeedFunctions.java`.
 - **Script path:** give `-scriptPath` the module's `ghidra_scripts` and `tools/ghidra` joined with `;` (a `:` makes Ghidra report `Script not found`).
 - **Module install (2026-12):** after `buildExtension`, unzip `dist/*.zip` and copy its `c28x/data`,
