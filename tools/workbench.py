@@ -142,9 +142,11 @@ def dump(model, cpu, name):
                *(["-preScript", "SetupF2803x.java"] if model == "6000XP" else ["-preScript", "SetupF28377D.java", "CPU1"]), "-preScript", "SeedFunctions.java"]
     with open(log, "w") as h:
         subprocess.run([os.path.join(home, "support", "analyzeHeadless"), proj, name, "-import", img, *how, "-overwrite", "-max-cpu", "2",
-                        *(["-postScript", "FillGaps.java"] if cpu == "dsp" else []), "-postScript", "DumpRefs.java", "-postScript", "DecAll.java"], env=env, stdout=h, stderr=subprocess.STDOUT)
+                        "-postScript", "FillGaps.java", "-postScript", "DumpRefs.java", "-postScript", "DecAll.java"], env=env, stdout=h, stderr=subprocess.STDOUT)
+    with open(log, errors="replace") as h:          # a run that was stopped leaves cut-off files
+        whole = "Save succeeded" in h.read()
     for part in (refs, dec):
-        if not os.path.exists(part + ".tmp"):
+        if not whole or not os.path.exists(part + ".tmp"):
             return f"{name}: FAILED, see {log}"
         os.replace(part + ".tmp", part)
     return f"{name}: done"
