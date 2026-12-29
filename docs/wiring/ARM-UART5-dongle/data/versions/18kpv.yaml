@@ -297,10 +297,10 @@ changes:
     at: 0x11
     kind: condition
     before: "not filled for brand 0x11"
-    now: "filled for brand 0x11"
+    now: "served for brand 0x11, but still 0: its CAN decoder never fills the source"
     client: false
     proof: emulated
-    evidence: "10 against 11 serializers"
+    evidence: "10 against 11 serializers; 11 0802d450 fed with the battery's messages"
   - reg: "IR 90"
     at: 0x17
     kind: condition

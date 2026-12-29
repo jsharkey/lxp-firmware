@@ -42187,7 +42187,7 @@
       "at": 17,
       "kind": "condition",
       "before": "not filled for brand 0x11",
-      "now": "filled for brand 0x11",
+      "now": "served for brand 0x11, but still 0: its CAN decoder never fills the source",
       "client": false,
       "proof": "emulated"
      },
@@ -57534,9 +57534,9 @@
       "at": 21,
       "kind": "added",
       "before": "not served: reads 0, writes get exception 2",
-      "now": "flags of the active time windows (LCD page 6)",
-      "client": true,
-      "proof": "emulated"
+      "now": "a status word that nothing was found to fill, so it reads 0; its LCD page 6 can't be opened",
+      "client": false,
+      "proof": "static"
      },
      {
       "reg": "IR 557",
@@ -57652,15 +57652,6 @@
       "kind": "side effect",
       "before": "standards 1, 3, 4 and 5 leave HR 21, 23, 24, 110 b10, 103 and 226 alone",
       "now": "standards 3 and 4 set HR 23 and 24 to 30 and 180 (emulated); 5 sets HR 226 b4; 1 clears HR 21 b15, HR 110 b10 and HR 103 (static)",
-      "client": true,
-      "proof": "emulated"
-     },
-     {
-      "reg": "HR 0 b5-7",
-      "at": 21,
-      "kind": "side effect",
-      "before": "a rating change leaves HR 177",
-      "now": "a rating change sets HR 177 to 7370",
       "client": true,
       "proof": "emulated"
      },

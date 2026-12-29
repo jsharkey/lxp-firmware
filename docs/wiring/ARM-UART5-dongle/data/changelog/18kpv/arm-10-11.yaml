@@ -1,0 +1,72 @@
+# 18kPV App 0x10 -> 0x11: every difference between lux0696_FAAB-10xx_20230701_App and eg40014_FAAB-11xx_20230701_App, read and then
+# checked by a second reader. Fields: docs/82. No DSP image was run, so what the DSP does with the requests is open in every entry.
+- at: 0x11
+  cpu: arm
+  area: grid
+  what: "The \"Export PV only\" setting (HR 179 b3) now works and survives a restart. In a forced discharge window the App passes it to the DSP and asks for 100 % discharge power in place of HR 82, even with the forced discharge switch off. Below the stop limit (HR 83) only the window flag is sent."
+  before: "The setting could be written, but the App never used it, and every start cleared it."
+  who: "Owners who set it together with forced discharge windows (HR 84-89 or the half-hour marks)."
+  registers: ["HR 179 b3", "HR 82", "HR 83-89", "HR 21 b10"]
+  notes: none
+  proof: emulated
+  evidence: "0801d544 -> 0801d540 (start), 08037df0 -> 08037e10 (request), 0801fdec -> 0801fdc0 (DSP frame). AC charge, charge first and peak shaving take precedence."
+- at: 0x11
+  cpu: arm
+  area: grid
+  what: "Forced discharge and \"charge last\" now also work while AC couple and export are both on."
+  before: "With HR 179 b11, HR 21 b15 and HR 103 above 0 all set, both were ignored."
+  who: "Owners with an AC-coupled inverter who export and use either setting."
+  registers: ["HR 179 b11", "HR 21 b10, b15", "HR 103", "HR 110 b4", "HR 84-89"]
+  notes: none
+  proof: emulated
+  evidence: "08037df0 -> 08037e10 with the flag of 08038fa0 -> 080390a4 set."
+- at: 0x11
+  cpu: arm
+  area: battery
+  what: "A request to charge the battery first now holds off forced discharge. That is \"charge first\" while the battery is below its stop limit (HR 75), or a battery 10 points or more under HR 105, even with charge first off."
+  before: "The App asked the DSP for both at once."
+  who: "Owners whose charge first and forced discharge windows overlap, or whose battery is very low in a forced discharge window."
+  registers: ["HR 21 b10, b11", "HR 75", "HR 84-89", "HR 105"]
+  notes: none
+  proof: emulated
+  evidence: "080382d4 then 08037e10 at SOC 60, 95 and 38. The limits by voltage were only read."
+- at: 0x11
+  cpu: arm
+  area: battery
+  what: "Lithium brand 17 now works over CAN: limits, voltage, current, SOC, state of health, cell values and alarms. The capacity is given as 64 Ah per pack. IR 90 (permits) and IR 96 (pack count) stay 0 for it; the pack count is in IR 95."
+  before: "Brand 17 could be chosen, but nothing read its messages, and the battery communication warning came up."
+  who: "Installers who choose brand 17 on CAN, and Modbus clients that read the battery registers."
+  registers: ["HR 0 b10-14", "IR 4-5", "IR 81-83", "IR 90-97", "IR 98-104"]
+  notes: none
+  proof: emulated
+  evidence: "0802d450 and 0802d3dc, new; CAN task 0802a728 -> 0802d790; 0x311-0x314, 0x319, 0x320 and 0x322-0x324 in, 0x301 out every second. The maker isn't known."
+- at: 0x11
+  cpu: arm
+  area: modbus
+  what: "The battery capacity (IR 97) of lithium brands 2 and 8 on CAN is the one that the battery reports. A brand 8 battery that never sends it reads 0; brand 2 falls back to 50 Ah per pack."
+  before: "Always 50 Ah per pack."
+  who: "Modbus clients that read IR 97."
+  registers: ["IR 97", "HR 0 b10-14"]
+  notes: none
+  proof: emulated
+  evidence: "0802794a -> 0802a5c4 and 08027618 -> 0802a23c, fed 0x379 (brand 2) and 0x35F (brand 8)."
+- at: 0x11
+  cpu: arm
+  area: grid
+  what: "With grid peak shaving on, the App no longer tells the DSP that the time window is active, nor the shaving level. The request itself is still sent. Two of the freed bits now carry \"Export PV only\"."
+  before: "Both went to the DSP."
+  who: "Not known. An App and a DSP from different sides of this step could misread these bits."
+  registers: ["HR 179 b7"]
+  notes: none
+  proof: emulated
+  evidence: "08038d98 -> 08038ea0 and the frame of 0801fdc0. That a mixed pair misreads them is inferred."
+- at: 0x11
+  cpu: arm
+  area: other
+  what: "The App reports version 11."
+  before: "10."
+  who: "Anyone who reads the version."
+  registers: ["HR 9 b8-15"]
+  notes: none
+  proof: emulated
+  evidence: "080239c8 -> 080239b0. The version on the screen was only read."

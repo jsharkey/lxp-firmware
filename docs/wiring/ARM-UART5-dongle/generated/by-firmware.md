@@ -385,7 +385,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 79 b8-15 | 0x25 (0x23 is still old) | new | one flag bit | four more flag bits | emulated |
 | IR 85-95 | 0x0E | when it applies | a brand block, not filled for brand 0x14 | brand 0x14 fills it too | emulated |
 | IR 85-95 | 0x10 (0x0E is still old) | when it applies | brand 0x0D has a layout of its own; 0x15 and 1 use the general one | brand 1 uses the layout of brands 0, 5, 6, 0x12, 0x13; 0x15 that of 0x14; 0x0D the general one | emulated |
-| IR 90 | 0x11 | when it applies | not filled for brand 0x11 | filled for brand 0x11 | emulated |
+| IR 90 | 0x11 | when it applies | not filled for brand 0x11 | served for brand 0x11, but still 0: its CAN decoder never fills the source | emulated |
 | IR 90 | 0x17 | when it applies | fixed source per brand | depends on a flag as well | emulated |
 | IR 95 | 0x18 | when it applies | one source | another source for battery brand 0x1E and up | emulated |
 | IR 139, 95 | DSP 0x17 | gone | Record 4 bytes 0x18-0x19 hold an echo of a config byte and a status byte. | The two bytes aren't sent (0x17-0x1C). From 0x1E they are back, byte 0x19 with other flags of the parallel system in its top bits. | static |
@@ -518,7 +518,6 @@ Reference: `ccaa-xx12xx_comm_250806`. Checked: App 0A, 0B, 0C, 0D, 10, 12, 14, 1
 | IR 170, 174, 213, 582 | 0x10 (0x0D is still old) | new | not served: reads 0, writes get exception 2 | load power, status bits, an energy word, and a byte of the solar charger's frame | emulated |
 | IR 193-196 | 0x0C | new | not served: reads 0, writes get exception 2 | L1-N and L2-N voltages of grid (193, 194) and generator (195, 196), from DSP tag 11 | emulated |
 | IR 197-204 | 0x0C | new | not served: reads 0, writes get exception 2 | the eight power words that 0x12 serves, in the same order on every version since | emulated |
-| IR 238 | 0x15 | new | not served: reads 0, writes get exception 2 | flags of the active time windows (LCD page 6) | emulated |
 | IR 557 | 0x14 (0x12 is still old) | new | not served: reads 0, writes get exception 2 | one status byte | emulated |
 | IR 581 | 0x0C | new | not served: reads 0, writes get exception 2 | status word | emulated |
 | HR 0 b8-9 | 0x0C | side effect | a change of battery type reloads HR 99 and 120 | also reloads HR 147 (and HR 204) from the capacity code | emulated |
@@ -528,7 +527,6 @@ Reference: `ccaa-xx12xx_comm_250806`. Checked: App 0A, 0B, 0C, 0D, 10, 12, 14, 1
 | HR 0 | 0x12 (0x10 is still old) | default | default 0x8A80 (brand code 2) | default 0x9A80 (brand code 6) | emulated |
 | HR 0 b0-4 | 0x12 (0x10 is still old) | side effect | grid standard 8 sets no protection limits | standard 8 loads HR 27, 28, 31-33, 36 and 42-49. A write of rating code 6 or 7 sets HR 176 = 90 or 95. | emulated |
 | HR 0 b0-4 | 0x14 (0x12 is still old) | side effect | standards 1, 3, 4 and 5 leave HR 21, 23, 24, 110 b10, 103 and 226 alone | standards 3 and 4 set HR 23 and 24 to 30 and 180 (emulated); 5 sets HR 226 b4; 1 clears HR 21 b15, HR 110 b10 and HR 103 (static) | emulated |
-| HR 0 b5-7 | 0x15 | side effect | a rating change leaves HR 177 | a rating change sets HR 177 to 7370 | emulated |
 | HR 0 b8-9 | DSP 0x11 (0x0E is still old) | when it applies | The numbers that an older DSP accepts weren't compared here. | The DSP takes the battery type only with format number 0-5: App 0x0A-0x10. With App 0x12, 0x14 or 0x15 (number 8) the type becomes 0, with the same effect as at DSP 0x12. | emulated |
 | HR 0 b8-9 | DSP 0x12 | when it applies | The numbers that an older DSP accepts weren't compared here. | The DSP takes the battery type only with format number 0-4 or 8: App 0x0A-0x0D, 0x12, 0x14 and 0x15. With App 0x10 (number 5) the type becomes 0, and the DSP then has no low battery cut-off or warning of its own. | emulated |
 | HR 0 b15 | DSP 0x15 | what it does | DSP 0x14: 1 (the default) switches off the wait of HR 23 and 24 | DSP 0x15 doesn't look at it for the wait | emulated |
@@ -625,6 +623,7 @@ Reference: `ccaa-xx12xx_comm_250806`. Checked: App 0A, 0B, 0C, 0D, 10, 12, 14, 1
 | IR 90-93 | DSP 0x0E | when it applies | IR 90 bits 2 and 3 say that a unit has stopped or lost its link in a parallel system. | IR 90 bits 2 and 3 say which leg of the grid or generator port is wired. The old use moved to an internal word. More bits of IR 90-93 change their conditions at DSP 0x0E, 0x11, 0x12 and 0x14. | static |
 | IR 153, 232-234 | DSP 0x11 (0x0E is still old) | where it comes from | The two leg powers are worked out in a combined word first. | Each leg is worked out separately and then added. While Smart Load runs on battery or grid, the leg powers are also taken off the UPS leg powers in more states than before. | static |
 | IR 154-169 | 0x12 (0x10 is still old) | new | acknowledged, always 0 inside a block read; no source | routed by the read handler to its own words | emulated |
+| IR 238 | 0x15 | new | not served: reads 0, writes get exception 2 | a status word that nothing was found to fill, so it reads 0; its LCD page 6 can't be opened | static |
 | IR 581 b7 | 0x14 (0x12 is still old) | when it applies | cleared without a battery, set at once | set only after 100 checks in a row, and set without a battery | emulated |
 | IR 5000-5126 | 0x15 | another quantity | brand 22 is not decoded | brand 22 is decoded with the standard layout | emulated |
 | IR 5002-5126 | 0x0D | new | low byte only (0x0B and 0x0C; the second byte went to word 4, where the next frame overwrote it). 0x0A had both bytes. | both bytes, as on 0x0A | emulated |

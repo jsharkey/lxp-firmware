@@ -1,0 +1,112 @@
+# 6000XP App 0x14 -> 0x15: every difference between eg40234_ccaa-xx14xx_260122 and eg40262_ccaa-xx15xx_260519, read and then checked by a
+# second reader. Fields: docs/82. No DSP image was run.
+- at: 0x15
+  cpu: arm
+  area: battery
+  what: "Lithium brand 22 (BASCO or Naxin, depending on the source) now works over CAN with the standard messages, per-pack values included. The capacity comes from message 0x355; 0x35F and 0x379 are ignored. The inverter answers with 0x305 every 1.2 s while messages arrive."
+  before: "The inverter sent a message of its own (0x05AA005A) ten times a second and dropped the answers, so all battery values stayed 0."
+  who: "Owners and installers with brand 22."
+  registers: ["HR 0 b10-14", "IR 5", "IR 80-106", "IR 5000-5126"]
+  notes: announced
+  proof: emulated
+  evidence: "0801ed44 -> 0801ed7c (messages), 080287d4 -> 08028838 (sending), 0801e8a4 and 0801e8a6 gone. The same messages fed to both."
+- at: 0x15
+  cpu: arm
+  area: grid
+  what: "The grid connect and reconnect delays (HR 23, 24) default to 1 s each. Grid standards 3 and 4 keep 30 and 180 s, 8 and 16 keep 30 and 60 s."
+  before: "30 and 60 s, and 30 and 180 s for standards 3 and 4."
+  who: "Anyone who restores the defaults or changes the grid standard. An update alone keeps the stored values."
+  registers: ["HR 23", "HR 24", "HR 0 b0-4"]
+  notes: partly              # the vendor mentions these delays for one country only
+  proof: emulated
+  evidence: "080150ca -> 08015182, with every standard written on both."
+- at: 0x15
+  cpu: arm
+  area: grid
+  what: "HR 23 and 24 accept 1 to 65535 s."
+  before: "1 to 255 s."
+  who: "Modbus clients that set the delays."
+  registers: ["HR 23", "HR 24"]
+  notes: silent
+  proof: emulated
+  evidence: "08038644 -> 08038750. The start check 08015b00 carries old values over."
+- at: 0x15
+  cpu: arm
+  area: update
+  what: "The App sends the two delays to the DSP as two bytes each, in the same four bytes that held them before. An App and a DSP from different sides of this change would misread them."
+  before: "One byte each, then two zero bytes."
+  who: "Installers who update only the App or only the DSP."
+  registers: ["HR 23", "HR 24"]
+  notes: silent
+  proof: emulated
+  evidence: "Block 8, 08022834 -> 08022898, built on both and compared. The misreading is inferred from the layout."
+- at: 0x15
+  cpu: arm
+  area: update
+  what: "Going back to 0x14 sets HR 23 and 24 to 30 and 60 s. If HR 256 and 257 were both 0, generator window 1 becomes 0:00-23:59."
+  before: "The settings have a new version number, which 0x14 takes for an old one."
+  who: "Anyone who goes back from 0x15 to 0x14."
+  registers: ["HR 23", "HR 24", "HR 256-257"]
+  notes: silent
+  proof: emulated
+  evidence: "0x14's start check 080159f0 run on settings as 0x15 stores them. A whole downgrade wasn't run."
+- at: 0x15
+  cpu: arm
+  area: modbus
+  what: "HR 608 is new: on or off, off by default, stored and sent to the DSP. What it does isn't known."
+  before: "Read 0, refused writes."
+  who: "Modbus clients."
+  registers: ["HR 608"]
+  notes: silent
+  proof: emulated
+  evidence: "08038750 and frame word 080205a6 -> 080205fe: bit 4 of byte 23 in DSP block 0, next to HR 607."
+- at: 0x15
+  cpu: arm
+  area: modbus
+  what: "HR 609 is new and read-only. A restore of the defaults sets it to 1 if HR 18 was written, or HR 170 was not 0, since power-up, and to 0 if not. Its purpose isn't known."
+  before: "Read 0."
+  who: "Modbus clients."
+  registers: ["HR 609", "HR 18", "HR 170"]
+  notes: silent
+  proof: emulated
+  evidence: "080153d2 -> 080154b0. Nothing else reads the value."
+- at: 0x15
+  cpu: arm
+  area: modbus
+  what: "HR 19 (device type) refuses values with bit 4 or 5 set."
+  before: "Those bits were ignored."
+  who: "Only clients that write HR 19."
+  registers: ["HR 19"]
+  notes: silent
+  proof: emulated
+  evidence: "Check 08015902 -> 08015a0a, 0-255 written on both."
+- at: 0x15
+  cpu: arm
+  area: modbus
+  what: "Restoring the defaults (HR 11 b1) keeps the device type in HR 19."
+  before: "After a write to HR 18, or with HR 170 not 0, a restore put HR 19 back to 38."
+  who: "Only units whose HR 19 isn't 38."
+  registers: ["HR 11 b1", "HR 18", "HR 19", "HR 170"]
+  notes: silent
+  proof: emulated
+  evidence: "The reset moved from 080153b6 to the full first-start routine 08015adc."
+- at: 0x15
+  cpu: arm
+  area: modbus
+  what: "IR 238 is new, a status word that seems unfinished: nothing was found that fills it, so it reads 0, and the screen page made for it can't be opened."
+  before: "Read a constant 0."
+  who: "Nobody yet."
+  registers: ["IR 238"]
+  notes: silent
+  proof: static
+  evidence: "080371a0 -> 08037298 serves 2000a120, which only the clearing at start writes. A write through a computed address isn't ruled out. Page 6 of 0800cea8."
+- at: 0x15
+  cpu: arm
+  area: other
+  what: "The App reports version 15."
+  before: "14."
+  who: "Anyone who reads the version."
+  registers: ["HR 9 b8-15"]
+  notes: announced
+  proof: emulated
+  evidence: "08036684 -> 08036750, 0800ce68 -> 0800cea8."

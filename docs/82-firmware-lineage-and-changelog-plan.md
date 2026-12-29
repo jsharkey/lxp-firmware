@@ -1,7 +1,7 @@
 # One line or several? And a plan for a complete change log
 
 Two questions. Do the archived versions of a model form one line, or did LuxPower's and EG4's firmware fork? And how would we write a change log that
-leaves nothing out? The first part is done, with [`tools/lineage.py`](../tools/lineage.py). **The second part is a plan. The owner agreed to it on 2026-12-29, with the suggested answers at the end, and the pilot is running.**
+leaves nothing out? The first part is done, with [`tools/lineage.py`](../tools/lineage.py). **The second part is a plan. The owner agreed to it on 2026-12-29, with the suggested answers at the end. The pilot is done and waits for the owner's review ([results](#pilot-results)). Nothing after it has started.**
 
 Marks: ✅ measured or run, 📖 read or taken from file names and release notes, 🟡 a judgment, ⚠️ open.
 
@@ -154,7 +154,7 @@ A lane is a run of steps on one processor, so that its reader learns the code on
   before: "The messages were ignored."
   who: "Owners of brand 17 batteries"
   builds: [eg40014]        # only if not every build of the version has it
-  notes: silent            # announced, silent
+  notes: silent            # announced, partly, silent, none (the archive has no notes for this version)
   proof: static            # emulated, static, inferred
   evidence: "0802d450, new; called from 0802d790 when the brand is 17"
 ```
@@ -165,6 +165,29 @@ A lane is a run of steps on one processor, so that its reader learns the code on
 
 - Nothing is tried on a real unit. The bootloaders inside the inverters and the missing releases (`FAAB-1A`, `1D`, `CEAA-080A` and others) stay unknown. A step over a gap says so.
 - Reading finds what changed, not always why. Reasons are given only when the vendor's notes state them.
+
+## Pilot results
+
+Two steps, each read by one agent and checked by another. The entries are in [`data/changelog/`](wiring/ARM-UART5-dongle/data/changelog/).
+
+| | 18kPV App `10` to `11` | 6000XP App `14` to `15` |
+|---|---|---|
+| Items judged | 29 | 74 |
+| New, gone, changed or shifted functions | 13 | 57 |
+| Entries | 7 | 11 |
+| Reader, tokens | 295,000 | 100,000 |
+| Checker, tokens | 238,000 | 264,000 |
+
+- **Known changes found:** 8 of 9 register changes, and the brand 17 battery of [docs/54](54-luxpower-vs-eg4-firmware.md). The ninth was our own mistake: HR 177 after a rating change acts the same on `14` and `15`. It is removed from the data.
+- **Two more corrections to our data:** nothing was found that fills IR 238 on the 6000XP, and IR 90 stays 0 for brand 17 on the 18kPV.
+- **What the checkers changed:** no entry was refuted. They corrected 2 of 17, explained the one `unknown`, and found 5 details that the readers had left out. The checks are worth their cost.
+- **Vendor's notes:** on the 6000XP, 2 of 11 entries are announced, 1 partly, and 8 are silent. The archive has no notes for 18kPV `11`. One announced fix, the output interruption when leaving grid bypass, wasn't found in the App. It may be in the DSP, which wasn't read.
+- **Not fully blind:** the 6000XP reader saw some lines of our earlier data by accident, among them the name of brand 22 and facts on HR 23, 24, 608 and 609. So the score for that step is an upper limit.
+- **Ledger fixes:** 32 false data items are gone, and the diffs show values in place of addresses, which cut them to a ninth and a third. The pilot was read before these fixes.
+
+**Cost of the rest:** the pilot took 897,000 tokens for 70 functions in 2 lanes. Scaled up by lanes or by functions, that is 13 to 23 million tokens for everything. The two steps are too few for a better number, and no DSP lane has been tried, so the first wave should be used to measure again.
+
+**Changes for the next wave:** the brief should forbid every page that states version facts, not only the list used here; checkers should get the shared tools read-only; and each step needs its DSP images at hand, because most open questions end there.
 
 ## Decisions (all four agreed as suggested, 2026-12-29)
 

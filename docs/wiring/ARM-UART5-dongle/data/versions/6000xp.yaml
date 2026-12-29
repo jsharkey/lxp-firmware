@@ -837,10 +837,10 @@ changes:
     at: 0x15
     kind: added
     before: "not served: reads 0, writes get exception 2"
-    now: "flags of the active time windows (LCD page 6)"
-    client: true
-    proof: emulated
-    evidence: "read of every register 0-65535 in ranges through each image's own func 3/4 code; writer read only"
+    now: "a status word that nothing was found to fill, so it reads 0; its LCD page 6 can't be opened"
+    client: false
+    proof: static
+    evidence: "15 08037298 serves 2000a120. Of all references to it, only the clearing at start writes it; a write through a computed address isn't ruled out."
   - reg: "HR 608, 609"
     at: 0x15
     kind: added
@@ -865,14 +865,6 @@ changes:
     client: true
     proof: emulated
     evidence: "all 65536 values written"
-  - reg: "HR 0 b5-7"
-    at: 0x15
-    kind: side effect
-    before: "a rating change leaves HR 177"
-    now: "a rating change sets HR 177 to 7370"
-    client: true
-    proof: emulated
-    evidence: "HR 0 writes"
   - reg: "IR 5, 81-106"
     at: 0x15
     kind: source
