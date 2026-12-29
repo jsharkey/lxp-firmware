@@ -129,10 +129,12 @@ test:
 dongle-docs:
 	@python3 tools/dongle_data.py
 	@python3 tools/dongle_fields.py
+	@python3 tools/changelog_docs.py
 
 dongle-check:
 	@python3 tools/dongle_data.py --check
 	@python3 tools/dongle_fields.py --check
+	@python3 tools/changelog_docs.py --check
 
 # Register-coverage bookkeeping (T22): cross-reference the register map, the
 # tests, and each register's `## Test coverage` doc section. Read-only.
