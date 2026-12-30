@@ -140,20 +140,20 @@ def test_main_breaker_limit_survives_a_restart(k):
 @suite.regression(good=[kpv("1B", "1C"), kpv("21", "21"), NEWEST_KPV], bad=[kpv("1E", "1E"), kpv("20", "21")])
 def test_forced_discharge_stops_at_its_voltage(k):
     """App 1E to 20 cut the stop voltage HR 202 short, so a forced discharge set by voltage goes on below it. Only the App changes between 20/21 and
-    21/21. The judge is why the DSP waits, IR 6: 7 = the battery is needed; 6 = it isn't, or in App 2A 2 = nothing to do and 5 = it may not
-    discharge. Power can't tell, as our model doesn't hold a power target: its DC bus has a fixed voltage. That power does come is checked."""
-    by_voltage = k.read(3, 179)[0] | 0x600                                              # bits 9 and 10: charge and discharge by voltage
-    k.dsp.load = 0                                                                      # or the battery is needed for that
-    for reg, v in {202: 540, 179: by_voltage, 82: 80, 83: 20, 84: 0, 85: 23 | 59 << 8, 21: k.read(3, 21)[0] & ~0x80 | 0x8400, 103: 100}.items():
+    21/21. The bad ones do stop by charge level. Stopped means that at most the house load of 200 W is left."""
+    d, by_voltage = k.dsp, k.read(3, 179)[0] | 0x600                                    # bits 9 and 10: charge and discharge by voltage
+    d.load = 200
+    for reg, v in {202: 400, 179: by_voltage, 82: 15, 83: 20, 84: 0, 85: 23 | 59 << 8, 21: k.read(3, 21)[0] & ~0x80 | 0x8400, 103: 100}.items():
         assert k.write(reg, v), reg                                                     # HR 21: forced discharge and export on, AC charge off
-    k.run(3500)
-    why = k.read(4, 6)[0] >> 8
-    assert k.mode == "standby" and why in (2, 5, 6, 7) and k.read(4, 5)[0] & 0xFF > 20, (k.mode, hex(why), k.read(4, 5))
-    assert k.write(202, 400)
-    k.run(2500)
-    assert k.read(4, 6)[0] >> 8 & 15 == 7, "no discharge from 52 V down to 40 V: %#x" % k.read(4, 6)[0]
-    assert k.until(lambda: k.dsp.watts > 600, 40000, 100) is not None, (k.mode, k.read(4, 6))
-    expect(why != 7, "the discharge goes on at 52 V with a stop at 54 V")
+    assert k.read(4, 5)[0] & 0xFF in range(22, 90), k.read(4, 5)
+    assert k.until(lambda: d.watts > 1000, 40000, 100) is not None, "no discharge from 52 V down to 40 V: %s" % k.read(4, 6)
+    assert k.write(202, 540)
+    k.run(8000)
+    went_on = d.watts
+    assert k.write(179, by_voltage & ~0x600) and k.write(83, 90)
+    assert k.until(lambda: d.watts < 400, 8000, 100) is not None, "it doesn't stop at a charge level either: %d W" % d.watts
+    expect(went_on < 400, "%d W from the battery at 52 V, with a stop at 54 V" % went_on)
+    return round(went_on)
 
 
 @suite.regression(good=[kpv("1B", "1C"), kpv("1F", "1E"), NEWEST_KPV], bad=[kpv("1E", "1E")])

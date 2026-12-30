@@ -60,14 +60,30 @@ def test_dsp_version_reaches_modbus_only_over_the_link():
 
 
 @on_grid
-def test_charges_from_the_grid(k):
-    """AC charge all day: Modbus agrees with what the battery takes. The power rises by about 200 W a second."""
-    assert k.until(lambda: k.dsp.watts < -3000, 25000, 200) is not None, k.dsp.watts
-    charge, discharge = k.read(4, 10, 2)
-    assert k.read(4, 0)[0] == 0x20 and discharge == 0 and charge > 2000, (k.read(4, 0), charge, discharge)
-    assert near(charge, -k.dsp.watts, 10), (charge, k.dsp.watts)
-    assert faults(k) == (0, 0), faults(k)
+def test_charges_with_the_power_set(k):
+    """HR 66 = 2 kW from the grid, on top of the house load. The bus stays at 400 V and Modbus agrees with what the battery takes."""
+    assert k.write(66, 20)
+    k.run(12000)
+    (charge, discharge), (rectifier, _), (export, taken) = k.read(4, 10, 2), k.read(4, 17, 2), k.read(4, 26, 2)
+    assert k.read(4, 0)[0] == 0x20 and discharge == export == 0, (k.read(4, 0), discharge, export)
+    assert near(rectifier, 2000, 3) and near(taken, 2500, 4) and near(charge, -k.dsp.watts, 3), (rectifier, taken, charge, k.dsp.watts)
+    assert 385 < k.dsp.bus < 415 and faults(k) == (0, 0), (k.dsp.bus, faults(k))
     return charge
+
+
+@on_grid
+def test_self_use_covers_the_house(k):
+    """AC charge off: the battery gives what the clamps on the grid line ask for, and nothing goes in or out there."""
+    assert k.write(21, k.read(3, 21)[0] & ~0x8480)
+    got = {}
+    for load in 500, 2000:
+        k.dsp.load = load
+        assert k.until(lambda: k.dsp.watts > load * 0.95, 60000, 100) is not None, (load, k.dsp.watts)
+        k.run(6000)
+        export, taken = k.read(4, 26, 2)
+        assert export < 60 and taken < 60 and near(k.dsp.watts, load / 0.94, 6), (load, export, taken, k.dsp.watts)
+        got[load] = round(k.dsp.watts)
+    return got
 
 
 def feed_in(k, **more):
@@ -80,7 +96,7 @@ def feed_in(k, **more):
 
 @on_grid
 def test_discharges_to_the_grid(k):
-    """First the DSP tests its residual current sensor, then its two relays one by one. Then the power rises by about 140 W a second."""
+    """First the DSP tests its residual current sensor, then its two relays one by one. Then the power rises by about 140 W a second, up to HR 82."""
     d, seen = k.dsp, set()
     assert k.write(21, k.read(3, 21)[0] & ~0x80)
     assert k.until(lambda: not d.switching, 5000, 20) is not None
@@ -91,9 +107,11 @@ def test_discharges_to_the_grid(k):
         seen.add((d.r(0x7F11) >> 10 & 1, d.r(0x7F10) & 1))                              # GPIO90 and 64
         assert d.ms < 200000, (k.mode, k.read(4, 6), k.read(4, 21, 2))
     assert seen == {(0, 0), (1, 0), (0, 1), (1, 1)}, seen
-    k.run(8000)
-    charge, discharge = k.read(4, 10, 2)
-    assert k.read(4, 0)[0] == 0x10 and charge == 0 and discharge > 1800, (k.read(4, 0), charge, discharge)
+    assert k.write(82, 20) and k.write(103, 100)
+    k.run(14000)
+    (charge, discharge), (out, _) = k.read(4, 10, 2), k.read(4, 16, 2)
+    assert k.read(4, 0)[0] == 0x10 and charge == 0 and near(discharge, d.watts, 3), (k.read(4, 0), charge, discharge, d.watts)
+    assert near(discharge, 2000, 4) and near(out, discharge * 0.94, 4), (discharge, out)     # HR 82 is what the battery gives
     assert faults(k) == (0, 0), faults(k)
     return discharge
 

@@ -101,11 +101,10 @@ def test_discharge_limit_holds_on_grid(k):
 |---|---|---|---|
 | `test_one_bad_grid_leg_disconnects` | DSP `2B` | DSP `1C`, `28` | 160 V on one leg and 80 V on the other, 240 V in total.  `2B` leaves the grid after 13.0 s, the time in HR 32.  The others stay on, without a warning |
 | `test_main_breaker_limit_survives_a_restart` | App `21`, `2A` | App `23`, `27` | HR 252 is 175 A, and 5000 A after a restart |
-| `test_forced_discharge_stops_at_its_voltage` | App `1B`, `21`, `2A` | App `1E`, `20` | Battery at 52 V, stop (HR 202) at 54 V: the order to discharge stays.  By charge level it goes |
+| `test_forced_discharge_stops_at_its_voltage` | App `1B`, `21`, `2A` | App `1E`, `20` | Battery at 52 V, stop (HR 202) moved from 40 to 54 V: the discharge goes on.  By charge level it stops |
 | `test_fan_fault_warns` | App `1B`, `1F`, `2A` | App `1E` | A fan signals turning while it should be off.  W009 after 5.5 s on `1B` and 63 s on `1F` and `2A`, never on `1E` |
 
-- **The forced discharge is judged by the order, not by power** (IR 6: why the DSP waits).  Real power does flow into the grid, and the test checks that, but our DC bus
-  has a fixed voltage, so the model holds no power target ([docs/89](89-18kpv-linked-emulator.md#the-model)).
+- **The forced discharge is judged by the battery's power**: it goes on at 1.5 kW on the bad versions, and drops to the 200 W of the house load or less on the good ones.
 - **The fan test takes the quick way to the same counter.**  A fan that stands still at full speed needs 120 s more, and wasn't run here.
 - **How far the current would really go in `05` isn't shown.**  The current sensor is an input here, and nothing reacts to the converter.
 - **App `06` may have meant it** 🟡, as all three functions use one port.  `07` took it back.

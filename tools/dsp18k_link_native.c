@@ -26,7 +26,7 @@ enum { INT2 = 1 << 1, INT3 = 1 << 2, INT8 = 1 << 7, INT9 = 1 << 8, INT14 = 1 << 
 
 /* Mirrored field for field by _State in dsp18k_link.py. */
 typedef struct {
-    double grid, lean, hz, battery, bus, bus2, pv1, pv2, pv3, load, temp1, temp2, temp3, temp4, angle, out1, out2, amps1, amps2, watts, own1, own2, sensed, coil;
+    double grid, lean, hz, battery, bus, bus2, pv1, pv2, pv3, load, temp1, temp2, temp3, temp4, angle, out1, out2, amps1, amps2, watts, own1, own2, sensed, coil, stage;
     int64_t ms, ticks, passes, missed, cycles, budget, cla_runs, cla_steps;
     int32_t tick, power, sending, wait, have, byte, tx_irq, rx_irq;
     int32_t rx_first, rx_n, tx_n;
@@ -455,12 +455,39 @@ static double leg_load(dsp_t *s) { return s->load / 2 / (120 * 120) + 1e-4; }   
 static const double SENSE = 200e-6;                          /* s, the filter of the grid measurement. A guess: the relay test needs more than 0.1 ms */
 enum { GFCI_TEST = 127 };                                   /* ADC counts: the middle of what the self-test accepts */
 
+/* The battery's side, once per step of output(). A transformer stage (PWM 7 to 9, fixed timing) makes a lower bus of 6 times the battery voltage. From
+ * there an inductor goes to the DC bus, with two switches on PWM 6: A lifts the lower bus to the bus, to discharge; B brings the bus down to it, to
+ * charge. `stage` is the inductor's current, positive out of the battery. Averages over a period. Returns the current into the bus. */
+static double stage(dsp_t *s, double dt)
+{
+    static const double HENRY = 1e-3, OHM = 0.05, PULSE = PERIOD / CLOCK / 2e-3;      /* guesses */
+    uint16_t *p = s->mem + 0x4500;
+    double low = 6 * s->battery, up, down, least;
+
+    if (!s->mem[0x4600 + CMPA] || p[TZFLG] & OST) return s->stage = 0;
+    up = (p[AQCSFRC] & 3) == 1 ? 0 : p[CMPA] / 1500.0;
+    down = (p[AQCSFRC] >> 2 & 3) == 1 ? 0 : p[CMPB] / 1500.0;
+    if (down > 1) down = 1;
+    if (down > 0) {                                                                     /* `least`: with little current it comes in pulses, one per period */
+        s->stage += (low - down * s->bus - OHM * s->stage) / HENRY * dt;
+        least = s->bus > low + 1 ? down * down * PULSE * (s->bus - low) * s->bus / low : 0;
+        if (s->stage < -least) return s->stage * down;
+        s->stage = -least;
+    } else {
+        s->stage += (low - (1 - up) * s->bus - OHM * s->stage) / HENRY * dt;
+        least = s->bus > low + 1 ? up * up * PULSE * low * s->bus / (s->bus - low) : 0;
+        if (s->stage > least) return s->stage * (1 - up);
+        s->stage = least;
+    }
+    return s->bus > 1 ? s->stage * low / s->bus : 0;
+}
+
 /* Half a PWM period of the output side: each leg of the inverter has an inductor to its filter capacitor, own1 or own2, from L1 or L2 to neutral. The
  * grid holds that while relays() is true. The output, out1 and out2, has half of the load each. GPIO87 puts it on the grid, or on the inverter. The values of the parts are guesses that give a calm output. */
 static void output(dsp_t *s)
 {
     enum { STEPS = 5 };
-    static const double HENRY = 0.5e-3, FARAD = 20e-6, OHM = 0.05;
+    static const double HENRY = 0.5e-3, FARAD = 20e-6, OHM = 0.05, BUS = 3e-3, LOSS = 0.97;    /* LOSS: in each of the two stages */
     double dt = (double)PERIOD / 2 / CLOCK / STEPS, wave = sqrt(2) * sin(2 * M_PI * s->angle);
     double *v[2] = {&s->out1, &s->out2}, *own[2] = {&s->own1, &s->own2}, *a[2] = {&s->amps1, &s->amps2}, siemens = leg_load(s), power = 0;
 
@@ -477,8 +504,11 @@ static void output(dsp_t *s)
         }
         power += drive * *a[i];
     }
-    power *= power > 0 ? 1 / 0.94 : 0.94;                                               /* losses */
-    s->watts += (power - s->watts) * PERIOD / 2 / CLOCK / 0.05;                         /* the bus capacitors take the 120 Hz */
+    power *= power > 0 ? 1 / LOSS : LOSS;
+    for (int n = 0; n < STEPS; n++) s->bus += (stage(s, dt) - (s->bus > 1 ? power / s->bus : 0) - 1e-5 * s->bus) / BUS * dt;
+    if (s->bus < 0) s->bus = 0;
+    power = 6 * s->battery * s->stage * (s->stage > 0 ? 1 / LOSS : LOSS);
+    s->watts += (power - s->watts) * PERIOD / 2 / CLOCK / 0.05;
 }
 
 static void adc(dsp_t *s)
@@ -491,7 +521,7 @@ static void adc(dsp_t *s)
     in[B + 3] = in[D + 3] = in[A + 5] = 0;                                              /* PV currents; DSP 2B insists on 0 at its start */
     s->sensed += (grid - s->sensed) * PERIOD / 2 / CLOCK / SENSE;
     in[A + 3] += 4.545 * hypot(1, 2 * M_PI * s->hz * SENSE) * s->sensed;                 /* the scale includes what the filter takes */
-    in[A] += BATTERY_AMP * s->watts / s->battery;
+    in[A] += BATTERY_AMP * 6 * s->stage * (s->stage > 0 ? 1 / 0.97 : 0.97);
     in[D + 4] += 4.555 * (s->out1 - s->out2);
     noise = s->cycles / PERIOD / 8 & 1 ? 1 : -1;                                        /* the CLA's gain of a leg stays 0 until its current isn't (0x82a4) */
     in[A + 4] += AMP * s->amps1 + noise;
