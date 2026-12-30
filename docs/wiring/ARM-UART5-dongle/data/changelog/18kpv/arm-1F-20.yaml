@@ -1,0 +1,307 @@
+# lux1124_FAAB-1Fxx_20250113_App -> lux1151_FAAB-20xx_20250225_V0B_App: 43 differences judged. Fields: docs/82.
+- at: 0x20
+  cpu: arm
+  area: modbus
+  what: 'Danger: one standard Modbus write (function 0x06) to any register from 40718 to 41190 puts the inverter in standby (HR 21 bit 9) and
+    sets the whole of HR 179 to 0. That happens even when the inverter answers with an error. HR 179 holds, among others, charge and discharge
+    by SOC or voltage, AC couple and smart load.'
+  before: Writes there were refused and changed nothing.
+  who: Anyone who writes to registers up there, or scans them with writes. Reading is safe. Standby lasts until HR 21 bit 9 is written back or
+    the inverter restarts; HR 179 is saved as 0 and must be written back by hand. It is not repaired up to App 0x2A. The write does nothing once
+    one of the settings pages of the inverter's own screen was opened since the last start.
+  registers:
+  - HR 21 b9
+  - HR 179
+  - HR 40718-41190
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Dispatcher 08022b88 -> 08016730, which calls the save routine of the screen''s pages, 08044c8c. Writes to 40718-41190 run right after
+    a start, HR 21 and HR 179 read back: HR 21 62037 -> 61525, HR 179 -> 0. The same in App 0x20 (both builds), 0x21 (three builds), 0x23, 0x25,
+    0x26, 0x27 and 0x2A; 0x1F refuses. A restart, and a write after a screen page was opened, were run too.'
+  open: 'The registers belong to a second kind of display; on the usual unit nothing should write there. 41064 and 41170
+    act differently: 41064 = 1 only clears HR 179, 41170 = 1 does nothing.'
+- at: 0x20
+  cpu: arm
+  area: protection
+  what: 'New setting HR 260: the limit of the internal DC bus voltage at which the DSP stops with E019 (bus over-voltage). It can be 550 to 595
+    V and is 550 V after the update, 45 V lower than the fixed limit before. It is not a limit for the PV input voltage.'
+  before: The register did not exist, and the DSP used a fixed 595 V.
+  who: 'Everyone who updates App and DSP to 0x20 or later: the lower limit comes with the update alone. It can matter with long PV strings, whose
+    voltage the bus follows. If E019 appears after the update, HR 260 up to 595 V restores the old limit. With only the App or only the DSP updated
+    the limit stays 595 V.'
+  registers:
+  - HR 260
+  - IR 60-61 b19
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'HR 260 written over Modbus in 08023438 -> 08018338: values outside 550-595 are refused. Settings of App 0x1E and 0x1F carried through
+    the update: HR 260 reads 550 afterwards (start-up check 08023fd8). Frame to the DSP 08016e88 -> 0805fa48, read. The over-voltage check of
+    DSP 0x20 was run at both limits: E019 at 550.0 and 595.4 V.'
+  open: App and DSP were not run together at this version; the frame between them was read on both sides. Going back to App 0x1F and forward again
+    resets a changed value to 550.
+- at: 0x20
+  cpu: arm
+  area: generator
+  what: The generator got two time windows, HR 256-257 and HR 258-259 (start and end, hour and minute). Outside both, a low battery no longer
+    starts the generator, and a running one is stopped, unless the battery has reached the discharge cut-off. The default is all day for the first
+    window and off for the second.
+  before: The generator could start at any hour.
+  who: Owners with a generator started by the dry contact who want quiet hours. The defaults mean all day, also after an update, so nothing changes
+    until they are set.
+  registers:
+  - HR 256
+  - HR 257
+  - HR 258
+  - HR 259
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: generator control 080485dc -> 0805b7d8 run at five hours of the day with a window of 8:00-20:00, with low, middle and full battery,
+    with and without the discharge cut-off, and with windows over midnight; window test 08056ff0; defaults 00:00-23:59 in 08020cd8 -> 08024a40
+  open: Run without a simulated generator.
+- at: 0x20
+  cpu: arm
+  area: battery
+  what: 'AC charge can now combine time and battery level: with 2 in HR 120 bits 1-3 the battery charges only inside the time windows (HR 68-73)
+    and only starts once it is below the start level (HR 160 or HR 158). A screen with version 20 or higher (HR 224) offers it.'
+  before: 'The value 2 acted as 0: time windows only, with no start level.'
+  who: Owners who charge from the grid at cheap hours. Units that already held a 2 there behave differently after the update.
+  registers:
+  - HR 120 b1-3
+  - HR 158
+  - HR 160
+  - HR 68-73
+  - HR 224
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: charge scheduler 08044b0c -> 08057c98 run over the battery's SOC inside and outside the window, with all modes; screen pages 0804bd18
+    -> 08041a74 and 0804e880 -> 08044c8c, read for the condition on the screen version
+- at: 0x20
+  cpu: arm
+  area: battery
+  what: 'Charge and discharge control are now tied: HR 179 bit 9 (charge by SOC or voltage) and bit 10 (discharge by SOC or voltage) always have
+    the same value. Changing one changes the other, on the screen and over Modbus.'
+  before: They could be set apart, for example charging by SOC and stopping the discharge by voltage.
+  who: 'Owners who used different kinds of control for charge and discharge: the first change of either one moves both.'
+  registers:
+  - HR 179 b9
+  - HR 179 b10
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Modbus writer 08023438 -> 08018338 and screen handler 0804e880 -> 08044c8c, both run: writing only bit 9 or only bit 10 stores the
+    two on the new image and one on the old; the same with the choice on the charge page and on the discharge page'
+- at: 0x20
+  cpu: arm
+  area: parallel
+  what: 'New switch HR 226 bit 11 for systems with a GridBOSS: with it on, a generator or AC-coupled PV can stay on the inverter''s own port,
+    and the inverter runs its own AC couple control and low-battery load (HR 238-240). It needs HR 226 bit 10 (GridBOSS) in the same write and
+    is cleared without it.'
+  before: Bit 11 had no effect. With a GridBOSS connected, the GridBOSS decided about AC couple and the low-battery load stayed off.
+  who: 'Owners of an inverter with a GridBOSS. App and DSP must both be 0x20 or later: the relays and the power of the port are handled in the
+    DSP. It is off by default and was not found on the built-in screen.'
+  registers:
+  - HR 226 b10
+  - HR 226 b11
+  - HR 238-240
+  - HR 179 b11
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: low-battery load 08045914 -> 08058a40, run with the GridBOSS flag set, hardware codes 2 to 4, modes 0 to 2 and the switch on and off;
+    AC couple 08045e74 -> 08058fde, read; HR 226 = 0x880 reads back 0x80 on the new image and 0x880 on the old
+  open: The AC couple part was read, not run. With the switch on, the low-battery load still needs hardware code 4 or higher, or mode 2 in HR
+    233.
+- at: 0x20
+  cpu: arm
+  area: off-grid
+  what: Without a GridBOSS, the low-battery load (HR 226 bit 8, HR 238-240) is asked for on every board again, whatever the mode in HR 233 bits
+    4-7 is.
+  before: App 0x1F asked for it only with hardware code 4 or higher (IR 78 bits 6-8), or with mode 2.
+  who: Owners who use the low-battery load on boards with code 2 or 3, where it had stopped with App 0x1F.
+  registers:
+  - HR 226 b8
+  - HR 238-240
+  - HR 233 b4-7
+  - IR 78 b6-8
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '08045914 -> 08058a40 run with a low battery, without a GridBOSS, for hardware codes 2, 3 and 4 and modes 0 to 2: the new image raises
+    the request in all cases'
+  open: The App itself still switches the contact only in mode 2 on these boards; the DSP takes the request on boards up to revision 1.
+- at: 0x20
+  cpu: arm
+  area: grid
+  what: Changing the ratio of the grid's current transformers (HR 110 bits 5-6 and 12-13) or HR 110 bit 15 over Modbus no longer stops and restarts
+    the inverter.
+  before: Each of these changes stopped the power stage and set the restart flag.
+  who: Installers who set the CT over Modbus.
+  registers:
+  - HR 110 b5-6
+  - HR 110 b12-13
+  - HR 110 b15
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Modbus writer 08023438 -> 08018338; every bit of HR 110 flipped in both images: bits 5, 6, 12, 13 and 15 set the restart flag and
+    cleared the run command before, none does now'
+- at: 0x20
+  cpu: arm
+  area: modbus
+  what: 'Standard Modbus on the inverter''s RS-485 port now takes function 0x10, writing several registers at once. It also copes with a shared
+    bus: frames for other addresses, of any length, are skipped and the next request is still found.'
+  before: Standard frames could only use functions 3, 4 and 6, and the receiver only knew the fixed lengths of requests to itself, so traffic
+    for other devices could upset it.
+  who: Modbus clients on the RS-485 port, most of all with several devices on one bus.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'dispatcher 08022b88 -> 08016730 with the writer 08023438 -> 08018338: a standard 0x10 request for two registers run on the new image
+    is stored and answered, a refused one gets error reply 0x90, and the old dispatcher has no case for it (read); the receive task 08021410 ->
+    08014908 was only read'
+  open: The writes were run, the receiver was only read. If one value of a write is refused, the values before it are already stored.
+- at: 0x20
+  cpu: arm
+  area: modbus
+  what: IR 148 tells why the grid relay is open (low byte, codes 1-6) and why the grid is refused (high byte, codes 1-12). 0 means no reason.
+  before: IR 148 read 0.
+  who: 'Anyone who looks for the cause of "no grid connection". App and DSP must both be 0x20 or later: an older App shows 0, and an older DSP
+    sends other numbers.'
+  registers:
+  - IR 148
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: DSP telemetry 080152a8 -> 0805de74, record 5, and register bank 080551b8 -> 08048264; a record with marked bytes fed to both images
+    changes IR 148 only on the new one
+  open: The codes are set in the DSP; see its entry at 0x20.
+- at: 0x20
+  cpu: arm
+  area: modbus
+  what: First trial of a SunSpec register map (a common standard for solar inverters), at 40000-41193, readable with standard Modbus. The identity
+    holds test text ("SunSpecTest", serial "SN1234567"), only model 701 (state, power, voltages, temperatures) gets live values, and control values
+    written there do nothing.
+  before: Reads up there gave no such data.
+  who: 'Integrators. Don''t rely on it at this version, and don''t write there: 40068 changes the inverter''s Modbus address (HR 15), and writes
+    from 40718 up can stop the inverter.'
+  registers:
+  - HR 40000-41193
+  - HR 15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'table filled by the new 080213f8, model 701 by the new 0805ccbc called from 0805cf8c; register bank 08053830 -> 0804a180, short reader
+    08022db8 -> 08016a2c, both run: 40000 reads ''SunS'' and the model headers follow; writes of 0, 1, 2, 100 and 6000 to every register of the
+    map compared with the settings before and after; 40000-41193 read one by one'
+- at: 0x20
+  cpu: arm
+  area: modbus
+  what: 'IR 77 tells more about the smart load: bit 4 is on when the generator port is set to smart load (HR 179 bit 13), and bit 3 when the load
+    then takes more than 135 W. Bits 5-7 are new too and are set to 1 at every start.'
+  before: Only bits 0-2 had a meaning.
+  who: 'Clients that read IR 77 as a whole number instead of its bits: the value is now higher, 224 for example where it was 0.'
+  registers:
+  - IR 77
+  - HR 179 b13
+  - IR 232
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: smart load 080460c8 -> 08059248 (bits 3 and 4, read); defaults 08024a40 and register bank 0801e1b8-side 080551b8 -> 08048264, IR 77
+    read in both images
+  open: What bits 5-7 stand for. The threshold is 1351 in an internal scale, taken as 0.1 W.
+- at: 0x20
+  cpu: arm
+  area: modbus
+  what: 'The check of the dry contact''s mode (HR 233 bits 4-7) works now: on newer boards mode 1 is refused, and mode 2 where the contact code
+    (IR 78 bits 6-8) is 4 or higher.'
+  before: The check looked at bits 13-15 of the value by mistake, so every mode was accepted, and values with those bits could be refused for
+    no reason.
+  who: Installers who set the dry contact's mode over Modbus.
+  registers:
+  - HR 233 b4-7
+  - IR 78
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Modbus writer 08023438 -> 08018338, run with several hardware codes: with IR 78 = 0x1008 HR 233 = 0x10 was stored before and is refused
+    now, and with 0x0108 the same for 0x20; 0x2000 and 0x4000 were refused before instead'
+- at: 0x20
+  cpu: arm
+  area: other
+  what: 'On one model variant (HR 19 = 0x282C type) with power rating 2, the App changes the rating to 9 at the start: the unit then counts as
+    the 10 kW model with 13 kW export. Units with rating 9 report the firmware name FAAB instead of EAAB.'
+  before: Rating 9 reported EAAB, and that variant kept rating 2.
+  who: 'Owners of such a unit: the model code in HR 0 and HR 1 and the name in HR 7 change after the update.'
+  registers:
+  - HR 0 b5-7
+  - HR 1 b8
+  - HR 7
+  - HR 19
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'start-up check 080203c0 -> 08023fd8: run with that variant and rating 2 (HR 0, HR 1 and HR 7 read back), the name for rating 9 read'
+  open: Which product this is.
+- at: 0x20
+  cpu: arm
+  area: other
+  what: The fans stop after a rapid shutdown, once the DC bus is below 50 V, in one more case that App 0x1F had left out.
+  before: In that branch the fans ran at full speed for as long as the shutdown was active.
+  who: Owners with a rapid-shutdown switch.
+  registers:
+  - IR 38
+  - IR 62 b6
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: fan control 08048ce0 -> 0805c014, second branch, read
+  open: Which units take that branch.
+- at: 0x20
+  cpu: arm
+  area: screen
+  what: The display port can work as a Modbus RTU slave on RS-485 at 19200 baud, so that another kind of display can read and set the inverter
+    through registers 40718-41190. It is on only with HR 233 bit 11 set, on one model variant (HR 19 = 0x282C type).
+  before: The port only spoke the protocol of the built-in screen, at 115200 baud.
+  who: Only units of that variant with the bit set. In all others the screen works as before.
+  registers:
+  - HR 233 b11
+  - HR 19
+  - IR 62 b7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: display task 08050d5c -> 0804752c, page fill and save 0804bd18 -> 08041a74 and 0804e880 -> 08044c8c, new check of the values 080447d4,
+    direction pin in 08010150-0801017c, 08020770 and 0801067c -> 08010724; the normal screen path was run with 1280 random pages in both images
+  open: Which product uses it. Its bus address comes from the DSP, 1 if there is none.
+- at: 0x20
+  cpu: arm
+  area: modbus
+  what: Replies in the dongle's framing now repeat the address byte of the request, so a request to address 0 is answered from address 0.
+  before: The reply always had the inverter's own address (HR 15).
+  who: Dongles and Modbus clients that check the address byte.
+  registers:
+  - HR 15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'dispatcher 08022b88 -> 08016730: reads, a stored write and a refused write to address 0 run in both images, reply from address 1
+    before and from 0 now'
+- at: 0x20
+  cpu: arm
+  area: modbus
+  what: The App reports version 0x20 (32) in HR 9 and build number 11 in the high byte of HR 200 and IR 147.
+  before: 0x1F (31) and build number 7.
+  who: Anyone who checks the firmware version.
+  registers:
+  - HR 9
+  - HR 200
+  - IR 147
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: register banks 08053830 -> 0804a180 and 080551b8 -> 08048264, read in both images with regver limits

@@ -1,0 +1,214 @@
+# lux1116_FAAB-xx1E_Para075_V0_20241113 -> lux1125_FAAB-xx1F_Para075_20250110: 218 differences judged. Fields: docs/82.
+- at: 0x1F
+  cpu: dsp
+  area: grid
+  what: 'While the inverter runs off-grid, it accepts a returned grid much later: the fast check of the grid voltage must be good for about 30
+    s without a break.'
+  before: About 3.6 s in every state.
+  who: 'Owners who run off-grid during an outage: the return is slower, and short returns of the grid no longer count.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 837cd -> 837d3, 8d9fc -> 8dabf. Read in both versions, not run.
+  open: The seconds assume that this part runs every 0.1 ms. The normal reconnect time applies besides it. A second fast check went from about
+    4 ms to 0.75 s.
+- at: 0x1F
+  cpu: dsp
+  area: grid
+  what: 'The grid''s current transformers (CTs) can have two more ratios, 4000:1 and 6000:1: values 3 and 4 of the number made of HR 110 bits
+    12-13 (times 4) and bits 5-6.'
+  before: Only 1000:1, 3000:1 and 2000:1 worked. HR 110 bits 12-13 had no effect.
+  who: Installers with a larger CT, for example on a big service or a parallel system. The screen offers the new ratios from App 0x1F on; with
+    the DSP at 0x1E, bits 12-13 have no effect.
+  registers:
+  - HR 110 b5-6
+  - HR 110 b12-13
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 9b65b -> 9b96d, 998c5 -> 99ab1, 996ee -> 9989c, 98077 -> 981df, thresholds in 82b8c -> 82b91 and 8805d. Read in both versions.
+- at: 0x1F
+  cpu: dsp
+  area: grid
+  what: Grid type 5 is now handled as a three-phase service of 220 V, with 127 V per leg. The legs run 120 degrees apart as with a 208 V service,
+    voltage-dependent reactive power is based on 220 V, and the largest output current of most ratings is 9 % higher.
+  before: A unit set to type 5 was mostly treated as a 240 V split-phase one.
+  who: Owners on a 220/127 V service. App 0x1F or later is needed to choose it (HR 205 = 5). The 208 V and 240 V settings keep their current limits.
+  registers:
+  - HR 205
+  - HR 1 b5-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 88c34 -> 88ca1, 89880 -> 898fb, 89a5e -> 89adb, 8a000 -> 8a07f, 90af4 -> 90bd4, 91274 -> 91360, 998c5 -> 99ab1. The rating function
+    was run in both versions for all ratings with service types 0, 1 and 5; the rest was read.
+- at: 0x1F
+  cpu: dsp
+  area: grid
+  what: US grid rules 4 and 5 are supported. Rule 5 is the one that the App chooses with HR 203 = 10, for a 220 V grid; rule 4 starts with the
+    limits of rule 1.
+  before: The tables ended at rule 3. With 4 or 5 the DSP started with meaningless limits.
+  who: Installers who choose these rules. App 0x1F or later is needed to choose rule 5. The built-in limits only count at the start; HR 29-53
+    replace them before the unit connects.
+  registers:
+  - HR 203
+  - HR 0 b0-4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '998c5 -> 99ab1 with its limit tables (0009f03e -> 0009f35d), run in both versions for each rule at 50 and 60 Hz. Rule 5: 246.4 V
+    for 1 s, 176 V for 2.5 s, 259.6 and 110 V fast, 62.6 Hz for 10 s, 57.4 Hz for 5 s, 63.1 and 56.9 Hz for 0.1 s.'
+  open: Rule 5 looks like the Brazilian rules; no name is in the image.
+- at: 0x1F
+  cpu: dsp
+  area: grid
+  what: With a 208 V service, or the new service type 5, the current of each leg now follows its own phase angle, 30 degrees away from the line
+    voltage.
+  before: The legs used 0 degrees and 120 or 240 degrees.
+  who: US owners with a three-phase service. Power factor and power per leg should be right there.
+  registers:
+  - HR 1 b5-7
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8489d -> 848bf, current loop code 856f6 -> 8579a, 8581a -> 858c2, 8585a -> 85904. Read in both versions, not run.
+  open: Read, not run; the result on a real service was not measured.
+- at: 0x1F
+  cpu: dsp
+  area: protection
+  what: When any unit of a parallel group reports a rapid shutdown, the other units now also drain their internal high-voltage bus.
+  before: Only the unit that saw the rapid shutdown drained its bus.
+  who: Owners of parallel systems with a rapid shutdown switch.
+  registers:
+  - IR 62 b6
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 82918 -> 82918, 96068 -> 961cd (9614c -> 962b1). Read in both versions, not run.
+  open: Read, not run on a group.
+- at: 0x1F
+  cpu: dsp
+  area: grid
+  what: When the current of the main service is above its limit (HR 252), the inverter output is reduced from the power it really has, or from
+    1 kW if that is higher.
+  before: The reduction always started from the full rated power, so the limit helped only after a delay.
+  who: Owners with a GridBOSS and a limited service current.
+  registers:
+  - HR 252
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8b629 -> 8b6e0, 8c9b6 -> 8ca75, 8db56 -> 8dc3a. Read in both versions, not run.
+- at: 0x1F
+  cpu: dsp
+  area: generator
+  what: Without a GridBOSS, the power of a smart load on the generator port is now measured and reported. AC-coupled PV counts only while it feeds
+    in, and a load only while it draws.
+  before: Without a GridBOSS the power of a smart load was set to zero, and the group added the generator power without looking at the use of
+    the port.
+  who: Owners who use the generator port as a smart load or for AC coupling. App 0x1F or later shows the smart load in IR 232; with an older App
+    or DSP that register is missing or 0.
+  registers:
+  - IR 232
+  - IR 123
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8805d -> 8805d, 91d73 -> 91e82, 931f3 -> 9332a, 98c74 -> 98df5. Read in both versions, not run.
+- at: 0x1F
+  cpu: dsp
+  area: off-grid
+  what: The off-grid power per leg (IR 129 and IR 130) keeps its last off-grid values when the unit is on the grid again.
+  before: On the grid both values were zero.
+  who: US owners who read these registers after an outage. DSP 0x20 corrects it.
+  registers:
+  - IR 129
+  - IR 130
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '8805d -> 8805d, the measurement function run in 1E, 1F and 0x20 on grid with stored leg powers: 0, then unchanged, then 0 again.'
+- at: 0x1F
+  cpu: dsp
+  area: other
+  what: 'A 13 kW model is known: 13 kW output, 10 kW charge and discharge, 25 A for the first PV input, and its own battery current, overload
+    and off-grid limits.'
+  before: The rating number of this model fell back to the 5 kW values.
+  who: Buyers of the 13 kW model, who need App 0x1F or later too. Other models keep their ratings.
+  registers:
+  - HR 0 b5-7
+  - HR 1 b8
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Rating number 9 in 998c5 -> 99ab1, run in both versions for all numbers; 90af4 -> 90bd4 read.
+  open: Under which name this model is sold is not in the DSP.
+- at: 0x1F
+  cpu: dsp
+  area: other
+  what: A new power board revision is supported (revision 3). On it the current of the generator and AC-couple port has a scale twice as large,
+    and the grid CT values come from other measuring channels. The fast grid voltage check and the relay test have new times on revisions 2 and
+    3.
+  before: The revision could only be 0 to 2, because one of the three detection pins was not read.
+  who: Buyers of units with the new board; on it the older version would show wrong port and grid powers. Units with revision 2 only get the new
+    test times.
+  registers:
+  - IR 78
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 9b6be -> 9b9d8, 82d31 -> 82d38, 82f79 -> 82f9d, 8805d, 9b8ad -> 9bbe5. Read in both versions, not run.
+  open: Which production units have revision 3 is unknown.
+- at: 0x1F
+  cpu: dsp
+  area: grid
+  what: With US grid rule 5, reactive power by active power starts only when the grid voltage was above HR 92 and the power is above 50 %. It
+    ends when the voltage is not above HR 93 or the power is at 50 % or less. The over-frequency power reduction also keeps the power stored earlier
+    with this rule.
+  before: The mode worked at any grid voltage.
+  who: Installers who use rule 5 with this reactive power mode. Other rules are unchanged.
+  registers:
+  - HR 0 b0-4
+  - HR 59
+  - HR 92
+  - HR 93
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8a26d -> 8a2f3 (8a46f -> 8a4f3), 8a713 -> 8a7c4. Read in both versions, not run.
+- at: 0x1F
+  cpu: dsp
+  area: grid
+  what: New built-in start values of the trip limits for grid rules 1 (Hawaii) and 3 (Puerto Rico, LUMA).
+  before: Rule 1 had a lower voltage limit of 120 V (now 24 V) and 61.2/58.5 Hz (now 63/57 Hz). Rule 3 had 264 V for 1 s (now 13 s) and 211.2
+    V for 2 s (now 21 s), and other frequency limits.
+  who: 'Few owners notice it: the limits in HR 29-53 replace these values before the unit connects.'
+  registers:
+  - HR 0 b0-4
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 998c5 -> 99ab1, run in both versions for each rule. Rules 0 and 2 gave the same limits as before.
+- at: 0x1F
+  cpu: dsp
+  area: other
+  what: The output for one extra relay has moved to another pin, and is used only on power boards with a revision above 3.
+  before: It was on another pin and used on revisions above 1. That pin now tells the board revision.
+  who: Only units with a newer power board.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8da9d -> 8db71, 97e72 -> 97fda, pin reading in 9b9d8. Read in both versions, not run.
+  open: What this relay switches was not traced.
+- at: 0x1F
+  cpu: dsp
+  area: modbus
+  what: The DSP reports version 0x1F and build number 4 (low byte of IR 147).
+  before: It reported 0x1E and build number 0.
+  who: Anyone who reads the firmware version on the screen, in the app or over Modbus.
+  registers:
+  - IR 147 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 98c74 -> 98df5, 9726b -> 973c7. Read in both versions.

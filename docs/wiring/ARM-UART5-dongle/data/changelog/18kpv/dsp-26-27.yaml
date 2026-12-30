@@ -1,0 +1,222 @@
+# lux1348_FAAB-xx26_Para075_20251229 -> eg40253_FAAB-xx27_Para075_20260330: 348 differences judged. Fields: docs/82.
+- at: 0x27
+  cpu: dsp
+  area: grid
+  what: 'A defect: with the soft start off (HR 21 bit 6 = 0) the output limit stays at 200 W after the unit connects to the grid. On non-US units with grid
+    rule 2 or 3 (HR 203 = 8 Australia, 9 New Zealand, 40 or 41) it stays at 200 W with the soft start on too. DSP 0x28 repairs both.'
+  before: Full power about 8 s after connecting (about twice that on rules 2 and 3).
+  who: 'Units on DSP 0x27 set to Australia or New Zealand, even with factory settings, and any unit where the soft start was switched off. Other units with
+    factory settings are not affected: the soft start is on by default and after a factory reset. Go to DSP 0x28 or later. Until then, switching the soft
+    start on helps from the next connection to the grid on, except on rules 2 and 3.'
+  registers:
+  - HR 21 b6
+  - HR 203
+  - HR 0 b0-4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '8baaf -> 8bacf, 8b9f3 -> 8ba17. Run in the DSP emulator, 12 kW rating, 60 Hz: 0x27 stays at 200 W for 650 passes (rules 0, 1, 2, 3 and US rule
+    8 with the soft start off; rules 2 and 3 with it on); 0x26 reached full power. Limiter run for 650 mains cycles on 0x27, 0x28 and 0x2B with rules 0-3,
+    US and not, soft start on and off. App 0x27 run: HR 21 b6 is 1 after a factory reset and after each choice of HR 203. What lifts the limit was run too:
+    with the soft start off on other rules, a power command (HR 104), peak shaving, generator boost or a grid support response frees full power until the
+    unit next leaves the grid. On rules 2 and 3 none of these did.'
+  open: Only the limiter was run, with memory set by hand, not the whole firmware and not a real unit. Off-grid output and AC charging have limits of their
+    own (read).
+- at: 0x27
+  cpu: dsp
+  area: grid
+  what: A raised export limit (HR 103) counts at once again. Only the short ramp of HR 336 still softens the step.
+  before: 'On 0x25 and 0x26 with the soft start on it rose slowly at the rate of HR 63: 6 kW more took over 5 minutes with HR 63 = 100, and with a very
+    low HR 63 it never rose.'
+  who: Owners who change HR 103, by hand or from home automation, with HR 21 bit 6 on.
+  registers:
+  - HR 103
+  - HR 63
+  - HR 21 b6
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '8baaf -> 8bacf, 8b9f3 -> 8ba17, parser 99ba2 -> 9a35c. The 0x26 limiter was run in the DSP emulator with the limit raised from 0 to 6000 W:
+    18 W after 60 passes, 90 W after 300. In 0x27 the ramped value is gone.'
+  open: The 0x27 side was read, not run with a changing HR 103.
+- at: 0x27
+  cpu: dsp
+  area: battery
+  what: 'The battery takes over a load step much faster: the discharge power rises to rated power in about 1 s (speed set by HR 336). With the soft start
+    off (HR 21 bit 6 = 0) it rises by about 320 W per mains cycle.'
+  before: It always rose by about 32 W per cycle, so a step of 8 kW took about 4 s.
+  who: Everyone with a battery.
+  registers:
+  - HR 336
+  - HR 21 b6
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '910bd -> 913a0, 910e0 -> 913c5. Run in the DSP emulator with 8 kW wanted, 12 kW rating: 0x27 with the soft start gives 2000 W after 10 cycles,
+    4000 W after 20 and 8000 W by 60. In 0x26 HR 21 bit 6 made no difference. With the soft start off 6400 W after 20 cycles; 0x26 gave 4160 W after 130.
+    Step 0.1 A -> 1.0 A on the internal battery-side bus, roughly 6 A at the battery.'
+  open: Whether the ramp also runs off-grid was not run; nothing in the routine excludes it.
+- at: 0x27
+  cpu: dsp
+  area: grid
+  what: 'A second soft start: when the allowed grid output jumps by more than 300 W, it rises at the speed of the new HR 336 instead of at once. 1000 goes
+    from zero to rated power in about 1 s; 100 takes about 10 s. It runs only with the soft start (HR 21 bit 6) on.'
+  before: Only the ramp after connecting (HR 63) existed; after it the output followed within a few cycles.
+  who: Owners with the soft start on, when load or export demand jumps. HR 336 needs App 0x27 or later; with an older App the DSP uses 1000.
+  registers:
+  - HR 336
+  - HR 21 b6
+  - HR 63
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '8baaf -> 8bacf, 8b9f3 -> 8ba17, parser 9a35c. Both limiters run in the DSP emulator pass by pass, 12 kW rating, 60 Hz: with the limit lifted
+    from 500 W, full power by pass 59 at rate 1000 and by pass 600 at 100. App 0x27 run: HR 336 takes 1-1000, default 1000; App 0x26 refuses it.'
+  open: The seconds assume that the routine runs once per mains cycle (read).
+- at: 0x27
+  cpu: dsp
+  area: parallel
+  what: A unit that shares the battery of the master now takes the charge and discharge permission from the master alone.
+  before: Its own permission from the App was used first, the one of the master only if its own was off.
+  who: 'Parallel groups with a shared battery: when the master blocks charging or discharging the others stop too, and when it allows it they go on. App
+    0x27 fits to this: it no longer sends a permission of its own from such a unit.'
+  registers:
+  - HR 110 b3
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: 0x26 904dd; 0x27 907c6.
+  open: HR 110 bit 3 (shared battery) is from the variable map.
+- at: 0x27
+  cpu: dsp
+  area: pv
+  what: 'Each PV input now keeps its current under its limit: above it the tracker raises the PV voltage step by step until the current is 0.50 A below
+    the limit. The limits are those of the model, for example 25 A on PV1 and 15 A on PV2 and PV3.'
+  before: The tracker took no notice of the measured current.
+  who: 'Owners with large or parallel strings in strong sun: PV gives a little less than its maximum but the input stays within its current rating.'
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: New routine 8c8b9, called from 8ea39 (was 8e898); trackers 8ed05 -> 8eea8, 8eecc -> 8f0cd, 8efb5 -> 8f1b5, 8f0a3 -> 8f2b7, 8f267 -> 8f4d9, 8f350
+    -> 8f5c1, 8f42f -> 8f6b4, 8f5fb -> 8f8da. The current check and the first PV1 tracker were run in the DSP emulator.
+  open: PV2 and PV3 were only read.
+- at: 0x27
+  cpu: dsp
+  area: battery
+  what: The inverter leaves the state "PV and battery to grid" for a state without battery discharge only when the battery gives less than 200 W. In a parallel
+    group the average of the group counts.
+  before: It could leave as soon as the balance showed enough export, even with the battery giving much power.
+  who: 'Owners at sunrise or with changing clouds: fewer switches between the two states. IR 0 shows the state.'
+  registers:
+  - IR 0
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 9646e -> 96c21; the flag is set in the balance routines (8b0a4, 8b0bc, 8b150, 8b1f9).
+  open: Not run.
+- at: 0x27
+  cpu: dsp
+  area: parallel
+  what: In a parallel group with a shared battery limit, a unit that charges from PV now gets its share of the charging by its own PV power.
+  before: Every unit got an equal part.
+  who: 'Owners of parallel units with unequal PV: the unit with more PV can charge more.'
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0x26 8b0b9, 8b0cf, 8b163, 8b184; 0x27 8b0a4, 8b0bc, 8b150, 8b176, 8b1f9.
+  open: Not run.
+- at: 0x27
+  cpu: dsp
+  area: parallel
+  what: Only CAN messages with a low sender digit 0 to 3 now count as traffic of the parallel group.
+  before: Every sender digit except 4 (the GridBOSS) counted, so 5 to 15 as well.
+  who: Groups with another device on the parallel CAN bus.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x26 97abc; 0x27 98276.
+  open: Which devices use the other digits is not known.
+- at: 0x27
+  cpu: dsp
+  area: grid
+  what: The smallest AC charge current is 0.4 A on the grid and 1.0 A on the generator.
+  before: 1.0 A for both (peak value).
+  who: Small AC charge powers on the grid are met more exactly.
+  registers:
+  - IR 142
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '0x26 8c4d4; 0x27 8c573: 10.0 and 4.0 in the unit of the current reference, 0.1 A from its formula.'
+- at: 0x27
+  cpu: dsp
+  area: off-grid
+  what: On boards of hardware revision 3 the off-grid power per leg goes to 0 as soon as the unit is not off-grid.
+  before: The last off-grid values could stay after the return to the grid.
+  who: Users of such boards who read the off-grid power per leg.
+  registers:
+  - IR 129
+  - IR 130
+  - IR 131
+  - IR 132
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x26 8805d, 0x27 8805d. IR 129 and 130 come from the variable map; 131 and 132 are the apparent power of the same legs by position.
+  open: Which units carry revision 3 is not known.
+- at: 0x27
+  cpu: dsp
+  area: grid
+  what: The control of the internal DC bus is set stronger, so the bus recovers faster after load steps.
+  before: Softer values, as in 0x26.
+  who: Nobody directly. 0x28 makes it softer again.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x26 9c97c; 0x27 9d1e7. The pair is used in 9e853 (error of the bus voltage to the output current). Raw numbers, divided by 32 and 1024 in the
+    code. Proportional 500 to 600, integral 150 to 200; a second pair 500 and 128 to 600 and 200.
+- at: 0x27
+  cpu: dsp
+  area: other
+  what: The DSP's service console can now be reached through the App (registers HR 1100-1115 of App 0x27).
+  before: It answered only on its own serial port.
+  who: Service staff. With an older App nothing changes.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x26 99ba2, 9a88a, console routines 91f4b-93538; 0x27 9a35c, 9b089, 923db-93b3e, 94da5, 9ea10-9ef74. Message kinds data, start, end, resend,
+    reset; at most 200 bytes received.
+  open: Not run as a whole.
+- at: 0x27
+  cpu: dsp
+  area: other
+  what: The capture function of the service console got a trigger position, four sources and more signals.
+  before: Capture started at the trigger only.
+  who: Service staff only.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x26 94213, 942ab, 942f4, 94554, list a1eac; 0x27 94827, 948e6, 94980, 94c2a, 93955, list a2c98. New command numbers 0x5e-0x63; the lists of
+    both images were compared entry by entry, the first 96 read the same variables, except that number 14 now gives 0 and 81 and 85-87 got a signal.
+  open: Not run.
+- at: 0x27
+  cpu: dsp
+  area: other
+  what: Service console command 43 does nothing any more.
+  before: It made the anti-islanding check count one detection at once, as a test.
+  who: Service staff only.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x26 944f0 sets RAM 0x12238; in 0x27 the command list (a3b98) points to the common exit and RAM 0x12bb8 has only its reader left. All 63 commands
+    of both lists were compared.
+- at: 0x27
+  cpu: dsp
+  area: other
+  what: The DSP reports version 0x27.
+  before: 0x26.
+  who: Shown wherever the DSP version is shown.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x26 93538, 9a88a; 0x27 93b3e, 9b089.

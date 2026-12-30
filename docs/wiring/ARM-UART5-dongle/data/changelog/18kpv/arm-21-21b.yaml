@@ -1,0 +1,133 @@
+# ind0034_FAAB-21xx_20250409_V0B_App -> eu0308_FAAB-21xx_20250429_APP: 16 differences judged. Fields: docs/82.
+- at: 0x21
+  cpu: arm
+  area: other
+  what: Writing HR 0 and HR 1 together (function 0x10) stops and restarts the inverter only for a new grid code, a new power rating or HR 0 bit
+    15. A new battery type, battery brand or meter type no longer does.
+  before: Every such write stopped and restarted the inverter, even with the same values.
+  who: Modbus clients and apps that write HR 0 and HR 1. A single write (function 0x06) of HR 0 still restarts it every time, up to App 0x23.
+  registers:
+  - HR 0
+  - HR 1
+  builds: &id001
+  - FAAB-21xx_20250429_APP
+  - FAAB-21xx_20250521_LUMA_app
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0801866c -> 0801877c, 080177b8 -> 080177f8. Writes run in App 0x1F, 0x20, both 0x21 builds, the LUMA build and 0x23; restart request
+    and run command read after each.
+- at: 0x21
+  cpu: arm
+  area: battery
+  what: 'Outside every window AC charge, charge first and forced discharge use the ordinary limits: power, SOC and voltage of HR 66, 67, 159,
+    of HR 74, 75, 201 and of HR 82, 83, 202.'
+  before: They used the limits of the first window. With the weekly schedule on, that was the first window of that day.
+  who: Users of the weekly schedule who switch by SOC or voltage, for the moments between windows.
+  registers:
+  - HR 233 b3
+  - HR 66
+  - HR 67
+  - HR 74
+  - HR 75
+  - HR 82
+  - HR 83
+  - HR 159
+  - HR 201
+  - HR 202
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '080582e0 -> 08058368, 08057b8c -> 08057c0c and 08057488 -> 08057504 run at a time outside both windows: power of window 1 before,
+    HR 66/74/82 now.'
+  open: With the daily windows both give the same numbers. Whether these limits ever act outside a window was not run.
+- at: 0x21
+  cpu: arm
+  area: battery
+  what: 'A window of the weekly schedule can be cleared: start equal to end marks it as unused, and its power, SOC and voltage are then not checked,
+    as long as the other window of that day is good or unused too.'
+  before: Both windows of a day needed valid limits, so writing zeros was refused.
+  who: Modbus clients that use only one window per day, or want to clear a day.
+  registers:
+  - HR 500-723
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Check 080175de -> 080175e6, block write 080177b8 -> 080177f8. Zeros in one or both windows refused before, accepted now; start = end
+    with a bad power accepted; end before start still refused.
+- at: 0x21
+  cpu: arm
+  area: parallel
+  what: On a parallel system the home load behind IR 114 is the total load divided by the number of inverters.
+  before: It was worked out from this unit's power alone. IR 170 changed the same way one build earlier.
+  who: Monitoring of parallel systems.
+  registers:
+  - IR 114
+  builds: *id001
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '0803fb14 in both, read: the value behind IR 114 is the total divided by the number of units.'
+- at: 0x21
+  cpu: arm
+  area: grid
+  what: 'LUMA grid code (Puerto Rico) at 240 V, 60 Hz: the level 1 low frequency trip defaults to 58.5 Hz.'
+  before: 58.2 Hz.
+  who: Installations in Puerto Rico, when the grid code is chosen again; an update alone keeps the stored value. The inverter then leaves the
+    grid earlier when the frequency drops.
+  registers:
+  - HR 0 b0-4
+  - HR 42
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Grid table 0802b33c -> 0802b4c8. 08023360 run for all codes and services: code 3 at 240 V, HR 42 5820 -> 5850. Nothing else a unit
+    loads changes.'
+- at: 0x21
+  cpu: arm
+  area: screen
+  what: 'The choice of the second screen type works at once: the App switches the speed of the screen port, 19200 or 115200 baud, while running.
+    It takes device type 4 and bit 13 in HR 19 together with HR 233 bit 11.'
+  before: The type was read once at start, so a change needed a restart.
+  who: Service, when a screen or its setting is changed.
+  registers:
+  - HR 233 b11
+  - HR 19 b9-13
+  builds: *id001
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '080476e4 -> 0804772c, read: the test moved into the loop, with the port speed set again on a change.'
+- at: 0x21
+  cpu: arm
+  area: other
+  what: The factory screen test clears its result when HR 170 starts it. Writing 0 to mirror register 41193 no longer clears it.
+  before: The result was cleared through 41193.
+  who: Production only.
+  registers:
+  - HR 170
+  - IR 76
+  - HR 41193
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801866c -> 0801877c. Writes of 0 and 1 to 41193 accepted on both; where the result is cleared was read.
+- at: 0x21
+  cpu: arm
+  area: modbus
+  what: The build of 2025-04-29 has build number 17, in the high byte of HR 200 and IR 147. The version in HR 9 stays 0x21.
+  before: '11.'
+  who: Anyone who tells the two 0x21 builds apart.
+  registers:
+  - HR 200
+  - IR 147
+  builds:
+  - FAAB-21xx_20250429_APP
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0804a4c4 -> 0804a53c, 08048420 -> 08048498, registers read in both. HR 200, IR 147: 2816 -> 4352.'

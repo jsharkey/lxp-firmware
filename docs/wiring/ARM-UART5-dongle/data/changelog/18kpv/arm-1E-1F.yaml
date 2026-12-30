@@ -1,0 +1,348 @@
+# lux1115_FAAB-1Exx_20241217_V4_App -> lux1124_FAAB-1Fxx_20250113_App: 57 differences judged. Fields: docs/82.
+- at: 0x1F
+  cpu: arm
+  area: off-grid
+  what: Turning the off-grid output on (HR 21 bit 0) over Modbus no longer stops and restarts the inverter.
+  before: Changing that bit from 0 to 1 stopped the power stage and set the restart flag.
+  who: Modbus clients that switch the off-grid function.
+  registers:
+  - HR 21 b0
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Modbus writer 0802320c -> 08023438; HR 21 written with bit 0 off, then on: restart flag 1 and run command 0 before, 0 and 1 now'
+- at: 0x1F
+  cpu: arm
+  area: protection
+  what: The check for a stuck fan works now. If a fan gives no turning signal at full speed for 60 s, after 120 s of settling, the inverter raises
+    warning W009 (fan stuck). The same goes for a fan that turns when it should be off.
+  before: 'The counter was 8 bits wide and had to reach 3000, so it never got there: a dead fan was only found in the factory test, which uses
+    a shorter time.'
+  who: Owners with a worn or blocked fan. The warning can appear about 3 minutes after the update although the fan stopped long before.
+  registers:
+  - IR 62 b9
+  - IR 105
+  - IR 185
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08049300 -> 08049324, called every 20 ms with the sense pin held at ''not turning'' and the fan at 100 %: the old image raised nothing
+    in 20000 calls, the new one set the flag and W009 after 9000 calls (180 s)'
+- at: 0x1F
+  cpu: arm
+  area: battery
+  what: The on-grid discharge cut-off (HR 105) can be set up to 100 %.
+  before: The limit was 90 %.
+  who: Owners who want to keep the battery full while the grid is there; on the screen and over Modbus.
+  registers:
+  - HR 105
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0802320c -> 08023438, 0804e774 -> 0804e880; HR 105 = 91 and 100 are refused before and stored now (regver limits)
+- at: 0x1F
+  cpu: arm
+  area: generator
+  what: With AC charge enabled, a running generator now goes on charging the battery up to the generator's own stop limit (HR 197 or HR 195).
+  before: Once the battery was above the AC charge limit (HR 67 or HR 159), or no AC charge was due, the inverter dropped the charge request,
+    and with it the charge from the generator.
+  who: Owners with a generator who also use AC charge, or a quick charge, and whose generator limit is above the AC charge limit.
+  registers:
+  - HR 21 b7
+  - HR 197
+  - HR 195
+  - HR 67
+  - HR 159
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: charge scheduler, same address 08044b0c in both; reads the flag 'generator charge wanted' in one more branch
+  open: Read, not run with a simulated generator.
+- at: 0x1F
+  cpu: arm
+  area: grid
+  what: 'New defaults for the Puerto Rico standard (LUMA, HR 203 = 5). At 60 Hz: over-voltage steps 2 and 3 trip after 0.16 s, under-frequency
+    trips at 58.2 and 56.5 Hz, the unit connects between 59.0 and 61.0 Hz and up to 106 % voltage. Power falls from 61.2 Hz on and support at
+    low frequency starts at 58.2 Hz. The volt-var band starts at 105 %, volt-watt is off, and the reduction at over-frequency (HR 21 bit 1) is
+    on.'
+  before: Over-voltage steps 2 and 3 tripped after 1.2 s, under-frequency at 58.5 and 57.0 Hz, connection between 58.5 and 61.2 Hz up to 110 %,
+    derating started at 60.25 Hz and support at 59.96 Hz, the volt-var band at 102 %, and Volt-Watt was on.
+  who: Installers in Puerto Rico. The values come when the standard is chosen again or after a factory reset; an update alone keeps the stored
+    ones. The LUMA build of 0x1E already had them.
+  registers:
+  - HR 203
+  - HR 21 b1
+  - HR 26-28
+  - HR 36
+  - HR 40
+  - HR 42
+  - HR 46
+  - HR 50
+  - HR 57
+  - HR 115
+  - HR 134
+  - HR 179 b4
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0801f120 -> 0801f204 run for standard code 3 in both images and all settings compared; tables at 0805f7e0-0805fb80 -> 0805f8b8-0805fd40.
+    Stored settings carried through the update were run: with the rule already chosen, all grid limits stay as they were.'
+- at: 0x1F
+  cpu: arm
+  area: off-grid
+  what: The low-battery load (HR 226 bit 8, HR 238-240) works by itself only on boards with hardware code 4 or higher (IR 78 bits 6-8). On boards
+    with code 2 or 3 it now needs mode 2 in HR 233 bits 4-7.
+  before: Boards with code 2 or 3 ran it whatever the mode was.
+  who: 'Owners who use HR 238-240 (low-battery load) on boards with code 2 or 3: after the update the contact may stop switching until the mode
+    is set. App 0x20 drops this condition again for units without a GridBOSS.'
+  registers:
+  - HR 233 b4-7
+  - HR 238-240
+  - IR 78 b6-8
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 08045900 -> 08045914 run with a low battery, hardware codes 2, 3 and 4 and modes 0 to 2; mode 2 is accepted over Modbus in both images
+    (0802320c -> 08023438)
+- at: 0x1F
+  cpu: arm
+  area: grid
+  what: 'Two more ratios for the grid''s current transformers (CTs) can be chosen, 4000:1 and 6000:1. The choice is now a 4-bit number: HR 110
+    bits 12-13 (times 4) and bits 5-6. 0 is 1000:1, 1 is 3000:1, 2 is 2000:1, 3 is 4000:1, 4 is 6000:1.'
+  before: 1000:1, 3000:1 and 2000:1 only, in bits 5-6. Bits 12-13 were stored and sent on, but had no effect.
+  who: 'Installers with larger CTs. The DSP must be 0x1F or later too: an older one ignores bits 12-13, so 6000:1 acts as 1000:1 there. A change
+    of any of these bits restarts the inverter in this version; from App 0x20 on it does not.'
+  registers:
+  - HR 110 b5-6
+  - HR 110 b12-13
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0801e8fc -> 0801e9b4, 0802320c -> 08023438, 0804bc3c -> 0804bd18, 0804e774 -> 0804e880; writes of HR 110 with bits 12 and 13 set the
+    restart flag only on the new image
+  open: Other numbers act as 1000:1 in the DSP.
+- at: 0x1F
+  cpu: arm
+  area: modbus
+  what: The inverter now reports the power that flows out of its generator port to a smart load, in IR 232 in watts. IR 123, the generator power,
+    no longer goes negative.
+  before: 'There was one signed number, sent as generator power, and IR 232 did not exist: a read past IR 210 gave nothing useful.'
+  who: Modbus clients and app users with a smart load on the generator port. It needs DSP version 0x1F or later; with an older DSP both numbers
+    read 0 when the flow is outward.
+  registers:
+  - IR 232
+  - IR 123
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 080152a8 (DSP telemetry record 2) and register bank 08055028 -> 080551b8; records with positive and negative port power fed to both
+    images, with DSP version 0x1E and 0x1F
+- at: 0x1F
+  cpu: arm
+  area: generator
+  what: With a generator as the AC input, power that leaves through the generator port no longer lowers the house load that the inverter reports
+    in IR 170 and IR 114.
+  before: 'It was taken off: 3000 W out of the port turned a load of 4400 W into 1400 W.'
+  who: Clients that read the load power, while a smart load runs on the generator port.
+  registers:
+  - IR 170
+  - IR 114
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'DSP telemetry 080152a8 with both images fed the same frames: IR 170 1400 -> 4400 W; IR 114 uses the same port power in 08049dd4 ->
+    08049e10 (read)'
+  open: IR 114 wasn't run.
+- at: 0x1F
+  cpu: arm
+  area: grid
+  what: The start SOC of grid peak shaving may now be equal to the on-grid discharge cut-off, and the screen checks the values of both windows.
+  before: 'It had to be higher than the cut-off (HR 218: 11 with a cut-off of 10), and the screen checked window 1 twice, so a bad value in window
+    2 got through.'
+  who: Owners who set peak shaving.
+  registers:
+  - HR 218
+  - HR 207
+  - HR 219
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0802320c -> 08023438 (HR 218 = 10 refused before, stored now, with regver limits); screen handler 0804e774 -> 0804e880 read only
+  open: The Modbus part (HR 218) was run in both images; the check on the screen was read. HR 207 must still be higher than the cut-off over Modbus.
+- at: 0x1F
+  cpu: arm
+  area: screen
+  what: While a generator runs, the home screen takes the direction and size of the flow on that side from the generator's power, and shows that
+    power in the generator block. IR 153 then also holds the generator power, even with AC couple off.
+  before: The arrows followed the grid import and export values, and IR 153 and the block stayed at 0 unless AC couple was on.
+  who: Owners with a generator who look at the screen, and clients that read IR 153 as AC-couple power.
+  registers:
+  - IR 153
+  - IR 123
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: home page 08049dd4 -> 08049e10; it writes the variable behind IR 153
+  open: IR 153 stays 0 below 135 W.
+- at: 0x1F
+  cpu: arm
+  area: other
+  what: 'The App knows a new power rating, code 9: a 10 kW unit that can export up to 13 kW. Its export limit (HR 103) is scaled to 13 kW, and
+    its fifth fan is watched.'
+  before: 'Code 9 was treated as an unknown 10 kW unit, and the export limit was scaled to 8 kW: 13 kW came out as 163 %.'
+  who: 'Owners of a unit with this rating code. It needs DSP 0x1F or later too: an older DSP treats the code as a 5 kW unit.'
+  registers:
+  - HR 1 b8
+  - HR 0 b5-7
+  - HR 103
+  - HR 66
+  - HR 74
+  - HR 82
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0804cb40 -> 0804cc44, 080201a8 -> 080203c0, 0801e4cc -> 0801e580, 08049300 -> 08049324; HR 103 written over Modbus with rating 9
+    set in RAM: 13.0 kW gives 163 % on the old image and 100 % on the new one'
+  open: Which product carries the code isn't in the image.
+- at: 0x1F
+  cpu: arm
+  area: protection
+  what: On the 16 kW model (power rating code 8), a stuck fifth fan now limits the output to 81 %, about 13 kW.
+  before: The limit did not exist, and the fifth fan's fault was never found in normal use.
+  who: 'Owners of the 16 kW model whose fifth fan has failed: the output stays at 13 kW until the fan turns again.'
+  registers:
+  - HR 60
+  - IR 185 b8
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08016e40 -> 08016e88, the byte with the active power limit in the settings frame to the DSP, built with the fifth-fan fault on: 81
+    with rating 8, unchanged with 6 and 9 and in the old image; fan check 08049300 -> 08049324'
+  open: That code 8 means a 16 kW unit follows from the App's own scale for the export limit, not from a label.
+- at: 0x1F
+  cpu: arm
+  area: grid
+  what: On units with power rating 9, one Modbus write (function 0x06) of the export limit HR 103 sends the DSP the percentage of the previous
+    value. A second write, or a restart, puts it right.
+  before: With rating 9 the new limit was used at once. The 16 kW model already had this fault in App 0x1E.
+  who: Modbus clients that change the export limit on these units.
+  registers:
+  - HR 103
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Modbus writer 0802320c -> 08023438 with rating 9: after a write of 6.0 kW the percentage was still that of 12.0 kW (92 %), after
+    the second write 46 %'
+  open: Writes of several registers at once (function 0x10) were not tried.
+- at: 0x1F
+  cpu: arm
+  area: grid
+  what: 'A new grid standard can be chosen: 10 in HR 203 (5 in HR 0 bits 0-4) on units of the US version. It is for a 220 V grid: at 60 Hz it
+    trips above 246.4 V (1 s) and 259.6 V (0.02 s), below 176 V (2.5 s), 110 V (0.5 s) and 44 V (0.02 s), and outside 57.4 to 62.6 Hz and 56.9
+    to 63.1 Hz. It waits 180 s before it connects.'
+  before: A write of 10 was refused.
+  who: 'Installers in a country with this grid, on the screen or over Modbus. The DSP must be 0x1F or later too: an older one does not know this
+    rule and starts with meaningless limits.'
+  registers:
+  - HR 203
+  - HR 0 b0-4
+  - HR 23-53
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'check 0801e0ce -> 0801e17e; defaults 0801f120 -> 0801f204 called for every standard and grid type in both images; HR 203 = 10 written
+    over Modbus: refused before, taken now, and followed by a restart'
+  open: The numbers look like the Brazilian rules, but no name is in the image. What an older DSP does was seen in its own code, not with both
+    together.
+- at: 0x1F
+  cpu: arm
+  area: grid
+  what: 'A new grid type 5 is accepted in HR 205: three-phase 220 V, with 127 V per leg. It sets the off-grid voltage (HR 90) to 220 V, and gives
+    the voltage limits of the 208 V grid for most US standards. The screen offers it only together with the new standard 10.'
+  before: A write of 5 was refused.
+  who: 'Installers on a 220 V grid. The DSP must be 0x1F or later too: an older one treats the unit mostly as a 240 V split-phase one.'
+  registers:
+  - HR 205
+  - HR 90
+  - HR 25-41
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801f120 -> 0801f204, 08049b64 -> 08049b8c, 0802320c -> 08023438, 0804e774 -> 0804e880; HR 205 = 5 written over Modbus gives HR 90
+    = 220
+  open: With the Puerto Rico standard, HR 26 and HR 57 keep the 240 V value. App 0x21 and 0x23 give this grid type its own limits.
+- at: 0x1F
+  cpu: arm
+  area: grid
+  what: On units that are not the US version, choosing China (10 in HR 203) now loads the limits of the UK standard G99 (11) instead.
+  before: 10 loaded its own limits, for example HR 26 = 252.0 V, HR 34 = 310.0 V and HR 27 = 49.50 Hz. Now HR 26 = 262.2 V and HR 34 = 273.7 V,
+    and HR 0 bits 0-4 read 5 instead of 4.
+  who: Installers who choose this standard after the update, on the screen or over Modbus. Stored settings don't change. App 0x20 still does it.
+  registers:
+  - HR 203
+  - HR 0 b0-4
+  - HR 23-53
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: HR 203 = 10 written over Modbus (0802320c -> 08023438) with HR 1 bit 3 = 0 and the limits read back, in 0x1E, 0x1F and 0x20; the screen's
+    table 0804e774 -> 0804e880 was read
+  open: It looks like a side effect of the new US standard, which got the same number.
+- at: 0x1F
+  cpu: arm
+  area: protection
+  what: On newer boards the App learns the kind of rapid-shutdown input from the DSP (IR 78 bits 9-11). This decides whether the shutdown switch
+    is watched at all.
+  before: The App only used its own analog input for this.
+  who: Owners of units with a newer board and a rapid-shutdown switch.
+  registers:
+  - IR 78
+  - IR 62 b6
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0801d9ba -> 0801da1c writes the same variable as the start-up code; readers 08041d88 (shutdown input), 08016e88 (frame to the DSP),
+    08049e10 (screen)
+  open: What the kinds stand for, and which boards report which code.
+- at: 0x1F
+  cpu: arm
+  area: other
+  what: After a rapid shutdown the fans now stop once the DC bus is below 50 V. While the bus still carries more than that they run at full speed
+    as before.
+  before: The fans ran at full speed for as long as the shutdown switch was active.
+  who: 'Owners with a rapid-shutdown switch: less noise while the system is shut down. App 0x20 does the same in a second case that was left out
+    here.'
+  registers:
+  - IR 38
+  - IR 62 b6
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: fan control 08048cd4 -> 08048ce0, reads the bus voltage (IR 38) and the shutdown flag that 08041d88 sets
+- at: 0x1F
+  cpu: arm
+  area: grid
+  what: On the 16 kW model the export limit is now rounded to the nearest percent.
+  before: It was mostly rounded down, so the limit could be up to 0.75 % (about 0.1 kW) under the setting.
+  who: Owners of the 16 kW model with an export limit; hardly visible.
+  registers:
+  - HR 103
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 080201a8 -> 080203c0, 0801b598 -> 0801b5ec, Modbus writer 0802320c -> 08023438, screen 0804e774 -> 0804e880; 10.0 kW gives 62 % before
+    and 63 % after
+- at: 0x1F
+  cpu: arm
+  area: modbus
+  what: The App reports version 0x1F (31) in HR 9 and build number 7 in the high byte of HR 200 and IR 147.
+  before: 0x1E (30) and build number 4.
+  who: Anyone who checks the firmware version.
+  registers:
+  - HR 9
+  - HR 200
+  - IR 147
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 08050ff0 callers and register banks 080536a0 -> 08053830, 08055028 -> 080551b8; read with regver limits

@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 0; 18kPV HR 0-6; 6000XP HR 0-1; XR 60 HR 0-1, 9-10; GridBOSS HR 9.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP HR 0; 18kPV HR 0-7; 6000XP HR 0-1; XR 60 HR 0-1, 9-10; GridBOSS HR 9.
 
 **Also on this subject:**
 

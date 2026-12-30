@@ -1,0 +1,100 @@
+# lux1115_FAAB-1Exx_20241217_V4_App -> na0192_FAAB-1Exx_V6_PRLUMA_20241230: 13 differences judged. Fields: docs/82.
+- at: 0x1E
+  cpu: arm
+  area: protection
+  what: 'LUMA build: with the Puerto Rico grid rule the unit now trips on level 2 and 3 over-voltage after 0.16 s instead of 1.20 s. It lets the
+    frequency fall further before it trips: levels 2 and 3 at 56.5 Hz, and on 240 V units level 1 at 58.2 Hz.'
+  before: Over-voltage level 2 and 3 times were 1.20 s. Under-frequency trips were 57.0 Hz (levels 2 and 3) and 58.5 Hz (level 1). On 208 V units
+    level 1 stays at 58.5 Hz. The voltage limits (288.0 V on a 240 V unit, 249.6 V on a 208 V unit) and the under-frequency times (300 s and 0.16
+    s) don't change.
+  who: Units on the grid rule for LUMA, Puerto Rico (HR 203 = 5), when the rule or the grid type (HR 205) is chosen again, or after a factory
+    reset. An update alone keeps the stored values.
+  registers:
+  - HR 36
+  - HR 40
+  - HR 42
+  - HR 46
+  - HR 50
+  builds: &id001
+  - FAAB-1Exx_V6_PRLUMA_20241230
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Default tables between 0x0805f838 and 0x0805fb48, read by 0x0801f120 -> 0x0801f120. Ran both images: wrote HR 203 = 5 on a US unit
+    at 240 V and 208 V, 50 and 60 Hz, and read HR 0-249. HR 203 = 0, 1, 2 and 6 give the same values in both versions. Stored settings carried
+    through the update were run: with the rule already chosen, all grid limits stay as they were.'
+  open: Why level 1 differs between 208 V and 240 V units isn't known; it may be an oversight. The builds from 2025-04-29 on use 58.5 Hz for both
+    again.
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: 'LUMA build: with the Puerto Rico grid rule the unit connects to the grid only between 59.0 and 61.0 Hz, and up to 254.4 V (220.5 V on
+    a 208 V unit).'
+  before: The window was 58.5 to 61.2 Hz and up to 264.0 V (228.8 V on a 208 V unit), the same as the level 1 trip limits.
+  who: Units on the grid rule for LUMA, Puerto Rico (HR 203 = 5), when the rule or the grid type (HR 205) is chosen again, or after a factory
+    reset. An update alone keeps the stored values. The unit may wait longer before it connects or comes back.
+  registers:
+  - HR 26
+  - HR 27
+  - HR 28
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Grid rule loader 0x0801f120 -> 0x0801f120. Ran both images: wrote HR 203 = 5 on a US unit at 240 V and 208 V, 50 and 60 Hz, and read
+    HR 0-249. HR 203 = 0, 1, 2 and 6 give the same values in both versions. Stored settings carried through the update were run: with the rule
+    already chosen, all grid limits stay as they were.'
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: 'LUMA build: with the Puerto Rico grid rule volt-watt is now off, and the power reduction at high grid frequency is on. That reduction
+    starts at 61.2 Hz, and the support at low frequency at 58.2 Hz.'
+  before: Volt-watt was on, which lowers the output as the grid voltage rises. The switch for the frequency response was off, with start points
+    of 60.25 Hz and 59.96 Hz.
+  who: Units on the grid rule for LUMA, Puerto Rico (HR 203 = 5), when the rule or the grid type (HR 205) is chosen again, or after a factory
+    reset. An update alone keeps the stored values. A unit on a weak line with high voltage should keep more of its output.
+  registers:
+  - HR 21 b1
+  - HR 179 b4
+  - HR 115
+  - HR 134
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Grid rule loader 0x0801f120 -> 0x0801f120. Ran both images: wrote HR 203 = 5 on a US unit at 240 V and 208 V, 50 and 60 Hz, and read
+    HR 0-249. HR 203 = 0, 1, 2 and 6 give the same values in both versions. Stored settings carried through the update were run: with the rule
+    already chosen, all grid limits stay as they were.'
+  open: The settings were run; how the unit's DSP acts on them was not.
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: 'LUMA build: with the Puerto Rico grid rule volt-var starts to act against high voltage later, from 252.0 V (218.4 V on a 208 V unit).'
+  before: It started at 244.8 V (212.2 V on a 208 V unit). The other points of the curve don't change.
+  who: Units on the grid rule for LUMA, Puerto Rico (HR 203 = 5), when the rule or the grid type (HR 205) is chosen again, or after a factory
+    reset. An update alone keeps the stored values.
+  registers:
+  - HR 57
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Grid rule loader 0x0801f120 -> 0x0801f120. Ran both images: wrote HR 203 = 5 on a US unit at 240 V and 208 V, 50 and 60 Hz, and read
+    HR 0-249. HR 203 = 0, 1, 2 and 6 give the same values in both versions. Stored settings carried through the update were run: with the rule
+    already chosen, all grid limits stay as they were.'
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: The LUMA build of version 0x1E has build number 6, in the high byte of HR 200 and IR 147. The version in HR 9 stays 0x1E.
+  before: The byte read 4.
+  who: A Modbus client that wants to know which of the builds with this version number is installed.
+  registers:
+  - HR 200 b8-15
+  - IR 147 b8-15
+  - HR 9 b8-15
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'HR block 0x080536a0 and IR block 0x08055028 (same addresses in both versions). Ran the HR and IR register code of both images: HR
+    200 and IR 147 read 4 and 6 in the high byte, HR 9 b8-15 is the same.'

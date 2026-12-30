@@ -42142,7 +42142,7 @@
       "why": "With HR 233 b3 on, the daily windows are ignored (run for AC charge, charge first and forced discharge). For peak shaving this was only read."
      },
      {
-      "reg": "HR 40000-41194, 50000-51014",
+      "reg": "HR 40000-41193, 50000-51014",
       "why": "Accepted numbers proven per version; the mapping of each SunSpec number to a setting was only sampled."
      },
      {
@@ -42163,6 +42163,15 @@
      }
     ],
     "changes": [
+     {
+      "reg": "IR 5",
+      "at": 39,
+      "kind": "effect",
+      "before": "The first estimate from a very low battery voltage overflows and can give up to 100 %. A BMS level of 0 % counts as not known.",
+      "now": "The estimate gives 1 %. The BMS level counts as known at 0 % when the BMS allows charge or discharge.",
+      "client": true,
+      "proof": "emulated"
+     },
      {
       "reg": "IR 6 b7",
       "at": 37,
@@ -42202,13 +42211,13 @@
       "proof": "static"
      },
      {
-      "reg": "IR 6",
+      "reg": "IR 6 b2-4",
       "at": {
        "dsp": 32
       },
-      "kind": "meaning",
-      "before": "Codes 0x17-0x1C as before.",
-      "now": "Codes 0x17-0x1C are given under other conditions.",
+      "kind": "condition",
+      "before": "The bits for the over-current trip inputs were not stored at a cycle-by-cycle trip.",
+      "now": "Stored at every such trip, so they show the latest one. The codes 0x17-0x1C are given as before.",
       "client": false,
       "proof": "static"
      },
@@ -42294,7 +42303,7 @@
       "reg": "IR 25",
       "at": 35,
       "kind": "meaning",
-      "before": "this unit's own EPS power in the states 0x80 and 0x88",
+      "before": "with parallel units or a GridBOSS not written in the states 0x80 and 0x88: the last value stays",
       "now": "on the parallel master, or with a GridBOSS, the group's load divided by the number of units, as IR 24 since 0x1E",
       "client": true,
       "proof": "emulated"
@@ -42314,6 +42323,15 @@
       "kind": "meaning",
       "before": "the latest export and import power",
       "now": "while HR 1 bit 0 = 1 and bit 3 = 0: the mean of the last 100 samples of the net power, 0 until 100 samples exist after start; else the latest value",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 27",
+      "at": 38,
+      "kind": "condition",
+      "before": "Shows the measured import.",
+      "now": "0 while a generator is the AC input and micro-grid (HR 110 b2) is on.",
       "client": true,
       "proof": "emulated"
      },
@@ -42415,9 +42433,9 @@
       },
       "kind": "condition",
       "before": "Also needs a PV voltage of at least HR 22 less 25.0 V.",
-      "now": "That condition is gone.",
+      "now": "The condition is a memory for each input: it counts from HR 22 up and drops out 25.0 V below. No difference with a usual HR 22, far below the 550 V limit.",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 62 b1-2",
@@ -42429,12 +42447,66 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 62 b9, 105, 185",
+      "at": 31,
+      "kind": "condition",
+      "before": "A stuck fan was found only in the factory test: the counter could not reach its limit.",
+      "now": "Set after about 180 s in normal use.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 62 b1",
       "at": 37,
       "kind": "added",
       "before": "the ARM never sets W001",
       "now": "W001 is set without an answer of the arc board only in a factory test mode; in normal use the lost board shows in IR 6 b7 alone",
       "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 62 b4",
+      "at": 37,
+      "kind": "condition",
+      "before": "W004 can stay after the battery setting is changed.",
+      "now": "Cleared when the battery isn't lithium or has brand code 30 or 31.",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "IR 62 b6",
+      "at": 37,
+      "kind": "condition",
+      "before": "W006 follows the rapid-shutdown input.",
+      "now": "Kept off while the DSP reports a rapid shutdown and for about 54 s after it.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 62 b7",
+      "at": 37,
+      "kind": "condition",
+      "before": "W007 comes when the screen port is silent, also in its second mode as a Modbus server.",
+      "now": "Not raised in that mode.",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "IR 62 b3",
+      "at": 39,
+      "kind": "condition",
+      "before": "Once set, W003 stays after a change from a meter to CT.",
+      "now": "Cleared when the unit is set to CT.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 62 b2",
+      "at": 42,
+      "kind": "condition",
+      "before": "W002 isn't set by an arc.",
+      "now": "Still not set. An arc event is counted in IR 152 and sets an internal flag; IR 60-63 and IR 6 don't change.",
+      "client": true,
       "proof": "emulated"
      },
      {
@@ -42471,26 +42543,37 @@
       "proof": "static"
      },
      {
+      "reg": "IR 62 b6",
+      "at": {
+       "dsp": 31
+      },
+      "kind": "side effect",
+      "before": "After a rapid shutdown only the unit itself drains its bus.",
+      "now": "The other units of a parallel group do too.",
+      "client": true,
+      "proof": "static"
+     },
+     {
       "reg": "IR 62-63 b28",
       "at": {
        "dsp": 35
       },
       "kind": "condition",
-      "before": "Several separate overload conditions, 8 to 10 of them.",
-      "now": "One combined condition. By load in % of the rated power: over 110 % for 36000 passes, 125 % for 18000, 135 % for 3000, 150 % for 50, 200 % for 25. Beside them a counter of 9000 and five more (50 to 60000) that also look at the output voltage. The passes look like the 30 ms task's: 18 min, 9 min, 90 s, 1.5 s, 0.75 s.",
+      "before": "The same load levels and times, without the counter for the battery current.",
+      "now": "New: a battery current above a raw 4167 (about 250 A) for 9000 mains cycles also sets it, on power boards of revision 0 and 1. As before, by load in % of the rated power: over 110 % for 36000 passes, 125 % for 18000, 135 % for 3000, 150 % for 50, 200 % for 25. Five more counters (50 to 60000) also look at the output voltage. The passes look like the 30 ms task's: 18 min, 9 min, 90 s, 1.5 s, 0.75 s.",
       "client": true,
       "proof": "emulated"
      },
      {
-      "reg": "IR 62-63 b21, b22",
+      "reg": "IR 62-63 b21",
       "at": {
        "dsp": 37
       },
       "kind": "condition",
-      "before": "W022 stays when HR 21 bit 14 is turned off.",
-      "now": "Turning HR 21 bit 14 off clears W022. A new config bit clears W021 too.",
+      "before": "W021 stays when the ground fault check (HR 21 bit 13) is turned off.",
+      "now": "Turning the check off clears W021. Units of some serial number ranges skip the check above 10.0 kW of output.",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 62-63 b15",
@@ -42502,6 +42585,17 @@
       "now": "Warning for the same disagreement that was E028 before. It is not a reversed battery.",
       "client": true,
       "proof": "static"
+     },
+     {
+      "reg": "IR 63 b9-11",
+      "at": {
+       "dsp": 35
+      },
+      "kind": "condition",
+      "before": "W025-W027 can stay on after the battery type is set to none.",
+      "now": "Cleared while no battery type is set.",
+      "client": true,
+      "proof": "emulated"
      },
      {
       "reg": "IR 67",
@@ -42578,6 +42672,15 @@
       "now": "a 16-bit word from record 5 bytes 1-2 with bits 12-14 worked out by the ARM; falls back to the old byte while bits 3-5 are 0. Needs a DSP that reports 24 or later",
       "client": true,
       "proof": "emulated"
+     },
+     {
+      "reg": "IR 78 b9-11",
+      "at": 31,
+      "kind": "effect",
+      "before": "Not used by the App.",
+      "now": "Chooses the kind of rapid-shutdown input on newer boards.",
+      "client": false,
+      "proof": "static"
      },
      {
       "reg": "IR 78, 79",
@@ -42681,6 +42784,24 @@
       "now": "The two bytes aren't sent (0x17-0x1C). From 0x1E they are back, byte 0x19 with other flags of the parallel system in its top bits.",
       "client": false,
       "proof": "static"
+     },
+     {
+      "reg": "IR 97",
+      "at": 37,
+      "kind": "scale",
+      "before": "Lithium brand code 22: capacity = byte 6 of CAN message 0x35E x 100.",
+      "now": "Worked out wrongly from bytes 6 and 7; 0 when byte 7 is 0.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 97",
+      "at": 38,
+      "kind": "scale",
+      "before": "Wrong capacity with lithium brand code 22.",
+      "now": "Decoded correctly.",
+      "client": true,
+      "proof": "emulated"
      },
      {
       "reg": "IR 105",
@@ -42800,13 +42921,33 @@
       "proof": "emulated"
      },
      {
+      "reg": "IR 125, 126",
+      "at": 38,
+      "kind": "condition",
+      "before": "The totals of a WattNode meter show whenever that brand is set.",
+      "now": "Only when the unit is set to a meter (HR 1 b0 = 0).",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "IR 129, 130",
+      "at": {
+       "dsp": 31
+      },
+      "kind": "condition",
+      "before": "0 while the unit is on the grid.",
+      "now": "The last off-grid values stay.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 129, 130",
       "at": {
        "dsp": 32
       },
       "kind": "condition",
-      "before": "EPS power per phase, 0 only when the EPS output is off.",
-      "now": "Also 0 in some parallel systems, by the kind of source on the inputs. 0x25 adds a condition, 0x27 drops some.",
+      "before": "On 0x1F the last off-grid values stay while the unit is on the grid.",
+      "now": "0 again while the unit is on the grid, except on power boards of revision 3. 0x25 adds a condition, 0x27 drops some.",
       "client": true,
       "proof": "static"
      },
@@ -42852,10 +42993,10 @@
        "dsp": 38
       },
       "kind": "range",
-      "before": "Can go down to 0.",
-      "now": "At least 6 A for charging and 10 for discharging while the unit runs; from 0x27 the second byte is at least 4.",
+      "before": "The two current references can go down to 0.",
+      "now": "At least 0.6 A for output and 1.0 A for AC charging while the unit runs; from 0x27 AC charging has 0.4 A on the grid and 1.0 A on the generator.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 143",
@@ -42874,10 +43015,10 @@
        "dsp": 39
       },
       "kind": "meaning",
-      "before": "Codes as before.",
-      "now": "New codes: 2 in the charge byte, 4 in the discharge byte. DSP 0x2B adds 7 in the discharge byte.",
+      "before": "Discharge code 4 (battery current limit) comes from one place.",
+      "now": "It comes from a second place too. No code is new at 0x27. DSP 0x2B adds 7 in the discharge byte: the power ramp of HR 21 b6.",
       "client": false,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "IR 145",
@@ -42960,6 +43101,15 @@
       "now": "result flags for the update of the LCD's own files, one per file; a holding-register write clears them (b13 from 23, b10 and b14 from 2A)",
       "client": false,
       "proof": "emulated"
+     },
+     {
+      "reg": "IR 149",
+      "at": 42,
+      "kind": "moved",
+      "before": "Failed b5-9, busy b13.",
+      "now": "No answer b5, failed b6-10, stage b11-13, busy b14.",
+      "client": true,
+      "proof": "static"
      },
      {
       "reg": "IR 150",
@@ -43120,12 +43270,30 @@
      },
      {
       "reg": "IR 175",
+      "at": 42,
+      "kind": "condition",
+      "before": "The battery permissions of the BMS as they come.",
+      "now": "A permission that toggles is held off for up to 600 rounds, for the control and the DSP.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "IR 175",
       "at": {
        "dsp": 24
       },
       "kind": "added",
       "before": "The DSP doesn't send it.",
       "now": "Seconds until the next EPS retry. Same scale in all later images.",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "IR 176, 184",
+      "at": 42,
+      "kind": "added",
+      "before": "-",
+      "now": "IR 176: state of forced discharge (1 outside a window, 2 inside, 3-7 blocked). IR 184: on-grid discharge floor reached (1, 5) or released (2, 6). In the debug view they show other values.",
       "client": true,
       "proof": "static"
      },
@@ -43197,7 +43365,7 @@
       "at": 42,
       "kind": "added",
       "before": "0",
-      "now": "low byte = why the generator was last started: 1 by hand (HR 110 b7), 2 quick charge, 3 charge mode without grid charge, 4 grid lost, 5 an input flag, 6 low battery, 7 and 8 not named; high byte = why it was stopped: 2 not allowed, 3 the request ended, 4 stopped by hand, 5-7 not named",
+      "now": "low byte = why the generator was last started: 1 by hand (HR 110 b7), 2 quick charge, 3 charge mode without grid charge, 4 the App's own battery limits forbid discharge, 5 an input flag, 6 low battery, 7 and 8 not named; high byte = why it was stopped: 2 not allowed, 3 the request ended, 4 stopped by hand, 5-7 not named",
       "client": true,
       "proof": "emulated"
      },
@@ -43215,7 +43383,7 @@
       "at": 42,
       "kind": "added",
       "before": "HR 240-255 as last read",
-      "now": "IR 240 = arc-fault record flags, IR 252-255 = energy totals of a production meter (0 until HR 335 b0-3 is 3), the rest 0",
+      "now": "IR 240 = arc-fault record flags, IR 252-255 = energy totals of a production meter (0 with the CT chosen, HR 1 b0 = 1, unless HR 335 b0-3 is 3), the rest 0",
       "client": true,
       "proof": "emulated"
      },
@@ -43256,11 +43424,11 @@
       "proof": "emulated"
      },
      {
-      "reg": "IR 5026-5029",
+      "reg": "IR 5027",
       "at": 35,
       "kind": "meaning",
-      "before": "register 26 = the last characters of a 16-character name, 27-29 as before",
-      "now": "the name is 15 characters: register 26 low byte is its last one, its high byte and register 27 are two new pack bytes (record 0x37 and 0x26), 28-29 are 0",
+      "before": "Always 0 (register 28 of the 30 of each module).",
+      "now": "The low byte is a new byte from the battery module. IR 5026 is as before: its low byte is the last of 15 characters of the name, its high byte the pack number.",
       "client": true,
       "proof": "emulated"
      },
@@ -43292,6 +43460,42 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 0 b5-7, 1 b8, 7",
+      "at": 32,
+      "kind": "condition",
+      "before": "Rating 9 reads EAAB in HR 7.",
+      "now": "Rating 9 reads FAAB, and one variant of HR 19 changes from rating 2 to 9 at the start.",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 0-1",
+      "at": 33,
+      "kind": "side effect",
+      "before": "Every block write (0x10) of both stops and restarts the inverter.",
+      "now": "Only for a new grid code, power rating or HR 0 b15, from the build of 2025-04-29 on. A single write of HR 0 still does it every time.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 0",
+      "at": 35,
+      "kind": "side effect",
+      "before": "Every single write stops and restarts the inverter.",
+      "now": "Only for a new grid code, power rating or b15.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 0 b10-14",
+      "at": 35,
+      "kind": "added",
+      "before": "Brand 22 has no protocol.",
+      "now": "Brand 22 has its own CAN protocol and fills IR 5, 81-84, 95 and 97-104.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 0 b0-4",
       "at": 39,
       "kind": "range",
@@ -43306,6 +43510,28 @@
       "kind": "condition",
       "before": "The battery type blocks nothing.",
       "now": "With a battery type chosen, HR 110 b0 (no battery) can't be set.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 0 b0-4",
+      "at": {
+       "dsp": 31
+      },
+      "kind": "range",
+      "before": "US rules 0-3; with 4 or 5 the start limits are meaningless.",
+      "now": "US rules 0-5.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 0 b5-7, 1 b8",
+      "at": {
+       "dsp": 31
+      },
+      "kind": "added",
+      "before": "Rating 9 acts as 5 kW.",
+      "now": "Rating 9 is a 13 kW model with 25 A per PV input, 26 A from xx20.",
       "client": true,
       "proof": "emulated"
      },
@@ -43337,13 +43563,35 @@
       "proof": "emulated"
      },
      {
-      "reg": "HR 1 b0-2",
+      "reg": "HR 1 b5-7",
       "at": {
-       "dsp": 43
+       "dsp": 31
       },
-      "kind": "range",
-      "before": "Values 0-3.",
-      "now": "Value 4 is known too.",
+      "kind": "meaning",
+      "before": "Type 5 is treated mostly as 240 V split phase.",
+      "now": "Type 5 is a three-phase service of 220 V, 127 V per leg. Types 1 and 5 use phase angles of 30 degrees.",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 1 b0",
+      "at": {
+       "dsp": 34
+      },
+      "kind": "effect",
+      "before": "With a meter (b0 = 0) the grid power is corrected every 201 mains cycles, from averages.",
+      "now": "Every 91 mains cycles, from momentary powers.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 1 b0",
+      "at": {
+       "dsp": 38
+      },
+      "kind": "effect",
+      "before": "The control uses the last measurement.",
+      "now": "With a CT on models that aren't US split-phase it uses averaged values.",
       "client": false,
       "proof": "static"
      },
@@ -43384,6 +43632,24 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 19",
+      "at": 30,
+      "kind": "range",
+      "before": "0-15, with the service code.",
+      "now": "0-127 with the service code, from the build of 2024-12-17 on: bits 4-5 choose a hardware variant that reads back in bits 13-14.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 19",
+      "at": 35,
+      "kind": "side effect",
+      "before": "Presets of a device type come only with a reset to defaults.",
+      "now": "A change to type 1 (service code) loads about twenty presets at once: HR 66, 74, 99, 100, 105, 118, 125, 159, 169, 177, 179, 194, 195, 201, 202, 220-223.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 20",
       "at": 42,
       "kind": "meaning",
@@ -43408,7 +43674,78 @@
       "at": 28,
       "kind": "default",
       "before": "LUMA: HR 26 264.0 V, 27 48.50, 28 51.20, 42 48.50, 46 and 50 47.00 Hz, 57 244.8 V, 115 60.25, 134 59.96.",
-      "now": "LUMA: HR 26 254.4 V, 27 49.00, 28 51.00, 42 48.20, 46 and 50 46.50 Hz, 57 252.0 V, 115 61.20, 134 58.20; HR 21 b1 set. The 0x1E builds V3 and V4 have the older table again; 0x1E V6 and everything later has the new one.",
+      "now": "LUMA: HR 26 254.4 V, 27 49.00, 28 51.00, 42 48.20, 46 and 50 46.50 Hz, 57 252.0 V, 115 61.20, 134 58.20; HR 21 b1 set, HR 179 b4 clear (volt-watt off), HR 36 and 40 0.16 s instead of 1.20 s. With HR 205 = 1 (208 V) HR 26 is 220.5 V, HR 57 218.4 V, and HR 42 stays 48.50. The 0x1E builds V3 and V4 have the older table again; 0x1E V6 and everything later has the new one.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 21 b0",
+      "at": 31,
+      "kind": "side effect",
+      "before": "A change from 0 to 1 stops and restarts the inverter.",
+      "now": "No restart.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 21 b8",
+      "at": 38,
+      "kind": "default",
+      "before": "A factory reset leaves it as the other defaults set it.",
+      "now": "Set by a factory reset on units with code 4 in HR 19 b9-12 when feed-in is off.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 21 b1, 179 b4",
+      "at": 39,
+      "kind": "default",
+      "before": "Choosing HR 203 = 1 clears HR 21 b1, and HR 203 = 5 clears HR 179 b4.",
+      "now": "On US units with code 4 in HR 19 b9-12 they're set. Other US units as before.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 21 b6",
+      "at": {
+       "dsp": 39
+      },
+      "kind": "effect",
+      "before": "Off: full output power in about 8 s after connecting.",
+      "now": "Defect: off, the output limit stays at 200 W. On grid rules 2 and 3 outside the US (HR 203 = 8, 9, 40, 41) it stays there with the bit on as well. Off and on other rules, a power command (HR 104), peak shaving, generator boost or a grid support response lifts it until the unit next leaves the grid. DSP 0x28 repairs both.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 21 b6",
+      "at": {
+       "dsp": 39
+      },
+      "kind": "effect",
+      "before": "No effect on battery discharge.",
+      "now": "On: the discharge rises at the rate of HR 336. Off: about 320 W per mains cycle (480 W from 0x28).",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 21 b1",
+      "at": {
+       "dsp": 43
+      },
+      "kind": "condition",
+      "before": "The over-frequency derate also works with a generator.",
+      "now": "Off on US models while a generator is the source, and in micro-grid operation.",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 21 b15, 103, 179 b11",
+      "at": {
+       "dsp": 43
+      },
+      "kind": "effect",
+      "before": "AC-coupled PV can export more than the limit.",
+      "now": "The inverter lowers its own PV near the limit. On two non-US grid types it opens the AC-couple relays after a time over the limit.",
       "client": true,
       "proof": "emulated"
      },
@@ -43440,6 +43777,39 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 22",
+      "at": {
+       "dsp": 35
+      },
+      "kind": "condition",
+      "before": "A PV input counts as absent below the start voltage.",
+      "now": "Only 25.0 V below it.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 22",
+      "at": {
+       "dsp": 43
+      },
+      "kind": "effect",
+      "before": "PV stays off while another input is within 25.0 V below the start voltage.",
+      "now": "One input above the start voltage is enough.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 23-24",
+      "at": {
+       "dsp": 35
+      },
+      "kind": "condition",
+      "before": "The inverter always waits the whole time.",
+      "now": "About 3 s when a GridBOSS (0x14 or later) says that its own wait is over.",
+      "client": true,
+      "proof": "static"
+     },
+     {
       "reg": "HR 25-28, 54-58, 96, 115, 134, 183, 189",
       "at": 19,
       "kind": "default",
@@ -43458,20 +43828,65 @@
       "proof": "emulated"
      },
      {
-      "reg": "HR 26-28, 42",
+      "reg": "HR 25-26",
       "at": 33,
       "kind": "default",
-      "before": "LUMA at 60 Hz: HR 27 59.00, 28 61.00, 42 58.20.",
-      "now": "In the build of 2025-05-21 and later: 59.50, 60.10, 58.50.",
+      "before": "Grid code 5 on 208 V service: 198.0-242.0 V.",
+      "now": "190.7-218.4 V. On 220 V service codes 1 and 4 get 193.6 V in HR 25, and LUMA keeps its window.",
       "client": true,
       "proof": "emulated"
      },
      {
-      "reg": "HR 26-28, 57, 97, 115, 124, 134-135",
-      "at": 37,
+      "reg": "HR 25-28",
+      "at": 35,
+      "kind": "range",
+      "before": "HR 25-26 on the right side of nominal, HR 27 45.00-59.99, HR 28 50.01-67.00 Hz.",
+      "now": "Device type 4 with grid code 0 or 1 on US units: 88-95 % and 105-106 % of nominal, 0.10-1.00 Hz from nominal.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 25, 29-30, 33-34, 37-38, 41",
+      "at": 35,
       "kind": "default",
-      "before": "Loading a US grid table gives HR 124 63.04 and HR 135 56.96 Hz whatever HR 91 says; HR 97 is 500 for IEEE 1547 and 0 for grid type 1.",
-      "now": "The frequencies follow HR 91 (53.04 and 46.96 at 50 Hz); HR 97 is 30 and 300; HR 115 and 134 are 50.036 and 49.964 Hz at 50 Hz.",
+      "before": "220 V service: trip voltages of the 208 V table.",
+      "now": "Scaled by 220/208. With LUMA HR 25 is 193.5 V instead of 183.0 V.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 25-28",
+      "at": 37,
+      "kind": "range",
+      "before": "On units with code 4 in HR 19 b9-12 the narrow limits hold with HR 203 = 0 and 1 only, and stop at 59.89 and 60.11 Hz.",
+      "now": "They hold with HR 203 = 5 too, and 59.90 and 60.10 Hz are taken.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 25-30, 42, 43",
+      "at": 38,
+      "kind": "condition",
+      "before": "The limits are always checked.",
+      "now": "The checks are skipped while HR 18 isn't 0.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 27-28",
+      "at": 32,
+      "kind": "default",
+      "before": "59.00-61.00 Hz on US units with device type 4 and HR 0 b15.",
+      "now": "59.50-60.10 Hz there with HR 203 = 0, 1, 2, 6 or 10, from the build of 2025-04-02 on.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 27-28, 42",
+      "at": 33,
+      "kind": "default",
+      "before": "LUMA at 60 Hz: HR 27 59.00, 28 61.00, 42 58.20.",
+      "now": "HR 42 58.50 in the build of 2025-04-29 and later. HR 27 59.50 and HR 28 60.10 in the LUMA build of 2025-05-21, and in every build from 0x23.",
       "client": true,
       "proof": "emulated"
      },
@@ -43503,6 +43918,17 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 29-30, 37-40",
+      "at": {
+       "dsp": 43
+      },
+      "kind": "effect",
+      "before": "They watch the total voltage only. A check of each leg is in the code from 0x1B on, but a reversed condition keeps it off.",
+      "now": "Each leg of a split-phase service is checked too: half of the limits, 10 V wider on each side.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 31-33, 35-37, 39-40, 42-43, 46-58, 96, 183",
       "at": 27,
       "kind": "default",
@@ -43512,11 +43938,71 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 31, 32, 35, 39",
+      "at": 33,
+      "kind": "default",
+      "before": "LUMA at 240 V, 60 Hz: 21.00, 13.00, 2.00 and 2.00 s.",
+      "now": "20.00, 12.00, 10.00 and 1.00 s in the LUMA build of 2025-05-21, and in every build from 0x23.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 31, 32, 35",
+      "at": 37,
+      "kind": "default",
+      "before": "2000, 1200, 1000 with HR 203 = 5 (LUMA) at 60 Hz.",
+      "now": "2100, 1300, 200, except with HR 205 = 1 and 5.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 31-40, 44-53",
+      "at": {
+       "dsp": 35
+      },
+      "kind": "condition",
+      "before": "Trips are immediate while the frequency reads 0.",
+      "now": "The times are worked out with 40 Hz then.",
+      "client": false,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 59, 92, 93",
+      "at": {
+       "dsp": 31
+      },
+      "kind": "condition",
+      "before": "Reactive power by active power works at any grid voltage.",
+      "now": "With US rule 5 it starts above the voltage of HR 92 and ends below HR 93.",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 60",
+      "at": 31,
+      "kind": "side effect",
+      "before": "Sent to the DSP as set.",
+      "now": "On the 16 kW model at most 81 % is sent while the fifth fan is stuck.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 61",
       "at": 35,
       "kind": "default",
       "before": "100.",
       "now": "0.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 63, 103",
+      "at": {
+       "dsp": 37
+      },
+      "kind": "effect",
+      "before": "A raised export limit is in force at once.",
+      "now": "With HR 21 b6 on it rises at the rate of HR 63 during feed-in, and not at all with HR 63 below about 3 % per minute. DSP 0x27 and later take it at once again.",
       "client": true,
       "proof": "emulated"
      },
@@ -43553,6 +44039,24 @@
       "kind": "range",
       "before": "Code 9 undefined.",
       "now": "Code 9 = 100.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 66",
+      "at": 33,
+      "kind": "range",
+      "before": "Device type 1 is held to 90 % (108 of 120).",
+      "now": "Serial numbers that sort at 326 or later are not.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 66-67, 74-75, 82-83, 159, 201-202",
+      "at": 33,
+      "kind": "condition",
+      "before": "With the weekly schedule on, the limits of the first window of the day act outside the windows.",
+      "now": "These registers act there, from the build of 2025-04-29 on.",
       "client": true,
       "proof": "emulated"
      },
@@ -43620,6 +44124,15 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 90",
+      "at": 42,
+      "kind": "side effect",
+      "before": "With HR 205 = 1 and another voltage than 208 V a write rescales HR 25-41, 55-58, 181, 182 and 185.",
+      "now": "With HR 205 = 1 it doesn't.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 91",
       "at": 24,
       "kind": "side effect",
@@ -43629,11 +44142,29 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 97, 115, 124, 134-135",
+      "at": 37,
+      "kind": "default",
+      "before": "Loading a US grid table gives HR 124 63.04 and HR 135 56.96 Hz whatever HR 91 says; HR 97 is 0 with HR 203 = 0 (UL 1741) and 500 with HR 203 = 1 (Hawaii).",
+      "now": "The frequencies follow HR 91 (53.04 and 46.96 at 50 Hz); HR 97 is 300 with HR 203 = 0 and 30 with HR 203 = 1; HR 115 and 134 are 50.036 and 49.964 Hz at 50 Hz.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 99",
       "at": 19,
       "kind": "default",
       "before": "56.0 V.",
       "now": "55.0 V.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 99",
+      "at": 35,
+      "kind": "range",
+      "before": "From 50.0 V.",
+      "now": "From 48.0 V, but not below HR 144.",
       "client": true,
       "proof": "emulated"
      },
@@ -43672,6 +44203,44 @@
       "now": "0-4000 at every rating; the default still follows the rating.",
       "client": true,
       "proof": "emulated"
+     },
+     {
+      "reg": "HR 101-102",
+      "at": 35,
+      "kind": "default",
+      "before": "Rating codes 10 and 11: 104.",
+      "now": "250.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 103",
+      "at": 31,
+      "kind": "scale",
+      "before": "Rating 9 scaled to 8 kW; rating 8 rounded down.",
+      "now": "Rating 9 scaled to 13 kW, rating 8 to the nearest percent. With rating 9 a single write is used only after the next one or a restart.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 103",
+      "at": 37,
+      "kind": "effect",
+      "before": "With the 13-16 kW rating codes the value for the DSP comes from the setting before the write, so it's one write late.",
+      "now": "The new value counts at once.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 110 b1, 103",
+      "at": {
+       "dsp": 37
+      },
+      "kind": "effect",
+      "before": "-",
+      "now": "With a GridBOSS and the relays driven by the inverter, fast zero export or HR 103 = 0 opens the port relay, and keeps the power balance from its neutral reset.",
+      "client": true,
+      "proof": "static"
      },
      {
       "reg": "HR 105",
@@ -43755,11 +44324,38 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 110 b12-13",
+      "at": 31,
+      "kind": "effect",
+      "before": "Stored and sent on, no effect.",
+      "now": "Upper bits of the current transformer ratio, times 4 on top of b5-6: 3 = 4000:1, 4 = 6000:1. Needs DSP 0x1F too. A change restarts the inverter in this version, as one of b5-6 does.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 110 b5-6, b12-13, b15",
+      "at": 32,
+      "kind": "side effect",
+      "before": "A change stops and restarts the inverter.",
+      "now": "No restart.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 110 b7",
+      "at": 35,
+      "kind": "effect",
+      "before": "The generator test run ends with the normal stop rules, or does not start with a full battery.",
+      "now": "It always closes the contact, for 20 minutes. W006 (rapid shutdown) keeps the generator off.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 110 b14",
       "at": 38,
       "kind": "meaning",
-      "before": "Stored, not used.",
-      "now": "Off-grid mode in the windows of HR 269-274.",
+      "before": "The App only passes the bit to the DSP inside HR 110; the DSP switches its off-grid mode by it, all day.",
+      "now": "Off-grid mode in the windows of HR 269-274. The App sends the result to the DSP as a flag of its own, which only DSP 0x26 and later read. So DSP 0x26 with an older App never goes to off-grid mode, and App 0x26 with an older DSP ignores the windows.",
       "client": true,
       "proof": "emulated"
      },
@@ -43808,13 +44404,24 @@
      {
       "reg": "HR 110 b14",
       "at": {
+       "dsp": 37
+      },
+      "kind": "condition",
+      "before": "Off-grid mode is on whenever the bit is.",
+      "now": "It's suspended while the App forbids battery discharge on the grid. From 0x2B it works then too.",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 110 b14",
+      "at": {
        "dsp": 38
       },
       "kind": "removed",
       "before": "As from 0x12.",
-      "now": "The bit isn't tested any more. HR 226 bits 11-12 = 1 take its place.",
+      "now": "The DSP doesn't test the bit any more. The same mode is set by a flag of its own from App 0x26 or later (settings block 5, byte 7 bit 7), so it stays off with an older App.",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 112",
@@ -43834,6 +44441,17 @@
       "before": "Not tested.",
       "now": "Changes how the units of a three-phase or two-leg parallel system add up their power.",
       "client": false,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 112, 205",
+      "at": {
+       "dsp": 34
+      },
+      "kind": "effect",
+      "before": "In three-phase groups each unit uses the totals of its own phase.",
+      "now": "Units use the totals of the whole group, except on a 208 V service, where they did already.",
+      "client": true,
       "proof": "static"
      },
      {
@@ -43884,6 +44502,17 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 119",
+      "at": {
+       "dsp": 38
+      },
+      "kind": "effect",
+      "before": "Added to the total grid power only.",
+      "now": "Split over the two legs.",
+      "client": true,
+      "proof": "static"
+     },
+     {
       "reg": "HR 120",
       "at": 14,
       "kind": "added",
@@ -43908,6 +44537,17 @@
       "before": "2 acts as 0: charges in the time windows, whenever below the stop limit.",
       "now": "2 charges in the time windows, once the battery is at the start threshold.",
       "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 123 b0",
+      "at": {
+       "dsp": 40
+      },
+      "kind": "effect",
+      "before": "-",
+      "now": "In the PV source test mode the battery discharge skips its soft start.",
+      "client": false,
       "proof": "emulated"
      },
      {
@@ -44131,20 +44771,38 @@
       "proof": "emulated"
      },
      {
-      "reg": "HR 179 b2",
-      "at": 42,
+      "reg": "HR 179 b12",
+      "at": 37,
       "kind": "default",
-      "before": "0 (HR 179 default 64).",
-      "now": "1 (HR 179 default 68).",
+      "before": "0",
+      "now": "1 on a US unit (HR 1 b3) after a factory reset.",
       "client": true,
       "proof": "emulated"
      },
      {
       "reg": "HR 179 b3",
-      "at": 42,
+      "at": 38,
       "kind": "condition",
       "before": "Stored freely.",
-      "now": "Cleared by any write while HR 103 is 0.",
+      "now": "Cleared by any write while HR 103 is 0 or feed-in is off (HR 21 b15), also at the start and by a factory reset.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 179 b12",
+      "at": 38,
+      "kind": "default",
+      "before": "1 on a US unit after a factory reset.",
+      "now": "0 on every unit. An update keeps the stored value.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 179 b2",
+      "at": 42,
+      "kind": "default",
+      "before": "0 (HR 179 default 64).",
+      "now": "1 (HR 179 default 68).",
       "client": true,
       "proof": "emulated"
      },
@@ -44158,6 +44816,28 @@
       "now": "With the generator as input, its power is held under HR 177 and the battery helps out: 0.2 kW under it, from about 0x1E 0.4 kW.",
       "client": true,
       "proof": "emulated"
+     },
+     {
+      "reg": "HR 179 b11",
+      "at": {
+       "dsp": 38
+      },
+      "kind": "effect",
+      "before": "Nothing limits the AC-coupled current.",
+      "now": "With a GridBOSS the inverter lowers its own output, charges the battery with the excess, and with HR 226 b11-12 = 1 opens the relays after 20 s over the limit.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 179 b11",
+      "at": {
+       "dsp": 43
+      },
+      "kind": "condition",
+      "before": "Off grid, the frequency shift for AC-coupled PV works on a single unit only.",
+      "now": "It works in a parallel group too.",
+      "client": true,
+      "proof": "static"
      },
      {
       "reg": "HR 180",
@@ -44205,11 +44885,38 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 197",
+      "at": 31,
+      "kind": "effect",
+      "before": "With AC charge on, generator charge stopped with the AC charge limit.",
+      "now": "Generator charge goes on to its own stop limit (HR 195 or 197).",
+      "client": true,
+      "proof": "static"
+     },
+     {
       "reg": "HR 198",
       "at": 14,
       "kind": "range",
       "before": "0-250.",
       "now": "0-4000.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 200 b8-15",
+      "at": 30,
+      "kind": "added",
+      "before": "See IR 147.",
+      "now": "The build number of the App, the same as in IR 147 b8-15: 3, 4 and 6 in the 0x1E builds, 7 in 0x1F, 11 and 12 in 0x20, 11 and 17 in 0x21, 0 in 0x23.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 201-202",
+      "at": 33,
+      "kind": "effect",
+      "before": "Only the low 8 bits of the stop voltage were compared: 40.0 V acted as 14.4 V.",
+      "now": "The whole value is compared.",
       "client": true,
       "proof": "emulated"
      },
@@ -44295,6 +45002,15 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 206, 232",
+      "at": 42,
+      "kind": "side effect",
+      "before": "HR 206 is cleared when the DSP ends peak shaving.",
+      "now": "HR 232 is cleared too.",
+      "client": true,
+      "proof": "static"
+     },
+     {
       "reg": "HR 206",
       "at": {
        "dsp": 16
@@ -44351,6 +45067,15 @@
       "kind": "condition",
       "before": "They follow only HR 221 and 223.",
       "now": "They must also stay below HR 227 and 228.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 220-223",
+      "at": 42,
+      "kind": "effect",
+      "before": "Used off grid only.",
+      "now": "On non-US units with grid rule 0 or 1 they switch AC coupling on the grid too.",
       "client": true,
       "proof": "emulated"
      },
@@ -44436,6 +45161,15 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 224",
+      "at": 39,
+      "kind": "effect",
+      "before": "A read gives 0 while the screen version is unknown.",
+      "now": "The same, and the App then asks the screen, so a later read gives the version.",
+      "client": true,
+      "proof": "static"
+     },
+     {
       "reg": "HR 225",
       "at": 22,
       "kind": "added",
@@ -44463,11 +45197,29 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 226 b8, 238-240",
+      "at": 31,
+      "kind": "condition",
+      "before": "The low-battery load runs with b8 on.",
+      "now": "On boards with contact code (IR 78 b6-8) 2 or 3 it also needs HR 233 b4-7 = 2.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 226 b11",
       "at": 32,
       "kind": "condition",
       "before": "Stored freely.",
       "now": "Always cleared on 0x20-0x25, except when b10 is set and accepted by the same write. From 0x26 kept with the same condition as b10: brand code 0 or 4 (HR 19 bits 9-12) and DSP 0x1D or later.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 226 b8, 238-240",
+      "at": 32,
+      "kind": "condition",
+      "before": "On boards with contact code 2 or 3 only with HR 233 b4-7 = 2.",
+      "now": "That condition counts only with a GridBOSS. With HR 226 b11 the low-battery load runs beside a GridBOSS too.",
       "client": true,
       "proof": "emulated"
      },
@@ -44536,8 +45288,30 @@
       },
       "kind": "added",
       "before": "Not tested.",
-      "now": "With a GridBOSS, changes the off-grid handling.",
-      "client": false,
+      "now": "With a GridBOSS, the generator or AC-couple port of the inverter itself stays in use: own relay orders, own port power, orders from the App.",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 226 b8",
+      "at": {
+       "dsp": 33
+      },
+      "kind": "condition",
+      "before": "With the bit off, the extra relay of newer power boards stays in its last state.",
+      "now": "It is switched off.",
+      "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 226 b4",
+      "at": {
+       "dsp": 35
+      },
+      "kind": "condition",
+      "before": "The neutral to ground bond works neither on US units nor with a GridBOSS.",
+      "now": "It works in both cases; with a GridBOSS only while a unit of the group is off-grid.",
+      "client": true,
       "proof": "static"
      },
      {
@@ -44547,9 +45321,9 @@
       },
       "kind": "meaning",
       "before": "Bit 11 alone, and only with a GridBOSS.",
-      "now": "A two-bit field. Value 1 is the off-grid mode that HR 110 bit 14 was.",
+      "now": "A two-bit field, and exactly the value 1 counts. With a GridBOSS it's the mode that bit 11 was; without one it's a new mode for the generator port (relay held open for AC couple, free CT inputs measure the port). Value 3 no longer counts.",
       "client": true,
-      "proof": "static"
+      "proof": "emulated"
      },
      {
       "reg": "HR 227",
@@ -44642,6 +45416,24 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 233 b4-7",
+      "at": 32,
+      "kind": "condition",
+      "before": "Every mode is stored (the check looked at b13-15).",
+      "now": "Mode 1 is refused on newer boards, mode 2 where the contact code (IR 78 b6-8) is 4 or higher.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 233 b11",
+      "at": 32,
+      "kind": "effect",
+      "before": "Stored, not used.",
+      "now": "On one variant of HR 19 the display port is a Modbus RTU slave at 19200 baud. Chosen at the start; from the 0x21 build of 2025-04-29 on it changes at once.",
+      "client": false,
+      "proof": "static"
+     },
+     {
       "reg": "HR 233 b3",
       "at": 33,
       "kind": "meaning",
@@ -44677,6 +45469,17 @@
       "before": "The DSP doesn't get HR 233.",
       "now": "Two fields that choose what the generator input is used for: bits 4-7 (value 2 is tested) and bits 8-9.",
       "client": true,
+      "proof": "static"
+     },
+     {
+      "reg": "HR 233 b4-7",
+      "at": {
+       "dsp": 32
+      },
+      "kind": "effect",
+      "before": "Value 2 is tested by the DSP only.",
+      "now": "On power boards up to revision 1 value 2 also lets the App order the relay of the port.",
+      "client": false,
       "proof": "static"
      },
      {
@@ -44792,6 +45595,15 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 248",
+      "at": 33,
+      "kind": "side effect",
+      "before": "After a failed ratio setting of a WattNode meter the next read of any register gets an error.",
+      "now": "Only a read of HR 248 does.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 252",
       "at": 30,
       "kind": "added",
@@ -44814,7 +45626,7 @@
       "at": 35,
       "kind": "default",
       "before": "240, and a factory reset leaves it.",
-      "now": "5000, and a factory reset (HR 11 b1) restores it.",
+      "now": "5000. It is set again at every start and by a factory reset (HR 11 b1), unless the device type is 4 (HR 19 b9-12), which keeps the stored value or 240.",
       "client": true,
       "proof": "emulated"
      },
@@ -44824,6 +45636,15 @@
       "kind": "range",
       "before": "50-65535.",
       "now": "50-5000.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 252",
+      "at": 42,
+      "kind": "condition",
+      "before": "Goes back to 5000 at every start.",
+      "now": "A stored value of 50 or more is kept.",
       "client": true,
       "proof": "emulated"
      },
@@ -44875,11 +45696,20 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 256-259",
+      "at": 32,
+      "kind": "condition",
+      "before": "The generator starts at any hour.",
+      "now": "Outside both windows a low battery does not start the generator and a running one stops, unless the battery is at the discharge cut-off.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 260",
       "at": 32,
       "kind": "added",
       "before": "write refused (exception), a read gives 0 or repeats the value before it.",
-      "now": "Highest PV voltage, 550-595 V, default 550. Sent to the DSP; the ARM uses it only from 0x2A.",
+      "now": "Limit of the internal DC bus voltage for E019, 550-595 V, default 550, also after an update alone. Sent to the DSP, which had a fixed 595 V before; the ARM uses it only from 0x2A. It is not a PV limit.",
       "client": true,
       "proof": "emulated"
      },
@@ -44918,10 +45748,21 @@
        "dsp": 38
       },
       "kind": "added",
-      "before": "The DSP doesn't get it. The reduced limit below applies without a time limit.",
+      "before": "The DSP doesn't get it. The reduced limit below ends after a fixed 60 minutes.",
       "now": "A time in minutes. When the unit is in state 0x20 and block 5 byte 0x0C is 1, a per-phase power limit is held at a reduced share for this time. After it, the normal limit applies.",
       "client": true,
       "proof": "emulated"
+     },
+     {
+      "reg": "HR 261",
+      "at": {
+       "dsp": 43
+      },
+      "kind": "effect",
+      "before": "-",
+      "now": "Also the time between the two phases of the factory burn-in.",
+      "client": false,
+      "proof": "static"
      },
      {
       "reg": "HR 262",
@@ -44953,8 +45794,8 @@
      {
       "reg": "HR 264-266",
       "at": 39,
-      "kind": "added",
-      "before": "A write is acknowledged and does nothing; a read gives 0.",
+      "kind": "condition",
+      "before": "The same registers from 0x23 on, but filled only at a start after HR 11 b8 (with the service code) has cleared them; otherwise a read gives 0. A write is acknowledged and does nothing.",
       "now": "Date and time of the first start. A write is still ignored.",
       "client": false,
       "proof": "emulated"
@@ -44996,6 +45837,24 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 275-280",
+      "at": 42,
+      "kind": "condition",
+      "before": "-",
+      "now": "Not used while HR 179 b3 is on: the values of period 1 serve all periods.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 275-280, 337-342, 343-352",
+      "at": 42,
+      "kind": "side effect",
+      "before": "-",
+      "now": "Saving the charge or discharge page on the inverter's screen writes the values of period 1 to periods 2 and 3.",
+      "client": true,
+      "proof": "static"
+     },
+     {
       "reg": "HR 277-278",
       "at": 42,
       "kind": "added",
@@ -45021,6 +45880,15 @@
       "now": "Any word is stored (bit field, open).",
       "client": true,
       "proof": "emulated"
+     },
+     {
+      "reg": "HR 335 b0-3",
+      "at": 42,
+      "kind": "added",
+      "before": "-",
+      "now": "3 with the CT chosen (HR 1 b0 = 1): the meter only monitors, the CT keeps the control.",
+      "client": true,
+      "proof": "static"
      },
      {
       "reg": "HR 336",
@@ -45061,11 +45929,29 @@
       "proof": "emulated"
      },
      {
+      "reg": "HR 343-352",
+      "at": 42,
+      "kind": "condition",
+      "before": "-",
+      "now": "Used only while HR 120 b1-3 is 2. With 0 or 1 the values of period 1 serve all periods.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "HR 370-375",
       "at": 42,
       "kind": "added",
       "before": "write refused (exception), a read gives 0 or repeats the value before it.",
       "now": "Three smart load windows, start and end (hour low byte, minute high byte), defaults 00:00-23:59, 0-0, 0-0.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 370-375",
+      "at": 42,
+      "kind": "condition",
+      "before": "-",
+      "now": "They gate the battery and PV conditions of the smart load, not HR 179 b15 (on whenever there is grid).",
       "client": true,
       "proof": "emulated"
      },
@@ -45155,7 +46041,7 @@
       "at": 32,
       "kind": "added",
       "before": "Exception.",
-      "now": "SunSpec maps, read in the plain RTU frame at 40000-41194 and written at these numbers (scattered, see served2.json).",
+      "now": "SunSpec maps, read in the plain RTU frame at 40000-41193 and written at these numbers (scattered, see served2.json).",
       "client": true,
       "proof": "emulated"
      },
@@ -45164,8 +46050,35 @@
       "at": 35,
       "kind": "moved",
       "before": "SunSpec writes at these numbers.",
-      "now": "Gone from there; the writable numbers are 50068 and 50279-51014, and these writes now change settings (HR 21, 25-53, 115, 134, 136, 144, 179 b4 and b6). 41064-41193 stay.",
+      "now": "Gone from there. The map (models 1 and 701-714, with live values) is read at 50000-51124 in the plain RTU frame; the writable numbers are 50068 and 50279-51014, and these writes now change settings (HR 15, 21, 23-40, 42-63, 91, 96, 97, 110, 115, 121, 134, 136, 179, 181-191, 193). 41064-41193 stay.",
       "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 40718-41190",
+      "at": 32,
+      "kind": "side effect",
+      "before": "A write is refused and changes nothing.",
+      "now": "Danger: any plain RTU write (function 0x06) runs the save routine of the screen pages, even when it is answered with an error. Right after a start it clears HR 21 b9 (standby) and sets HR 179 to 0; HR 179 is saved. It does nothing once a settings page of the inverter's screen was opened. The same up to 0x2A.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 41065",
+      "at": 38,
+      "kind": "effect",
+      "before": "Writing 1 restarts the inverter.",
+      "now": "It first clears HR 21 b9, so the inverter stays in standby after the restart. HR 11 b7 doesn't.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
+      "reg": "HR 41069, 41133",
+      "at": 33,
+      "kind": "range",
+      "before": "0-1 and 0-2.",
+      "now": "0-2 (AC charge type) and 0-4 (current transformer ratio, as HR 110).",
+      "client": false,
       "proof": "emulated"
      },
      {

@@ -1,0 +1,175 @@
+# lux1314_FAAB-xx23_Para075_20250730 -> lux1320_FAAB-xx25_Para075_20250925: 85 differences judged. Fields: docs/82.
+- at: 0x25
+  cpu: dsp
+  area: grid
+  what: With the soft start on (HR 21 bit 6, the default), a raised export limit is reached step by step at the rate of HR 63 while the unit is feeding
+    in. With a very low HR 63 (below about 3 % per minute on a 12 kW unit) the limit does not rise at all until feed-in stops. A lower limit, or any change
+    while the unit is not feeding in, acts at once. This ends with DSP 0x27, which takes a new limit at once.
+  before: A new export limit was in force in full at once.
+  who: Owners and grid operators who raise the export limit (HR 103) during feed-in, on DSP 0x25 and 0x26.
+  registers:
+  - HR 21 b6
+  - HR 63
+  - HR 103
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x8b89b -> 0x8b8fa (ramp), 0x8b7e7 -> 0x8b842 (reset when not feeding in), 0x8afea -> 0x8b041 (users). Version 0x25 was run with 12 kW at 60
+    Hz, from 2 kW to 8 kW: with HR 63 at 1000 the limit rose 330 W in 100 cycles, at 31 it rose 10 W, at 29 and 10 it did not move; with the switch off
+    it jumped. The old version was read. Limit written by the limiter on 0x25 and 0x26 (8b823, 8baaf); from 0x27 on only the settings parser writes it (also
+    in 0x2B 9c65d), read.'
+  open: The rounding to zero was seen in emulation, not on a real unit.
+- at: 0x25
+  cpu: dsp
+  area: protection
+  what: A ground fault trip (W021) is now cleared when the check is switched off, when the unit runs on the generator or after a failed sensor test. Units
+    in certain serial number ranges no longer check the ground fault current while the output is above 10.0 kW.
+  before: All units checked at any power, and switching the check off left the trip latched.
+  who: Owners of units in those serial number ranges who had ground fault trips at high power, and installers who switch the check off.
+  registers:
+  - HR 21 b13
+  - IR 63 b5
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '0x8c84b -> 0x8c8f9. Run in both versions: the old one keeps the trip with the check off, the new one clears it; with the flag set it clears
+    at 11 kW and not at 9 kW. In App 0x25 the flag is made from the serial number at 0x08025440 and sent at 0x0805b0b0 (read).'
+  open: New trips were not simulated, and the serial number ranges were read, not run.
+- at: 0x25
+  cpu: dsp
+  area: off-grid
+  what: Off-grid mode (HR 110 bit 14) is suspended while battery discharge on the grid is blocked, for example when the battery has reached its on-grid
+    floor (HR 105 or HR 169).
+  before: The mode kept the unit off the grid also in that case.
+  who: 'Owners who use off-grid mode: the unit goes to the grid and supplies the load from there. DSP 0x2B changes this again.'
+  registers:
+  - HR 110 b14
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0x8e311 -> 0x8e435. The same condition also applies to grid rule 11. Read, not run.
+  open: That the on-grid floor is the usual cause is a conclusion from the settings, not a run.
+- at: 0x25
+  cpu: dsp
+  area: off-grid
+  what: With a GridBOSS, in the mode where the inverter drives the port relays itself, the port relay is also opened when AC coupling is not allowed off-grid,
+    when fast zero export is on or when the export limit is 0. The second port relay is no longer closed in cases where AC coupling is off.
+  before: The relay orders did not look at the export settings or at the off-grid permission, and both relays could be closed.
+  who: 'Owners with AC-coupled PV or smart loads behind a GridBOSS: the PV inverter is cut off when it is not allowed to export or charge.'
+  registers:
+  - HR 110 b1
+  - HR 103
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x9dfaf -> 0x9e0da, fast part 0x84c91 -> 0x84c9a. Read, not run.
+  open: Which device hangs on each relay is taken from the App permission bits, not from a schematic.
+- at: 0x25
+  cpu: dsp
+  area: grid
+  what: While PV charges the battery and exports, the power balance is no longer reset if fast zero export or peak shaving is active or the export limit
+    is below 50 W.
+  before: The reset came whenever the output was 50 W below its limit.
+  who: 'Owners with zero export: steadier control and less short export.'
+  registers:
+  - HR 110 b1
+  - HR 103
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 0x8cb7c -> 0x8cc64, two places, only in the state where PV charges and exports. Read, not run.
+  open: The effect on the meter was not simulated.
+- at: 0x25
+  cpu: dsp
+  area: pv
+  what: A PV input restarts its tracking after 6000 mains cycles (100 s at 60 Hz) below 100 W.
+  before: The limit was 50 W.
+  who: 'Owners with shaded or weak strings: a new search for the best point comes more often.'
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: Trackers 0x8e9b4 -> 0x8eadc, 0x8ed4f -> 0x8ee77, 0x8f077 -> 0x8f19f. Read, not run.
+- at: 0x25
+  cpu: dsp
+  area: protection
+  what: The grid relay may close again only after it has been open for about 60 ms.
+  before: It could close again right after it opened.
+  who: Nobody directly. It protects the relay when the grid comes and goes quickly.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x9dfaf -> 0x9e0da (relay order), 0x9d093 -> 0x9d1be (timer). Read, not run.
+  open: The time follows from the call rate of the routine, which was read.
+- at: 0x25
+  cpu: dsp
+  area: protection
+  what: The DC injection reading behind W022 has more room, so high readings no longer overflow. The trip level is the same.
+  before: High readings could overflow.
+  who: Owners who saw DC injection trips (W022) without a cause.
+  registers:
+  - HR 21 b14
+  - IR 63 b6
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '0x82d38 -> 0x82d38 (raw scale), 0x9066d -> 0x90795, 0x8c9de -> 0x8ca9f (check). The check was run in both versions with matching readings:
+    the same trip times, and the latch clears after 101 passes with the check on or off.'
+  open: The overflow was calculated, not run.
+- at: 0x25
+  cpu: dsp
+  area: grid
+  what: Units of board revision 3 in a certain serial number range are treated as boards without the second current sensor pair. On the other revision 3
+    boards the AC-couple power in a GridBOSS system comes from that sensor pair.
+  before: Every revision 3 board used the second sensor pair for currents, but the AC-couple power with a GridBOSS came from the other pair.
+  who: 'Owners of these units: load, AC-couple and generator port powers and currents read correctly.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x82d38, 0x8805d -> 0x8805d, 0x8de76 -> 0x8df93, parser 0x99374 -> 0x99497. The App sets the flag from the serial number at 0x08025440. Read,
+    not run.
+  open: Which registers were wrong before was not run.
+- at: 0x25
+  cpu: dsp
+  area: grid
+  what: With a GridBOSS, the power on the port counts as AC-coupled PV in the output total when AC coupling is allowed off-grid.
+  before: It was counted when AC coupling was allowed on the grid.
+  who: 'Owners with AC-coupled PV on a GridBOSS: load and output power values off-grid.'
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 0x8805d -> 0x8805d, one flag test changed. Read, not run.
+  open: Which register shows the error was not run.
+- at: 0x25
+  cpu: dsp
+  area: grid
+  what: Under grid rule 5 the trip for too much export is not raised when the export limit is 100 W or less. DSP 0x26 changes this back in a better way.
+  before: The comparison level fell to zero with such a small limit.
+  who: Owners under that grid rule with zero export. The effect is small.
+  registers:
+  - HR 0 b0-4
+  - HR 103
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x8afea -> 0x8b041. Read, not run.
+  open: The country of rule 5 was not looked up.
+- at: 0x25
+  cpu: dsp
+  area: off-grid
+  what: During a fast grid fault the converter start routine also clears the AC charge enable bit.
+  before: Only the export enable bit was cleared, so AC charging could go on for a moment.
+  who: 'Nobody directly: AC charging stops faster when the grid fails.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x8394f -> 0x83956, 0x84000, 0x84008 and 0x84072. Read, not run.
+- at: 0x25
+  cpu: dsp
+  area: update
+  what: The DSP reports version 0x25.
+  before: Version 0x23.
+  who: Anyone who reads the firmware version.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Telemetry 0x9a028 -> 0x9a153, console table 0x958e1 -> 0x95a04.

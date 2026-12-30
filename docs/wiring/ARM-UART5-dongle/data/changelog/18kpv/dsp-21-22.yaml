@@ -1,0 +1,102 @@
+# lux1171_FAAB-xx21_Para075_V0_20250304 -> ind0035_FAAB-xx22_Para075_20250409_V5: 145 differences judged. Fields: docs/82.
+- at: 0x22
+  cpu: dsp
+  area: battery
+  what: The inverter now treats the battery as missing when its voltage falls 5 V below the low end of the battery window, and as back only 5
+    V above it. With a low end of 40.0 V that is 35 V and 45 V. While the battery counts as missing, the inverter does not use it.
+  before: 'A wrong conversion factor made the limits far too low: missing below about 3.7 V, back above about 8.2 V. In practice only a disconnected
+    battery was recognised.'
+  who: 'Owners with a deeply discharged battery, or one that a BMS has switched off with some voltage left: the inverter now refuses it until
+    it is above the higher limit.'
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '992b7 -> 991e4 (setting the limits), 82b91 -> 82b91 (the check), 91492 (the refusal). The limits were computed in both images for
+    four windows, and the check was run with 0 to 48 V: at 34 V, 20 V and 5 V only 0x22 reports a missing battery, after 6 readings.'
+  open: Which setting feeds the low end of the battery window was not found; the DSP never takes less than 40.0 V.
+- at: 0x22
+  cpu: dsp
+  area: battery
+  what: While PV charges the battery and exports at the same time, the battery now gets only what is left of the unit's rated power after the
+    inverter output, corrected with the meter reading. A charge request or charge first keeps the old rule.
+  before: With surplus PV the battery was allowed its full rated power and the output got the rest.
+  who: 'Owners with much PV who charge and export at the same time, probably most of all with Charge Last (HR 110 bit 4): the battery should no
+    longer take more than its turn. The build of 2025-04-28 changes the meter correction.'
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 8b012 -> 8afe9, branch for state 0C, entered at 8af1e. Run in both images with all six power-balance values, export setting on and
+    off, charge first on and off.
+  open: Powers in a running system were not simulated. That Charge Last leads to this state is a conclusion.
+- at: 0x22
+  cpu: dsp
+  area: grid
+  what: Zero export and self-consumption react faster. The control that holds the grid power at its target uses momentary powers instead of averages,
+    and with a grid meter (HR 1 bit 0 = 0) it corrects about every 1.5 s at 60 Hz (1.8 s at 50 Hz).
+  before: It averaged over each interval, and with a meter corrected only about every 3.3 s at 60 Hz (4 s at 50 Hz). The intervals with current
+    transformers and with fast zero export are the same.
+  who: 'Owners who run self-consumption or zero export: import and export after a load change should settle sooner. The reading may also move
+    about more.'
+  registers:
+  - HR 1 b0
+  - HR 110 b1
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '8af1e, 8af34 -> 8af1e, 8af34 and 8b012 -> 8afe9. Run 420 times in both images: with HR 1 b0 clear the interval is 201 mains cycles
+    -> 91; the other intervals are the same. The averaging was read, not run.'
+  open: The real settling time was not measured.
+- at: 0x22
+  cpu: dsp
+  area: parallel
+  what: 'In a three-phase group that is not on a 208 V service, every unit now works from the whole group: PV, generator, battery and meter totals
+    add up all phases, and each unit corrects the group total divided by the number of units.'
+  before: Each unit used the totals, unit count and meter share of its own phase only. Systems on a 208 V service already used the group totals.
+  who: 'Owners of three-phase groups made of these inverters: units on a lightly loaded phase now help the others, so the sum over the phases
+    is balanced and a single phase may import while another exports.'
+  registers:
+  - HR 112
+  - HR 205
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 940be -> 96ad3 (receiving), 95cdc -> 98658 (totals of the master, without a GridBOSS); the layout test is 95b5a -> 984d6. Read in
+    both versions, partly at instruction level.
+  open: Import and export per phase is a conclusion from the sums, not a test.
+- at: 0x22
+  cpu: dsp
+  area: parallel
+  what: In a parallel group the units now make their power corrections in the same step. The master gives a timing pulse when its interval ends,
+    and the other units end their own interval on it.
+  before: Every unit counted its own interval, so the units of a group could correct at different moments.
+  who: 'Owners of parallel systems: power should swing less between the units after a load change.'
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '8af34 -> 8af34, pulse bit in the group word 116c9; the receiving side is 940be -> 96ad3. Run in both images as master and as slave:
+    the new master sets the pulse one step before its interval ends, the new slave ends its interval on it. The path over CAN was only read.'
+  open: That power swings less is a conclusion.
+- at: 0x22
+  cpu: dsp
+  area: generator
+  what: With a GridBOSS, the relay orders of the inverter now depend on whether the generator is the chosen source. For AC coupling, an older
+    condition for the orders (the group refuses the grid, or the grid relay is closing) is dropped.
+  before: The choice did not look at whether the generator was chosen.
+  who: Owners with a GridBOSS and a generator, above all with AC-coupled PV.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9db76 -> 9daa3, order word 1158b. Read in both versions.
+  open: Which relay each order drives was not traced, so the visible effect is open.
+- at: 0x22
+  cpu: dsp
+  area: modbus
+  what: The DSP reports version 0x22 and build number 5 (low byte of IR 147).
+  before: Version 0x21, build number 0.
+  who: Anyone who reads the firmware version on the screen, in the app or over Modbus.
+  registers:
+  - IR 147 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 99f6c -> 99e98, 98c2a -> 96292. Read in both versions.

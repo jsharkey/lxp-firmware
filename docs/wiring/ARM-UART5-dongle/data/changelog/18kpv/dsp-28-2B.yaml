@@ -1,0 +1,357 @@
+# lux1399_FAAB-xx28_Para075_20260414 -> lux1453_FAAB-xx2B_Para075_20260928: 341 differences judged. Fields: docs/82.
+- at: 0x2B
+  cpu: dsp
+  area: protection
+  what: 'On split-phase service each leg of the grid is now checked against its own voltage limits: on 120/240 V half of the grid limits, 10 V wider on
+    each side. One bad leg takes the inverter off the grid even when the 240 V total is fine.'
+  before: Only the total was watched. The check of each leg has been in the code since 0x1B, but a reversed condition kept it off in normal use in every
+    version from 0x1B to 0x28. It was not found in 0x19 and older.
+  who: 'US models on 120/240, 120/208 or 127/220 V service, and one non-US grid type. It matters with a loose neutral or badly unbalanced legs: on older
+    versions the inverter stays on the grid with, say, 160 V on one leg and 80 V on the other.'
+  registers:
+  - HR 29-30
+  - HR 37-40
+  - HR 21 b5
+  - IR 140
+  - IR 141
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '88f47 -> 88f6a. Ran both versions with 240 V in total: legs of 160 and 80 V trip only the new one, 150 and 90 V trip neither. With the test
+    modes set only the old one trips. The reversed condition was compared in all archived versions. Search for another protection on grid: the leg voltages
+    have no other reader in DSP 0x28 than the reports, and App 0x27 only shows them in IR 140 and IR 141.'
+  open: The only other help found on grid is the neutral check (HR 21 b5, E023, limit HR 242), which looks at another voltage and is off by default. Off-grid
+    each leg is checked in 0x28 already (read). How the leg measurement behaves without a neutral was not run.
+- at: 0x2B
+  cpu: dsp
+  area: grid
+  what: With AC-coupled PV on the grid, the inverter now watches the export limit. On two non-US grid types it opens the AC-couple relays of all units when
+    the export stays more than 150 W over the limit for 50 s, or more than 500 W for 25 s, and keeps them open for at least 100 s. On all models it holds
+    its own PV back near the limit and lowers it from 100 W over.
+  before: Nothing stopped AC-coupled PV from exporting more than the limit.
+  who: Systems with AC coupling on the grid and an export limit or zero export. US models get only the part that lowers the inverter's own PV.
+  registers:
+  - HR 21 b15
+  - HR 103
+  - HR 179 b11
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8c8c4 -> 8c963, new version run with an export from 150 W below to 600 W above the limit, US and non-US. The relay flag's way to the other units
+    (97bb9) and to the relay (9fec7) was read only.
+  open: The seconds assume 60 Hz.
+- at: 0x2B
+  cpu: dsp
+  area: grid
+  what: The power to the grid is now always limited to the measured voltage times the rated current, and to the rated power at most. A bit below the nominal
+    voltage the inverter now gives a bit less than its rated power.
+  before: Above 200.0 V the full rated power was allowed.
+  who: Units that run at full power at a voltage below nominal, for example 230 V instead of 240 V.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8bacf -> 8bb4d.
+- at: 0x2B
+  cpu: dsp
+  area: battery
+  what: The battery over-voltage warning (W025) and the stop of charging come after about 5 s above 60.0 V instead of 1.7 s. Charging starts again after
+    5 s back in the normal range.
+  before: Both times were 100 mains cycles; now they are 300.
+  who: Batteries that touch 60 V for a short time.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '907d1 -> 90a78. Ran both versions at 52.0, 60.5, 52.0 and 45.0 V: the warning comes in pass 101 and 301 and clears after the same count.'
+  open: The seconds assume 60 Hz.
+- at: 0x2B
+  cpu: dsp
+  area: pv
+  what: One PV input above the start voltage (HR 22) is now enough to start. Each input counts from the start voltage up and drops out 25 V below it.
+  before: 'PV stayed off while another input was in the 25 V just below the start voltage: with a start voltage of 140 V, 300 V on one input and 130 V on
+    another left PV off.'
+  who: Systems with one weak, shaded or unused string near the start voltage, mostly in the morning.
+  registers:
+  - HR 20
+  - HR 22
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 90b96 -> 90e55. Ran both versions at 300/130 V and 130/300 V (old stays off, new starts), 300/110 V (both start), and with HR 20 = 0, 4 and
+    7 (same result).
+- at: 0x2B
+  cpu: dsp
+  area: pv
+  what: 'With the newer power board the limit for PV power (output plus battery charging) is higher: 18 instead of 13.5 kW for the 8 kW rating, 20 instead
+    of 16.5 for 10 kW, 21 instead of 18.6 for 11.4 kW and 21 instead of 19.5 for 12 kW. The 8 and 10 kW ratings also allow 26 A on their PV inputs.'
+  before: These boards had the limits of the old one.
+  who: Owners of recent hardware. Units with the older board keep these limits.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Rating function 9bdf1 -> 9a9d9, run in both versions for all ratings and nine sets of board pins.
+  open: Since which production date units have these boards.
+- at: 0x2B
+  cpu: dsp
+  area: parallel
+  what: The frequency shift that throttles AC-coupled PV inverters off grid now also works in a parallel group.
+  before: Only a unit outside of a parallel group did it.
+  who: Parallel systems with AC-coupled PV, off grid.
+  registers:
+  - HR 179 b11
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 84c19 -> 84b80.
+- at: 0x2B
+  cpu: dsp
+  area: off-grid
+  what: Off-grid mode (HR 110 b14, grid only as a backup) now ends grid-tied operation also while battery discharge is blocked.
+  before: With discharge blocked, for example at the on-grid floor, the unit stayed on the grid (from 0x25 on).
+  who: Systems with off-grid mode on.
+  registers:
+  - HR 110 b14
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 9a3ac -> 9c65d, 850ff -> 85061, 89932 -> 89990, 965e0 -> 96988 and the state functions next to it.
+  open: A whole change of state wasn't run.
+- at: 0x2B
+  cpu: dsp
+  area: off-grid
+  what: The DSP can block the off-grid output while the link to the GridBOSS is lost (W030). App 0x2A never switches this on.
+  before: The off-grid output didn't depend on that link.
+  who: Nobody yet; a later App could use it.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '94f33 -> 95167. Ran both versions: only the new one refuses, and only with the warning and the setting together. The DSP takes it from settings
+    block 8, byte 20 bit 1 (found by run). App 0x2A sends that byte as 0: its block builder 08012724 doesn''t fill it.'
+- at: 0x2B
+  cpu: dsp
+  area: grid
+  what: The 11.4 kW rating now has 11.4 kW as its rated grid power.
+  before: It was 11.0 kW, although apparent power, charging and discharging were at 11.4 kW already.
+  who: Units with the 11.4 kW rating, on every board.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 9bdf1 -> 9a9d9, rating code 3 run in both versions.
+- at: 0x2B
+  cpu: dsp
+  area: grid
+  what: On 127/220 V service a 13 kW unit may give 10 % more output current, so that it reaches its full power.
+  before: It had the same current limit as on 120/208 V, too low for 13 kW at 220 V.
+  who: 13 kW units on 127/220 V service.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '9bdf1 -> 9a9d9, service type 5 run in both versions: 76.1 -> 83.6 A peak. That matches 13 kW at 220 V.'
+  open: That service type 5 means 127/220 V follows from the numbers.
+- at: 0x2B
+  cpu: dsp
+  area: generator
+  what: While a generator is the source, a high frequency no longer lowers the inverter's output on US models. In micro-grid operation the frequency limits
+    for charging and for frequency support are off too.
+  before: The output was lowered with the generator's frequency too. The limit for charging was left out with a generator, not with a micro-grid.
+  who: Systems with a generator, or in micro-grid operation, with over-frequency derate on.
+  registers:
+  - HR 21 b1
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8aa6a -> 8aad9, 8c062 -> 8c0e0, 8d659 -> 8d7ca, 8d803 -> 8d972.
+- at: 0x2B
+  cpu: dsp
+  area: parallel
+  what: With an export limit of zero, the master now also tells the other units not to feed in.
+  before: The feed-in setting was passed on unchanged.
+  who: Parallel groups with zero export.
+  registers:
+  - HR 21 b15
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9a1e8 -> 9a897.
+- at: 0x2B
+  cpu: dsp
+  area: battery
+  what: A fast limit of the discharge current is now the rated battery current of the model.
+  before: It was the peak current, 10 % more.
+  who: Units that discharge at their limit.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 850ff -> 85061; values from the rating function.
+- at: 0x2B
+  cpu: dsp
+  area: battery
+  what: Charging is now refused at once while the battery is above the hard over-voltage mark. The reason code for it is 4.
+  before: Charging stopped only through the battery permission, one step later.
+  who: Batteries that run far above their charge voltage. Factory test modes are left out.
+  registers:
+  - IR 13
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '94f04 -> 9512a. Ran both versions with the mark set: only the new one refuses, and it allows charging in test mode 3.'
+  open: The voltage of the mark wasn't worked out.
+- at: 0x2B
+  cpu: dsp
+  area: protection
+  what: At start the inverter now checks the zero points of six current measurements. If one is too far off, it doesn't start the supply for off-grid operation.
+  before: 'There was no check: any zero point was taken as good.'
+  who: Units with a defective current sensor or measuring board.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9e0d6 -> 9e288, 9ba47 -> 9dd56, 95465 -> 956a6.
+  open: Whether a fault number is shown.
+- at: 0x2B
+  cpu: dsp
+  area: parallel
+  what: US models now know two more kinds of device on the parallel link and treat them like a GridBOSS. A third kind is accepted, but its data is not used.
+  before: Only one kind counted as a GridBOSS; the others were ignored.
+  who: Systems with a newer GridBOSS-like device.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 97be3 -> 9805b, 9805b -> 98585, 982c6 -> 98860, 9838e -> 989a9.
+  open: Which products these are.
+- at: 0x2B
+  cpu: dsp
+  area: parallel
+  what: The load and generator powers from a GridBOSS are taken ten times larger when it sends a new mark for that.
+  before: The mark wasn't looked at.
+  who: Systems with a GridBOSS that sends this flag, probably a larger model.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 98359 -> 9894f. A run shows the effect of the flag; the factor is read from the instructions, because the emulator doesn't do this shift.
+- at: 0x2B
+  cpu: dsp
+  area: parallel
+  what: A unit that starts to follow the phase of the GridBOSS now moves to it in small steps.
+  before: The received phase was used at once.
+  who: GridBOSS systems, at the change-over.
+  notes: partly
+  proof: static
+  confidence: low
+  evidence: 98181 -> 986b2, 9e293 -> 9e482, 9e3aa -> 9e5f2, 8def5 -> 8e0bc.
+  open: Whether a real system behaves differently.
+- at: 0x2B
+  cpu: dsp
+  area: grid
+  what: Apparent and reactive power no longer overflow at large values.
+  before: Large values could overflow and give a wrong reactive power.
+  who: High power models, in shown values and in reactive power control.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8805d -> 8805d, 8a190 -> 8a206.
+  open: From which power on the old version overflows.
+- at: 0x2B
+  cpu: dsp
+  area: off-grid
+  what: The hold that keeps a unit off grid when it may not discharge now applies only in a parallel group.
+  before: It also applied to a single unit.
+  who: Single inverters whose battery may not discharge when the grid returns.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 970cc -> 974b5, 971dc -> 975c9, 97307 -> 976f8, 97555 -> 9794a.
+  open: The effect on a single unit wasn't run.
+- at: 0x2B
+  cpu: dsp
+  area: off-grid
+  what: A single inverter can close its output relay again as soon as it isn't off grid and its bus is high enough.
+  before: It waited for one more internal mark.
+  who: Single inverters, when the output relay closes again.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 9f699 -> 9fec7.
+  open: The effect on a real change-over.
+- at: 0x2B
+  cpu: dsp
+  area: modbus
+  what: 'The reason code for the discharge limit (IR 144) has a new value 7: the power ramp holds the discharge back.'
+  before: The code kept showing another reason.
+  who: Readers of the reason codes, with the power ramp on.
+  registers:
+  - HR 21 b6
+  - IR 144
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 9140e -> 915bd.
+- at: 0x2B
+  cpu: dsp
+  area: modbus
+  what: The data for the App now tells which kind of GridBOSS-like device is linked (1 or 2), and two values come from a new GridBOSS message.
+  before: The byte was always zero, and the two values were traces of the inverter itself.
+  who: Readers of the data of a system with a GridBOSS.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9b0d9 -> 9d3de, 97be3 -> 9805b.
+  open: Which registers show these values.
+- at: 0x2B
+  cpu: dsp
+  area: other
+  what: 'Four more power ratings are known: 10.5 kW and 13 kW with a 10 kW battery side, 9.6 kW with 12 kW of charging, and 6 kW.'
+  before: These four codes gave a 5 kW machine.
+  who: Only new models that carry one of these codes.
+  registers:
+  - HR 0
+  - HR 1
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 9bdf1 -> 9a9d9, run in both versions for all 16 codes.
+  open: Which models use the codes.
+- at: 0x2B
+  cpu: dsp
+  area: other
+  what: The App can put the inverter, and with it the whole parallel group, into one of ten test steps. They force charging, discharging or off-grid operation,
+    or keep the grid side off.
+  before: There was no such test step.
+  who: Installers and service. In normal use the step is 0 and nothing changes.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'New: 995e2 and the field taken in 9c65d. Used in 88f6a, 89990, 8cb08, 8d7ca, 9512a to 9805b, 9dd56, 9fec7, a181a.'
+  open: They probably belong to the guided self-test of App 0x2A (HR 263), which has ten steps too; the link wasn't traced.
+- at: 0x2B
+  cpu: dsp
+  area: other
+  what: The factory burn-in mode has two phases now, with a time from HR 261 between them.
+  before: There was one phase.
+  who: Factory burn-in only.
+  registers:
+  - HR 77-79
+  - HR 123
+  - HR 261
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 90b96 -> 90e55, a0b68 -> a1923, 9a3ac -> 9c65d, 8c57e -> 8c5f9, 8f8e5 -> 8fb4b, 9140e -> 915bd.
+- at: 0x2B
+  cpu: dsp
+  area: battery
+  what: In states that don't charge, one internal charge limit is now the rated charge power.
+  before: It was zero.
+  who: Probably nobody notices it.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 8b1f9 -> 8b276.
+- at: 0x2B
+  cpu: dsp
+  area: update
+  what: The DSP reports version 0x2B.
+  before: 0x28.
+  who: Shown wherever the DSP version is shown.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x28 9b0d9; 0x2B 96cd3, 9d3de.

@@ -1,0 +1,41 @@
+# lux1151_FAAB-20xx_20250225_V0B_App -> eg40169_FAAB-20xx_20250402_V0C_App_5950-6010Hz_: 3 differences judged. Fields: docs/82.
+- at: 0x20
+  cpu: arm
+  area: grid
+  what: On 60 Hz, US units with device type 4 (HR 19 b9-12) and model code bit 15 (HR 0 b15) set now connect to the grid only between 59.50 and
+    60.10 Hz, like the other US units.
+  before: These units alone had the wider window of 59.00 to 61.00 Hz. With HR 203 = 10 the other US units have 59.50-60.20 Hz.
+  who: Owners of such a unit with the UL 1741, HECO, Rule 21 or KIUC grid rule or rule 10 (HR 203 = 0, 1, 2, 6, 10). LUMA (5) keeps 59.0-61.0
+    Hz. On a grid or generator that is a little off 60 Hz the unit may now refuse to connect. It applies when the rule is chosen again or the
+    defaults are reloaded.
+  registers:
+  - HR 27
+  - HR 28
+  - HR 0 b15
+  - HR 19 b9-12
+  builds: &id001
+  - FAAB-20xx_20250402_V0C_App_5950-6010Hz_
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Grid rule loader 0x08022e1c -> 0x08022e1c, constants at 0x08023a8a and 0x08023a94. Ran both images: HR 203 = 0, 1, 2, 5, 6 with device
+    type 0, 1 and 4, bit 15 on and off, each accepted HR 205, 50 and 60 Hz, then read HR 0-249. Only type 4 with bit 15 at 60 Hz differs, and
+    only in HR 27 and 28. A second run wrote HR 203 = 0 to 40 at 60 Hz (HR 205 = 0 and 1): of the accepted values 0, 1, 2, 6 and 10 change for
+    these units, 5 does not.'
+  open: Which product this is isn't known, nor whether owners can set that bit. An update alone was run for other units and keeps the stored window.
+- at: 0x20
+  cpu: arm
+  area: modbus
+  what: The second build of version 0x20 has build number 12, in the high byte of HR 200 and IR 147. The version in HR 9 stays 0x20.
+  before: The byte read 11.
+  who: A Modbus client that wants to know which of the builds with this version number is installed.
+  registers:
+  - HR 200 b8-15
+  - IR 147 b8-15
+  - HR 9 b8-15
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'HR block 0x08048264 and IR block 0x0804a180 (same addresses in both versions). Ran the HR and IR register code of both images: HR
+    200 and IR 147 read 11 and 12 in the high byte, HR 9 b8-15 is the same.'

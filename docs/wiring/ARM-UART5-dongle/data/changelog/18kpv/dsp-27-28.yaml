@@ -1,0 +1,65 @@
+# eg40253_FAAB-xx27_Para075_20260330 -> lux1399_FAAB-xx28_Para075_20260414: 67 differences judged. Fields: docs/82.
+- at: 0x28
+  cpu: dsp
+  area: grid
+  what: Repairs the output limit of 0x27, which stayed at 200 W. With the soft start off (HR 21 bit 6 = 0) full power is allowed at once. With grid rules
+    2 and 3 outside the US (HR 203 = 8, 9, 40, 41) the limit rises again, at the speed of HR 63 with the soft start on, and within about 8 s with it off.
+  before: On 0x27 the limit stayed at 200 W in both cases.
+  who: Everyone on DSP 0x27 with the soft start off, or set to Australia or New Zealand.
+  registers:
+  - HR 21 b6
+  - HR 203
+  - HR 0 b0-4
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '8bacf -> 8bacf, run in the DSP emulator in both versions, 12 kW rating, 60 Hz. Soft start off: 200 W on 0x27; 12000 W from pass 1 on 0x28,
+    by pass 501 on rules 2 and 3. The ramp of HR 336 behaves the same in both. 0x2B keeps the repair: its limiter 8bb4d was run in the same way.'
+  open: Only the limiter was run, with memory set by hand.
+- at: 0x28
+  cpu: dsp
+  area: battery
+  what: With the soft start off, the battery discharge power may rise by about 480 W per mains cycle.
+  before: About 320 W per cycle.
+  who: Owners with HR 21 bit 6 off; hardly visible.
+  registers:
+  - HR 21 b6
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 913a0 -> 913ab, 913c5 -> 9140e, step 100 -> 150 in 0.01 A. Run in the DSP emulator with 8 kW wanted, with the soft start on and off.
+- at: 0x28
+  cpu: dsp
+  area: grid
+  what: The control of the internal DC bus is tuned softer again.
+  before: 0x27 had made it stronger.
+  who: Nobody directly.
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 0x27 9d1e7; 0x28 9d237; used in the bus controller (0x27 9e853). Raw numbers, divided by 32 and 1024 in the code. Proportional 600 to 350, integral
+    200 to 235.
+  open: The effect was not simulated.
+- at: 0x28
+  cpu: dsp
+  area: other
+  what: In the PV source test mode (HR 123 bit 0) the battery discharge skips its soft start.
+  before: The test mode used the soft start.
+  who: Factory or test bench only.
+  registers:
+  - HR 123 b0
+  notes: none
+  proof: emulated
+  confidence: medium
+  evidence: '913a0 -> 913ab, 913c5 -> 9140e. Run in the DSP emulator in the test mode, in standby and while discharging: the rise is 1.5 A per cycle while
+    discharging.'
+- at: 0x28
+  cpu: dsp
+  area: other
+  what: The DSP reports version 0x28.
+  before: 0x27.
+  who: Shown wherever the DSP version is shown.
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 0x27 93b3e, 9b089; 0x28 93b8e, 9b0d9.

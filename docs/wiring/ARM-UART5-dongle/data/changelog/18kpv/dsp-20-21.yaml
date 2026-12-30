@@ -1,0 +1,54 @@
+# lux1166_FAAB-xx20_Para075_20250225_V5 -> lux1171_FAAB-xx21_Para075_V0_20250304: 34 differences judged. Fields: docs/82.
+- at: 0x21
+  cpu: dsp
+  area: parallel
+  what: In a parallel system without a GridBOSS, a unit that is not the master now synchronises to its own AC input when the generator feeds it,
+    even though the grid is reported as lost. This applies while no unit gives the group's timing and the unit itself is not off-grid.
+  before: Such a unit kept waiting for the timing from the parallel link, and only the master followed the generator, so the phases could disagree.
+  who: Owners of parallel systems with a generator on the inverter AC input, when the grid is out and the generator runs.
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 8d8d0 -> 8d8d0. Run in both images with nine combinations of role, grid fault, generator and group state; only the case described
+    differs.
+  open: The effect on a real group (how soon the other units connect to the generator) was not tested.
+- at: 0x21
+  cpu: dsp
+  area: battery
+  what: 'The soft start of the battery converter takes a little longer: about 0.3 s more in most states, 1.5 s with PV, and 3 s in standby with
+    a low internal bus.'
+  before: It ended 15 steps earlier, at 42 % instead of 44 % on-time.
+  who: At most, the battery starts to charge or discharge a moment later. Nothing suggests a change in the power afterwards.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: End value 315 -> 330 of 750 at 8393c, 8f469->8f48f, 8f790->8f7b6, 8f94d->8f973, 8faa6->8facc, 8fd35->8fd5b, 8fe25->8fe4b, 9cdc7->9cdec;
+    the PWM code at 87a34 limits to 750. Read in both versions.
+  open: The times are calculated from the step counts, not measured.
+- at: 0x21
+  cpu: dsp
+  area: other
+  what: An extra relay output that only newer power boards have is now switched off when its function is disabled or does not apply. The code
+    that closes the grid relay no longer touches this output on older boards.
+  before: When the function was disabled or did not apply, the output and its order stayed in their last state. Closing the grid relay drove the
+    output low on every board.
+  who: Only units with a newer power board. The owner may notice that the relay, or what it feeds, no longer stays on.
+  registers:
+  - HR 226 b8
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8dc14 -> 8dc16, 9db51 -> 9db76. The output is GPIO45. Read in both versions.
+  open: What the relay switches is not settled.
+- at: 0x21
+  cpu: dsp
+  area: modbus
+  what: The DSP reports version 0x21 and build number 0 (low byte of IR 147).
+  before: Version 0x20, build number 5.
+  who: Anyone who reads the firmware version on the screen, in the app or over Modbus.
+  registers:
+  - IR 147 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 99f46 -> 99f6c. Read in both versions.

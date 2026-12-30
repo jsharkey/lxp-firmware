@@ -1,0 +1,480 @@
+# lux1398_FAAB-27xx_20260330_App -> lux1452_FAAB-2Axx_20261012_App: 142 differences judged. Fields: docs/82.
+- at: 0x2A
+  cpu: arm
+  area: battery
+  what: 'Each of the three forced discharge windows has its own power, stop SOC and stop voltage: HR 82, 83 and 202 for window 1, HR 275, 279 and 277 for
+    window 2, HR 276, 280 and 278 for window 3. With forced discharge on (HR 21 b10), the active window''s stop level also replaces the on-grid discharge
+    floor (HR 105 or HR 169). With "Export PV only" (HR 179 b3) on, window 1''s values still serve all windows.'
+  before: All three windows shared HR 82, HR 83 and HR 202, and the on-grid floor stayed HR 105 or HR 169. HR 275-280 accepted some writes but kept nothing.
+  who: 'Anyone who uses forced discharge windows: the battery can now go below the on-grid floor in a window, down to the window''s own stop level. The
+    first start of the new version copies the window 1 values to windows 2 and 3.'
+  registers:
+  - HR 275
+  - HR 276
+  - HR 277
+  - HR 278
+  - HR 279
+  - HR 280
+  - HR 82
+  - HR 83
+  - HR 202
+  - HR 105
+  - HR 169
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '080175d8 -> 0805e398, 080155de -> 0805c54e, 08027f04 -> 0801ed18. Both images run with a falling SOC: old stops at 20 % in all windows, new
+    at the 20, 40 and 60 % that were set, with 60, 40 and 20 % power. The discharge floor and the copy at the first start were read, not run.'
+- at: 0x2A
+  cpu: arm
+  area: battery
+  what: 'The distance between "stop" and "allowed again" of the battery can be set: HR 253 for SOC (5-80 %) and HR 254 for voltage (2.0-10.0 V). It acts
+    on the off-grid cut-off, the on-grid floor, forced discharge, the system charge limit and AC charge.'
+  before: The registers could be written, but the control used a fixed 5 % and 2.0 V.
+  who: 'Owners who set HR 253 or HR 254 earlier: the stored value takes effect after the update. The defaults (5 % and 2.0 V) behave almost as before; the
+    off-grid restart with low grid conditions is HR 125 + HR 253 - 2.'
+  registers:
+  - HR 253
+  - HR 254
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0805c54e, 0805c8a2, 0805ff40, 080604e4, 0805e398, 08047aba. Both images run with HR 253 = 20 and a forced discharge stop of 20 %: discharge
+    returns at 25 % in the old, 40 % in the new. The other places were read, not run.'
+- at: 0x2A
+  cpu: arm
+  area: pv
+  what: The App talks to a PV arc-fault board again when arc detection is on (HR 179 b12) on US units. It knows two types of board and finds the type by
+    itself. A board that doesn't answer gives W001 and IR 6 b7 after about 30 s. Arc events are counted in IR 152. But in a run an arc event raised no fault
+    and no warning and didn't stop the inverter; no code that does so was found.
+  before: In 0x27 the App polled the board only during its test, and a missing board wasn't noticed. HR 179 b2 was a one-time clear command.
+  who: 'US units with an arc board. Watch IR 152 yourself: the inverter doesn''t show an arc in IR 60-63. Detection stays off after a factory reset, so
+    it must be switched on. HR 180 is now the board''s own threshold: it can only be read, and is 0 without a board.'
+  registers:
+  - HR 179 b12
+  - HR 179 b2
+  - HR 180
+  - IR 152
+  - IR 6 b7
+  - IR 62 b1
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 'New 08041f36, 08042020, 08042e3c, 0804397c, 080439e8, 08043a8e in place of 08014b3a, 08014ce0, 080150e4. Run without a board: IR 6 b7 and W001.
+    The arc event was put into the App''s memory: IR 152 counts it, IR 6 and IR 60-63 don''t change, and in the whole RAM only counters and one mark differ,
+    which only its own clearing reads. HR 180 written and read without a board on both images; its values with a board (40 or 10) are read.'
+  open: The board's side was not run, so what a real board reports as an event, and whether it switches something off by itself, isn't known. HR 179 b2
+    (now on by default) clears the mark after a while.
+- at: 0x2A
+  cpu: arm
+  area: battery
+  what: AC charge windows 2 and 3 have their own power (HR 343/344), start voltage (HR 345/346), stop voltage (HR 347/348), start SOC (HR 349/350) and stop
+    SOC (HR 351/352). They count only when HR 120 b1-3 is 2 (charge by time and level); with 0 or 1 all windows use window 1's values.
+  before: The three windows shared one set of values, and HR 343-352 refused a write.
+  who: Anyone with more than one AC charge window; Modbus clients. The first start copies the window 1 values.
+  registers:
+  - HR 343
+  - HR 344
+  - HR 345
+  - HR 346
+  - HR 347
+  - HR 348
+  - HR 349
+  - HR 350
+  - HR 351
+  - HR 352
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0801843c -> 0805f30c, 0801ed18. New image run for every window and every value of HR 120 b1-3; old image read, its registers refuse writes.
+- at: 0x2A
+  cpu: arm
+  area: battery
+  what: 'PV charge priority has its own power and limits for windows 2 and 3: HR 337/338 power, HR 339/340 stop voltage, HR 341/342 stop SOC.'
+  before: The three windows shared one power and one limit.
+  who: Anyone with more than one PV charge priority window; Modbus clients.
+  registers:
+  - HR 337
+  - HR 338
+  - HR 339
+  - HR 340
+  - HR 341
+  - HR 342
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08017ce0 -> 0805eb84. New image run: the three windows stop at their own SOC and voltage with their own power; the old image was read.'
+- at: 0x2A
+  cpu: arm
+  area: screen
+  what: Saving a charge or discharge page on the inverter's screen writes the page's values into all three windows. Values for windows 2 and 3 that were
+    set over Modbus are lost.
+  before: There was one set of values.
+  who: Anyone who sets windows 2 and 3 separately and also uses the screen.
+  registers:
+  - HR 275-280
+  - HR 337-342
+  - HR 343-352
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 08038118 -> 0805859c
+- at: 0x2A
+  cpu: arm
+  area: off-grid
+  what: 'The smart load output has three time windows: HR 370/371, 372/373 and 374/375 (start and end; low byte hour, high byte minute). Outside them it
+    doesn''t run on the battery level or PV power, on grid or off grid. If it is set to stay on whenever the grid is there (HR 179 b15), it ignores the
+    windows while there is grid.'
+  before: 'No schedule: only the battery level and PV power, or HR 179 b15, decided.'
+  who: Owners who use the smart load output. The default is 00:00-23:59 in window 1, so nothing changes until it is set.
+  registers:
+  - HR 370
+  - HR 371
+  - HR 372
+  - HR 373
+  - HR 374
+  - HR 375
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 08019d14 -> 08060e38. Both images run inside and outside a window, on and off grid, with and without HR 179 b15.
+- at: 0x2A
+  cpu: arm
+  area: generator
+  what: Off grid, a quick charge (HR 233, for HR 234 minutes) now starts the generator if the battery is below the generator stop SOC (HR 197) or stop voltage
+    (HR 195). It stops the generator when the time is over or that level is reached.
+  before: Quick charge didn't start the generator.
+  who: Off-grid users with a generator.
+  registers:
+  - HR 233
+  - HR 234
+  - HR 195
+  - HR 197
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0801c458 -> 080635f4. New image run: starts off grid at 50 % SOC, not on grid, and stops after the time is over with a delay of 6000 rounds.
+    The old image was read: it doesn''t use HR 234 there.'
+  open: With micro-grid on (HR 110 b2) it also starts on grid; this was only read.
+- at: 0x2A
+  cpu: arm
+  area: parallel
+  what: 'Units in parallel share many more settings: the grid limits and times (HR 25-53, HR 63), the new per-window charge and discharge settings, the
+    smart load schedule and HR 336.'
+  before: These had to be set on each unit.
+  who: Owners and installers with parallel units.
+  registers:
+  - HR 25-53
+  - HR 63
+  - HR 275-280
+  - HR 336
+  - HR 337-352
+  - HR 370-375
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 0805423c -> 08014ac4 (sender, 18 more message numbers, up to 0x36) and 08056bb0 -> 08018828 (receiver).
+  open: Units with an older version don't send or know these messages. The grid limits, HR 63 and HR 336 are sent when they change, not in the full resend
+    at the start.
+- at: 0x2A
+  cpu: arm
+  area: screen
+  what: Settings are checked against each other more strictly, on the screen and over Modbus. A forced discharge stop can't be below the off-grid cut-off
+    and the other way round, the AC couple start must be below the system charge limit, and "PV without battery" (HR 110 b0) is refused while a battery
+    type is set. Choosing a battery type now switches "PV without battery" off.
+  before: Most of these combinations were accepted.
+  who: 'Installers: a value that was fine before can be refused now. Change the limits in the right order.'
+  registers:
+  - HR 83
+  - HR 100
+  - HR 125
+  - HR 202
+  - HR 220
+  - HR 222
+  - HR 227
+  - HR 228
+  - HR 110 b0
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08038118 -> 0805859c (screen, read only), 08044440 -> 08048d10 (Modbus). Both images run with pairs of writes: HR 125 = 10 then HR 83, HR 83
+    = 5 then HR 125, HR 202 = 45.0 V then HR 100, HR 227 = 60 then HR 220, HR 228 = 50.0 V then HR 222, HR 110 b0 with a lithium battery.'
+- at: 0x2A
+  cpu: arm
+  area: grid
+  what: A change of the nominal grid voltage (HR 90) no longer rescales the grid voltage limits and their related settings when HR 205 = 1. The limits stay
+    as the grid standard set them.
+  before: With HR 205 = 1 and a voltage other than 208 V, writing HR 90 (or receiving it from the DSP) set HR 25-41, HR 55-58, HR 181, HR 182 and HR 185
+    in proportion.
+  who: 'Units with HR 205 = 1 that are run at a voltage other than 208 V: check the grid limits after such a change.'
+  registers:
+  - HR 90
+  - HR 205
+  - HR 25-41
+  - HR 55-58
+  - HR 181
+  - HR 182
+  - HR 185
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '080501cc -> 08010bf8 and 08044440 -> 08048d10. Both images run with HR 205 = 1 set in RAM and HR 90 = 240 written: old changes HR 25 from 192.0
+    to 220.0 V, HR 29 from 184.0 to 211.1 V and others; new changes none of the limits. The path from the DSP was read only.'
+- at: 0x2A
+  cpu: arm
+  area: other
+  what: 'Writing 1 to HR 263 starts a guided self-test of the inverter: battery, grid, PV, PV charge, AC charge, feed-in, off-grid, AC couple, smart load
+    and generator, one step each. HR 263 = 1-10 then selects the step whose result IR 1000-1026 show; 0 ends the test.'
+  before: HR 263 accepted a write and did nothing; IR 1000 and up were refused.
+  who: Installers and service tools. The test switches relays and power, so a stray write to HR 263 is no longer harmless.
+  registers:
+  - HR 263
+  - IR 1000-1026
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 'New 0806ad34, called from 0806cf0c; 08047770, 0806d170, 080635f4, 08012724, 08010bf8. New image: the first five steps run without a grid or
+    battery, page choice and accepted values (0-11) run. The effect on relays and power and on the generator was read, not run.'
+  open: The PV step fails when the PV voltage is above HR 260. DSP 0x2B has ten test steps that probably belong to this; the link between the two was not
+    traced.
+- at: 0x2A
+  cpu: arm
+  area: battery
+  what: 'The App smooths the battery''s permissions to charge and discharge: if one switches on and off more than 2 times in a short time, the App holds
+    it off for up to 600 rounds of its check. IR 175, the control and the DSP get the smoothed permission.'
+  before: Every change went straight to the control and the DSP.
+  who: 'Systems whose battery toggles its charge or discharge permission, for example near full or empty: fewer on/off cycles, but charge or discharge can
+    stay off after the battery allows it again.'
+  registers:
+  - IR 175
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'New 0806cbc4, called from the main loop 0806cf0c; result used by 08012724, 08060070, 0805eb84, 0805f30c, 080635f4. Run with a toggling discharge
+    permission: held off from the third change on, let through 591 rounds after the last one. Its users were read.'
+  open: The length of one round in seconds.
+- at: 0x2A
+  cpu: arm
+  area: pv
+  what: AC coupling on grid follows the start and end SOC or voltage (HR 220-223) on non-US units with grid rule 0 or 1 (HR 0 b0-4).
+  before: On grid it depended only on the feed-in settings; the SOC and voltage limits counted only off grid.
+  who: 'Non-US owners with an AC-coupled PV inverter: it can now be switched off on grid when the battery is full.'
+  registers:
+  - HR 220
+  - HR 221
+  - HR 222
+  - HR 223
+  - HR 0 b0-4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08019aac -> 08060aa0. Both images run on grid with HR 220 = 40 and HR 221 = 80: old stays on, new goes off at 80 % and on again at 40 % for
+    rules 0 and 1; no change for rule 2. The US and voltage paths were read.'
+- at: 0x2A
+  cpu: arm
+  area: grid
+  what: 'A meter can now be used for monitoring only while a CT stays in charge of the grid power: choose the CT (HR 1 b0 = 1) and set HR 335 b0-3 to 3.'
+  before: With the CT chosen the meter wasn't used; with the meter chosen it always took part in the control.
+  who: Installers who add a second meter for monitoring.
+  registers:
+  - HR 335 b0-3
+  - HR 1 b0
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '0803cc5c -> 0807a2c8, 08078c96, 08079dbc. Both images run: HR 335 = 3 is refused by 0x27 and stored by 0x2A. HR 355 reads the same value.'
+  open: The other values of HR 335 b0-3.
+- at: 0x2A
+  cpu: arm
+  area: modbus
+  what: 'New registers tell why something runs or stops. IR 231 low byte: why the generator started (1 by hand, 2 quick charge, 3 discharge blocked by the
+    DSP, 4 the App''s own battery limits, 5 battery empty, 6 below the start level, 7 the battery asks for charge); high byte: why it stopped. IR 176: forced
+    discharge (1 outside a window, 2 inside, 3-7 blocked). IR 184: on-grid discharge floor reached (1 or 5) or released (2 or 6).'
+  before: IR 231 read 0, and the reasons were not reported.
+  who: Modbus clients.
+  registers:
+  - IR 231
+  - IR 176
+  - IR 184
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 080635f4, 0805e398, 0805c54e, 0805c61c -> 0806d170. Generator start codes 2 and 4 and stop codes 2 and 6 seen in a run; the rest was read.
+  open: The stop codes.
+- at: 0x2A
+  cpu: arm
+  area: modbus
+  what: 'The total import and export energy of an external meter is reported: IR 252/253 export and IR 254/255 import (32 bits each). They are 0 when the
+    CT is chosen and the meter is not set to monitoring.'
+  before: Only the meter's power and voltages were read.
+  who: Users with an external meter; Modbus clients.
+  registers:
+  - IR 252
+  - IR 253
+  - IR 254
+  - IR 255
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0803b7a2 -> 08078c96, 0803cc5c -> 0807a2c8: meter registers 0x48 and 0x4a, raw unit 0.1 kWh. New image run with a made-up meter answer: the
+    totals are kept when the meter controls the grid power (HR 1 b0 = 0) or is for monitoring (HR 335 b0-3 = 3), and are 0 with the CT alone. The old table
+    without these registers was read.'
+  open: Import and export are named from the usual register map of this meter type.
+- at: 0x2A
+  cpu: arm
+  area: battery
+  what: 'HR 252 (busbar rating for a GridBOSS, in A) keeps its value across a restart if it is 50 or more. Units with code 4 in HR 19 b9-12 get their own
+    preset at a factory reset: HR 100 and HR 169 50.0 V, HR 105 and HR 125 20 %, HR 252 240.'
+  before: At every start HR 252 went back to 5000, except on units with code 4.
+  who: GridBOSS systems with a smaller busbar; units with code 4 after a factory reset.
+  registers:
+  - HR 252
+  - HR 19 b9-12
+  - HR 100
+  - HR 169
+  - HR 105
+  - HR 125
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '08027f04 -> 0801ed18, 08028cbc -> 0801febc, 08026724 -> 0801d4cc. The start check run in both images with HR 252 = 1234: old 5000, new 1234.
+    The preset was read.'
+  open: Code 4 is probably the EG4-branded unit; that is a conclusion, not proved.
+- at: 0x2A
+  cpu: arm
+  area: grid
+  what: When the DSP ends peak shaving, the App clears the second power value (HR 232) together with the first (HR 206).
+  before: Only HR 206 was cleared.
+  who: Users of peak shaving with two periods.
+  registers:
+  - HR 206
+  - HR 232
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 080501cc -> 08010bf8.
+- at: 0x2A
+  cpu: arm
+  area: modbus
+  what: 'The arc board''s data can be read and set over Modbus: HR 1000 type, 1001 status, 1002-1003 version, 1004-1017 its 14 parameters, 1018 a measured
+    value, 1020 the number of arc events in a day that triggers a recording. On type 2 boards a recorded waveform is read with function 0x14. IR 240 b0-2
+    shows the recording state.'
+  before: None of this existed; function 0x14 was not accepted.
+  who: Modbus clients and service tools.
+  registers:
+  - HR 1000
+  - HR 1001
+  - HR 1002
+  - HR 1003
+  - HR 1004-1017
+  - HR 1018
+  - HR 1020
+  - IR 240
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08041cfc, 08041ca0, 08043910, 0806f440, 0804739c, 08047cb8, 08043e04, 08046818. The USART send code was changed for replies of this length.
+  open: The meaning of the 14 parameters.
+- at: 0x2A
+  cpu: arm
+  area: update
+  what: The inverter can update the firmware of a PV arc board of type 2 (HR 1000 = 2). The screen shows the progress.
+  before: Only App, DSP and battery images could be sent.
+  who: Installers who update a unit with an arc board.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08040b00 -> 08044eb4, 0805af70 -> 0802220c, 08042418, 080429cc, 080359e2 -> 08055c6c, 08036d3c -> 08057020.
+- at: 0x2A
+  cpu: arm
+  area: modbus
+  what: 'Reads in more ranges are answered (HR 1000-1050, HR 1100-1199, IR 1000-1049), and reads outside the known ranges give an error: HR 724-999, 1051-1099,
+    1200-4999 and from 5039 up, IR 500-999, 1050-4999 and from 5127 up.'
+  before: HR 850-4999 and from 5040 up, and IR 500-4999 and from 5127 up, were refused.
+  who: Modbus clients that scan registers.
+  registers:
+  - HR 1000-1050
+  - HR 1100-1199
+  - IR 1000-1049
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08042c58 -> 0804739c, 08042f80 -> 08047770.
+  open: The limits were read from the code, not tried one by one.
+- at: 0x2A
+  cpu: arm
+  area: modbus
+  what: 'The status word of a screen file update (IR 149) has a new layout: b5 no answer, b6-10 failed, b11-13 the stage, b14 busy. The inverter also tries
+    up to 16 times to start such an update.'
+  before: Failed was b5-9, busy was b13, and there was no stage.
+  who: Update tools that read IR 149.
+  registers:
+  - IR 149
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 080367f8 -> 08056ab4, 0803a840 -> 0805aec8, 08036368 -> 080565d8.
+- at: 0x2A
+  cpu: arm
+  area: modbus
+  what: HR 231 is now a read-only copy of the nominal grid voltage (HR 90); writes have no effect.
+  before: It read 0 by default and kept many written values.
+  who: Modbus clients.
+  registers:
+  - HR 231
+  - HR 90
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 08044440 -> 08048d10, 0805e73c -> 0806f440. Writes tried on both images; HR 231 follows HR 90 only in the new one.
+- at: 0x2A
+  cpu: arm
+  area: modbus
+  what: The high byte of HR 20 tells 2 or 3, by a hardware marking; a write must still be 0-7 in the low byte.
+  before: HR 20 read 0-7.
+  who: Modbus clients that compare the whole of HR 20.
+  registers:
+  - HR 20 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0805e73c -> 0806f440. Both images run: HR 20 reads 0 in 0x27 and 768 in 0x2A.'
+  open: Probably the number of PV inputs.
+- at: 0x2A
+  cpu: arm
+  area: battery
+  what: If the battery's SOC or its voltage is not known, the App allows both charge and discharge, as without battery data.
+  before: It did so only when both were unknown.
+  who: Lithium batteries that send only part of their data.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08015a1c -> 0805ca00.
+  open: That the two marks mean "not known" is read, not proved.
+- at: 0x2A
+  cpu: arm
+  area: other
+  what: 'Four new power ratings: codes 12 (10.0 kW), 13 (12.0 kW charge, 9.6 kW discharge), 14 (6.0 kW) and 15 (12.0 kW), with their own presets, fan control
+    and grid-data nameplate. A code of 8 or more is accepted only on hardware with the right marking.'
+  before: These codes were not known.
+  who: New models. On existing units a wrong rating code is refused.
+  registers:
+  - HR 0 b5-7
+  - HR 1 b8
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08025b7c -> 0801c77c, new 0801c176, 080357f4 -> 08055a10, 0801d3b8 -> 0806495c, 0801ec68 -> 08066224, 08020970 -> 0806816c.
+  open: Which sold models these are. DSP 0x2B knows the codes too, but with slightly other numbers (10.5 kW and 13 kW for 12 and 15).
+- at: 0x2A
+  cpu: arm
+  area: other
+  what: The App reports version 0x2A.
+  before: 0x27.
+  who: Everyone.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Both images run: HR 9 = 10752 (0x2A00) against 9984 (0x2700); also in the screen frame 08054a14.'

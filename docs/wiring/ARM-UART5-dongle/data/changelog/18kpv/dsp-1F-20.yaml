@@ -1,0 +1,251 @@
+# lux1125_FAAB-xx1F_Para075_20250110 -> lux1166_FAAB-xx20_Para075_20250225_V5: 202 differences judged. Fields: docs/82.
+- at: 0x20
+  cpu: dsp
+  area: protection
+  what: The limit of the internal bus voltage for E019 (bus over-voltage) now comes from HR 260 and can be 550 to 594 V. The fault clears 5 V
+    below the limit. Any other value, 595 included, gives 595 V.
+  before: The limit was fixed at 595 V.
+  who: 'Everyone with App and DSP at 0x20 or later: the App sends 550 V after the update, so the limit falls by 45 V unless HR 260 is raised.
+    It can matter with long PV strings. With an App older than 0x20 no value arrives and the limit stays 595 V.'
+  registers:
+  - HR 260
+  - IR 60-61 b19
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Settings block 981df, 9ac70 -> 99291, 9be6d, read. The over-voltage check of 0x20 (82b91) was run at both limits and raised E019 at
+    550.0 and 595.4 V; both clear 5 V lower.
+  open: The case of an older App follows from the rule for other values and was not run.
+- at: 0x20
+  cpu: dsp
+  area: pv
+  what: PV that is too low or too high (E021) is recognised after about 0.4 s. After a first loss of PV the unit tries again at once, after a
+    second one soon after it waits up to 25 s, and after more of them up to 250 s. After about 4 minutes without a new loss the wait is gone.
+  before: It took about 1.7 s, and there was no growing wait.
+  who: Everyone with PV. At dawn, at dusk and with weak sun the unit tries less often to start PV, so the output is disturbed less.
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '1F: 8ff6d -> 20: 90273. Both versions were run with repeated PV losses of 60 cycles: 1F did not react, 0x20 reacted after 25 cycles
+    and waited 26, then 1366, then more than 2000 cycles.'
+  open: The times are counted in mains cycles and assume 60 Hz.
+- at: 0x20
+  cpu: dsp
+  area: generator
+  what: With a GridBOSS, a generator or AC-coupled PV can now stay on the port of the inverter itself, when HR 226 bit 11 is on. The inverter
+    then works its own port relays, uses its own measured port power and synchronises to that port.
+  before: With a GridBOSS the inverter always left the generator and AC-couple port to the GridBOSS.
+  who: Systems with a GridBOSS where HR 226 bit 11 is set. App and DSP must both be 0x20 or later; the App keeps the bit only if bit 10 is on
+    too. With the bit off the old way stays.
+  registers:
+  - HR 226 b10
+  - HR 226 b11
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '1F: 8468e, 84b26, 84ce2, 850a6, 8805d, 8d83b, 8db71, 8e0d5, 9421f, 91360, 9315e, 981df, 9d358, 9d4b9 -> 20: 846e6, 84b88, 84e02,
+    851f9, 8805d, 8d8d0, 8dc14, 8e26a, 91b69, 94098, 95e76, 99291, 9db51, 9ddde, co-processor code 865c8-86b20. Read in both versions, not run.'
+  open: Read, not run. How the wiring must look was not seen.
+- at: 0x20
+  cpu: dsp
+  area: battery
+  what: A limit on the charge power left over from off-grid operation no longer reduces charging afterwards.
+  before: The last off-grid value stayed in force after the change back.
+  who: Owners who charge right after an outage.
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '1F: 909e8 -> 20: 90ce7. Read in both versions, not run.'
+  open: How long the old value could last was not checked.
+- at: 0x20
+  cpu: dsp
+  area: parallel
+  what: A missing or silent GridBOSS is now always noticed, so warning W030 also comes when the grid is not accepted.
+  before: The counters that lead to the warning ran only when the grid was accepted or a certain link flag was set.
+  who: Systems with a GridBOSS, for example during an outage.
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: '1F: 91bb9 -> 20: 948f8. Read in both versions, not run.'
+- at: 0x20
+  cpu: dsp
+  area: grid
+  what: The internal DC bus can run at a lower voltage. It follows the peak of the mains plus 30 V, and may now go down to 370 V.
+  before: The lowest target was 400 V, which applied to every mains voltage below about 261 V.
+  who: All units on a grid below about 261 V, so practically every 240 V and 208 V service. It can lower switching losses.
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: '1F: 8f456 -> 20: 8f605. Read in both versions, not run.'
+  open: The effect on efficiency is an assumption.
+- at: 0x20
+  cpu: dsp
+  area: modbus
+  what: 'IR 148 now tells why the grid relay is open (low byte: 1 to 6) and why the grid is refused (high byte: 1 to 12). IR 146 counts how often
+    the sensed relay state changed. The DSP reports version 0x20 and build number 5 (low byte of IR 147).'
+  before: IR 146 and IR 148 carried an internal control word and numbers of start steps that were stuck. The version was 0x1F with build number
+    4.
+  who: Anyone who looks for the cause of "no grid connection". App 0x20 or later is needed to read IR 148.
+  registers:
+  - IR 148
+  - IR 146
+  - IR 147 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '1F: 98df5, 93bb2, 9d358 -> 20: 99f46, 914c6, 9db51. Read in both versions, not run.'
+  open: 'Reasons 1 to 4 of the relay byte are: operating state, grid refused, GridBOSS, parallel fault. 5 and 6 were not named.'
+- at: 0x20
+  cpu: dsp
+  area: battery
+  what: 'A new start sequence for waking an empty battery with PV: the battery side of the converter is first raised to a set voltage and held
+    there, and only then does charging start.'
+  before: With the wake-up flag set, the PV charge states used the same start steps as for a normal battery.
+  who: Owners whose battery has shut down and must be woken up from PV.
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: '1F: 8f5d7, 8f6d9, 8393c, 9421f, 9532c, 9544f -> 20: 8f790, 8f94d, 8393c, 91b69, 92cfa, 92e1d. Read in both versions, not run.'
+  open: Whether waking now works better was not tested.
+- at: 0x20
+  cpu: dsp
+  area: off-grid
+  what: The off-grid power per leg (IR 129 and IR 130) is zero again while the unit is on the grid.
+  before: In 1F the last off-grid values stayed in these registers after the change to the grid.
+  who: Anyone who reads these registers. Units with a power board of revision 3 still keep the old values.
+  registers:
+  - IR 129
+  - IR 130
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '8805d -> 8805d (882e6). Run in both versions with stored values: 1F kept them, 0x20 gave zero. The exception for revision 3 was read,
+    not run.'
+- at: 0x20
+  cpu: dsp
+  area: grid
+  what: When the inverter leaves a state in which it answers to the grid frequency, or that function is switched off, the marks for the direction
+    of the answer are cleared too.
+  before: They could stay set, and the PV, charge and voltage control read them, as if the frequency were still off.
+  who: Units with a grid rule that uses frequency support, after a change in the middle of a frequency event.
+  notes: partly
+  proof: emulated
+  confidence: medium
+  evidence: '8cfa7 -> 8d036. Run in both versions with a flag left over, in two states and with the function off: 1F kept it, 0x20 cleared it.'
+  open: How often a flag was really left over is unknown; other parts of the code clear them too.
+- at: 0x20
+  cpu: dsp
+  area: pv
+  what: The 13 kW model allows 26 A on PV input 1, and on input 2 in the version with two inputs. Its version text has the letter F.
+  before: The limit was 25 A and the letter E.
+  who: Owners of the 13 kW model. All other models keep their ratings.
+  registers:
+  - HR 0 b5-7
+  - HR 1 b8
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Rating index 9. 1F: 99ab1 -> 20: 9abf3. The rating function of both versions was run for every rating index; only this one differs.'
+- at: 0x20
+  cpu: dsp
+  area: parallel
+  what: In a parallel group the common relay flag of the generator port is now set only when every unit reports it.
+  before: One unit was enough to set the flag for the group.
+  who: Parallel systems with a generator or AC-couple PV.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '1F: 92795 -> 20: 954b4. Read in both versions, not run.'
+  open: The relay was not traced in every configuration.
+- at: 0x20
+  cpu: dsp
+  area: battery
+  what: The discharge current command is limited to half of the peak rating while the inverter stage is not running.
+  before: The computed command went to the control loop without this limit.
+  who: Probably only moments of starting or changing over; it protects the battery converter.
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: '1F: 850a6, 9083e and co-processor code -> 20: 851f9, 90b3f and co-processor code 875d4. Read in both versions, not run.'
+- at: 0x20
+  cpu: dsp
+  area: battery
+  what: The lowest target of the battery-side bus is now 240 V, and the start ramp of the battery converter ends a little earlier. DSP 0x21 takes
+    the ramp back.
+  before: The lowest target was 100 V and the ramp ended at 330.
+  who: Units whose battery is below about 42 V, for example when it is empty. With a normal battery the target is above 240 V anyway.
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: '1F: 8f456, 8f2c1, 8f7a0, 8fa2f, 8fb1f, 9bbc8 -> 20: 8f605, 8f469, 8faa6, 8fd35, 8fe25, 9cdc7. Read in both versions, not run.'
+- at: 0x20
+  cpu: dsp
+  area: off-grid
+  what: The voltage control in off-grid operation was retuned, and so was the balancing of the two halves of the internal bus.
+  before: The damping acted in another control loop, and the balancing was 15 times stronger with the same limit.
+  who: Off-grid users. It may reduce flicker; the effect at the output needs a measurement.
+  notes: partly
+  proof: static
+  confidence: low
+  evidence: 'Co-processor code 1F: 857da-8598c -> 20: 85902-85ab4; 1F: 9bf85 -> 20: 9d184. Read in both versions, not run.'
+- at: 0x20
+  cpu: dsp
+  area: generator
+  what: On power boards up to revision 1 the App can now order the relay of the generator port in the low-battery load mode (HR 233 bits 4-7 =
+    2).
+  before: The DSP always worked the flag out itself.
+  who: Units with an older power board in that mode, with HR 226 bit 11 off.
+  registers:
+  - HR 233 b4-7
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: '1F: 981df, 8db71 -> 20: 99291, 8dc14. Read in both versions, not run.'
+  open: Read, not run; the relay itself was not traced.
+- at: 0x20
+  cpu: dsp
+  area: other
+  what: Support for power boards with a revision above 3. The generator port current has its own, larger scale there, the measured port and service
+    values are used directly, and the extra relay output of these boards gets a defined start state and works the other way round (high connects).
+  before: Only revision 3 was handled in several of these places, so a newer board used the scale and measuring paths of the oldest boards. A
+    low output connected the extra relay.
+  who: Units with a newer power board. Other boards see no change.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '1F: 99ab1, 8805d, 8dc3a, 9ac70, 9d358 -> 20: 9abf3, 8805d, 8ddcf, 9be6d, 9db51. Read in both versions, not run.'
+  open: Which production units have such a board is unknown.
+- at: 0x20
+  cpu: dsp
+  area: grid
+  what: The start on the grid has more checks. The step that connects the unit now also waits for one more hardware input, and that relay output
+    is released only after the DC relay sequence has finished.
+  before: The step ended as soon as the DC relays were done, and the output did not wait for them.
+  who: All units when they connect to the grid or a generator. It should not be noticeable in normal use.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: '1F: 8f4e6, 961cd -> 20: 8f695, 93b9b (GPIO79). Read in both versions, not run.'
+  open: What GPIO79 switches was not traced.
+- at: 0x20
+  cpu: dsp
+  area: modbus
+  what: The record of over-current trip inputs now holds the inputs of the latest trip.
+  before: The inputs were not stored at the moment of a cycle-by-cycle over-current trip.
+  who: Service, when reading the DSP error details.
+  registers:
+  - IR 6 b2-4
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '1F: 850a6 -> 20: 851f9. Read in both versions, not run.'
+- at: 0x20
+  cpu: dsp
+  area: other
+  what: The service console has a new command, QQ, which sends about all measurements as one binary block with a checksum.
+  before: The console only had its text pages.
+  who: Service staff at the serial port of the DSP. Not reachable over Modbus.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '1F: 9809b -> 20: 99148, 980a4. Read in both versions, not run.'

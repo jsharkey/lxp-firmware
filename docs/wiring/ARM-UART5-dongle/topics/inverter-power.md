@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 19; 6000XP HR 63; XR 60 HR 63.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 18kPV IR 19, HR 63; 6000XP HR 63; XR 60 HR 63.
 
 **Also on this subject:**
 

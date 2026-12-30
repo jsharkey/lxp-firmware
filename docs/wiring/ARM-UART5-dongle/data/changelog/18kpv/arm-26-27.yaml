@@ -1,0 +1,245 @@
+# lux1356_FAAB-26xx_20251229_App -> lux1398_FAAB-27xx_20260330_App: 109 differences judged. Fields: docs/82.
+- at: 0x27
+  cpu: arm
+  area: pv
+  what: The App no longer talks to the PV arc-fault board, even with arc-fault detection on (HR 179 b12). It does so only during the maker's test (HR 170
+    b5) on US units. Nothing in App 0x27 or DSP 0x27 was found that takes over. App 0x2A talks to the board again.
+  before: On 0x25 and 0x26 it polled the board on US units with detection on, but an arc raised no warning or fault there either. Only a silent board showed,
+    in IR 6 b7.
+  who: 'US units with arc-fault detection on: the switch does nothing in this version, and a missing or dead board isn''t noticed. No arc alarm is lost,
+    because 0x25 and 0x26 gave none. Don''t rely on the inverter for arc protection here.'
+  registers:
+  - HR 179 b12
+  - HR 179 b2
+  - HR 180
+  - IR 6 b7
+  - IR 152
+  - HR 170 b5
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x08014ce0 in both, run for 40 s: with HR 179 b12 on, 80 polls and IR 6 b7 set on old, neither on new; with the test bit set in memory a US
+    unit polls on both. A made-up board with arc values above HR 180, run on 0x25-0x27 (on 0x27 with the test bit set): IR 6 and IR 60-63 don''t change,
+    and nothing reads the App''s arc marks. DSP 0x26, 0x27 and 0x2B: HR 179 b12 arrives but no code tests it, and the DSP sets no warning bit 0-11 (read).'
+  open: Whether an arc board switches something off by itself can't be seen in the App or the DSP. That the DSP looks for arcs under another name wasn't
+    found, which is not proof.
+- at: 0x27
+  cpu: arm
+  area: grid
+  what: On non-US units the numbers in HR 203 moved, so the same number can load another standard. 7 became 27 and 10 became 26; 7 and 10 are refused. The
+    60 Hz sets that were 27-36 are now 28-37.
+  before: 7 and 10 were accepted, but 10 loaded the settings of number 11. 26 was a 60 Hz set that no number selects now, and 27 was the 60 Hz version of
+    7.
+  who: 'Clients and installers that write HR 203 on non-US units: 26 and 27 were 60 Hz sets and are 50 Hz sets now.'
+  registers:
+  - HR 203
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x08043160 -> 0x08043468, 0x080440e8 -> 0x08044440, screen 0x08038118. All numbers 0-44 run on both: old 7 and new 27 load the same values;
+    old 10 loads those of 11; new 26 loads its own; old 27-36 equal new 28-37 (HR 27, the lower frequency limit, is 57.53 Hz for 27 on old and 47.53 Hz
+    on new).'
+- at: 0x27
+  cpu: arm
+  area: battery
+  what: When the App first estimates the charge level from the battery voltage, a very low voltage now gives 1 %. After a start it also waits until the
+    battery voltage is known.
+  before: A negative result overflowed, so a nearly empty battery could start at up to 100 %.
+  who: 'Batteries whose charge level comes from the voltage, at the start and at rest: below about 47.4 V (type 30), 50.6 V (type 31) or 38.8 V (others).'
+  registers:
+  - IR 5
+  - HR 0 b10-14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x08015a2c -> 0x08015a1c, both images run from 38 to 58 V at rest: lead-acid at 38.0 V 100 % -> 1 %, type 30 at 47.0 V 100 % -> 1 %, type 31
+    at 50.0 V 100 % -> 1 %.'
+  open: The estimates used while the battery charges or discharges still have the overflow (read).
+- at: 0x27
+  cpu: arm
+  area: battery
+  what: After a start, the charge level from the BMS counts as known as soon as the level or the permission to charge or discharge isn't 0 (lithium types
+    below 30). Rules that use the charge level then apply at once.
+  before: Both had to be other than 0. A battery at 0 %, or one that forbade both charge and discharge, was treated as 'level not known yet', and those
+    rules were held back.
+  who: Units that start with an empty lithium battery, or with one whose BMS blocks it.
+  registers:
+  - IR 5
+  - HR 0 b10-14
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '0x08015a2c -> 0x08015a1c, both images run: level 0 with permission, and level 5 without, are accepted on new only. The rules that wait for
+    it (0x080175d8, 0x08018f58 in the new version) were read.'
+- at: 0x27
+  cpu: arm
+  area: grid
+  what: US units have a new grid standard, HR 203 = 7 (New England). Compared with Puerto Rico (5) and Kauai (6) it connects after 20 s instead of 300 s
+    and has shorter voltage and frequency trip times. Volt-watt is off.
+  before: A write of 7 was refused.
+  who: Installers in that area; the screen accepts it too.
+  registers:
+  - HR 203
+  - HR 0 b0-4
+  - HR 23
+  - HR 24
+  - HR 31
+  - HR 32
+  - HR 35
+  - HR 39
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x080255da -> 0x080255fe, 0x0802688c -> 0x080268cc, tables from 0x0802a938. HR 203 written on both images: 7 is refused on old; on new it loads
+    HR 23 and 24 = 20, HR 31 = 300, HR 32 = 200, HR 35 and 39 = 110 (standard 5: 300, 2100, 1300, 200). HR 0 takes code 6 on new only.'
+  open: The name isn't in the App. The unit of the trip times wasn't settled here.
+- at: 0x27
+  cpu: arm
+  area: grid
+  what: On US units with code 4 in HR 19 b9-12, choosing Hawaii (HR 203 = 1) now turns on derating by over-frequency (HR 21 b1), and choosing Puerto Rico
+    (5) turns on volt-watt (HR 179 b4).
+  before: Both were turned off with these standards.
+  who: Installers of those units when they choose the standard.
+  registers:
+  - HR 203
+  - HR 21 b1
+  - HR 179 b4
+  - HR 19 b9-12
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x0802688c -> 0x080268cc. Run on both with code 4: HR 21 b1 for standard 1 and HR 179 b4 for standard 5 are set on new only.'
+  open: Code 4 is probably the EG4-branded unit; that is a conclusion, not proved.
+- at: 0x27
+  cpu: arm
+  area: update
+  what: 'The meter port (RS485), when no meter is on it, works as a full Modbus port: it can receive firmware updates, takes messages up to 800 bytes, and
+    copes better with other traffic on the line. Only one port can run an update at a time.'
+  before: That port took reads and settings writes, up to 150 bytes, but no update.
+  who: Installers and gateways connected to that port.
+  registers:
+  - HR 1 b0
+  - HR 120 b4-5
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: 0x0802a5dc -> 0x0803cc5c, 0x0803fa78, 0x08040a84 -> 0x08040b00, 0x08041ed8 -> 0x08041fe8, buffers 0x080104a2 and 0x08028ebc -> 0x08029094. Read,
+    not run.
+- at: 0x27
+  cpu: arm
+  area: grid
+  what: The meter communication warning (IR 62 b3) goes away when the unit is set from a meter to CT.
+  before: Once raised, it stayed after the change until a restart.
+  who: Owners who switch from a meter to CT clamps, for example because the meter failed.
+  registers:
+  - IR 62 b3
+  - HR 1 b0
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x0802a5dc -> 0x0803cc5c, both images run: warning set, then CT for 20 s: still set on old, clear on new.'
+- at: 0x27
+  cpu: arm
+  area: parallel
+  what: A unit that gets the battery data from another unit in parallel no longer gives the DSP a permission of its own to charge and discharge. DSP 0x27
+    then takes the master's permission alone.
+  before: It sent its own permission, which could be out of date.
+  who: Parallel systems that share one battery. With an older DSP on such a unit the permission of the master still counts, as its own is off.
+  notes: partly
+  proof: emulated
+  confidence: medium
+  evidence: '0x08015a2c -> 0x08015a1c, both images run: byte 26 of DSP settings block 5 is 3 on old and 0 on new. IR 80, which shows the shared value, doesn''t
+    change. The DSP''s side is in its entry on the shared battery.'
+- at: 0x27
+  cpu: arm
+  area: modbus
+  what: 'New setting HR 336, 1-1000, default 1000: how fast the grid output and the battery discharge may rise after a jump. 1000 goes from zero to rated
+    power in about 1 s, 100 takes about 10 s.'
+  before: HR 336 was refused.
+  who: Owners with soft start on (HR 21 b6). It needs DSP 0x27 or later; an older DSP ignores it.
+  registers:
+  - HR 336
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Defaults 0x08025f58 -> 0x08025f80, start check 0x08027d74 -> 0x08027f04, DSP frame 0x08051850 -> 0x08051eb0. Run: 0 and 1001 refused, 1-1000
+    stored and sent as bytes 35-36 of settings block 6.'
+- at: 0x27
+  cpu: arm
+  area: modbus
+  what: HR 275-280 accept writes but still read 0 and do nothing. IR 233-239 read a fixed 0.
+  before: Writes were refused; IR 233-239 read leftover bytes.
+  who: 'Clients: an OK for HR 275-280 doesn''t mean that anything was set. They get their meaning in 0x2A.'
+  registers:
+  - IR 233-239
+  - HR 275-280
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0x0805bef0 -> 0x0805c61c, 0x0805dfd4 -> 0x0805e73c, 0x080440e8 -> 0x08044440. Reads and writes run on both images.
+- at: 0x27
+  cpu: arm
+  area: battery
+  what: The App keeps the battery's CAN protocol in place while it updates the firmware of a battery with brand code 6 (HR 0 b10-14), and starts its retry
+    counter fresh for each update.
+  before: A silent bus could switch the protocol during an update, and old retries counted.
+  who: Someone who updates such a battery through the inverter.
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x0806b68c -> 0x0802f268. Read.
+- at: 0x27
+  cpu: arm
+  area: screen
+  what: 'The phase letters on the screen''s parallel page now depend on the unit type: pairs of A, B and C (such as A/B) for US units with code 4 in HR
+    19 b9-12, else R, S, T.'
+  before: 'On US units they depended on the grid type: pairs for HR 205 = 1, R, S, T for 0, 2 and 3.'
+  who: Installers of three-phase systems.
+  registers:
+  - HR 19 b9-12
+  - HR 205
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0x0803205a, run on both over US and non-US, unit code, HR 205 and phase order.
+  open: Code 4 is probably the EG4-branded unit; that is a conclusion, not proved.
+- at: 0x27
+  cpu: arm
+  area: modbus
+  what: Reading HR 224 (screen version) while the version is unknown makes the App ask the screen for it.
+  before: It just read 0.
+  who: 'Clients that read HR 224 just after a start: a later read gives the version.'
+  registers:
+  - HR 224
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x0805dfd4 -> 0x0805e73c, 0x08036d4c -> 0x08036d3c. That the read sets the request was run; that the screen is asked was read.
+- at: 0x27
+  cpu: arm
+  area: other
+  what: 'New diagnostic channel to the DSP: HR 1100-1115 and the Modbus function 7 pass short service commands to the DSP''s console and read back its answer.'
+  before: None of this existed.
+  who: The maker's tools; an owner has no use for it. It needs DSP 0x27 or later.
+  registers:
+  - HR 1100-1115
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 0x08068454, 0x08067b30-0x0806873c, 0x080430a0, link frames 0x0804fc10 -> 0x080501cc and 0x08051850 -> 0x08051eb0. Writes, their limits and the
+    key run on the new image, and refused on the old. The way through the DSP link was read. HR 1114 sends commands 1-3; command 4, which sets a value,
+    needs a key in HR 1115. The answering side is the DSP (docs/75).
+- at: 0x27
+  cpu: arm
+  area: modbus
+  what: The App version is 0x27, in HR 9 and on the screen.
+  before: 0x26.
+  who: Everyone.
+  registers:
+  - HR 9 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0x0805dfd4 -> 0x0805e73c, 0x08034800 -> 0x080347f0; HR 9 read on both images.

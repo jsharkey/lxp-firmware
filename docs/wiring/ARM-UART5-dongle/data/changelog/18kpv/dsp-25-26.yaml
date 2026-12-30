@@ -1,0 +1,360 @@
+# lux1320_FAAB-xx25_Para075_20250925 -> lux1348_FAAB-xx26_Para075_20251229: 338 differences judged. Fields: docs/82.
+- at: 0x26
+  cpu: dsp
+  area: pv
+  what: 'With a GridBOSS and AC couple on, the inverter compares the current of the AC-coupled port with a limit that depends on the model: 56, 72 or 40
+    A. While the current is over the limit, the inverter lowers its own grid output step by step, down to zero if needed.'
+  before: Nothing limited the inverter output for these currents.
+  who: Owners of AC-coupled solar with a GridBOSS, on sunny days
+  registers:
+  - HR 179 b11
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'New 8e725, called from task 3 (8e435 -> 8e898); 8b827/8b8fa -> 8b9d9/8baaf. 8e725 was run: limits for index 6 to 11 and a reduction that grows
+    by 24 W per mains cycle for 1 A over at 240 V. The use of the reduction was read only.'
+  open: Which terminals the two measured currents belong to follows from how they are used. The limits belong to rating index 6 and 9 (56 A), 8, 10 and
+    11 (72 A) and the others (40 A).
+- at: 0x26
+  cpu: dsp
+  area: battery
+  what: 'When the AC-coupled current is at its limit (within 2 A), the inverter sends the excess to the battery: it may switch from export to charging on
+    its own, and the charge power is raised by the excess.'
+  before: Excess of the AC-coupled source had no influence on battery charging.
+  who: Owners of AC-coupled solar with a GridBOSS
+  registers:
+  - HR 179 b11
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8b041 -> 8b184, 8c619 -> 8c806, 92e1b -> 95ddd, 93145 -> 9611a. The flag at 2 A under the limit was seen in a run of 8e725, its use was read
+    only.
+- at: 0x26
+  cpu: dsp
+  area: protection
+  what: If the AC-coupled current stays more than 0.5 A over the limit for 20 s, an inverter that controls the AC-couple relays (HR 226 b11-12 = 1, with
+    a GridBOSS) opens them until the current has been fine for 5 minutes. Off-grid units also warn the other units after 10 s.
+  before: No such cut-off.
+  who: 'Owners of AC-coupled solar with a GridBOSS and HR 226 b11-12 = 1: the coupled source can drop out for some minutes'
+  registers:
+  - HR 179 b11
+  - HR 226 b11-12
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: New 8e725, 9e0da -> 9e85c, 84c9a -> 84d00. The timers were run in 8e725 (500, 1000 and 15000 cycles at 50 Hz); the relay orders were read only.
+  open: What the other units do with the warning.
+- at: 0x26
+  cpu: dsp
+  area: parallel
+  what: If units in a parallel system disagree whether the source is the grid or the generator, a unit on the generator is not allowed to connect, and warning
+    W015 appears after about 40 ms. It clears by itself.
+  before: The disagreement raised fault E028 after 50 checks.
+  who: Parallel systems with a generator, during a changeover
+  registers:
+  - IR 60-61 b28
+  - IR 62-63 b15
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: '98410 -> 98ad1, both run: E028 bit after 50 calls before, only a status bit after 2 calls now. 917b1 -> 94764, 93fe0 -> 97080, 90089 -> 904dd
+    and 96da4 -> 973d9 were read only.'
+- at: 0x26
+  cpu: dsp
+  area: off-grid
+  what: 'The off-grid overload check of the large models now uses their real output: 16, 13, 14 and 15 kW for rating index 8, 9, 10 and 11. The same overload
+    steps now also apply to the battery discharge power, with 12 kW as the base (10 kW for index 9, the rated power for smaller models).'
+  before: These models were judged at 12 kW (10 kW for index 9) of output power, and the battery power was not part of the check.
+  who: 'Owners running off-grid: large models can deliver more from solar before the overload warning, all models can now get the overload from the battery
+    side'
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 91186 -> 915f8, both run for index 6, 8 and 9 with several output and battery powers; ratings read in 9b536
+- at: 0x26
+  cpu: dsp
+  area: parallel
+  what: A three-phase or 208 V two-phase group now goes off-grid only when every phase has a unit that is ready or already running off-grid.
+  before: The phases of the ready units were not checked.
+  who: Three-phase and 208 V parallel systems at the start of an outage
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 98278 -> 9889e, both run for a three-phase group with and without a unit on the third phase
+- at: 0x26
+  cpu: dsp
+  area: off-grid
+  what: Off-grid mode (HR 110 b14) is now switched by a flag that the App works out from its new time windows. The DSP no longer looks at HR 110 b14 itself.
+  before: The DSP read HR 110 b14 itself, so the mode was on all day.
+  who: 'Owners who use off-grid mode. It needs App 0x26 or later: with an older App the mode stays off, whatever HR 110 b14 says. An older DSP with App
+    0x26 ignores the windows.'
+  registers:
+  - HR 110 b14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '8e435 -> 8e898, both run with HR 110 b14 on and off; 99497 -> 99ba2, the new one run with every byte of the settings blocks: only block 5 byte
+    7 bit 7 switches the variant'
+- at: 0x26
+  cpu: dsp
+  area: grid
+  what: After a complete loss of the grid the inverter now also requires voltage and frequency to pass their own reconnect checks (50 good cycles inside
+    the reconnect window) before it counts the grid as good. If the grid comes back clean, the wait is as long as before.
+  before: On a loss of the grid the marks for wrong voltage and wrong frequency were cleared, so only the presence of voltage was checked for 50 cycles.
+  who: 'Everyone with a grid that comes back weak or off-frequency: reconnection can take longer'
+  registers:
+  - IR 62-63 b17-18
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '88df3 -> 88f5c. Both run with 0 V and then 240 V: the old one marks only the loss, the new one also voltage and frequency; both clear after
+    51 good calls. The frequency check 89524 -> 89693 was read only.'
+- at: 0x26
+  cpu: dsp
+  area: grid
+  what: With a 6000:1 grid CT (HR 110 b12-13 = 1, b5-6 = 0) the grid current is measured one step finer. The power reads the same, with less rounding.
+  before: The last bit of the measured current was dropped.
+  who: Owners with large 6000:1 CTs, most at low power.
+  registers:
+  - HR 110 b5-6
+  - HR 110 b12-13
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 82b91 in both, and the matching shift in 8805d.
+- at: 0x26
+  cpu: dsp
+  area: generator
+  what: Without a GridBOSS, the load relay on the generator port is held open while the off-grid output is close to overload and for 5 minutes after that.
+  before: The overload warning flag did not act on this relay.
+  who: Owners who feed a smart load from the generator port and run off-grid near full load
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: New 8e725, 9e0da -> 9e85c, 91186 -> 915f8; read only
+- at: 0x26
+  cpu: dsp
+  area: generator
+  what: 'HR 226 b11-12 = 1 now also works without a GridBOSS: it keeps the generator-port relay open for AC couple. If the grid is measured by an external
+    meter (HR 1 b0 = 0) and HR 233 b8-9 is 2, the free CT inputs then measure the generator or AC-coupled power. With a GridBOSS the mode now needs exactly
+    the value 1.'
+  before: Only b11 was tested and only together with a GridBOSS; without one it did nothing.
+  who: Installers who set HR 226 b11-12. A unit that had both bits on loses the GridBOSS mode.
+  registers:
+  - HR 226 b11-12
+  - HR 233 b8-9
+  - HR 1 b0
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8e435 -> 8e898, both run for the values 0 to 3 with and without a GridBOSS. 834ce -> 834d8, 85095 -> 850ff, 9d488 -> 9dbf9, 9e0da -> 9e85c,
+    83956 -> 839ba were read only.
+  open: The official name of the setting.
+- at: 0x26
+  cpu: dsp
+  area: battery
+  what: While exporting with forced discharge on, the inverter now ends the export once the battery has hardly been used (under 150 W for about 2 s). It
+    then goes to charging if the battery may be charged.
+  before: This only happened when the option to export PV only was on as well.
+  who: Owners who use forced discharge, when the battery delivers next to nothing
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 93493 -> 9646e, mark made in 8cc64 -> 8ce7e; read only
+  open: The states were not run as a whole.
+- at: 0x26
+  cpu: dsp
+  area: parallel
+  what: In a parallel system that is already off-grid, a unit that is not the master now starts its off-grid output from standby or PV charging only when
+    it is in step with the sync signal of the group.
+  before: These two starts did not wait for the sync.
+  who: Parallel systems during an outage, when a further unit wakes up
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 92b39 -> 95af7, 93022 -> 95ff3 with the new check 94712. The check was run for a single unit, a master and other units with and without sync;
+    its two callers were read only.
+- at: 0x26
+  cpu: dsp
+  area: parallel
+  what: The parallel warning W012 now also comes when a phase of the group has no unit at all.
+  before: Only a group in which some but not all phases ran off-grid raised it.
+  who: Installers of three-phase and 208 V groups with a wrong phase setting or a unit missing
+  registers:
+  - IR 62-63 b12
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: '9867a -> 98d2f, both run with a missing phase: set after 5 checks and cleared after 2 only in the new one. The step to W012 was read only.'
+- at: 0x26
+  cpu: dsp
+  area: pv
+  what: With HR 226 b11-12 = 1 and a GridBOSS, one relay of the AC-couple path stays open while the grid is there, unless AC couple is allowed on the grid.
+  before: It was closed on the grid in this case too.
+  who: Owners of AC-coupled solar with a GridBOSS who allow it only off-grid
+  registers:
+  - HR 226 b11-12
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9e0da -> 9e85c; read only
+  open: Which physical relay the order drives.
+- at: 0x26
+  cpu: dsp
+  area: protection
+  what: With grid rule 5, the trip for exporting more than allowed now also works when the export limit is 100 W or less. It needs a power above the limit
+    and above the rating for about one minute.
+  before: DSP 0x25 had switched this trip off for an export limit of 100 W or less.
+  who: Owners with zero export under grid rule 5; only in a fault
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8b041 -> 8b184; read only
+- at: 0x26
+  cpu: dsp
+  area: generator
+  what: After the source changes between grid and generator (no GridBOSS, AC couple off) the inverter refuses the new source for 200 ms before it can connect.
+  before: It could connect one mains cycle after the change.
+  who: Generator owners; hardly visible.
+  registers:
+  - HR 179 b11
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: 8d935 -> 8dbff, 93fe0 -> 97080, 917b1 -> 94764; read only
+- at: 0x26
+  cpu: dsp
+  area: battery
+  what: When the internal DC bus is more than 20 V below its target, the battery may now always add at least a small current (roughly 3 A at the battery).
+  before: It could go down to 0 even with a low bus.
+  who: Nobody directly; it should prevent a collapse of the bus at low battery power
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '90c86 -> 910e0, both run at 21 V and 15 V under a 400 V target: 0 before, 50 (0.01 A) now at 21 V, 0 in both at 15 V.'
+  open: The amperes at the battery come from the scale of a related value.
+- at: 0x26
+  cpu: dsp
+  area: generator
+  what: While charging from a generator the inverter can no longer push a small current back into the generator.
+  before: A small reverse current was allowed for generator and grid alike.
+  who: Generator owners, at low charge power
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 9d871 -> 9dfe4; read only
+- at: 0x26
+  cpu: dsp
+  area: grid
+  what: With AC couple on the grid, the inverter goes back from AC charging to export when more than 100 W is imported and it charges with less than 200
+    W.
+  before: The limit was 150 W.
+  who: Owners of AC-coupled solar; small change
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 8c619 -> 8c806; read only
+- at: 0x26
+  cpu: dsp
+  area: grid
+  what: The CT offset of HR 119 is now split over the two legs, so the power per leg includes it.
+  before: The offset was only added to the total.
+  who: Owners who set HR 119 or read the power per leg
+  registers:
+  - HR 119
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8805d (same address in both); read only
+- at: 0x26
+  cpu: dsp
+  area: grid
+  what: On models that aren't US split-phase and use CTs, the choice between import, export and battery support now works with averaged grid power.
+  before: The last measurement was used directly.
+  who: Possibly fewer fast changes between charging and discharging
+  registers:
+  - HR 1 b0
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8cc64 -> 8ce7e; read only
+- at: 0x26
+  cpu: dsp
+  area: grid
+  what: While the returning grid is still outside the voltage or frequency reconnect window, the warnings for grid voltage (W017) and grid frequency (W018)
+    are set again at each check.
+  before: After a trip the warning could be gone while the inverter was still waiting.
+  who: Owners who look at the screen or app during a grid disturbance
+  registers:
+  - IR 62-63 b17-18
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '88df3 -> 88f5c, both run at 205 V while waiting: W017 comes back only in the new one. W018 in 89524 -> 89693 was read only.'
+- at: 0x26
+  cpu: dsp
+  area: generator
+  what: While the inverter runs on a generator, its current control no longer adds a part that follows how fast the generator voltage changes.
+  before: That part was always added.
+  who: Generator owners; perhaps a different power factor or a calmer current on a small generator
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Start value in 9c245 -> 9c97c, used by the control coprocessor code at 85a6c -> 85ad8, which is the same in both versions. Read only, that processor
+    cannot be run here.
+  open: The effect on a real generator.
+- at: 0x26
+  cpu: dsp
+  area: grid
+  what: On a 208 V service the check of the CT leg order can also run while the source is a generator.
+  before: It only used the grid voltages.
+  who: Installers on 208 V with a generator
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9d3c8 -> 9dafe; read only
+- at: 0x26
+  cpu: dsp
+  area: grid
+  what: 'The current references of the inverter stage can no longer fall to zero: at least 0.6 A (peak) for output and 1.0 A for AC charging.'
+  before: AC charging could go to zero and output to 0.2 A or less.
+  who: Hardly anyone; it affects very low power, about 100 to 170 W at 240 V
+  registers:
+  - IR 142
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '8b823 -> 8b9d3 and 8c2f3 -> 8c4d4, all run with a limit of 0: 2.0 to 6.0 and 0.0 to 10.0 in 0.1 A'
+- at: 0x26
+  cpu: dsp
+  area: parallel
+  what: Three output lines for the parallel link are high at once when a unit starts.
+  before: They were low for a moment.
+  who: Perhaps a parallel system, when one unit starts while others run.
+  notes: silent
+  proof: inferred
+  confidence: medium
+  evidence: Pin table a07ab -> a0f6b, compared word by word, and its reader 9ce3e; not run
+  open: The effect on running units was not tested.
+- at: 0x26
+  cpu: dsp
+  area: other
+  what: In the PV source test mode, a small limit of the PV current now ends after the time in HR 261 (45 minutes by default).
+  before: Fixed at 60 minutes.
+  who: Nobody in normal use; it matters in a factory or bench test
+  registers:
+  - HR 261
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 9f56c -> 9fd2b, both run; 99497 -> 99ba2, the new one run to find the byte. The use of the end mark in 8ef38 was read only.
+- at: 0x26
+  cpu: dsp
+  area: update
+  what: The DSP reports version 0x26.
+  before: 0x25.
+  who: Anyone who reads the firmware version
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 95a04 -> 93538, 9a153 -> 9a88a; read only

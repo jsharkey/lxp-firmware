@@ -1,0 +1,263 @@
+# eg40169_FAAB-20xx_20250402_V0C_App_5950-6010Hz_ -> ind0034_FAAB-21xx_20250409_V0B_App: 47 differences judged. Fields: docs/82.
+- at: 0x21
+  cpu: arm
+  area: battery
+  what: Forced discharge and charge first now stop at the battery voltage you set (HR 202 and HR 201).
+  before: The stop voltage was cut short inside the App. A stop at 40.0 V for forced discharge became 14.4 V, so the voltage never stopped it.
+    A stop at 56.0 V for charge first became 4.8 V, so it stopped at once.
+  who: 'Systems that control charging by voltage (HR 179 bit 9) or discharging by voltage (HR 179 bit 10), not by SOC: mostly lead-acid.'
+  registers:
+  - HR 201
+  - HR 202
+  - HR 179 b9
+  - HR 179 b10
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 'The cut is in the instructions of 080570ac and 08057660, before the compare; 08057488 and 08057b8c compare all 16 bits. 08057660
+    -> 08057b8c, 080570ac -> 08057488, run at battery voltages on both sides of a 40.0 V and a 56.0 V stop. 0x20: discharge never stops, charge
+    first never runs. 0x21: both stop at the setting.'
+- at: 0x21
+  cpu: arm
+  area: battery
+  what: 'The weekly schedule works. With HR 233 bit 3 on, AC charge, charge first, forced discharge and peak shaving take two windows for the
+    current weekday, each with its own power, stop SOC and stop voltage. Each day is one block of 8 registers, written together with function
+    0x10: AC charge from HR 500, charge first from 556, forced discharge from 612, peak shaving from 668, Monday to Sunday.'
+  before: Every write to HR 500-723 was refused, and the four functions looked only at the daily windows.
+  who: Modbus clients and owners who want different times per weekday.
+  registers:
+  - HR 233 b3
+  - HR 500-723
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Block write 08017612 -> 080177b8, new check 080175de; users 08057488, 08057b8c, 080582e0, 08058eac (old 080570ac, 08057660, 08057c98,
+    080586fc); loading at start 08024d54 -> 08025174. Writes of 8 registers with function 0x10: refused on 0x20, stored on 0x21, bad ones refused.
+    Each function run for 3 days and 3 times of day with HR 233 b3 off and on: power, SOC and window follow the day.'
+  open: 'A window can''t cross midnight. Reading HR 500-723 gives the data in another order than it is written: the seven days of one field stand
+    together. Accepted voltages: AC charge 42.0-59.0 V, charge first 48.0-59.0 V, forced discharge and peak shaving from 40.0 V up to 56.0 V and
+    59.0 V.'
+- at: 0x21
+  cpu: arm
+  area: grid
+  what: '220 V service (HR 205 = 5) gets its own grid voltage defaults: reconnect window 209.4-256.0 V, volt-watt from 233.2 to 242.0 V, reactive
+    power curve around 220.0 V. Grid codes 1 and 4 start at 193.6 V instead, and LUMA (code 3) keeps its own window. Grid code 5 on 208 V service
+    now has the window 190.7-218.4 V.'
+  before: 220 V service was given the values for 208 V, such as a reconnect window of 190.7-218.4 V. Code 5 on 208 V had 198.0-242.0 V.
+  who: Installations on 220 V service, or with grid code 5 on 208 V, when the grid code is loaded.
+  registers:
+  - HR 0 b0-4
+  - HR 205
+  - HR 25
+  - HR 26
+  - HR 55-58
+  - HR 181
+  - HR 182
+  - HR 185
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 08022e1c -> 080231d4, values in the instructions at 0802406e and 08023fc8. 08022e1c -> 080231d4 run for every grid code, US and not,
+    and HR 205 = 0-6; all of HR 3-249 compared. Also through writes of HR 205.
+  open: Settings already stored stay until the grid code is loaded again.
+- at: 0x21
+  cpu: arm
+  area: battery
+  what: 'New option, HR 233 bit 12 (sporadic charge): while AC charging runs, the power limit changes every minute to a random value between 2
+    % and the set power.'
+  before: AC charging used the set power all the time.
+  who: 'Anyone who turns the bit on: the charge power from the grid jumps about. It is off by default.'
+  registers:
+  - HR 233 b12
+  - HR 66
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'New 0805539e and 080669ac, called from 0805540a; limit applied in the DSP frame 0806035c (old 0805fa48). 0805539e run 400 times per
+    setting: 2..set. 100 (no limit) when the bit is off or AC charge is not running. New value once a minute in 0805540a; smaller of both sent
+    in 0806035c.'
+- at: 0x21
+  cpu: arm
+  area: parallel
+  what: On a parallel system IR 170 (load power) is the total load divided by the number of inverters. It reads 0 below about 100 W, and all the
+    time while the system is off-grid.
+  before: It gave the load of this unit alone.
+  who: 'Monitoring of parallel systems: the load in charts changes at the update. App 0x23 reports it off-grid too.'
+  registers:
+  - IR 170
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 08048264 -> 08048420; regver.py regs saw the changed sources. IR 170 with 0-3 units and IR 0 = 4, 64, 128.
+- at: 0x21
+  cpu: arm
+  area: battery
+  what: 'Units of device type 1 whose serial number sorts at 326 or later (326..., 334..., letters too) keep the full AC charge power: a 12 kW
+    unit takes HR 66 up to 120, not 108.'
+  before: All units of that type were held to 90 %.
+  who: Owners of units of device type 1 with such a serial number.
+  registers:
+  - HR 19 b9-12
+  - HR 66
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'New 080224f4, used in 08022518, 08023022, 080243b4 and 0806035c. 080224f4 compares three characters and accepts greater or equal.
+    08022518 run for six serials and three types: 324, 325 keep 108 of 120; 326, 334, 443, BA get 120.'
+  open: Which products these serial numbers stand for.
+- at: 0x21
+  cpu: arm
+  area: generator
+  what: In micro-grid mode (HR 110 bit 2, a generator on the grid input) IR 121-126 show the voltage, frequency, power and energy of that generator.
+    IR 77 bit 0 now also shows a generator that the DSP reports, as behind a GridBOSS.
+  before: They kept the values of the generator port, which are empty in that mode. IR 77 bit 0 showed only a generator on this unit's own port.
+  who: Monitoring of systems with a generator on the grid input.
+  registers:
+  - IR 121-126
+  - HR 110 b2
+  - IR 77 b0
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08048264 -> 08048420 run with HR 110 b2 and the generator bit in all four mixes: IR 121-126 equal IR 12, 15, 27, 37, 58-59 only with
+    both. IR 77 b0 has one source on 0x20 and two on 0x21.'
+- at: 0x21
+  cpu: arm
+  area: modbus
+  what: After a failed setting of a WattNode meter's current transformer ratio, only a read of HR 248 gets the error reply.
+  before: The next read of any register got the error, whatever it asked for.
+  who: 'Modbus clients with a WattNode meter: no more stray errors.'
+  registers:
+  - HR 1 b1-2
+  - HR 248
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08016a2c in both; 08017170 -> 0801717c. HR 0, 247 and 248 read after a failed setting: all three refused on 0x20, only 248 on 0x21.'
+- at: 0x21
+  cpu: arm
+  area: update
+  what: The result of a screen update can be read. IR 149 has a success bit (bits 0-4) and a failure bit (bits 5-9) for each of five screen files,
+    and a write of 0 to HR 262 clears them. The wait before the transfer is half as long, and a transfer that times out is reset fully.
+  before: No result was reported and HR 262 was refused.
+  who: Tools that send screen files, and users who update the screen.
+  registers:
+  - IR 149
+  - HR 262
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0804374c -> 08043730, 08043a20 -> 08043b68 (waiting time 6000 -> 3000), 08048264 -> 08048420, 08018338 -> 0801866c. IR 149 follows
+    the internal flags; HR 262 = 0 clears it, HR 262 = 1 is refused.
+  open: What each of the five files (numbers 13, 14, 22, 32 and 48) holds is inferred. IR 149 used to be an arc detection value.
+- at: 0x21
+  cpu: arm
+  area: grid
+  what: With a WattNode meter the power of each phase reaches the DSP in every meter mode. The ratio of the meter's current transformers is sent
+    to it again only while it is not 100 A and the meter answers.
+  before: In the mode with separate phases (HR 1 bit 4) only the total was stored. The retry depended on two internal flags.
+  who: Systems with a WattNode meter.
+  registers:
+  - HR 1 b1-2
+  - HR 1 b4
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0806a7f0 -> 08027998 stores the three phase powers in the branch that stored only the sum; 0806b758 -> 08028918 for the ratio; frame
+    0806035c. Read.
+  open: What the DSP does with the three values.
+- at: 0x21
+  cpu: arm
+  area: screen
+  what: 'On the second screen type all three AC charge types can be chosen and shown: time, battery voltage, battery SOC. The mirror register
+    41069 takes 0-2.'
+  before: 0 or 1 only.
+  who: Owners with that screen, and clients that use the mirror registers.
+  registers:
+  - HR 120 b1-3
+  - HR 41069
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 08041a74 -> 08041a28, 08044c8c -> 08044e3c, 08018338 -> 0801866c. HR 41069 = 2 refused on 0x20, accepted on 0x21, 3 refused on both;
+    08041a28 and 08044e3c read.
+  open: Which models have the second screen type (HR 233 bit 11 with HR 19).
+- at: 0x21
+  cpu: arm
+  area: modbus
+  what: The current transformer ratio in the registers of the second screen type, HR 41133, takes 0-4; 3 is 4000:1 and 4 is 6000:1.
+  before: 0-2.
+  who: Clients that write the mirror registers.
+  registers:
+  - HR 41133
+  - HR 110 b5-6
+  - HR 110 b12-13
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 08018338 -> 0801866c; read back in 08044e3c. HR 41133 = 3, 4 refused on 0x20, accepted on 0x21; 5 refused.
+- at: 0x21
+  cpu: arm
+  area: modbus
+  what: HR 252, the rating of the main breaker in amps, refuses values below 50.
+  before: It was answered as good and then ignored.
+  who: Modbus clients that write HR 252.
+  registers:
+  - HR 252
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08018338 -> 0801866c; regver.py limits ran both. HR 252 = 0 and 49: accepted and 240 kept on 0x20, refused on 0x21; 50 stored on
+    both.'
+- at: 0x21
+  cpu: arm
+  area: screen
+  what: The PV arrow on the power flow page appears from about 0.5 kW, and large powers are shown correctly.
+  before: The arrow was decided on a number with its bytes swapped, so it could appear or vanish at almost any power. Some sums were cut to 16
+    bits.
+  who: People who look at the screen.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '0803fb14 in both, read: the threshold was on a byte-swapped number and is now on 0.1 kW steps of the real sum.'
+- at: 0x21
+  cpu: arm
+  area: battery
+  what: After a start of the App, four good battery voltage frames are needed before it uses the battery voltage.
+  before: One good frame was enough.
+  who: 'Rarely noticeable: it matters once, just after a start.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0805de74 -> 0805e764; all references to the counter (2000a36f) and to the state bit (2000a198 bit 7, set in 08025198 only).
+  open: Read, not run.
+- at: 0x21
+  cpu: arm
+  area: other
+  what: The factory screen test works on the second screen type. HR 170 bit 4 starts it, IR 76 bit 0 gives the result, and mirror register 41193
+    is new for it.
+  before: That screen type had no test.
+  who: Production and service.
+  registers:
+  - HR 170 b4
+  - IR 76 b0
+  - HR 41193
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08043a20 -> 08043b68, 08018338 -> 0801866c, 0804a180 -> 0804a4c4. 08043b68, 0804a4c4, 0801866c; writes to 41193 refused on 0x20, 0
+    and 1 accepted on 0x21.
+- at: 0x21
+  cpu: arm
+  area: modbus
+  what: The App reports version 0x21 (33) in HR 9 and build number 11 in the high byte of HR 200 and IR 147.
+  before: 0x20 (32) and build number 12.
+  who: Anyone who checks the version.
+  registers:
+  - HR 9
+  - HR 200
+  - IR 147
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0804a180 -> 0804a4c4, registers read in both images. HR 9 8192 -> 8448, HR 200 and IR 147 3072 -> 2816.

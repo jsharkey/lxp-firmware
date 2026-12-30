@@ -180,6 +180,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 
 | register | from | what changed | before | since | proof |
 |---|---|---|---|---|---|
+| IR 5 | 0x27 | what it does | The first estimate from a very low battery voltage overflows and can give up to 100 %. A BMS level of 0 % counts as not known. | The estimate gives 1 %. The BMS level counts as known at 0 % when the BMS allows charge or discharge. | emulated |
 | IR 6 b7, 62 b1 | 0x27 | when it applies | IR 6 b7 shows a lost arc board in normal use | neither bit comes in normal use: the arc board isn't polled unless a factory test bit is set | emulated |
 | IR 6 b7, 62 b1 | 0x2A (0x27 is still old) | when it applies | neither bit comes in normal use | a lost arc board sets both IR 6 b7 and W001 | emulated |
 | IR 12, 15, 140, 141 | 0x1E (0x1C is still old) | when it applies | grid voltage and frequency always as the DSP sends them | read 0 while the DSP sets bit 6 of record 5 byte 20 (IR 23 follows IR 15 in the states that copy it) | emulated |
@@ -188,8 +189,9 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 24 | 0x1E (0x1C is still old) | another quantity | this unit's own EPS power | on the parallel master, or with a GridBOSS connected, in the states 0x80 and 0x88 (and 0x60 with 2 or more units): with 2 or more units word 1 + 8 + 9 - 7 of record 7 (x 10 W), divided by the number of units (IR 113 high byte); with one unit word 4 (bytes 7-8); otherwise as before | emulated |
 | IR 25 | 0x10 (0x0E is still old) | when it applies | 0 in state 0x60 (off-grid with battery and PV) | the EPS power in state 0x60 too | emulated |
 | IR 25 | 0x1E (0x1C is still old) | another quantity | this unit's own EPS power in state 0x60 | in state 0x60, with 2 or more units or a GridBOSS, the group's load divided by the number of units, as IR 24 | emulated |
-| IR 25 | 0x23 (0x21 is still old) | another quantity | this unit's own EPS power in the states 0x80 and 0x88 | on the parallel master, or with a GridBOSS, the group's load divided by the number of units, as IR 24 since 0x1E | emulated |
+| IR 25 | 0x23 (0x21 is still old) | another quantity | with parallel units or a GridBOSS not written in the states 0x80 and 0x88: the last value stays | on the parallel master, or with a GridBOSS, the group's load divided by the number of units, as IR 24 since 0x1E | emulated |
 | IR 26, 27 | 0x26 | another quantity | the latest export and import power | while HR 1 bit 0 = 1 and bit 3 = 0: the mean of the last 100 samples of the net power, 0 until 100 samples exist after start; else the latest value | emulated |
+| IR 27 | 0x26 | when it applies | Shows the measured import. | 0 while a generator is the AC input and micro-grid (HR 110 b2) is on. | emulated |
 | IR 56-59 | 0x1E (0x1C is still old) | where it comes from | own counters of exported and imported energy | with a WattNode meter (HR 1 bits 1-2 = 1) the meter's own totals | emulated |
 | IR 56-59 | 0x26 | when it applies | WattNode totals whenever HR 1 bits 1-2 = 1 | WattNode totals only if HR 1 bit 0 = 0 as well | emulated |
 | IR 60-61 b26 | DSP 0x10 (0x0E is still old) | when it applies | Set after 99 passes when the highest PV voltage, or the second bus voltage (IR 39), is more than 50.0 V above the bus voltage (IR 38). The code has no statement that clears the bit. | The PV voltage must also be at least HR 22 less 25.0 V, or IR 39 at least 100.0 V. The DSP clears the bit again when the condition has gone and two config bytes are 0. | emulated |
@@ -197,14 +199,22 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 60-61 b30 | DSP 0x1E (0x1C is still old) | new | Never set. | GridBOSS: its input has voltage, the unit sees more than 100.0 V less at its own grid input, and nothing explains it. Set after 30 calls of the routine (the test runs on every fifth), cleared below 25.0 V after 625. An open breaker or wire between the two. | emulated |
 | IR 60-61 b19 | DSP 0x20 | when it applies | Set above a fixed 595 V. | Set above HR 260. | emulated |
 | IR 60-61 b28 | DSP 0x26 | gone | Fault: the units of a parallel system disagree about a generator setting for more than 50 passes. The unit stops. | Never set. | static |
-| IR 60-61 b21 | DSP 0x2B (0x28 is still old) | when it applies | Also needs a PV voltage of at least HR 22 less 25.0 V. | That condition is gone. | static |
+| IR 60-61 b21 | DSP 0x2B (0x28 is still old) | when it applies | Also needs a PV voltage of at least HR 22 less 25.0 V. | The condition is a memory for each input: it counts from HR 22 up and drops out 25.0 V below. No difference with a usual HR 22, far below the 550 V limit. | emulated |
 | IR 62 b1-2 | 0x0D (0x0A is still old) | gone | the ARM itself sets W001 (AFCI communication) and W002 (AFCI arc) | the ARM has no code that sets either bit | emulated |
+| IR 62 b9, 105, 185 | 0x1F | when it applies | A stuck fan was found only in the factory test: the counter could not reach its limit. | Set after about 180 s in normal use. | emulated |
+| IR 62 b4 | 0x25 (0x23 is still old) | when it applies | W004 can stay after the battery setting is changed. | Cleared when the battery isn't lithium or has brand code 30 or 31. | static |
+| IR 62 b6 | 0x25 (0x23 is still old) | when it applies | W006 follows the rapid-shutdown input. | Kept off while the DSP reports a rapid shutdown and for about 54 s after it. | emulated |
+| IR 62 b7 | 0x25 (0x23 is still old) | when it applies | W007 comes when the screen port is silent, also in its second mode as a Modbus server. | Not raised in that mode. | static |
+| IR 62 b3 | 0x27 | when it applies | Once set, W003 stays after a change from a meter to CT. | Cleared when the unit is set to CT. | emulated |
+| IR 62 b2 | 0x2A (0x27 is still old) | when it applies | W002 isn't set by an arc. | Still not set. An arc event is counted in IR 152 and sets an internal flag; IR 60-63 and IR 6 don't change. | emulated |
 | IR 62-63 b12 | DSP 0x16 (0x12 is still old) | when it applies | Set when the parallel system misses a phase. | Also set when a parallel unit reports a different state of its relay flag for more than 99 passes. From the second xx22 build (2025-04-28) it needs more than 2 passes. | static |
 | IR 62-63 b30 | DSP 0x1E (0x1C is still old) | new | Never set (0x09-0x1C). | GridBOSS: the unit was ready to connect for 1250 calls and the GridBOSS didn't take it, or for 50 calls while a state bit is set. Not the meter warning that this bit had in the xx04 line. | emulated |
 | IR 62-63 b22 | DSP 0x1E (0x1C is still old) | when it applies | Both chip variants test it when a power word is above 3000, or when another word isn't 0. | The Para375 images xx1E, xx1F, xx20, xx21 and both xx22 leave out the second way. The Para075 images keep it, and from xx23 on both variants have it again. | static |
-| IR 62-63 b28 | DSP 0x23 | when it applies | Several separate overload conditions, 8 to 10 of them. | One combined condition. By load in % of the rated power: over 110 % for 36000 passes, 125 % for 18000, 135 % for 3000, 150 % for 50, 200 % for 25. Beside them a counter of 9000 and five more (50 to 60000) that also look at the output voltage. The passes look like the 30 ms task's: 18 min, 9 min, 90 s, 1.5 s, 0.75 s. | emulated |
-| IR 62-63 b21, b22 | DSP 0x25 (0x23 is still old) | when it applies | W022 stays when HR 21 bit 14 is turned off. | Turning HR 21 bit 14 off clears W022. A new config bit clears W021 too. | static |
+| IR 62 b6 | DSP 0x1F | side effect | After a rapid shutdown only the unit itself drains its bus. | The other units of a parallel group do too. | static |
+| IR 62-63 b28 | DSP 0x23 | when it applies | The same load levels and times, without the counter for the battery current. | New: a battery current above a raw 4167 (about 250 A) for 9000 mains cycles also sets it, on power boards of revision 0 and 1. As before, by load in % of the rated power: over 110 % for 36000 passes, 125 % for 18000, 135 % for 3000, 150 % for 50, 200 % for 25. Five more counters (50 to 60000) also look at the output voltage. The passes look like the 30 ms task's: 18 min, 9 min, 90 s, 1.5 s, 0.75 s. | emulated |
+| IR 62-63 b21 | DSP 0x25 (0x23 is still old) | when it applies | W021 stays when the ground fault check (HR 21 bit 13) is turned off. | Turning the check off clears W021. Units of some serial number ranges skip the check above 10.0 kW of output. | emulated |
 | IR 62-63 b15 | DSP 0x26 | new | Never set by the DSP (0x09-0x25). | Warning for the same disagreement that was E028 before. It is not a reversed battery. | static |
+| IR 63 b9-11 | DSP 0x23 | when it applies | W025-W027 can stay on after the battery type is set to none. | Cleared while no battery type is set. | emulated |
 | IR 67 | 0x26 | moved | OCP trip count (record 5 bytes 5-6) | battery temperature from the BMS or the lead-acid sensor; the count is at IR 151 | emulated |
 | IR 67, 151 | DSP 0x12 (0x10 is still old) | another quantity | Counts one-shot trips of the PWM. E022 after more than 100, or at once on the hardware input. | Counts PWM periods with cycle-by-cycle limiting. E022 after more than 60,000. | static |
 | IR 67, 151 | DSP 0x16 (0x12 is still old) | accepted values | E022 after more than 60,000. | E022 after more than 10,000. | static |
@@ -214,6 +224,8 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 78 | 0x17 | another quantity | one byte, 0-255 | a 16-bit word from record 5 bytes 1-2 with bits 12-14 worked out by the ARM; falls back to the old byte while bits 3-5 are 0. Needs a DSP that reports 24 or later | emulated |
 | IR 79 | 0x0E | another quantity | two DSP bytes (record 6 bytes 5 and 6) | low byte = number of battery pack groups, high byte = bit 7 of a flag byte | emulated |
 | IR 83 | 0x26 | where it comes from | the BMS charge voltage with any battery | with lead-acid (HR 0 bits 8-9 = 1, or = 2 with battery brand 0x1E and up) the charge voltage in use: the setting, or a temperature-compensated value if HR 226 bit 13 is set | emulated |
+| IR 97 | 0x25 (0x23 is still old) | unit or scale | Lithium brand code 22: capacity = byte 6 of CAN message 0x35E x 100. | Worked out wrongly from bytes 6 and 7; 0 when byte 7 is 0. | emulated |
+| IR 97 | 0x26 | unit or scale | Wrong capacity with lithium brand code 22. | Decoded correctly. | emulated |
 | IR 105, 106 | 0x13 (0x11 is still old) | another quantity | IR 105 = one update-state byte, IR 106 = packed status bits | IR 105 = the packed status bits, IR 106 = BMS cycle count | emulated |
 | IR 114 | 0x0E | when it applies | any house load power | 0 at 100 W or less | emulated |
 | IR 114 | 0x18 | another quantity | while the generator is the AC input, generator power less rectifier power only | the inverter's output is added | emulated |
@@ -224,12 +236,15 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 124, 125 | 0x10 (0x0E is still old) | when it applies | counted while a generator is the AC input | also counted off-grid with AC coupling engaged | emulated |
 | IR 124, 125 | 0x1E (0x1C is still old) | when it applies | as above | also counted when a GridBOSS reports the generator (HR 226 bit 10 and record 5 byte 20 bit 2) | emulated |
 | IR 124 | 0x21 | when it applies | generator energy today | in the same case, the import energy today | emulated |
-| IR 129, 130 | DSP 0x20 | when it applies | EPS power per phase, 0 only when the EPS output is off. | Also 0 in some parallel systems, by the kind of source on the inputs. 0x25 adds a condition, 0x27 drops some. | static |
+| IR 125, 126 | 0x26 | when it applies | The totals of a WattNode meter show whenever that brand is set. | Only when the unit is set to a meter (HR 1 b0 = 0). | static |
+| IR 129, 130 | DSP 0x1F | when it applies | 0 while the unit is on the grid. | The last off-grid values stay. | emulated |
+| IR 129, 130 | DSP 0x20 | when it applies | On 0x1F the last off-grid values stay while the unit is on the grid. | 0 again while the unit is on the grid, except on power boards of revision 3. 0x25 adds a condition, 0x27 drops some. | static |
 | IR 139 | 0x18 | another quantity | a word of internal save flags, not a measurement | reactive power, from apparent and active power (root of S squared minus P squared, divided by 10) | emulated |
 | IR 140-152 | 0x0D (0x0A is still old) | gone | AFCI arc data: 140-143 and 149-152 (maxima) byte-swapped, 144 alarm bits, 145-148 plain | 0 | emulated |
 | IR 140-146 | 0x17 | another quantity | 0 | IR 140/141 grid L1-N/L2-N voltage, 142/143 current limits, 144 limit reason, 145 two DSP state bytes, 146 record 5 bytes 18-19 (not AFCI data) | emulated |
 | IR 147 | 0x17 | another quantity | 0 | low byte = record 7 byte 25, high byte = a constant that differs per build (17: 8, 18: 0x0B, 1C: 2, 1E V3/V4/V6: 3/4/6, 1F: 7, 20 V0B/V0C: 0x0B/0x0C, 21: 0x0B then 0x11; 0 on 19, 1B and 23-2A) | emulated |
 | IR 147 b0-7 | DSP 0x17 | new | The DSP doesn't send the byte. | The DSP's build number. xx17 and xx18: 11, xx19: 2, xx1B, xx1C and xx1E: 0, xx1F: 4, xx20: 5, xx21: 0, xx22: 5 (2025-04-09) or 10 (2025-04-28), from xx23: 0. With HR 10 it tells the two xx22 builds apart. | static |
+| IR 149 | 0x2A (0x27 is still old) | moved | Failed b5-9, busy b13. | No answer b5, failed b6-10, stage b11-13, busy b14. | static |
 | IR 151 | 0x25 (0x23 is still old) | new | 0 | AFCI maximum arc value of channel 3, with its two bytes swapped | emulated |
 | IR 151 | 0x26 | moved | AFCI maximum arc value of channel 3 | OCP trip count (was IR 67) | emulated |
 | IR 152 | 0x25 (0x23 is still old) | new | 0 | AFCI maximum arc value of channel 4, with its two bytes swapped | emulated |
@@ -243,42 +258,76 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 170 | 0x23 (0x21 is still old) | when it applies | 0 off-grid with two or more units | keeps the value off-grid | emulated |
 | IR 170, 174-185 | DSP 0x1E (0x1C is still old) | another quantity | Record 7 holds the results of the last relay self-test: measured voltage pairs and the step reached, per stage. Apps up to 0x1C serve them raw as IR 174-185. | Bytes 1-0x14 are power sums over all parallel units (PV, battery, inverter, grid, split by sign). Apps from 0x1E work out IR 170 and the group values from them and serve other things in IR 174-183. Bytes 0x15-0x18 (IR 184, 185) stay the self-test's last voltage and step. | static |
 | IR 175 | 0x18 | new | normal view: 0 | normal view: seconds to the next EPS retry (record 0 bytes 24-25) | emulated |
+| IR 175 | 0x2A (0x27 is still old) | when it applies | The battery permissions of the BMS as they come. | A permission that toggles is held off for up to 600 rounds, for the control and the DSP. | emulated |
 | IR 175 | DSP 0x18 | new | The DSP doesn't send it. | Seconds until the next EPS retry. Same scale in all later images. | static |
+| IR 176, 184 | 0x2A (0x27 is still old) | new | - | IR 176: state of forced discharge (1 outside a window, 2 inside, 3-7 blocked). IR 184: on-grid discharge floor reached (1, 5) or released (2, 6). In the debug view they show other values. | static |
 | IR 186-210 | 0x1E (0x1C is still old) | new | whatever holding registers were read last (HR 186-210), or 0 after a restart | 0 | emulated |
 | IR 210 | 0x26 | new | 0 | seconds left of a quick charge | emulated |
 | IR 211-232 | 0x1F | new | HR 211-232 as last read | 0, except IR 232 = smart-load power, W | emulated |
-| IR 231 | 0x2A (0x27 is still old) | new | 0 | low byte = why the generator was last started: 1 by hand (HR 110 b7), 2 quick charge, 3 charge mode without grid charge, 4 grid lost, 5 an input flag, 6 low battery, 7 and 8 not named; high byte = why it was stopped: 2 not allowed, 3 the request ended, 4 stopped by hand, 5-7 not named | emulated |
+| IR 231 | 0x2A (0x27 is still old) | new | 0 | low byte = why the generator was last started: 1 by hand (HR 110 b7), 2 quick charge, 3 charge mode without grid charge, 4 the App's own battery limits forbid discharge, 5 an input flag, 6 low battery, 7 and 8 not named; high byte = why it was stopped: 2 not allowed, 3 the request ended, 4 stopped by hand, 5-7 not named | emulated |
 | IR 233-239 | 0x27 | new | HR 233-239 as last read | 0 (IR 239 is a settings byte that stays 0) | emulated |
-| IR 240-255 | 0x2A (0x27 is still old) | new | HR 240-255 as last read | IR 240 = arc-fault record flags, IR 252-255 = energy totals of a production meter (0 until HR 335 b0-3 is 3), the rest 0 | emulated |
+| IR 240-255 | 0x2A (0x27 is still old) | new | HR 240-255 as last read | IR 240 = arc-fault record flags, IR 252-255 = energy totals of a production meter (0 with the CT chosen, HR 1 b0 = 1, unless HR 335 b0-3 is 3), the rest 0 | emulated |
 | IR 500-1599 | 0x0E | gone | 0A and 0D accept any start 0-1599 and more than 127 registers a read (129 tried); words the serializer doesn't write are old buffer content | only reads that end at 499 or below, at most 127 registers (plus 5000-5126) | emulated |
 | IR 1000-1049 | 0x2A (0x27 is still old) | new | exception 3 | self-test report: IR 1000 = HR 263 low byte, 1001 = running step, 1002-1026 = page words; at most 50 registers a read | emulated |
 | IR 5000-5126 | 0x0E | new | no per-pack bank (IR 5000 is refused) | per-pack bank, four packs a page | emulated |
 | IR 5000-5126 | 0x17 | when it applies | a pack that is no longer present keeps its old values | its slot reads 0 | emulated |
-| IR 5026-5029 | 0x23 (0x21 is still old) | another quantity | register 26 = the last characters of a 16-character name, 27-29 as before | the name is 15 characters: register 26 low byte is its last one, its high byte and register 27 are two new pack bytes (record 0x37 and 0x26), 28-29 are 0 | emulated |
+| IR 5027 | 0x23 (0x21 is still old) | another quantity | Always 0 (register 28 of the 30 of each module). | The low byte is a new byte from the battery module. IR 5026 is as before: its low byte is the last of 15 characters of the name, its high byte the pack number. | emulated |
 | HR 0 b0-4 | 0x0E | accepted values | With HR 1 b3 set, codes 0-3. | With HR 1 b3 set, codes 0-4. With it clear 0-20 on every version. | emulated |
 | HR 0 b5-7 | 0x1E (0x1C is still old) | when it applies | Writable (rating code). | The write is acknowledged but these bits keep their old value without the service code. The other bits of the same write are stored. | emulated |
 | HR 0 b0-4 | 0x1F | accepted values | With HR 1 b3 set, codes 0-4. | Codes 0-5. | emulated |
+| HR 0 b5-7, 1 b8, 7 | 0x20 | when it applies | Rating 9 reads EAAB in HR 7. | Rating 9 reads FAAB, and one variant of HR 19 changes from rating 2 to 9 at the start. | static |
+| HR 0-1 | 0x21 | side effect | Every block write (0x10) of both stops and restarts the inverter. | Only for a new grid code, power rating or HR 0 b15, from the build of 2025-04-29 on. A single write of HR 0 still does it every time. | emulated |
+| HR 0 | 0x23 (0x21 is still old) | side effect | Every single write stops and restarts the inverter. | Only for a new grid code, power rating or b15. | emulated |
+| HR 0 b10-14 | 0x23 (0x21 is still old) | new | Brand 22 has no protocol. | Brand 22 has its own CAN protocol and fills IR 5, 81-84, 95 and 97-104. | emulated |
 | HR 0 b0-4 | 0x27 | accepted values | With HR 1 b3 set, codes 0-5. | Codes 0-6. | emulated |
 | HR 0 b8-9 | 0x2A (0x27 is still old) | when it applies | The battery type blocks nothing. | With a battery type chosen, HR 110 b0 (no battery) can't be set. | emulated |
+| HR 0 b0-4 | DSP 0x1F | accepted values | US rules 0-3; with 4 or 5 the start limits are meaningless. | US rules 0-5. | emulated |
+| HR 0 b5-7, 1 b8 | DSP 0x1F | new | Rating 9 acts as 5 kW. | Rating 9 is a 13 kW model with 25 A per PV input, 26 A from xx20. | emulated |
 | HR 1 b3, b8, b14, b15 | 0x1E (0x1C is still old) | when it applies | Writable. b8 has no effect. | Acknowledged but unchanged without the service code; the other bits are stored. HR 19 therefore no longer follows such a write. | emulated |
 | HR 1 b8 | 0x1E (0x1C is still old) | another quantity | Not used. | Fourth bit of the rating code (code 8 and up). | emulated |
+| HR 1 b5-7 | DSP 0x1F | another quantity | Type 5 is treated mostly as 240 V split phase. | Type 5 is a three-phase service of 220 V, 127 V per leg. Types 1 and 5 use phase angles of 30 degrees. | static |
+| HR 1 b0 | DSP 0x22 | what it does | With a meter (b0 = 0) the grid power is corrected every 201 mains cycles, from averages. | Every 91 mains cycles, from momentary powers. | emulated |
 | HR 2-6 | 0x1E (0x1C is still old) | when it applies | A single write is stored (the serial number changes). | Acknowledged and not stored with 0x06. Func 0x10 with 5 registers from HR 2 is still answered as accepted. | emulated |
 | HR 11 b0, b2-3 | 0x1E (0x1C is still old) | when it applies | The record-clear commands act on any write. | Without the service code the write is acknowledged and nothing is cleared. The other command bits act as before (factory reset b1, reboot b7). | emulated |
 | HR 17-19, 170 | 0x1E (0x1C is still old) | when it applies | A plain write is accepted (HR 17 0-1, HR 18 0-10, HR 19 0-15, HR 170 any word). | A plain write is refused. It is accepted only in the serial-number frame when the first two bytes of the serial number field hold a service code made from the unit serial number and the register number. | emulated |
+| HR 19 | 0x1E (0x1C is still old) | accepted values | 0-15, with the service code. | 0-127 with the service code, from the build of 2024-12-17 on: bits 4-5 choose a hardware variant that reads back in bits 13-14. | emulated |
+| HR 19 | 0x23 (0x21 is still old) | side effect | Presets of a device type come only with a reset to defaults. | A change to type 1 (service code) loads about twenty presets at once: HR 66, 74, 99, 100, 105, 118, 125, 159, 169, 177, 179, 194, 195, 201, 202, 220-223. | emulated |
 | HR 20 | 0x2A (0x27 is still old) | another quantity | PV input model, whole register. | PV input model in the low byte. b8-9 read 3 on this rating and are not writable; a client must mask them. | emulated |
-| HR 21, 26-28, 36, 40, 42, 46, 50, 57, 115, 134 | 0x1C | default | LUMA: HR 26 264.0 V, 27 48.50, 28 51.20, 42 48.50, 46 and 50 47.00 Hz, 57 244.8 V, 115 60.25, 134 59.96. | LUMA: HR 26 254.4 V, 27 49.00, 28 51.00, 42 48.20, 46 and 50 46.50 Hz, 57 252.0 V, 115 61.20, 134 58.20; HR 21 b1 set. The 0x1E builds V3 and V4 have the older table again; 0x1E V6 and everything later has the new one. | emulated |
+| HR 21, 26-28, 36, 40, 42, 46, 50, 57, 115, 134 | 0x1C | default | LUMA: HR 26 264.0 V, 27 48.50, 28 51.20, 42 48.50, 46 and 50 47.00 Hz, 57 244.8 V, 115 60.25, 134 59.96. | LUMA: HR 26 254.4 V, 27 49.00, 28 51.00, 42 48.20, 46 and 50 46.50 Hz, 57 252.0 V, 115 61.20, 134 58.20; HR 21 b1 set, HR 179 b4 clear (volt-watt off), HR 36 and 40 0.16 s instead of 1.20 s. With HR 205 = 1 (208 V) HR 26 is 220.5 V, HR 57 218.4 V, and HR 42 stays 48.50. The 0x1E builds V3 and V4 have the older table again; 0x1E V6 and everything later has the new one. | emulated |
+| HR 21 b0 | 0x1F | side effect | A change from 0 to 1 stops and restarts the inverter. | No restart. | emulated |
+| HR 21 b8 | 0x26 | default | A factory reset leaves it as the other defaults set it. | Set by a factory reset on units with code 4 in HR 19 b9-12 when feed-in is off. | emulated |
+| HR 21 b1, 179 b4 | 0x27 | default | Choosing HR 203 = 1 clears HR 21 b1, and HR 203 = 5 clears HR 179 b4. | On US units with code 4 in HR 19 b9-12 they're set. Other US units as before. | emulated |
+| HR 21 b6 | DSP 0x27 | what it does | Off: full output power in about 8 s after connecting. | Defect: off, the output limit stays at 200 W. On grid rules 2 and 3 outside the US (HR 203 = 8, 9, 40, 41) it stays there with the bit on as well. Off and on other rules, a power command (HR 104), peak shaving, generator boost or a grid support response lifts it until the unit next leaves the grid. DSP 0x28 repairs both. | emulated |
+| HR 21 b6 | DSP 0x27 | what it does | No effect on battery discharge. | On: the discharge rises at the rate of HR 336. Off: about 320 W per mains cycle (480 W from 0x28). | emulated |
+| HR 21 b1 | DSP 0x2B (0x28 is still old) | when it applies | The over-frequency derate also works with a generator. | Off on US models while a generator is the source, and in micro-grid operation. | static |
+| HR 21 b15, 103, 179 b11 | DSP 0x2B (0x28 is still old) | what it does | AC-coupled PV can export more than the limit. | The inverter lowers its own PV near the limit. On two non-US grid types it opens the AC-couple relays after a time over the limit. | emulated |
 | HR 22 | 0x1B (0x19 is still old) | default | 140.0 V. | 200.0 V. | emulated |
 | HR 22 | 0x21 | accepted values | 140.0-450.0 V. | 110.0-450.0 V, only in the LUMA build of 2025-05-21. The other two 0x21 builds and all later versions keep 140.0. | emulated |
 | HR 22 | 0x23 (0x21 is still old) | accepted values | 110.0-450.0 V in the 2025-05-21 build of 0x21, 140.0-450.0 V in the others. | 140.0-450.0 V. | emulated |
-| HR 26-28, 42 | 0x21 | default | LUMA at 60 Hz: HR 27 59.00, 28 61.00, 42 58.20. | In the build of 2025-05-21 and later: 59.50, 60.10, 58.50. | emulated |
-| HR 26-28, 57, 97, 115, 124, 134-135 | 0x25 (0x23 is still old) | default | Loading a US grid table gives HR 124 63.04 and HR 135 56.96 Hz whatever HR 91 says; HR 97 is 500 for IEEE 1547 and 0 for grid type 1. | The frequencies follow HR 91 (53.04 and 46.96 at 50 Hz); HR 97 is 30 and 300; HR 115 and 134 are 50.036 and 49.964 Hz at 50 Hz. | emulated |
+| HR 22 | DSP 0x23 | when it applies | A PV input counts as absent below the start voltage. | Only 25.0 V below it. | emulated |
+| HR 22 | DSP 0x2B (0x28 is still old) | what it does | PV stays off while another input is within 25.0 V below the start voltage. | One input above the start voltage is enough. | emulated |
+| HR 23-24 | DSP 0x23 | when it applies | The inverter always waits the whole time. | About 3 s when a GridBOSS (0x14 or later) says that its own wait is over. | static |
+| HR 25-26 | 0x21 | default | Grid code 5 on 208 V service: 198.0-242.0 V. | 190.7-218.4 V. On 220 V service codes 1 and 4 get 193.6 V in HR 25, and LUMA keeps its window. | emulated |
+| HR 25-28 | 0x23 (0x21 is still old) | accepted values | HR 25-26 on the right side of nominal, HR 27 45.00-59.99, HR 28 50.01-67.00 Hz. | Device type 4 with grid code 0 or 1 on US units: 88-95 % and 105-106 % of nominal, 0.10-1.00 Hz from nominal. | emulated |
+| HR 25, 29-30, 33-34, 37-38, 41 | 0x23 (0x21 is still old) | default | 220 V service: trip voltages of the 208 V table. | Scaled by 220/208. With LUMA HR 25 is 193.5 V instead of 183.0 V. | emulated |
+| HR 25-28 | 0x25 (0x23 is still old) | accepted values | On units with code 4 in HR 19 b9-12 the narrow limits hold with HR 203 = 0 and 1 only, and stop at 59.89 and 60.11 Hz. | They hold with HR 203 = 5 too, and 59.90 and 60.10 Hz are taken. | emulated |
+| HR 27-28 | 0x20 | default | 59.00-61.00 Hz on US units with device type 4 and HR 0 b15. | 59.50-60.10 Hz there with HR 203 = 0, 1, 2, 6 or 10, from the build of 2025-04-02 on. | emulated |
+| HR 27-28, 42 | 0x21 | default | LUMA at 60 Hz: HR 27 59.00, 28 61.00, 42 58.20. | HR 42 58.50 in the build of 2025-04-29 and later. HR 27 59.50 and HR 28 60.10 in the LUMA build of 2025-05-21, and in every build from 0x23. | emulated |
 | HR 27 | 0x23 (0x21 is still old) | accepted values | 45.00-59.99 Hz. | Top 49.99 when HR 91 is 50 Hz; at 60 Hz HR 28 starts at 60.01. | emulated |
 | HR 28 | 0x23 (0x21 is still old) | accepted values | From 50.01 Hz. | From 60.01 when HR 91 is 60 Hz. | emulated |
+| HR 29-30, 37-40 | DSP 0x2B (0x28 is still old) | what it does | They watch the total voltage only. A check of each leg is in the code from 0x1B on, but a reversed condition keeps it off. | Each leg of a split-phase service is checked too: half of the limits, 10 V wider on each side. | emulated |
+| HR 31, 32, 35, 39 | 0x21 | default | LUMA at 240 V, 60 Hz: 21.00, 13.00, 2.00 and 2.00 s. | 20.00, 12.00, 10.00 and 1.00 s in the LUMA build of 2025-05-21, and in every build from 0x23. | emulated |
+| HR 31, 32, 35 | 0x25 (0x23 is still old) | default | 2000, 1200, 1000 with HR 203 = 5 (LUMA) at 60 Hz. | 2100, 1300, 200, except with HR 205 = 1 and 5. | emulated |
+| HR 59, 92, 93 | DSP 0x1F | when it applies | Reactive power by active power works at any grid voltage. | With US rule 5 it starts above the voltage of HR 92 and ends below HR 93. | static |
+| HR 60 | 0x1F | side effect | Sent to the DSP as set. | On the 16 kW model at most 81 % is sent while the fifth fan is stuck. | emulated |
 | HR 61 | 0x23 (0x21 is still old) | default | 100. | 0. | emulated |
+| HR 63, 103 | DSP 0x25 (0x23 is still old) | what it does | A raised export limit is in force at once. | With HR 21 b6 on it rises at the rate of HR 63 during feed-in, and not at all with HR 63 below about 3 % per minute. DSP 0x27 and later take it at once again. | emulated |
 | HR 66, 74, 82 | 0x0E | accepted values | Highest value = default by rating code 0-7 (×100 W): 50, 76, 80, 90, 100, 110, 120, and for code 7 100 with default 50. | Code 3 = 114 (HR 101/102 238 A), code 7 = 70 (146 A). Others unchanged. | emulated |
 | HR 66, 74, 82 | 0x13 (0x11 is still old) | accepted values | Code 5 = 110. | Code 5 = 96 (HR 101/102 200 A). | emulated |
 | HR 66, 74, 82 | 0x1E (0x1C is still old) | accepted values | Codes 0-7 only. | Code 8 = 120. Undefined codes allow 100 with default 50. | emulated |
 | HR 66, 74, 82 | 0x1F | accepted values | Code 9 undefined. | Code 9 = 100. | emulated |
+| HR 66 | 0x21 | accepted values | Device type 1 is held to 90 % (108 of 120). | Serial numbers that sort at 326 or later are not. | emulated |
+| HR 66-67, 74-75, 82-83, 159, 201-202 | 0x21 | when it applies | With the weekly schedule on, the limits of the first window of the day act outside the windows. | These registers act there, from the build of 2025-04-29 on. | emulated |
 | HR 66, 74, 82 | 0x23 (0x21 is still old) | accepted values | Codes 10 and 11 undefined. | Codes 10 and 11 = 120. | emulated |
 | HR 66, 74, 82 | 0x2A (0x27 is still old) | accepted values | Codes 12-15 undefined. | 12 = 100, 13 = 120 (HR 82 = 96), 14 = 60, 15 = 120. | emulated |
 | HR 67 | 0x0E | accepted values | 0-100. | 6-100 (the lower end is HR 160 + 1, default HR 160 = 5). | emulated |
@@ -286,24 +335,37 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 77 | 0x16 (0x13 is still old) | default | 00:00. | 23:59 (15127). | emulated |
 | HR 83, 202, 277-280 | 0x2A (0x27 is still old) | what it does | Forced discharge also ends at the on-grid cut-off (HR 105, or HR 169 in volts), if that is higher. | Inside a forced-discharge window its own stop level takes the place of the on-grid cut-off, so the battery can go below HR 105 or 169. | emulated |
 | HR 90 | 0x0E | accepted values | 230-240. | 220-240. | emulated |
+| HR 90 | 0x2A (0x27 is still old) | side effect | With HR 205 = 1 and another voltage than 208 V a write rescales HR 25-41, 55-58, 181, 182 and 185. | With HR 205 = 1 it doesn't. | emulated |
 | HR 91 | 0x18 | side effect | A write sets the nominal frequency only. | A write that changes the frequency reloads the frequency limits and times (HR 27, 28, 31, 32, 35, 36, 39, 40, 42-53, 115, 124; with HR 1 b3 set the whole grid table). Values that a client had set are lost. | emulated |
+| HR 97, 115, 124, 134-135 | 0x25 (0x23 is still old) | default | Loading a US grid table gives HR 124 63.04 and HR 135 56.96 Hz whatever HR 91 says; HR 97 is 0 with HR 203 = 0 (UL 1741) and 500 with HR 203 = 1 (Hawaii). | The frequencies follow HR 91 (53.04 and 46.96 at 50 Hz); HR 97 is 300 with HR 203 = 0 and 30 with HR 203 = 1; HR 115 and 134 are 50.036 and 49.964 Hz at 50 Hz. | emulated |
 | HR 99 | 0x13 (0x11 is still old) | default | 56.0 V. | 55.0 V. | emulated |
+| HR 99 | 0x23 (0x21 is still old) | accepted values | From 50.0 V. | From 48.0 V, but not below HR 144. | emulated |
 | HR 100, 125 | 0x2A (0x27 is still old) | when it applies | HR 100 ends at HR 169, and HR 125 at HR 105. | HR 100 ends at the lowest of HR 169, 202, 277 and 278, and HR 125 at the lowest of HR 105, 83, 279 and 280. Those can't go below them either. | emulated |
 | HR 101-102 | 0x0D (0x0A is still old) | accepted values | 0-250 (A) whatever the rating. | Highest value follows the rating: codes 0-7 give 104, 158, 167, 188, 208, 229, 250, 208 A. | emulated |
 | HR 101-102 | 0x1E (0x1C is still old) | accepted values | Highest value by rating, up to 250. | 0-4000 at every rating; the default still follows the rating. | emulated |
+| HR 101-102 | 0x23 (0x21 is still old) | default | Rating codes 10 and 11: 104. | 250. | emulated |
+| HR 103 | 0x1F | unit or scale | Rating 9 scaled to 8 kW; rating 8 rounded down. | Rating 9 scaled to 13 kW, rating 8 to the nearest percent. With rating 9 a single write is used only after the next one or a restart. | emulated |
+| HR 103 | 0x25 (0x23 is still old) | what it does | With the 13-16 kW rating codes the value for the DSP comes from the setting before the write, so it's one write late. | The new value counts at once. | emulated |
+| HR 110 b1, 103 | DSP 0x25 (0x23 is still old) | what it does | - | With a GridBOSS and the relays driven by the inverter, fast zero export or HR 103 = 0 opens the port relay, and keeps the power balance from its neutral reset. | static |
 | HR 105 | 0x1F | accepted values | 0-90. | 0-100. | emulated |
 | HR 110 b1 | 0x16 (0x13 is still old) | side effect | Setting it changes nothing else. | Setting it (fast zero export) clears HR 103 and HR 21 b15. | emulated |
 | HR 110 b2 | 0x17 | side effect | Setting it (micro-grid) loads the wide frequency limits (45.00/65.00 Hz in HR 27, 28, 42, 43, 46, 47, 50, 51), clears HR 21 b2, b4, b13, b15 and sets HR 21 b7. | As before, but HR 21 b7 is not set. | emulated |
 | HR 110 b2 | 0x18 | side effect | Setting it also changes bits of HR 21. | It loads the frequency limits and leaves HR 21 alone. | emulated |
-| HR 110 b14 | 0x26 | another quantity | Stored, not used. | Off-grid mode in the windows of HR 269-274. | emulated |
+| HR 110 b12-13 | 0x1F | what it does | Stored and sent on, no effect. | Upper bits of the current transformer ratio, times 4 on top of b5-6: 3 = 4000:1, 4 = 6000:1. Needs DSP 0x1F too. A change restarts the inverter in this version, as one of b5-6 does. | emulated |
+| HR 110 b5-6, b12-13, b15 | 0x20 | side effect | A change stops and restarts the inverter. | No restart. | emulated |
+| HR 110 b7 | 0x23 (0x21 is still old) | what it does | The generator test run ends with the normal stop rules, or does not start with a full battery. | It always closes the contact, for 20 minutes. W006 (rapid shutdown) keeps the generator off. | emulated |
+| HR 110 b14 | 0x26 | another quantity | The App only passes the bit to the DSP inside HR 110; the DSP switches its off-grid mode by it, all day. | Off-grid mode in the windows of HR 269-274. The App sends the result to the DSP as a flag of its own, which only DSP 0x26 and later read. So DSP 0x26 with an older App never goes to off-grid mode, and App 0x26 with an older DSP ignores the windows. | emulated |
 | HR 110 b14 | DSP 0x12 (0x10 is still old) | new | The DSP doesn't test the bit. | The unit is treated as one without a grid, as with rating code 11 in HR 0. | static |
 | HR 110 b8, b9 | DSP 0x16 (0x12 is still old) | new | Not tested. | Bit 8 without bit 9, or bit 9 without bit 8, says which side the power measured on the generator input belongs to (load or source). | static |
 | HR 110 b5-6, b12-13 | DSP 0x1F | accepted values | Bits 5-6 alone choose the ratio: 0 is 1000:1, 1 is 3000:1, 2 is 2000:1, 3 acts as 0. Bits 12-13 have no effect. | The two fields form one number, bits 12-13 times 4 plus bits 5-6: 0 is 1000:1, 1 is 3000:1, 2 is 2000:1, 3 is 4000:1, 4 is 6000:1. Any other value acts as 1000:1, also when bits 5-6 hold 1 or 2. | static |
-| HR 110 b14 | DSP 0x26 | gone | As from 0x12. | The bit isn't tested any more. HR 226 bits 11-12 = 1 take its place. | static |
+| HR 110 b14 | DSP 0x25 (0x23 is still old) | when it applies | Off-grid mode is on whenever the bit is. | It's suspended while the App forbids battery discharge on the grid. From 0x2B it works then too. | static |
+| HR 110 b14 | DSP 0x26 | gone | As from 0x12. | The DSP doesn't test the bit any more. The same mode is set by a flag of its own from App 0x26 or later (settings block 5, byte 7 bit 7), so it stays off with an older App. | emulated |
 | HR 112 | 0x16 (0x13 is still old) | accepted values | 1-3. 2 x 208 master reads 0. | 1-4. 2 x 208 master reads 4, also when it was set on the LCD, though it is stored as 0. | emulated |
+| HR 112, 205 | DSP 0x22 | what it does | In three-phase groups each unit uses the totals of its own phase. | Units use the totals of the whole group, except on a 208 V service, where they did already. | static |
 | HR 115 | 0x25 (0x23 is still old) | unit or scale | 0.01 Hz, default 5025. | 0.001 Hz, default 50250 (60250 at 60 Hz). A client must rescale. | emulated |
 | HR 115 | DSP 0x16 (0x12 is still old) | what it does | Over-frequency derating on its own curve only. | Off grid, the DSP also takes the power down to 10 % over a span that starts at HR 115, if HR 115 is above 50.00 Hz (60.00 Hz) and below HR 47. | static |
 | HR 119 | 0x16 (0x13 is still old) | default | 0. | -400 (65136). | emulated |
+| HR 119 | DSP 0x26 | what it does | Added to the total grid power only. | Split over the two legs. | static |
 | HR 120 | 0x0E | new | A write is acknowledged and not stored. | 0-255 stored. Bits 1-3 (AC charge type, generator charge type) are used. | emulated |
 | HR 120 | 0x18 | when it applies | Above 255 refused. | Accepted, and only the low byte is kept. | emulated |
 | HR 120 b1-3 | 0x20 | new | 2 acts as 0: charges in the time windows, whenever below the stop limit. | 2 charges in the time windows, once the battery is at the start threshold. | emulated |
@@ -322,13 +384,20 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 177 | DSP 0x12 (0x10 is still old) | new | The DSP doesn't read it. | On the generator, the power taken from it to charge the battery stays below HR 177. | static |
 | HR 179 b11 | 0x17 | side effect | Setting it changes nothing else. | With HR 1 b3 clear, setting it also sets HR 110 b9. | emulated |
 | HR 179 b9-10 | 0x20 | side effect | Two separate bits: b9 AC charge by voltage or SOC, b10 discharge by voltage or SOC. | They are tied: a write that changes one gives the other the same value. | emulated |
+| HR 179 b12 | 0x25 (0x23 is still old) | default | 0 | 1 on a US unit (HR 1 b3) after a factory reset. | emulated |
+| HR 179 b3 | 0x26 | when it applies | Stored freely. | Cleared by any write while HR 103 is 0 or feed-in is off (HR 21 b15), also at the start and by a factory reset. | emulated |
+| HR 179 b12 | 0x26 | default | 1 on a US unit after a factory reset. | 0 on every unit. An update keeps the stored value. | emulated |
 | HR 179 b2 | 0x2A (0x27 is still old) | default | 0 (HR 179 default 64). | 1 (HR 179 default 68). | emulated |
-| HR 179 b3 | 0x2A (0x27 is still old) | when it applies | Stored freely. | Cleared by any write while HR 103 is 0. | emulated |
 | HR 179 b8 | DSP 0x18 | new | Not tested. | With the generator as input, its power is held under HR 177 and the battery helps out: 0.2 kW under it, from about 0x1E 0.4 kW. | emulated |
+| HR 179 b11 | DSP 0x26 | what it does | Nothing limits the AC-coupled current. | With a GridBOSS the inverter lowers its own output, charges the battery with the excess, and with HR 226 b11-12 = 1 opens the relays after 20 s over the limit. | emulated |
+| HR 179 b11 | DSP 0x2B (0x28 is still old) | when it applies | Off grid, the frequency shift for AC-coupled PV works on a single unit only. | It works in a parallel group too. | static |
 | HR 180 | 0x2A (0x27 is still old) | another quantity | Arc threshold, writable, default 100. | Read-only: 40 or 10 by the type of arc board, 0 without one. A write is acknowledged and does nothing. | emulated |
 | HR 194 | 0x16 (0x13 is still old) | accepted values | 40.0-55.9 V. | 40.0-54.0 V (2.0 V below HR 195). | emulated |
 | HR 195 | 0x16 (0x13 is still old) | accepted values | 40.1-59.0 V. | 42.0-59.0 V (2.0 V above HR 194). | emulated |
+| HR 197 | 0x1F | what it does | With AC charge on, generator charge stopped with the AC charge limit. | Generator charge goes on to its own stop limit (HR 195 or 197). | static |
 | HR 198 | 0x0E | accepted values | 0-250. | 0-4000. | emulated |
+| HR 200 b8-15 | 0x1E (0x1C is still old) | new | See IR 147. | The build number of the App, the same as in IR 147 b8-15: 3, 4 and 6 in the 0x1E builds, 7 in 0x1F, 11 and 12 in 0x20, 11 and 17 in 0x21, 0 in 0x23. | emulated |
+| HR 201-202 | 0x21 | what it does | Only the low 8 bits of the stop voltage were compared: 40.0 V acted as 14.4 V. | The whole value is compared. | emulated |
 | HR 203 | 0x0E | another quantity | With HR 1 b3 clear, 5 selects grid code (HR 0 b0-4) 3, 6 selects 1, 7-20 number - 5, 21-35 number - 4. | 5 and 6 are refused, 7-21 select number - 6 and 22-36 number - 5: from 7 on every number loads another grid standard than on 0x0A/0x0D. 3 and 4 are unchanged. With HR 1 b3 set, 6 is new and selects code 4 (KIUC). | emulated |
 | HR 203 | 0x1F | accepted values | 10 selects code 4 and is refused with HR 1 b3 set. | 10 selects code 5, also with HR 1 b3 set (accepted now). | emulated |
 | HR 203 | 0x27 | another quantity | With HR 1 b3 clear, 7 selects code 1, 10 code 5, 26 code 21, 27 code 22 and so on. | 7 and 10 are refused, 26 selects code 4, 27 code 1, and 28-37 number - 6 (each one lower than before). 8, 9 and 11-25 are unchanged. With HR 1 b3 set, 7 is new and selects code 6. | emulated |
@@ -337,10 +406,12 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 204 | 0x18 | accepted values | 50-1600. | 50-5000. | emulated |
 | HR 205 | 0x1F | accepted values | With HR 1 b3 set: 0 and 1. | With HR 1 b3 set: 0, 1 and 5 (5 loads another table on 0x21 and again on 0x23). | emulated |
 | HR 205 | 0x25 (0x23 is still old) | accepted values | 2 is refused. | 2 is accepted (HR 1 b3 clear). | emulated |
+| HR 206, 232 | 0x2A (0x27 is still old) | side effect | HR 206 is cleared when the DSP ends peak shaving. | HR 232 is cleared too. | static |
 | HR 206 | DSP 0x10 (0x0E is still old) | what it does | With peak shaving on, the DSP starts discharging at 50 W below the limit. | It starts at 100 W below the limit, and holds charging back to stay 200 W below. A status flag of the DSP now depends on the grid power reaching 300 W and 100 W below the limit. | emulated |
 | HR 206 | DSP 0x12 (0x10 is still old) | accepted values | No lower limit in the DSP. | A value under 0.2 kW acts as 0.2 kW. | emulated |
 | HR 220 | 0x17 | accepted values | 0-89, default 50 (AC couple start SOC). | 0-100, default 100. Same stored byte and same use, not a new meaning. | emulated |
 | HR 220, 222 | 0x2A (0x27 is still old) | when it applies | They follow only HR 221 and 223. | They must also stay below HR 227 and 228. | emulated |
+| HR 220-223 | 0x2A (0x27 is still old) | what it does | Used off grid only. | On non-US units with grid rule 0 or 1 they switch AC coupling on the grid too. | emulated |
 | HR 221 | 0x0E | accepted values | 0-100. | Must be above HR 220 (51-100 with the default). | emulated |
 | HR 221 | 0x17 | accepted values | Up to 100, default 90 (AC couple end SOC). | Up to 255, default 255, still above HR 220. Same meaning. | emulated |
 | HR 222 | 0x16 (0x13 is still old) | accepted values | Top 53.9 V. | Top 52.0 V: 2.0 V below HR 223. | emulated |
@@ -348,13 +419,19 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 223 | 0x0E | accepted values | 40.1-59.0 V. | Must be above HR 222 (50.1-59.0 V with the default). | emulated |
 | HR 223 | 0x16 (0x13 is still old) | accepted values | From 50.1 V. | From 52.0 V: 2.0 V above HR 222. | emulated |
 | HR 223 | 0x17 | accepted values | Default 54.0 V, top 59.0. | Default 80.0 V, 61.5-80.0 with the default HR 222. Same meaning (AC couple end voltage). | emulated |
+| HR 224 | 0x27 | what it does | A read gives 0 while the screen version is unknown. | The same, and the App then asks the screen, so a later read gives the version. | static |
 | HR 226 b7 | 0x17 | default | 0, not used by the ARM. | 1 (HR 226 reads 128), and the ARM uses it. | emulated |
 | HR 226 b10 | 0x1E (0x1C is still old) | when it applies | Stored like any other bit, no ARM use. | Kept only with brand code 0 or 4 (HR 19 bits 9-12) and DSP firmware 0x1D or later; otherwise the write is acknowledged and the bit stays 0. The App also sets it by itself while the DSP reports a GridBOSS. | emulated |
+| HR 226 b8, 238-240 | 0x1F | when it applies | The low-battery load runs with b8 on. | On boards with contact code (IR 78 b6-8) 2 or 3 it also needs HR 233 b4-7 = 2. | emulated |
 | HR 226 b11 | 0x20 | when it applies | Stored freely. | Always cleared on 0x20-0x25, except when b10 is set and accepted by the same write. From 0x26 kept with the same condition as b10: brand code 0 or 4 (HR 19 bits 9-12) and DSP 0x1D or later. | emulated |
+| HR 226 b8, 238-240 | 0x20 | when it applies | On boards with contact code 2 or 3 only with HR 233 b4-7 = 2. | That condition counts only with a GridBOSS. With HR 226 b11 the low-battery load runs beside a GridBOSS too. | emulated |
 | HR 226 b5-6 | 0x26 | what it does | Stored, not used. | b6 arms a standby watchdog with the time in HR 229; b5 forces standby. | emulated |
 | HR 226 b12 | 0x26 | when it applies | Stored freely. | Kept only with the same brand code and DSP version condition as b10; used by the ARM. | emulated |
 | HR 226 b8, b10 | DSP 0x1E (0x1C is still old) | new | Not tested. | Bit 10 says that a GridBOSS is there, also if only one parallel unit has it set. Bit 8 allows the generator input to be used in some parallel systems. | static |
-| HR 226 b11-12 | DSP 0x26 | another quantity | Bit 11 alone, and only with a GridBOSS. | A two-bit field. Value 1 is the off-grid mode that HR 110 bit 14 was. | static |
+| HR 226 b11 | DSP 0x20 | new | Not tested. | With a GridBOSS, the generator or AC-couple port of the inverter itself stays in use: own relay orders, own port power, orders from the App. | static |
+| HR 226 b8 | DSP 0x21 | when it applies | With the bit off, the extra relay of newer power boards stays in its last state. | It is switched off. | static |
+| HR 226 b4 | DSP 0x23 | when it applies | The neutral to ground bond works neither on US units nor with a GridBOSS. | It works in both cases; with a GridBOSS only while a unit of the group is off-grid. | static |
+| HR 226 b11-12 | DSP 0x26 | another quantity | Bit 11 alone, and only with a GridBOSS. | A two-bit field, and exactly the value 1 counts. With a GridBOSS it's the mode that bit 11 was; without one it's a new mode for the generator port (relay held open for AC couple, free CT inputs measure the port). Value 3 no longer counts. | emulated |
 | HR 227 | 0x16 (0x13 is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | System charge SOC limit, 10-255, default 101. | emulated |
 | HR 228 | 0x16 (0x13 is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | System charge voltage limit, 40.0-59.5 V, default 59.5. | emulated |
 | HR 229 | 0x26 | new | write refused (exception), a read gives 0 or repeats the value before it. | 1-65535, default 360: time of the HR 226 b6 watchdog. | emulated |
@@ -365,6 +442,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 233 b0-1 | 0x18 | new | write refused (exception), a read gives 0 or repeats the value before it. | b0 quick charge: setting it sets HR 234 to 60, clearing it to 0. b1 battery backup: setting it clears b0 and HR 234, and sets HR 67 to 100, or HR 159 to 57.6 V when charging goes by voltage. A write of 3 stores 2. | emulated |
 | HR 233 b13-15 | 0x1E (0x1C is still old) | when it applies | Stored freely. | 1 or 2 here is refused while the DSP reports that this port is in use, unless the value equals bits 4-7 (docs/31). A unit as booted takes both. App 0x2A took them with the same port words. | emulated |
 | HR 233 b4-7 | 0x1E (0x1C is still old) | another quantity | Stored, not used. | What the port or contact does: 1 = the default, 2 = low-battery load (needs HR 226 b8), 3 = smart load, 4 = on while off-grid. 0 turns into 1. | emulated |
+| HR 233 b4-7 | 0x20 | when it applies | Every mode is stored (the check looked at b13-15). | Mode 1 is refused on newer boards, mode 2 where the contact code (IR 78 b6-8) is 4 or higher. | emulated |
 | HR 233 b3 | 0x21 | another quantity | Stored, not used. | Selects the weekly schedule table (HR 500-723) in place of the daily windows. | emulated |
 | HR 233 b12 | 0x21 | what it does | Stored, not used. | Used: while AC charge runs, its power is capped at a new random value each minute, between 2 % and the set power (HR 66). | emulated |
 | HR 233 b0 | 0x2A (0x27 is still old) | what it does | A quick charge doesn't start the generator. | A quick charge can start the generator. | emulated |
@@ -379,37 +457,47 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 242 | 0x1B (0x19 is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | Any word, default 300, sent to the DSP. | emulated |
 | HR 242 | DSP 0x1B (0x19 is still old) | new | Fixed 30.0 V. | The limit for E023, in 0.1 V. | emulated |
 | HR 248-251 | 0x1E (0x1C is still old) | new | A func 0x10 write is refused | Func 0x10 with these 4 registers writes the CT ratings, with a WattNode-type meter only | emulated |
+| HR 248 | 0x21 | side effect | After a failed ratio setting of a WattNode meter the next read of any register gets an error. | Only a read of HR 248 does. | emulated |
 | HR 252 | 0x1E (0x1C is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | 50-65535, default 240; under 50 acknowledged and not stored. Sent to the DSP. | emulated |
-| HR 252 | 0x23 (0x21 is still old) | default | 240, and a factory reset leaves it. | 5000, and a factory reset (HR 11 b1) restores it. | emulated |
+| HR 252 | 0x23 (0x21 is still old) | default | 240, and a factory reset leaves it. | 5000. It is set again at every start and by a factory reset (HR 11 b1), unless the device type is 4 (HR 19 b9-12), which keeps the stored value or 240. | emulated |
 | HR 252 | 0x25 (0x23 is still old) | accepted values | 50-65535. | 50-5000. | emulated |
+| HR 252 | 0x2A (0x27 is still old) | when it applies | Goes back to 5000 at every start. | A stored value of 50 or more is kept. | emulated |
 | HR 252 | DSP 0x1E (0x1C is still old) | new | The DSP doesn't get it. | A breaker rating in A, at least 50. When a phase current times 1.25 is above it for 1000 mains cycles (20 s), the unit limits its power, and frees it after 1500 without (30 s). Only with the US flag. By reading, only the master of a parallel system does so. | emulated |
 | HR 253 | 0x1E (0x1C is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | 5-80 (%), default 5. Stored and copied to parallel units, but no ARM use until 0x2A. | emulated |
 | HR 253-254 | 0x2A (0x27 is still old) | what it does | No ARM use. | The restart margin (SOC %, V) after the discharge stop, on-grid and off-grid cut-off, AC charge and system charge limits, in place of the fixed 5 % and 2.0 V. The off-grid cut-off ends at margin - 2 % (3 % before). | emulated |
 | HR 254 | 0x1E (0x1C is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | 2.0-10.0 V, default 2.0. Stored and copied, no ARM use until 0x2A. | emulated |
 | HR 256-259 | 0x20 | new | write refused (exception), a read gives 0 or repeats the value before it. | Generator window 1 start, end, window 2 start, end (hour low byte, minute high byte). Defaults 00:00-23:59 and 00:00-00:00. | emulated |
-| HR 260 | 0x20 | new | write refused (exception), a read gives 0 or repeats the value before it. | Highest PV voltage, 550-595 V, default 550. Sent to the DSP; the ARM uses it only from 0x2A. | emulated |
+| HR 256-259 | 0x20 | when it applies | The generator starts at any hour. | Outside both windows a low battery does not start the generator and a running one stops, unless the battery is at the discharge cut-off. | emulated |
+| HR 260 | 0x20 | new | write refused (exception), a read gives 0 or repeats the value before it. | Limit of the internal DC bus voltage for E019, 550-595 V, default 550, also after an update alone. Sent to the DSP, which had a fixed 595 V before; the ARM uses it only from 0x2A. It is not a PV limit. | emulated |
 | HR 260 | DSP 0x20 | new | Fixed: 595 V, back in range below 590 V. | The limit in V, with 5 V hysteresis. The DSP takes 550 to 594. Any other value acts as 595 V. | emulated |
 | HR 261 | 0x26 | new | write refused (exception), a read gives 0 or repeats the value before it. | 0-255, default 45. Sent to the DSP. | emulated |
-| HR 261 | DSP 0x26 | new | The DSP doesn't get it. The reduced limit below applies without a time limit. | A time in minutes. When the unit is in state 0x20 and block 5 byte 0x0C is 1, a per-phase power limit is held at a reduced share for this time. After it, the normal limit applies. | emulated |
+| HR 261 | DSP 0x26 | new | The DSP doesn't get it. The reduced limit below ends after a fixed 60 minutes. | A time in minutes. When the unit is in state 0x20 and block 5 byte 0x0C is 1, a per-phase power limit is held at a reduced share for this time. After it, the normal limit applies. | emulated |
 | HR 263 | 0x2A (0x27 is still old) | new | A write is acknowledged and does nothing. | 0-11 stored. | emulated |
 | HR 268 | 0x25 (0x23 is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | 1-255, default 255; a ceiling on HR 103 (writing it lowers HR 103). | emulated |
 | HR 269-274 | 0x26 | new | write refused (exception), a read gives 0 or repeats the value before it. | Start and end of three windows (hour low byte, minute high byte), defaults 00:00-23:59, 0-0, 0-0; used with HR 110 b14. | emulated |
 | HR 275-276 | 0x2A (0x27 is still old) | new | A write is acknowledged and does nothing. | Forced discharge power in period 2 and 3, 0 to the rating; before, HR 82 served all three. | emulated |
+| HR 275-280 | 0x2A (0x27 is still old) | when it applies | - | Not used while HR 179 b3 is on: the values of period 1 serve all periods. | emulated |
+| HR 275-280, 337-342, 343-352 | 0x2A (0x27 is still old) | side effect | - | Saving the charge or discharge page on the inverter's screen writes the values of period 1 to periods 2 and 3. | static |
 | HR 277-278 | 0x2A (0x27 is still old) | new | A write is acknowledged and does nothing. | Forced discharge stop voltage in period 2 and 3, 40.0-56.0 V, default 40.0 (period 1: HR 202). | emulated |
 | HR 279-280 | 0x2A (0x27 is still old) | new | A write is acknowledged and does nothing. | Forced discharge stop SOC in period 2 and 3, 0-100, default 20 (period 1: HR 83). | emulated |
 | HR 335 | 0x2A (0x27 is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | Any word is stored (bit field, open). | emulated |
+| HR 335 b0-3 | 0x2A (0x27 is still old) | new | - | 3 with the CT chosen (HR 1 b0 = 1): the meter only monitors, the CT keeps the control. | static |
 | HR 336 | 0x27 | new | write refused (exception), a read gives 0 or repeats the value before it. | 1-1000, default 1000. Sent to the DSP. | emulated |
 | HR 336 | DSP 0x27 | new | The DSP doesn't get it. | Speed of a power ramp in 0.1 % of the rated power per second: each mains cycle adds HR 336 / (10 x grid frequency in 0.01 Hz) of it, starting at 200 W or more. Only with soft start on (HR 21 bit 6). The DSP takes 1-1000; 0 or a higher value acts as 1000. | emulated |
 | HR 337-342 | 0x2A (0x27 is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | Charge first in period 2 and 3: power 337/338 (default 50), voltage 339/340 (48.0-59.0 V, default 56.0), SOC 341/342 (0-100). Period 1: HR 74, 201, 75. | emulated |
 | HR 343-352 | 0x2A (0x27 is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | AC charge in period 2 and 3: power 343/344, start voltage 345/346 (40.0-54.0), end voltage 347/348 (42.0-59.0), start SOC 349/350 (0-90), end SOC 351/352 (6-101). Period 1: HR 66, 158, 159, 160, 67. On upgrade they get a copy of period 1. | emulated |
+| HR 343-352 | 0x2A (0x27 is still old) | when it applies | - | Used only while HR 120 b1-3 is 2. With 0 or 1 the values of period 1 serve all periods. | emulated |
 | HR 370-375 | 0x2A (0x27 is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | Three smart load windows, start and end (hour low byte, minute high byte), defaults 00:00-23:59, 0-0, 0-0. | emulated |
+| HR 370-375 | 0x2A (0x27 is still old) | when it applies | - | They gate the battery and PV conditions of the smart load, not HR 179 b15 (on whenever there is grid). | emulated |
 | HR 500-723 | 0x1E (0x1C is still old) | new | A read gives an exception. | Weekly schedule table, readable. A write is always refused here (the code refuses all of these numbers), and nothing uses the table. | emulated |
 | HR 500-723 | 0x21 | new | Readable, every write refused, not used. | Writable with func 0x10, 8 registers at 500 + 8 × day; the blocks at 500, 556, 612, 668 are AC charge, charge first, forced discharge, peak shaving, 7 days each. One write holds two periods: [power low byte, SOC high byte], voltage, start, end. Values are checked: power 0-120 (peak shaving 0-254), SOC 6-100 / 0-100 / 0-100 / 10-100, voltage 42.0-59.0 / 48.0-59.0 / 40.0-56.0 / 40.1-59.0, start not after end. A read does not mirror the write: it gives each field for all 7 days in turn, and always from 500 (or 612) whatever the start number. The build of 2025-04-09 refuses an all-zero period, builds from 2025-04-29 take it to clear. | emulated |
 | HR 724-849 | 0x1E (0x1C is still old) | new | Exception. | Not registers, but a read is answered with the content of the last reply; nothing is stored there. Exception again from 0x2A, in frames with a serial number. | emulated |
 | HR 1000-1020 | 0x2A (0x27 is still old) | new | Exception. | Arc-fault board settings: 1000-1050 readable, 1000 and 1020 written singly, 1004-1017 by func 0x10 with exactly 14 registers. 1020 default 1. | emulated |
 | HR 5000-5017 | 0x0E | new | A read and a write give an exception. | Per-pack battery percentages (5000-5015) and two more words (5016, 5017), written with func 0x10 at start 5000 (up to 16) and 5016 (up to 2). | emulated |
-| HR 40068, 40251-40717, 41064-41176 | 0x20 | new | Exception. | SunSpec maps, read in the plain RTU frame at 40000-41194 and written at these numbers (scattered, see served2.json). | emulated |
-| HR 40068, 40251-40717 | 0x23 (0x21 is still old) | moved | SunSpec writes at these numbers. | Gone from there; the writable numbers are 50068 and 50279-51014, and these writes now change settings (HR 21, 25-53, 115, 134, 136, 144, 179 b4 and b6). 41064-41193 stay. | emulated |
+| HR 40068, 40251-40717, 41064-41176 | 0x20 | new | Exception. | SunSpec maps, read in the plain RTU frame at 40000-41193 and written at these numbers (scattered, see served2.json). | emulated |
+| HR 40068, 40251-40717 | 0x23 (0x21 is still old) | moved | SunSpec writes at these numbers. | Gone from there. The map (models 1 and 701-714, with live values) is read at 50000-51124 in the plain RTU frame; the writable numbers are 50068 and 50279-51014, and these writes now change settings (HR 15, 21, 23-40, 42-63, 91, 96, 97, 110, 115, 121, 134, 136, 179, 181-191, 193). 41064-41193 stay. | emulated |
+| HR 40718-41190 | 0x20 | side effect | A write is refused and changes nothing. | Danger: any plain RTU write (function 0x06) runs the save routine of the screen pages, even when it is answered with an error. Right after a start it clears HR 21 b9 (standby) and sets HR 179 to 0; HR 179 is saved. It does nothing once a settings page of the inverter's screen was opened. The same up to 0x2A. | emulated |
+| HR 41065 | 0x26 | what it does | Writing 1 restarts the inverter. | It first clears HR 21 b9, so the inverter stays in standby after the restart. HR 11 b7 doesn't. | emulated |
 
 ### 18kPV: other differences
 
@@ -417,7 +505,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 |---|---|---|---|---|---|
 | IR 6 b7 | 0x25 (0x23 is still old) | new | the ARM never sets bit 7 | set by the ARM while HR 1 b3 and HR 179 b12 are on and the arc-fault board gives no valid answer for 12-30 s; cleared by an answer. So: communication with the arc board lost | emulated |
 | IR 6 | DSP 0x10 (0x0E is still old) | another quantity | Code 0x42 doesn't exist. | Code 0x42 added. | static |
-| IR 6 | DSP 0x20 | another quantity | Codes 0x17-0x1C as before. | Codes 0x17-0x1C are given under other conditions. | static |
+| IR 6 b2-4 | DSP 0x20 | when it applies | The bits for the over-current trip inputs were not stored at a cycle-by-cycle trip. | Stored at every such trip, so they show the latest one. The codes 0x17-0x1C are given as before. | static |
 | IR 13 | DSP 0x10 (0x0E is still old) | when it applies | One code tests an older internal flag bit. | It tests another bit. | static |
 | IR 13 | DSP 0x2B (0x28 is still old) | another quantity | No code 4 in byte 0x10 of the record. | Code 4 added. | static |
 | IR 26, 27 | 0x0E | when it applies | below 50 W reads 0 while HR 1 bit 0 is set | below 100 W reads 0 while HR 1 bit 0 is set | emulated |
@@ -425,6 +513,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 38, 39 | 0x25 (0x23 is still old) | another quantity | in the debug view, record 6 words 1 and 2 | no debug view of these two: always the bus voltages | emulated |
 | IR 62 b1 | 0x25 (0x23 is still old) | new | the ARM never sets W001 | W001 is set without an answer of the arc board only in a factory test mode; in normal use the lost board shows in IR 6 b7 alone | emulated |
 | IR 76 | 0x21 | side effect | bits 0-1, set during a firmware transfer, stay set until a restart | an accepted write of HR 170 (locked by a service code) clears IR 76; other writes don't (build 20250429 and later, not 20250409) | emulated |
+| IR 78 b9-11 | 0x1F | what it does | Not used by the App. | Chooses the kind of rapid-shutdown input on newer boards. | static |
 | IR 78, 79 | DSP 0x17 | another quantity | Record 5 bytes 1-2 are a second battery voltage reading in 0.1 V, which the DSP compares with the first one (IR 107) before it closes the battery relay. | A packed word: bits 3-4 and 6-8 are hardware version pins, bits 9-11 a code from an analog input. App 0x17 and later serve it as IR 78. | static |
 | IR 79 b8-15 | 0x16 (0x13 is still old) | another quantity | bit 7 of a flag byte | bit 0 of a flag byte | emulated |
 | IR 79 b8-15 | 0x25 (0x23 is still old) | new | one flag bit | four more flag bits | emulated |
@@ -438,9 +527,9 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 105 b5 | 0x2A (0x27 is still old) | new | 0 | set while the inverter is changing over to or from the grid | emulated |
 | IR 113 b4-5 | 0x16 (0x13 is still old) | new | always 0 | copy of HR 112 | emulated |
 | IR 131, 132 | 0x10 (0x0E is still old) | when it applies | split per leg for the two-leg versions only | single-leg form when HR 1 bit 3 = 0 and HR 0 bits 0-4 are not 11 | emulated |
-| IR 142 | DSP 0x26 | accepted values | Can go down to 0. | At least 6 A for charging and 10 for discharging while the unit runs; from 0x27 the second byte is at least 4. | static |
+| IR 142 | DSP 0x26 | accepted values | The two current references can go down to 0. | At least 0.6 A for output and 1.0 A for AC charging while the unit runs; from 0x27 AC charging has 0.4 A on the grid and 1.0 A on the generator. | emulated |
 | IR 143 | DSP 0x10 (0x0E is still old) | unit or scale | The DSP divides the limit by 10 before it sends it, so it doesn't fit in the byte. | It divides by 100, so the byte is in A. | static |
-| IR 144 | DSP 0x27 | another quantity | Codes as before. | New codes: 2 in the charge byte, 4 in the discharge byte. DSP 0x2B adds 7 in the discharge byte. | static |
+| IR 144 | DSP 0x27 | another quantity | Discharge code 4 (battery current limit) comes from one place. | It comes from a second place too. No code is new at 0x27. DSP 0x2B adds 7 in the discharge byte: the power ramp of HR 21 b6. | emulated |
 | IR 145 | DSP 0x12 (0x10 is still old) | another quantity | State frame byte 3 is two decimal digits: 10 times one sub-state plus another. | Only bit 7 is left, a flag of the parallel system. The low 7 bits are 0 in 0x12 and 0x16. | static |
 | IR 145 | DSP 0x17 | another quantity | Bit 7 only. | Bits 0-6 are the sub-state digits again and bit 7 the flag, in all images from here on (and in the xx04 line). | static |
 | IR 146 | DSP 0x20 | another quantity | An internal flag word of the DSP (0x17-0x1F). | A counter. It goes up by one each time one status input pin of the DSP changes. | static |
@@ -456,13 +545,15 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 185 b8-15 | 0x1E (0x1C is still old) | new | 0 | b8: the fifth fan doesn't turn (some models only) | emulated |
 | IR 185 b0-7 | 0x26 | when it applies | Fan speed: starts at 75 °C (30 %) or 50 % load (40 %), 100 % from 95 °C or 75 % load, stops at 65 °C and 40 % load | Starts at 65 °C (10 %) or 50 % load (10 %), 100 % from 80 °C or 100 % load, stops below 55 °C and 40 % load. IR 65 counts 10 °C lower than IR 64, 66 and 108 | emulated |
 | HR 1 b9 | 0x1E (0x1C is still old) | what it does | Stored, not used by the ARM. | Used by the ARM: shorter waits in the set-up of a WattNode meter. | emulated |
-| HR 1 b0-2 | DSP 0x2B (0x28 is still old) | accepted values | Values 0-3. | Value 4 is known too. | static |
+| HR 1 b0 | DSP 0x26 | what it does | The control uses the last measurement. | With a CT on models that aren't US split-phase it uses averaged values. | static |
 | HR 11 b1 | 0x2A (0x27 is still old) | side effect | Factory reset. | Also restores the new period 2/3 settings. | emulated |
 | HR 20 | DSP 0x2B (0x28 is still old) | gone | The DSP reads it, but each value gives the same result. | The DSP doesn't read it. | static |
 | HR 25-28, 54-58, 96, 115, 134, 183, 189 | 0x13 (0x11 is still old) | default | LUMA (HR 203 = 5 with HR 1 b3 set) loads a near copy of the UL 1741 table (HR 27 49.50 Hz, 28 50.10, 115 50.04, 134 49.96). | LUMA has a table of its own: HR 26 264.0 V, 27 48.50 Hz, 28 51.20 Hz, 57 252.0 V, 115 60.25, 134 59.96. | emulated |
 | HR 25-26, 55-58, 181-182, 185 | 0x21 | default | Grid type 5 (HR 205 = 5) loads HR 25 190.7 V, 26 218.4 V and matching voltages. | 209.4 V, 256.0 V, and the voltages of HR 55-58, 181, 182, 185 raised in proportion. | emulated |
+| HR 25-30, 42, 43 | 0x26 | when it applies | The limits are always checked. | The checks are skipped while HR 18 isn't 0. | emulated |
 | HR 29-30, 33-34, 37-38, 41 | 0x23 (0x21 is still old) | default | Grid type 5: HR 29 183.0 V, 30 228.8 V, 33/37 104.0, 34/38 249.6. | 193.5, 241.9, 109.9 and 263.9 V. | emulated |
 | HR 31-33, 35-37, 39-40, 42-43, 46-58, 96, 183 | 0x1B (0x19 is still old) | default | LUMA: HR 42/43 49.20/50.50 Hz, HR 46/47 47.50/51.50 Hz. | LUMA: HR 42/43 48.50/51.20, 46/47 47.00/52.00 Hz, new trip times, volt-watt words back to the older ones. | emulated |
+| HR 31-40, 44-53 | DSP 0x23 | when it applies | Trips are immediate while the frequency reads 0. | The times are worked out with 40 Hz then. | emulated |
 | HR 100 | 0x25 (0x23 is still old) | when it applies | Without effect while discharge goes by SOC (HR 179 b10 = 0). | With brand code 4 (HR 19 bits 9-12) it also cuts off by voltage while discharge goes by SOC, until the voltage is 2.0 V higher. | emulated |
 | HR 107 | 0x26 | default | 55.0. | 60.0. | emulated |
 | HR 109 | 0x26 | default | 40.0. | 50.0. | emulated |
@@ -473,6 +564,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 112 b6 | DSP 0x16 (0x12 is still old) | new | Not tested. | Changes how the units of a three-phase or two-leg parallel system add up their power. | static |
 | HR 113 b6-7 | 0x16 (0x13 is still old) | what it does | Stored, not used by the ARM. | Set by the ARM itself from the phase that the DSP reports (record 4 byte 10 bits 4-5). HR 113 doesn't show them. | emulated |
 | HR 118 | 0x13 (0x11 is still old) | accepted values | Top 53.9 V. | Top 52.9 V, only because it follows the new default of HR 99. | emulated |
+| HR 123 b0 | DSP 0x28 | what it does | - | In the PV source test mode the battery discharge skips its soft start. | emulated |
 | HR 139-143, 145, 147-149, 153-154, 156-157, 161-168, 171-175, 178, 199-200, 224, 235, 244-251, 255, 264-267 | 0x26 | when it applies | A write is refused. | A write is acknowledged and does nothing; a read gives 0. No setting is behind these numbers. | emulated |
 | HR 144 | 0x13 (0x11 is still old) | accepted values | 50.0-56.0 V. | 50.0-55.0 V, only because it follows the new default of HR 99. | emulated |
 | HR 169 | 0x1F | accepted values | Must be at least HR 100 by a register write, on 0x1E too. | No change for a register write. Only the check of the inverter's own screen changed. | emulated |
@@ -493,19 +585,22 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 226 b13 | 0x26 | what it does | Stored, not used. | Used by the ARM: with lead-acid, the charge voltage follows the battery temperature. | emulated |
 | HR 226 b4 | 0x2A (0x27 is still old) | what it does | Stored, no ARM user. | No change: sent to the DSP as before, no ARM routine acts on it. | emulated |
 | HR 226 b4 | DSP 0x17 | new | The DSP doesn't get HR 226. | Closes a relay output on the master of a parallel system. | static |
-| HR 226 b11 | DSP 0x20 | new | Not tested. | With a GridBOSS, changes the off-grid handling. | static |
+| HR 233 b11 | 0x20 | what it does | Stored, not used. | On one variant of HR 19 the display port is a Modbus RTU slave at 19200 baud. Chosen at the start; from the 0x21 build of 2025-04-29 on it changes at once. | static |
+| HR 233 b4-7 | DSP 0x20 | what it does | Value 2 is tested by the DSP only. | On power boards up to revision 1 value 2 also lets the App order the relay of the port. | static |
 | HR 243 | 0x1E (0x1C is still old) | new | write refused (exception), a read gives 0 or repeats the value before it. | A write is acknowledged and not stored; no use. | emulated |
 | HR 244 | 0x2A (0x27 is still old) | when it applies | Reads 0. | Changes with HR 78, though no setting is behind it. Ignore it. | emulated |
 | HR 252 | 0x21 | accepted values | Under 50 acknowledged and not stored. | Under 50 refused. | emulated |
 | HR 260 | 0x2A (0x27 is still old) | what it does | Only sent to the DSP. | Also the PV voltage limit in the unit's self-check (0x0806ad34): above it, that step fails. | emulated |
+| HR 261 | DSP 0x2B (0x28 is still old) | what it does | - | Also the time between the two phases of the factory burn-in. | static |
 | HR 262 | 0x21 | new | write refused (exception), a read gives 0 or repeats the value before it. | Only 0 is accepted. | emulated |
 | HR 263 | 0x26 | when it applies | A write is refused. | A write is acknowledged and does nothing. | emulated |
-| HR 264-266 | 0x27 | new | A write is acknowledged and does nothing; a read gives 0. | Date and time of the first start. A write is still ignored. | emulated |
+| HR 264-266 | 0x27 | when it applies | The same registers from 0x23 on, but filled only at a start after HR 11 b8 (with the service code) has cleared them; otherwise a read gives 0. A write is acknowledged and does nothing. | Date and time of the first start. A write is still ignored. | emulated |
 | HR 275-280 | 0x27 | when it applies | A write is refused. | A write is acknowledged and does nothing yet (279 and 280 refuse a low byte above 100). | emulated |
 | HR 1100-1115 | 0x27 | new | Exception. | Writes accepted at 1100-1110 and 1113-1115 but the numbers are not readable yet. Not saved. | emulated |
 | HR 1100-1116 | 0x2A (0x27 is still old) | new | Writable, not readable. | Also readable (1100-1199). Not saved. A debug console of the DSP (docs/75). | emulated |
 | HR 4127-4128 | 0x17 | when it applies | 0, 1 and 50 accepted. | These values are refused; the handler has a new body that needs a live measurement. | emulated |
 | HR 5039 | 0x2A (0x27 is still old) | gone | A read is answered (from 0x0E). | Exception. | emulated |
+| HR 41069, 41133 | 0x21 | accepted values | 0-1 and 0-2. | 0-2 (AC charge type) and 0-4 (current transformer ratio, as HR 110). | emulated |
 | HR 41193 | 0x21 | new | Exception. | A write is accepted. | emulated |
 
 ### 18kPV: not proven
@@ -525,7 +620,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | HR 4127-4128 | New handler code from 0x17 needs a live measurement; the accepted band was not found by emulation. |
 | HR 0 b5-7, 1 b3, 11, 17-19, 170 | The code depends on the unit serial number. Only the condition was established; the calculation was not reproduced and nothing was tried on a live unit. |
 | HR 668-723 | With HR 233 b3 on, the daily windows are ignored (run for AC charge, charge first and forced discharge). For peak shaving this was only read. |
-| HR 40000-41194, 50000-51014 | Accepted numbers proven per version; the mapping of each SunSpec number to a setting was only sampled. |
+| HR 40000-41193, 50000-51014 | Accepted numbers proven per version; the mapping of each SunSpec number to a setting was only sampled. |
 | IR 80, 83, 85-96, 77, 56-59 | The bits are listed for App 0x1B (docs/72, docs/74). The DSP side is the same except for bits added at 0x1E, which weren't listed one by one. IR 85-94 depend on the battery brand, and brands whose firmware we don't have stay open. |
 | IR 14, 21, 22 | They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed. |
 | HR 231 | App 0x1C sends it in block 7; from App 0x1E the bytes are flags of the ARM. xx1C stores the word; what it does wasn't traced. |

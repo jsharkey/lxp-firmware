@@ -1,0 +1,408 @@
+# lux1319_FAAB-25xx_20250925_App -> lux1356_FAAB-26xx_20251229_App: 55 differences judged. Fields: docs/82.
+- at: 0x26
+  cpu: arm
+  area: off-grid
+  what: 'Off-grid mode (HR 110 b14: use the grid only as a backup) can be limited to three time windows, HR 269-274 (start and end pairs, low byte hour,
+    high byte minute). The factory setting is window 1 all day, so nothing changes until the windows are edited; all windows at 0 means never. Units in
+    parallel share them.'
+  before: Off-grid mode was active all day, and these registers were refused.
+  who: 'Owners who use off-grid mode. Update App and DSP together: DSP 0x26 with an older App stays out of off-grid mode altogether, and App 0x26 with an
+    older DSP keeps it on all day, whatever the windows say.'
+  registers:
+  - HR 110 b14
+  - HR 269
+  - HR 270
+  - HR 271
+  - HR 272
+  - HR 273
+  - HR 274
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'New 0x080230c4, start check 0x080277b4 -> 0x08027d74, parallel messages 0x0805becc -> 0x08053b10. New image run over the clock: the flag sent
+    to the DSP follows the windows, also past midnight. The parallel messages were read, and that DSP 0x25 uses HR 110 b14 itself while DSP 0x26 uses the
+    new flag. The DSP''s side: 0x25 tests HR 110 b14, 0x26 only the App''s new flag (settings block 5, byte 7 bit 7); both run.'
+- at: 0x26
+  cpu: arm
+  area: pv
+  what: A factory reset turns PV arc-fault detection (HR 179 b12) off on every unit.
+  before: On US units (HR 1 b3) a factory reset turned it on.
+  who: US units after a factory reset. An update alone keeps the setting. No App from 0x25 to 0x27 raises an alarm on an arc, so what is lost is the watch
+    over the board's connection (IR 6 b7).
+  registers:
+  - HR 179 b12
+  - HR 11
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x080259b8 -> 0x08025f58. Factory reset of a US unit run on both: HR 179 is 0x1040 on old and 0x40 on new. An update alone doesn''t change
+    the setting.'
+- at: 0x26
+  cpu: arm
+  area: modbus
+  what: A restart from the screen, or by writing 1 to holding register 41065, first puts the inverter in standby and clears the run setting (HR 21 b9).
+    The usual restart, HR 11 b7, still leaves it alone.
+  before: The restart left the run setting alone.
+  who: 'Whoever restarts it that way: it stays in standby until it is set to run again.'
+  registers:
+  - HR 21 b9
+  - HR 41065
+  - HR 11 b7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Screen 0x08051c08 -> 0x08038118, register writer 0x08043fac -> 0x080440e8. Both images run: 41065 = 1 clears HR 21 b9 on new only, HR 11 b7
+    on neither. The screen''s route was read.'
+- at: 0x26
+  cpu: arm
+  area: battery
+  what: HR 226 b13 now switches on a battery temperature sensor and a charge voltage that follows the temperature, for lead-acid batteries and the lithium
+    types from 30 up. The charge voltage becomes 58.8 V minus 0.094 V per degree above 25 C (more below 25 C). It falls back to HR 99 when the sensor is
+    more than 5 C outside the charge limits (HR 108/109), or the result is outside 40.0-65.0 V. IR 83 shows the voltage in use.
+  before: The sensor and its limits worked only on non-US units with grid rule 2 or 3, and the charge voltage was always HR 99. IR 83 showed a value from
+    the BMS even with lead-acid.
+  who: 'Installers with lead-acid batteries: the bit turns it on in any country, and units that used the sensor through the grid rule now need the bit.'
+  registers:
+  - HR 226 b13
+  - HR 99
+  - HR 106
+  - HR 107
+  - HR 108
+  - HR 109
+  - IR 83
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x0801bcb8 -> 0x0801be88, DSP frame 0x08059c7c -> 0x08051850. Both images run over the sensor''s range: 58.9 V at 24.3 C, HR 99 below -5 C
+    and above 55 C; IR 83 and the DSP frame carry the value.'
+  open: While this works, HR 99 itself is not used.
+- at: 0x26
+  cpu: arm
+  area: battery
+  what: 'IR 67 is now the battery temperature: from the BMS for lithium types below 30, from the battery sensor for the others and whenever HR 226 b13 is
+    on. The over-current counter that was there moved to IR 151.'
+  before: IR 67 was the over-current counter, and IR 151 the arc-fault board's highest arc value of channel 3.
+  who: Clients that read IR 67 or IR 151.
+  registers:
+  - IR 67
+  - IR 151
+  - HR 226 b13
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0x08063d90 -> 0x0805bef0, both images run for lead-acid and lithium types.
+- at: 0x26
+  cpu: arm
+  area: other
+  what: The fans follow a new curve. By temperature they start at 65 C with 10 % speed, reach full speed at 80 C and stop below 55 C; by load they start
+    at 50 % load with 10 % speed and reach full speed at full load. The sensor in IR 65 counts 10 C lower than the others. After a quick drop of the load
+    the fans can stay fast until all sensors are below 55 C.
+  before: By temperature they started at 75 C with 30 % speed, reached full speed at 95 C and stopped at 65 C. By load they started at 50 % load with 40
+    % speed and reached full speed at 75 % load.
+  who: 'Owners: quieter at medium load, but the fans start at a lower temperature and run on for longer. IR 185 (low byte) shows the speed.'
+  registers:
+  - IR 65
+  - IR 185 b0-7
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 0x0801ca90 -> 0x0801ccc4, both images run over temperature and load. See docs/83.
+- at: 0x26
+  cpu: arm
+  area: off-grid
+  what: Two standby functions are new. HR 226 b5 forces standby. HR 226 b6 puts the inverter in standby when no Modbus request has come in for the time
+    in HR 229 (steps of 0.1 h, default 36 h). It ends at the second new request, if HR 21 b9 allows running.
+  before: The bits did nothing, and HR 229 was refused.
+  who: Sites with a client that must stay connected. Both bits are off after a factory reset.
+  registers:
+  - HR 226 b5
+  - HR 226 b6
+  - HR 229
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'New 0x080231e4, request counter in 0x0803fa78, writer 0x08043fac -> 0x080440e8. Both images run: b5 stops and releases the inverter; b6 with
+    HR 229 = 1 stops it after 360 s without a request, and the second new request releases it.'
+- at: 0x26
+  cpu: arm
+  area: pv
+  what: '''Export PV only'' (HR 179 b3) switches itself off when feed-in is off (HR 21 b15) or the feed-in power is 0 (HR 103), whether that comes from
+    Modbus, the screen, the factory reset, the DSP or the check at start.'
+  before: The bit stayed set while feed-in was off.
+  who: 'A client that turns feed-in off and on again: it must set HR 179 b3 again.'
+  registers:
+  - HR 179 b3
+  - HR 21 b15
+  - HR 103
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Register writer 0x08043fac -> 0x080440e8, screen 0x08051c08 -> 0x08038118, defaults 0x080259b8 -> 0x08025f58, start check 0x080277b4 -> 0x08027d74,
+    DSP receiver 0x08058064 -> 0x0804fc10. Both images run over Modbus: HR 21 b15 off or HR 103 = 0 clears the bit on new only. The other routes were read.'
+- at: 0x26
+  cpu: arm
+  area: battery
+  what: Quick charge now counts down. The seconds left are in IR 210; they start from the minutes in HR 234 and go back to 0 when the quick charge stops.
+    A write of HR 234 during the charge sets them again.
+  before: IR 210 stayed at its start value.
+  who: A client that reads IR 210 during a quick charge.
+  registers:
+  - IR 210
+  - HR 233 b0
+  - HR 234
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x0801840c -> 0x08018418, register writer 0x08043fac -> 0x080440e8. Both images run: 60 minutes gives 3598 s and falling on new, 0 all the
+    time on old.'
+  open: The register holds 16 bits of seconds, so more than 1092 minutes wraps around.
+- at: 0x26
+  cpu: arm
+  area: battery
+  what: 'The factory defaults of two battery temperature limits are 10 C higher: HR 107 is 60 C and HR 109 is 50 C.'
+  before: HR 107 was 55 C and HR 109 was 40 C.
+  who: Units after a factory reset. An update keeps the stored values.
+  registers:
+  - HR 107
+  - HR 109
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0x080284a8 -> 0x08028aec; factory reset run on both images.
+- at: 0x26
+  cpu: arm
+  area: battery
+  what: The capacity of batteries with lithium brand code 22 is right again in IR 97 and on the screen.
+  before: 0x25 mixed up two bytes, so it was mostly wrong or 0.
+  who: Owners of such a battery (HR 0 b10-14 = 22).
+  registers:
+  - IR 97
+  - HR 0 b10-14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x0802ca00 -> 0x0806b2cc. Both images run with a capacity of 280 Ah in the message: IR 97 is 0 on old and 280 on new.'
+- at: 0x26
+  cpu: arm
+  area: grid
+  what: On a non-US unit set to CT clamps (not a meter), import and export on the screen and in IR 26/27 are averaged over 100 samples and are never both
+    above 0. The control still uses the direct values.
+  before: The screen and IR 26/27 showed the raw values.
+  who: 'Owners and clients of non-US units with a CT: steadier, slightly delayed grid power.'
+  registers:
+  - IR 26
+  - IR 27
+  - HR 1 b0
+  - HR 1 b3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x0801a810 -> 0x0801a898. Both images run with a step from 0 to 2000 W: new, non-US with CT, takes about 2 s to follow; all other cases and
+    the old image follow at once.'
+- at: 0x26
+  cpu: arm
+  area: modbus
+  what: New Modbus function 0x16 writes many settings at once, to copy the settings of one unit to another. It keeps the unit's own grid rule and rating,
+    skips registers that belong to one unit, and doesn't stop at a refused value. The answer lists up to 20 refused registers.
+  before: Function 0x16 was not answered.
+  who: Clients. It skips the cross-checks that a normal write makes, for example that a voltage limit fits its partner.
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x0803fa78, 0x08041edc -> 0x08041fdc, 0x08043fac -> 0x080440e8. Function 0x16 messages run on both: no answer on old; on new the refused registers
+    are listed, the own grid rule is kept, and block 254 restarts within about 1 s with HR 21 b9 kept.'
+  open: The block that starts at HR 254 saves and restarts the inverter.
+- at: 0x26
+  cpu: arm
+  area: modbus
+  what: 45 unused holding registers below 275 answer a write with OK and ignore it.
+  before: The write was refused with an exception.
+  who: 'Clients that probe for registers: an OK no longer means that the register exists.'
+  registers:
+  - HR 139-143
+  - HR 145
+  - HR 147-149
+  - HR 153-154
+  - HR 156-157
+  - HR 161-168
+  - HR 171-175
+  - HR 178
+  - HR 199-200
+  - HR 224
+  - HR 235
+  - HR 244-251
+  - HR 255
+  - HR 263-267
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0x08043fac -> 0x080440e8; a write to every register 0-340 run on both images.
+- at: 0x26
+  cpu: arm
+  area: modbus
+  what: The totals of a WattNode meter are used for the energy registers and the screen only when the unit is set to a meter (HR 1 b0 = 0).
+  before: They were used whenever the WattNode brand was set, also with a CT.
+  who: 'Units set to CT whose meter brand was left at WattNode: IR 56-59, 125 and 126 can jump at the update.'
+  registers:
+  - IR 56-59
+  - IR 125
+  - IR 126
+  - HR 1 b0-2
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0x08063d90 -> 0x0805bef0, 0x0804c67c -> 0x080327b0. Both images run for IR 56 and 58; the others were read.
+- at: 0x26
+  cpu: arm
+  area: generator
+  what: HR 226 b11 grew into a two-bit setting (b11-12) for AC couple and smart load. It's no longer cleared just because GridBOSS (b10) is off. A factory
+    reset still clears it.
+  before: Only b11 was tested, and it was cleared when b10 was off.
+  who: Owners of AC-coupled solar or a smart load who use the setting. Only the value 1 has an effect in DSP 0x26 (see there); a unit that had both bits
+    on loses the function.
+  registers:
+  - HR 226 b11-12
+  - HR 226 b10
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '0x08019458 -> 0x080194dc, 0x08019a04 -> 0x08019a88, 0x08043fac -> 0x080440e8. Writes of HR 226 run on both: 0x880 is stored as 0x80 on old
+    and 0x880 on new. The use in the smart-load logic was read.'
+  open: The names of the values.
+- at: 0x26
+  cpu: arm
+  area: off-grid
+  what: A factory reset turns seamless switching (HR 21 b8) on for units with code 4 in HR 19 b9-12, when the reset leaves feed-in off.
+  before: The reset left it as the other defaults set it.
+  who: Those units after a factory reset.
+  registers:
+  - HR 21 b8
+  - HR 19 b9-12
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x080259b8 -> 0x08025f58. Factory reset run on both: US with code 4 gives HR 21 0x7255 on old and 0x7355 on new; a non-US unit with feed-in
+    on is unchanged.'
+  open: Code 4 is probably the EG4-branded unit; that is a conclusion, not proved.
+- at: 0x26
+  cpu: arm
+  area: generator
+  what: With micro-grid (HR 110 b2) on, IR 27 is 0 while the generator is the AC input.
+  before: IR 27 showed the measured value.
+  who: Clients that read import from grid while a generator runs.
+  registers:
+  - IR 27
+  - HR 110 b2
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0x08063d90 -> 0x0805bef0, both images run.
+- at: 0x26
+  cpu: arm
+  area: screen
+  what: The energy totals on the screen switch between kWh, MWh and GWh as they grow, with the unit shown. It needs screen firmware 0x18 or later.
+  before: The totals were always in kWh.
+  who: Owners with large totals.
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: New 0x0803243c, 0x08036bbc and 0x08035f40; 0x0804c67c -> 0x080327b0; 0x0804f7ea -> 0x080359f2. Read.
+- at: 0x26
+  cpu: arm
+  area: modbus
+  what: New setting HR 261, 0-255, default 45. It is a time in minutes for the PV source test mode.
+  before: HR 261 was refused.
+  who: 'Nobody in normal use: only the test mode of the DSP (0x26 and later) uses it.'
+  registers:
+  - HR 261
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x080284a8 -> 0x08028aec, DSP frame 0x08059c7c -> 0x08051850. Both images run: refused on old; 0-255 stored on new and sent as byte 36 of settings
+    block 2. Meaning from the DSP''s entry on HR 261.'
+- at: 0x26
+  cpu: arm
+  area: grid
+  what: The range checks of the grid limits HR 25-30, 42 and 43 are skipped while HR 18 isn't 0.
+  before: The checks always applied.
+  who: Only a unit in the special mode of HR 18.
+  registers:
+  - HR 25-30
+  - HR 42
+  - HR 43
+  - HR 18
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x08043fac -> 0x080440e8. Both images run with that mode set in memory: any value is accepted on new, refused on old.'
+  open: HR 18 looks like a factory or test mode; a normal write of it is refused.
+- at: 0x26
+  cpu: arm
+  area: screen
+  what: 'The screen shows the parallel phase by letters: R, S, T, or pairs of A, B and C (such as A/B) on US units with HR 205 = 1.'
+  before: No such letters were sent.
+  who: Installers of three-phase systems, on the parallel page.
+  registers:
+  - HR 205
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: New 0x0803205a, used by 0x08050870 -> 0x08036d4c. The letters were run over US and non-US and HR 205 = 0-3; that no letters were sent before
+    was read.
+- at: 0x26
+  cpu: arm
+  area: screen
+  what: 'The status letter on the screen changed: warning W015 (units disagree about grid or generator) now counts as a warning, and fault E028 no longer
+    as a fault.'
+  before: E028 gave the fault letter; W015 gave nothing.
+  who: Parallel systems with a generator. DSP 0x26 raises W015 where it raised E028 before.
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 0x0804c3ca -> 0x0803216a, run on both with each bit set.
+- at: 0x26
+  cpu: arm
+  area: screen
+  what: The switches of HR 179 can be changed on the screen while W015 is active.
+  before: They were ignored during that warning.
+  who: Someone at the screen during that warning.
+  registers:
+  - HR 179
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x08051c08 -> 0x08038118. Read.
+- at: 0x26
+  cpu: arm
+  area: other
+  what: The App no longer waits without end for an outside serial chip that serves two of its ports, one of them the PV arc-fault board. After about 100
+    tries it goes on.
+  before: A chip that didn't answer could hang the program.
+  who: Units with a faulty chip or link.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x08057440 -> 0x0804efd0. Read.
+  open: No report of such a hang is known here.
+- at: 0x26
+  cpu: arm
+  area: update
+  what: Plain firmware images sent as numbered blocks without an address can now be written, from 0x0800c800 up.
+  before: Only plain blocks with their own address worked, from 0x08010000.
+  who: Update tools only.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x08040a00 -> 0x08040a84. Read.
+- at: 0x26
+  cpu: arm
+  area: modbus
+  what: The App version is 0x26, in HR 9 and on the screen.
+  before: 0x25.
+  who: Everyone.
+  registers:
+  - HR 9 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0x08065e24 -> 0x0805dfd4, 0x0804e5f8 -> 0x08034800; HR 9 read on both images.

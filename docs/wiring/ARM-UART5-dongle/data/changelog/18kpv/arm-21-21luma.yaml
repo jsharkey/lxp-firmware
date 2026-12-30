@@ -1,0 +1,55 @@
+# eu0308_FAAB-21xx_20250429_APP -> lux1220_FAAB-21xx_20250521_LUMA_app: 7 differences judged. Fields: docs/82.
+- at: 0x21
+  cpu: arm
+  area: grid
+  what: 'LUMA build: with the Puerto Rico grid code the inverter connects and reconnects only between 59.50 and 60.10 Hz.'
+  before: 59.00 to 61.00 Hz.
+  who: Installations in Puerto Rico, when the grid code is chosen again. An update alone keeps the stored values. After a fault the inverter then
+    waits for a grid closer to 60 Hz.
+  registers:
+  - HR 0 b0-4
+  - HR 27
+  - HR 28
+  builds: &id001
+  - FAAB-21xx_20250521_LUMA_app
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Grid code setup 08023360, same address in both. 08023360 run for all codes and services: HR 27, 28 5900/6100 -> 5950/6010 for code
+    3.'
+- at: 0x21
+  cpu: arm
+  area: grid
+  what: 'LUMA build: new default trip times for the Puerto Rico grid code at 240 V, 60 Hz. Low voltage: level 1 after 20.00 s, level 2 after 10.00
+    s, level 3 after 1.00 s. High voltage level 1 after 12.00 s.'
+  before: 21.00 s, 2.00 s and 2.00 s; 13.00 s.
+  who: Installations in Puerto Rico, when the grid code is chosen again. An update alone keeps the stored values. The inverter then rides through
+    a level 2 sag five times longer, but leaves sooner in a level 3 sag.
+  registers:
+  - HR 0 b0-4
+  - HR 31
+  - HR 32
+  - HR 35
+  - HR 39
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Grid tables at 0802b4cc, 0802b58c and 0802b64c, read by 08023360, run for all codes: HR 31 2100 -> 2000, 32 1300 -> 1200, 35 200
+    -> 1000, 39 200 -> 100, only code 3 at 240 V.'
+- at: 0x21
+  cpu: arm
+  area: pv
+  what: 'LUMA build: the PV start voltage (HR 22) can be set as low as 110.0 V, over Modbus and on the screen.'
+  before: The lowest accepted value was 140.0 V.
+  who: Owners with short strings, on this build only. App 0x23 refuses values below 140.0 V again, but keeps a lower one that is already stored.
+  registers:
+  - HR 22
+  - HR 41132
+  builds: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write handler 0801877c, run: 1099 refused, 1100 and 1399 stored; refused below 1400 on the ordinary 0x21 and on 0x23. Screen handler
+    08044e84 and PV check 0805e2ac were read. 115.0 V set here and carried to 0x23 still reads 115.0 V.'
+  open: Whether the DSP starts a string at so low a voltage was not checked.

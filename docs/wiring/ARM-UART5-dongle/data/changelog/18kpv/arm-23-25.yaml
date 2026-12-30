@@ -1,0 +1,400 @@
+# lux1313_FAAB-23xx_20250801_App -> lux1319_FAAB-25xx_20250925_App: 108 differences judged. Fields: docs/82.
+- at: 0x25
+  cpu: arm
+  area: battery
+  what: On units with code 4 in HR 19 b9-12, off-grid discharge by SOC now also stops when the battery voltage falls to HR 100. It starts again 2.0 V above
+    HR 100.
+  before: With discharge by SOC only the SOC limit HR 125 stopped it (back at 3 % above).
+  who: 'Owners of these units, off grid: with a wrong SOC the battery is no longer drained below the voltage limit.'
+  registers:
+  - HR 100
+  - HR 125
+  - HR 179 b10
+  - HR 19 b9-12
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '08014eb6 -> 080155ee. Ran it in both images with HR 125 = 20 and HR 100 = 48.0 V: at 50 % and 47.0 V it kept on before and stops now, and starts
+    again at 50.0 V. Other device types behave as before.'
+  open: Code 4 is probably the EG4-branded unit; that is a conclusion, not proved.
+- at: 0x25
+  cpu: arm
+  area: grid
+  what: 'HR 268 is new: an upper limit for the feed-in power limit HR 103. It takes 1-255, starts at 255, and pulls HR 103 down if that is higher. The screen
+    keeps to it too.'
+  before: HR 103 took any value up to 255; HR 268 read 0 and refused every write.
+  who: 'Installers and clients: a write to HR 103 above HR 268 is refused.'
+  registers:
+  - HR 268
+  - HR 103
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'HR writer 0804e390 -> 08043fac, boot check 08026af8 -> 080277b4, HR reader 0806423c -> 08065e24, screen 08045080 -> 08051c08. Ran writes on
+    both images: HR 268 = 120 pulls HR 103 to 120 and a write of 200 to HR 103 is then refused; HR 268 takes 1-255. The screen was read only.'
+- at: 0x25
+  cpu: arm
+  area: modbus
+  what: 'HR 115 and HR 134 (where the response to a high and a low grid frequency starts) are now in steps of 0.001 Hz: 60.036 Hz reads 60036. HR 115 takes
+    50001 up to just below HR 124 x 10; HR 134 takes up to 60000, not below HR 135 x 10.'
+  before: Both were in steps of 0.01 Hz (60.04 Hz read 6004). HR 115 took 5001 up to below HR 124, HR 134 up to 6000.
+  who: 'Every client that reads or writes HR 115 or HR 134: it is off by a factor of ten until it is changed. A write in the old unit is refused; only when
+    HR 135 is 0 or very low is an old HR 134 value taken, as a tenth of the frequency.'
+  registers:
+  - HR 115
+  - HR 134
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'HR reader 0806423c -> 08065e24, HR writer 0804e390 -> 08043fac, boot check 08026af8 -> 080277b4 works out the new value from the old one. Swept
+    both registers on both images: HR 115 from 5004 -> from 50001; HR 134 5723-6000 -> 57036-60000 with the defaults of a US unit, up to 60000 from 0 with
+    HR 135 = 0.'
+  open: The inverter still works with 0.01 Hz inside, so the finer digit has no effect yet.
+- at: 0x25
+  cpu: arm
+  area: pv
+  what: 'The App now talks to a PV arc-fault board on US units when PV arc detection is on (HR 179 b12). IR 151 and IR 152 show the highest arc values of
+    channels 3 and 4, with their two bytes swapped. Without an answer from the board IR 6 b7 comes on after about 12 s. But an arc above the limit in HR
+    180 raises no warning or fault and stops nothing: the App only keeps an internal mark that nothing reads.'
+  before: The App spoke to no arc board (from 0x0D on).
+  who: Owners of US units. Don't count on an arc alarm from the inverter with this version, even with detection on. Whether an arc board acts by itself
+    can't be seen in the firmware.
+  registers:
+  - HR 179 b12
+  - HR 180
+  - IR 151
+  - IR 152
+  - IR 6
+  - IR 62
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Old stub 08014b3a -> new 08014b3a, 08014ce0, 080150f6; IR handler 08062174 -> 08063d90. Ran both images as a US unit without a board, with
+    a wrong checksum and with a valid board: IR 6 bit 7 came on without a valid answer in the new one only; board words 13 and 14 read 3328 and 3584 in
+    IR 151 and 152, so their bytes are swapped. W001 was read, not run. A made-up board with values above HR 180 was run on 0x25 and 0x26: IR 6 and IR 60-63
+    stay the same, only marks inside the App change.'
+  open: In a test mode (HR 17 = 1 or HR 18 not 0) a silent board also gives W001. HR 180 is never sent to the board.
+- at: 0x25
+  cpu: arm
+  area: pv
+  what: A factory reset now switches PV arc detection on (HR 179 b12) on US units.
+  before: Off on every unit.
+  who: US units after a factory reset or on first start. 0x26 takes it back.
+  registers:
+  - HR 179 b12
+  - HR 1 b3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Defaults 08024f84 -> 080259b8. Factory reset (HR 11 = 2) on both images: HR 179 = 0x0040 before, 0x1040 now with HR 1 b3 = 1, 0x0040 with HR
+    1 b3 = 0.'
+- at: 0x25
+  cpu: arm
+  area: grid
+  what: 'On a 50 Hz grid the frequency response defaults of a US unit now fit 50 Hz: HR 124 = 53.04 Hz and HR 135 = 46.96 Hz for every standard, and HR
+    115 and HR 134 with them. On 60 Hz the changes are small: 60.036 and 59.964 Hz with HR 203 = 0 and 1.'
+  before: 'On 50 Hz these were 60 Hz values, for example HR 124 = 63.04 and HR 135 = 56.96 Hz. On 60 Hz: 60.04 and 59.96 Hz with HR 203 = 0 and 1.'
+  who: US units on a 50 Hz grid, when the grid standard is set again.
+  registers:
+  - HR 115
+  - HR 124
+  - HR 134
+  - HR 135
+  - HR 203
+  - HR 205
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08025830 -> 080262c8. Ran it in both images for standards 0-20, 50 and 60 Hz, grid types 0-5 and three device types, and wrote HR 203 over
+    Modbus. Not US: no difference apart from the finer unit of HR 115. All holding registers were compared after each write.'
+- at: 0x25
+  cpu: arm
+  area: protection
+  what: 'Trip-time defaults for HR 203 = 5 (LUMA, Puerto Rico) at 60 Hz changed for every grid type except 208/120 V and type 5: HR 31 = 2100, HR 32 = 1300,
+    HR 35 = 200.'
+  before: 2000, 1200 and 1000.
+  who: 'US units set to LUMA, after the standard is set again. The values are in 0.01 s: 21, 13 and 2 s instead of 20, 12 and 10 s.'
+  registers:
+  - HR 31
+  - HR 32
+  - HR 35
+  - HR 203
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Tables 080723b4 -> 080729d0 and 08072474 -> 08072a90, read by 08025830 -> 080262c8. Ran it in both images with grid types 0-5; types 1 and 5
+    already had the new values.
+  open: The unit of 0.01 s is from this project's notes and holds while HR 179 b5 = 0.
+- at: 0x25
+  cpu: arm
+  area: grid
+  what: On a US unit the default of HR 97 is now 300 with HR 203 = 0 (UL 1741) and 30 with HR 203 = 1 (HECO).
+  before: 0 and 500.
+  who: 'Owners of US units after the grid standard is set: the power follows a high grid frequency more slowly with UL 1741, faster with HECO.'
+  registers:
+  - HR 97
+  - HR 203
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 08025830 -> 080262c8, same runs as for HR 124 and HR 135; the same at 50 and 60 Hz.
+  open: 'The numbers are raw: one count is about 4 ms of smoothing by this project''s notes, not checked here.'
+- at: 0x25
+  cpu: arm
+  area: grid
+  what: On units with the 13, 14, 15 or 16 kW rating code, a new feed-in limit in HR 103 now counts at once.
+  before: The value for the DSP was worked out from the HR 103 value before the write, so a change came one write late or after a restart.
+  who: Owners of these units who change the feed-in limit over Modbus.
+  registers:
+  - HR 103
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: HR writer 0804e390 -> 08043fac; value for the DSP 0x20000151, sent by 08059c7c. With the rating code set in RAM, writes of 200, 100, 50 and
+    120 gave 75, 125, 63 and 31 before and 125, 63, 31 and 75 now (16 kW code). Other rating codes gave the same in both.
+- at: 0x25
+  cpu: arm
+  area: grid
+  what: 'On US units whose HR 19 bits 9-12 are 4, the narrower write limits for the grid connection values HR 25-28 now also hold for HR 203 = 5 (LUMA).
+    At 240 V and 60 Hz they are: HR 25 211.5-227.5 V, HR 26 252.0-254.5 V, HR 27 59.00-59.90 Hz, HR 28 60.10-61.00 Hz. 59.90 and 60.10 Hz themselves are
+    now taken.'
+  before: With LUMA the wide limits held (HR 27 up to 59.99, HR 28 from 60.01 Hz). With HR 203 = 0 and 1 the limits stopped at 59.89 and 60.11 Hz, so the
+    own default HR 28 = 60.10 Hz could not be written back.
+  who: Installers and clients that write HR 25-28 on these units.
+  registers:
+  - HR 25
+  - HR 26
+  - HR 27
+  - HR 28
+  - HR 203
+  - HR 19 b9-12
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0804e390 -> 08043fac at 080440d6-0804417a; device type 0x2000c7ad set in RAM. Swept the four registers on both images with HR 203 = 0, 1 and
+    5, grid types 0 and 1, device types 0 and 4.
+  open: Code 4 is probably the EG4-branded unit; that is a conclusion, not proved.
+- at: 0x25
+  cpu: arm
+  area: protection
+  what: After a rapid shutdown the App keeps that state for about 54 s longer. In that time W006 (rapid shutdown active) stays off, and the fans run at
+    full speed while there is still voltage on the DC bus.
+  before: The state ended at once and the fans took no notice of it.
+  who: 'Owners of units with rapid shutdown: the fans run on after such an event.'
+  registers:
+  - IR 62
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '08014b5c -> 0801524a, 08022582 -> 08022da4, 0805ad0c -> 0805b464, fans 0801ca90. Sent the DSP status bit (frame byte 3, bit 7) for 6 s to both
+    images: the old one dropped the state at once, the new one after 54.2 s, with the fan request at 100 % when the bus value was 1000 and 0 when it was
+    0. The ignored input and W006 were read, not run.'
+  open: That this DSP bit means rapid shutdown is taken from how the App uses it.
+- at: 0x25
+  cpu: arm
+  area: battery
+  what: W004 (battery fault) is now cleared by itself when the battery isn't lithium, or when the brand code (HR 0 b10-14) is 30 or 31.
+  before: Only W000 was cleared there, so W004 could stay after the battery setting was changed.
+  who: Owners who change the battery type while W004 is active.
+  registers:
+  - IR 62
+  - HR 0 b8-9
+  - HR 0 b10-14
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '08048cb6 -> 080557fa: warning bit 4 is now cleared together with bit 0 in two places. The first one also runs in one state of parallel units
+    with a shared battery.'
+- at: 0x25
+  cpu: arm
+  area: battery
+  what: The AC charge stop SOC HR 67 takes 101, over Modbus and on the screen.
+  before: Up to 100.
+  who: Owners who charge from the grid by SOC.
+  registers:
+  - HR 67
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: HR writer 0804e390 -> 08043fac at 080461a0, screen 08045080 -> 08051c08. Wrote 100, 101 and 102 on both images; the screen was read only.
+  open: That 101 means "never stop" is likely, but was not traced.
+- at: 0x25
+  cpu: arm
+  area: pv
+  what: HR 179 b2 (clear the arc fault) now does its job and goes back to 0 by itself, over Modbus and from the screen. In this version it only clears a
+    mark inside the App, as an arc raises no alarm.
+  before: The bit could be set and just stayed on.
+  who: US units with PV arc detection.
+  registers:
+  - HR 179 b2
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 'HR writer 0804e390 -> 08043fac at 08047bb0, screen 08045080 -> 08051c08 at 08053338. Wrote the bit on both images: it stayed 1 before and reads
+    0 now. The screen was read only.'
+- at: 0x25
+  cpu: arm
+  area: battery
+  what: With lithium brand code 22 the battery capacity in IR 97 is wrong, and 0 when the battery leaves one byte empty. 0x26 repairs it.
+  before: Another formula, right for a capacity in steps of 100 Ah.
+  who: Owners of a battery with that brand code (HR 0 b10-14).
+  registers:
+  - IR 97
+  - HR 0 b10-14
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '08070b58 -> 0802c800, 08070d60 -> 0802ca00, caller 0802cdc0. Fed the frame to both images: bytes 6 and 7 = 3 and 0 gave 300 and now 0; 24 and
+    1 gave 2400 and now 0; 0 and 3 gave 0 and now 76800. CAN message 0x35E: before byte 6 x 100, now bytes 6 and 7 with a wrong shift.'
+- at: 0x25
+  cpu: arm
+  area: screen
+  what: The forced discharge stop voltage HR 202 is stored from the screen only when it is 40.0-56.0 V. With another value nothing on that page is stored.
+  before: The value from the screen was stored unchecked.
+  who: Owners who set it on the screen.
+  registers:
+  - HR 202
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 08045080 -> 08051c08.
+- at: 0x25
+  cpu: arm
+  area: screen
+  what: The PV arrow on the screen lights from 100 W of PV power on a single unit, and from 300 W in a parallel system.
+  before: From 500 W.
+  who: Owners at dawn and dusk.
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: '0803fb14 -> 0804c67c. The sum of the PV powers is compared in steps of 100 W: from 5 to 1, or 3 with parallel units.'
+- at: 0x25
+  cpu: arm
+  area: grid
+  what: A unit that is not a US type now takes HR 205 = 2 (240 V) over Modbus, which also sets HR 90 to 240.
+  before: Only 3 and 4 were taken.
+  who: Installers and clients.
+  registers:
+  - HR 205
+  - HR 90
+  - HR 1 b3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'HR writer 0804e390 -> 08043fac at 08048316-08048332. Ran the writes on both images: refused before, stored now.'
+- at: 0x25
+  cpu: arm
+  area: screen
+  what: 'The screen accepts more mixes of grid standard and grid type. US units: standards 0-2, 5, 6 and 10 with grid types 0, 1 or 5. Others: standards
+    3, 4 and from 7 up with grid types 2, 3 or 4.'
+  before: Some mixes were left out, for example grid type 5 went only with standard 10.
+  who: Installers who set the grid on the screen.
+  registers:
+  - HR 203
+  - HR 205
+  - HR 1 b3
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 08045080 (08046b30-08046bd2) -> 08051c08 (08053698-08053728).
+- at: 0x25
+  cpu: arm
+  area: screen
+  what: W007 (screen communication failure) no longer comes from silence on the screen port when that port serves another device as a Modbus server at 19200
+    baud.
+  before: Silence raised W007 in both uses of the port.
+  who: Units whose screen port serves another device.
+  registers:
+  - IR 62
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: '08047978 -> 080544a0: one of two places that set warning bit 7 is gone.'
+  open: When the App picks the second mode was not traced.
+- at: 0x25
+  cpu: arm
+  area: update
+  what: The dongle port accepts a second kind of firmware package. On units with the larger memory chip it is compressed, so it loads faster, and it is
+    only accepted with a valid digital signature. The old kind still works and still needs no signature.
+  before: Only the old kind, without a signature.
+  who: Whoever updates the inverter through the dongle or with an own tool.
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 'Command handlers 0804a288 -> 0803fa78, 0804b1a8 -> 08040a00, 0804c1cc -> 08041ddc; new: flash detection 080249e2, decompressor 08028c44, signature
+    check 0803f81c and 080614e6. Read as code, no package was sent. Commands 0x31-0x33 (and 0x41-0x43 beside them) next to 0x21-0x23; signature SHA-256
+    with P-256.'
+- at: 0x25
+  cpu: arm
+  area: update
+  what: Trouble while a firmware file is stored or passed on to the DSP can be read in IR 150. The transfer to the DSP waits ten times longer for an answer,
+    retries, and starts again cleanly after an error.
+  before: IR 150 read 0 and a transfer error left less trace.
+  who: Whoever updates the DSP; a client that reads IR 150.
+  registers:
+  - IR 150
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0805ad0c -> 0805b464 (UART1 handshake), 08060424 -> 08062700, 08060884 -> 08062b60; IR 150 reads 0x2000db4c in 08063d90 (regver regs).
+  open: The single bits of IR 150 weren't worked out.
+- at: 0x25
+  cpu: arm
+  area: modbus
+  what: The high byte of IR 79 now also carries a battery type number in bits 1-4. It is 0 when the battery name is unknown to the App.
+  before: Only bit 0 was used.
+  who: A client that reads the high byte of IR 79.
+  registers:
+  - IR 79
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 08062174 -> 08063d90, 0806db28 -> 080297be.
+  open: What the numbers stand for.
+- at: 0x25
+  cpu: arm
+  area: modbus
+  what: HR 252 takes 50-5000.
+  before: 50 and up without an upper limit.
+  who: A client that writes HR 252 (busbar rating for a GridBOSS, in A).
+  registers:
+  - HR 252
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: HR writer 0804e390 -> 08043fac at 08048d4a-08048d5c. Wrote 49, 50, 5000 and 5001 on both images.
+- at: 0x25
+  cpu: arm
+  area: modbus
+  what: IR 38 and IR 39 always show the bus voltages.
+  before: With an internal test switch on they showed four debug bytes.
+  who: Only a client that used the test switch.
+  registers:
+  - IR 38
+  - IR 39
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 08062174 -> 08063d90, test switch 0x2000df33; the register sources of both images were compared.
+- at: 0x25
+  cpu: arm
+  area: update
+  what: 'An update package for the App''s boot loader can''t finish any more: the unit drops it without an answer.'
+  before: It finished when the check of the package was good.
+  who: Service staff who update the bootloader; no owner.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '0804b1a8 -> 08040a00: the value compared at 08041bd2 is never given the result of the check. All paths read as instructions, not run.'
+- at: 0x25
+  cpu: arm
+  area: other
+  what: The version is 0x25 (code number in HR 9 and on the screen).
+  before: 0x23.
+  who: Everyone who reads the version.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0806423c -> 08065e24, screen 08041a70 -> 0804e5f8. HR 9 was read from both images; the screen was read as code.

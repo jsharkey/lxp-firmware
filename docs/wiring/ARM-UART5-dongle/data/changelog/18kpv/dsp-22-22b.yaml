@@ -1,0 +1,75 @@
+# ind0035_FAAB-xx22_Para075_20250409_V5 -> lux1202_FAAB-xx22_Para075_20250428: 51 differences judged. Fields: docs/82.
+- at: 0x22
+  cpu: dsp
+  area: battery
+  what: While PV charges the battery and the unit exports, power that the house draws from the grid no longer lowers the charging power. The charge
+    limit is now the unit's rated power minus the inverter output, plus the export at the meter if there is any.
+  before: The meter reading was added with its sign, so an import by the house was subtracted from the PV charging power.
+  who: 'Owners with PV charging while the unit is also exporting or feeding the house, and the meter shows import: PV charging is no longer held
+    back.'
+  builds: &id001
+  - FAAB-xx22_Para075_20250428
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0x8afe9 -> 0x8afff (two places). The branch is reached only in the state PV charges and exports; the limit in it is the rated power,
+    not the grid import setting. Code compared in both builds of version 0x22, not run.
+  open: Read, not run.
+- at: 0x22
+  cpu: dsp
+  area: parallel
+  what: In parallel groups the warning W012 (a phase has no unit) now appears only when the mark has stood for three passes of the 10 ms control
+    task. When the whole group is stopped, the mark clears after 2 good checks.
+  before: The warning followed at once, for example at a change between grid and off-grid, and with the group stopped it needed 51 good checks
+    to clear.
+  who: 'Owners of parallel groups on several phases: fewer short false warnings.'
+  registers:
+  - IR 62 b12
+  builds: *id001
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0x93d27 -> 0x93d6b (warning), 0x983b8 -> 0x98400 (phase check), 0x96ad3 -> 0x96b2a (old place removed), 0x981dc (208 V check). Code
+    compared in both builds of version 0x22, not run.
+- at: 0x22
+  cpu: dsp
+  area: grid
+  what: 'On units with power-board revision 3, one pair of current sensors no longer counts twice: its reading goes to the off-grid output only,
+    and not also to the AC-couple port.'
+  before: The estimate of the main service current uses both, so the current cancelled out or counted double, depending on its direction.
+  who: 'Owners with a revision 3 board who use the main breaker limit (HR 252): output or AC charging could be cut too early or too late.'
+  registers:
+  - HR 252
+  builds: *id001
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x8805d -> 0x8805d (measurement), used by the service current estimate at 0x8de82. Code compared in both builds of version 0x22, nothing
+    run.
+  open: Read, not run. The effect in amps was not measured.
+- at: 0x22
+  cpu: dsp
+  area: grid
+  what: 'On boards of revision 2 and later one power relay in the start sequence is switched much sooner after the zero crossing of the mains:
+    about 0.1 ms at 60 Hz and 3.5 ms at 50 Hz.'
+  before: About 5.8 ms and 9.2 ms, which revision 1 boards still use.
+  who: Nobody directly. It decides at which point of the mains wave the contact closes, so wear and clicks may differ.
+  builds: *id001
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x892c1 -> 0x892c3 (constants), used by the fast routine at 0x82f9d. Read in both builds of version 0x22, not run.
+  open: Which relay it is is not certain. The times rest on steps of about 0.1 ms, not measured.
+- at: 0x22
+  cpu: dsp
+  area: modbus
+  what: The build of 2025-04-28 has build number 10 (low byte of IR 147). The version stays 0x22.
+  before: '5.'
+  who: Anyone who tells the two 0x22 builds apart.
+  registers:
+  - IR 147 b0-7
+  builds: *id001
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x99e98 -> 0x99ed1, last byte of the last telemetry record.

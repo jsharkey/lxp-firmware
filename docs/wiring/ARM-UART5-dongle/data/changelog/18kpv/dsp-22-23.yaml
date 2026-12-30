@@ -1,0 +1,202 @@
+# lux1202_FAAB-xx22_Para075_20250428 -> lux1314_FAAB-xx23_Para075_20250730: 194 differences judged. Fields: docs/82.
+- at: 0x23
+  cpu: dsp
+  area: off-grid
+  what: Off-grid, a very high battery current (about 250 A, which is 12 kW at 48 V) that lasts 150 s at 60 Hz now also counts as an overload and
+    stops the output with W028. It applies to power boards of revision 0 and 1.
+  before: Off-grid overload was judged only on output power and output current.
+  who: Owners who run about 12 kW from the battery for minutes, above all at low battery voltage.
+  registers:
+  - IR 63 b12
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x90f93 -> 0x9105e, once per mains cycle. Run with a raw current of 4200: the new version raises W028 when the counter reaches 9000
+    on revisions 0 and 1 and not on revision 2; the old one never does.'
+  open: The conversion to amps comes from the scale found in version 0x25. Units that report no power stage code are included too; that was only
+    read.
+- at: 0x23
+  cpu: dsp
+  area: off-grid
+  what: The internal relay that bonds neutral to ground (HR 226 bit 4) now also works on US units. With a GridBOSS it closes only when a unit
+    of the group is off-grid and the GridBOSS does not forbid it.
+  before: The setting did nothing on US units, and with a GridBOSS the relay was always kept open.
+  who: 'US installers who switch on the bond in the inverter. The setting was already there and did nothing on US units: check HR 226 bit 4 before
+    the update. Off-grid the neutral is then bonded inside the inverter, which matters if there is another bond.'
+  registers:
+  - HR 226 b4
+  - HR 1 b3
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0x9dadc -> 0x9dfaf. The condition on HR 1 bit 3 is gone and a GridBOSS branch was added. It needs a board revision other than 0 and
+    the master or single role. Read, not run.
+  open: Which conditions of the GridBOSS forbid it is not known.
+- at: 0x23
+  cpu: dsp
+  area: generator
+  what: While a generator is the AC source, the order not to discharge the battery on the grid no longer applies, for example after the on-grid
+    discharge cut-off is reached.
+  before: The order applied to any accepted AC source, the generator included.
+  who: 'Owners with a generator whose on-grid cut-off is set high: the battery may support the load while the generator runs.'
+  registers:
+  - HR 105
+  - IR 13
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0x914d6 -> 0x915df. The permission routine was run in both versions with the block set: on the grid it refuses in both, on the generator
+    only in the old one.'
+  open: Which settings raise the order in the App was not traced in full; the on-grid cut-off (HR 105) is the likely one.
+- at: 0x23
+  cpu: dsp
+  area: grid
+  what: With a GridBOSS of version 0x14 or later, the inverter waits only about 3 seconds before it connects to the grid or starts AC charging,
+    once the GridBOSS says that its own wait is over.
+  before: The inverter always waited the full time of HR 23, or HR 24 after a grid trip, on top of the wait of the GridBOSS.
+  who: 'Owners with a GridBOSS: the return to grid after an outage takes one wait instead of two. GridBOSS 0x11 and 0x13 do not send the sign,
+    so nothing changes with them.'
+  registers:
+  - HR 23
+  - HR 24
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x88d9c copies the sign of the GridBOSS (word 1175e bit 4) into a mark; the wait is chosen from that mark at 0x897a0 (connection)
+    and 0x8c56b (AC charging), 6 counts of 0.5 s. Read, not run with both devices.
+- at: 0x23
+  cpu: dsp
+  area: off-grid
+  what: While the unit is off-grid, a grid failure seen by the fast detector is remembered for about 30 seconds of good grid.
+  before: About 3.6 seconds, as it still is on the grid.
+  who: Owners with seamless switching (HR 21 bit 8) during an outage or a flickering grid. The unit is less quick to accept the grid again.
+  registers:
+  - HR 21 b0
+  - HR 21 b8
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '0x837d3 -> 0x837d3. Run in both versions with the pass counter set: on the grid both clear the mark after 36000 passes; off-grid
+    the old one also does, the new one only at 300001.'
+  open: The seconds rest on steps of 0.1 ms.
+- at: 0x23
+  cpu: dsp
+  area: protection
+  what: When the mains frequency reads zero, the trip times for grid voltage and frequency are kept, worked out as if it were 40 Hz.
+  before: The delay in cycles is the time setting multiplied by the frequency, so it became zero and the trip was immediate.
+  who: 'Grid protection when the mains disappears or the frequency is not measured yet: the set trip times now have a delay in that case too.'
+  registers:
+  - HR 31-40
+  - HR 44-53
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x88d9c -> 0x88d9c (voltage), 0x894d2 -> 0x894cd (frequency). The voltage routine was run in both versions with a frequency of 0:
+    delay 0 cycles before, the 40 Hz value now; the same at 40 and 60 Hz. The frequency routine was read.'
+  open: How long the frequency reads zero in a real outage was not tested.
+- at: 0x23
+  cpu: dsp
+  area: pv
+  what: A PV input counts as absent only when it is more than 25.0 V below the PV start voltage. Between these two levels the last choice of active
+    inputs stays.
+  before: An input was dropped as soon as it fell to the start voltage, so the set of active inputs could change back and forth.
+  who: Owners at dawn, at dusk and with one weak string.
+  registers:
+  - HR 22
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x90326 -> 0x90326. Run in both versions with a start voltage of 140.0 V: a second input falling from 141.0 to 139.0 V is dropped
+    by the old version and kept by the new one until it is below 115.0 V.'
+- at: 0x23
+  cpu: dsp
+  area: other
+  what: 'Two more rating codes are known: code 10 with 14.0 kW and code 11 with 15.0 kW rated power. Both charge and discharge the battery with
+    up to 12.0 kW and use the off-grid overload levels of a 12 kW unit.'
+  before: Only codes 0 to 9 had their own values. Codes 10 and 11 were treated as a 5.0 kW unit.
+  who: 'Owners of the new models: App and DSP must both be 0x23 or later for the full rating. Other models see nothing.'
+  registers:
+  - HR 0 b5-7
+  - HR 1 b8
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x9ab7e -> 0x9acd4 (ratings), 0x90f93 -> 0x9105e (overload levels). The rating routine was run in both versions for codes 7 to 11:
+    5.0 kW becomes 14.0 and 15.0 kW, codes 7 to 9 are unchanged.'
+- at: 0x23
+  cpu: dsp
+  area: battery
+  what: With no battery type chosen, the warnings for battery voltage high, battery voltage low and battery open no longer stay on.
+  before: Such a warning could stay on after the battery type was changed to none.
+  who: Owners who run without a battery.
+  registers:
+  - HR 0 b8-9
+  - IR 63 b9-11
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x8ff61 -> 0x8ff59 and 0x90232 -> 0x9022a. The second routine was run with all warnings set: only the new version clears the three.'
+- at: 0x23
+  cpu: dsp
+  area: grid
+  what: With a GridBOSS that is still waiting to accept the grid, a sudden grid loss no longer leaves the mark that treats the grid as usable
+    for a moment. The grid is refused in both versions.
+  before: Every loss seen only by the hardware detector set that mark, which also kept a block on battery discharge in force.
+  who: 'Owners with a GridBOSS, at the moment of a grid loss: the battery may take over although discharge on the grid is blocked.'
+  notes: silent
+  proof: emulated
+  confidence: low
+  evidence: '0x91579 -> 0x91689. Run in both versions: the grid is refused in all cases; the mark is missing only in the new version with a GridBOSS
+    and the bit set. Its users are the discharge permission (0x915df) and a relay test mark (0x9377e).'
+  open: The effect in a real outage is not known.
+- at: 0x23
+  cpu: dsp
+  area: grid
+  what: With a GridBOSS and HR 226 bit 11 on, orders to the relays of the generator port are only cancelled while no unit of the group is off-grid,
+    and a low battery cancels both of them.
+  before: They were cancelled whatever the group did, and one of the two could stay set.
+  who: Owners of such GridBOSS systems in an outage.
+  registers:
+  - HR 226 b11
+  notes: partly
+  proof: static
+  confidence: low
+  evidence: 0x8dca3 -> 0x8dc8e. Read, not run.
+  open: Read, not run. What each order does to which relay is not settled.
+- at: 0x23
+  cpu: dsp
+  area: other
+  what: When the unit leaves the off-grid state in which AC-coupled PV charges the battery, for standby or a fault, the step it was in is now
+    stored and shown, and the wait before the off-grid relay closes again is set.
+  before: This way out had no branch of its own, so the shown step kept an old value.
+  who: Someone who reads the step in IR 6, and owners with AC-coupled PV.
+  registers:
+  - IR 6
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 0x91c1c -> 0x91d42, two places. Read, not run. That the step is shown in IR 6 comes from the map of version 0x25.
+  open: The value shown in the register was not run.
+- at: 0x23
+  cpu: dsp
+  area: battery
+  what: In the state where PV only charges the battery, the first two start steps now set the battery converter to an explicit mode.
+  before: These steps left the battery converter in whatever mode it had before.
+  who: Possibly an owner whose unit failed to start charging from PV. No visible sign is known.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 0x8393c -> 0x8394f, the part for the state where PV only charges. Read, not run.
+  open: What went wrong before is not known.
+- at: 0x23
+  cpu: dsp
+  area: modbus
+  what: The DSP reports version 0x23 and build number 0 (low byte of IR 147).
+  before: Version 0x22, build number 10.
+  who: Anyone who reads the firmware version.
+  registers:
+  - IR 147 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Telemetry 0x99ed1 -> 0x9a028, console table 0x95789 -> 0x958e1.

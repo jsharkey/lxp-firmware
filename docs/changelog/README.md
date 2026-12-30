@@ -8,5 +8,5 @@ What each firmware version changed, read from the factory images, with the chang
 |---|---|---|---|
 | [12000XP](12000xp.md) | 10 | 161 | 130 |
 | [6000XP](6000xp.md) | 16 | 233 | 145 |
-| [18kPV](18kpv.md) | 1 | 7 | 0 |
+| [18kPV](18kpv.md) | 25 | 356 | 250 |
 | [GridBOSS](gridboss.md) | 3 | 44 | 31 |

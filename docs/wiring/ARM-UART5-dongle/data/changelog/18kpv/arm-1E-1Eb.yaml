@@ -1,0 +1,43 @@
+# eg40133_FAAB-1Exx_20241120_V3_App -> lux1115_FAAB-1Exx_20241217_V4_App: 3 differences judged. Fields: docs/82.
+- at: 0x1E
+  cpu: arm
+  area: other
+  what: A write to HR 19, the device type that the factory sets, now also takes two extra bits (b4-5) that choose a hardware variant; they read
+    back in HR 19 bits 13-14. With device type 4 and variant 1 the unit never warns that its screen is silent, as if it were a model without a
+    screen.
+  before: Any value from 16 up was refused, so the variant could not be set over Modbus and stayed 0. Now 0-127 is accepted; bit 6 is ignored.
+  who: 'The factory or a service tool that sets up a unit. An owner''s client can''t write it by accident: the frame must carry a key that is
+    worked out from the serial number.'
+  registers:
+  - HR 19 b9-12
+  - HR 19 b13-14
+  - IR 62 b7
+  builds:
+  - FAAB-1Exx_20241217_V4_App
+  - FAAB-1Exx_V6_PRLUMA_20241230
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write handler 0x0802320c -> 0x0802320c, limit at 0x08023efc. Sent HR 19 = 0 to 299 with a valid key to both images: the old one accepts
+    0-15, the new one 0-127; without the key both refuse. In the new image, ran the screen task (0x08050bcc) and the lights (0x08043b80) for types
+    0 and 4 with variants 0 and 1: only type 4 with variant 1 leaves IR 62 b7 clear while the screen is silent, and it blinks the light about
+    1 s on, 1 s off with the operating state at 0 or 2. The calibration routine (0x0805c520) was read only.'
+  open: That variant 1 is a model without a screen is a conclusion. Nothing was found that uses variants 2 and 3. With variant 1 the calibration
+    against a reference meter skips the voltage behind IR 121 (generator voltage), whatever the device type.
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: This second build of version 0x1E has build number 4, in the high byte of HR 200 and IR 147. The version in HR 9 stays 0x1E.
+  before: The byte read 3.
+  who: A Modbus client that wants to know which of the builds with this version number is installed.
+  registers:
+  - HR 200 b8-15
+  - IR 147 b8-15
+  - HR 9 b8-15
+  builds:
+  - FAAB-1Exx_20241217_V4_App
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'HR block 0x080536a0 and IR block 0x08055028 (same addresses in both versions). Ran the HR and IR register code of both images: HR
+    200 and IR 147 read 3 and 4 in the high byte, HR 9 b8-15 is the same.'

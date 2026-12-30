@@ -1,0 +1,336 @@
+# eu0308_FAAB-21xx_20250429_APP -> lux1313_FAAB-23xx_20250801_App: 70 differences judged. Fields: docs/82.
+- at: 0x23
+  cpu: arm
+  area: battery
+  what: The float voltage (HR 144) can be set down to 48.0 V, over Modbus and on the screen. The absorb voltage (HR 99) can follow, because it
+    may not be lower than HR 144.
+  before: The lowest value of both was 50.0 V.
+  who: Owners of lead-acid batteries, or others charged by voltage, who want lower charge voltages.
+  registers:
+  - HR 99
+  - HR 144
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: Write check 08051c68, screen 08045080. HR 144 = 480 and 499 refused on 0x21, stored on 0x23; 479 and 551 refused on both. With HR
+    144 = 480 stored, HR 99 takes 480 as its lowest value.
+- at: 0x23
+  cpu: arm
+  area: generator
+  what: The generator test run (exercise) always closes the generator contact and keeps it for 20 minutes, also with a full battery. During a
+    rapid shutdown (warning W006) the generator is not started any more.
+  before: A test run with nothing to charge did not close the contact, or ended with the normal stop rules. A rapid shutdown did not hold the
+    generator back.
+  who: Owners with a generator on the dry contact.
+  registers:
+  - HR 110 b7
+  - IR 62 b6
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0805c158 -> 0801b9e4 run for 7000-62000 passes: test with a full battery: contact off on 0x21, on for 1200 s on 0x23; with W006 a
+    normal need no longer starts it.'
+  open: The test ends after 2 minutes if no generator power arrives.
+- at: 0x23
+  cpu: arm
+  area: other
+  what: HR 252, the rating of the main breaker in amps, is set to 5000 at each start unless the device type is 4. That switches the limit off
+    in effect. For type 4 a value under 50 is replaced by 240.
+  before: The default was 240 A and the stored value was kept.
+  who: 'Anyone who set HR 252 on another device type: the DSP no longer holds the service current to that value, and a new value is lost at the
+    next start.'
+  registers:
+  - HR 252
+  - HR 19 b9-12
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Start routine 08024540 -> 08026af8 run for types 0, 1, 3, 4: 240 on 0x21, 5000 on 0x23 except type 4. Stored settings carried from
+    0x21 to 0x23 change the same way.'
+  open: How the DSP uses it (on US units it lowers the output when the service current is above the rating) was run in version 0x2B only.
+- at: 0x23
+  cpu: arm
+  area: modbus
+  what: A single write (function 0x06) of HR 0 stops and restarts the inverter only for a new grid code, a new power rating or bit 15. Battery
+    type and brand can be changed without it.
+  before: Every single write of HR 0 stopped and restarted the inverter, even with the same value.
+  who: Modbus clients and apps that write HR 0. Writes of HR 0 and HR 1 together behave this way since the App 0x21 build of 2025-04-29.
+  registers:
+  - HR 0
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Write handler 0804f434 to 0804f44e. Writes run on App 0x1E to 0x23; restart request and run command read after each.
+- at: 0x23
+  cpu: arm
+  area: modbus
+  what: 'A real SunSpec register map (a common standard for solar inverters) starts at register 50000: maker, model, serial number, live values,
+    ratings and grid support settings (models 1 and 701-714). Address, reconnect window, power factor, reactive power, volt-var, volt-watt and
+    trip curves can be written, and a write changes the matching inverter setting.'
+  before: 'A stub at register 40000 with test texts ("SunSpecTest", "TestDevice1"). Of its numbers only the address (40068) changed a setting.
+    It is gone: 40000-40717 read 0.'
+  who: Installers and utilities that use SunSpec for IEEE 1547 functions. Clients that read 40000 must move to 50000.
+  registers:
+  - 50000-51124
+  - HR 15
+  - HR 21
+  - HR 23-63
+  - HR 91
+  - HR 96
+  - HR 97
+  - HR 110
+  - HR 115
+  - HR 121
+  - HR 134
+  - HR 136
+  - HR 179
+  - HR 181-191
+  - HR 193
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Request check 0804c63c, write dispatch 0804c2d0, writes 0801cee0, fixed part 0801fe74, live part 0801e16c, reads 0806423c. The old
+    stub was 0805d63c. 0804c2d0 with frames 0x03, 0x06, 0x10: header "SunS", models 1, 701-714, end mark at 51119. All registers written one by
+    one: 252 accept, 23 change a setting at once (HR 15, 21, 23-30, 33-38, 55, 58, 59, 61, 63, 179, 183, 186); the other settings follow from
+    the code of 0801cee0. Values out of range are refused. 08016730 on 0x21: SunSpecTest at 40000, 50000 refused.'
+  open: It answers ordinary Modbus frames only, not the dongle's own frames. A write in one model also writes back its neighbours, so HR 26 can
+    move by 0.1 V. Not every register was matched to an inverter setting.
+- at: 0x23
+  cpu: arm
+  area: battery
+  what: A new battery brand, code 22, is supported over CAN. The App reads limits, charge level and health, voltage, current, temperature, alarms,
+    charge and discharge permission and cell values. During a rapid shutdown it sends the battery the stop frame 0x300.
+  before: Code 22 had no protocol.
+  who: Owners of this battery brand, with the brand set in HR 0 bits 10-14.
+  registers:
+  - HR 0 b10-14
+  - IR 5
+  - IR 81-84
+  - IR 95
+  - IR 97-104
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'CAN reception 08071110, identifiers 08070b58, decoding 08070d60 (frames 0x351, 0x355, 0x356, 0x359, 0x35C, 0x35E, 0x373), brand list
+    08048cb6. 08070d60 run with each frame: IR 5, 81-84, 95, 97-104 follow. Read: the stop frame, 08070ae8, is called only behind the test of
+    the warning.'
+  open: The name of the brand is not in the code that was read.
+- at: 0x23
+  cpu: arm
+  area: parallel
+  what: IR 170 (load power) is reported off-grid too on parallel systems.
+  before: It read 0 while the system was off-grid.
+  who: Owners of parallel systems who log the load during an outage.
+  registers:
+  - IR 170
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: Input register reads 08062174; regver.py regs ran both versions and found IR 170 the only input register that changed. IR 170 with
+    0-3 units and IR 0 = 4, 64, 128.
+  open: Values up to 100 W read 0, as before.
+- at: 0x23
+  cpu: arm
+  area: update
+  what: Updates were reworked. The App tells the screen to prepare itself before a screen file is sent, and IR 149 bit 13 is on while this has
+    been done. On one board variant the App, the DSP and the other files each have their own, larger storage area, and an update can be received
+    in the background with progress shown in two halves.
+  before: All files used the same area, so a new file replaced the last one.
+  who: Everyone who updates over the dongle or RS-485. On these boards an update tool gets another reply (0x41 instead of 1) to the start of an
+    App update.
+  registers:
+  - IR 149 b13
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: Storage routines 08060358 to 08060884, reception 0804a288 and 0804b1a8 (reply 0x41, background bit), screen transfer 08043ce8, screen
+    command 08043758, progress 080433f4. Read.
+  open: 'Which boards are of that variant is not known. The background mode is inferred: settings are not saved and no restart follows while it
+    is on, which would leave one restart at the end.'
+- at: 0x23
+  cpu: arm
+  area: grid
+  what: On 220 V service (HR 205 = 5) the trip voltages are now scaled for 220 V.
+  before: The values for 208 V were used as they are, so the trip points were about 5.5 % too low. With the LUMA code, HR 25 was too.
+  who: Installations on 220 V service, when the grid code is chosen again. An update alone keeps the stored values.
+  registers:
+  - HR 205
+  - HR 25
+  - HR 29
+  - HR 30
+  - HR 33
+  - HR 34
+  - HR 37
+  - HR 38
+  - HR 41
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Grid code setup 08025830 (factor 1083/1024), old 08023360. 08023360 -> 08025830 for all codes with HR 205 = 5: HR 29, 30, 33, 34,
+    37, 38, 41 and, for LUMA, HR 25 are 1083/1024 of the old values.'
+- at: 0x23
+  cpu: arm
+  area: grid
+  what: 'New defaults for the Puerto Rico (LUMA) grid code: reconnect between 59.50 and 60.10 Hz. Trip times are 20.00 s (level 1), 10.00 s (level
+    2) and 1.00 s (level 3) for low voltage and 12.00 s (level 1) for high voltage.'
+  before: Reconnect between 59.00 and 61.00 Hz; 21.00 s, 2.00 s, 2.00 s and 13.00 s.
+  who: Installations in Puerto Rico, when the grid code is chosen again. An update alone keeps the stored values. The LUMA build of 0x21 already
+    had these.
+  registers:
+  - HR 0 b0-4
+  - HR 27
+  - HR 28
+  - HR 31
+  - HR 32
+  - HR 35
+  - HR 39
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Grid code setup 08025830 and tables 080723b4, 08072474, 08072534. 08023360 -> 08025830 run for code 3.
+- at: 0x23
+  cpu: arm
+  area: grid
+  what: The reconnect window in HR 25 to 28 has new write limits. For device type 4 with grid code 0 or 1 on a US unit, the voltage must be 88-95
+    % and 105-106 % of nominal, and the frequency 0.10 to 1.00 Hz from nominal. For all others the frequency limits must lie below (HR 27) and
+    above (HR 28) the nominal frequency.
+  before: HR 27 took 45.00-59.99 Hz and HR 28 50.01-67.00 Hz, whatever the nominal frequency. The voltage limits only had to be on the right side
+    of nominal.
+  who: Installers who set the window over Modbus. For example, on a 50 Hz grid HR 27 no longer takes 55.00 Hz.
+  registers:
+  - HR 25
+  - HR 26
+  - HR 27
+  - HR 28
+  - HR 19 b9-12
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Limits computed at 0804e438 to 0804e590, used at 0804fbfa to 0804fd30. regver.py limits ran HR 27 in a 50 Hz state: 4500-5999 became
+    4500-4999. HR 25-28 written over the whole range for types 0 and 4, codes 0-2, US and not, 50 and 60 Hz: type 4: 211.2-227.6 and 252.0-254.4
+    V at 240 V, 0.10-1.00 Hz; others 45.00 Hz to nominal, nominal to 67.00 Hz.'
+  open: Which product is device type 4 is not known.
+- at: 0x23
+  cpu: arm
+  area: other
+  what: Two more power ratings are known, codes 10 and 11 (14 and 15 kW class). They get the limits of the 12 kW rating (HR 66, 74 and 82 up to
+    120, HR 101 and 102 default 250), and the percentages in HR 103 and on the screen follow.
+  before: A unit with one of these codes was treated as an unknown rating with lower limits.
+  who: 'Owners of a 14 or 15 kW unit. The DSP must be 0x23 or later too: an older one treats these codes as a 5 kW unit.'
+  registers:
+  - HR 0 b5-7
+  - HR 1 b8
+  - HR 66
+  - HR 74
+  - HR 82
+  - HR 101
+  - HR 102
+  - HR 103
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Rating check 08024766, limits 08024b88, defaults 08024f84, scale 08026af8 and 08042a74, HR 103 in the write handler at 08051278.
+    Rating defaults, start-up check and write limits run for codes 6, 8-12 on both: code 10 and 11 max HR 66/82 100 -> 120, HR 101/102 default
+    104 -> 250, the model letter in HR 7 follows; 6, 8, 9, 12 equal.'
+- at: 0x23
+  cpu: arm
+  area: parallel
+  what: 'IR 25 (apparent power to the backup output) is worked out on parallel systems too, or with a GridBOSS, while they run off-grid with solar:
+    the load of the group divided by the number of inverters.'
+  before: In that state the register stood still at its last value.
+  who: Owners of parallel systems who log IR 25.
+  registers:
+  - IR 25
+  - IR 0
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08019ffc, old 0805a76c: the calculation moved out of the branch for a single unit. 0805a76c -> 08019ffc with parallel flag on and
+    off, IR 0 = 4, 8, 12, 128, 136.'
+- at: 0x23
+  cpu: arm
+  area: modbus
+  what: The App can note the date and time of a first start in HR 264 to 266 (read only). It does so only at the first start after service has
+    cleared them with HR 11 bit 8, which takes a request with the service key; until then they read 0.
+  before: The registers read 0 and nothing filled them.
+  who: Installers and warranty questions, once service has set it up.
+  registers:
+  - HR 264
+  - HR 265
+  - HR 266
+  - HR 11 b8
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Set in 08026af8 when all three are empty, read at 08065b8e to 08065bbe, cleared at 0804f734 to 0804f764. 08026af8 with a set clock:
+    stays 0 from 0, filled from FFFF, unchanged at the next start; HR 11 = 0x100 with and without the key; 0 after a start with blank flash.'
+  open: An inverter with a wrong clock at that start stores the wrong date.
+- at: 0x23
+  cpu: arm
+  area: other
+  what: 'When the device type in HR 19 is changed, the presets of that type are loaded at once. Only type 1 has presets: about twenty battery
+    voltages and power limits, such as HR 66, 74, 100, 159, 169, 194, 195, 201 and 202.'
+  before: Only HR 19 changed; the presets came with a reset to defaults through HR 11.
+  who: 'Service only: both versions refuse the write without the service key.'
+  registers:
+  - HR 19
+  - HR 66
+  - HR 74
+  - HR 99
+  - HR 100
+  - HR 105
+  - HR 118
+  - HR 125
+  - HR 159
+  - HR 169
+  - HR 177
+  - HR 179
+  - HR 194
+  - HR 195
+  - HR 201
+  - HR 202
+  - HR 220-223
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write handler 0804fa84 to 0804fa9c, presets 08025680. HR 19 = 0-4 with the key: 0x21 changes HR 19 only; 0x23 with type 1 also HR
+    66, 74, 99, 100, 105, 118, 125, 159, 169, 177, 179, 194, 195, 201, 202, 220-223.'
+- at: 0x23
+  cpu: arm
+  area: screen
+  what: On the advanced settings pages of the screen (pages 19, 43 and 56) the previous and next keys go round these three pages.
+  before: They jumped to page 8.
+  who: People who set the inverter at its screen.
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 08043bb0 -> 08043ce8; page lookup 0803f96a run on both.
+- at: 0x23
+  cpu: arm
+  area: battery
+  what: The data of each battery module has one more value, in the 28th of its 30 registers (IR 5027 for the first module).
+  before: That register was always 0.
+  who: People who read the module data from IR 5000 on.
+  registers:
+  - IR 5027 + 30n
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Reception 08070070 stores one more byte of the battery's frame, 08062174 serves it. The place of the register was run, the rest read.
+  open: What the byte means was not found.
+- at: 0x23
+  cpu: arm
+  area: modbus
+  what: The App reports version 0x23 (35) in HR 9 and build number 0 in the high byte of HR 200 and IR 147. The default of HR 61 is 0 now.
+  before: 0x21 (33), build number 17, and 100 for HR 61.
+  who: Anyone who checks the version. HR 61 only after a reset to defaults.
+  registers:
+  - HR 9
+  - HR 61
+  - HR 200
+  - IR 147
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Screen text 08041a70, register reads 0806423c and 08062174. HR 9, 61, 200 and IR 147 read after a reset on both.
+  open: The effect of HR 61 was not followed.
