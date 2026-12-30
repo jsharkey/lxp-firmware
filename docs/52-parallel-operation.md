@@ -537,6 +537,9 @@ lithium brand 1 ([docs/86](86-live-battery-firmware.md)).  All emulated, factory
   the slave (the master follows), the slave's values freeze as well.
 - The master went on grid 16 s after the slave, 25 s after power-up.  Not explained; with lead-acid both take under 14 s.
 
+**Rapid shutdown, live** (`make test-benches BENCH=parallel`): the button on either unit stops both.  The one pressed is off after about 0.4 s, the
+other 0.4 to 0.6 s later, on and off grid, and every battery gets the shutdown order.  Both units show W006.  Released, both come back by themselves.
+
 The outputs aren't tied together, so nothing here says how units share a load (§9 is still static).
 
 ## Open (hand-off)

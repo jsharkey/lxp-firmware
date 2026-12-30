@@ -348,9 +348,14 @@ test-dsp-capture:
 test-bms-link:
 	python3 tests/test_bms_link_factory_only.py
 
-# Two of those batteries, joined by RS485: pack count, sums, and rapid shutdown from the button to both batteries. Needs the same.
+# BATTERIES (default 2) of those, joined by RS485: pack count, sums, and rapid shutdown from the button to every battery. Needs the same.
 test-bms-packs:
 	python3 tests/test_bms_packs_factory_only.py
+
+# What must hold on every bench: 1 inverter with 2 batteries, 1 with lead-acid, 2 inverters on one bank of 2. BENCH=parallel, BATTERIES=3 and so on
+# choose others (tools/bench.py, docs/87). Needs the same.
+test-benches:
+	python3 tests/test_benches_factory_only.py
 
 # Flashing helpers (uncomment the one matching your tooling). FLASH_ADDR follows
 # the selected VARIANT: 0x08000000 for the 12000XP, 0x0800C800 for the 18kPV App
@@ -361,4 +366,4 @@ test-bms-packs:
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

@@ -6,7 +6,7 @@ a battery and an output that the DSP measures and switches.
     python3 tools/dsp_link.py link                    # both: frames each way, and the DSP version in HR 10
     python3 tools/dsp_link.py setting HR V1 V2        # write HR over Modbus, list the DSP words that follow it
     python3 tools/dsp_link.py grid VOLTS HZ [MS]      # from on grid at 240 V 60 Hz, change the grid and print what the DSP does
-    python3 tools/dsp_link.py battery [SECONDS [1|2]] # on grid with 1 or 2 EG4 batteries' own firmware: frames each way, registers
+    python3 tools/dsp_link.py battery [SECONDS]       # on grid with BATTERIES=2 EG4 batteries' own firmware (bench.py): frames each way, registers
 
 Images: the DSP's CEAA-xx09 (tools/dsp_hex2bin.py) and the ARM's ceaa-07xx, both proprietary. DSP_IMAGE and ARM_IMAGE name the
 flat files; the defaults are in reference/, made with
@@ -300,6 +300,22 @@ class Link:
         return [getattr(c, "UC_ARM_REG_" + n) for n in ["CONTROL", "MSP", "PSP", "PRIMASK", "BASEPRI", "FAULTMASK", "XPSR"]
                 + ["R%d" % i for i in range(13)] + ["SP", "LR", "PC"]]
 
+    # The same names as in parallel_link.Cable, for tests that run on either.
+    @property
+    def unit(self):
+        return [self]
+
+    @property
+    def master(self):
+        return self
+
+    @property
+    def ms(self):
+        return self.dsp.ms
+
+    def bank(self, volts):
+        self.dsp.battery = volts
+
     def saved(self):
         """Everything needed to go on from here."""
         a = self.arm
@@ -379,23 +395,12 @@ def off_grid():
     return k
 
 
-def on_grid_bms():
-    return on_grid(bms=1)
-
-
-def on_grid_packs():
-    return on_grid(bms=2)
-
-
-def on_grid_packs_lux():
-    """The battery set to "P07-LUX" on its panel, the inverter to brand 6."""
-    return on_grid(bms=2, protocol=6, brand=6)
-
-
-def prebooted(make=on_grid, cls=Link):
-    """make(), from build/ if it was done before with the same images, tools and Unicorn. cls: what it returns, with saved() and restored().
-    The files hold the images: keep them private."""
+def prebooted(make=on_grid, cls=Link, **options):
+    """make(**options), from build/ if it was done before with the same images, tools and Unicorn. cls: what it returns, with saved() and
+    restored(). The files hold the images: keep them private."""
     import unicorn
+    name = os.path.splitext(os.path.basename(make.__code__.co_filename))[0]
+    name = ".".join([name, make.__name__] + ["%s=%s" % x for x in sorted(options.items())])
     lib = os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(os.path.dirname(unicorn.__file__), "lib"), "libunicorn.so.2")
     h = hashlib.sha256()
     for p in (DSP_IMAGE, ARM_IMAGE, __file__, make.__code__.co_filename, os.path.join(HERE, "modbus_wire.py"), os.path.join(HERE, "arm_sim.py"), os.path.join(HERE, "arm_sim_native.c"),
@@ -404,16 +409,16 @@ def prebooted(make=on_grid, cls=Link):
         if os.path.exists(p):
             with open(p, "rb") as f:
                 h.update(f.read())
-    path = os.path.join(ROOT, "build", "dsp_link", "%s-%s.state" % (make.__name__, h.hexdigest()[:16]))
+    path = os.path.join(ROOT, "build", "dsp_link", "%s-%s.state" % (name, h.hexdigest()[:16]))
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(os.path.join(os.path.dirname(path), make.__name__ + ".lock"), "w") as lock:
+    with open(os.path.join(os.path.dirname(path), name + ".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)                                                # one process makes it, others wait for it
         if not os.path.exists(path):
-            state = make().saved()
+            state = make(**options).saved()
             with open(path + ".%d" % os.getpid(), "wb") as h:
                 pickle.dump(state, h)
             os.replace(h.name, path)
-            for old in glob.glob(os.path.join(os.path.dirname(path), make.__name__ + "-*.state")):
+            for old in glob.glob(os.path.join(os.path.dirname(path), name + "-*.state")):
                 if old != path:
                     os.remove(old)
     with open(path, "rb") as h:                                                         # our own file, written just above or earlier
@@ -524,8 +529,13 @@ def main(a):
             last = now
             k.run(2)
         print("%5d ms  %-9s %s" % (d.ms - t0, d.mode, d.reading()))
-    elif a[:1] == ["battery"] and len(a) < 4 and a[2:] in ([], ["1"], ["2"]):
-        k = prebooted(on_grid_packs if a[2:] == ["2"] else on_grid_bms)
+    elif a[:1] == ["battery"] and len(a) < 3:
+        import bench
+        b = bench.Bench.from_env()
+        if not b.batteries or b.inverters > 1:
+            sys.exit("needs one inverter and at least one battery")
+        k = b.on_grid()
+        print(b)
         k.run(int(float(a[1] if len(a) > 1 else 3) * 1000))
         for name, sent in (("battery -> ARM", k.bms.sent), ("ARM -> battery", k.inverter)):
             print("%s, the last of each:" % name)

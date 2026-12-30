@@ -97,6 +97,14 @@ def test_both_leave_the_grid_when_the_slave_loses_it(c):
     assert [u.dsp.mode for u in c.unit] == ["off grid"] * 2 and not any(u.faults for u in c.unit), state(c)
 
 
+@scenario
+def test_short_steps_lose_nothing(c):
+    """Of the harness: however finely a scenario steps, each ARM gets all that its DSP sent."""
+    for _ in range(100):
+        c.run(2)
+        assert [u.seen for u in c.unit] == [len(u.dsp.tx) for u in c.unit]
+
+
 # ---- controls: without the cable, or one wire of it
 
 @scenario

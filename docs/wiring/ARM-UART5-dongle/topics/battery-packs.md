@@ -529,7 +529,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 - **IR 5000-5007, 5030-5037:** [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) `test_per_pack_telemetry_reaches_modbus` (**factory image only**: our firmware doesn't serve this bank).
 - **IR 5000-5017, 5019-5026:** [`test_bms_link_factory_only.py`](../../../../tests/test_bms_link_factory_only.py) `test_pack_registers_after_a_poll`: a battery's own firmware answers the poll (**factory images only**).
-- **IR 5002, 5009-5010, 5019-5026 and 5032, 5039-5040, 5049-5056:** [`test_bms_packs_factory_only.py`](../../../../tests/test_bms_packs_factory_only.py) `test_two_packs_reach_modbus`: two batteries' own firmware (**factory images only**).
+- **IR 5002, 5009-5010, 5019-5026 and 5032, 5039-5040, 5049-5056:** [`test_bms_packs_factory_only.py`](../../../../tests/test_bms_packs_factory_only.py) `test_packs_reach_modbus`: two or more batteries' own firmware (**factory images only**).
 - **HR 5005, 5016, 5017, 5018 (writes):** [`test_board_facts.py`](../../../../tests/test_board_facts.py) `test_hr_5000_writes_go_to_the_batteries` (**factory image only**).
 - **IR 5008, 5026 of the other three slots:** no test. [`tools/perpack_probe.py`](../../../../tools/perpack_probe.py) checks the pack number and paging on all four factory images, and
   [`tools/perpack_fields.py`](../../../../tools/perpack_fields.py) every word, from a battery's own builder.

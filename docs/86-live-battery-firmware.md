@@ -9,8 +9,9 @@ Marks: ✅ seen in the emulator, 📖 read in the code only, 🟡 inferred.
 ## Which battery
 
 `BATT_IN280-Z03T13`, built 2026-02-10.  It is four days older than the ARM image, it is the pack in the live capture of
-[docs/34](34-multi-battery-can.md), and [docs/20](20-battery-bms-firmware.md) already describes its frames.  `AW280`, `LL100` and `LP100` are built
-alike and should run too, not tried.  `WM314`, `LA100` and `EC100` start at `0x10000` and need other addresses.
+[docs/34](34-multi-battery-can.md), and [docs/20](20-battery-bms-firmware.md) already describes its frames.  `AW280`, `LL100`,
+`SC100` and `LP100` run too ✅; [on its default protocol `LP100` ignores the rapid-shutdown message](87-test-benches.md#firmware-files).  `WM314`, `LA100` and `EC100` start
+at `0x10000` and need other addresses.
 
 ## What happens
 
@@ -24,10 +25,10 @@ alike and should run too, not tried.  `WM314`, `LA100` and `EC100` start at `0x1
   (IR 62 bit 0) is set, IR 95 bits 0-1 are 0 and off grid the output is off.  On grid the unit stays on grid, with the warning.  Plugged in again, both
   recover within 8 s.  Tried with lithium brand 1 (HR 0 bits 10-14); [other brands wait 60 or 70 s, or 10 s on RS485](wiring/ARM-UART5-dongle/generated/behavior.md).
 
-## Two batteries
+## Two or more batteries
 
 Each battery reads its address from six DIP switches at start-up (PA7 = 1, PA6 = 2 ... PA2 = 32); set it with `Bms(address=N)`, `Stack((1, 2))` or
-`Link(bms=2)`.  All ✅:
+`Link(bms=2)`.  `make test-bms-packs BATTERIES=3` [chooses how many](87-test-benches.md); 1, 2, 3 and 5 pass.  All ✅:
 
 - **Address 1 is the master.**  Only it sends on CAN.  With no address 1 in the stack nothing is sent at all.
 - **The packs talk over USART2, 19200 baud.**  Every 100 ms the master asks one address for 54 registers (function 3).  It tries 2 to 64 in turn, so the
@@ -111,7 +112,7 @@ Bits 0-3 and 6 stop the current without showing a fault in IR 99.
 
 ## Limits of the harness
 
-- Two packs tried on the inverter.  Two that talk at once on RS485 don't disturb each other.  The host port has nothing on it.
+- Up to five packs tried on the inverter.  Two that talk at once on RS485 don't disturb each other.  The host port has nothing on it.
 - A battery that was told to shut down keeps running, and `dsp.battery` stays: only the order is recorded (`Stack.shut_down`).
 - The battery's own bootloader isn't in the archive, so we start at the App.
 - The switches that cut the current aren't modelled: a battery that forbids discharging still holds `dsp.battery`.

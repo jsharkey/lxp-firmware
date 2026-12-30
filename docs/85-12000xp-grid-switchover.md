@@ -43,6 +43,7 @@ The button is ARM input PD8: high = not pressed.  All ✅ in the emulator:
 - HR 179 bit 14 = 1 turns all of it off, W006 too.
 - On battery, IR 20 (output V) still reads the old 220 V for about 2.5 s after the output is off, while the DSP's own reading is 0 at once.  Use IR 0 and
   W006 to see a shutdown, not IR 20.
+- In a parallel system the button on either unit stops both: [docs/52 §10](52-parallel-operation.md).
 - The ARM also tells an EG4 or LUX battery to shut down, but a press shorter than about 1.5 s can miss it:
   [docs/86](86-live-battery-firmware.md#rapid-shutdown-reaches-the-batteries).
 - Not tested: that the unit drains its DC bus (a fixed voltage here), PV, and that a battery really disconnects.

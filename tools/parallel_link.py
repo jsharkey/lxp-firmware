@@ -19,6 +19,7 @@ not how they share a load.
 """
 import collections
 import ctypes
+import itertools
 import os
 import sys
 
@@ -79,9 +80,9 @@ class Unit(L.Link):
 
 
 class Cable:
-    def __init__(self, n=2, power=True, bms=0):
+    def __init__(self, n=2, power=True, bms=0, protocol=0):
         self.state, self.frames = _Cable(), []
-        self.unit = [Unit(power=power, bms=0 if i else bms) for i in range(n)]
+        self.unit = [Unit(power=power, bms=0 if i else bms, protocol=protocol) for i in range(n)]
         for i, u in enumerate(self.unit):
             u.cable = self
             # Real units never start in step. The DSP makes its id from timer values while it boots, and two equal ids can't both join.
@@ -118,7 +119,7 @@ class Cable:
         states = (ctypes.POINTER(L._State) * n)(*(ctypes.pointer(u.dsp.state) for u in self.unit))
         engines = (ctypes.c_void_p * n)(*(u.dsp.uc._uch for u in self.unit))
         failed = ctypes.c_int()
-        for steps in zip(*(u.steps(ms) for u in self.unit)):
+        for steps in itertools.zip_longest(*(u.steps(ms) for u in self.unit)):          # zip() would drop the end of the last step of all but one
             if len(set(steps)) != 1:
                 raise RuntimeError("the ARMs are out of step: %s ms" % (steps,))
             err = lib.cable_run(engines, states, n, ctypes.byref(self.state), steps[0], ctypes.byref(failed))
@@ -173,11 +174,12 @@ class Cable:
                 and sorted(u.number for u in self.unit) == list(range(1, n + 1)) and all(u.count == n for u in self.unit))
 
 
-def on_grid(bms=0, limit=14000):
-    """Two units, booted, joined and on grid. bms: with that many EG4 batteries on the first, set to lithium brand 1, and none on the second."""
-    c = Cable(bms=bms)
+def on_grid(bms=0, limit=14000, n=2, protocol=0, brand=1):
+    """`n` units, booted, joined and on grid. bms: with that many EG4 batteries on the first, set to that CAN protocol, and none on the others;
+    brand: the lithium brand set on every unit."""
+    c = Cable(n, bms=bms, protocol=protocol)
     c.run(300)
-    c.parallel(battery=0x82C0 | 1 << 10 if bms else 0x99C0)
+    c.parallel(battery=0x82C0 | brand << 10 if bms else 0x99C0)
     if c.until(lambda: c.joined, 10000) is None:
         raise RuntimeError("no parallel system after %d ms: %s" % (c.ms, [(u.role, u.number, u.count) for u in c.unit]))
     if c.until(lambda: all(u.dsp.mode == "on grid" for u in c.unit), limit) is None:
