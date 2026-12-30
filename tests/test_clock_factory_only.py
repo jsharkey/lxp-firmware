@@ -27,7 +27,7 @@ def window(k, start, end):
 
 def until_mode(k, mode, limit=6000):
     """The inverter's time of day, HH:MM:SS, when the DSP gets to this mode."""
-    assert k.until(lambda: k.dsp.mode == mode, limit, 10) is not None, (k.clock(), k.dsp.mode)
+    assert k.until(lambda: k.mode == mode, limit, 10) is not None, (k.clock(), k.mode)
     return k.clock().strftime("%T")
 
 
@@ -66,12 +66,12 @@ def test_ac_first_window_ends_and_starts(k):
     k.run(1500)
     k.clock("07:59:58")
     k.run(1000)
-    assert k.dsp.mode == "on grid", (k.clock(), k.dsp.mode)
+    assert k.mode == "on grid", (k.clock(), k.mode)
     left = until_mode(k, "off grid")
     k.run(500)
     k.clock("05:59:55")
     k.run(4000)
-    assert k.dsp.mode == "off grid", (k.clock(), k.dsp.mode)
+    assert k.mode == "off grid", (k.clock(), k.mode)
     back = until_mode(k, "on grid", 15000)
     assert "08:00:00" <= left <= "08:00:03" and "06:00:00" <= back <= "06:00:12", (left, back)
     return left, back
@@ -84,7 +84,7 @@ def test_ac_first_window_goes_over_midnight(k):
     k.run(1500)
     k.clock("23:59:58")
     k.run(4000)
-    assert k.clock().hour == 0 and k.dsp.mode == "on grid" and k.dsp.bypass, (k.clock(), k.dsp.mode)
+    assert k.clock().hour == 0 and k.mode == "on grid" and k.dsp.bypass, (k.clock(), k.mode)
     k.clock("00:59:58")
     left = until_mode(k, "off grid")
     assert "01:00:00" <= left <= "01:00:03", left

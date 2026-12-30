@@ -73,7 +73,7 @@ def field_unit():
     for reg in [0, *range(12, 80)]:
         if reg not in (15, 16, 75) and k.read(3, reg)[0] != settings[reg]:              # Modbus address, language; 75 won't take the unit's 0
             assert k.write(reg, settings[reg]), "HR %d was refused" % reg
-    assert k.until(lambda: k.dsp.mode == "on grid", 14000, 20) is not None, k.dsp.mode
+    assert k.until(lambda: k.mode == "on grid", 14000, 20) is not None, k.mode
     k.run(1000)
     return k
 

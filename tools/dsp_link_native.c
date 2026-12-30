@@ -342,7 +342,7 @@ static void output(dsp_t *s, int period)
     }
     for (int i = 0; i < 2; i++) {
         uint16_t *p = s->mem + pwm[i];
-        v = (s->mem[0xB22A] & 1) && !(p[0x49] & 15) ? (2.0 * p[0x6B] / period - 1) * s->bus / 2 : 0;
+        v = !(p[0x49] & 15) ? (2.0 * p[0x6B] / period - 1) * s->bus / 2 : 0;
         *out[i] += 0.4 * (v - *out[i]);
     }
 }

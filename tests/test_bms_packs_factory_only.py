@@ -128,7 +128,7 @@ def shuts_down(k):
     press(k)
     sent = k.until(lambda: rsd_sent(k), 1500, 2)
     assert sent is not None, k.inverter[-3:]
-    assert k.read(4, 62)[0] == 1 << 6 and k.dsp.mode == "standby", (k.read(4, 62), k.dsp.mode)
+    assert k.read(4, 62)[0] == 1 << 6 and k.mode == "standby", (k.read(4, 62), k.mode)
     acted = k.until(lambda: k.stack.shut_down == ALL, 100, 2)
     assert acted is not None, k.stack.shut_down
     k.run(10)
@@ -145,7 +145,7 @@ def test_rsd_on_grid_shuts_every_pack_down(k):
 @suite.scenario(batteries=1)
 def test_rsd_off_grid_shuts_every_pack_down(k):
     k.dsp.grid = 0
-    assert k.until(lambda: k.dsp.mode == "off grid", 2000) is not None, k.dsp.mode
+    assert k.until(lambda: k.mode == "off grid", 2000, 20) is not None, k.mode
     k.run(500)
     return shuts_down(k)
 
@@ -166,10 +166,10 @@ def test_batteries_stay_in_shutdown_after_release(k):
     shuts_down(k)
     press(k, False)
     k.run(3000)
-    assert k.dsp.mode == "on grid" and k.read(4, 62) == [0], (k.dsp.mode, k.read(4, 62))
+    assert k.mode == "on grid" and k.read(4, 62) == [0], (k.mode, k.read(4, 62))
     press(k)
     k.run(3000)
-    assert k.dsp.mode == "standby" and sum(i == 0x300 for _, i, _ in k.inverter) > 1
+    assert k.mode == "standby" and sum(i == 0x300 for _, i, _ in k.inverter) > 1
     assert [p.board.asked.count(B.SHUTDOWN) for p in k.stack.packs] == [1] * BENCH.batteries
     assert k.stack.heard[-1][1] == 1 and k.stack.heard[-1][2] in BROADCAST * 2, k.stack.heard[-1]
 
@@ -187,7 +187,7 @@ def test_not_pressed_or_turned_off_sends_nothing(k):
     k.run(1500)
     press(k)
     quiet(k)
-    assert k.read(4, 62) == [0] and k.dsp.mode == "on grid", (k.read(4, 62), k.dsp.mode)
+    assert k.read(4, 62) == [0] and k.mode == "on grid", (k.read(4, 62), k.mode)
 
 
 @suite.scenario(batteries=1, benches=[EG4])
@@ -195,8 +195,7 @@ def test_short_press_never_reaches_the_batteries(k):
     """The inverter shuts down, but by the time of its next frame to the battery the button is up again and the message is dropped."""
     just_after_a_frame(k)
     press(k)
-    k.run(400)
-    assert k.dsp.mode == "standby", k.dsp.mode
+    assert k.until(lambda: not k.dsp.feeding, 800, 2) is not None
     press(k, False)
     quiet(k)
 
@@ -204,7 +203,7 @@ def test_short_press_never_reaches_the_batteries(k):
 def with_brand(k, brand):
     k.write(0, 0x82C0 | brand << 10)
     k.run(2500)
-    assert k.read(3, 0) == [0x82C0 | brand << 10] and k.read(4, 96) == [BENCH.batteries] and k.dsp.mode == "on grid", (k.read(3, 0), k.read(4, 96), k.dsp.mode)
+    assert k.read(3, 0) == [0x82C0 | brand << 10] and k.read(4, 96) == [BENCH.batteries] and k.mode == "on grid", (k.read(3, 0), k.read(4, 96), k.mode)
 
 
 @suite.scenario(batteries=1, benches=[EG4])
@@ -225,7 +224,7 @@ def test_brand_10_shuts_down_without_telling_the_batteries(k):
     with_brand(k, 10)
     press(k)
     quiet(k)
-    assert k.dsp.mode == "standby" and k.read(4, 62)[0] == 1 << 6
+    assert k.mode == "standby" and k.read(4, 62)[0] == 1 << 6
 
 
 if __name__ == "__main__":

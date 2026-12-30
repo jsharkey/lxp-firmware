@@ -55,6 +55,14 @@ def scenario(boot=L.on_grid, cls=L.Link):
     return wrap
 
 
+def disabled(why):
+    """Goes above @scenario: the test is listed as skipped, with this reason."""
+    def wrap(f):
+        f.skip = "disabled: " + why
+        return f
+    return wrap
+
+
 def missing(boot):
     """Why this can't be booted here, or None."""
     return L.available() or (bms_sim.available() if boot.batteries else None)
@@ -73,7 +81,7 @@ def _child(f):
     os.environ["JOBS"] = "1"                    # for L.forked() inside a test
     try:
         got = "pass", f()
-    except Skip as e:
+    except (Skip, L.UnknownImage) as e:
         got = "skip", str(e)
     except AssertionError as e:
         got = "fail", str(e) or traceback.format_exc()

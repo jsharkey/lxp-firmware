@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dsp_link as L                                                                    # noqa: E402
 
 _LOG = 4096
-ROLES = {0: "none", 1: "master", 2: "slave", 3: "joining"}
+ROLES = {0: "none", 1: "master", 2: "slave"}                                            # IR 113 bits 0-1
 HOST, SYNC, SWITCH, CAN = 1, 2, 4, 8          # the cable's wires
 ALL = 15
 CLOCK = 120000                                  # cycles per ms
@@ -66,17 +66,12 @@ class Unit(L.Link):
 
     @property
     def role(self):
-        return ROLES[self.dsp.r(0xB426) >> 1 & 3]
-
-    @property
-    def number(self):
-        """1 = master, 27 = none yet."""
-        return self.dsp.r(0xB400)
+        return ROLES.get(self.read(4, 113)[0] & 3)
 
     @property
     def count(self):
         """Units it knows of, itself included."""
-        return self.dsp.r(0xB080) & 0xFF
+        return self.read(4, 113)[0] >> 8
 
 
 class Cable:
@@ -153,15 +148,16 @@ class Cable:
     def parallel(self, system=1, battery=0x99C0):
         """Set up every unit as an installer would: 60 Hz, a lead-acid battery, HR 112, output on, AC First all day.
 
-        HR 91 goes first, and into the DSP: a DSP that finds 60 Hz on its own sends back all of settings group 1 as it knows it, which can
+        HR 91 goes first, and gets time to reach the DSP: a DSP that finds 60 Hz on its own sends back all of settings group 1 as it knows it, which can
         undo HR 110 bit 3 (Battery shared, the gate of the settings sync) just after HR 112 set it. docs/31 Q134."""
         for u in self.unit:
             u.set(91, 60)
-        if self.until(lambda: all(u.dsp.r(0xAE03) & 8 for u in self.unit), 5000) is None:
-            raise RuntimeError("HR 91 has not reached the DSPs")
+        self.run(6000)                                                                  # it took 4.5 s
         for u in self.unit:
             for reg, v in ((0, battery), (112, system), (21, 0x201), (152, 0), (153, 23 | 59 << 8)):
                 u.set(reg, v)
+            if u is self.unit[0]:
+                self.run(2000)                                                          # a head start, so that it becomes the master
 
     @property
     def master(self):
@@ -173,23 +169,27 @@ class Cable:
 
     @property
     def joined(self):
-        """One master, the rest slaves, each with its own number, and all agree on how many there are."""
+        """One master, the rest slaves, and all agree on how many there are."""
         n = len(self.unit)
         return (sorted(u.role for u in self.unit) == ["master"] + ["slave"] * (n - 1)
-                and sorted(u.number for u in self.unit) == list(range(1, n + 1)) and all(u.count == n for u in self.unit))
+                and all(u.count == n for u in self.unit))
 
 
-def on_grid(bms=0, limit=14000, n=2, protocol=0, brand=1):
+def on_grid(bms=0, limit=30000, n=2, protocol=0, brand=1):
     """`n` units, booted, joined and on grid. bms: with that many EG4 batteries on the first, set to that CAN protocol, and none on the others;
-    brand: the lithium brand set on every unit. limit: ms to get on grid. With batteries the master takes about 25 s, 16 s longer than the slave;
+    brand: the lithium brand set on every unit. limit: ms to get on grid. The master can take up to 25 s, long after the slave;
     why isn't known. See Cable.bank for the voltage that both measure."""
     c = Cable(n, bms=bms, protocol=protocol)
     c.run(300)
     c.parallel(battery=0x82C0 | brand << 10 if bms else 0x99C0)
     if c.until(lambda: c.joined, 10000) is None:
-        raise RuntimeError("no parallel system after %d ms: %s" % (c.ms, [(u.role, u.number, u.count) for u in c.unit]))
-    if c.until(lambda: all(u.dsp.mode == "on grid" for u in c.unit), limit) is None:
-        raise RuntimeError("not on grid after %d ms: %s" % (c.ms, [u.dsp.mode for u in c.unit]))
+        raise RuntimeError("no parallel system after %d ms: %s" % (c.ms, [(u.role, u.count) for u in c.unit]))
+    if c.unit[0].role != "master":
+        raise RuntimeError("the first unit, which has the batteries, is not the master: %s" % [u.role for u in c.unit])
+    if c.until(lambda: all(u.dsp.bypass and u.mode == "on grid" for u in c.unit), limit) is None:
+        raise RuntimeError("not on grid after %d ms: %s" % (c.ms, [u.mode for u in c.unit]))
+    if not all(u.read(3, 110)[0] & 8 for u in c.unit):
+        raise RuntimeError("a DSP undid HR 110 bit 3 (Battery shared), see parallel()")
     c.run(1000)
     return c
 
@@ -204,8 +204,8 @@ def main(a):
     print("joined after %s ms" % took)
     c.run(int(float(a[0]) * 1000) if a else 3000)
     for i, u in enumerate(c.unit):
-        print("unit %d: %s, number %d of %d, %s, faults %08x, IR 113 = %#06x, lost %d frames"
-              % (i, u.role, u.number, u.count, u.dsp.mode, u.read(4, 60, 2)[0] | u.read(4, 61)[0] << 16, u.read(4, 113)[0], u.dsp.can_lost))
+        print("unit %d: %s of %d, %s, faults %08x, IR 113 = %#06x, lost %d frames"
+              % (i, u.role, u.count, u.mode, u.read(4, 60, 2)[0] | u.read(4, 61)[0] << 16, u.read(4, 113)[0], u.dsp.can_lost))
     print("%d frames; (unit, class, item): how many" % len(c.frames))
     for k, v in sorted(collections.Counter((f.unit, f.cls, f.item) for f in c.frames).items()):
         print("  %s: %d" % (k, v))

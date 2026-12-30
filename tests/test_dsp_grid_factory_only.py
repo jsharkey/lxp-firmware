@@ -15,6 +15,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
+from arm_sim_runner import Skip                                                         # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
 import scenarios                                                                        # noqa: E402
 from scenarios import scenario                                                          # noqa: E402
@@ -36,10 +37,10 @@ def case(name, volts, hz, trips, boot=L.on_grid, setup=()):
         if setup:
             k.run(2000)                                                                 # until the ARM has sent it: up to 1.5 s for HR 146
         d = k.dsp
-        assert d.mode == "on grid" and d.bypass, d.mode
+        assert k.mode == "on grid" and d.bypass, k.mode
         d.grid, d.hz = volts, hz
         t = leaves(k, 300)
-        assert (t in SLOW_TRIP) if trips else (t is None), "left the grid after %s ms, reading %s" % (t, d.reading())
+        assert (t in SLOW_TRIP) if trips else (t is None), "left the grid after %s ms, reading %s" % (t, k.reading())
     f.__name__ = "test_" + name
     globals()[f.__name__] = scenario(boot)(f)
 
@@ -65,9 +66,9 @@ case("hr91_50Hz_trips_at_55_3Hz",     240,  55.3, True, L.on_grid_50)
 def test_measurements_reach_modbus(k):
     before = k.dsp.missed
     k.dsp.grid, k.dsp.hz, k.dsp.battery = 230.0, 59.5, 50.0
-    k.run(1500)
-    r = k.dsp.reading()
-    for name, want, tol in (("grid", 230, 1), ("l1", 115, 1), ("l2", 115, 1), ("output", 230, 2), ("battery", 50, 0.1), ("hz", 59.5, 0.02)):
+    k.run(3000)                                                                         # DSP version 8 takes 2.2 s for the battery
+    r = k.reading()
+    for name, want, tol in (("grid", 230, 1), ("l1", 115, 1), ("l2", 115, 1), ("output", 230, 2), ("battery", 50, 0.15), ("hz", 59.5, 0.02)):
         assert abs(r[name] - want) <= tol, (name, r)
     ir = k.read(4, 0, 16)
     assert abs(ir[4] - 500) <= 2 and abs(ir[12] - 2300) <= 10 and abs(ir[15] - 5950) <= 2, ir
@@ -82,9 +83,9 @@ def test_outage_switches_to_battery(k):
     d.grid = 0
     t = leaves(k, 100)
     assert t is not None and t <= 17, t
-    k.run(400)
-    r = d.reading()
-    assert d.mode == "off grid" and not d.bypass, d.mode
+    k.run(1500)
+    r = k.reading()
+    assert k.mode == "off grid" and not d.bypass, k.mode
     assert abs(r["output"] - want) < 5 and r["grid"] < 5, (want, r)
 
 
@@ -102,8 +103,8 @@ def test_battery_first_leaves_a_good_grid(k):
     """Ending AC First (HR 153 = 0) moves the load to the battery while the grid is fine."""
     assert k.write(153, 0)
     assert leaves(k, 4000) is not None
-    k.run(100)
-    assert k.dsp.mode == "off grid" and abs(k.dsp.reading()["grid"] - 240) < 2, (k.dsp.mode, k.dsp.reading())
+    k.run(1000)
+    assert k.mode == "off grid" and abs(k.reading()["grid"] - 240) < 2, (k.mode, k.reading())
 
 
 @scenario()
@@ -112,9 +113,9 @@ def test_grid_return(k):
     d = k.dsp
     d.grid = 0
     k.run(500)
-    assert d.mode == "off grid", d.mode
+    assert d.switching and not d.bypass
     d.grid = 240
-    t = k.until(lambda: d.mode == "on grid" and d.bypass, 2000, 10)
+    t = k.until(lambda: k.mode == "on grid" and d.bypass, 2000, 10)
     assert t and 300 < t < 1000, t
 
 
@@ -122,9 +123,9 @@ def test_grid_return(k):
 def test_grid_return_after_3s(k):
     """The same after a longer outage."""
     d = k.dsp
-    assert d.mode == "off grid" and k.read(4, 0)[0] == 0x40, (d.mode, k.read(4, 0))
+    assert k.mode == "off grid", k.mode
     d.grid = 240
-    t = k.until(lambda: d.mode == "on grid" and d.bypass, 2000, 10)
+    t = k.until(lambda: k.mode == "on grid" and d.bypass, 2000, 10)
     assert t and 300 < t < 1000, t
 
 
@@ -136,10 +137,10 @@ def comes_back(name, boot, trip, volts, hz, back):
             d.grid, d.hz = trip
             assert leaves(k, 300) is not None
             k.run(600)
-        assert d.mode == "off grid", d.mode
+        assert k.mode == "off grid", k.mode
         d.grid, d.hz = volts, hz
         t = k.until(lambda: d.bypass, 1200, 5)
-        assert (t is not None) == back, "back on grid after %s ms, reading %s" % (t, d.reading())
+        assert (t is not None) == back, "back on grid after %s ms, reading %s" % (t, k.reading())
     f.__name__ = "test_" + name
     globals()[f.__name__] = scenario(boot)(f)
 
@@ -167,6 +168,8 @@ def test_factory_quirk_50_to_60Hz_lowers_the_voltage_limit(k):
     """Changing the nominal frequency clears the waveform check's ring at once, but its length (24 samples at 50 Hz, 20 at 60 Hz) only at
     the next zero crossing.  Late enough in a cycle, samples 20-23 are filled by then and stay in the sum: it trips at 258 V, not
     287 V, until a trip clears it.  The bit is set straight in the DSP to choose the moment."""
+    if L.DSP_IMAGE != L.KNOWN_DSP:
+        raise Skip("looks into the memory of " + os.path.basename(L.KNOWN_DSP))
     d = k.dsp
     mode, length, ring, phase = 0xADC3, 0xAEB8, 0xB024, 0xAE91
     d.w(mode, d.r(mode) & ~8)
@@ -196,18 +199,18 @@ def press(k, down=True):
 def is_off(k):
     """Nothing reaches the output: relays open, bridge off, its output pins low, no voltage."""
     d = k.dsp
-    return not d.bypass and not d.r(0xB22A) & 1 and not d.r(0x7F01) & 0x4E00 and not d.r(0x7F08) & 0x100 and abs(d.out1) + abs(d.out2) < 1
+    return not d.feeding and not d.r(0x7F01) & 0x4E00 and not d.r(0x7F08) & 0x100 and abs(d.out1) + abs(d.out2) < 1
 
 
 def rsd_disconnects(k):
     assert not is_off(k)
     press(k)
     t = k.until(lambda: is_off(k), 600, 2)
-    assert t is not None, "still on after 600 ms: %s" % k.dsp.mode
+    assert t is not None, "still on after 600 ms: %s" % k.mode
     for _ in range(140):
         k.run(20)
         assert is_off(k), "on again with the button still pressed"
-    assert k.dsp.mode == "standby", k.dsp.mode
+    assert k.mode == "standby", k.mode
     assert k.read(4, 62)[0] & 1 << 6, "no W006"
     # state standby, output 0 V: on battery IR 20 keeps the old voltage for about 2.5 s
     assert (k.read(4, 0)[0], k.read(4, 20)[0]) == (0, 0), (k.read(4, 0), k.read(4, 20))
@@ -217,13 +220,13 @@ def rsd_disconnects(k):
 def test_rsd_on_grid_disconnects(k):
     rsd_disconnects(k)
     press(k, False)
-    assert k.until(lambda: k.dsp.mode == "on grid" and k.dsp.bypass, 4000, 10) is not None, "doesn't come back after release"
+    assert k.until(lambda: k.mode == "on grid" and k.dsp.bypass, 4000, 10) is not None, "doesn't come back after release"
     assert not k.read(4, 62)[0] & 1 << 6, "W006 stays"
 
 
 @scenario(L.off_grid)
 def test_rsd_on_battery_disconnects(k):
-    assert k.dsp.mode == "off grid", k.dsp.mode
+    assert k.mode == "off grid", k.mode
     rsd_disconnects(k)
 
 
@@ -243,14 +246,16 @@ def test_rsd_ignores_a_100ms_press(k):
     press(k)
     k.run(100)
     press(k, False)
-    assert k.until(lambda: k.dsp.mode != "on grid", 1000, 2) is None
+    assert k.until(lambda: not k.dsp.bypass, 1000, 2) is None
+    assert k.mode == "on grid", k.mode
 
 
 @scenario()
 def test_rsd_disabled_by_hr179_bit_14(k):
     assert k.write(179, k.read(3, 179)[0] | 1 << 14)
     press(k)
-    assert k.until(lambda: k.dsp.mode != "on grid" or not k.dsp.bypass, 2500, 5) is None
+    assert k.until(lambda: not k.dsp.bypass, 2500, 5) is None
+    assert k.mode == "on grid", k.mode
     assert not k.read(4, 62)[0] & 1 << 6
 
 
@@ -268,13 +273,13 @@ def test_link_to_dsp_lost_on_battery(k):
     t = k.until(lambda: is_off(k), 1000, 5)
     assert t and 200 < t < 600, t
     k.run(500)
-    assert d.mode == "fault" and faults(k) == {18} and k.read(4, 0) == [1], (d.mode, faults(k), k.read(4, 0))
+    assert k.mode == "fault" and faults(k) == {18}, (k.mode, faults(k))
     k.to_dsp = True
     k.run(5000)
     assert is_off(k) and faults(k) == {18}, "back too soon"
-    t = k.until(lambda: d.mode == "off grid", 7000, 50)
+    t = k.until(lambda: k.mode == "off grid", 7000, 50)
     k.run(500)
-    assert t and not is_off(k) and not faults(k), (t, d.mode, faults(k))
+    assert t and not is_off(k) and not faults(k), (t, k.mode, faults(k))
 
 
 @scenario()
@@ -282,14 +287,14 @@ def test_link_to_dsp_lost_on_grid_keeps_the_relays_closed(k):
     """The same loss on grid: E018 and state 0x11 (fault), but the grid still feeds the output.  It recovers in the same time."""
     d = k.dsp
     k.to_dsp = False
-    t = k.until(lambda: d.mode == 0x1111, 1000, 5)
-    assert t and 200 < t < 700, t
+    t = k.until(lambda: k.mode == "fault, on grid", 1000, 5)
+    assert t and 200 < t < 1000, t                                                       # IR 0 is up to 0.5 s behind
     k.run(1000)
-    assert d.bypass and abs(d.reading()["output"] - 240) < 2 and faults(k) == {18} and k.read(4, 0) == [0x11], (d.mode, d.reading(), faults(k))
+    assert d.bypass and abs(k.reading()["output"] - 240) < 2 and faults(k) == {18}, (k.mode, k.reading(), faults(k))
     k.to_dsp = True
-    t = k.until(lambda: d.mode == "on grid", 12000, 50)
+    t = k.until(lambda: k.mode == "on grid", 12000, 50)
     k.run(500)
-    assert t and t > 5000 and d.bypass and not faults(k), (t, d.mode, faults(k))
+    assert t and t > 5000 and d.bypass and not faults(k), (t, k.mode, faults(k))
 
 
 @scenario(L.off_grid)
@@ -297,7 +302,7 @@ def test_link_to_dsp_rides_through_150ms(k):
     k.to_dsp = False
     k.run(150)
     k.to_dsp = True
-    assert k.until(lambda: k.dsp.mode != "off grid", 1000, 5) is None
+    assert k.until(lambda: not k.dsp.feeding, 1000, 5) is None
 
 
 def garble(k, every):
@@ -326,7 +331,7 @@ def test_garbled_frames_count_as_silence(k):
 def test_some_garbled_frames_are_ridden_through(k):
     """The control: a bad bit in every 200 bytes spoils about one frame in three."""
     garble(k, 200)
-    assert k.until(lambda: k.dsp.mode != "off grid", 2500, 5) is None
+    assert k.until(lambda: not k.dsp.feeding, 2500, 5) is None
 
 
 @scenario(L.off_grid)
@@ -335,16 +340,16 @@ def test_link_to_arm_lost_on_battery(k):
     d = k.dsp
     k.to_arm = False
     k.run(4000)
-    assert d.mode == "off grid" and not faults(k), (d.mode, faults(k))
+    assert not is_off(k) and not faults(k), faults(k)
     before, d.battery = k.read(4, 4), 50
     k.run(300)
     assert k.read(4, 4) == before and abs(before[0] - 520) <= 2, (before, k.read(4, 4))
     t = k.until(lambda: is_off(k), 2000, 20)
     assert t is not None and faults(k) == {0}, (t, faults(k))
     k.to_arm = True
-    t = k.until(lambda: d.mode == "off grid", 8000, 50)
+    t = k.until(lambda: k.dsp.feeding, 8000, 50)
     k.run(500)
-    assert t and not is_off(k) and not faults(k) and abs(k.read(4, 4)[0] - 500) <= 2, (t, d.mode, faults(k), k.read(4, 4))
+    assert t and k.mode == "off grid" and not faults(k) and abs(k.read(4, 4)[0] - 500) <= 2, (t, k.mode, faults(k), k.read(4, 4))
 
 
 if __name__ == "__main__":

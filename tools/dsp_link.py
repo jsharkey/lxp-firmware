@@ -9,7 +9,7 @@ a battery and an output that the DSP measures and switches.
     python3 tools/dsp_link.py battery [SECONDS]       # on grid with BATTERIES=2 EG4 batteries' own firmware (bench.py): frames each way, registers
 
 Images: the DSP's CEAA-xx09 (tools/dsp_hex2bin.py) and the ARM's ceaa-07xx, both proprietary. DSP_IMAGE and ARM_IMAGE name the
-flat files; the defaults are in reference/, made with
+flat files, which can be of other versions (docs/87); the defaults are in reference/, made with
     python3 tools/dsp_hex2bin.py CEAA-xx09_vE_260113.hex reference/CEAA-xx09_vE_260113.bin        and        make factory
 Needs Unicorn with the C28x core (tools/dsp_unicorn/README.md, which also has the limits).
 
@@ -52,18 +52,20 @@ try:
 except ImportError:                             # available() says so
     pass
 
-DSP_IMAGE = os.environ.get("DSP_IMAGE", os.path.join(ROOT, "reference", "CEAA-xx09_vE_260113.bin"))
-ARM_IMAGE = os.environ.get("ARM_IMAGE", os.path.join(ROOT, "reference", "ceaa-07xx_vE_260214.bin"))
+KNOWN_DSP = os.path.join(ROOT, "reference", "CEAA-xx09_vE_260113.bin")
+KNOWN_ARM = os.path.join(ROOT, "reference", "ceaa-07xx_vE_260214.bin")
+DSP_IMAGE = os.environ.get("DSP_IMAGE", KNOWN_DSP)
+ARM_IMAGE = os.environ.get("ARM_IMAGE", KNOWN_ARM)
 from bms_sim import BMS_IMAGE                                                           # noqa: E402
 FLASH, STACK, WORDS = 0x80000, 0x400, 0xC0000
 # The bootloader starts the App at 0x90008 only if both words are 0xAA. The image has the first; the second is blank in it,
 # presumably written when an update finishes, so a unit in use must have it.
 APP_MARKS = 0x90000, 0x9FFF8
 RELAYS = 0x600                                  # in 0x7F09: the two bypass relays, grid to output
-MODES = {0: "standby", 0x0101: "fault", 0x1010: "on grid", 0x4040: "off grid"}
+MODES = {0: "standby", 1: "fault", 0x10: "on grid", 0x11: "fault, on grid", 0x40: "off grid"}     # IR 0
 ARM_SOF, DSP_SOF = b"\x41\x01\x00\x36", b"\x49\x01\x00\x36"
 FRAME = 0x3C                                    # bytes, with the CRC (high byte first)
-DSP_RXBUF = 0xAD00                              # the DSP's copy of the ARM's frame, one byte per word
+DSP_RXBUF = 0xAD00                              # the DSP's copy of the ARM's frame, one byte per word; in KNOWN_DSP
 
 
 def available():
@@ -97,6 +99,10 @@ class _State(ctypes.Structure):                 # dsp_t in dsp_link_native.c
 
 
 _lib = None
+
+
+class UnknownImage(RuntimeError):
+    """Asks for an address inside a firmware version where we don't know it. A scenario that does so is skipped."""
 
 
 # For Link.clock() and Link.skip(): RAM addresses in one ARM image. New ones: count_words() finds what counts while something is wrong.
@@ -183,20 +189,19 @@ class Dsp:
 
     # ---- what it is doing
     @property
-    def mode(self):
-        """What the DSP's state machine is doing: a name from MODES, or the number."""
-        m = self.r(0xADE8)
-        return MODES.get(m, m)
-
-    @property
     def bypass(self):
         """The bypass relays are closed: the grid feeds the output."""
         return bool(self.r(0x7F09) & RELAYS)
 
-    def reading(self):
-        """The DSP's own measurements, in V and Hz."""
-        g, l1, l2, out, bat, f = (self.r(a) for a in (0xABD0, 0xABDF, 0xABE0, 0xABD5, 0xABC6, 0xABF8))
-        return dict(grid=g / 10, l1=l1 / 10, l2=l2 / 10, output=out / 10, battery=bat / 100, hz=f / 100)
+    @property
+    def switching(self):
+        """The bridge runs: neither leg's PWM is forced off. On grid it does too, about 0.3 s after the relays close."""
+        return not (self.r(0x4049) | self.r(0x4149)) & 15
+
+    @property
+    def feeding(self):
+        """The output has a source: the grid through the relays, or the bridge."""
+        return self.bypass or self.switching
 
     # ---- running
     def send(self, data):
@@ -307,7 +312,7 @@ class Link:
     def _timed(self):
         with open(ARM_IMAGE, "rb") as f:
             if not hashlib.sha256(f.read()).hexdigest().startswith(TIMED_IMAGE):
-                raise RuntimeError("the clock's and timers' addresses are not known for this ARM image: %s" % ARM_IMAGE)
+                raise UnknownImage("the clock's and timers' addresses are not known for this ARM image: %s" % ARM_IMAGE)
         return self.arm.sim
 
     def clock(self, when=None):
@@ -400,6 +405,19 @@ class Link:
         r = self.ask(self.mw.req(6, reg, value))
         return bool(r) and r.get("value") == value
 
+    # What it says of itself. Over Modbus, so for any firmware; each takes some ms and is up to about 0.5 s behind. For the moment that something
+    # happens, use dsp.bypass, dsp.switching or dsp.feeding.
+    @property
+    def mode(self):
+        """IR 0: a name from MODES, or the number."""
+        m = self.read(4, 0)[0]
+        return MODES.get(m, m)
+
+    def reading(self):
+        """Its measurements, in V and Hz. After the output stops, `output` keeps the old voltage for up to 2.5 s."""
+        ir, legs = self.read(4, 0, 21), self.read(4, 127, 2)
+        return dict(grid=ir[12] / 10, l1=legs[0] / 10, l2=legs[1] / 10, output=ir[20] / 10, battery=ir[4] / 10, hz=ir[15] / 100)
+
 
 def on_grid(hz=60, bms=0, protocol=0, brand=1):
     """Boot both, let the unit run, and wait until it is on grid: 240 V, a 52 V lead-acid battery, AC First all day.
@@ -413,8 +431,8 @@ def on_grid(hz=60, bms=0, protocol=0, brand=1):
     for reg, v in ((0, 0x82C0 | brand << 10 if bms else 0x99C0), (21, 0x201), (91, hz), (152, 0), (153, 23 | 59 << 8)):
         if not k.write(reg, v):
             raise RuntimeError("HR %d = %#x was refused" % (reg, v))
-    if k.until(lambda: k.dsp.mode == "on grid", 14000, 20) is None:
-        raise RuntimeError("not on grid after %d ms: mode %s" % (k.dsp.ms, k.dsp.mode))
+    if k.until(lambda: k.dsp.bypass and k.mode == "on grid", 14000, 20) is None:
+        raise RuntimeError("not on grid after %d ms: mode %s" % (k.dsp.ms, k.mode))
     k.run(1000)
     return k
 
@@ -428,8 +446,8 @@ def off_grid():
     k = prebooted(on_grid)
     k.dsp.grid = 0
     k.run(3000)
-    if k.dsp.mode != "off grid" or k.dsp.bypass:
-        raise RuntimeError("not off grid but %s" % k.dsp.mode)
+    if k.mode != "off grid" or k.dsp.bypass:
+        raise RuntimeError("not off grid but %s" % k.mode)
     return k
 
 
@@ -578,12 +596,12 @@ def main(a):
         print("ready after %.0f s" % (time.time() - t))
         d.grid, d.hz = float(a[1]), float(a[2])
         while d.ms - t0 < int(a[3] if len(a) > 3 else 1000):
-            now = d.mode, d.bypass
+            now = d.bypass, d.switching
             if now != last:
-                print("%5d ms  %-9s bypass %-6s %s" % (d.ms - t0, d.mode, "closed" if d.bypass else "open", d.reading()))
+                print("%5d ms  bypass %s, inverter %s" % (d.ms - t0, "closed" if d.bypass else "open", "switching" if d.switching else "off"))
             last = now
             k.run(2)
-        print("%5d ms  %-9s %s" % (d.ms - t0, d.mode, d.reading()))
+        print("%5d ms  %s, %s" % (d.ms - t0, k.mode, k.reading()))
     elif a[:1] == ["battery"] and len(a) < 3:
         import bench
         b = bench.Bench.from_env()
@@ -598,7 +616,7 @@ def main(a):
                 print("  %#05x at %6d ms: %s" % (i, ms, data.hex(" ")))
         for reg, n in ((4, 2), (81, 26), (5000, 27)):
             print("IR %d-%d: %s" % (reg, reg + n - 1, k.read(4, reg, n)))
-        print("DSP: %s, %s" % (k.dsp.mode, k.dsp.reading()))
+        print("%s, %s" % (k.mode, k.reading()))
     elif len(a) >= 4 and a[0] == "setting":
         k = Link()
         k.run(1200)

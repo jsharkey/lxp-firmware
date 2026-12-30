@@ -21,7 +21,7 @@ W006 = 1 << 6
 
 
 def modes(k):
-    return [u.dsp.mode for u in k.unit]
+    return [u.mode for u in k.unit]
 
 
 def every(k, mode):
@@ -33,13 +33,15 @@ def faults(k):
 
 
 def fed(k):
-    """The output of each inverter has voltage."""
-    return [u.dsp.reading()["output"] > 200 for u in k.unit]
+    """The output of each inverter has a source, the grid or its own bridge."""
+    return [u.dsp.feeding for u in k.unit]
 
 
 def fine(k, mode):
     n = len(k.unit)
     assert every(k, mode) and faults(k) == [[0, 0]] * n and fed(k) == [True] * n, (modes(k), faults(k), fed(k))
+    volts = [u.read(4, 20)[0] / 10 for u in k.unit]
+    assert all(v > 200 for v in volts), volts
 
 
 def grid(k, volts):
@@ -64,7 +66,7 @@ def test_battery_voltage_reaches_every_inverter(k):
 @suite.scenario()
 def test_outage_and_return(k):
     grid(k, 0)
-    assert k.until(lambda: every(k, "off grid"), 2000, 2) is not None, modes(k)
+    assert k.until(lambda: every(k, "off grid"), 2000, 20) is not None, modes(k)
     k.run(1500)
     fine(k, "off grid")
     grid(k, 240)
@@ -80,7 +82,7 @@ def rsd(k, pressed_on):
     stack = k.unit[0].stack
     button = pressed_on.arm.sim
     button.set_input("PD8", 0)
-    off = k.until(lambda: every(k, "standby"), 2000, 5)
+    off = k.until(lambda: not any(fed(k)), 2000, 5)
     assert off is not None, modes(k)
     k.run(1500)                                                                         # the message to the batteries may take 1.4 s
     assert every(k, "standby") and not any(fed(k)), (modes(k), fed(k))
@@ -106,10 +108,10 @@ def test_rsd_on_a_slave_stops_everything(k):
 @suite.scenario()
 def test_rsd_off_grid_stops_everything(k):
     grid(k, 0)
-    assert k.until(lambda: every(k, "off grid"), 2000, 2) is not None, modes(k)
+    assert k.until(lambda: every(k, "off grid"), 2000, 20) is not None, modes(k)
     k.run(500)
     k.master.arm.sim.set_input("PD8", 0)
-    off = k.until(lambda: every(k, "standby"), 2000, 5)
+    off = k.until(lambda: not any(fed(k)), 2000, 5)
     assert off is not None, modes(k)
     k.run(1500)
     assert every(k, "standby") and not any(fed(k)), (modes(k), fed(k))
