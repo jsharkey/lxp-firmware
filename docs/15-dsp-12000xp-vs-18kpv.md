@@ -34,7 +34,7 @@ they describe what each *firmware* does, not the board.
 1. **Same CPU core, different chips.** Both are **TI C28x** with flash at word
    `0x80000`, but the 12000XP is an **F28003x** and the 18kPV an **F2807x**
    (`Para075`) or most likely **F2837x** (`Para375`). **Correction (2026-12-29):**
-   this used to say "same silicon class, F2837x". See [`docs/83`](83-dsp-chips.md).
+   this used to say "same silicon class, F2837x". See [`docs/88`](88-dsp-chips.md).
 2. **Same vendor image format.** Intel HEX with byte addresses = 2× the C28x
    word address, and **byte-swapped** (each 16-bit word stored high-byte-first).
    Both needed the identical swap to decode — `LCR` opcode counts jump

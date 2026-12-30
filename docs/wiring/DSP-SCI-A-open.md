@@ -50,7 +50,7 @@ USART2 was once suspected to be a direct DSP SCI (SCI-A). That is **refuted**:
 So the DSP's serial roles, across both models, are: **SCI-A** = text console (peer
 unknown), **SCI-B** = [`ARM-USART3`](ARM-USART3-DSP/README.md), **SCI-C** =
 [`DSP-SCI-C`](DSP-SCI-C-safety.md) (safety CPU, 18kPV only: the 12000XP's chip
-has no SCI-C, [docs/83](../83-dsp-chips.md)).
+has no SCI-C, [docs/88](../88-dsp-chips.md)).
 
 ## Open
 

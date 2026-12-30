@@ -166,7 +166,7 @@ climbs by thousands is on its way to E022.
 ## Sources for the chip
 
 Quoted by a web search; the documents themselves were not opened here. They are for the F2837x. The `Para075` and XR 60 images are for
-the F2807x, which has these registers at the same addresses ([docs/83](83-dsp-chips.md)).
+the F2807x, which has these registers at the same addresses ([docs/88](88-dsp-chips.md)).
 
 1. TI F2837x datasheet, input X-BAR table: INPUT1-3 feed TZ1-TZ3.
 2. TI [F2837xD technical reference manual](https://coecsl.ece.illinois.edu/me461/Labs/EPWM_Peripheral.pdf), trip-zone chapter: TZ1-TZ3 through the input

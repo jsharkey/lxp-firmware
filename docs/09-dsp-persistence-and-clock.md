@@ -27,9 +27,9 @@ peripheral frame):
 | Interface | Finding | Evidence |
 |---|---|---|
 | **SPI-A/B/C** (`0x6100/10/20`) | **unused** | zero register accesses, zero base-address loads anywhere in the image — no SPI flash / SPI EEPROM / SPI RTC |
-| **I2C-A** (`0x7300`) | **unused** | no direct reference to its registers. **Correction (2026-12-29):** this row used to say that `FUN_0009420A` "parks" I2C-A at `0x7900`. That address is the **input X-BAR** (which pin feeds which internal signal), so those writes are pin routing ([docs/83](83-dsp-chips.md)) |
+| **I2C-A** (`0x7300`) | **unused** | no direct reference to its registers. **Correction (2026-12-29):** this row used to say that `FUN_0009420A` "parks" I2C-A at `0x7900`. That address is the **input X-BAR** (which pin feeds which internal signal), so those writes are pin routing ([docs/88](88-dsp-chips.md)) |
 | **I2C-B**, **McBSP** | **unused** | no accesses, and McBSP does not exist on this chip (the 22 `#0x6000` hits are the bit-mask immediate `0x6000` in `AND/OR`, not a McBSP base) |
-| **EMIF** external memory | **unused** | not on this chip ([docs/83](83-dsp-chips.md)); no external-window symbols (`_DAT_8xxxxxxx`) and no EMIF config-register writes — no parallel NOR/SRAM |
+| **EMIF** external memory | **unused** | not on this chip ([docs/88](88-dsp-chips.md)); no external-window symbols (`_DAT_8xxxxxxx`) and no EMIF config-register writes — no parallel NOR/SRAM |
 | **Internal flash** program/erase | **bootloader only** | the flash API (`FUN_0000C47B` program / `FUN_0000C6E3` erase / `FUN_0000C792`) is called **only** from the SCI-B bootloader `FUN_00080AA8` — the firmware-update path ([`docs/05`](05-dsp-link.md)). No *runtime* code writes flash, so settings are **not** journaled to a flash sector. |
 
 **The only non-volatile content on the DSP is its own firmware image**, in

@@ -1,4 +1,4 @@
-//Map the F28003x RAM and peripheral frames for the 12000XP DSP images (docs/83). Frames and labels only, no single registers.
+//Map the F28003x RAM and peripheral frames for the 12000XP DSP images (docs/88). Frames and labels only, no single registers.
 //Base addresses: TI C2000Ware 5.02, driverlib/f28003x/driverlib/inc/hw_memmap.h. Frame lengths reach to the next frame or are rounded.
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.*;

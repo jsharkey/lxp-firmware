@@ -81,7 +81,7 @@ ports, pins, framing — lives in [`docs/wiring/`](docs/wiring/README.md).)
                                          v                     +-----------+ | +------------------+
                                   +--------------------------+  | config    | | | graphic LCD      |
                                   |  TI C2000 Control DSP    |  | NOR flash | | | 240x160 mono     |
-                                  |  real-time FSM (docs/83) |  | (ARM-SPI1)| | | MIPI-DCS, 1bpp   |
+                                  |  real-time FSM (docs/88) |  | (ARM-SPI1)| | | MIPI-DCS, 1bpp   |
                                   |  measures PV & grid      |  +-----------+ | | (ARM-LCD)        |
                                   +--+-------------------+---+                | +------------------+
                 MPPT USART1 0x42      | DSP = master  [~]|  SCI-C 9600 TTL     |
@@ -140,7 +140,7 @@ work in two phases:
    [`docs/86-live-battery-firmware.md`](docs/86-live-battery-firmware.md).  Choosing what a test runs on (one inverter or two, batteries or lead-acid)
    and which firmware, tests of factory bugs on the versions around them, and the plan for models are in [`docs/87-test-benches.md`](docs/87-test-benches.md).
    Which TI chip each model's DSP is, and which register names that changes, is in
-   [`docs/83-dsp-chips.md`](docs/83-dsp-chips.md).
+   [`docs/88-dsp-chips.md`](docs/88-dsp-chips.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log

@@ -36,7 +36,7 @@ The DSP is a **TI C28x** (C2000), an **F28003x**. Flash runs from word `0x80000`
 > **Correction (2026-12-29):** this section used to say F2837x, from the peripheral
 > names in Ghidra. Those names came from the F28377D set-up script used below, so they
 > were no evidence. Some peripheral names are wrong for this chip: see
-> [`docs/83`](83-dsp-chips.md).
+> [`docs/88`](88-dsp-chips.md).
 
 > ⚠️ **The 12000XP's DSP is probably an F28003x, not an F2837x (2026-12, inferred).** Evidence from its images (`CEAA-xx03`, `xx08`, `xx09`):
 > - It uses a block at `0x5E700` as a clock comparator (it writes a start key, then polls a done bit). TI lists a dual-clock comparator for the
