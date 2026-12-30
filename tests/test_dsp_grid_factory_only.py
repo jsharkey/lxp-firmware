@@ -3,7 +3,7 @@
 
     make test-dsp-grid
 
-Each scenario starts on grid at 240 V, in its own process, on a copy of one booted pair (tools/dsp_link.py: prebooted, forked).
+Each scenario starts on grid at 240 V, or off grid with @scenario(L.off_grid), in its own process, on a copy of one booted pair (tools/dsp_link.py: prebooted, forked).
 The first run after a change to the tools or images boots it, about 20 seconds; after that only the scenarios take time.
 To add one: a function that takes the link, changes link.dsp.grid / hz / battery or a holding register, and asserts, under @scenario().
 
@@ -144,6 +144,42 @@ def test_grid_return(k):
     assert t and 300 < t < 1000, t
 
 
+@scenario(L.off_grid)
+def test_grid_return_after_3s(k):
+    """The same after a longer outage."""
+    d = k.dsp
+    assert d.mode == "off grid" and k.read(4, 0)[0] == 0x40, (d.mode, k.read(4, 0))
+    d.grid = 240
+    t = k.until(lambda: d.mode == "on grid" and d.bypass, 2000, 10)
+    assert t and 300 < t < 1000, t
+
+
+def comes_back(name, boot, trip, volts, hz, back):
+    """Off grid by an outage (trip None) or by tripping on (V, Hz): is a grid of volts and hz taken?"""
+    def f(k):
+        d = k.dsp
+        if trip:
+            d.grid, d.hz = trip
+            assert leaves(k, 300) is not None
+            k.run(600)
+        assert d.mode == "off grid", d.mode
+        d.grid, d.hz = volts, hz
+        t = k.until(lambda: d.bypass, 1200, 5)
+        assert (t is not None) == back, "back on grid after %s ms, reading %s" % (t, d.reading())
+    f.__name__ = "test_" + name
+    globals()[f.__name__] = scenario(boot)(f)
+
+
+# after an outage the trip limits decide; after a voltage trip a tighter 100-270 V
+comes_back("outage_then_88V_stays_off",  L.off_grid, None,      88,  60, False)
+comes_back("outage_then_95V_returns",    L.off_grid, None,      95,  60, True)
+comes_back("outage_then_275V_returns",   L.off_grid, None,      275, 60, True)
+comes_back("low_trip_then_95V_stays_off", L.on_grid, (85, 60),  95,  60, False)
+comes_back("low_trip_then_105V_returns", L.on_grid,  (85, 60),  105, 60, True)
+comes_back("high_trip_then_275V_stays_off", L.on_grid, (284, 60), 275, 60, False)
+comes_back("high_trip_then_265V_returns", L.on_grid, (284, 60), 265, 60, True)
+
+
 @scenario()
 def test_300V_trips_at_once(k):
     """Far over the limit, the quarter-cycle waveform check acts within a cycle instead of after 0.2 s."""
@@ -212,10 +248,8 @@ def test_rsd_on_grid_disconnects(k):
     assert not k.read(4, 62)[0] & 1 << 6, "W006 stays"
 
 
-@scenario()
+@scenario(L.off_grid)
 def test_rsd_on_battery_disconnects(k):
-    k.dsp.grid = 0
-    k.run(1200)
     assert k.dsp.mode == "off grid", k.dsp.mode
     rsd_disconnects(k)
 

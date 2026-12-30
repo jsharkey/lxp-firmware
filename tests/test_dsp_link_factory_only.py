@@ -63,5 +63,14 @@ def test_setting_reaches_a_dsp_variable():
     assert moved.get((6, 0x18)) == [710 & 0xFF, 370 & 0xFF], moved
 
 
+def test_console_answers_on_the_text_port():
+    """SCI-A sends nothing by itself, then answers Q1 with a line of readings. docs/wiring/DSP-SCI-A-open.md"""
+    d = linked().dsp
+    assert d.text_tx_n == 0, d.text_tx_n
+    a = d.console("Q1")
+    assert a.startswith("(9 ") and len(a.split()) == 34, a                               # 9 = the version, as in HR 10
+    assert d.console("Q0") == "", "an answer to a command that doesn't exist"
+
+
 if __name__ == "__main__":
     sys.exit(run_tests("ARM + DSP link", os.path.basename(L.DSP_IMAGE), globals()))

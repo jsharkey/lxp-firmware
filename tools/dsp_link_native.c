@@ -3,17 +3,30 @@
  * Unicorn runs on `mem`, one uint16_t per word address, so everything here reads and writes it directly. */
 #include <math.h>
 #include <stdint.h>
+#include <string.h>
 #include <unicorn/unicorn.h>
 #include <unicorn/c28x.h>
 
-enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIB = 0x7210, PIEIER4 = 0xCE8, PIEIER7 = 0xCEE, PIEIER9 = 0xCF2, TCR2 = 0xC14,
+enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, PIEIER1 = 0xCE2, PIEIER4 = 0xCE8, PIEIER7 = 0xCEE, PIEIER9 = 0xCF2, TCR2 = 0xC14,
        TBPRD = 0x4063, ETSEL = 0x40A4, GPIO_A = 0x7F00, GPIO_B = 0x7F08, RELAYS = 0x600, ADC = 0xC000,
-       XTAL = 0x5D230, PLL = 0x5D216, DCC = 0x5E714, CAN = 0x48040, ECAP2 = 0x5240,
-       GRID_EDGE = 0xD72, ADC_DONE = 0xDA4, INT9_VECTORS = 0xDC0,                      /* PIE 4.2, 7.3 and 9.1 */
-       BYTE = 10 };                                                                     /* passes per serial byte (0.52 ms) */
-enum { INT4 = 1 << 3, INT7 = 1 << 6, INT9 = 1 << 8, INT14 = 1 << 13, PIE_INTS = 0xFFF };
+       XTAL = 0x5D230, PLL = 0x5D216, DCC = 0x5E714, CAN = 0x48000, ECAP1 = 0x5200, ECAP2 = 0x5240, GPIO_B_DIR = 0x7C4A,
+       TRIGGER = 0xD46, SYNC_EDGE = 0xD70, GRID_EDGE = 0xD72, ADC_DONE = 0xDA4, INT9_VECTORS = 0xDC0,                      /* PIE 1.4, 4.1, 4.2, 7.3, 9.1 */
+       BYTE = 10, CONSOLE_BYTE = 20,                                                    /* passes per serial byte (0.52 and 1.04 ms) */
+       FRAME = 36000 };                                                                 /* cycles per CAN frame: about 150 bits at 500 kbit/s */
+enum { INT1 = 1, INT4 = 1 << 3, INT7 = 1 << 6, INT9 = 1 << 8, INT14 = 1 << 13, PIE_INTS = 0xFFF };
 #define CLOCK 120e6
 #define QUEUE 8192
+#define LOG 4096
+#define UNITS 16
+
+/* One CAN message object: the arbitration, mask and control words as the interface registers hold them, and the data. */
+typedef struct { uint32_t arb, mask, ctl; uint8_t data[8]; } object_t;
+enum { VALID = 1u << 31, TRANSMIT = 1 << 29, ID = 0x1FFFFFFF,                             /* arbitration */
+       NEW = 1 << 15, LOST = 1 << 14, PENDING = 1 << 13, USE_MASK = 1 << 12, TX_INT = 1 << 11, RX_INT = 1 << 10, REQUEST = 1 << 8 };
+
+/* The parallel cable's three wires: any unit pulls one low, all read it.  Bits of 0x7F08-9 as one 32-bit word (GPIO32-63). */
+enum { HOST, SYNC, SWITCH, WIRES };                     /* `plugged` has bit 1 << wire for each, and 1 << WIRES for CAN */
+static const uint32_t drives[WIRES] = {1u << 15, 1u << 22, 1u << 20}, reads[WIRES] = {1u << 18, 1u << 21, 1u << 19};
 
 /* Mirrored field for field by _State in dsp_link.py. */
 typedef struct {
@@ -23,10 +36,30 @@ typedef struct {
     int32_t rx_first, rx_n, tx_n;
     int32_t tx_ms[QUEUE];
     uint8_t rx[QUEUE], tx[QUEUE];
+    int64_t sync_at;                                    /* when it last pulled SYNC low, in cycles */
+    int32_t plugged, can_flag, can_lost, sync_edge, switch_edge;
+    object_t object[33];                                /* 1-32 */
+    int32_t text_rx_n, text_rx_first, text_tx_n, text_wait, text_sending, text_tx_irq;
+    uint8_t text_rx[80], text_tx[QUEUE];
     uint16_t *mem;
 } dsp_t;
 
+/* The parallel cable. Mirrored by _Cable in parallel_link.py. */
+typedef struct {
+    int64_t busy_until;                                 /* a frame is on the bus until then, 0 = idle */
+    int32_t sender, sender_object, frames;
+    object_t frame;
+    int64_t log_at[LOG];
+    uint32_t log_id[LOG];
+    int32_t log_from[LOG];
+    uint8_t log_data[LOG][8];
+} cable_t;
+
 int state_size(void) { return sizeof(dsp_t); }
+int cable_size(void) { return sizeof(cable_t); }
+
+static dsp_t **units, *owner;                           /* on the cable; the one that runs, for the I/O callbacks */
+static int unit_n;
 
 static uint32_t rd(uc_engine *uc, int r) { uint32_t v = 0; uc_reg_read(uc, r, &v); return v; }
 static void wr(uc_engine *uc, int r, uint32_t v) { uc_reg_write(uc, r, &v); }
@@ -39,6 +72,150 @@ enum { DATA = UC_PROT_READ | UC_PROT_WRITE, CODE = UC_PROT_ALL, IO = -1 };
 static const struct { uint32_t base; int kind; } map[] = {
     {0, DATA}, {0x5000, IO}, {0x5800, DATA}, {0x7000, IO}, {0x8000, CODE}, {0xA000, DATA}, {0x48000, IO}, {0x48800, DATA},
     {0x5D000, IO}, {0x5D800, DATA}, {0x5E000, IO}, {0x5E800, DATA}, {0x80000, CODE}, {WORDS, 0} };
+
+/* ---- CAN-A.  Its registers are 32 bits wide at every fourth address; the data bytes have an address each. */
+
+/* The lowest object with an interrupt pending, 0 = none. */
+static int can_pending(dsp_t *s)
+{
+    for (int i = 1; i <= 32; i++) {
+        if (s->object[i].ctl & PENDING) return i;
+    }
+    return 0;
+}
+
+/* Interface 1 or 2 (`at`) copies between its registers and object `v & 0xFF`. */
+static void can_command(dsp_t *s, uint32_t at, uint32_t v)
+{
+    uint16_t *m = s->mem + at;
+    int n = v & 0xFF;
+    object_t *o = s->object + n;
+
+    if (n < 1 || n > 32) return;
+    if (v & 1 << 23) {                                                                  /* registers to object */
+        if (v & 1 << 22) o->mask = m[4] | (uint32_t)m[5] << 16;
+        if (v & 1 << 21) o->arb = m[8] | (uint32_t)m[9] << 16;
+        if (v & 1 << 20) o->ctl = m[12];
+        for (int i = 0; i < 8; i++) {
+            if (v & 1 << (i < 4 ? 17 : 16)) o->data[i] = m[16 + i];
+        }
+        if (v & 1 << 18) o->ctl |= REQUEST | NEW;
+        if (v & 1 << 19) o->ctl &= ~PENDING;
+        return;
+    }
+    if (v & 1 << 22) put32(s, at + 4, o->mask);
+    if (v & 1 << 21) put32(s, at + 8, o->arb);
+    if (v & 1 << 20) put32(s, at + 12, o->ctl);
+    for (int i = 0; i < 8; i++) {
+        if (v & 1 << (i < 4 ? 17 : 16)) m[16 + i] = o->data[i];
+    }
+    if (v & 1 << 19) o->ctl &= ~PENDING;
+    if (v & 1 << 18) o->ctl &= ~NEW;
+}
+
+/* A frame from the bus.  The first object that matches takes it, whether or not the last one was read. */
+static void can_receive(dsp_t *s, const object_t *f)
+{
+    for (int i = 1; i <= 32; i++) {
+        object_t *o = s->object + i;
+        uint32_t mask = o->ctl & USE_MASK ? o->mask & ID : ID;
+
+        if (!(o->arb & VALID) || o->arb & TRANSMIT || (o->arb ^ f->arb) & mask) continue;
+        if (o->ctl & NEW) {
+            o->ctl |= LOST;
+            s->can_lost++;
+        }
+        o->arb = (o->arb & ~ID) | (f->arb & ID);
+        memcpy(o->data, f->data, 8);
+        o->ctl = (o->ctl & ~0xFu) | (f->ctl & 0xF) | NEW | (o->ctl & RX_INT ? PENDING : 0);     /* with the frame's length */
+        return;
+    }
+}
+
+static int can_on(dsp_t *s) { return s->plugged & 1 << WIRES && s->mem[CAN] && !(s->mem[CAN] & 1); }
+
+/* End the frame on the bus, start the next: the lowest identifier wins, and of one unit the lowest object.  A frame nobody else is there to
+ * acknowledge is sent again and again. */
+static void can_bus(cable_t *c, int64_t now)
+{
+    uint32_t best = ~0u;
+
+    if (c->busy_until) {
+        dsp_t *from = units[c->sender];
+        int heard = 0;
+
+        if (now < c->busy_until) return;
+        for (int i = 0; i < unit_n && can_on(from); i++) {
+            if (i != c->sender && can_on(units[i])) {
+                can_receive(units[i], &c->frame);
+                heard = 1;
+            }
+        }
+        if (heard) {
+            object_t *o = from->object + c->sender_object;
+            int at = c->frames++ % LOG;
+
+            o->ctl &= ~(REQUEST | NEW);
+            if (o->ctl & TX_INT) o->ctl |= PENDING;
+            c->log_at[at] = c->busy_until;
+            c->log_id[at] = c->frame.arb & ID;
+            c->log_from[at] = c->sender;
+            memcpy(c->log_data[at], c->frame.data, 8);
+        }
+        c->busy_until = 0;
+    }
+    for (int i = 0; i < unit_n; i++) {
+        for (int n = 1; n <= 32 && can_on(units[i]); n++) {
+            object_t *o = units[i]->object + n;
+
+            if (o->arb & VALID && o->arb & TRANSMIT && o->ctl & REQUEST) {
+                if ((o->arb & ID) < best) {
+                    best = o->arb & ID;
+                    c->sender = i;
+                    c->sender_object = n;
+                    c->frame = *o;
+                    c->busy_until = now + FRAME;
+                }
+                break;
+            }
+        }
+    }
+}
+
+/* ---- the three wires */
+
+static int pulls(const dsp_t *s, int wire)
+{
+    uint32_t dir = s->mem[GPIO_B_DIR] | (uint32_t)s->mem[GPIO_B_DIR + 1] << 16, out = s->mem[GPIO_B] | (uint32_t)s->mem[GPIO_B + 1] << 16;
+
+    return dir & drives[wire] && !(out & drives[wire]);
+}
+
+/* What this unit reads, and the falling edges of SYNC (timed by eCAP1) and SWITCH (external interrupt 1). */
+static void wires(dsp_t *s)
+{
+    uint32_t in = s->mem[GPIO_B] | (uint32_t)s->mem[GPIO_B + 1] << 16, was = in;
+    int64_t at = 0;
+
+    for (int w = 0; w < WIRES; w++) {
+        int low = pulls(s, w);
+
+        if (low && w == SYNC) at = s->sync_at;
+        for (int i = 0; i < unit_n && s->plugged & 1 << w; i++) {
+            if (units[i] != s && units[i]->plugged & 1 << w && pulls(units[i], w)) {
+                if (w == SYNC && (!low || units[i]->sync_at < at)) at = units[i]->sync_at;
+                low = 1;
+            }
+        }
+        in = low ? in & ~reads[w] : in | reads[w];
+    }
+    put32(s, GPIO_B, in);
+    if (was & ~in & reads[SYNC]) {
+        put32(s, ECAP1 + 4, at);
+        s->sync_edge = 1;
+    }
+    if (was & ~in & reads[SWITCH]) s->switch_edge = 1;
+}
 
 /* Before the DSP reads `a`: put the register's value in memory. */
 static void on_read(dsp_t *s, uint32_t a, int size)
@@ -58,11 +235,20 @@ static void on_read(dsp_t *s, uint32_t a, int size)
         break;
     case PLL: s->mem[a] = 1; break;                     /* locked */
     case DCC: s->mem[a] = 2; break;                     /* clock comparator: done, no error */
-    case CAN: put32(s, a, 0x25); break;                 /* CAN-A RAM init done */
+    case CAN + 0x10: put32(s, a, (uint32_t)can_pending(s) << 16); break;                /* the object behind the interrupt, on line 1 */
+    case CAN + 0x40: put32(s, a, 0x25); break;          /* CAN-A RAM init done */
+    case SCIA + 4: s->mem[a] = (s->mem[a] & 3) | (s->text_sending ? 0 : 0xC0); break;
+    case SCIA + 5: s->mem[a] = s->text_rx_n ? 0x40 : 0; break;
+    case SCIA + 7:
+        if (s->text_rx_n) {
+            s->mem[a] = s->text_rx[s->text_rx_first++];
+            s->text_rx_n--;
+        }
+        break;
     case SCIB + 4: s->mem[a] = (s->mem[a] & 3) | (s->sending ? 0 : 0xC0); break;
     case SCIB + 5: s->mem[a] = s->have ? 0x40 : 0; break;
     case SCIB + 7: s->mem[a] = s->byte; s->have = 0; break;
-    case 0x5200: case ECAP2: case 0x5280: put32(s, a, s->cycles); break;                /* the captures' counters */
+    case ECAP1: case ECAP2: case 0x5280: put32(s, a, s->cycles); break;                /* the captures' counters */
     }
 }
 
@@ -74,7 +260,10 @@ static void on_write(dsp_t *s, uint32_t a, int size, uint32_t v)
             uint32_t r = a + i & 7, bits = v >> 16 * i & 0xFFFF;
             uint16_t *data = &s->mem[(a + i & ~7u) + (r & 1)];
             if (r == 2 || r == 3) *data |= bits;
-            if (r == 4 || r == 5) *data &= ~bits;
+            if (r == 4 || r == 5) {
+                if (a + i == GPIO_B + 5 && *data & bits & drives[SYNC] >> 16) s->sync_at = s->cycles;
+                *data &= ~bits;
+            }
         }
     } else if (a == XTAL + 1) {
         if (v & 1) s->xtal = -0x100;
@@ -84,6 +273,13 @@ static void on_write(dsp_t *s, uint32_t a, int size, uint32_t v)
             s->tx[s->tx_n++] = v;
         }
         s->sending = BYTE;
+    } else if (a == SCIA + 9) {
+        if (s->text_tx_n < QUEUE) s->text_tx[s->text_tx_n++] = v;
+        s->text_sending = CONSOLE_BYTE;
+    } else if ((a == CAN + 0x100 || a == CAN + 0x120) && size == 4) {
+        can_command(s, a, v);
+    } else if (a == CAN + 0x58) {
+        if (v & 2) s->can_flag = 0;
     } else if (a == 0x5218 || a == ECAP2 + 0x18 || a == 0x5298) {                       /* ECCLR clears ECFLG */
         s->mem[a - 1] &= ~v;
     }
@@ -98,8 +294,6 @@ static void on_block(uc_engine *uc, uint64_t addr, uint32_t size, void *ud)
         uc_emu_stop(uc);
     }
 }
-
-static dsp_t *owner;                                    /* one DSP per process runs at a time: set by dsp_run */
 
 static uint64_t io_read(uc_engine *uc, uint64_t offset, unsigned size, void *page)
 {
@@ -205,7 +399,7 @@ static void raise(uc_engine *uc, int bits, uint32_t vector)
 static uc_err pass(uc_engine *uc, dsp_t *s)
 {
     uint16_t *m = s->mem;
-    int period = m[TBPRD], sampling, n;
+    int period = m[TBPRD], sampling, n, can, text;
     double old = s->angle;
     uc_err e;
 
@@ -233,6 +427,9 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
     s->angle -= floor(s->angle);
     if (s->sending && !--s->sending) s->tx_irq = 1;
     if (s->wait) s->wait--;
+    if (s->text_sending && !--s->text_sending) s->text_tx_irq = 1;
+    if (s->text_wait) s->text_wait--;
+    wires(s);
     if (s->rx_n && !s->have && !s->wait) {
         s->byte = s->rx[s->rx_first];
         s->rx_first = (s->rx_first + 1) % QUEUE;
@@ -253,11 +450,19 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
         }
     }
     n = (int)(s->tick * 2.0 * period * 1000 / CLOCK);
-    if (s->edge || s->rx_irq || s->tx_irq) {
+    can = !s->can_flag && m[PIEIER9] & 0x20 && m[CAN + 1] & 2 && m[CAN + 0x50] & 2 && can_pending(s);
+    text = s->text_rx_n && !s->text_wait;
+    if (s->edge || s->rx_irq || s->tx_irq || s->sync_edge || s->switch_edge || can || text || s->text_tx_irq) {
         if ((e = go(uc, s, n / 2))) return e;
         n -= n / 2;
         if (!(rd(uc, UC_C28X_REG_IFR) & PIE_INTS)) {
-            if (s->edge && m[PIEIER4] & 2) {
+            if (s->switch_edge && m[PIEIER1] & 8) {
+                raise(uc, INT1, TRIGGER);
+                s->switch_edge = 0;
+            } else if (s->sync_edge && m[PIEIER4] & 1) {
+                raise(uc, INT4, SYNC_EDGE);
+                s->sync_edge = 0;
+            } else if (s->edge && m[PIEIER4] & 2) {
                 raise(uc, INT4, GRID_EDGE);
                 s->edge = 0;
             } else if (s->rx_irq && m[PIEIER9] & 4) {
@@ -266,6 +471,15 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
             } else if (s->tx_irq && m[SCIB + 4] & 1 && m[PIEIER9] & 8) {
                 raise(uc, INT9, INT9_VECTORS + 6);
                 s->tx_irq = 0;
+            } else if (can) {
+                raise(uc, INT9, INT9_VECTORS + 10);
+                s->can_flag = 1;
+            } else if (text && m[PIEIER9] & 1) {
+                raise(uc, INT9, INT9_VECTORS);
+                s->text_wait = CONSOLE_BYTE;
+            } else if (s->text_tx_irq && m[SCIA + 4] & 1 && m[PIEIER9] & 2) {
+                raise(uc, INT9, INT9_VECTORS + 2);
+                s->text_tx_irq = 0;
             }
         }
     }
@@ -278,6 +492,7 @@ int dsp_run(uc_engine *uc, dsp_t *s, int ms)
     uc_err e = UC_ERR_OK;
 
     owner = s;
+    unit_n = 0;
     while (s->ms < end && !(e = pass(uc, s))) {
     }
     return e;
@@ -288,7 +503,35 @@ int dsp_passes(uc_engine *uc, dsp_t *s, int n)
     uc_err e = UC_ERR_OK;
 
     owner = s;
+    unit_n = 0;
     while (n-- > 0 && !(e = pass(uc, s))) {
     }
+    return e;
+}
+
+/* `n` units on one parallel cable, each for `ms` more of its own milliseconds.  The one that is furthest behind runs next, for one PWM period. */
+uc_err cable_run(uc_engine **uc, dsp_t **s, int n, cable_t *c, int ms, int *failed)
+{
+    int64_t end[UNITS];
+    uc_err e = UC_ERR_OK;
+
+    for (int i = 0; i < n; i++) end[i] = s[i]->ms + ms;
+    units = s;
+    unit_n = n;
+    for (;;) {
+        int next = -1;
+
+        for (int i = 0; i < n; i++) {
+            if (s[i]->ms < end[i] && (next < 0 || s[i]->cycles < s[next]->cycles)) next = i;
+        }
+        if (next < 0) break;
+        can_bus(c, s[next]->cycles);
+        owner = s[next];
+        if ((e = pass(uc[next], owner))) {
+            *failed = next;
+            break;
+        }
+    }
+    unit_n = 0;
     return e;
 }

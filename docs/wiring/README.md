@@ -47,9 +47,9 @@ is noted when only one side is proven) · **~** strong inference · **?** open.
 | [ARM-LCD](ARM-LCD-panel.md) | GPIO (GPIOB) | PB12/13/14/15 | **graphic LCD** panel | bit-banged 4-wire serial | MIPI-DCS, 240×160 1bpp | ARM→panel | ✔ |
 | [ARM-UART4](ARM-UART4-open.md) | UART4 `0x40004c00` | PC10/PC11 (DE PA15) | **arc-fault board**, or a **power meter** (HR 1 bit 0) | RS-485, 9600; meter 2400 or 9600 | Modbus RTU | ARM = master | ✔ ARM side / ~ meter model |
 | [ARM-USART1](ARM-USART1-open.md) | USART1 `0x40013800` | PA9/PA10 *(presumed)* | *open* | *off this boot (UE=0)* | — | — | ? |
-| [DSP-CAN-A](DSP-CAN-A-parallel.md) | DSP CAN-A `0x48000` | parallel cable | **other inverters' DSPs** | CAN, 500 kbit/s, 29-bit IDs | 4-word msgs: class/item + 3 data | multi-master (sync); master polls | ✔ (DSP, static) |
+| [DSP-CAN-A](DSP-CAN-A-parallel.md) | DSP CAN-A `0x48000` | parallel cable | **other inverters' DSPs** | CAN, 500 kbit/s, 29-bit IDs, and 3 wires (master, sync, switch) | 4-word msgs: class/item + 3 data | multi-master (sync); master polls | ✔ (DSP; two units emulated) |
 | [DSP-SCI-C](DSP-SCI-C-safety.md) | DSP SCI-C | — | **redundant/safety CPU** | TTL, ~9600 | `'T'` in / `'D'` out, 30-byte, CRC-16 BE | DSP = master | ✔ (DSP) |
-| [DSP-SCI-A](DSP-SCI-A-open.md) | DSP SCI-A | — | *open* | TTL, ~9600 | bulk `LS4_RAM` strided records | DSP→? | ✔ exists / ? peer |
+| [DSP-SCI-A](DSP-SCI-A-open.md) | DSP SCI-A | — | *open* (test tool?) | TTL, ~9600 | text commands, `Q1` + CR | DSP answers | ✔ console (emulated) / ? peer |
 | [MPPT-USART1](MPPT-USART1-DSP.md) | MPPT USART1 `0x40013800` | — | **Control DSP** *(inferred)* | UART, Modbus-family | `0x42` SOF, big-endian registers | MPPT→DSP (DSP = master) | ✔ MPPT / ~ peer |
 
 Every serial link above reuses the **EG4/Luxpower Modbus frame family**
@@ -107,8 +107,8 @@ table cell even where a correction note follows.
   See [`ARM-USART3.md`](ARM-USART3-DSP/README.md).
 - **The factory LCD is a bit-banged GPIOB bus, not SPI1.** SPI1 is the config
   flash. See [`ARM-LCD.md`](ARM-LCD-panel.md) and [`docs/28`](../28-factory-hmi.md).
-- **DSP SCI-A is not the telemetry port to the ARM.** SCI-A carries an unrelated
-  bulk dump; the ARM-facing DSP telemetry is SCI-B (= USART3). See
+- **DSP SCI-A is not the telemetry port to the ARM.** SCI-A is a text
+  console; the ARM-facing DSP telemetry is SCI-B (= USART3). See
   [`DSP-SCI-A.md`](DSP-SCI-A-open.md).
 - **CAN1 RX: polled vs interrupt-driven is unreconciled.** `docs/16`/`docs/20`
   body say polled; `docs/19`/`docs/20` correction say interrupt-driven (FMPIE0).
