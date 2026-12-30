@@ -2,6 +2,8 @@
 
 > **Dongle registers:** for the dongle-facing view of the BMS registers (IR 81-106) see [`docs/wiring/ARM-UART5-dongle/topics/bms.md`](wiring/ARM-UART5-dongle/topics/bms.md). This doc remains the BMS image analysis + CAN frame contract.
 
+> **Running it:** [docs/86](86-live-battery-firmware.md) boots this image and puts it on the CAN bus of the factory ARM and DSP.
+
 > **Authoritative wiring:** the ARM-side CAN1↔BMS link is distilled in [`docs/wiring/ARM-CAN1-BMS.md`](wiring/ARM-CAN1-BMS.md). This doc remains the BMS image analysis and frame contract.
 
 Analysis of the attached firmware `BATT_IN280-Z03T13.bin`
@@ -55,7 +57,7 @@ driver source paths in `.rodata`:
 ```
 
 Exact part number (flash/RAM size) is **TBC** — the `hc32_ll` tree and the
-peripheral pages used (CAN `0x40021000`, a USART at `0x4001D000`, INTC/AOS
+peripheral pages used (CAN `0x40070400`, USARTs at `0x4001D000` and `0x40021000`, INTC/AOS
 `0x40054000`, EFM `0x40010400`) are all HC32F460-consistent, but we have no
 vendor header on hand to fix the exact SKU.
 
@@ -73,8 +75,9 @@ LFP pack end-to-end:
 | `LcdReadDataLogTimer` / `LcdSlpTimer` | front LCD + data logging |
 | `PanelRunLedTimer` | front-panel RUN LED |
 
-Peripheral mix (by literal-pool reference count) agrees: heavy **CAN**
-(`0x40021000`/`0x40021400`) and heavy **USART/RS485** (`0x4001D000`/`0x4001D400`),
+Peripheral mix agrees: **CAN** (`0x40070400`) and heavy use of four **USARTs**
+(`0x4001D000`/`0x4001D400`/`0x40021000`/`0x40021400`; an earlier version of this page took the last two for CAN,
+corrected by [running the image](86-live-battery-firmware.md)),
 plus GPIO, EFM, timers. Two comms fabrics — **CAN** (to the inverter) and
 **RS485** (pack-to-pack / host) — is the standard server-rack battery topology.
 
@@ -222,8 +225,9 @@ The charge-/discharge-voltage branches key off a pack-class config register
 (`==4` / `==8` / `==0xf` / else) — exactly the **M25.6 / M48.0 / 51.2VP** module
 variants named in the identity strings.
 
-**`0x355` — SOC/SOH** (DLC 6, little-endian): `[0:1]` SOC % (`FUN_000291f6`),
-`[2:3]` SOH % (`FUN_00029380`), `[4:5]` SOC high-res ×0.01 % (= SOC×100).
+**`0x355` — SOC/SOH** (little-endian): `[0:1]` SOC % (`FUN_000291f6`),
+`[2:3]` SOH % (`FUN_00029380`), `[4:5]` highest cell and `[6:7]` lowest cell in mV, DLC 8. Corrected 2026-12: bytes 4-5 were described
+as a finer SOC, but the [running image](86-live-battery-firmware.md) sends the cells.
 
 **`0x356` — measurements** (DLC 6, little-endian, signed): `[0:1]` pack voltage
 ×0.01 V (`FUN_000296f8`), `[2:3]` current ×0.1 A s16 (`FUN_00029478`), `[4:5]`
@@ -239,7 +243,8 @@ These three match the industry-standard "CAN bus battery" layout exactly.
 ### Inverter → battery (RX), `FUN_0002314c`
 
 The RX dispatcher walks a matching 16-byte-record receive table and decodes
-inverter→battery IDs **`0x300`** (request), **`0x301`** (config/handshake, 8-byte
+inverter→battery IDs **`0x300`** (rapid
+shutdown, [docs/86](86-live-battery-firmware.md#rapid-shutdown-reaches-the-batteries)), **`0x301`** (config/handshake, 8-byte
 copy), **`0x305`** (keep-alive), and **`0x400`** (command — `data[0]==1` drives a
 state action via `FUN_00030af0`). RX parsing is also gated by the active-preset
 byte (`==1` / `==5` / `==6` branches).
@@ -251,7 +256,7 @@ byte (`==1` / `==5` / `==6` branches).
   Captured in `include/inv/bms_can_map.h`.
 - [ ] ⬜ **Alarm/flag bit maps** (`0x359`/`0x35a`/`0x35c`) — positions partially
   recovered; finish the exact standard-bit assignment. **Done 2026-12:** [docs/72](72-battery-status-words.md) lists them for all battery images.
-- [~] 🟡 **Bus baud rate** — 500 kbit/s from the inverter's side (docs/01, "Chip and clock per model"); the HC32 CAN `SBT` bit-timing isn't decoded.
+- [x] ✅ **Bus baud rate** — 500 kbit/s on both sides ([docs/86](86-live-battery-firmware.md#the-batterys-side), docs/01 "Chip and clock per model").
 - [ ] ⬜ **Per-preset byte-order/table map** — which `Pnn` preset selects which
   builder path (and endianness).
 - [ ] ⬜ **Exact HC32 SKU** + bootloader (`0x0`–`0x20000`) layout.
@@ -295,8 +300,7 @@ scaling; our firmware matches it, so the one test passes on both:
 
 The factory also mirrors the `0x359` protection/alarm words into IR 88/89
 (`BatStatus3/4`: copies that hold the first alarm for a while, which we don't reproduce), and has quirks in this
-area — `0x355` [4:5] → IR 101 (a 7.7 V "cell"), the `0x359` `"PN"` marker → IR 97
-capacity, and `0x35A`, published only for some brands ([docs/72](72-battery-status-words.md)) — catalogued in
+area — `0x355` [4:5] → IR 101 and `0x359` [5:6] → IR 97 (right for EG4 batteries, odd values with other brands), and `0x35A`, published only for some brands ([docs/72](72-battery-status-words.md)) — catalogued in
 [`docs/31` — factory quirks](31-factory-quirks.md).
 
 **Not yet flowed (needs more RE):** `0x35C` (charge/discharge request flags) is

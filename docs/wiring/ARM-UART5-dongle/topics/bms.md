@@ -758,12 +758,17 @@ Battery CAN → Modbus, end-to-end in [`test_arm_sim.py`](../../../../tests/test
 - **IR 98 (BatCurrent_BMS):** 0x356 signed current.
 - **IR 99 / 100 (FaultCode_BMS / WarningCode_BMS):** 0x359 protection / alarm bitfields.
 - **IR 103 (MaxCellTemp_BMS):** 0x356 signed temperature.
+- **IR 4, 5, 62 bit 0, 81-83, 87, 95-104, 106 with a battery's own firmware on the bus:** [`test_bms_link_factory_only.py`](../../../../tests/test_bms_link_factory_only.py)
+  (**factory images only**): readings, permits, protection bits, and the cable unplugged on and off grid.
+- **IR 95-98 with two batteries' own firmware:** [`test_bms_packs_factory_only.py`](../../../../tests/test_bms_packs_factory_only.py)
+  (**factory images only**): pack count, sums, and the cable between them unplugged.
 - **IR 97 / 101 — quirk coverage (docs/31 Q2 / Q1, T11c):** the factory *misfiles*
   into these — `0x359` "PN" marker → IR 97 = `0x4E50`, `0x355` high-res SOC →
   IR 101 = `7700` — asserted in [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py)
   `test_bms_frame_misfiling_quirks_q1_q2`; our firmware leaves both `0`, asserted in
   [`test_arm_sim_self_only.py`](../../../../tests/test_arm_sim_self_only.py)
-  `test_bms_frame_misfiling_quirks_not_reproduced`. The `0x35A` frame (Q3) is shown
+  `test_bms_frame_misfiling_quirks_not_reproduced`. An EG4 battery really sends its capacity and highest cell in those bytes
+  ([docs/86](../../../86-live-battery-firmware.md)), so for it the factory's values are right. The `0x35A` frame (Q3) is shown
   to reach **no** register by `test_bms_alarm_b_reaches_no_register_q3` (factory) /
   `test_bms_alarm_b_not_decoded` (ours).
 

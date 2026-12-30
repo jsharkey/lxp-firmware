@@ -90,7 +90,8 @@ the same words back over Modbus on all four models.
 
 - **The request:** the inverter sends CAN id `0x405` with eight zero bytes. ✅ All four images contain that sender. 📖 The battery answers
   one all-zero `0x405` with one full set. The 12000XP and 6000XP send `0x307` instead for lithium brands 2 and 17 (HR 0 bits 10-14);
-  the 18kPV and XR 60 send it every 600 passes of their battery task.
+  the 18kPV and XR 60 send it every 600 passes of their battery task. ✅ So does the 12000XP with brand 1, once a minute: IR 5000-5026 stay 0 for the
+  first minute, then hold what the battery's own firmware answers ([docs/86](../../../86-live-battery-firmware.md)).
 - **The answer:** the master sends `0x400 | subtype << 5 | pack` for itself (pack 0) and each slave.
 - 📖 A builder for the same seven ids is in all eight EG4 battery images we have: `AW280`, `IN280`, `LL100`, `SC100`, `LP100`, `WM314`, `LA100`, `EC100`.
 - **Sign of the current** (IR 5009): 📖 the same internal register and ÷10 as the total the battery sends in `0x356` (IR 98), where positive is
@@ -527,8 +528,10 @@ writes one character at a time, so a string search never finds it. **Not observe
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
 - **IR 5000-5007, 5030-5037:** [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) `test_per_pack_telemetry_reaches_modbus` (**factory image only**: our firmware doesn't serve this bank).
+- **IR 5000-5017, 5019-5026:** [`test_bms_link_factory_only.py`](../../../../tests/test_bms_link_factory_only.py) `test_pack_registers_after_a_poll`: a battery's own firmware answers the poll (**factory images only**).
+- **IR 5002, 5009-5010, 5019-5026 and 5032, 5039-5040, 5049-5056:** [`test_bms_packs_factory_only.py`](../../../../tests/test_bms_packs_factory_only.py) `test_two_packs_reach_modbus`: two batteries' own firmware (**factory images only**).
 - **HR 5005, 5016, 5017, 5018 (writes):** [`test_board_facts.py`](../../../../tests/test_board_facts.py) `test_hr_5000_writes_go_to_the_batteries` (**factory image only**).
-- **IR 5008, 5026 and their other three slots:** no test. [`tools/perpack_probe.py`](../../../../tools/perpack_probe.py) checks the pack number and paging on all four factory images, and
+- **IR 5008, 5026 of the other three slots:** no test. [`tools/perpack_probe.py`](../../../../tools/perpack_probe.py) checks the pack number and paging on all four factory images, and
   [`tools/perpack_fields.py`](../../../../tools/perpack_fields.py) every word, from a battery's own builder.
 
 ## History

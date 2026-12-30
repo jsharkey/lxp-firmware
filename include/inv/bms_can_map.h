@@ -70,7 +70,8 @@ typedef struct {
  * 0x355 — state of charge / health.  DLC 6, little-endian. (FUN_0002a0bc)
  *   [0:1] u16 SOC  (%)              (getter FUN_000291f6)
  *   [2:3] u16 SOH  (%)              (getter FUN_00029380)
- *   [4:5] u16 SOC high-res          x0.01 % (= SOC * 100)
+ *   [4:5] u16 SOC high-res          x0.01 % (= SOC * 100) in some protocols;
+ *         EG4 batteries send the highest cell here and the lowest in [6:7], mV (docs/86)
  */
 typedef struct {
     uint16_t soc;        /* %      */

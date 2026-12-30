@@ -6,6 +6,7 @@ a battery and an output that the DSP measures and switches.
     python3 tools/dsp_link.py link                    # both: frames each way, and the DSP version in HR 10
     python3 tools/dsp_link.py setting HR V1 V2        # write HR over Modbus, list the DSP words that follow it
     python3 tools/dsp_link.py grid VOLTS HZ [MS]      # from on grid at 240 V 60 Hz, change the grid and print what the DSP does
+    python3 tools/dsp_link.py battery [SECONDS [1|2]] # on grid with 1 or 2 EG4 batteries' own firmware: frames each way, registers
 
 Images: the DSP's CEAA-xx09 (tools/dsp_hex2bin.py) and the ARM's ceaa-07xx, both proprietary. DSP_IMAGE and ARM_IMAGE name the
 flat files; the defaults are in reference/, made with
@@ -16,7 +17,8 @@ Nothing is called directly: each side runs its own start-up, scheduler, interrup
 DSP reads: clock status, CAN RAM init, its 1 ms timer, SCI-B, the ADC results the DMA would deliver once per PWM period, the capture
 units that time the grid's zero crossings, and GPIO. Set `grid`, `hz`, `battery`, `bus` and so on at any time.
 The electrical side is minimal on purpose: the output follows the PWM or, with the bypass relays closed, the grid. The DC bus is a
-fixed voltage and nothing draws current, so this tests decisions and timing, not power. No CLA, PV, generator or CAN traffic.
+fixed voltage and nothing draws current, so this tests decisions and timing, not power. No CLA, PV or generator.
+Link(bms=N) adds N batteries with their own BMS firmware (bms_sim.py, docs/86), the first on the ARM's CAN1. It needs that image too.
 A DSP millisecond is `tick` words of code, not cycles: the chip has 120,000 cycles. At 55,000 the fast loop misses passes on grid and trips
 on harmless steps; `missed` counts them.
 
@@ -46,6 +48,7 @@ except ImportError:                             # available() says so
 
 DSP_IMAGE = os.environ.get("DSP_IMAGE", os.path.join(ROOT, "reference", "CEAA-xx09_vE_260113.bin"))
 ARM_IMAGE = os.environ.get("ARM_IMAGE", os.path.join(ROOT, "reference", "ceaa-07xx_vE_260214.bin"))
+from bms_sim import BMS_IMAGE                                                           # noqa: E402
 FLASH, STACK, WORDS = 0x80000, 0x400, 0xC0000
 # The bootloader starts the App at 0x90008 only if both words are 0xAA. The image has the first; the second is blank in it,
 # presumably written when an update finishes, so a unit in use must have it.
@@ -214,14 +217,25 @@ class Dsp:
 
 
 class Link:
-    """ARM and DSP on one clock. to_dsp / to_arm: which directions of the wire are connected."""
+    """ARM and DSP on one clock. to_dsp / to_arm: which directions of the wire are connected.
 
-    def __init__(self, to_dsp=True, to_arm=True, power=True, boot=500):
+    bms: that many EG4 batteries, each with its own firmware (bms_sim.py: Stack), as `stack`. Their DIP switches say 1, 2 ... The first is `bms`,
+    on the ARM's CAN1; `can` = False unplugs that cable. protocol: the CAN protocol set on the batteries. The measuring boards read dsp.battery,
+    so that is still the one place to set the voltage; use bms.board.set() for everything else, and for single cells of the first pack, which
+    sets dsp.battery too."""
+    can = True
+
+    def __init__(self, to_dsp=True, to_arm=True, power=True, boot=500, bms=0, protocol=0):
         import modbus_wire
         self.mw = modbus_wire
-        self.arm = modbus_wire.Wire("12000xp", ticks=boot, path=ARM_IMAGE)
+        self.arm = modbus_wire.Wire("12000xp", ticks=boot, path=ARM_IMAGE, can=bool(bms))
         self.dsp, self.to_dsp, self.to_arm = Dsp(power=power), to_dsp, to_arm
         self.port, self.sent, self.seen = self.arm.ports["usart2"], [], 0
+        self.stack, self.bms, self.volts, self.inverter = None, None, None, []     # inverter: (ms, id, data) the ARM sent on CAN
+        if bms:
+            import bms_sim
+            self.stack = bms_sim.Stack(range(1, bms + 1), protocol)
+            self.bms = self.stack.packs[0]
 
     def run(self, ms):
         for n in self.steps(ms):
@@ -243,6 +257,27 @@ class Link:
             if self.to_arm:
                 self.port.rx += [b for _, b in self.dsp.tx[self.seen:]]
             self.seen = len(self.dsp.tx)
+            if self.bms:
+                self._battery(self.arm.ticks - t)
+
+    def _battery(self, ms):
+        """The battery's share of a step, and the frames of both sides. They arrive up to a step (some ms) late."""
+        b, c = self.bms, self.arm.can
+        if self.dsp.battery != self.volts:                                              # set there last
+            for p in self.stack.packs:
+                p.board.set(volts=self.dsp.battery)
+        elif round(self.volts * 100) != b.board.regs[0]:                                # or on the board
+            self.dsp.battery = b.board.regs[0] / 100
+        self.volts = self.dsp.battery
+        c.connected = b.state.connected = bool(self.can and c.bitrate == b.bitrate)
+        sent, heard = len(b.sent), len(self.inverter)
+        self.inverter += [(self.dsp.ms, i, data) for _, i, data in c.tx]
+        c.tx.clear()
+        for _, i, data in self.inverter[heard:]:
+            b.send(i, data)
+        self.stack.run(ms)
+        if c.connected:
+            c.rx += [(i, data) for _, i, data in b.sent[sent:]]
 
     def until(self, f, limit, step=2):
         """Run until f() is true. Returns the ms it took, or None after `limit`."""
@@ -266,6 +301,8 @@ class Link:
         flash, arm = a.sim.spi_flash, a.snapshot()
         arm[0]["ctx"] = [(r, a.sim.uc.reg_read(r)) for r in self._arm_registers()]      # Unicorn's own ARM context has pointers in it
         state = arm, a.irqs, a.hclk, flash.wel, bytes(flash.cmd), self.dsp.save(), self.sent, self.seen
+        if self.bms:
+            state += (self.stack.save(), self.volts, self.inverter, self.can)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path + ".%d" % os.getpid(), "wb") as h:
             pickle.dump(state, h)
@@ -274,8 +311,8 @@ class Link:
     @classmethod
     def load(cls, path):
         with open(path, "rb") as h:                                                     # our own file, written by save()
-            arm, irqs, hclk, wel, cmd, dsp, sent, seen = pickle.load(h)
-        k = cls(boot=1)
+            arm, irqs, hclk, wel, cmd, dsp, sent, seen, *battery = pickle.load(h)
+        k = cls(boot=1, bms=len(battery[0][0]) if battery else 0)
         for r, v in arm[0]["ctx"]:
             k.arm.sim.uc.reg_write(r, v)
         arm[0]["ctx"] = k.arm.sim.uc.context_save()
@@ -283,6 +320,9 @@ class Link:
         k.arm.irqs, k.arm.hclk, k.arm.sim.spi_flash.wel, k.arm.sim.spi_flash.cmd = irqs, hclk, wel, bytearray(cmd)
         k.dsp.load(dsp)
         k.sent, k.seen = sent, seen
+        if battery:
+            k.stack.load(battery[0])
+            k.volts, k.inverter, k.can = battery[1:]
         return k
 
     def ask(self, request, wait=400):
@@ -305,15 +345,16 @@ class Link:
         return bool(r) and r.get("value") == value
 
 
-def on_grid(hz=60):
-    """Boot both, let the unit run, and wait until it is on grid: 240 V, a 52 V lead-acid battery, AC First all day."""
-    k = Link()
+def on_grid(hz=60, bms=0, protocol=0, brand=1):
+    """Boot both, let the unit run, and wait until it is on grid: 240 V, a 52 V lead-acid battery, AC First all day.
+    bms: instead, that many EG4 lithium batteries with live firmware, and the inverter set to that lithium brand."""
+    k = Link(bms=bms, protocol=protocol)
     k.dsp.hz = float(hz)
     for pin in ("PC13", "PD8"):                 # the output switch, and the detect input that otherwise blocks running (docs/39)
         k.arm.sim.set_input(pin, 1)
     k.run(300)
-    # HR 0 lead-acid: lithium waits for a BMS. HR 21 output on. HR 91 nominal Hz. HR 152/153: AC First 00:00-23:59.
-    for reg, v in ((0, 0x99C0), (21, 0x201), (91, hz), (152, 0), (153, 23 | 59 << 8)):
+    # HR 0 lead-acid: lithium (type 2, brand in bits 10-14) waits for a BMS. HR 21 output on. HR 91 nominal Hz. HR 152/153: AC First 00:00-23:59.
+    for reg, v in ((0, 0x82C0 | brand << 10 if bms else 0x99C0), (21, 0x201), (91, hz), (152, 0), (153, 23 | 59 << 8)):
         if not k.write(reg, v):
             raise RuntimeError("HR %d = %#x was refused" % (reg, v))
     if k.until(lambda: k.dsp.mode == "on grid", 14000, 20) is None:
@@ -336,6 +377,19 @@ def off_grid():
     return k
 
 
+def on_grid_bms():
+    return on_grid(bms=1)
+
+
+def on_grid_packs():
+    return on_grid(bms=2)
+
+
+def on_grid_packs_lux():
+    """The battery set to "P07-LUX" on its panel, the inverter to brand 6."""
+    return on_grid(bms=2, protocol=6, brand=6)
+
+
 def prebooted(make=on_grid):
     """make(), from build/ if it was done before with the same images, tools and Unicorn."""
     import unicorn
@@ -343,7 +397,7 @@ def prebooted(make=on_grid):
     h = hashlib.sha256()
     for p in (DSP_IMAGE, ARM_IMAGE, __file__, make.__code__.co_filename, os.path.join(HERE, "modbus_wire.py"), os.path.join(HERE, "arm_sim.py"), os.path.join(HERE, "arm_sim_native.c"),
               os.path.join(HERE, "arm_sim_native.py"),
-              os.path.join(HERE, "dsp_link_native.c"), lib):
+              os.path.join(HERE, "dsp_link_native.c"), os.path.join(HERE, "bms_sim.py"), os.path.join(HERE, "bms_sim_native.c"), BMS_IMAGE, lib):
         if os.path.exists(p):
             with open(p, "rb") as f:
                 h.update(f.read())
@@ -463,6 +517,16 @@ def main(a):
             last = now
             k.run(2)
         print("%5d ms  %-9s %s" % (d.ms - t0, d.mode, d.reading()))
+    elif a[:1] == ["battery"] and len(a) < 4 and a[2:] in ([], ["1"], ["2"]):
+        k = prebooted(on_grid_packs if a[2:] == ["2"] else on_grid_bms)
+        k.run(int(float(a[1] if len(a) > 1 else 3) * 1000))
+        for name, sent in (("battery -> ARM", k.bms.sent), ("ARM -> battery", k.inverter)):
+            print("%s, the last of each:" % name)
+            for i, (ms, data) in sorted({i: (ms, data) for ms, i, data in sent}.items()):
+                print("  %#05x at %6d ms: %s" % (i, ms, data.hex(" ")))
+        for reg, n in ((4, 2), (81, 26), (5000, 27)):
+            print("IR %d-%d: %s" % (reg, reg + n - 1, k.read(4, reg, n)))
+        print("DSP: %s, %s" % (k.dsp.mode, k.dsp.reading()))
     elif len(a) >= 4 and a[0] == "setting":
         k = Link()
         k.run(1200)

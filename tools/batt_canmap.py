@@ -29,8 +29,9 @@ import sys, struct, argparse, re
 # confirmed by usage, not by a vendor header we have on hand).
 HC32_PERIPH = {
     0x40010400: "EFM (embedded flash)",
-    0x40021000: "CAN controller",
-    0x40021400: "CAN (mailbox/RAM window)",
+    0x40070400: "CAN controller",
+    0x40021000: "USART3 (cell board)",
+    0x40021400: "USART4",
     0x4001D000: "USART (RS485 link)",
     0x4001D400: "USART (RS485 link)",
     0x40054000: "INTC / AOS (interrupt routing)",

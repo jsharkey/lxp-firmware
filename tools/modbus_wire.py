@@ -158,8 +158,103 @@ class Port:
         self.pend()
 
 
+class Can:
+    """CAN1 (bxCAN) with something on the bus: Wire(..., can=True) has one in place of the idle bus, as `wire.can`. Frames put in `rx` as
+    (id, data) arrive, FRAMES at most per SysTick; `tx` collects (ms, id, data) of the ones the App sent. With `connected` False nobody
+    acknowledges: a frame stays in its mailbox. Not modelled: errors, bus-off, priority between mailboxes, remote frames."""
+    MSR, TSR, RF, IER, BTR, MAIL, FIFO, FILTER, END = 4, 8, 0x0C, 0x14, 0x1C, 0x180, 0x1B0, 0x200, 0x31F
+    FRAMES = 4                                                                          # 500 kbit/s: about 0.23 ms each
+
+    def __init__(self, wire):
+        self.w, self.name, self.connected = wire, "can1", True
+        self.rx, self.tx, self.fifo, self.mail, self.done, self.lost = [], [], ([], []), {}, 0, 0
+        self.uc = wire.sim.uc
+        self.uc.hook_add(UC_HOOK_MEM_READ, self._read, begin=CAN[0], end=CAN[0] + 0x1FF)
+        self.uc.hook_add(UC_HOOK_MEM_WRITE, self._write, begin=CAN[0], end=CAN[0] + 0x1FF)
+
+    def state(self):
+        return self.connected, list(self.rx), list(self.tx), [list(f) for f in self.fifo], dict(self.mail), self.done, self.lost
+
+    def load(self, s):
+        self.connected, self.rx, self.tx, self.fifo, self.mail, self.done, self.lost = s[0], list(s[1]), list(s[2]), [list(f) for f in s[3]], dict(s[4]), *s[5:]
+
+    def r(self, off):
+        return struct.unpack("<I", self.uc.mem_read(CAN[0] + off, 4))[0]
+
+    def w32(self, off, v):
+        self.uc.mem_write(CAN[0] + off, struct.pack("<I", v))
+
+    @property
+    def bitrate(self):
+        b = self.r(self.BTR)
+        return self.w.hclk / 2 / ((b & 0x3FF) + 1) / (3 + (b >> 16 & 15) + (b >> 20 & 7))
+
+    def _read(self, _uc, _a, addr, *_):
+        off = addr - CAN[0] & ~3
+        if off == self.MSR:                                                             # INAK and SLAK follow INRQ and SLEEP
+            self.w32(off, 0xC00 | self.r(0) & 3)
+        elif off == self.TSR:
+            self.w32(off, self.done | sum(1 << 26 + i for i in range(3) if i not in self.mail))
+        elif off in (self.RF, self.RF + 4):
+            self.w32(off, len(self.fifo[(off - self.RF) // 4]))
+        elif self.MAIL <= off < self.FIFO and not off & 15:
+            self.w32(off, self.r(off) & ~1 | ((off - self.MAIL) // 16 in self.mail))
+        elif self.FIFO <= off < self.FIFO + 32 and self.fifo[(off - self.FIFO) // 16]:
+            i, d = self.fifo[(off - self.FIFO) // 16][0]
+            self.uc.mem_write(CAN[0] + (off & ~15), struct.pack("<II8s", i << 3 | 4 if i > 0x7FF else i << 21, len(d), d))
+
+    def _write(self, _uc, _a, addr, size, value, _u):
+        off, value = addr - CAN[0] & ~3, value << 8 * (addr & 3)
+        if off == self.TSR:
+            self.done &= ~value
+        elif off in (self.RF, self.RF + 4):
+            f = self.fifo[(off - self.RF) // 4]
+            if value & 0x20 and f:
+                f.pop(0)
+                self.pend()
+        elif self.MAIL <= off < self.FIFO and not off & 15 and value & 1:
+            tir, n, d = struct.unpack("<II8s", self.uc.mem_read(CAN[0] + off, 16))
+            tir = value if size == 4 else tir & ~0xFFFF | value
+            self.mail[(off - self.MAIL) // 16] = tir >> 3 if tir & 4 else tir >> 21, d[:min(n & 15, 8)]
+
+    def _match(self, i):
+        """The FIFO that the acceptance filters choose for this id, or None."""
+        reg = lambda a: self.r(self.FILTER + a)                                         # noqa: E731
+        word = i << 3 | 4 if i > 0x7FF else i << 21
+        for n in range(28):
+            if reg(0x1C) >> n & 1:
+                if reg(4) >> n & 1 or not reg(0x0C) >> n & 1:
+                    raise NotImplementedError("filter bank %d isn't one 32-bit mask" % n)
+                want, mask = reg(0x40 + 8 * n), reg(0x44 + 8 * n)
+                if not (word ^ want) & mask:
+                    return reg(0x14) >> n & 1
+        return None
+
+    def pend(self):
+        for n, irq, bit in ((0, 20, 2), (1, 21, 0x10)):
+            if self.fifo[n] and self.r(self.IER) & bit and irq in self.w.irqs:
+                self.w.sim.pend_irq(16 + irq)
+
+    def tick(self):
+        if self.r(0) & 3 or not self.connected:                                         # still in initialisation or asleep, or alone
+            self.rx.clear()
+            return
+        for i, f in sorted(self.mail.items()):
+            self.tx.append((self.w.ticks, *f))
+            self.done |= 3 << 8 * i                                                     # finished, and acknowledged
+        self.mail.clear()
+        for i, d in self.rx[:self.FRAMES]:
+            n = self._match(i)
+            if n is not None and len(self.fifo[n]) < 3:
+                self.fifo[n].append((i, bytes(d)))
+            elif n is not None:
+                self.lost += 1
+        del self.rx[:self.FRAMES]
+        self.pend()
+
+
 class Wire:
-    def __init__(self, model, ticks=1500, path=None):
+    def __init__(self, model, ticks=1500, path=None, can=False):
         path, self.vt = (path, IMAGES[model][1]) if path else image(model)
         self.model, self.ticks, self.ms, self.baud, self.hclk = model, 0, 1.0, 19200, 72e6
         s = self.sim = ArmSim.from_image(path)
@@ -168,8 +263,9 @@ class Wire:
         else:
             s.attach_config_flash(cs_pin="PA4", spi_base=0x40013000)
         u = s.uc
-        u.hook_add(UC_HOOK_MEM_READ, lambda uc, a, ad, *_: uc.mem_write(ad & ~3, b"\0" * 4 if ad & ~3 in (CAN[0] + 12, CAN[0] + 16) else b"\xff" * 4) or True,
-                   begin=CAN[0], end=CAN[1])                                            # an idle CAN bus
+        if not can:                                                                     # an idle CAN bus
+            u.hook_add(UC_HOOK_MEM_READ, lambda uc, a, ad, *_: uc.mem_write(ad & ~3, b"\0" * 4 if ad & ~3 in (CAN[0] + 12, CAN[0] + 16) else b"\xff" * 4) or True,
+                       begin=CAN[0], end=CAN[1])
         u.hook_add(UC_HOOK_MEM_READ, lambda uc, *_: uc.mem_write(FLASH_SR, b"\x20\0\0\0") or True, begin=FLASH_SR, end=FLASH_SR + 3)
         for pin in ("PC0", "PC1", "PC2", "PC3"):
             s.set_input(pin, 1)
@@ -179,6 +275,8 @@ class Wire:
         self.irqs = set()                                                               # enabled in the interrupt controller
         u.hook_add(UC_HOOK_MEM_WRITE, self._iser, begin=0xE000E100, end=0xE000E10F)
         self.ports = {n: Port(self, n) for n in UARTS}
+        if can:
+            self.can = self.ports["can1"] = Can(self)                                   # a port like the others: ticks, and is in the snapshot
         self.timer, self.beats = TIMER.get(model), 0
         if self.timer:
             at = s.r32(self.vt + 64 + 4 * self.timer) & ~1

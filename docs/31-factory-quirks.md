@@ -26,6 +26,9 @@ read back what it produced — see each entry's *How found*.
 
 ## Q1 — `0x355` high-res SOC lands in the max-cell-voltage register
 
+> **Corrected 2026-12: not a quirk with an EG4 battery.** `BATT_IN280-Z03T13`, run live, sends its highest cell in mV in these bytes, so IR 101 is
+> right ([docs/86](86-live-battery-firmware.md)). Only a battery that sends a finer SOC there gives the odd value below.
+
 - **Area:** battery CAN → Modbus (`docs/20`)
 - **Observed:** CAN frame `0x355` byte `[4:5]` (high-resolution SOC, ×0.01 %) is
   copied into Modbus input register **101 `MaxCellVolt_BMS`** (0.001 V). With
@@ -55,6 +58,9 @@ read back what it produced — see each entry's *How found*.
   `test_bms_frame_misfiling_quirks_not_reproduced`, IR 101 = 0).
 
 ## Q2 — the `0x359` `"PN"` marker lands in the battery-capacity register
+
+> **Corrected 2026-12: not a quirk with an EG4 battery.** `BATT_IN280-Z03T13` sends its capacity in Ah in these bytes, so IR 97 is right
+> ([docs/86](86-live-battery-firmware.md)). Only a battery that sends `"PN"` there gives the odd value below.
 
 - **Area:** battery CAN → Modbus (`docs/20`)
 - **Observed:** CAN frame `0x359` carries a fixed two-byte ASCII marker `"PN"`
