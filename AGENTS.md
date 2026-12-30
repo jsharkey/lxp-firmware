@@ -90,8 +90,14 @@ The factory firmware binaries are **proprietary and must stay out of the tree.**
 
 ## Build & test before you push
 
-Run what's relevant to what you touched, and don't push red — **with one
-deliberate exception** (see below):
+**By default, run `make test-regressions`** (about 45 s): factory bugs, each on
+the factory versions around it, with every processor running its own code
+([docs/87](docs/87-test-benches.md#regressions)). Put new regressions there.
+Run the larger suites below, and `make test-linked`, **only when you work on our
+own firmware** (`src/`, `include/`).
+
+For our firmware, run what's relevant to what you touched, and don't push red —
+**with one deliberate exception** (see below):
 
 ```bash
 make test        # host unit tests — always, if you touched src/ or include/

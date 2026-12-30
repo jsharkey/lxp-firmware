@@ -91,6 +91,8 @@ def test_discharge_limit_holds_on_grid(k):
 
 ### Running them all
 
+Only needed when working on our own firmware; otherwise `make test-regressions` is enough ([AGENTS.md](../AGENTS.md#build--test-before-you-push)).
+
 `make test-linked` runs every suite of the linked emulators from one queue ([`tests/scenarios.py`](../tests/scenarios.py)): booted sets first, then the
 slowest tests first, on every core until the last one.  `make test-linked ONLY="rsd unplugged"` runs those with one of the words in their name, and
 each suite still has its own target.  A new file goes into the list in [`tests/run_linked.py`](../tests/run_linked.py).
