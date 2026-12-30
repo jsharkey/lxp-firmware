@@ -201,6 +201,9 @@ SIM_OURS_COMMON = python3 tests/test_arm_sim.py $(BUILD)/$(TARGET).bin
 SIM_OURS_SELF   = python3 tests/test_arm_sim_self_only.py $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf
 SIM_FAC_COMMON  = LXP_MODBUS_PORT=dsp python3 tests/test_arm_sim.py $(FACTORY_BIN)
 SIM_FAC_ONLY    = python3 tests/test_arm_sim_factory_only.py $(FACTORY_BIN)
+# The opt-in C engine (LXP_SIM_NATIVE=1) must match the Python one bit for bit.
+SIM_NATIVE      = python3 tests/test_native_sim.py $(BUILD)/$(TARGET).bin
+SIM_NATIVE_FAC  = python3 tests/test_native_sim.py $(FACTORY_BIN)
 # Cross-image: settings persisted by one firmware are read by the other (needs both).
 SIM_CROSS       = python3 tests/test_persist_crossimage.py $(BUILD)/$(TARGET).bin $(FACTORY_BIN)
 # ARM->DSP config-push live capture: writes a holding reg over the dongle, then
@@ -298,7 +301,8 @@ test-sim: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(F
 	$(SIM_ACXFER) || rc=1; \
 	$(SIM_RLYDEB) || rc=1; \
 	$(SIM_GCHG) || rc=1; \
-	$(if $(HAVE_FACTORY),$(SIM_FAC_COMMON) || rc=1; $(SIM_FAC_ONLY) || rc=1; $(SIM_CROSS) || rc=1;,echo "# test-sim: no factory image (set LXP_FACTORY_HEX=... or 'make factory'); ran ours only";) \
+	$(SIM_NATIVE) || rc=1; \
+	$(if $(HAVE_FACTORY),$(SIM_NATIVE_FAC) || rc=1; $(SIM_FAC_COMMON) || rc=1; $(SIM_FAC_ONLY) || rc=1; $(SIM_CROSS) || rc=1;,echo "# test-sim: no factory image (set LXP_FACTORY_HEX=... or 'make factory'); ran ours only";) \
 	exit $$rc
 
 # Focused time-window micro-tests (docs/35): a cheap complement to test-sim that

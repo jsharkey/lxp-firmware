@@ -10,9 +10,9 @@ own menus. The browser shows exactly what the device shows.
     python3 tools/factory_hmi_app.py            # port 8090
     python3 tools/factory_hmi_app.py --port 9000
 
-Boot takes ~90s (the firmware runs through config + its RTOS scheduler until the
-display task paints); the page shows a spinner until it is ready, and again for
-the ~20-30s each keypress takes to run the firmware to a settled screen. No
+The first boot takes ~25 s (later ones restore a cache) and each keypress a few
+seconds, with a spinner meanwhile. LXP_SIM_NATIVE=1 runs the emulator's hot paths
+in C: ~2 s and about half a second (docs/28, "Speed"; needs a C compiler). No
 third-party deps beyond unicorn + numpy + pillow. Needs reference/ceaa-07xx_vE_260214.bin +
 reference/symbols.csv.
 """

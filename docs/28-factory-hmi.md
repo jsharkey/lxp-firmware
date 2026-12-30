@@ -109,6 +109,34 @@ boots in ~14 s. All of it runs the real firmware — none of these shortcuts ski
 or fake any of its logic (what stays faked is only what the harness always
 models: peripheral-ready flags, the config flash, the bxCAN FIFO).
 
+### The C engine (opt-in prototype)
+
+`LXP_SIM_NATIVE=1 make factory-hmi` runs the emulator's hot paths in C
+(`tools/arm_sim_native.c`, built on first use; needs a C compiler). Profiled on the
+factory image, one press is 4.4-6.0 M instructions, and Python was called for:
+
+| Per press (first press) | Calls |
+|---|---|
+| per-block hook (`_on_block`) | 888,000 |
+| GPIO write hook, and again for the LCD model | 336,000 each |
+| exception entry + return (task switches and system calls) | 21,800 each |
+
+No single one dominates, so all three have to move. Two presses, same machine:
+
+| In C | Time | Speed-up |
+|---|---|---|
+| nothing | 14.8 s | |
+| block hook only | 11.3 s | 1.3x |
+| GPIO + LCD only | 9.4 s | 1.6x |
+| all, with the RTOS run loop | 0.8 s | 19x |
+
+A fresh factory boot goes from 24.9 s to 1.9 s. The C is a port of the Python methods, which stay the default
+and the reference: `tests/test_native_sim.py` runs both and requires identical registers, memory, engine state,
+drive log and LCD. A change to one of those methods needs the same change in the C.
+
+It covers every `ArmSim` tool, not only the HMI. With a RAM-wide write hook (the trace tools) the run loop
+falls back to Python, because the IT-block guard needs it.
+
 ### Boot cache
 
 The boot is deterministic, so the **first** boot writes the exact post-boot
@@ -173,6 +201,7 @@ first milestone; `make hmi-sim` shows it.
 |---|---|
 | `tools/tft.py` | LCD controller model: GPIOB serial stream → unpack 8 px/byte → drop off-panel margin → 240×160 monochrome image |
 | `tools/factory_hmi.py` | boot **any** firmware image, read the screen, press keys (default: the open-source build) |
+| `tools/arm_sim_native.py`, `.c` | the opt-in C engine (`LXP_SIM_NATIVE=1`) |
 | `tools/factory_hmi_app.py` | browser app: the panel + four keys, driven by the real firmware |
 | `src/hmi/lcd_tft.c` | the open firmware's driver for this panel (same bit-banged format) |
 
