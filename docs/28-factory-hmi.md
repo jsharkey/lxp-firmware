@@ -135,6 +135,13 @@ A fresh factory boot goes from 24.9 s to 1.9 s. The C is a port of the Python me
 reference: `tests/test_native_sim.py` runs both and requires identical registers, memory, engine state,
 drive log and LCD. A change to one of those methods needs the same change in the C.
 
+The registers (`0x40000000`, `0xE0000000`) are I/O pages there. One memory hook of Unicorn's on any address makes every
+load and store of the firmware slow, so hooks on registers are kept in a table of our own; `uc.hook_add`, `hook_del`,
+`mem_read` and `mem_write` work as before. One difference: such a hook can't read PC, and raises if it tries. For a trace that
+needs it, add the hook with `sim._hook_add_pc`, or leave the part out: `LXP_SIM_NATIVE=block,gpio,rtos`. A hook that reaches beyond the registers, for example RAM-wide,
+still works, at the old speed. This took the 12000XP's ARM in `dsp_link.py` from 0.54 s to 0.25 s per simulated second, and
+12 M instructions of the screen from 0.86 s to 0.49 s (process time, three runs each).
+
 It covers every `ArmSim` tool, not only the HMI. With a RAM-wide write hook (the trace tools) the run loop
 falls back to Python, because the IT-block guard needs it.
 

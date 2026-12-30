@@ -22,7 +22,7 @@ Link(bms=N) adds N batteries with their own BMS firmware (bms_sim.py, docs/86), 
 A DSP millisecond is `tick` words of code, not cycles: the chip has 120,000 cycles. At 55,000 the fast loop misses passes on grid and trips
 on harmless steps; `missed` counts them.
 
-Speed: both sides' peripherals are in C (dsp_link_native.c, arm_sim_native.c, compiled on first use into build/), about 1.1 s of real time
+Speed: both sides' peripherals are in C (dsp_link_native.c, arm_sim_native.c, compiled on first use into build/), about 0.75 s of real time
 per simulated second. Map memory that holds no code without UC_PROT_EXEC: stores to an executable page are slow in Unicorn. Getting on grid takes 11 simulated seconds. prebooted() does it once and keeps the state in build/ (private,
 like the images: never commit it); forked() runs each scenario in its own process on a copy of that state, several at once.
 """

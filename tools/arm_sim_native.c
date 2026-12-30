@@ -25,6 +25,17 @@ enum { R_ODR = 0x0c, R_BSRR = 0x10, R_BRR = 0x14 };
 #define MAX_IRQ 256
 #define EV_SVC  1                 /* else 0 = none, or the EXC_RETURN value */
 
+#define PERIPH  0x40000000u
+#define PERIPH_SZ 0x30000u
+#define CORE    0xE0000000u
+#define CORE_SZ 0x100000u
+#define RCC     0x40021000u
+#define USART_SR_READY 0xC0u
+#define MAX_IO  128
+
+/* A memory hook on I/O registers. Mirrored by _IoHook. */
+typedef struct { uint64_t type, begin, end; uc_cb_hookmem_t fn; void *ud; } io_hook_t;
+
 /* Mirrored field for field by _State in arm_sim_native.py. */
 typedef struct {
     int64_t insns, tick_mark, tick_interval, rtos_step, msp, exc_event;
@@ -34,6 +45,9 @@ typedef struct {
     uint32_t shadow[NPORT];
     uint32_t log_n, log_cap;
     uint16_t *log;                /* port << 8 | pin << 1 | level */
+    uint8_t *periph, *core;       /* the registers, when they are I/O pages (map_io), else NULL */
+    int32_t n_io;
+    io_hook_t io[MAX_IO];
 } state_t;
 
 enum { M_NONE, M_CASET, M_RASET, M_RAMWR, M_MADCTL, M_PARAMS };
@@ -54,6 +68,59 @@ static uint32_t rd(uc_engine *uc, int r) { uint64_t v = 0; uc_reg_read(uc, r, &v
 static void wr(uc_engine *uc, int r, uint32_t x) { uint64_t v = x; uc_reg_write(uc, r, &v); }
 static uc_err r32(uc_engine *uc, uint32_t a, uint32_t *v) { return uc_mem_read(uc, a, v, 4); }
 static uc_err w32(uc_engine *uc, uint32_t a, uint32_t v) { return uc_mem_write(uc, a, &v, 4); }
+
+/* ---- I/O pages -------------------------------------------------------------
+ * Any Unicorn memory hook, even on one register, sends every load and store of
+ * the firmware down Unicorn's slow path. With the registers in I/O pages the
+ * hooks on them are kept in s->io instead, and RAM accesses run at full speed.
+ * Host accesses must not go through uc_mem_read/write then: that would run the
+ * hooks. Use reg() here, and uc.mem_read/mem_write in Python (replaced there). */
+
+/* The host copy of register `a`, or NULL. */
+static uint8_t *reg(state_t *s, uint32_t a) {
+    if (s->periph && a - PERIPH <= PERIPH_SZ - 4) return s->periph + (a - PERIPH);
+    if (s->core && a - CORE <= CORE_SZ - 4) return s->core + (a - CORE);
+    return NULL;
+}
+static uc_err rr32(uc_engine *uc, state_t *s, uint32_t a, uint32_t *v) {
+    uint8_t *p = reg(s, a);
+    if (!p) return r32(uc, a, v);
+    memcpy(v, p, 4);
+    return UC_ERR_OK;
+}
+static uc_err rw32(uc_engine *uc, state_t *s, uint32_t a, uint32_t v) {
+    uint8_t *p = reg(s, a);
+    if (!p) return w32(uc, a, v);
+    memcpy(p, &v, 4);
+    return UC_ERR_OK;
+}
+
+static void run_hooks(uc_engine *uc, state_t *s, uint64_t type, uc_mem_type t, uint64_t a, int size, int64_t v) {
+    for (int i = 0; i < s->n_io; i++) {
+        io_hook_t *h = &s->io[i];
+        if (h->type & type && a >= h->begin && a <= h->end) h->fn(uc, t, a, size, v, h->ud);
+    }
+}
+static uint64_t io_read(uc_engine *uc, state_t *s, uint64_t a, unsigned size, uint8_t *p) {
+    uint64_t v = 0;
+    run_hooks(uc, s, UC_HOOK_MEM_READ, UC_MEM_READ, a, size, 0);
+    memcpy(&v, p, size);
+    return v;
+}
+static void io_write(uc_engine *uc, state_t *s, uint64_t a, unsigned size, uint64_t v, uint8_t *p) {
+    run_hooks(uc, s, UC_HOOK_MEM_WRITE, UC_MEM_WRITE, a, size, v);
+    memcpy(p, &v, size);
+}
+static uint64_t periph_read(uc_engine *uc, uint64_t o, unsigned n, void *s) { return io_read(uc, s, PERIPH + o, n, ((state_t *)s)->periph + o); }
+static uint64_t core_read(uc_engine *uc, uint64_t o, unsigned n, void *s)   { return io_read(uc, s, CORE + o, n, ((state_t *)s)->core + o); }
+static void periph_write(uc_engine *uc, uint64_t o, unsigned n, uint64_t v, void *s) { io_write(uc, s, PERIPH + o, n, v, ((state_t *)s)->periph + o); }
+static void core_write(uc_engine *uc, uint64_t o, unsigned n, uint64_t v, void *s)   { io_write(uc, s, CORE + o, n, v, ((state_t *)s)->core + o); }
+
+/* s->periph and s->core are buffers of PERIPH_SZ and CORE_SZ bytes. */
+int map_io(uc_engine *uc, state_t *s) {
+    uc_err e = uc_mmio_map(uc, PERIPH, PERIPH_SZ, periph_read, s, periph_write, s);
+    return e ? e : uc_mmio_map(uc, CORE, CORE_SZ, core_read, s, core_write, s);
+}
 
 /* ---- hooks ---------------------------------------------------------------- */
 
@@ -101,7 +168,7 @@ static void drive(uc_engine *uc, state_t *s, int port, uint32_t set, uint32_t re
         if (set >> i & 1)   { s->shadow[port] |= 1u << i;    log_drive(s, port, i, 1); }
         if (reset >> i & 1) { s->shadow[port] &= ~(1u << i); log_drive(s, port, i, 0); }
     }
-    w32(uc, GPIOA + port * 0x400 + R_ODR, s->shadow[port]);
+    rw32(uc, s, GPIOA + port * 0x400 + R_ODR, s->shadow[port]);
 }
 
 /* ArmSim._on_write */
@@ -116,6 +183,37 @@ static void on_gpio(uc_engine *uc, uc_mem_type t, uint64_t a, int size, int64_t 
         drive(uc, s, port, v16 & ~cur, ~v16 & cur & 0xFFFF);
         s->shadow[port] = v16;
     }
+}
+
+/* ArmSim._on_read */
+static void on_read(uc_engine *uc, uc_mem_type t, uint64_t a, int size, int64_t value, void *ud) {
+    state_t *s = ud;
+    uint32_t base = a & 0xFFFFFF00u, off = a & 0xFF, cur;
+    uint32_t set = 0, clear = 0;
+    switch (base) {
+    case RCC:
+        rr32(uc, s, a, &cur);
+        if (off == 0x00) set = 1u << 1 | 1u << 17 | 1u << 25 | 1u << 27 | 1u << 29;
+        else if (off == 0x04) { clear = 3u << 2; set = (cur & 3) << 2; }
+        else if (off == 0x20 || off == 0x24) set = 1u << 1;
+        else return;
+        break;
+    case 0x40012400: case 0x40012800: case 0x40013C00:
+        if (off != 0x08) return;
+        clear = 1u << 2 | 1u << 3; break;
+    case 0x40002800:
+        if (off != 0x04) return;
+        set = 1u << 3 | 1u << 5; break;
+    case 0x40013000: case 0x40003800:
+        if (off == 0x08) rw32(uc, s, a, 3);
+        return;
+    case 0x40013800: case 0x40004400: case 0x40004800: case 0x40004C00: case 0x40005000:
+        if (off == 0x00) rw32(uc, s, a, USART_SR_READY);
+        return;
+    default: return;
+    }
+    rr32(uc, s, a, &cur);
+    rw32(uc, s, a, (cur & ~clear) | set);
 }
 
 /* Tft._byte */
@@ -174,21 +272,29 @@ static void on_tft(uc_engine *uc, uc_mem_type ty, uint64_t a, int size, int64_t 
     }
 }
 
-static uc_err add(uc_engine *uc, int type, void *fn, void *ud, uint64_t b, uint64_t e) {
+static uc_err add(uc_engine *uc, state_t *s, int type, void *fn, void *ud, uint64_t b, uint64_t e) {
     uc_hook hh;
+    if (s->periph && b <= e && !(type & ~(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE)) && reg(s, b)) {
+        if (s->n_io == MAX_IO) return UC_ERR_NOMEM;
+        s->io[s->n_io++] = (io_hook_t){type, b, e, (uc_cb_hookmem_t)fn, ud};
+        return UC_ERR_OK;
+    }
     return uc_hook_add(uc, &hh, type, fn, ud, b, e);
 }
 int hook_gpio(uc_engine *uc, state_t *s) {
-    return add(uc, UC_HOOK_MEM_WRITE, on_gpio, s, GPIOA, GPIOA + NPORT * 0x400 - 1);
+    return add(uc, s, UC_HOOK_MEM_WRITE, on_gpio, s, GPIOA, GPIOA + NPORT * 0x400 - 1);
 }
-int hook_tft(uc_engine *uc, tft_t *t) {
-    return add(uc, UC_HOOK_MEM_WRITE, on_tft, t, GPIOA + 0x400, GPIOA + 0x400 + 0x18);
+int hook_reads(uc_engine *uc, state_t *s) {
+    return add(uc, s, UC_HOOK_MEM_READ, on_read, s, PERIPH, PERIPH + PERIPH_SZ);
+}
+int hook_tft(uc_engine *uc, state_t *s, tft_t *t) {
+    return add(uc, s, UC_HOOK_MEM_WRITE, on_tft, t, GPIOA + 0x400, GPIOA + 0x400 + 0x18);
 }
 int hook_engine(uc_engine *uc, state_t *s) {
     uc_err e;
-    if ((e = add(uc, UC_HOOK_INTR, on_intr, s, 1, 0))) return e;
-    if ((e = add(uc, UC_HOOK_BLOCK, on_block, s, 1, 0))) return e;
-    return add(uc, UC_HOOK_MEM_WRITE, on_icsr, s, SCB_ICSR, SCB_ICSR + 4);
+    if ((e = add(uc, s, UC_HOOK_INTR, on_intr, s, 1, 0))) return e;
+    if ((e = add(uc, s, UC_HOOK_BLOCK, on_block, s, 1, 0))) return e;
+    return add(uc, s, UC_HOOK_MEM_WRITE, on_icsr, s, SCB_ICSR, SCB_ICSR + 4);
 }
 
 /* ---- the RTOS engine ------------------------------------------------------ */
@@ -211,7 +317,7 @@ static int exc_entry(uc_engine *uc, state_t *s, int vec, uc_err *err) {
     static const int regs[6] = {UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2,
                                 UC_ARM_REG_R3, UC_ARM_REG_R12, UC_ARM_REG_LR};
     uint32_t vtor, handler, f[8];
-    TRY(r32(uc, SCB_VTOR, &vtor));
+    TRY(rr32(uc, s, SCB_VTOR, &vtor));
     TRY(r32(uc, (vtor ? vtor : s->vector_base) + 4 * vec, &handler));
     if (!handler || handler == 0xFFFFFFFF) return 0;
     if (s->msp < 0) s->msp = rd(uc, UC_ARM_REG_SP);
@@ -266,9 +372,9 @@ static int exc_return(uc_engine *uc, state_t *s, uint32_t exc, uc_err *err) {
 static int pendsv_pending(uc_engine *uc, state_t *s, uc_err *err) {
     uint32_t icsr;
     s->pendsv_set = 0;
-    TRY(r32(uc, SCB_ICSR, &icsr));
+    TRY(rr32(uc, s, SCB_ICSR, &icsr));
     if (!(icsr & PENDSVSET) || s->exc_depth) return 0;
-    TRY(w32(uc, SCB_ICSR, icsr & ~PENDSVSET));
+    TRY(rw32(uc, s, SCB_ICSR, icsr & ~PENDSVSET));
     return 1;
 }
 
@@ -288,10 +394,10 @@ int run_rtos(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err
             }
             if (s->systick_due) {
                 uint32_t csr;
-                TRY(r32(uc, SYST_CSR, &csr));
+                TRY(rr32(uc, s, SYST_CSR, &csr));
                 s->systick_due = 0;
                 if (csr & 1) {
-                    TRY(w32(uc, SYST_CSR, csr | 1u << 16));
+                    TRY(rw32(uc, s, SYST_CSR, csr | 1u << 16));
                     if (csr & 2) {
                         ok = exc_entry(uc, s, EXC_SYSTICK, err);
                         if (*err) return 0;

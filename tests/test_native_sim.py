@@ -12,8 +12,8 @@ log, and the LCD. Any difference is a bug in the C.
 import contextlib, os, sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), d) for d in (".", "../tools")]
 from arm_sim_runner import run_tests, Skip
-from unicorn import UC_HOOK_MEM_WRITE, UcError
-from unicorn.arm_const import UC_ARM_REG_XPSR
+from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UcError
+from unicorn.arm_const import UC_ARM_REG_PC, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_XPSR
 from factory_hmi import FactoryHmi, _CACHE_REGS
 from arm_sim import ArmSim, GPIO
 
@@ -104,6 +104,51 @@ def test_python_hook_errors_surface():
             got.append(h.sim._insns)
         assert got[:2] == got[2:], got
         assert (got[0] is err) == raised, got
+
+
+def test_register_hooks_see_the_same_accesses():
+    """Python hooks on registers, which the C engine keeps outside Unicorn: same accesses, values and order; removable; the host's own
+    reads and writes don't trigger them."""
+    seen = []
+    for h in _pair():
+        uc, log, port = h.sim.uc, [], GPIO["B"]
+        one = lambda _u, *a: log.append(("one", *a))
+        def two(u, access, addr, size, value, ud):
+            log.append(("two", access, addr, size, value, ud, bytes(u.mem_read(addr & ~3, 4))))
+        uc.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, one, begin=port, end=port + 0x3FF)
+        second = uc.hook_add(UC_HOOK_MEM_WRITE, two, "x", port, port + 0x18)
+        uc.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, one, begin=0xE000E000, end=0xE000EFFF)
+        h.sim.run_reset(max_insn=150_000)
+        n = len(log)
+        uc.mem_write(port + 0x10, bytes(uc.mem_read(port + 0x10, 4)))
+        assert len(log) == n, "a host access ran the hooks"
+        uc.hook_del(second)
+        h.sim.run(150_000)
+        assert n and len(log) > n and not [x for x in log[n:] if x[0] == "two"]
+        seen.append(log)
+    assert seen[0] == seen[1], "C differs from Python"
+
+
+def test_pc_in_a_register_hook_is_refused_not_wrong():
+    _py, c = _pair()
+    c.sim.uc.hook_add(UC_HOOK_MEM_WRITE, lambda u, *a: u.reg_read(UC_ARM_REG_PC), begin=GPIO["B"], end=GPIO["B"] + 0x18)
+    try: c.sim.run_reset(max_insn=300_000)
+    except RuntimeError as e: assert "LXP_SIM_NATIVE" in str(e), e
+    else: raise AssertionError("PC was read")
+    c.sim.uc.reg_read(UC_ARM_REG_PC)                        # fine outside the hook
+
+
+def test_reset_watch_reports_the_same_pc():
+    """watch_system_reset() records where the reset was asked from, on both engines."""
+    code, got = 0x20008000, []
+    for on in (False, True):
+        with native(on): sim = ArmSim.from_image(_IMAGE[0] or "build/firmware.bin")
+        rec, uc = sim.watch_system_reset(), sim.uc
+        uc.mem_write(code, bytes.fromhex("00bf0160fee7"))   # nop; str r1, [r0]; b .
+        uc.reg_write(UC_ARM_REG_R0, 0xE000ED0C); uc.reg_write(UC_ARM_REG_R1, 0x05FA0004)
+        uc.emu_start(code | 1, 0, count=100)
+        got.append((rec.requested, rec.value, rec.pc))
+    assert got[0] == got[1] == (True, 0x05FA0004, code + 2), got
 
 
 def test_irq_queue_behaves_like_the_list():
