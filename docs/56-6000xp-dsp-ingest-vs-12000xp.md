@@ -455,6 +455,10 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
 - **One more in that patch (2026-12):** `MOV loc16,*(0:addr)` changed N and Z whatever it loaded; now only for `AL` and `AH`. The compiler puts
   it between a compare and the branch that uses it, so C that reads fixed addresses went wrong in the emulator. The 12000XP image has none of these loads itself, so its
   published results stand; the other images were not checked.
+- **Product shift (`SPM`) in the emulator (2026-12):** the module applies it only where its `TMS320C28xPmShiftAnalyzer` marked the instruction, so without
+  that analysis `EmuServer` runs `SPM #-1; MOVL ACC,P << PM` unshifted. For emulation, add `<set name="pm_shift" val="1"/>` next to `rpt_phase` in the
+  installed `tms320c28x.pspec`: then the shift follows the `PM` register (checked: `P` = 4 gives 2). It isn't in the patch because it would clutter
+  decompiled code. On the 12000XP the big interrupt handler `0x90108` uses it; other emulator results here were not rechecked for it.
 - **Earlier DSP results rechecked (2026-12):** each image was decompiled with and without the fixes, and every function that changed was
   compared with what these docs say about it. Changed functions: 12000XP `CEAA-xx09` 36 of 625, 6000XP `CCAA-xxxx12` 30 of 420 and
   `CCAA-xxxx15` 30 of 421, 18kPV `Para375` 37 of 562 and `Para075` 38 of 555, XR 60 `FCAA-xx09` 45 of 971.
