@@ -1893,6 +1893,53 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Versions:** 12000XP DSP `0x03` to `0x09`, all we have. `0x09` changed the calculation for leg 1 (120/208 V) and left the condition. Other models not read.
 - **Expected:** leg 2, scaled up, as the DSP's own voltage checks do.
 - **Evidence:** static. `0x9a9a2` in `0x08` tests bit 1 of the presence flags twice, where bit 2 is meant. In `0x09` (`0x9c178`) the dead branch is gone from the code.
-- **Effect:** inferred: the current limits, the bus voltage target and the reduction at low AC voltage use another voltage with leg 2 alone than with leg 1 alone. How much that matters wasn't measured.
+  Emulated on `0x09` by calling the DSP's own functions one after another (voltage check, selection, derating): with 120 V on leg 2 alone the input counts as 120 V, with leg 1 alone as 240 V, for grid and generator alike.
+- **Effect:** the reduction for AC under 170 V (`0x9be93`) then applies with leg 2 alone: the power limit of a 12 kW unit goes from 12.0 to 8.26 kW and its battery limit from 250 to 172 A. With leg 1 alone nothing is reduced.
+  Assumes that the dead leg sits at 0 V, so that the total reads 120 V. Inferred: the AC current limits and the bus voltage target use the wrong voltage too.
 - **Verdict:** a bug, probably from copying the line. **Don't replicate it:** our firmware should treat both legs alike.
-- **Status:** read from the code, not run; no real-unit check. Found for [docs/90](90-dsp-development-practices.md).
+- **Status:** confirmed in emulation, by direct calls only (`dsp_match/quirk_calls.py` in the private lxp-factory repo), as the linked emulator has no way to drop one leg; no real-unit check. Found for [docs/90](90-dsp-development-practices.md).
+
+## Q141 — 12000XP: lead-acid charging stops above 58.4 V, though up to 59.0 V can be set
+
+- **What:** the DSP forbids charging about 1 s after the battery passes 58.40 V, and allows it again about 1 s after it falls below. The limit is fixed: it doesn't follow the charge voltage that the ARM sends.
+- **Versions:** DSP `0x03` to `0x09`. 6000XP not read.
+- **Expected:** charging up to the voltage set. The ARM takes HR 99 and HR 149 up to 59.0 V, and HR 149 is 58.8 V by default.
+- **Evidence:** emulated, ARM and DSP linked, lead-acid, HR 99 = 59.0 V: `test_factory_quirk_no_lead_acid_charging_above_58_4V` in [`test_dsp_grid_factory_only.py`](../tests/test_dsp_grid_factory_only.py). IR 14 bit 12 (charging allowed) is on
+  at 58.2 V, off at 58.6 V, on again at 58.2 V. DSP `0x09`: `0x96133` sets the flag, `0x9aff3` uses it.
+- **Effect:** inferred: at any setting above 58.4 V charging goes on and off around 58.4 V, so equalization at its default voltage isn't held.
+- **Verdict:** a mismatch between ARM and DSP. For lithium the limit makes sense. **Until it is fixed, keep HR 99 and HR 149 at 58.4 V or less.**
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q142 — 12000XP: one full phase ends the choice of units for generator charging
+
+- **What:** in a three-phase parallel system the master picks, by unit number, which units run. When it reaches a unit whose phase already has enough, it stops looking, instead of going on with the next unit. Phases whose units have higher numbers get none.
+- **Versions:** the same loop in DSP `0x03` to `0x09`.
+- **Expected:** skip that unit only.
+- **Evidence:** emulated by calling `0x94980` of DSP `0x09` with made-up inputs: six slaves, two per phase, in phase order, two units wanted per phase, and the master on phase 1 charging from the generator. The master takes one of phase 1's places, and only
+  one slave is picked, on phase 1; five were wanted. With the phase 1 units numbered last, five are picked.
+- **Effect:** inferred: the units left out don't get the permission to charge from the generator (IR 533 bit 15, [docs/52 §9.3](52-parallel-operation.md#93-unit-staging-the-master-decides-how-many-units-run)). It takes more than one unit on a phase.
+- **Verdict:** a bug.
+- **Status:** confirmed in emulation, by direct calls only (`dsp_match/quirk_calls.py` in the private lxp-factory repo); no real-unit check.
+
+## Q143 — 12000XP: no frequency warning for a source that is wrong from the start
+
+- **What:** W018 only comes for a source that was first accepted at the right frequency. One that has the other nominal frequency from the start is refused without it.
+- **Versions:** seen on DSP `0x09`; the same check is in `0x03` to `0x08`.
+- **Expected:** W018 above all then, for example for a 50 Hz generator on a 60 Hz system.
+- **Evidence:** emulated, ARM and DSP linked, set to 60 Hz: a 50 Hz grid that appears after an outage is refused for 8 s without W018 (`test_factory_quirk_no_frequency_warning_for_a_source_wrong_from_the_start`). A grid that goes from 60 to 50 Hz without a gap gives it
+  (`test_frequency_warning_when_a_good_grid_drifts`, [same file](../tests/test_dsp_grid_factory_only.py)). DSP `0x09`: `0x9ba90` asks for the flag that only a frequency in range sets (`0x9c2b4`). The generator has its own copy, not run.
+- **Doesn't apply** to the first source after a start: from that one the DSP takes the nominal frequency ([Q134](#q134--12000xp-finding-a-60-hz-grid-can-switch-battery-shared-off-again)).
+- **Effect:** the source isn't used, and nothing says why. The measured frequency (IR 15 for the grid) still shows it.
+- **Verdict:** a bug.
+- **Status:** confirmed in emulation for the grid; no real-unit check.
+
+## Q144 — 12000XP: one overload counter is never cleared, for some power ratings
+
+- **What:** off grid, some ratings have an own limit for the load, for 10 s. When the unit leaves off-grid mode all overload counters go to 0 except this one. It only counts down while off grid with less load.
+- **Versions:** DSP `0x07` to `0x09`; the counter is new in `0x07`.
+- **Applies to** HR 0 bits 5-7 = 4, and to 5 and 7 at one output voltage setting each. **Not to 6, the 12 kW rating.**
+- **Expected:** cleared like the others.
+- **Evidence:** emulated by calling `0x95934` of DSP `0x09` with code 4 and a load of 130 %: a first overload trips after 500 passes (10 s). After 8 s of overload and a minute on grid, the next one trips after 100 passes (2 s).
+- **Effect:** the output can go off (W028, 5 minutes) up to 10 s earlier than meant.
+- **Verdict:** a bug.
+- **Status:** confirmed in emulation, by direct calls only (`dsp_match/quirk_calls.py` in the private lxp-factory repo); no real-unit check.

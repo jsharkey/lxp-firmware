@@ -33,7 +33,7 @@
 | 3 | battery cut-off (SOC) | SOC < HR 125 | SOC > HR 125 + HR 253 | set emulated, clear static |
 | 4 | battery much too high | lithium > 59.00 V, else > 60.00 V | lithium < 57.40 V, else < 58.00 V | set emulated, clear static |
 | 5 | battery low, warning (SOC) | SOC < HR 164 | SOC > HR 164 + HR 253 | set emulated, clear static |
-| 6 | battery voltage high | > 58.40 V | < 58.40 V | set emulated, clear static |
+| 6 | battery voltage high; forbids charging (bit 12), also for lead-acid ([Q141](31-factory-quirks.md)) | > 58.40 V | < 58.40 V | emulated |
 | 7, 9 | always 0 | no setter | – | static |
 | 8 | Green function (HR 110 b14) has switched the idle off-grid output off | off-grid, inverter powers below small raw limits for 500 passes (10 s) | on-grid, PV wakes, or load appears | static; raw units not converted |
 | 10 | generator charging wanted | copy of IR 598 b3 (12k) / IR 583 b3 (6k) | same | static |
