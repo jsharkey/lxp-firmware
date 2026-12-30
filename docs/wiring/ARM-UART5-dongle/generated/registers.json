@@ -42266,6 +42266,17 @@
       "proof": "static"
      },
      {
+      "reg": "IR 14",
+      "at": {
+       "dsp": 14
+      },
+      "kind": "condition",
+      "before": "The whole word is the count.",
+      "now": "On the Para375 chip the high byte carries a start state of the DSP in this version only. The count is in the low byte.",
+      "client": true,
+      "proof": "emulated"
+     },
+     {
       "reg": "IR 19",
       "at": {
        "dsp": 14
@@ -42724,7 +42735,7 @@
       "kind": "condition",
       "before": "Both chip variants test it when a power word is above 3000, or when another word isn't 0.",
       "now": "The Para375 images xx1E, xx1F, xx20, xx21 and both xx22 leave out the second way. The Para075 images keep it, and from xx23 on both variants have it again.",
-      "client": true,
+      "client": false,
       "proof": "static"
      },
      {

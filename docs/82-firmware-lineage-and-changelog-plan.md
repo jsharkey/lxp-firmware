@@ -1,7 +1,8 @@
 # One line or several? And a plan for a complete change log
 
 Two questions. Do the archived versions of a model form one line, or did LuxPower's and EG4's firmware fork? And how would we write a change log that
-leaves nothing out? The first part is done, with [`tools/lineage.py`](../tools/lineage.py). **The second part is a plan. The owner agreed to it on 2026-12-29, with the suggested answers at the end. The pilot is done and waits for the owner's review ([results](#pilot-results)). Nothing after it has started.**
+leaves nothing out? Both parts are done: the comparison with [`tools/lineage.py`](../tools/lineage.py), and [the change log](changelog/README.md)
+for the 12000XP, 6000XP, GridBOSS and 18kPV. The XR 60 is in its last pass. What came out is under [Results](#results).
 
 Marks: ✅ measured or run, 📖 read or taken from file names and release notes, 🟡 a judgment, ⚠️ open.
 
@@ -60,14 +61,13 @@ python3 tools/lineage.py families    # the nearest App of every other firmware c
 
 - `back` can't judge the first and last version of a line, so nothing proves that 12000XP `07` stays on it.
 - A side branch with very few changes can score 0. The LUMA `1C` does: its date and flash layout give it away, not the test.
-- **The DSP isn't settled** ⚠️. Only raw words were compared, which moved addresses disturb. The nearest image is nearly always a neighbor in version, as on one line.
-  The exception is `FAAB-xx04` (2024-04-15), a branch nearest to `1C` and `1B`. `FAAB-xx1B` lacks code that `19` and `1C` share, so it may be another.
-  Phase 0 below settles it with real functions.
+- **The DSP is one line per model too** ✅, now compared by function. The exception, `FAAB-xx04` (2024-04-15), left the 18kPV's line between `19` and `1B`, and is very probably
+  another product: it names itself `HAAA`, a 230 V single-phase hybrid of 4.6 to 10 kW 📖. `1B` is an ordinary step of the line.
 
-### A gap this turned up
+### A gap this turned up, now closed
 
-The archive has the 18kPV's ordinary App `1C`, as `other/lux1112_EXT2-1Cxx_20240710`. `data/versions/` lists only the later LUMA `1C`, and `unanalysed.py`
-doesn't look in `other/`. So [docs/69](69-registers-by-firmware.md)'s `1B` to `1C` changes, some of them LUMA defaults, may belong to the LUMA build only.
+The archive has the 18kPV's ordinary App `1C`, as `other/lux1112_EXT2-1Cxx_20240710`. `data/versions/` listed only the later LUMA `1C`, so some LUMA defaults
+stood there as changes of the line. Both builds are listed now, and the LUMA build has its own step in the change log.
 
 ## How likely is each kind of jump?
 
@@ -86,7 +86,7 @@ Nobody publishes which versions are in use, so the ratings are 🟡 judgments fr
 (`data/versions/18kpv.yaml`, IR 170 and 174-185, read in the code only 📖).
 
 **The 18kPV has a one-way door at `1E`.** The App moves from `0x0800C800` to `0x08010000` and may fill 512 KB instead of 256 ✅. The archive holds a bridge, `EXT3-CC01`: a new bootloader
-at the old App's address, and a complete App at the new one ✅. So the way up seems to be old App, bridge, new App 📖. A unit stopped halfway shows `CC` as its App
+at the old App's address, and a complete App at the new one ✅. App `1C` takes the bridge and refuses a plain `1E` file ✅, so the way up is old App, bridge, new App. A unit stopped halfway shows `CC` as its App
 version, which would explain [an owner stuck on `fAAB-CC1C`](https://forum.eg4electronics.com/community/inverters/eg4-18kpv-stuck-on-firmware-faab-cc1c) 🟡. Every jump across `1E` needs its own entry in the change log.
 
 ## The plan
@@ -133,7 +133,7 @@ A lane is a run of steps on one processor, so that its reader learns the code on
 | XR 60 | all (157) | all |
 
 - That is 16 App lanes and 12 DSP lanes. DSP lanes are resized after phase 0, when their functions can be counted.
-- The 18kPV's DSP exists for two chips. Only `Para075` is read. `Para375` is compared with it by tool, and only differences are read.
+- The 18kPV's DSP exists for two chips. Only `Para075` was read. `Para375` was compared with it by tool in 22 pairs, and the log holds for it too.
 - **Order:** 12000XP, 18kPV from `1E`, 6000XP, XR 60 and GridBOSS, then the old 18kPV versions. Each wave can be published by itself.
 
 ### Keeping parallel agents apart
@@ -165,6 +165,26 @@ A lane is a run of steps on one processor, so that its reader learns the code on
 
 - Nothing is tried on a real unit. The bootloaders inside the inverters and the missing releases (`FAAB-1A`, `1D`, `CEAA-080A` and others) stay unknown. A step over a gap says so.
 - Reading finds what changed, not always why. Reasons are given only when the vendor's notes state them.
+
+## Results
+
+| model | steps | changes | silent |
+|---|---|---|---|
+| 12000XP | 10 | 161 | 130 |
+| 6000XP | 16 | 233 | 145 |
+| 18kPV | 48 | 768 | 500 |
+| GridBOSS | 3 | 44 | 31 |
+
+- **Two thirds of what we found was never mentioned** in the vendor's notes. The other way round, most of the vendor's lines were found in the code. A few weren't, and a handful are
+  contradicted by it, such as the leg protection of the 18kPV's DSP `1B`, which doesn't act before `2B`.
+- **Checking paid off.** Fresh agents corrected between a tenth and almost half of the claims in a lane and refuted a few, and found changes that the reader had missed in most lanes.
+- **It corrected our own data** in many places. The worst was a fault of our DSP emulator, which had us publish that some mismatched pairs leave an inverter without a battery type.
+- **What isn't understood** is in the log as such: 48 changes of the fast control program in the 18kPV's DSP `1E`, for example.
+- **Proof has limits.** Nothing was tried on a real unit. Emulated mostly means that one routine or one App was run, not a whole inverter. App and DSP were run together only through
+  the frames they exchange, and parallel units only through single messages.
+
+**Cost:** about 115 agents. They wrote 6 million tokens and read 57 million new ones, plus about 1,000 million from cache. The estimate after the pilot, 13 to 23 million, counted each agent's own total,
+so the numbers can't be compared directly.
 
 ## Pilot results
 

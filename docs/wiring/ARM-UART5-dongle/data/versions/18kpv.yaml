@@ -2365,9 +2365,17 @@ changes:
     kind: condition
     before: "Both chip variants test it when a power word is above 3000, or when another word isn't 0."
     now: "The Para375 images xx1E, xx1F, xx20, xx21 and both xx22 leave out the second way. The Para075 images keep it, and from xx23 on both variants have it again."
-    client: true
+    client: false
     proof: static
-    evidence: "xx1E 8c818 (Para075) against 8c7ae (Para375); xx22 8c9af in both; xx23 8c9de in both. The only fault or warning condition found that differs between the chip variants."
+    evidence: "xx1E 8c818 (Para075) against 8c7ae (Para375); xx22 8c9af in both; xx23 8c9de in both. The only fault or warning condition found that differs between the chip variants. The second way is a test value of the service console, 0 after every start, so nobody meets the difference in use."
+  - reg: "IR 14"
+    at: {dsp: 0x0E}
+    kind: condition
+    before: "The whole word is the count."
+    now: "On the Para375 chip the high byte carries a start state of the DSP in this version only. The count is in the low byte."
+    client: true
+    proof: emulated
+    evidence: "Telemetry record run on both chip variants of xx0E; no difference in the other versions."
   - reg: "HR 206"
     at: {dsp: 0x10}
     kind: effect
@@ -4217,7 +4225,7 @@ changes:
     proof: static
     evidence: "xx12 993e0 against xx16 9a0e5."
 same:
-  - {reg: "IR 0-5, 7-11, 14, 16-22, 25, 28-35, 40-55", from: 0x0A, to: 0x2A, how: "same variable and transform (random-RAM runs of neighbouring serializers), writers compared whole (static); DSP-fed ones confirmed by marked frames on all 26 images"}
+  - {reg: "IR 0-5, 7-11, 16-22, 25, 28-35, 40-55", from: 0x0A, to: 0x2A, how: "same variable and transform (random-RAM runs of neighbouring serializers), writers compared whole (static); DSP-fed ones confirmed by marked frames on all 26 images"}
   - {reg: "IR 23", from: 0x0A, to: 0x2A, how: "same variable; it follows IR 15 in the states that copy the grid (see the IR 15 change)"}
   - {reg: "IR 60, 61, 63", from: 0x0A, to: 0x2A, how: "same words from the DSP state frame; the ARM's own bit writes are the same apart from IR 62 b1-2 (0A and 0x25 on: high word IR 63 has the same bits throughout)"}
   - {reg: "IR 64-66, 68-75", from: 0x0A, to: 0x2A, how: "same variable and transform (emulated), writers unchanged (static)"}

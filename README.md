@@ -125,7 +125,8 @@ work in two phases:
    [`docs/51-daybreak-feature-flags.md`](docs/51-daybreak-feature-flags.md).
    What [lxp-esphome](https://github.com/jsharkey/lxp-esphome) could do with the factory firmware unchanged is in
    [`docs/81-esphome-only-feature-ideas.md`](docs/81-esphome-only-feature-ideas.md).
-   How the factory versions descend from each other, and the plan for a complete change log, is in
+   What changed in each factory version, also where the vendor's notes don't say so, and what happens when versions are skipped or mixed, is in
+   [`docs/changelog/`](docs/changelog/README.md). How the versions descend from each other, and how that log was made, is in
    [`docs/82-firmware-lineage-and-changelog-plan.md`](docs/82-firmware-lineage-and-changelog-plan.md).
    What changed in the 18kPV's fan logic at App 26, and why that didn't change IR 67, is in
    [`docs/83-18kpv-fan-logic.md`](docs/83-18kpv-fan-logic.md).
