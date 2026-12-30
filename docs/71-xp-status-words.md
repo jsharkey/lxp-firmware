@@ -44,8 +44,8 @@
 | 15 | on-grid end of discharge reached | V < HR 169, or SOC < HR 105 | same margins, HR 254 / HR 253 | set emulated, clear static |
 
 - Voltage bits (1, 2) run only with HR 120 bits 4-5 = 0 or 2, SOC bits (3, 5) only with 1 or 2 (emulated for 0, 1 and 2). Bit 15 follows the same choice.
-- **Lead-acid only:** the limits of bits 1 and 2 drop by 1.20 V when the output load is 20.0 % or more, and by 3.60 V at 50.0 % or more
-  (emulated for bit 1). That the DSP word is the load in 0.1 % is inferred from the overload limits it is also compared with.
+- **Lead-acid only:** the limits of bits 1 and 2 drop by 1.20 V when the battery discharges at 20.0 % of the rated power or more, and by 3.60 V at 50.0 % or more
+  (emulated for bit 1). Corrected 2026-12-30: this said output load. On the 12000XP `00093f1d` makes the word (DSP `0xac52`) from battery power / rated power, 0 while charging (static).
 - What follows from them: bits 1, 2, 3 or 5 set IR 535 b6. Bit 13 = 0 sets the grid charge current limit to 0, bit 14 = 0 the generator's (static).
 - **The App uses only bit 11:** it ends generator charging only when bit 11 and IR 91 b15 are both set (12k `08035050`, 6k `0801a918`, emulated).
 
@@ -133,7 +133,7 @@
 | b10 | no setter |
 | b11 | running allowed: IR 94 b0 set, IR 90 b10 and IR 534 b13 clear |
 | b12-13 | inverter stage: 0 off, 1 starting, 2 running |
-| b14 | set in fault state; condition not fully read (open) |
+| b14 | 12k: ready to jump to the boot loader. Set after three rounds of 16 frames in state 2, the firmware update; the DSP then stops its frames (static). Corrected 2026-12-30: this said fault state. 6k not read |
 | b15 | output not locked out by off-grid overload, output overvoltage (5 min) or short circuit (5 min; 30 min after 10 repeats). Read as 0 with a lockout: emulated |
 
 | IR 92 | meaning |
@@ -143,7 +143,7 @@
 | b2 | nominal frequency known (50 or 60 Hz) |
 | b3 | grid frequency inside the window (40-55 or 55-65 Hz) |
 | b4, b5 | no setter |
-| b6, b7 | relay check failed: grid relay, generator relay (locks 5 min). The App raises fault 16 |
+| b6, b7 | relay check failed: grid relay, generator relay. The grid's locks 5 min; on 12k the generator's is cleared in the pass that sets it ([Q136](31-factory-quirks.md)). The App raises fault 16 |
 | b8, b9 | relay check done, and passed; held only while on-grid |
 | b10 | grid is at the other nominal frequency |
 | b11, b12, b13 | the same three for the generator: other nominal, out of range, in range |
@@ -185,13 +185,13 @@ Path: 12k App `080273b4` sends it, DSP `0009da5e` stores it; 6k DSP `003eea74`. 
 | 12 | inside an AC charge window with time type 1, 4 or 5, even when not charging |
 | 13 | generator charging |
 | 14 | auto-test step |
-| 15 | DSP link / update state |
+| 15 | DSP firmware update: the DSP goes to state 2 from every state (12k DSP `0x09`, static) |
 
 ## IR 532-535 (DSP, both; static)
 | reg | meaning |
 |---|---|
-| 532 | relay outputs. b0 grid relay, b1 and b5 output relays, b3 generator relay, b6 / b7 neutral or parallel mode pair (one of the two), b2 and b4 unused. Source: DSP tag 5 +0x1a |
-| 533-534 | parallel link state, high word first (tag 0 +0x1a). IR 534: b0 other units present, b1-2 role (1 host, 2 slave, 3 joining; a single unit = 1, so the word reads 2), b3 rejoin, b4 host silent, b5-6 numbering, b8 host command, b10-12 host sends unit numbers, b13 stop from host or phase change (blocks IR 91 b11), b14 settings due, b15 going off-grid. IR 533: b0, b2 going on-grid, b1 going off-grid, b3 all units heard, b4 second host found, b5-6 change running, b7-8 change pending, b11 host's answer, b12 link restart, b13 phases wired wrong, b14 host silent, b15 generator charging allowed for this unit. b9, b10: open |
+| 532 | relay outputs. b0 grid relay, b1 and b5 output relays, b3 generator relay, b6 / b7 neutral bonded or open (one of the two), b2 and b4 unused. Source: DSP tag 5 +0x1a |
+| 533-534 | parallel link state, high word first (tag 0 +0x1a). IR 534: b0 other units present, b1-2 role (1 host, 2 slave, 3 joining; a single unit = 1, so the word reads 2), b3 host's sync line active, b4 host silent, b5 send settings again, b6 number the units again, b8 host command, b10-12 host sends unit numbers, b13 stop from host or phase change (blocks IR 91 b11), b14 settings due, b15 going off-grid. IR 533: b0, b2 going on-grid, b1 going off-grid, b3 all units heard, b4 become slave (another host found), b5-6 change running, b7-8 change pending, b11 host's answer, b12 link restart, b13 phases wired wrong, b14 become host (host silent for long), b15 generator charging allowed for this unit. b3, b5, b4 and b14 corrected 2026-12-30 from the 12000XP DSP `0x09` (static). b9, b10: open |
 | 535 | b0, b1 PV string 1 and 2 converter running; b2 battery converter start failed (6k; 12k no setter); b3 bus ready, b4 battery side ready; b5 no usable battery for 10 s; b6 battery low (any of IR 14 b1, 2, 3, 5, own or peer); b7 no setter; b8 battery input signal (6k; 12k no setter); b9 start delay over or PV present; b10 power stage started; b11 PV present (on at 120 V, off under 100 V); 6k b13 precharge slow, b15 current limit lowered to 100 A after 30 min above 110 A. Source: tag 4 +0x25 |
 
 ## Others
@@ -242,7 +242,7 @@ The two units (App 02 and App 05) are older than the images read here, so this i
 ### Open
 - Safety CPU: this work shows where the words are made (the DSP image), not whether another chip passes the frame on.
   `firmware_archive` holds App and DSP images only; the "M3" files are the Apps. No safety-CPU image found.
-- IR 113 b2-3 and b8-15 (what the DSP puts there), IR 126 b1, IR 91 b14, IR 92 b0 on the 6000XP, IR 533 b9-10, IR 94 b1 purpose, 6k IR 577-578 and 589 meaning.
+- IR 113 b2-3 and b8-15 (what the DSP puts there), IR 126 b1, IR 91 b14 on the 6000XP, IR 92 b0 on the 6000XP, IR 533 b9-10, IR 94 b1 purpose, 6k IR 577-578 and 589 meaning.
 - IR 14 b8 power limits are raw DSP numbers (12k 25 / 120 / 70 / 140), not converted to W.
 - IR 90-93 and 532-535 are mostly read, not run. No full interrupt or state-machine run was made.
 - Other firmware versions weren't read.

@@ -57,7 +57,20 @@ status. 652 ac56 bus voltage setpoint, 0.1 V. 653 acbb: 654 plus 10.0 V, capped.
 needed. 656 ade5 PV input mode (1 PV1 only, 2 PV2 only, 3 separate, 4 parallel). 657 b22a flags. 658 b2c0 = IR 14.
 659/660 b426/b427 = IR 534/533. 661/662 add2/add3 = IR 91/90 (both pairs corrected 2026-12-29: the DSP sends the high word first, `0x92146`-`0x92157` and `0x923e0`-`0x923f1`). 663 ade0 command bits from the ARM. 664 b413 status. 665 b300 = IR 535.
 666 ae02 = IR 94. 667 aa3c = IR 6. 668 adc0 flags (b5 waiting to go on grid, b6 wait over, b7 has been on grid).
-669 ae75 current-loop reference. 670 aeca current limit.
+669 ae75 current-loop reference. 670 aeca current amplitude wanted on the grid, output of the bus voltage loops (corrected 2026-12-30: this said current limit).
+
+**Bits of the flag words** (12000XP DSP `0x09`; static, from the code that sets and tests them, 2026-12-30):
+
+| IR | bits |
+|---|---|
+| 648 | b0, b1 PV1 / PV2 over the power limit; b2, b3 over the current limit |
+| 649 | b0 battery converter wanted; b1 PV soft start; b2 waking the battery from AC wanted, b3 running; b4 insulation test needed; b5 no setter |
+| 650 | b0 PV allowed; b2, b3 PV1 / PV2 soft start; b5, b6 PV1 / PV2 run; b8, b9 PV1 / PV2 tracking on; b11 battery converter on; b12 PV regulating; b13 start delay running, b14 over |
+| 651 | b0 insulation test passed; b1 failed |
+| 657 | b0 inverter on; b3, b4, b5 inverter / battery / balance loop ran in this interrupt; b6 no fault, power stages may run; b7, b8, b9 PV1 / PV2 / PV3 on |
+| 664 | command bits of all parallel units, ORed (b0, b2, b4, b5) |
+| 667 (= IR 6) | b0 bus converter current; b1 bus or half-bus voltage; b2 second bus reading; b3 battery over 63.0 V; b4, b5 PWM hardware trips; b6 battery under 38.0 V; b7, b8 PV1 / PV2 current, over 100 trips |
+| 668 | b0 offset samples taken; b1 grid-loss check on; b2 stop the inverter at the next zero crossing; b5 waiting to go on grid, b6 wait over, b7 has been on grid; b11, b12, b13 grid phase order: detection started, known, in use; b14 copy of HR 17 b0 |
 
 **Tag-5 header** (12000XP; from frame offset and the ARM's store, `static` mapping with `tools/tag49_map.py`):
 | Frame byte | Value | Register |
@@ -95,7 +108,7 @@ already say that IR 600-899 give an exception there. The DSPs do have the same e
 same kind of state change), but where or whether the detail bytes go wasn't traced. This is a pattern search, not proof of absence.
 
 ### Open
-- Meaning of IR 640-642, 649-651, 657, 664 bit by bit; units of 632, 633, 635, 636, 669, 670.
+- Meaning of IR 640-642 bit by bit; units of 632, 633, 635, 636, 669, 670.
 - The rest of the exit-reason codes.
 - DSP and App versions other than those named.
 - HR 600 on real hardware.

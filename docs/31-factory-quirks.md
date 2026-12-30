@@ -1838,3 +1838,13 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Why it matters:** off grid, two units on one output would then each make their own voltage, no longer in step.
 - **Evidence:** emulated with two units: `test_cable_pulled_makes_two_masters_and_replugged_one` (on grid; off grid seen the same in a script, for 10 s). The outputs are **not** tied together in the emulator, so what overcurrent or voltage checks would then do is unknown.
 - **Verdict:** open. Not something to try on real units.
+
+## Q136 — 12000XP: a failed generator relay check doesn't lock the generator out
+
+- **What:** when the relay check fails on the grid, IR 92 bit 6 stays set and the grid is locked out for 5 minutes. For the generator, bit 7 is cleared in the same pass that sets it, so the 5 minutes never run.
+- **Versions:** 12000XP DSP `0x09`. Others not read.
+- **Expected:** the same 5 minutes as for the grid; the timer for it is there.
+- **Evidence:** static. The lock ends early when the source is bad. The function that decides it for the generator, `0x9d7b9`, counts "relay check failed" itself as bad; the grid's doesn't.
+- **Effect:** the generator can be tried again as soon as the check starts over (inferred).
+- **Verdict:** probably a bug.
+- **Status:** read from the code, not run; no real-unit check.
