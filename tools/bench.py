@@ -45,7 +45,7 @@ class Bench:
     arm: str = ""                               # the inverters' App and DSP: a version ("06"), looked up in ../lxp-factory, or a file.
     dsp: str = ""                               # "" = the reference image, or $ARM_IMAGE and $DSP_IMAGE. Versions that fit: docs/changelog
 
-    def __post_init__(self):                    # our limits: a simulated second costs about 0.75 s for each inverter and 0.5 s for each battery
+    def __post_init__(self):                    # our limits: a simulated second costs about 0.25 s for each inverter and 0.03 s for each battery
         if not 1 <= self.inverters <= 4:
             raise ValueError("inverters: 1 to 4, not %s" % self.inverters)
         if not 0 <= self.batteries <= 16:

@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <string.h>
 #include <unicorn/unicorn.h>
+#include "idle_skip.h"
 
 enum { PERIPH = 0x40000000, PERIPH_SIZE = 0x80000, SCS = 0xE000E000, SCS_SIZE = 0x1000, FLASH_SIZE = 0x80000, SECTOR = 0x2000,
        EFM = 0x10400, REMAP = 0x10500, INTSEL = 0x5105C, OSC = 0x5403C, CAN = 0x70400, SYSTICK = 15, NIRQ = 128, QUEUE = 4096, FRAMES = 1024 };
@@ -29,6 +30,7 @@ typedef struct {
     uart_t uart[4];
     frame_t in[FRAMES], rbuf[10], sent[FRAMES];
     uint8_t *mem, *scs, *flash;
+    idle_t *idle;
 } bms_t;
 
 int bms_state_size(void) { return sizeof(bms_t); }
@@ -140,7 +142,10 @@ static uint64_t io_read(uc_engine *uc, uint64_t off, unsigned size, void *ud)
     if (off == CAN + 0xA3) return (m[off] & ~3) | (s->can_rbuf == 10 ? 3 : s->can_rbuf ? 1 : 0);
     if (off == OSC) return 0x69;                                                        /* every oscillator and PLL is stable */
     if (off == EFM + 0x10) {                                                            /* flash controller: ready, operation done */
-        if (s->erase != ~0u) memset(s->flash + s->erase, 0xFF, SECTOR);
+        if (s->erase != ~0u) {
+            memset(s->flash + s->erase, 0xFF, SECTOR);
+            s->idle->dirty = 1;
+        }
         s->erase = ~0u;
         return get((uint8_t[4]){0x10, 1, 0, 0}, size);
     }
@@ -148,17 +153,32 @@ static uint64_t io_read(uc_engine *uc, uint64_t off, unsigned size, void *ud)
         if (off == UARTS[i]) return uart_flags(s, i);
         if (off == UARTS[i] + 6) {
             m[UARTS[i]] &= ~RXNE;
-            s->check = 1;
+            s->idle->dirty = s->check = 1;
         }
     }
     return get(m + off, size);
 }
+
+/* For idle_skip.h: is a write to this register no more than that? Not to a UART, CAN, the flash controller or the interrupt selection. */
+static int plain(uint32_t off)
+{
+    for (int i = 0; i < 4; i++) {
+        if (off >= UARTS[i] && off < UARTS[i] + 0x1C) return 0;
+    }
+    return !(off >= CAN && off < CAN + 0x100) && !(off >= EFM && off < EFM + 0x200) && !(off >= INTSEL && off < INTSEL + 4 * 144);
+}
+
+static uint32_t reg_now(void *s, uint32_t off) { return get(((bms_t *)s)->mem + off, 4); }
 
 static void io_write(uc_engine *uc, uint64_t off, unsigned size, uint64_t v, void *ud)
 {
     bms_t *s = owner;
     uint8_t *m = s->mem;
 
+    if (plain(off)) {
+        idle_touch(s->idle, off & ~3u, reg_now(s, off & ~3u));
+        if (off >= 0x53800 && off < 0x53860) idle_touch(s->idle, (off & ~15u) + 4, reg_now(s, (off & ~15u) + 4));
+    } else s->idle->dirty = 1;
     if (off == EFM || off == REMAP) {                                                   /* unlocked by 0x0123, 0x3210; reads 1 then */
         put(m + off, v == 0x3210, size);
         return;
@@ -199,6 +219,7 @@ static void scs_write(uc_engine *uc, uint64_t off, unsigned size, uint64_t v, vo
 {
     uint8_t *m = owner->scs;
 
+    owner->idle->dirty = 1;
     if (off >= 0x100 && off < 0x120) { put(m + off, get(m + off, 4) | v, 4); owner->check = 1; }
     else if (off >= 0x180 && off < 0x1A0) put(m + off - 0x80, get(m + off - 0x80, 4) & ~v, 4);
     else if (off >= 0x200 && off < 0x300) return;                                       /* pending bits: our interrupts are levels */
@@ -225,6 +246,10 @@ static void on_block(uc_engine *uc, uint64_t addr, uint32_t size, void *ud)
     bms_t *s = ud;
     s->insns += size / 2;
     if (s->insns >= s->next || (s->check && !s->active && !s->masked)) uc_emu_stop(uc);
+    else if (!s->active && !s->check) {
+        int64_t round = idle_round(uc, s->idle, addr, s->insns, (int64_t[3]){0}, reg_now, s);
+        if (round) s->insns += idle_skip(s->idle, round, s->next - 1 - s->insns);
+    }
 }
 
 static void on_intr(uc_engine *uc, uint32_t no, void *ud)
@@ -238,6 +263,7 @@ static void on_intr(uc_engine *uc, uint32_t no, void *ud)
 static bool on_flash(uc_engine *uc, uc_mem_type t, uint64_t a, int size, int64_t v, void *ud)
 {
     bms_t *s = ud;
+    s->idle->dirty = 1;
     if ((s->mem[EFM + 0xC] & 0x70) == 0x40) s->erase = a & ~(SECTOR - 1);
     return true;                                        /* Unicorn does the store */
 }
@@ -362,6 +388,7 @@ int bms_run(uc_engine *uc, bms_t *s, int ms)
             s->check = 0;
             if (v && (e = enter(uc, s, v))) return e;
         }
+        idle_event(s->idle);
         s->event = 0;
         e = uc_emu_start(uc, s->pc | 1, 0xFFFFFFFF, 0, 0);
         s->pc = rd(uc, UC_ARM_REG_PC);

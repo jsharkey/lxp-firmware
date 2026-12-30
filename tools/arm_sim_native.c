@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unicorn/unicorn.h>
+#include "idle_skip.h"
 
 #define FLASH_BASE 0x08000000u
 #define STOP       0x56000000u
@@ -33,8 +34,11 @@ enum { R_ODR = 0x0c, R_BSRR = 0x10, R_BRR = 0x14 };
 #define USART_SR_READY 0xC0u
 #define MAX_IO  128
 
-/* A memory hook on I/O registers. Mirrored by _IoHook. */
-typedef struct { uint64_t type, begin, end; uc_cb_hookmem_t fn; void *ud; } io_hook_t;
+/* A memory hook on I/O registers. Mirrored by _IoHook. `pure`: it only changes registers, with idle_touch(), so an idle loop may run into it. */
+typedef struct { uint64_t type, begin, end; uc_cb_hookmem_t fn; void *ud; int64_t pure; } io_hook_t;
+/* Which hooks an access runs, worked out once: `n` of them, or -1 = too many to list. */
+enum { SEEN = 256, SEEN_MAX = 7 };
+typedef struct { uint32_t key; int8_t n; uint8_t hook[SEEN_MAX]; } io_seen_t;
 
 /* Mirrored field for field by _State in arm_sim_native.py. */
 typedef struct {
@@ -48,6 +52,13 @@ typedef struct {
     uint8_t *periph, *core;       /* the registers, when they are I/O pages (map_io), else NULL */
     int32_t n_io;
     io_hook_t io[MAX_IO];
+    int32_t io_new;               /* io[] changed: forget io_seen */
+    int32_t log_off;              /* pins are driven without a line in the log */
+    int32_t running, stopped;     /* in run_rtos, so idle loops may be skipped; on_block has stopped Unicorn */
+    int64_t run_end;              /* insns at which run_rtos returns */
+    int64_t starts, idle_starts;  /* how often Unicorn was started, and that number at the last visit to the anchor */
+    idle_t *idle;
+    io_seen_t io_seen[SEEN];
 } state_t;
 
 enum { M_NONE, M_CASET, M_RASET, M_RAMWR, M_MADCTL, M_PARAMS };
@@ -96,11 +107,38 @@ static uc_err rw32(uc_engine *uc, state_t *s, uint32_t a, uint32_t v) {
 }
 
 static void run_hooks(uc_engine *uc, state_t *s, uint64_t type, uc_mem_type t, uint64_t a, int size, int64_t v) {
-    for (int i = 0; i < s->n_io; i++) {
-        io_hook_t *h = &s->io[i];
-        if (h->type & type && a >= h->begin && a <= h->end) h->fn(uc, t, a, size, v, h->ud);
+    uint32_t key = (uint32_t)a ^ (type == UC_HOOK_MEM_WRITE ? 1u << 28 : 0);            /* 0x4... or 0xE..., so never 0 and still unique */
+    io_seen_t *e = &s->io_seen[(a ^ a >> 8 ^ (type == UC_HOOK_MEM_WRITE) << 7) % SEEN];
+    if (s->io_new) {
+        memset(s->io_seen, 0, sizeof s->io_seen);
+        s->io_new = 0;
+    }
+    if (e->key != key) {
+        e->key = key;
+        e->n = 0;
+        for (int i = 0; i < s->n_io && e->n >= 0; i++) {
+            io_hook_t *h = &s->io[i];
+            if (!(h->type & type && a >= h->begin && a <= h->end)) continue;
+            if (e->n == SEEN_MAX) e->n = -1;
+            else e->hook[e->n++] = i;
+        }
+    }
+    int n = e->n < 0 ? s->n_io : e->n;
+    for (int i = 0; i < n; i++) {
+        io_hook_t *h = &s->io[e->n < 0 ? i : e->hook[i]];
+        if (!(h->type & type && a >= h->begin && a <= h->end)) continue;                /* one before it may have removed it */
+        if (!h->pure) s->idle->dirty = 1;
+        h->fn(uc, t, a, size, v, h->ud);
+        if (s->io_new) n = 0;                                                           /* the list has changed under us */
     }
 }
+/* A hook or the firmware changes the register at `a`. */
+static uint32_t reg_now(void *s, uint32_t a) {
+    uint32_t v = 0;
+    memcpy(&v, reg(s, a), 4);
+    return v;
+}
+static void touch(state_t *s, uint32_t a) { if (reg(s, a & ~3u)) idle_touch(s->idle, a & ~3u, reg_now(s, a & ~3u)); }
 static uint64_t io_read(uc_engine *uc, state_t *s, uint64_t a, unsigned size, uint8_t *p) {
     uint64_t v = 0;
     run_hooks(uc, s, UC_HOOK_MEM_READ, UC_MEM_READ, a, size, 0);
@@ -108,6 +146,7 @@ static uint64_t io_read(uc_engine *uc, state_t *s, uint64_t a, unsigned size, ui
     return v;
 }
 static void io_write(uc_engine *uc, state_t *s, uint64_t a, unsigned size, uint64_t v, uint8_t *p) {
+    touch(s, a);
     run_hooks(uc, s, UC_HOOK_MEM_WRITE, UC_MEM_WRITE, a, size, v);
     memcpy(p, &v, size);
 }
@@ -124,6 +163,17 @@ int map_io(uc_engine *uc, state_t *s) {
 
 /* ---- hooks ---------------------------------------------------------------- */
 
+/* In thread mode with nothing pending. Skipping leaves the SysTick and the end of the run to the normal way. The count that each start of Unicorn
+ * is given was worked out from the counter before, so a round has to contain a start, and the last two rounds of a run aren't skipped. A loop
+ * without a start, before the RTOS runs, isn't skipped at all: where the count runs out in it changes from round to round. */
+static void skip_idle(uc_engine *uc, state_t *s, uint64_t addr) {
+    int64_t own[3] = {s->msp, s->thread_on_psp}, round = idle_round(uc, s->idle, addr, s->insns, own, reg_now, s);
+    if (round && s->starts != s->idle_starts && round < s->rtos_step && round < s->tick_interval) {
+        int64_t tick = s->tick_mark - 1 - s->insns, end = s->run_end - 2 * round - s->insns;
+        s->insns += idle_skip(s->idle, round, tick < end ? tick : end);
+    } else if (!round && s->idle->when == s->insns) s->idle_starts = s->starts;
+}
+
 /* ArmSim._on_block */
 static void on_block(uc_engine *uc, uint64_t addr, uint32_t size, void *ud) {
     state_t *s = ud;
@@ -132,8 +182,14 @@ static void on_block(uc_engine *uc, uint64_t addr, uint32_t size, void *ud) {
         s->systick_due = 1;
         s->tick_mark = s->insns + s->tick_interval;
     }
-    if (!(s->systick_due || s->pendsv_set || s->n_irq)) return;
-    if (s->exc_depth == 0 && !(rd(uc, UC_ARM_REG_PRIMASK) & 1)) uc_emu_stop(uc);
+    if (!(s->systick_due || s->pendsv_set || s->n_irq)) {
+        if (s->running && !s->exc_depth) skip_idle(uc, s, addr);
+        return;
+    }
+    if (s->exc_depth == 0 && !(rd(uc, UC_ARM_REG_PRIMASK) & 1)) {
+        s->stopped = 1;
+        uc_emu_stop(uc);
+    }
 }
 
 /* ArmSim._on_icsr_write */
@@ -163,6 +219,11 @@ static void log_drive(state_t *s, int port, int pin, int level) {
 
 /* ArmSim._drive */
 static void drive(uc_engine *uc, state_t *s, int port, uint32_t set, uint32_t reset) {
+    if (s->log_off) {
+        s->shadow[port] = (s->shadow[port] | (set & 0xFFFF)) & ~(reset & 0xFFFF);
+        rw32(uc, s, GPIOA + port * 0x400 + R_ODR, s->shadow[port]);
+        return;
+    }
     for (uint32_t m = (set | reset) & 0xFFFF; m; m &= m - 1) {
         int i = __builtin_ctz(m);
         if (set >> i & 1)   { s->shadow[port] |= 1u << i;    log_drive(s, port, i, 1); }
@@ -205,13 +266,16 @@ static void on_read(uc_engine *uc, uc_mem_type t, uint64_t a, int size, int64_t 
         if (off != 0x04) return;
         set = 1u << 3 | 1u << 5; break;
     case 0x40013000: case 0x40003800:
+        touch(s, a);
         if (off == 0x08) rw32(uc, s, a, 3);
         return;
     case 0x40013800: case 0x40004400: case 0x40004800: case 0x40004C00: case 0x40005000:
+        touch(s, a);
         if (off == 0x00) rw32(uc, s, a, USART_SR_READY);
         return;
     default: return;
     }
+    touch(s, a);
     rr32(uc, s, a, &cur);
     rw32(uc, s, a, (cur & ~clear) | set);
 }
@@ -272,11 +336,13 @@ static void on_tft(uc_engine *uc, uc_mem_type ty, uint64_t a, int size, int64_t 
     }
 }
 
+static int wire_pure(void *fn);
 static uc_err add(uc_engine *uc, state_t *s, int type, void *fn, void *ud, uint64_t b, uint64_t e) {
     uc_hook hh;
     if (s->periph && b <= e && !(type & ~(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE)) && reg(s, b)) {
         if (s->n_io == MAX_IO) return UC_ERR_NOMEM;
-        s->io[s->n_io++] = (io_hook_t){type, b, e, (uc_cb_hookmem_t)fn, ud};
+        s->io[s->n_io++] = (io_hook_t){type, b, e, (uc_cb_hookmem_t)fn, ud, fn == (void *)on_read || fn == (void *)on_icsr || wire_pure(fn)};
+        s->io_new = 1;
         return UC_ERR_OK;
     }
     return uc_hook_add(uc, &hh, type, fn, ud, b, e);
@@ -304,12 +370,15 @@ int hook_engine(uc_engine *uc, state_t *s) {
 #define TRY(x) do { if ((*err = (x))) return 0; } while (0)
 
 /* ArmSim._leave_it_block */
-static void leave_it_block(uc_engine *uc) {
+static void leave_it_block(uc_engine *uc, state_t *s) {
+    int running = s->running;
+    s->running = 0;               /* not the place to skip an idle loop */
     for (int i = 0; i < 8; i++) {
         uint32_t x = rd(uc, UC_ARM_REG_XPSR);
-        if (!((x >> 25 & 3) || (x >> 10 & 0x3F))) return;
-        if (uc_emu_start(uc, rd(uc, UC_ARM_REG_PC) | 1, 0xFFFFFFFF, 0, 1)) return;
+        if (!((x >> 25 & 3) || (x >> 10 & 0x3F))) break;
+        if (uc_emu_start(uc, rd(uc, UC_ARM_REG_PC) | 1, 0xFFFFFFFF, 0, 1)) break;
     }
+    s->running = running;
 }
 
 /* ArmSim._exc_entry */
@@ -321,14 +390,13 @@ static int exc_entry(uc_engine *uc, state_t *s, int vec, uc_err *err) {
     TRY(r32(uc, (vtor ? vtor : s->vector_base) + 4 * vec, &handler));
     if (!handler || handler == 0xFFFFFFFF) return 0;
     if (s->msp < 0) s->msp = rd(uc, UC_ARM_REG_SP);
-    leave_it_block(uc);
+    leave_it_block(uc, s);
     uint32_t sp = rd(uc, UC_ARM_REG_SP), xpsr = rd(uc, UC_ARM_REG_XPSR);
     uint32_t align = (sp - 0x20) & 4, newsp = sp - 0x20 - align;
     for (int i = 0; i < 6; i++) f[i] = rd(uc, regs[i]);
     f[6] = rd(uc, UC_ARM_REG_PC);
     f[7] = (xpsr & ~(1u << 9)) | (align ? 0x200 : 0);
-    for (int i = 0; i < 8; i++)
-        if (w32(uc, newsp + 4 * i, f[i])) { s->halt = 1; return 0; }
+    if (uc_mem_write(uc, newsp, f, sizeof f)) { s->halt = 1; return 0; }
     uint32_t exc;
     if (s->thread_on_psp) {
         wr(uc, UC_ARM_REG_PSP, newsp);
@@ -352,7 +420,7 @@ static int exc_return(uc_engine *uc, state_t *s, uint32_t exc, uc_err *err) {
     s->msp = rd(uc, UC_ARM_REG_SP);
     int to_psp = exc == EXC_RET_PSP;
     uint32_t sp = to_psp ? rd(uc, UC_ARM_REG_PSP) : (uint32_t)s->msp;
-    for (int i = 0; i < 8; i++) TRY(r32(uc, sp + 4 * i, &f[i]));
+    TRY(uc_mem_read(uc, sp, f, sizeof f));
     uint32_t newsp = sp + 0x20 + (f[7] & 0x200 ? 4 : 0), pc = f[6];
     if ((pc & ~1u) < FLASH_BASE || (pc & ~1u) - FLASH_BASE >= s->image_len) { s->halt = 1; return 0; }
     wr(uc, UC_ARM_REG_R0, f[0]); wr(uc, UC_ARM_REG_R1, f[1]);
@@ -378,9 +446,7 @@ static int pendsv_pending(uc_engine *uc, state_t *s, uc_err *err) {
     return 1;
 }
 
-/* The loop of ArmSim._run_rtos, for at most `iters` turns so that Python gets
- * to see a Ctrl-C. Returns 1 to be called again, 0 when finished. */
-int run_rtos(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err) {
+static int rtos_loop(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err) {
     int64_t step = s->tick_interval < s->rtos_step ? s->tick_interval : s->rtos_step;
     *err = UC_ERR_OK;
     while (s->insns < max_insn && !s->halt) {
@@ -388,6 +454,7 @@ int run_rtos(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err
         if (s->exc_depth == 0 && !(rd(uc, UC_ARM_REG_PRIMASK) & 1)) {
             int ok;
             if (s->n_irq) {
+                idle_event(s->idle);
                 ok = exc_entry(uc, s, s->irq[0], err);
                 if (*err) return 0;
                 if (ok) { memmove(s->irq, s->irq + 1, --s->n_irq * sizeof s->irq[0]); continue; }
@@ -396,6 +463,7 @@ int run_rtos(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err
                 uint32_t csr;
                 TRY(rr32(uc, s, SYST_CSR, &csr));
                 s->systick_due = 0;
+                idle_event(s->idle);
                 if (csr & 1) {
                     TRY(rw32(uc, s, SYST_CSR, csr | 1u << 16));
                     if (csr & 2) {
@@ -418,8 +486,11 @@ int run_rtos(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err
         if (n > step) n = step;
         if (n < 1) n = 1;
         s->abort = 0;
+        s->starts++;
+        s->stopped = 0;
         uc_err e = uc_emu_start(uc, rd(uc, UC_ARM_REG_PC) | 1, STOP, 0, n);
         if (!e && s->abort) return 0;            /* a Python hook raised */
+        if (!s->stopped && !s->exc_event) s->idle->dirty = 1;                           /* the count ran out: not a part of the loop */
         if (s->halt || (rd(uc, UC_ARM_REG_PC) & ~1u) == STOP) return 0;
         if (s->exc_event == EV_SVC) exc_entry(uc, s, EXC_SVC, err);
         else if (s->exc_event) exc_return(uc, s, (uint32_t)s->exc_event, err);
@@ -427,3 +498,16 @@ int run_rtos(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err
     }
     return 0;
 }
+
+/* The loop of ArmSim._run_rtos, for at most `iters` turns so that Python gets
+ * to see a Ctrl-C. Returns 1 to be called again, 0 when finished. */
+int run_rtos(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err) {
+    idle_event(s->idle);          /* Python may have changed anything since */
+    s->run_end = max_insn;
+    s->running = 1;
+    int more = rtos_loop(uc, s, max_insn, iters, err);
+    s->running = 0;
+    return more;
+}
+
+#include "modbus_wire_native.h"
