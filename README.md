@@ -130,6 +130,8 @@ work in two phases:
    [`docs/82-firmware-lineage-and-changelog-plan.md`](docs/82-firmware-lineage-and-changelog-plan.md).
    The worst bugs that came in with updates, and what the log says about the vendor's releases and testing, are in
    [`docs/84-firmware-release-quality.md`](docs/84-firmware-release-quality.md).
+   How the 12000XP's DSP firmware is developed (size of changes, rewrites, tests) is in
+   [`docs/90-dsp-development-practices.md`](docs/90-dsp-development-practices.md).
    What changed in the 18kPV's fan logic at App 26, and why that didn't change IR 67, is in
    [`docs/83-18kpv-fan-logic.md`](docs/83-18kpv-fan-logic.md).
    When the 12000XP leaves the grid and takes it back, with both of its CPUs run on a simulated grid, is in
