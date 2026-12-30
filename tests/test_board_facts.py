@@ -4,7 +4,7 @@
 Each test calls the factory's own functions in tools/emu.py and watches the pins, so the claims in docs/wiring/ and docs/16
 can be run again: the clock chip on PB6/PB7, the buzzer on PC5, the fan signals, rapid shutdown (PD8, PD10), the direction
 pins of the RS-485 lines, what UART4 asks a meter or the arc board, the protection of the flash, writes to HR 5000-5017,
-and Q130 to Q132 of docs/31.
+and Q131 to Q133 of docs/31.
 Factory-only: they describe that image, and ours has no code for most of this.
 
 Run (from repo root):
@@ -273,7 +273,7 @@ def _pylon(charge, discharge):
     return b.get(0x2000c448 + 100, "H"), b.get(0x2000c448 + 108, "H")
 
 
-def test_q130_three_pylontech_packs():
+def test_q131_three_pylontech_packs():
     """The charge limit is 3 x the smallest pack's, as with two packs. The discharge limit isn't always."""
     assert _pylon((50, 60, 70), (90, 90, 90)) == (150, 270)
     assert _pylon((60, 60, 60), (90, 40, 90)) == (180, 120)     # the second is the smallest: right
@@ -316,7 +316,7 @@ def _powers(state, bat, pv, out):
 
 
 def test_powers_are_made_to_fit():
-    """Q131. Off grid, a battery or PV power that doesn't fit the load is replaced by one that does."""
+    """Q132. Off grid, a battery or PV power that doesn't fit the load is replaced by one that does."""
     assert _powers(0x40, 1200, 0, 1000) == (0, 1200)            # 1.05 to 1.4 times the load: kept
     assert _powers(0x40, 1000, 0, 1000) == (0, 1050)
     assert _powers(0x40, 2000, 0, 1000) == (0, 1400)
@@ -326,7 +326,7 @@ def test_powers_are_made_to_fit():
 
 
 def test_flash_protection_is_pc4_and_chip_erase():
-    """PC4 goes high before an erase and low after it. Q132: the erase of the whole chip sends an address after the command."""
+    """PC4 goes high before an erase and low after it. Q133: the erase of the whole chip sends an address after the command."""
     from unicorn import UC_HOOK_CODE
     for what, want in ((0, "20012345"), (2, "d8012345"), (3, "c7012345")):
         b, sent = Board(), []

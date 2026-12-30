@@ -1776,16 +1776,23 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** harmless, it only costs noise and a little power. On an 18kPV build of our firmware, work the speed out again on every pass.
 - **Status:** confirmed in emulation; no real-unit check.
 
-## Q130 — 12000XP: three Pylontech packs on RS485 can get a wrong discharge limit
+## Q130 — 12000XP: changing HR 91 from 50 to 60 can lower the high-voltage limit
+
+- **What:** the DSP (`CEAA-xx09`) adds up |grid V| over a ring at `0xB024`, 24 samples at 50 Hz, 20 at 60 Hz. The change clears the ring at once, but the length (`0xAEB8`) follows at the next zero crossing. If samples 20-23 are filled by then, they are never taken out of the sum again, and the unit leaves the grid at 250 V or more instead of 280 V, until a trip clears it.
+- **Expected:** clear the ring when the length changes.
+- **Evidence:** emulated: `test_factory_quirk_50_to_60Hz_lowers_the_voltage_limit` trips at 258 V, and holds it after the first trip. Writing HR 91 = 50, then 60 over Modbus with the grid connected left the old samples too. See [docs/85](85-12000xp-grid-switchover.md).
+- **Verdict:** a needless trip, no danger. Four normal power-ups in the emulator were not affected.
+
+## Q131 — 12000XP: three Pylontech packs on RS485 can get a wrong discharge limit
 
 - **What:** with three packs answering in the Pylontech ASCII protocol, the charge limit is three times the smallest pack's. The discharge limit isn't always: if the first pack has the
   smallest one, three times its *charge* limit is used; otherwise always three times the second pack's, also when the third pack's is smaller.
 - **Expected:** three times the smallest discharge limit, as with two packs.
-- **Evidence:** emulated on `ceaa-07xx`, `sub_0803b874`: [`test_board_facts.py`](../tests/test_board_facts.py), `test_q130_three_pylontech_packs`. With discharge limits 90, 90 and 40 the total is 270, not 120.
+- **Evidence:** emulated on `ceaa-07xx`, `sub_0803b874`: [`test_board_facts.py`](../tests/test_board_facts.py), `test_q131_three_pylontech_packs`. With discharge limits 90, 90 and 40 the total is 270, not 120.
 - **Verdict:** bug. It matters when the packs report different limits, for example when one is cold or nearly empty. The packs' own protection still applies.
 - **Status:** confirmed in emulation; no real-unit check.
 
-## Q131 — 12000XP: PV and battery power are made to fit the load
+## Q132 — 12000XP: PV and battery power are made to fit the load
 
 - **What:** every 20 ms the ARM smooths the DSP's powers (95 % old, 5 % new) and then compares sources and use. What doesn't fit is replaced by a computed value. Off grid:
 
@@ -1802,7 +1809,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** by design, to hide measurement errors. An efficiency calculated from these registers mostly shows the firmware's assumption.
 - **Status:** confirmed in emulation; no real-unit check.
 
-## Q132 — 12000XP: the erase of the whole flash chip sends an address
+## Q133 — 12000XP: the erase of the whole flash chip sends an address
 
 - **What:** `sub_0801c7b2` sends three address bytes after the chip-erase command `0xC7`, which takes none. It tests the command where it means the kind of erase. NOR chips normally
   ignore an erase command with extra bytes, so it would do nothing.

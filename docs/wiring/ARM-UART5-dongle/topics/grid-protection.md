@@ -1163,7 +1163,8 @@ The question was what the Modbus PDF's "main period" means on the 12000XP. The 1
 
 - The 12000XP DSP (`CEAA-xx09_vE_260113`, decompiled with Ghidra and the C28x module, [docs/56 §5 setup](../../../56-6000xp-dsp-ingest-vs-12000xp.md#ghidra-setup-used)) gets its settings only through those config blocks. So it cannot see HR 25-53.
 - It raises W018 (grid frequency out of range) from its own internal flag word (`0xAFA1` bits `0x400`/`0x800`, in `FUN_0009752b`), not from any Modbus-set limit. Of the 12000XP's ARM default values (1955, 2530, 4700, 5050, 2645, 2760, 5200), none appears as a compared limit in the DSP decompile. The only hit is one unrelated assignment, `0xAF31 = 5200`, so the default set isn't duplicated on the DSP as a constant table either.
-- How the DSP times its own grid trips (probably by `AC Input Range`, HR 146, which does reach block 0 `0x1a`) was not traced further.
+- ✅ The DSP uses fixed limits of its own, about 0.2 s after they are passed: 280 V, 90 or 170 V by `AC Input Range` (HR 146), and 55-65 Hz (40-55 Hz with HR 91 = 50).
+  See [docs/85](../../../85-12000xp-grid-switchover.md), run with both CPUs.
 
 **So on the 12000XP** the trip times and the other HR 25-53 points are **stored-only**: written, saved to flash and served back, with no effect on
 the ARM or the DSP. The unit's grid acceptance is decided elsewhere, which fits the off-grid inference in the [capture](#real-unit-capture-12000xp).
@@ -1365,6 +1366,11 @@ so the reuse is consistent.
 ## Test coverage
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
+
+### HR 91, HR 146 — the 12000XP DSP's own limits
+
+- [`test_dsp_grid_factory_only.py`](../../../../tests/test_dsp_grid_factory_only.py) trips and holds the factory pair on both sides of each limit;
+  [`test_dsp_capture_factory_only.py`](../../../../tests/test_dsp_capture_factory_only.py) compares its measurements with a field unit's.
 
 ### HR 23-24 — ConnectTime / ReconnectTime
 

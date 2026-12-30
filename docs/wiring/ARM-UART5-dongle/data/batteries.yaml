@@ -862,7 +862,7 @@
     IR 83: "reply 92, charge voltage in mV, × 0.01"
     IR 84: "reply 92, discharge voltage in mV, × 0.01"
     IR 81: "reply 92, charge current limit; a tenth of the 18kPV's for the same reply"
-    IR 82: "reply 92, discharge current limit; a tenth of the 18kPV's for the same reply; with 3 packs the total can be wrong (Q130 in docs/31)"
+    IR 82: "reply 92, discharge current limit; a tenth of the 18kPV's for the same reply; with 3 packs the total can be wrong (Q131 in docs/31)"
     IR 95 bits 0, 1, 4: "reply 92 status bits 7 / 6 / 5"
     IR 95 bit 6: "reply 44, discharge MOSFET reported off (docs/72)"
     IR 85-86: "reply 44, status bytes 1-4 in pairs (docs/72)"
