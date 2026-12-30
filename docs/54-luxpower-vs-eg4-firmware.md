@@ -240,7 +240,7 @@ describe `ceaa-05xx_com_vE_250325` as **monolithic**, with App vectors at
   `0x08002981`, the same SP as the 6000XP `ccaa-xx12xx` bootloader). It carries
   the literal `0x08005000` at `0x08000950` / `0x08000f2c`;
 - an **App at `0x08005000`**: vector table SP `0x2000ae70`, reset `0x0802efb9`
-  (the usual `ldr;blx`→`SystemInit`, `ldr;bx`→`__main` stub), with its own
+  (the usual `ldr;blx`→`SystemInit`, `ldr;bx`→`__iar_program_start` stub), with its own
   `0x08005000` VTOR literal at `0x08016128`.
 
 So the "05 → 07 moved to bootloader + App" headline is really "the 05 file

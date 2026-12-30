@@ -73,7 +73,7 @@ comes in four segments — a **bootloader + application** split, with `SNAM` /
 | Top signature | `0x0801FF00 .. 0x0801FFFF` | `SNAM` at the 128 KB boundary (`0x0801FFFC`) |
 
 The firmware is clearly the same EG4 vendor lineage as the com images: the reset
-stub is the familiar `ldr;blx`→SystemInit / `ldr;bx`→`__main` idiom, the
+stub is the familiar `ldr;blx`→SystemInit / `ldr;bx`→`__iar_program_start` idiom, the
 top-of-flash word is `SNAM` (matching the `SN__` family scheme — `SNEC` 12000XP /
 `SNCC` 6000XP), and the 4-char model code `CBAA` is embedded, as `ceaa` / `ccaa` /
 `FAAB` are on the others.

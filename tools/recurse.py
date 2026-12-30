@@ -2,7 +2,7 @@
 """
 Function mapper for the ARM 'com' firmware (EG4 18kPV-12LV, STM32F103).
 
-This firmware is Keil/armcc-built and calls functions mostly INDIRECTLY via
+This firmware is IAR-built and calls functions mostly INDIRECTLY via
 `ldr rX,[pc,#imm]; blx rX`, so pure call-following stops immediately. We instead
 discover functions three ways and merge them:
   (1) vector-table entries,

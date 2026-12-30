@@ -54,8 +54,8 @@ This matches **changelog #12** — *"Multi-firmware update process now requires
 only one system restart, regardless of how many updates are queued"* — i.e. a
 reworked in-application-programming / bootloader path.
 
-The reset stub itself is otherwise unchanged (same Keil-armcc idiom:
-`ldr;blx`→`SystemInit`, `ldr;bx`→`__main`), confirming it is still the same
+The reset stub itself is otherwise unchanged (same IAR idiom:
+`ldr;blx`→`SystemInit`, `ldr;bx`→`__iar_program_start`), confirming it is still the same
 codebase and toolchain, just re-partitioned and a year of features heavier.
 
 > **This is exactly the axis the variant descriptor already models.** The 05 vs

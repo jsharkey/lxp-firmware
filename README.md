@@ -112,7 +112,7 @@ work in two phases:
    Unicorn emulator runs *both* the factory image and ours against the **same**
    black-box tests (GPIO, relays, HMI, Modbus, the ARM↔DSP config push), so "ours
    agrees with the factory" is a passing test, not a hope. Output is
-   *functionally* equivalent, not byte-identical (they built with Keil armcc; we
+   *functionally* equivalent, not byte-identical (they built with IAR; we
    use GCC) — byte-matching is an explicit non-goal.
 2. **Then go beyond the factory.** Once parity holds, add the things an open
    firmware can do better — richer Home-Assistant telemetry, standard-Modbus

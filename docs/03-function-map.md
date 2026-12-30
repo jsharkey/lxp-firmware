@@ -26,7 +26,7 @@ Outputs (in `reference/`):
 
 ## How this firmware is built (affects RE technique)
 
-It is **Keil/armcc**, and almost every inter-function call is **indirect**:
+It is built with **IAR** ([docs/01](01-firmware-analysis.md)), and almost every inter-function call is **indirect**:
 
 ```
 ldr  rX, [pc, #imm]   ; load a function pointer from the literal pool

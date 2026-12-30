@@ -112,18 +112,28 @@ LQFP100). **To confirm the exact part (flash/RAM size, package), please supply
 the real part number — you are the maintainer and already know it.** The used
 image (238 KB) fits a 256 KB part but the `V`/`E` hint points to 512 KB.
 
-## Original build toolchain: Keil MDK (ARM Compiler / armcc) *(inferred, high confidence)*
+## Original build toolchain: IAR Embedded Workbench for Arm
 
-The C startup uses ARM-Compiler **scatter-loading** (`__scatterload`, the
-`nop.w; nop.w; bl __scatterload; … ; b.w .` idiom), not the GCC
-`_sdata/_edata/_sbss/_ebss` copy loop. This matters:
+An earlier version of this section said Keil. The start-up code shows it is IAR:
 
-- The original `.data`/`.bss` layout is driven by a **scatter file**, not a
-  GCC linker script.
-- Our reimplementation will use **`arm-none-eabi-gcc`** with our own linker
-  script. The result will be **functionally** equivalent, **not** byte-identical.
-  (Byte-identical would require reproducing armcc + its scatter file — possible
-  but not worth it for a project whose goal is contributable features.)
+- The code at reset is IAR's `__iar_program_start`, not Keil's `__main`.
+- It calls IAR's `__iar_data_init3`, which walks a table of position-independent
+  initialisers. The same routine is in the ARM images of the 6000XP, 12000XP,
+  18kPV, GridBOSS and XR60 and in the MPPT controller, in a few slightly
+  different builds, so they were not all made with the same IAR version.
+- In the 07-series image the initial values of `.data` are packed with IAR's LZ77
+  and unpacked by `__iar_lz77_init3`; `.bss` is cleared by `__iar_zero_init3`.
+
+The exact version and settings are not known. The battery firmware is another
+vendor's and is not covered by this (see [docs/20](20-battery-bms-firmware.md)).
+
+What it means here:
+
+- The original `.data`/`.bss` layout is driven by an IAR linker configuration,
+  not a GCC linker script.
+- Our reimplementation uses **`arm-none-eabi-gcc`** with our own linker script.
+  The result is **functionally** equivalent, **not** byte-identical, which is not
+  a goal of this project.
 
 ## Peripherals actually used
 

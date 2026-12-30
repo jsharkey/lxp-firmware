@@ -93,7 +93,7 @@ for idx,entry in enumerate(E):
 CURATED={
     0x0800231c:"SystemInit",        # textbook CMSIS-F1 clock bring-up
     0x080023ee:"SetSysClock",        # called by SystemInit (HSE+PLL->72MHz)
-    0x08002938:"__scatterload",      # Keil C-library startup
+    0x08002938:"__scatterload",      # C-library startup (IAR; see docs/01)
     0x08002980:"Reset_Handler",      # vector[1]
     0x08002990:"__main",             # entry reached from Reset
     0x080029a8:"Default_Handler",    # shared b.w . trap used by 58 vectors
