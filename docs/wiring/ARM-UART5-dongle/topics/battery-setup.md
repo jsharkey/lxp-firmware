@@ -99,6 +99,7 @@
 - **HR 149 can't be set to 0.** The manuals say to zero all three for a lithium pack in lead-acid mode, but only HR 150 and
   HR 151 take 0 ([Conflicts](#conflicts-hr-149-151)).
 - **Not served on the 18kPV.**
+- ⚠️ **12000XP: the DSP stops charging above 58.4 V**, so the default of 58.8 V isn't held ([docs/31 Q141](../../../31-factory-quirks.md)). The same goes for HR 99.
 - ⚠️ **12000XP and 6000XP: the HR 151 timer never ends equalization** ([docs/31 Q63](../../../31-factory-quirks.md)).
 
 ### HR 132-143 — BatCell params / under-frequency derate / 0.1 % power commands
@@ -1402,6 +1403,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### HR 99-102, 144 — lead-acid charge/discharge
 
+- **HR 99 above 58.4 V, 12000XP (factory):** [`test_dsp_grid_factory_only.py`](../../../../tests/test_dsp_grid_factory_only.py) `test_factory_quirk_no_lead_acid_charging_above_58_4V`: the DSP forbids charging (IR 14 bit 12).
 - **HR 102 in the DSP's fast loop, 12000XP on grid:** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py)
   `test_discharge_limit_holds_on_grid`: at 30 and 60 A the battery converter backs off above the limit; with DSP 0x05 it doesn't. **Factory images only.**
 - **HR 101 all the way to the DSP:** [`test_dsp_link_factory_only.py`](../../../../tests/test_dsp_link_factory_only.py) `test_setting_reaches_a_dsp_variable`, with the 12000XP factory ARM and DSP both running.

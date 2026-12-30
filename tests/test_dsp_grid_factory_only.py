@@ -190,6 +190,41 @@ def test_factory_quirk_50_to_60Hz_lowers_the_voltage_limit(k):
     assert leaves(k, 400) is None, "still trips at 258 V after the first trip"
 
 
+@scenario()
+def test_factory_quirk_no_lead_acid_charging_above_58_4V(k):
+    """HR 99 (charge voltage) takes up to 59.0 V, but the DSP forbids charging from 58.4 V on, whatever the target (docs/31 Q141).
+    Read from IR 14: bit 6 battery voltage high, bit 12 charging allowed."""
+    assert k.write(99, 590)
+    for volts, allowed in ((58.2, True), (58.6, False), (58.2, True)):
+        k.dsp.battery = volts
+        k.run(6000)
+        ir4, status = k.read(4, 4)[0], k.read(4, 14)[0]
+        assert abs(ir4 - volts * 10) <= 1, ir4
+        assert (bool(status >> 12 & 1), bool(status >> 6 & 1)) == (allowed, not allowed), "%.1f V: IR 14 = %#06x" % (volts, status)
+
+
+def warns_of_frequency(k):
+    """W018, IR 63 bit 2."""
+    return bool(k.read(4, 63)[0] & 4)
+
+
+@scenario()
+def test_frequency_warning_when_a_good_grid_drifts(k):
+    """The control for the next test: 60 Hz, then 50 Hz without a gap."""
+    k.dsp.hz = 50
+    assert k.until(lambda: warns_of_frequency(k), 5000, 100) is not None
+
+
+@scenario(L.off_grid)
+def test_factory_quirk_no_frequency_warning_for_a_source_wrong_from_the_start(k):
+    """A 50 Hz grid that appears after an outage, with 60 Hz set, is refused, but W018 never comes (docs/31 Q143)."""
+    k.dsp.grid, k.dsp.hz = 240, 50
+    assert k.until(lambda: warns_of_frequency(k) or k.dsp.bypass, 8000, 100) is None
+    r = k.reading()
+    assert abs(r["grid"] - 240) < 2 and abs(r["hz"] - 50) < 0.1, r                       # it does measure it
+    assert k.mode == "off grid", k.mode
+
+
 # Rapid shutdown (RSD): the button opens the contact at the ARM's PD8, high = not pressed.  The ARM waits about 0.2 s, warns W006 and tells
 # the DSP.  The model's DC bus is a fixed voltage, so that the unit also drains the bus isn't tested.
 def press(k, down=True):

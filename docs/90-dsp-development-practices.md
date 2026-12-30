@@ -89,8 +89,9 @@ Six changes were later reversed or replaced, which looks like tuning from experi
 | A service text command that doesn't start with the expected letter is waited for without end. `0x9dbff` | `03`-`06` | `07` | send a wrong letter | 📖 |
 | With PV stopped, PV1's current limit is cleared twice and PV2's never. `0x9e0c4` | `03`-`07` | `08` | stop PV, read both limits | 📖 |
 | The lower limit of the PV tracker overflows 16 bits above about 8 V. `0x96da4` | `03`-`07` | `08` | any normal PV voltage | ✅ |
-| With only the second AC leg present, its voltage is never used ([Q140](31-factory-quirks.md)). `0x9c178` | `03`-`09` | open | run it with each leg alone | 📖 |
+| With only the second AC leg present, its voltage is never used ([Q140](31-factory-quirks.md)). `0x9c178` | `03`-`09` | open | run it with each leg alone | ✅ |
 
+- **Four more open ones** turned up later: [Q141 to Q144](31-factory-quirks.md).
 - **All seven are plain logic.** Each needs a few input values and a PC, and no inverter.
 - **Six were already in our oldest version** and stayed for two to seven releases. Only the second is a regression that we can date.
 - **The last one was missed at close range.** `09` corrected the calculation for the first leg, in the line above the condition that can never be true, in both the grid and the generator copy. Neither a review nor a
