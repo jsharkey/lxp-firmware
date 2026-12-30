@@ -24,6 +24,7 @@ needed too, so the .elf is a second argument alongside the flat .bin:
 With no arguments the tests SKIP. Needs `pip install unicorn`; the .elf's symbols
 are read with `arm-none-eabi-nm`.
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.dirname(__file__))

@@ -17,6 +17,7 @@ proprietary factory image is absent. Needs `pip install unicorn`.
 
 (The pure-function host test is tests/test_settings_validate.c, run by `make test`.)
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

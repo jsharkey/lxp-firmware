@@ -23,6 +23,7 @@ flat .bin; a .hex is rejected, convert it first with `make factory`):
 The factory image is never committed (it is proprietary); with no image argument
 the tests SKIP. Needs `pip install unicorn`.
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.dirname(__file__))

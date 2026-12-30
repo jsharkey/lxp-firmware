@@ -73,6 +73,16 @@ $(BUILD):
 clean:
 	rm -rf $(BUILD)
 
+# The older harness is switched off (tests/old_harness.py): it calls single routines and reads RAM at addresses found with Ghidra.
+# Use test-regressions. This stops before anything is built or a report is overwritten.
+OLD_TESTS := test-sim test-sim-ours test-sim-factory test-window regsweep wrsem factory-coverage
+ifneq ($(LXP_OLD_TESTS),1)
+ifneq ($(filter $(OLD_TESTS),$(MAKECMDGOALS)),)
+$(error $(filter $(OLD_TESTS),$(MAKECMDGOALS)): switched off, the older harness. Run `make test-regressions` (AGENTS.md); LXP_OLD_TESTS=1 runs it anyway)
+endif
+endif
+export LXP_OLD_TESTS
+
 # Host-side unit tests (no hardware). Uses the system gcc, not the cross tool.
 HOSTCC ?= cc
 HOSTFLAGS := -std=c11 -Wall -Wextra -Iinclude

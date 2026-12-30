@@ -12,6 +12,7 @@ Run (from repo root):
     python3 tests/test_board_facts.py FACTORY.bin
 Or `make test-sim`. Skips cleanly without unicorn / a factory image.
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import contextlib
 import io
 import os

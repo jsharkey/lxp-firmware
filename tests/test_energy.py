@@ -15,6 +15,7 @@ Run (from repo root):
 Or `make test-sim`. Each half SKIPs cleanly when unicorn / a built firmware / the
 proprietary factory image is absent. Needs `pip install unicorn`.
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -13,6 +13,7 @@ Run (from repo root):
     python3 tests/test_dsp_rx.py --ours-bin B --ours-elf E
 Or `make test-sim`. (The pure-function host test is tests/test_dsp_rx.c.)
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

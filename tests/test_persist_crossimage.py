@@ -32,6 +32,7 @@ missing. Requires `pip install unicorn`.
 Usage: python3 tests/test_persist_crossimage.py [OURS.bin] [FACTORY.bin]
   defaults: build/firmware.bin  and  $LXP_FACTORY_BIN or reference/ceaa-07xx_vE_260214.bin
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 sys.path.insert(0, os.path.dirname(__file__))

@@ -90,28 +90,28 @@ The factory firmware binaries are **proprietary and must stay out of the tree.**
 
 ## Build & test before you push
 
-**By default, run `make test-regressions`** (about 45 s): factory bugs, each on
-the factory versions around it, with every processor running its own code
-([docs/87](docs/87-test-benches.md#regressions)). Put new regressions there.
-Run the larger suites below, and `make test-linked`, **only when you work on our
-own firmware** (`src/`, `include/`).
+**Run our pure Unicorn tests: `make test-regressions`** (about 45 s). They run
+whole firmware images, every processor on its own code, and look only from
+outside ([docs/87](docs/87-test-benches.md#regressions)). Put new regressions
+there, and write new tests in that style.
 
-For our firmware, run what's relevant to what you touched, and don't push red —
-**with one deliberate exception** (see below):
+**Don't run or extend the older harness.** `test-sim`, `test-window`, `regsweep`,
+`wrsem` and `factory-coverage` call single routines and read RAM at addresses
+found with Ghidra. They are switched off, in `make` and when a file is run by
+itself ([`tests/old_harness.py`](tests/old_harness.py)). Use `LXP_OLD_TESTS=1`
+only if you're asked to.
+
+`make test-linked` runs every pure Unicorn suite, about 2 minutes: for changes to
+the simulator (`tools/dsp_link*`, `bench.py`, `bms_sim*`, `parallel_link.py`). It
+runs the factory's firmware, not ours.
+
+Only when you work on our own firmware (`src/`, `include/`), also run these, and
+don't push red:
 
 ```bash
-make test        # host unit tests — always, if you touched src/ or include/
-make test-sim    # GPIO/HMI behaviour tests — if you touched GPIO/HMI/emulator
+make test        # host unit tests of our C code
 make             # 12000XP build; add VARIANT=18kpv / VARIANT=6000xp if touched
 ```
-
-- **Simulator tests may be committed red for *our* firmware** when they pass
-  **green against the factory image**. The harness runs both firmwares (see
-  `docs/19`), so a new `make test-sim` test that encodes proven factory
-  behaviour is a valid spec to land even before our side implements it — that's
-  the TDD target a later step makes green. Mark such a test clearly as a
-  known-red-for-ours spec and say so in the commit. This exception is **only**
-  for simulator tests; host `make test` and the builds must stay green.
 
 - `tools/` are **read-only RE scripts** — they read the images in `reference/`
   and emit analysis; they do not modify firmware. Keep them non-destructive.

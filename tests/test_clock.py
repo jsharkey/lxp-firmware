@@ -6,6 +6,7 @@
 
 The model of a build of ours is read from its vector table's address in the .elf next to it. A missing image is skipped.
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import concurrent.futures
 import os
 import re

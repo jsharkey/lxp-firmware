@@ -335,7 +335,8 @@ tests exercising each register (and flags the registers with no test yet), so th
 coverage gaps are visible register-by-register. The tests live in
 [`../../tests/`](../../../tests); run them with `make test` (host unit tests) and
 `make test-sim` / `make test-window` (the Unicorn black-box and focused
-time-window suites). The key entry points the sections point at:
+time-window suites). **The second kind, `make regsweep` and `make wrsem` are the older harness and switched off**
+([AGENTS.md](../../../AGENTS.md#build--test-before-you-push)); new tests go into `make test-regressions`. The key entry points the sections point at:
 
 - **`test_arm_sim.py`** — black-box dongle reads/writes over the emulated UART
   (CAN telemetry → input regs, time, charge current, AC-First → IR 126).

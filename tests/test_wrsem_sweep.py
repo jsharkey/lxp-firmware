@@ -13,6 +13,7 @@ the default suites.
     python3 tests/test_wrsem_sweep.py FACTORY.bin --ours-bin B --ours-elf E
     python3 tests/test_wrsem_sweep.py ... --dump        # print the verdict table
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

@@ -24,6 +24,7 @@ Both halves run under Unicorn: each SKIPS cleanly when unicorn, a built firmware
 (ours), or the proprietary never-committed factory image is absent. (Host-only,
 toolchain-free coverage of the pure function lives in tests/test_acfirst.c.)
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import os
 import sys
 

@@ -13,6 +13,7 @@ Run (from repo root):
 Or `make regsweep`. SKIPs cleanly without unicorn / a built firmware / the image.
 Slow: it seeds and warm-clones each image once (minutes).
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

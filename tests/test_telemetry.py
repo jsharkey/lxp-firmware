@@ -13,6 +13,7 @@ Or `make test-sim`. Each half SKIPs cleanly when unicorn / a built firmware / th
 proprietary factory image is absent. (The pure-function host test is
 tests/test_telemetry.c, run by `make test`.)
 """
+import old_harness  # noqa: F401 -- switched off, see there
 import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))

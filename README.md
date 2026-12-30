@@ -161,10 +161,9 @@ make                 # EG4 12000XP (monolithic image, vectors @0x08000000)
 make VARIANT=18kpv   # EG4 18kPV   (App over a bootloader, vectors @0x0800C800)
 make VARIANT=6000xp  # EG4 6000XP  (App over a bootloader, vectors @0x08005000)
 make test            # host-side unit tests (no hardware)
-make test-sim        # GPIO / HMI behaviour tests on the Unicorn harness
+make test-regressions # factory bugs, on whole factory images in Unicorn (docs/87); the older test-sim is switched off
 make hmi-sim         # graphic-HMI simulator for our build (FIRMWARE=App.hex for a vendor image)
 make factory-hmi     # the simulator on the factory image specifically (docs/28)
-make factory-coverage # how much of the factory binary our parity tests exercise (docs/42)
 ```
 
 `make hmi-sim` / `make factory-hmi` boot the firmware in the emulator and serve its
