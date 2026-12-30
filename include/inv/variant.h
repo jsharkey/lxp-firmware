@@ -12,9 +12,10 @@
  *   - EG4 18kPV    (image "..._FAAB-1Bxx_20240528_App.hex")
  *   - EG4 6000XP   (image "..._ccaa-xx15xx_260519.hex")
  *
- * Both run the SAME MCU (STM32F103 high-density, Cortex-M3), the SAME CMSIS-F1
- * SystemInit, and the SAME Keil-armcc scatter-loaded C runtime. They differ in a
- * small, enumerable set of ways: the flash/partition layout (monolithic image vs
+ * All run an STM32F1-COMPATIBLE MCU, but not the same one and not at the same
+ * speed (docs/01, "Chip and clock per model"), with the same CMSIS-F1 SystemInit
+ * and the same IAR C runtime. They differ in a small, enumerable set of ways:
+ * the clock tree, the flash/partition layout (monolithic image vs
  * bootloader + relocated "App"), the number of MPPTs (2 vs 3), whether the unit
  * is a grid-tie "hybrid", and the handful of features that implies.
  *
@@ -51,6 +52,20 @@ typedef enum {
 } inv_image_layout_t;
 
 /*
+ * Clock tree and the CAN bit timing that depends on it. The values are what the
+ * factory image leaves in the registers, so they fit the board's crystal, 16 MHz
+ * on every model. AHB = APB2 = SYSCLK and APB1 = SYSCLK / 2 throughout.
+ */
+typedef struct {
+    uint32_t sysclk_hz;
+    uint32_t cfgr_pll;          /* RCC_CFGR: PLL source, HSE/2 bit, multiplier  */
+    uint32_t cfgr2;             /* RCC_CFGR2: PLL2 and the two pre-dividers.
+                                   0 = the chip has no PLL2 and no such register */
+    uint32_t flash_latency;     /* FLASH_ACR wait states                        */
+    uint32_t can_btr;           /* CAN1_BTR for 500 kbit/s                      */
+} inv_clock_t;
+
+/*
  * A single product variant. Everything here is used to specialise behaviour
  * without #ifdefs: clock/VTOR bring-up, the Modbus register surface, the DSP
  * config push, and HMI gating all read these fields.
@@ -79,6 +94,8 @@ typedef struct {
     uint32_t vector_addr;       /* address the App's vector table lives at,
                                    and the value written to SCB->VTOR          */
     uint32_t sram_size;         /* SRAM size in bytes                          */
+
+    inv_clock_t clock;
 } inv_variant_t;
 
 /* Descriptor for a given model (always available; never NULL for a valid id). */

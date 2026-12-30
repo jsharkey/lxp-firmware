@@ -1,12 +1,13 @@
 /*
  * Minimal STM32F103xE register definitions — hand-written, dependency-free.
  *
- * Just enough to boot, set up the 72 MHz clock, drive GPIO and a USART. This
+ * Just enough to boot, set up the clock, drive GPIO and a USART. This
  * keeps the skeleton self-contained; contributors may later swap in full CMSIS
  * (ST device pack) or libopencm3 without changing the application layer.
  *
- * Device assumption (refine from the schematic): STM32F103VET6-class part,
- * 512 KB flash @ 0x08000000, 64 KB SRAM @ 0x20000000, 8 MHz HSE crystal.
+ * The chips are STM32F1-compatible, probably GD32F30x, with a 16 MHz crystal, and
+ * differ per model: docs/01, "Chip and clock per model". Flash @ 0x08000000, 64 KB
+ * SRAM @ 0x20000000. CFGR2 and PLL2 exist only on "connectivity line" chips (18kPV).
  */
 #ifndef STM32F103_H
 #define STM32F103_H
@@ -28,7 +29,7 @@ typedef struct {
     __IO uint32_t CR; __IO uint32_t CFGR; __IO uint32_t CIR;
     __IO uint32_t APB2RSTR; __IO uint32_t APB1RSTR; __IO uint32_t AHBENR;
     __IO uint32_t APB2ENR;  __IO uint32_t APB1ENR;  __IO uint32_t BDCR;
-    __IO uint32_t CSR;
+    __IO uint32_t CSR;      __IO uint32_t AHBRSTR; __IO uint32_t CFGR2;
 } RCC_TypeDef;
 #define RCC   ((RCC_TypeDef *)(AHBPERIPH_BASE + 0x1000UL))   /* 0x40021000 */
 
@@ -37,13 +38,14 @@ typedef struct {
 #define RCC_CR_HSERDY     (1UL << 17)
 #define RCC_CR_PLLON      (1UL << 24)
 #define RCC_CR_PLLRDY     (1UL << 25)
+#define RCC_CR_PLL2ON     (1UL << 26)
+#define RCC_CR_PLL2RDY    (1UL << 27)
 #define RCC_CFGR_SW_PLL   (2UL << 0)
 #define RCC_CFGR_SWS_PLL  (2UL << 2)
+#define RCC_CFGR_SWS      (3UL << 2)
 #define RCC_CFGR_HPRE_DIV1   (0UL << 4)
 #define RCC_CFGR_PPRE1_DIV2  (4UL << 8)
 #define RCC_CFGR_PPRE2_DIV1  (0UL << 11)
-#define RCC_CFGR_PLLSRC_HSE  (1UL << 16)
-#define RCC_CFGR_PLLMULL9    (7UL << 18)   /* x9 */
 #define RCC_APB2ENR_AFIOEN   (1UL << 0)
 #define RCC_APB2ENR_IOPAEN   (1UL << 2)
 #define RCC_APB2ENR_IOPBEN   (1UL << 3)
@@ -59,7 +61,6 @@ typedef struct {
 /* ---- FLASH access control ---- */
 typedef struct { __IO uint32_t ACR; } FLASH_TypeDef;
 #define FLASH ((FLASH_TypeDef *)(AHBPERIPH_BASE + 0x2000UL))  /* 0x40022000 */
-#define FLASH_ACR_LATENCY_2  (2UL << 0)
 #define FLASH_ACR_PRFTBE     (1UL << 4)
 
 /* ---- GPIO ---- */
@@ -106,7 +107,7 @@ typedef struct {
 #define SPI_CR1_CPHA    (1UL << 0)
 #define SPI_CR1_CPOL    (1UL << 1)
 #define SPI_CR1_MSTR    (1UL << 2)
-#define SPI_CR1_BR_DIV8 (2UL << 3)   /* fPCLK/8 */
+#define SPI_CR1_BR_DIV16 (3UL << 3)  /* fPCLK/16 */
 #define SPI_CR1_SPE     (1UL << 6)
 #define SPI_CR1_SSI     (1UL << 8)
 #define SPI_CR1_SSM     (1UL << 9)

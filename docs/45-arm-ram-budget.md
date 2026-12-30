@@ -14,7 +14,7 @@ ample SRAM for new features on our side.
 
 ## The part and the total
 
-The com MCU is an **STM32F103VE** (Cortex-M3, 100-pin "V", high-density "E"):
+The com MCU is **STM32F103VE**-compatible, probably a GD32F303 (docs/01; 100-pin "V", high-density "E"):
 **512 KB flash @ `0x08000000`, 64 KB SRAM @ `0x20000000`** (`0x20000000`–
 `0x2000FFFF`, 65536 B).
 

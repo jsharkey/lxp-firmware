@@ -12,8 +12,36 @@ static int g_fail = 0, g_run = 0;
 #define CHECK(c, m) do { g_run++; if (!(c)) { \
     printf("  FAIL: %s (%s:%d)\n", m, __FILE__, __LINE__); g_fail++; } } while (0)
 
+/* What a 16 MHz crystal gives with these RCC values. A multiplier code n stands for n + 2. */
+static double pll_hz(const inv_clock_t *c)
+{
+    double in = 16e6;
+    if (c->cfgr2) {
+        in = in / (((c->cfgr2 >> 4) & 15) + 1) * (((c->cfgr2 >> 8) & 15) + 2);
+        in /= (c->cfgr2 & 15) + 1;
+    } else if (c->cfgr_pll & (1u << 17)) {
+        in /= 2;
+    }
+    return in * (((c->cfgr_pll >> 18) & 15) + 2);
+}
+
 int main(void)
 {
+    for (int m = 0; m < INV_MODEL__COUNT; m++) {
+        const inv_clock_t *c = &inv_variant_by_model((inv_model_id_t)m)->clock;
+        double pclk1 = c->sysclk_hz / 2.0;
+        CHECK(pll_hz(c) == c->sysclk_hz,       "PLL setting gives the stated clock from 16 MHz");
+        CHECK(c->cfgr_pll & (1u << 16),        "PLL runs from the crystal");
+        double can = pclk1 / ((c->can_btr & 1023) + 1)
+                     / (1 + ((c->can_btr >> 16) & 15) + 1 + ((c->can_btr >> 20) & 7) + 1);
+        CHECK(can == 500000.0,                 "battery CAN is 500 kbit/s");
+        double baud = pclk1 / (uint32_t)(pclk1 / 19200);
+        CHECK(baud > 19150 && baud < 19250,    "DSP link is 19200 baud");
+    }
+    CHECK(inv_variant_by_model(INV_MODEL_12000XP)->clock.sysclk_hz == 120000000u, "12k at 120 MHz");
+    CHECK(inv_variant_by_model(INV_MODEL_18KPV)->clock.sysclk_hz == 72000000u,    "18k at 72 MHz (App 0x1B layout)");
+    CHECK(inv_variant_by_model(INV_MODEL_6000XP)->clock.sysclk_hz == 48000000u,   "6k at 48 MHz");
+
     const inv_variant_t *x12 = inv_variant_by_model(INV_MODEL_12000XP);
     const inv_variant_t *x18 = inv_variant_by_model(INV_MODEL_18KPV);
 

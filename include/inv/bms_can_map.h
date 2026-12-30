@@ -30,7 +30,7 @@
 
 #include <stdint.h>
 
-/* Bus parameters (baud PENDING — SBT decode; 500k is the universal default). */
+/* Bus parameters. 500k is what the factory ARM sets; the BMS side (SBT) is not decoded. */
 #define BMS_CAN_BAUD_EXPECTED   500000u
 
 /* ---- Battery -> inverter telemetry frames (TX master = battery) ---- */

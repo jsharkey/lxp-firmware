@@ -251,7 +251,7 @@ byte (`==1` / `==5` / `==6` branches).
   Captured in `include/inv/bms_can_map.h`.
 - [ ] ⬜ **Alarm/flag bit maps** (`0x359`/`0x35a`/`0x35c`) — positions partially
   recovered; finish the exact standard-bit assignment. **Done 2026-12:** [docs/72](72-battery-status-words.md) lists them for all battery images.
-- [ ] ⬜ **Bus baud rate** — decode the HC32 CAN `SBT` bit-timing. Expected 500 kbit/s.
+- [~] 🟡 **Bus baud rate** — 500 kbit/s from the inverter's side (docs/01, "Chip and clock per model"); the HC32 CAN `SBT` bit-timing isn't decoded.
 - [ ] ⬜ **Per-preset byte-order/table map** — which `Pnn` preset selects which
   builder path (and endianness).
 - [ ] ⬜ **Exact HC32 SKU** + bootloader (`0x0`–`0x20000`) layout.

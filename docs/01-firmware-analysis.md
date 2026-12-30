@@ -112,6 +112,46 @@ LQFP100). **To confirm the exact part (flash/RAM size, package), please supply
 the real part number — you are the maintainer and already know it.** The used
 image (238 KB) fits a 256 KB part but the `V`/`E` hint points to 512 KB.
 
+### Chip and clock per model
+
+The chip is not the same on every model, and neither is its speed. All values below
+are what the factory images write when booted in the emulator (`tests/test_clock.py`
+holds our builds to the same ones); every archived App of a model was checked.
+
+| model, App | SYSCLK | how, from the 16 MHz crystal | flash layout | M4-only instructions |
+|---|---|---|---|---|
+| 12000XP (`ceaa` 03-07) | **120 MHz** | / 2 x 15 | to 512 KB | yes, seen running |
+| 6000XP (`ccaa` 0A-15) | **48 MHz** | x 3 | to 256 KB | none |
+| 18kPV (`FAAB` 0D-1C) | **72 MHz** | PLL2: / 4 x 8, then / 4 x 9 | App at `0x0800C800`, to 256 KB | none |
+| 18kPV (`FAAB` 1E-2A) | **120 MHz** | PLL2: / 4 x 10, then / 2 x 6 | App at `0x08010000`, to 512 KB | yes, seen running |
+| GridBOSS (`IAAB` 11-16) | **120 MHz** | PLL2: as above | to 256 KB | none |
+| XR60 (`FCAA` 06-08) | **120 MHz** | PLL2: as above | to 512 KB | yes |
+
+- ✅ **16 MHz crystal.** No register says so directly, but only 16 MHz makes the rest
+  come out right on every model: a 1 ms tick, 19200 baud to the DSP, and exactly
+  500 kbit/s on the battery CAN. 8 MHz would halve them all.
+- ✅ **Two kinds of chip.** PLL2 and `RCC_CFGR2` exist only on the "connectivity line"
+  (STM32F105/107 and compatibles). The 18kPV, GridBOSS and XR60 use them, the 12000XP
+  and 6000XP don't.
+- 🟡 **12000XP: probably a GD32F303 with 512 KB.** It runs M4 code at 120 MHz, that
+  series' top speed. ST's STM32F103 is an M3 and stops at 72 MHz.
+- 🟡 **18kPV: probably a GD32F305 or F307 with 512 KB**, for the same reasons. Older Apps
+  were built for a plain M3 at 72 MHz, but the update across `1E`
+  ([docs/82](82-firmware-lineage-and-changelog-plan.md)) puts the 120 MHz M4 build into
+  the same units, so their chip must be able to run it.
+- ⬜ **6000XP: open.** At 48 MHz and without M4 code, an ST or a GD32 part would do. The
+  vendor ships a sister product's App in two builds, "GD" and "ST"; the 6000XP's
+  clock setup is the same as in the GD one.
+- The "Para375" and "Para075" in 18kPV file names are about the **DSP**, not this chip.
+
+Nobody has read a chip's marking yet; a photo of the board would settle the part numbers
+and the crystal.
+
+**Our builds** used to assume an 8 MHz crystal and 72 MHz everywhere. On a 12000XP that
+would have run the chip at 144 MHz and every serial port at twice its speed. The clock is
+now part of each model's descriptor (`inv_clock_t`). `VARIANT=18kpv` uses the 72 MHz
+setup, which belongs to the `0x0800C800` layout it is linked for.
+
 ## Original build toolchain: IAR Embedded Workbench for Arm
 
 An earlier version of this section said Keil. The start-up code shows it is IAR:

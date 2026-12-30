@@ -194,7 +194,7 @@ rating scale for 18kPV is in
 | Modbus register serve | per-register switch getters `sub_0801deec` (IR) / `sub_0801d48c` (HR) | **whole-bank serializers** `sub_0803c170` (IR, ~186 regs) / `sub_0803ab14` (HR, ~246 regs) into `0x20005d58`; the func-04/03 handlers `sub_0801c5a8` / `sub_0801c320` copy the window out | `sub_0801bf78` dispatches 3/4/6/0x10 |
 | HR write | — | one big switch `sub_0801c704`; a register with no case → **exception reply** (`0x20009a7d` = 1 → 17-byte reply); some cases are accept-and-ignore (shared exit `0x08020a3e`) | emulated writes, §5 |
 | PV power | ARM-computed V·I into `0x2000d10c/10` | **received**: unpacked as BE u32 from a telemetry RX frame (`sub_08021b9c`, RX buffer `0x2000952c`, right after Vpv1) into `0x20009860/64/68`, then copied to `0x20009890/94/98` by `sub_08011850`. *Which link carries that frame is not yet traced.* | |
-| clock init | HSE + PLL | additionally enables **PLL2** (waits `RCC_CR` bit 27). That's a connectivity-line / GD32F30x feature | `sub_0802af0e` |
+| clock init | HSE + PLL | additionally enables **PLL2** (waits `RCC_CR` bit 27). That's a connectivity-line feature: another chip than in the 12000XP (docs/01, "Chip and clock per model") | `sub_0802af0e` |
 | ADC | unused | **ADC1 calibrated at boot** | `sub_080157ec` |
 | model → rated power | — | top 3 bits of HR 0 (`0x200088ec`) pick rated power 5.0/7.6/8.0/11.4/10.0/9.6/12.0/7.0 kW (codes 0-7); the settings sanitizer `sub_08017d54` derives rated power and the power-setting caps from it. The 18kPV (12000 W) is code 6 | emulated per code; `tools/trace18k.py --model` |
 | App base | `0x08005000` | `0x0800C800` | vectors |

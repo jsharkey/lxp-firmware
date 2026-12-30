@@ -36,7 +36,7 @@ the four buttons press the real front-panel key GPIOs. Try it yourself with
 An EG4 all-in-one inverter contains **several processors**, and the vendor ships
 separate firmware for each role (`com` / `dsp` / `mppt`):
 
-- an ARM **"com" MCU** (STM32F103VE-class) — comms, HMI, supervisor, relays — **this is what we reimplement**;
+- an ARM **"com" MCU** (STM32F1-compatible, probably GD32F30x) — comms, HMI, supervisor, relays — **this is what we reimplement**;
 - a TI C2000 **control DSP** — the real-time power electronics (measures PV/grid, runs the inverter FSM);
 - a **redundant / "safety" CPU** that cross-checks the DSP and gates the inverter;
 - a dedicated **`mppt` power-stage controller** (a smaller STM32G0-class part).
@@ -163,7 +163,7 @@ graphic LCD plus the four front-panel keys at `http://localhost:8090/`
 `pip install unicorn` (+ `numpy`, `pillow` for the HMI app). Building needs
 `gcc-arm-none-eabi`; host tests need a host `cc`.
 
-Today the firmware boots, runs the 72 MHz clock init and a 1 ms SysTick, drives
+Today the firmware boots, runs its model's clock init and a 1 ms SysTick, drives
 the graphic HMI, and services a Modbus-RTU slave against a shared register model —
 the foundation the remaining subsystems grow into, **not yet a functional
 replacement**. Flashing helpers (ST-Link / OpenOCD) are commented in the

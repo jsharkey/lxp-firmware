@@ -22,8 +22,10 @@ transfer relay on PA12. Both ends proven (`BATT_IN280-Z03T13.bin` analyzed).
 ## Physical
 
 - **Classic CAN** via a transceiver (not RS-485).
-- **Bit-rate: ~500 kbit/s, unconfirmed** — the BMS's HC32 `SBT` bit-timing is
-  not yet decoded; `BMS_CAN_BAUD_EXPECTED 500000u` is provisional.
+- **Bit-rate: 500 kbit/s** ✔ on the ARM side: `CAN1_BTR` is `0x120013` on the 12000XP,
+  `0x120007` on the 6000XP, and `0x12000b` on the 18kPV up to App 0x1C (`0x120013` from 0x1E). Each is 500 kbit/s at
+  that model's clock ([`docs/01`](../01-firmware-analysis.md), "Chip and clock per model"),
+  sampled at 4 of 6 quanta. The BMS's own HC32 `SBT` bit-timing is not yet decoded.
 
 ## Framing
 

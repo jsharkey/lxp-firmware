@@ -22,7 +22,7 @@ the IO-map substance that the wiring docs reference.
 
 ## MCU and method
 
-- **STM32F103VE**, Cortex-M3, 100-pin, 512 KB flash @ `0x08000000`, RAM
+- **STM32F103VE**-compatible, probably a GD32F303 (docs/01), 100-pin, 512 KB flash @ `0x08000000`, RAM
   `0x20000000`. Only GPIO ports **A–E** are configured (no F/G) — consistent with
   the 100-pin package and `ldscripts/stm32f103ve.ld`.
 - The firmware drives IO through the **ST StdPeriph library**. The four helpers

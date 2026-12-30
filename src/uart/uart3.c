@@ -33,7 +33,7 @@ void uart3_init(uint32_t baud)
     /* PB10 = TX (AF push-pull 50 MHz = 0xB), PB11 = RX (floating input = 0x4) */
     GPIOB->CRH = (GPIOB->CRH & ~0x0000FF00U) | 0x00004B00U;
 
-    /* APB1 = SYSCLK/2 = 36 MHz */
+    /* APB1 = SYSCLK/2 */
     USART3->BRR = (SystemCoreClock / 2U) / baud;
     USART3->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE;
 

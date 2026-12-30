@@ -203,6 +203,8 @@ SIM_FAC_COMMON  = LXP_MODBUS_PORT=dsp python3 tests/test_arm_sim.py $(FACTORY_BI
 SIM_FAC_ONLY    = python3 tests/test_arm_sim_factory_only.py $(FACTORY_BIN)
 # Cross-image: settings persisted by one firmware are read by the other (needs both).
 SIM_CROSS       = python3 tests/test_persist_crossimage.py $(BUILD)/$(TARGET).bin $(FACTORY_BIN)
+# Clock, baud and CAN divider registers per model: our build and the factory images that are here.
+SIM_CLOCK       = python3 tests/test_clock.py
 # ARM->DSP config-push live capture: writes a holding reg over the dongle, then
 # captures which config-frame byte moves. Same spec for ours + factory (the
 # factory half self-skips when no image is present).
@@ -263,7 +265,7 @@ factory-coverage: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(FACTORY_BIN)
 # never hides the blocks after it. Each file @-prints its own banner header,
 # which stays the sole block delimiter (the recipes are @-silent).
 test-sim-ours: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf
-	@rc=0; $(SIM_OURS_COMMON) || rc=1; $(SIM_OURS_SELF) || rc=1; $(SIM_PUSH) || rc=1; $(SIM_ENERGY) || rc=1; $(SIM_WRSEM) || rc=1; $(SIM_TELEM) || rc=1; $(SIM_DSPRX) || rc=1; $(SIM_CANTX) || rc=1; $(SIM_DGATE) || rc=1; $(SIM_ACXFER) || rc=1; $(SIM_RLYDEB) || rc=1; $(SIM_GCHG) || rc=1; exit $$rc
+	@rc=0; $(SIM_OURS_COMMON) || rc=1; $(SIM_CLOCK) || rc=1; $(SIM_OURS_SELF) || rc=1; $(SIM_PUSH) || rc=1; $(SIM_ENERGY) || rc=1; $(SIM_WRSEM) || rc=1; $(SIM_TELEM) || rc=1; $(SIM_DSPRX) || rc=1; $(SIM_CANTX) || rc=1; $(SIM_DGATE) || rc=1; $(SIM_ACXFER) || rc=1; $(SIM_RLYDEB) || rc=1; $(SIM_GCHG) || rc=1; exit $$rc
 
 test-sim-factory: $(FACTORY_BIN)
 	@rc=0; $(SIM_FAC_COMMON) || rc=1; $(SIM_FAC_ONLY) || rc=1; exit $$rc
@@ -287,6 +289,7 @@ factory-hmi: $(FACTORY_BIN)
 test-sim: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(FACTORY_BIN))
 	@rc=0; \
 	$(SIM_OURS_COMMON) || rc=1; \
+	$(SIM_CLOCK) || rc=1; \
 	$(SIM_OURS_SELF) || rc=1; \
 	$(SIM_PUSH) || rc=1; \
 	$(SIM_ENERGY) || rc=1; \

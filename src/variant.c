@@ -48,6 +48,9 @@ static const inv_variant_t k_variants[INV_MODEL__COUNT] = {
         .bootloader_size = 0U,
         .vector_addr     = 0x08000000UL,
         .sram_size       = 64U * 1024U,
+        /* 16 MHz / 2 * 15 */
+        .clock = { .sysclk_hz = 120000000UL, .cfgr_pll = 0x370000UL, .cfgr2 = 0,
+                   .flash_latency = 2, .can_btr = 0x00120013UL },
     },
     [INV_MODEL_18KPV] = {
         .id          = INV_MODEL_18KPV,
@@ -69,12 +72,17 @@ static const inv_variant_t k_variants[INV_MODEL__COUNT] = {
         .bootloader_size = 0xC800UL,     /* 0x08000000..0x0800C7FF reserved   */
         .vector_addr     = 0x0800C800UL,
         .sram_size       = 64U * 1024U,
+        /* 16 MHz / 4 * 8 = PLL2 at 32 MHz; / 4 * 9. This is App 0x0D to 0x1C, whose
+         * layout this build has. App 0x1E and later start at 0x08010000 and run the
+         * same units at 120 MHz: cfgr_pll 0x110000, cfgr2 0x10831, can_btr 0x120013. */
+        .clock = { .sysclk_hz = 72000000UL, .cfgr_pll = 0x1D0000UL, .cfgr2 = 0x00010633UL,
+                   .flash_latency = 2, .can_btr = 0x0012000BUL },
     },
     [INV_MODEL_6000XP] = {
         /*
          * EG4 6000XP (model code "ccaa", image signature "SNCC"), from
-         * "..._ccaa-xx15xx_260519.hex". Direct reads: same STM32F103 (RCC
-         * @0x40021000, FLASH_ACR @0x40022000), same Keil reset stub, and the
+         * "..._ccaa-xx15xx_260519.hex". Direct reads: STM32F1-compatible (RCC
+         * @0x40021000, FLASH_ACR @0x40022000), IAR start-up code, and the
          * same bootloader+App layout as the 12000XP 07-series — vectors
          * relocated to 0x08005000 above a 20 KB bootloader (0x08000000..
          * 0x08004FFF all 0xFF), SystemInit writes SCB->VTOR=0x08005000, App
@@ -107,6 +115,9 @@ static const inv_variant_t k_variants[INV_MODEL__COUNT] = {
         .bootloader_size = 0x5000UL,     /* 0x08000000..0x08004FFF reserved   */
         .vector_addr     = 0x08005000UL,
         .sram_size       = 64U * 1024U,  /* confirm part number              */
+        /* 16 MHz * 3 */
+        .clock = { .sysclk_hz = 48000000UL, .cfgr_pll = 0x050000UL, .cfgr2 = 0,
+                   .flash_latency = 1, .can_btr = 0x00120007UL },
     },
 };
 

@@ -6,16 +6,13 @@
  * CAN1 is remapped to PB8(RX)/PB9(TX): the default PA11/PA12 pins clash with the
  * AC transfer relay on PA12 (docs/16/18), so the battery bus lives on PB8/PB9.
  *
- * NOTE(baud): docs/20 has the pack's bit timing as PENDING (expected 500 kbit/s).
- * The BTR below is a provisional 500 kbit/s @ 36 MHz PCLK1; confirm from the SBT
- * decode. Bus timing does not affect the host/sim harness.
+ * 500 kbit/s, as the factory sets it. The divider depends on the model's clock, so
+ * the register value comes with it (inv_clock_t). Bus timing does not affect the
+ * host/sim harness.
  */
 #include "stm32f103.h"
 #include "inv/bms_can.h"
-
-/* 500 kbit/s @ 36 MHz PCLK1: BRP=8, TS1=7tq, TS2=1tq, SJW=1tq -> 9 tq/bit, /8.
- * BTR fields hold (value-1): SJW[25:24], TS2[22:20], TS1[19:16], BRP[9:0]. */
-#define CAN_BTR_500K  ((0U << 24) | (0U << 20) | (6U << 16) | (8U - 1U))
+#include "inv/variant.h"
 
 /* Bound every hardware-ack wait so a sim that does not model the bxCAN init
  * handshake (MSR never changes) still proceeds instead of spinning forever. */
@@ -45,7 +42,7 @@ void can_port_init(void)
     CAN1->MCR |= CAN_MCR_INRQ;
     wait_bit(&CAN1->MSR, CAN_MSR_INAK, 1);
 
-    CAN1->BTR = CAN_BTR_500K;              /* normal mode, provisional 500k */
+    CAN1->BTR = inv_variant()->clock.can_btr;   /* normal mode */
 
     /* one accept-all filter bank -> FIFO 0 (32-bit mask mode, mask = 0) */
     CAN1->FMR  |= CAN_FMR_FINIT;

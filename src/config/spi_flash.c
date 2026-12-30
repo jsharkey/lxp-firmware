@@ -59,7 +59,8 @@ void spi_flash_init(void)
      * (MISO); PA7 = AF PP (MOSI). Low nibble-per-pin in CRL, bits [31:16]. */
     GPIOA->CRL = (GPIOA->CRL & ~0xFFFF0000u) | 0xB4B30000u;
     CS_HIGH();
-    SPI1->CR1 = SPI_CR1_MSTR | SPI_CR1_SSM | SPI_CR1_SSI | SPI_CR1_BR_DIV8;
+    /* APB2 is 48 to 120 MHz by model: 3 to 7.5 MHz here. The factory uses 0.75 to 3.75 MHz. */
+    SPI1->CR1 = SPI_CR1_MSTR | SPI_CR1_SSM | SPI_CR1_SSI | SPI_CR1_BR_DIV16;
     SPI1->CR1 |= SPI_CR1_SPE;
 }
 

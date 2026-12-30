@@ -67,9 +67,8 @@ there's a reason to change it.
 
 ## Not yet decoded / TODO
 
-- **CAN bit timing / baud.** `src/can/can_port.c` assumes **500 kbit/s** —
-  `docs/20` lists the bus baud as TBC and the factory `CAN_BTR` (in
-  `sub_08022660`) was not decoded. Confirm against hardware.
+- ~~CAN bit timing / baud.~~ Decoded: the factory sets 500 kbit/s, and so do we
+  (docs/01, "Chip and clock per model"). Not tried on hardware.
 - **RS-485 DE/RE pin** for USART3 — provide `uart3_set_de()` in a board file once
   the pin is known (`docs/16`).
 - **Full battery-frame decode** — `bms_can.c` decodes the core IDs; the rest are

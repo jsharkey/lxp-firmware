@@ -28,7 +28,7 @@ void uart2_init(uint32_t baud)
      * Pins 2,3 occupy CRL nibbles [11:8] and [15:12]. */
     GPIOA->CRL = (GPIOA->CRL & ~0x0000FF00U) | 0x00004B00U;
 
-    /* APB1 = SYSCLK/2 = 36 MHz */
+    /* APB1 = SYSCLK/2 */
     USART2->BRR = (SystemCoreClock / 2U) / baud;
     USART2->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE;
 

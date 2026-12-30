@@ -42,7 +42,7 @@ is noted when only one side is proven) · **~** strong inference · **?** open.
 | [ARM-USART3](ARM-USART3-DSP/README.md) | USART3 `0x40004800` | PB10/PB11 | **dongle** (inferred; earlier read as the control DSP) | 19200 8N1 | EG4 Modbus (LE + 10-byte SN) + `0x21/22/23` update | dongle = master, ARM = slave | ✔ ARM side / ~ peer |
 | [ARM-USART2](ARM-USART2-safety.md) | USART2 `0x40004400` | PA2/PA3 (DE PC2) | **redundant/safety CPU** | RS-485, 19200, **RX-only** | EG4 type-1 (BE, CRC-16) | safety CPU→ARM | ✔ |
 | [ARM-UART5](ARM-UART5-dongle/README.md) | UART5 `0x40005000` | PC12/PD2 (DE PA15) | **battery BMS** over RS-485 (earlier read as the dongle) | RS-485, 9600 or 115200 by battery brand | per brand, incl. Pylontech `0x7E` ASCII | ARM = master | ✔ ARM side (static) |
-| [ARM-CAN1](ARM-CAN1-BMS.md) | CAN1 `0x40006400` | PB8/PB9 (remap) | **battery BMS** (HC32F460) | CAN, ~500 kbit/s *(unconfirmed)* | classic 11-bit, SMA/Pylontech family | BMS→ARM `0x3xx`; ARM→BMS `0x30x/0x400` | ✔ pins / ~ baud |
+| [ARM-CAN1](ARM-CAN1-BMS.md) | CAN1 `0x40006400` | PB8/PB9 (remap) | **battery BMS** (HC32F460) | CAN, 500 kbit/s | classic 11-bit, SMA/Pylontech family | BMS→ARM `0x3xx`; ARM→BMS `0x30x/0x400` | ✔ pins / ~ baud |
 | [ARM-SPI1](ARM-SPI1-flash.md) | SPI1 | PA5/PA6/PA7, CS PA4 | **config NOR flash** | SPI master | SPI NOR cmds; 6-slot journaled store | ARM ↔ flash (read+write) | ✔ (ARM) |
 | [ARM-LCD](ARM-LCD-panel.md) | GPIO (GPIOB) | PB12/13/14/15 | **graphic LCD** panel | bit-banged 4-wire serial | MIPI-DCS, 240×160 1bpp | ARM→panel | ✔ |
 | [ARM-UART4](ARM-UART4-open.md) | UART4 `0x40004c00` | PC10/PC11 (DE PA15) | *meter? (open)* | RS-485, 2400 | *(EG4 family, presumed)* | open | ? |
@@ -114,7 +114,7 @@ table cell even where a correction note follows.
 ## Still open
 
 - USART1 and UART4 peer identities (and whether USART1 is ever brought up).
-- CAN1 bit-rate (decode the BMS's HC32 `SBT`; expected 500 kbit/s).
+- CAN1 bit-rate on the BMS side (HC32 `SBT`). The ARM side is 500 kbit/s.
 - The literal copper pin-pairing ARM-USART3 ↔ DSP-SCI-B (schematic-level).
 - The safety CPU's part number, and whether its SCI-C peer and the USART2 peer
   are physically the same MCU (role-level inferred, not firmware-provable).

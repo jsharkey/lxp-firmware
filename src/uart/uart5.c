@@ -52,7 +52,7 @@ void uart5_init(uint32_t baud)
     /* PD2  = UART5_RX (floating input = 0x4) */
     GPIOD->CRL = (GPIOD->CRL & ~0x00000F00U) | 0x00000400U;
 
-    /* APB1 = SYSCLK/2 = 36 MHz */
+    /* APB1 = SYSCLK/2 */
     UART5->BRR = (SystemCoreClock / 2U) / baud;
     UART5->CR1 = USART_CR1_UE | USART_CR1_TE | USART_CR1_RE | USART_CR1_RXNEIE;
 

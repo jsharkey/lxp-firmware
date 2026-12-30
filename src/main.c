@@ -1,7 +1,7 @@
 /*
  * Skeleton application entry for the open EG4 12000XP com-MCU firmware.
  *
- * Boots, runs the 72 MHz clock init, starts a 1 ms SysTick, and services the
+ * Boots, runs the clock init, starts a 1 ms SysTick, and services the
  * Modbus-RTU slave against a shared runtime model. The remaining subsystems
  * (HMI, settings store, fault/state machine, DSP link) build out from here.
  */
