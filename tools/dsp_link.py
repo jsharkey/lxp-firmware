@@ -9,7 +9,7 @@ a battery and an output that the DSP measures and switches.
     python3 tools/dsp_link.py battery [SECONDS]       # on grid with BATTERIES=2 EG4 batteries' own firmware (bench.py): frames each way, registers
 
 Images: the DSP's CEAA-xx09 (tools/dsp_hex2bin.py) and the ARM's ceaa-07xx, both proprietary. DSP_IMAGE and ARM_IMAGE name the
-flat files, which can be of other versions (docs/87); the defaults are in reference/, made with
+files, flat or the vendor's .hex, which can be of other versions (docs/87); the defaults are in reference/, made with
     python3 tools/dsp_hex2bin.py CEAA-xx09_vE_260113.hex reference/CEAA-xx09_vE_260113.bin        and        make factory
 Needs Unicorn with the C28x core (tools/dsp_unicorn/README.md, which also has the limits).
 
@@ -68,16 +68,30 @@ FRAME = 0x3C                                    # bytes, with the CRC (high byte
 DSP_RXBUF = 0xAD00                              # the DSP's copy of the ARM's frame, one byte per word; in KNOWN_DSP
 
 
-def available():
+def available(arm=ARM_IMAGE, dsp=DSP_IMAGE):
     """Why this can't run here, or None."""
     try:
         import unicorn.c28x_const                                                       # noqa: F401
     except ImportError:
         return "needs Unicorn with the C28x core (tools/dsp_unicorn)"
-    for p in (DSP_IMAGE, ARM_IMAGE):
+    for p in (dsp, arm):
         if not os.path.exists(p):
             return "no image " + p
     return None
+
+
+def dsp_flash(path):
+    """The DSP's flash from word 0x80000 on, from a flat file or the vendor's .hex."""
+    from arm_sim import is_intel_hex
+    if not is_intel_hex(path):
+        with open(path, "rb") as h:
+            return h.read()
+    from dsp_hex2bin import convert
+    for byte_addressed in (False, True):                                                # CEAA-xx09 counts words, older ones bytes
+        words, _ = convert(path, FLASH, byte_addressed)
+        if words and words[0] != 0xFFFF:                                                # the reset code, blank if converted the wrong way
+            return struct.pack("<%dH" % len(words), *words)
+    raise ValueError("not a 12000XP DSP image: %s" % path)
 
 
 _QUEUE = 8192
@@ -88,7 +102,7 @@ class _Object(ctypes.Structure):                # object_t: a CAN message object
 
 
 class _State(ctypes.Structure):                 # dsp_t in dsp_link_native.c
-    _fields_ = ([(n, ctypes.c_double) for n in "grid hz battery bus ntc1 ntc2 angle out1 out2".split()]
+    _fields_ = ([(n, ctypes.c_double) for n in "grid hz battery bus ntc1 ntc2 angle out1 out2 current".split()]
                 + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles budget".split()]
                 + [(n, ctypes.c_int32) for n in "tick power xtal sending wait have byte tx_irq rx_irq edge rx_first rx_n tx_n".split()]
                 + [("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE)]
@@ -132,7 +146,8 @@ class Dsp:
     the ones it sent are in `tx` as (ms, byte).
 
     Inputs, free to change while it runs: grid (V rms, L1 to L2), hz, battery (V), bus (V), ntc1 and ntc2 (ADC counts of the heatsink
-    sensors, 1500 = 66.7 C, 2500 = 34.0 C). `power=False` leaves the ADC and captures out: the fast loop never runs."""
+    sensors, 1500 = 66.7 C, 2500 = 34.0 C), current (A from the battery, negative = charging; only what the sensor says, nothing follows from
+    it). `power=False` leaves the ADC and captures out: the fast loop never runs."""
     REGS = ("ST0 ST1 ACC P XT XAR0 XAR1 XAR2 XAR3 XAR4 XAR5 XAR6 XAR7 SP DP PC RPC IER RB STF R0H R1H R2H R3H R4H R5H R6H R7H VECBASE "
             "PIEVECT IFR").split()
     FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
@@ -145,8 +160,7 @@ class Dsp:
         self.state = _State(grid=240, hz=60, battery=52, bus=400, ntc1=1500, ntc2=1500, tick=tick, power=power, mem=ctypes.addressof(self.mem))
         u = self.uc = Uc(UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN)
         u.ctl_set_tcg_buffer_size(64 << 20)                                             # twice as fast (arm_sim.py: _build)
-        with open(image, "rb") as h:
-            flash = h.read()
+        flash = dsp_flash(image)
         ctypes.memmove(ctypes.addressof(self.mem) + 2 * FLASH, flash, min(len(flash), 2 * (WORDS - FLASH)))
         for a in APP_MARKS:
             self.w(a, 0xAA)
@@ -203,6 +217,11 @@ class Dsp:
         """The output has a source: the grid through the relays, or the bridge."""
         return self.bypass or self.switching
 
+    @property
+    def boost(self):
+        """How hard the battery converter drives current out of the battery: 0 not at all, 1 fully."""
+        return 0 if self.r(0x4449) & 15 else 1 - min(self.r(0x446B) / self.r(0x4463), 1)
+
     # ---- running
     def send(self, data):
         s = self.state
@@ -243,14 +262,16 @@ class Link:
     bms: that many EG4 batteries, each with its own firmware (bms_sim.py: Stack), as `stack`. Their DIP switches say 1, 2 ... The first is `bms`,
     on the ARM's CAN1; `can` = False unplugs that cable. protocol: the CAN protocol set on the batteries. The measuring boards read dsp.battery,
     so that is still the one place to set the voltage; use bms.board.set() for everything else, and for single cells of the first pack, which
-    sets dsp.battery too."""
+    sets dsp.battery too.
+
+    arm, dsp: the firmware files."""
     can = True
 
-    def __init__(self, to_dsp=True, to_arm=True, power=True, boot=500, bms=0, protocol=0):
+    def __init__(self, to_dsp=True, to_arm=True, power=True, boot=500, bms=0, protocol=0, arm=ARM_IMAGE, dsp=DSP_IMAGE):
         import modbus_wire
-        self.mw = modbus_wire
-        self.arm = modbus_wire.Wire("12000xp", ticks=boot, path=ARM_IMAGE, can=bool(bms))
-        self.dsp, self.to_dsp, self.to_arm = Dsp(power=power), to_dsp, to_arm
+        self.mw, self.images = modbus_wire, (arm, dsp)
+        self.arm = modbus_wire.Wire("12000xp", ticks=boot, path=arm, can=bool(bms))
+        self.dsp, self.to_dsp, self.to_arm = Dsp(dsp, power=power), to_dsp, to_arm
         self.port, self.sent, self.seen = self.arm.ports["usart2"], [], 0
         self.stack, self.bms, self.volts, self.inverter = None, None, None, []     # inverter: (ms, id, data) the ARM sent on CAN
         if bms:
@@ -310,9 +331,9 @@ class Link:
         return self.dsp.ms - start
 
     def _timed(self):
-        with open(ARM_IMAGE, "rb") as f:
-            if not hashlib.sha256(f.read()).hexdigest().startswith(TIMED_IMAGE):
-                raise UnknownImage("the clock's and timers' addresses are not known for this ARM image: %s" % ARM_IMAGE)
+        from arm_sim import load_flat
+        if not hashlib.sha256(load_flat(self.images[0])).hexdigest().startswith(TIMED_IMAGE):
+            raise UnknownImage("the clock's and timers' addresses are not known for this ARM image: %s" % self.images[0])
         return self.arm.sim
 
     def clock(self, when=None):
@@ -365,15 +386,15 @@ class Link:
         a.sim.drive_log.clear()
         flash, arm = a.sim.spi_flash, a.snapshot()
         arm[0]["ctx"] = [(r, a.sim.uc.reg_read(r)) for r in self._arm_registers()]      # Unicorn's own ARM context has pointers in it
-        state = arm, a.irqs, a.hclk, flash.wel, bytes(flash.cmd), self.dsp.save(), self.sent, self.seen
+        state = self.images, arm, a.irqs, a.hclk, flash.wel, bytes(flash.cmd), self.dsp.save(), self.sent, self.seen
         if self.bms:
             state += (self.stack.save(), self.volts, self.inverter, self.can)
         return state
 
     @classmethod
     def restored(cls, state):
-        arm, irqs, hclk, wel, cmd, dsp, sent, seen, *battery = state
-        k = cls(boot=1, bms=len(battery[0][0]) if battery else 0)
+        images, arm, irqs, hclk, wel, cmd, dsp, sent, seen, *battery = state
+        k = cls(boot=1, bms=len(battery[0][0]) if battery else 0, arm=images[0], dsp=images[1])
         for r, v in arm[0]["ctx"]:
             k.arm.sim.uc.reg_write(r, v)
         arm[0]["ctx"] = k.arm.sim.uc.context_save()
@@ -419,10 +440,11 @@ class Link:
         return dict(grid=ir[12] / 10, l1=legs[0] / 10, l2=legs[1] / 10, output=ir[20] / 10, battery=ir[4] / 10, hz=ir[15] / 100)
 
 
-def on_grid(hz=60, bms=0, protocol=0, brand=1):
+def on_grid(hz=60, bms=0, protocol=0, brand=1, **images):
     """Boot both, let the unit run, and wait until it is on grid: 240 V, a 52 V lead-acid battery, AC First all day.
-    bms: instead, that many EG4 lithium batteries with live firmware, and the inverter set to that lithium brand."""
-    k = Link(bms=bms, protocol=protocol)
+    bms: instead, that many EG4 lithium batteries with live firmware, and the inverter set to that lithium brand.
+    images: arm and dsp, other firmware files."""
+    k = Link(bms=bms, protocol=protocol, **images)
     k.dsp.hz = float(hz)
     for pin in ("PC13", "PD8"):                 # the output switch, and the detect input that otherwise blocks running (docs/39)
         k.arm.sim.set_input(pin, 1)
@@ -456,10 +478,11 @@ def prebooted(make=on_grid, cls=Link, **options):
     restored(). The files hold the images: keep them private."""
     import unicorn
     name = os.path.splitext(os.path.basename(make.__code__.co_filename))[0]
-    name = ".".join([name, make.__name__] + ["%s=%s" % x for x in sorted(options.items())])
+    name = ".".join([name, make.__name__] + ["%s=%s" % (n, os.path.basename(str(v))) for n, v in sorted(options.items())])
+    images = options.get("dsp", DSP_IMAGE), options.get("arm", ARM_IMAGE)
     lib = os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(os.path.dirname(unicorn.__file__), "lib"), "libunicorn.so.2")
-    h = hashlib.sha256()
-    for p in (DSP_IMAGE, ARM_IMAGE, __file__, make.__code__.co_filename, os.path.join(HERE, "modbus_wire.py"), os.path.join(HERE, "arm_sim.py"), os.path.join(HERE, "arm_sim_native.c"),
+    h = hashlib.sha256(repr(images).encode())                                           # the state has their paths
+    for p in (*images, __file__, make.__code__.co_filename, os.path.join(HERE, "modbus_wire.py"), os.path.join(HERE, "arm_sim.py"), os.path.join(HERE, "arm_sim_native.c"),
               os.path.join(HERE, "arm_sim_native.py"),
               os.path.join(HERE, "dsp_link_native.c"), os.path.join(HERE, "bms_sim.py"), os.path.join(HERE, "bms_sim_native.c"), BMS_IMAGE, lib):
         if os.path.exists(p):

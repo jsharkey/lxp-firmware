@@ -30,7 +30,7 @@ static const uint32_t drives[WIRES] = {1u << 15, 1u << 22, 1u << 20}, reads[WIRE
 
 /* Mirrored field for field by _State in dsp_link.py. */
 typedef struct {
-    double grid, hz, battery, bus, ntc1, ntc2, angle, out1, out2;
+    double grid, hz, battery, bus, ntc1, ntc2, angle, out1, out2, current;
     int64_t ms, ticks, passes, missed, cycles, budget;
     int32_t tick, power, xtal, sending, wait, have, byte, tx_irq, rx_irq, edge;
     int32_t rx_first, rx_n, tx_n;
@@ -358,6 +358,7 @@ static void adc(dsp_t *s)
     double *a = in[0], *b = in[1], *c = in[2];
 
     for (int i = 0; i < 24; i++) in[i / 8][i % 8] = 2048;                               /* the current sensors: no current */
+    c[3] += s->current / 6.013 * 14.2;                                                  /* but the battery converter's, on its high side */
     a[1] = 2040 + o2 - o1;
     a[2] = b[2] = bus / 2;
     b[3] = bus;

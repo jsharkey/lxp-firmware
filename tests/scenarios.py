@@ -65,7 +65,7 @@ def disabled(why):
 
 def missing(boot):
     """Why this can't be booted here, or None."""
-    return L.available() or (bms_sim.available() if boot.batteries else None)
+    return L.available(**getattr(boot, "images", {})) or (bms_sim.available() if boot.batteries else None)
 
 
 def _child(f):

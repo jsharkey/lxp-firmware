@@ -54,6 +54,9 @@ Eight smaller ones, also broken and then repaired:
 | 6000XP | App `0B`, `0C` | battery pack data from IR 5000 on have bytes in the wrong place | App `0D` | no |
 | XR 60 | App `07` | IR 77 bit 1 no longer shows power from AC-coupled solar | App `08` | no notes archived |
 
+Number 6, and App `06`'s refusal to start a generator while Smart Load or AC couple is on, run as tests on the versions around them: `make test-regressions`
+([docs/87](87-test-benches.md#regressions)).
+
 ### Still in the newest App we have
 
 | model | since | what goes wrong | until it is repaired |

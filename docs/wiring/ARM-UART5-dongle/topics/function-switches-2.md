@@ -672,6 +672,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **HR 179 bits 11/13 (and HR 120 bits 4-5, HR 213/214/217, HR 222/223 as controller inputs):** [`tests/test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) `test_ac_couple_controller_and_ir153` / `test_smart_load_controller_and_ir232`. They check the runtime effect of each enable, and that writing b11|b13 together is refused with the register unchanged.
 - **HR 179 bit 14, 12000XP:** [`test_dsp_grid_factory_only.py`](../../../../tests/test_dsp_grid_factory_only.py) `test_rsd_*` (the inverter) and
   [`test_bms_packs_factory_only.py`](../../../../tests/test_bms_packs_factory_only.py) `test_not_pressed_or_turned_off_sends_nothing` (no message to the batteries). **Factory images only.**
+- **HR 179 bits 11 and 13 with a generator, 12000XP:** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py)
+  `test_generator_starts_with_ac_couple_on` and `test_generator_starts_with_smart_load_on`: with either on, App 0x06 never starts the generator; 0x05 and 0x07 do. **Factory images only.**
 
 ## History
 

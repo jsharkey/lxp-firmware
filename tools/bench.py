@@ -5,6 +5,8 @@
     make test-benches BENCH=parallel            # one, or several with commas
     make test-benches BATTERIES=3               # the classic one with three batteries; or BENCH=parallel BATTERIES=3
 
+    make test-benches ARM=06 DSP=08             # the classic one with these firmware versions, or paths to image files
+
     b = bench.BENCHES["classic"].but(protocol="lux")
     k = b.on_grid()                             # booted, from build/ if possible
 
@@ -12,6 +14,7 @@ on_grid() returns a dsp_link.Link, or a parallel_link.Cable with several inverte
 until(). The batteries are on unit[0].
 """
 import dataclasses
+import glob
 import os
 import sys
 
@@ -23,12 +26,24 @@ import parallel_link                                                            
 # name: the protocol chosen on the battery's panel, the inverter's lithium brand (HR 0 bits 10-14)
 PROTOCOLS = {"eg4": (bms_sim.EG4, 1), "lux": (bms_sim.LUX, 6)}
 
+ARCHIVE = os.path.join(os.environ.get("LXP_FACTORY_DIR", os.path.join(dsp_link.ROOT, "..", "lxp-factory")), "firmware_archive", "PCS", "CEAA")
+PRIVATE = os.path.join(ARCHIVE, "..", "..", "..", "12000xp")    # the pair that EG4 gave out: ARM 07, DSP 04 and 09
+
+
+def firmware(chip, version):
+    """The vendor's file for chip "arm" or "dsp" and a version such as "06". If there is none, a path that says what is missing."""
+    name = {"arm": "ceaa-%sxx_*.hex", "dsp": "CEAA-xx%s_*.hex"}[chip] % version
+    found = sorted(glob.glob(os.path.join(ARCHIVE, "*_" + name)) + glob.glob(os.path.join(PRIVATE, chip + "-firmware", name)))
+    return os.path.normpath((found or [os.path.join(ARCHIVE, name)])[0])
+
 
 @dataclasses.dataclass(frozen=True)
 class Bench:
     inverters: int = 1                          # 2 or more: joined by the parallel cable
     batteries: int = 2                          # one bank for all inverters, own firmware, DIP switches 1, 2 ...; 0 = lead-acid, no BMS
     protocol: str = "eg4"
+    arm: str = ""                               # the inverters' App and DSP: a version ("06"), looked up in ../lxp-factory, or a file.
+    dsp: str = ""                               # "" = the reference image, or $ARM_IMAGE and $DSP_IMAGE. Versions that fit: docs/changelog
 
     def __post_init__(self):                    # our limits: a simulated second costs about 0.75 s for each inverter and 0.5 s for each battery
         if not 1 <= self.inverters <= 4:
@@ -50,15 +65,21 @@ class Bench:
         return dataclasses.replace(self, **fields)
 
     def __str__(self):
-        name = next((n for n, b in BENCHES.items() if b == self), None)
+        name = next((n for n, b in BENCHES.items() if b == self.but(arm="", dsp="")), None)
         what = "%d x %s" % (self.batteries, self.protocol) if self.batteries else "lead-acid"
-        return name or "%d inverter%s, %s" % (self.inverters, "s" * (self.inverters > 1), what)
+        other = ["%s %s" % (chip, os.path.basename(v)) for chip, v in (("App", self.arm), ("DSP", self.dsp)) if v]
+        return ", ".join([name or "%d inverter%s, %s" % (self.inverters, "s" * (self.inverters > 1), what)] + other)
+
+    @property
+    def images(self):
+        """{"arm": file, "dsp": file}, without those that are the reference."""
+        return {chip: v if os.path.exists(v) else firmware(chip, v) for chip, v in (("arm", self.arm), ("dsp", self.dsp)) if v}
 
     def on_grid(self):
-        options = {}
+        options = self.images
         if self.batteries:
             protocol, brand = PROTOCOLS[self.protocol]
-            options = dict(bms=self.batteries, protocol=protocol, brand=brand)
+            options.update(bms=self.batteries, protocol=protocol, brand=brand)
         if self.inverters == 1:
             return dsp_link.prebooted(**options)
         return dsp_link.prebooted(parallel_link.on_grid, parallel_link.Cable, n=self.inverters, limit=30000, **options)
@@ -76,7 +97,7 @@ def _names():
 
 
 def changes():
-    """The fields set in the environment, by their names in capitals: BATTERIES, INVERTERS, PROTOCOL."""
+    """The fields set in the environment, by their names in capitals: BATTERIES, INVERTERS, PROTOCOL, ARM, DSP."""
     return {f.name: type(f.default)(v) for f in dataclasses.fields(Bench) if (v := os.environ.get(f.name.upper()))}
 
 

@@ -10,17 +10,47 @@
         suite.main()
 
 Every bench gets its own line, "test_something [parallel]". A scenario may return something worth printing. scenarios.py runs them.
+
+A bug that one firmware version brought and a later one repaired (tests/test_regressions_factory_only.py):
+
+    @suite.regression(good=[OLD, REPAIRED], bad=[BROKEN])
+    def test_something(k):
+        assert ...                              # the set-up, and controls that hold with the bug too
+        expect(right, "what went wrong")        # what the bug breaks
+
+On a good bench everything must hold. On a bad one expect() must fail, and nothing before it: a broken set-up doesn't count as the bug.
+With ARM= or DSP= set, it runs on that firmware instead, as a good one.
 """
 import os
 
+import bench
 import dsp_link
 import scenarios
 
 
+class Regressed(AssertionError):
+    """The bug that a regression test is about."""
+
+
+def expect(right, what):
+    if not right:
+        raise Regressed(what)
+
+
+def _caught(f):
+    def test(k):
+        try:
+            f(k)
+        except Regressed as e:
+            return "caught: %s" % e
+        raise AssertionError("this firmware has the bug, but the test didn't see it")
+    return test
+
+
 class Suite:
-    def __init__(self, namespace, benches, title):
+    def __init__(self, namespace, benches, title, image=None):
         self.namespace, self.benches = namespace, list(dict.fromkeys(benches))
-        namespace["SUITE"] = title, os.path.basename(dsp_link.ARM_IMAGE)
+        namespace["SUITE"] = title, image or os.path.basename(dsp_link.ARM_IMAGE)
 
     def scenario(self, inverters=1, batteries=0, lead_acid=False, benches=None):
         def add(f):
@@ -32,6 +62,16 @@ class Suite:
                              "needs BATTERIES=%d or more" % batteries if b.batteries < batteries else
                              "needs a lead-acid battery" if lead_acid and b.batteries else None)
                 self.namespace["%s [%s]" % (f.__name__, b)] = test                      # it returns nothing: only the tests per bench are left
+        return add
+
+    def regression(self, good, bad):
+        def add(f):
+            if bench.changes().keys() & {"arm", "dsp"}:
+                return self.scenario(benches=[bench.Bench.from_env()])(f)
+            self.scenario(benches=good)(f)
+            for b in bad:
+                self.namespace["%s [%s: has the bug]" % (f.__name__, b)] = test = _caught(f)
+                test.boot = b
         return add
 
     def main(self):

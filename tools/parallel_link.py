@@ -75,9 +75,9 @@ class Unit(L.Link):
 
 
 class Cable:
-    def __init__(self, n=2, power=True, bms=0, protocol=0):
+    def __init__(self, n=2, power=True, bms=0, protocol=0, **images):
         self.state, self.frames = _Cable(), []
-        self.unit = [Unit(power=power, bms=0 if i else bms, protocol=protocol) for i in range(n)]
+        self.unit = [Unit(power=power, bms=0 if i else bms, protocol=protocol, **images) for i in range(n)]
         for i, u in enumerate(self.unit):
             u.cable = self
             # Real units never start in step. The DSP makes its id from timer values while it boots, and two equal ids can't both join.
@@ -175,11 +175,11 @@ class Cable:
                 and all(u.count == n for u in self.unit))
 
 
-def on_grid(bms=0, limit=30000, n=2, protocol=0, brand=1):
+def on_grid(bms=0, limit=30000, n=2, protocol=0, brand=1, **images):
     """`n` units, booted, joined and on grid. bms: with that many EG4 batteries on the first, set to that CAN protocol, and none on the others;
     brand: the lithium brand set on every unit. limit: ms to get on grid. The master can take up to 25 s, long after the slave;
     why isn't known. See Cable.bank for the voltage that both measure."""
-    c = Cable(n, bms=bms, protocol=protocol)
+    c = Cable(n, bms=bms, protocol=protocol, **images)
     c.run(300)
     c.parallel(battery=0x82C0 | brand << 10 if bms else 0x99C0)
     if c.until(lambda: c.joined, 10000) is None:

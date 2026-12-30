@@ -103,6 +103,7 @@ The DMA leaves eight results each of ADC A, B and C at `0xC000`, `0xC010` and `0
 | B1 way 0, and B6, A6 way 2 | output, and its two legs | `0xABD5`, `0xABDD`, `0xABDE` |
 | A4 | battery (0.01 V) | `0xABC6` |
 | B3; A2, B2 | DC bus; its halves | `0xABC7`; `0xABCE`, `0xABCF` |
+| C3 | battery converter's current, positive = discharging: 2048 + 14.2 per A on its high side, 2.36 per A at the battery ✅ (from IR 11; the same in DSP 04-07) | |
 | B7 way 2, A6 way 0 | heatsink sensors (0.1 °C) | `0xABCC`, `0xABCD` |
 
 AC volts to counts: 2040 (some legs 2048) + V x 10240 / 2258.  The grid frequency is `0xABF8` (0.01 Hz), timed by eCAP2 from both zero crossings.

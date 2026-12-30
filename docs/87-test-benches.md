@@ -20,16 +20,19 @@ make test-benches BENCH=parallel BATTERIES=1 PROTOCOL=lux
 make test-bms-packs BATTERIES=3             # a suite about one bench, with one change
 ```
 
-The fields are `INVERTERS` (1-4), `BATTERIES` (0-16, 0 = lead-acid) and `PROTOCOL` (`eg4`, `lux`).  Each bench is booted once, up to 90 s, and kept in
+The fields are `INVERTERS` (1-4), `BATTERIES` (0-16, 0 = lead-acid), `PROTOCOL` (`eg4`, `lux`), and `ARM` and `DSP` ([below](#another-inverter-firmware)).  Each bench is booted once, up to 90 s, and kept in
 `build/dsp_link`.
 
 ### Another inverter firmware
 
 ```
-python3 tools/hex2bin.py ARM.hex arm.bin                            # images are private: never commit them
-python3 tools/dsp_hex2bin.py DSP.hex dsp.bin --byte-addressed       # up to CEAA-xx08; CEAA-xx09 without the option
-ARM_IMAGE=arm.bin DSP_IMAGE=dsp.bin make test-linked
+make test-benches ARM=06 DSP=08                 # versions, found in ../lxp-factory (LXP_FACTORY_DIR)
+make test-benches ARM=some.hex DSP=other.hex    # or files, the vendor's .hex or flat.  Images are private: never commit them
+ARM_IMAGE=some.hex DSP_IMAGE=other.hex make test-linked     # every suite, not only those that take a bench
 ```
+
+In a test: `bench.BENCHES["classic"].but(arm="06", dsp="08")`.  One run can have several firmware versions, and each pair is booted once.  All of `03`-`07`
+and `03`-`09` can be loaded; which App and DSP [belong together](changelog/12000xp.md#skipping-mixing-and-going-back) is in the change log.
 
 Nothing has to be known about the build.  The harness judges a unit from outside: Modbus for its state, readings, faults and parallel role, and the
 DSP's pins and PWM registers for the moment that something switches (`dsp.bypass`, `dsp.switching`, `dsp.feeding`).  Modbus is up to 0.5 s behind,
@@ -60,6 +63,31 @@ def test_only_on_that(k): ...
 `k.unit` lists the inverters, `k.master` is the one in charge, `k.unit[0].stack` holds the batteries.  This works the same with one inverter or several.
 Each test and bench has its own line in the result, `test_outage_and_return [parallel]`.  The runner is
 [`tests/bench_runner.py`](../tests/bench_runner.py).
+
+### Regressions
+
+`make test-regressions` ([`tests/test_regressions_factory_only.py`](../tests/test_regressions_factory_only.py)): bugs that one factory version brought and
+a later one repaired.  Each test runs on the versions around the bug, on the classic bench:
+
+```python
+@suite.regression(good=[on("04", "04"), on("04", "06"), NEWEST], bad=[on("04", "05")])
+def test_discharge_limit_holds_on_grid(k):
+    assert ...                              # the set-up, and controls that hold with the bug too
+    expect(right, "what went wrong")        # what the bug breaks
+```
+
+- **On a bad version `expect()` has to fail, and nothing before it.**  A set-up that breaks isn't taken for the bug.
+- Change only one chip between good and bad, so that it's clear which one has the bug.
+- `make test-regressions ARM=07 DSP=09` runs them all as good on one firmware, for a new release.
+
+| test | good | bad | seen in the emulator |
+|---|---|---|---|
+| `test_discharge_limit_holds_on_grid` | DSP `04`, `06`, `09` | DSP `05` | The DC bus sags and the battery's current is held 3 A above HR 102 (30, then 60 A).  The converter backs off; with `05` it goes on pushing at full drive.  Bisected once by hand with 30, 50, 100 and 150 A: `04`, `06` and `07` turn round within 1 A of the setting, `05` not even at about 380 A |
+| `test_generator_starts_with_smart_load_on`, `..._ac_couple_on` | App `05`, `07` | App `06` | In an outage at 40 % charge, set to start the generator under 50 %, its start contact (PA12) never closes while the function is on.  Switched off, it closes |
+
+- **How far the current would really go in `05` isn't shown.**  The current sensor is an input here, and nothing reacts to the converter.
+- **App `06` may have meant it** 🟡, as all three functions use one port.  `07` took it back.
+- The generator tests skip with a DSP before `07`: with grid standard 0 it doesn't act on the App's request, and the contact stays open ✅.
 
 ### Running them all
 
@@ -98,7 +126,7 @@ each suite still has its own target.  A new file goes into the list in [`tests/r
 |---|---|---|
 | `bank` | `shared` | today's only choice: the batteries' CAN goes to the first inverter.  `own`: each inverter has its own set |
 | `model` | `12000xp` | |
-| `arm`, `dsp`, `bms` | the reference images | files; today's `ARM_IMAGE`, `DSP_IMAGE` and `BMS_IMAGE` |
+| `bms` | the reference image | a file; today's `BMS_IMAGE`.  `arm` and `dsp` are there |
 
 ### Firmware files
 
@@ -110,12 +138,11 @@ What happened when other files were put in as they are:
 | Battery `LP100` | runs, but on its default protocol ignores the shutdown message; it also sends `0x379` instead of `0x35E` |
 | Batteries `WM314`, `EC100`, `LA100` | stop at once: they start at `0x10000`, the harness assumes `0x20000` |
 | 12000XP pair ARM 06/DSP 08 | works, see above |
-| 12000XP pairs ARM 03/DSP 04, 05/07 | get on grid; not fully tested.  04/05 not tried since |
+| 12000XP pairs ARM 04/DSP 04, 05 and 06, 05/07, 05/08, 07/08 | get on grid with two EG4 batteries; not fully tested.  03/04 did with an earlier harness |
 
 Still to do:
 
-1. **Take the vendor's file as it is**, `.hex` or `.bin`, and convert it when it is loaded.  Older DSP files need `--byte-addressed`; that can be detected,
-   because the start of flash is blank when converted the wrong way.
+1. ~~Take the vendor's file as it is~~ ✅ for the inverter's two chips.
 2. **Recognise the file by its content** (role, model, version), not its name, and refuse a pair that can't belong together.
 3. **First scenario for any new file: smoke.**  Boots, answers Modbus, reports the expected version, gets on grid, sees its batteries.
 
@@ -133,7 +160,7 @@ scenarios against benches, so that a new firmware shows up as a column to compar
 
 ## Suggested order
 
-1. `arm` and `dsp` as bench fields that take the vendor's files.
+1. ✅ `arm` and `dsp` as bench fields that take the vendor's files.
 2. `BMS` as a bench field, with the start address read from the image.
 3. A smoke scenario, then a bench per firmware.
 4. A second model.

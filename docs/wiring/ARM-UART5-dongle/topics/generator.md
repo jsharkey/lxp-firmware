@@ -1408,6 +1408,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### HR 194-198 — generator charge settings
 
+- **HR 196 and the start contact, 12000XP App 0x05-0x07:** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py)
+  `test_generator_starts_with_*`: in an outage, with HR 120 bit 7 = 1 and HR 196 = 50, no start at 60 % and a start at 40 %. **Factory images only.**
 - **Generator-charge start/stop gate (T16):** the voltage hysteresis above (HR 194
   start-V → settings `+0xac`, HR 195 end-V → `+0xae`; start when `v < start_v`, stop
   when `v >= end_v` **and** `stop_ok`) **and** its SOC sibling (HR 196 start-SOC →

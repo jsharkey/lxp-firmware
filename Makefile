@@ -357,6 +357,11 @@ test-bms-packs:
 test-benches:
 	python3 tests/test_benches_factory_only.py
 
+# Bugs that one factory version brought and a later one repaired: each test must pass on the good versions and catch the bug on the bad one.
+# ARM=07 DSP=09 runs them on that firmware only. Needs the vendor's files in ../lxp-factory.
+test-regressions:
+	python3 tests/test_regressions_factory_only.py
+
 # The pair at a chosen time of day, and its AC First window. Link.clock() and Link.skip() in tools/dsp_link.py.
 test-clock:
 	python3 tests/test_clock_factory_only.py
@@ -375,4 +380,4 @@ test-linked:
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-clock test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-regressions test-clock test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

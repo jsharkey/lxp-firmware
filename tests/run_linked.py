@@ -8,7 +8,7 @@ import importlib
 
 import scenarios
 
-FILES = "dsp_link", "dsp_grid", "dsp_capture", "clock", "bms_link", "bms_packs", "parallel", "shared_battery", "benches"
+FILES = "dsp_link", "dsp_grid", "dsp_capture", "clock", "bms_link", "bms_packs", "parallel", "shared_battery", "benches", "regressions"
 
 if __name__ == "__main__":
     modules = ["test_%s_factory_only" % f for f in FILES]

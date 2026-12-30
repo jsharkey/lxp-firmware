@@ -138,7 +138,7 @@ work in two phases:
    [`docs/52` §10](docs/52-parallel-operation.md).
    One unit with one or two EG4 batteries' own firmware, and rapid shutdown down to the batteries, are in
    [`docs/86-live-battery-firmware.md`](docs/86-live-battery-firmware.md).  Choosing what a test runs on (one inverter or two, batteries or lead-acid)
-   and the plan for firmware files and models are in [`docs/87-test-benches.md`](docs/87-test-benches.md).
+   and which firmware, tests of factory bugs on the versions around them, and the plan for models are in [`docs/87-test-benches.md`](docs/87-test-benches.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log
