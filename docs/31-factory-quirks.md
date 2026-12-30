@@ -1855,7 +1855,22 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   checksum in `0x21` and `0x23` can be any number, as long as both frames have the same. Only the last block can't be missing, as it holds the mark `0xAA` at `0x9FFF8`.
 - **Versions:** the bootloader in `CEAA-xx08`. The file `xx09` has a different build of it, not tried.
 - **Expected:** compare the checksum with what is in flash, or at least the number of blocks received with the number announced.
-- **Evidence:** emulated with `DspChip.session()` in [`accept_upgrade_factory_only.py`](../tests/accept_upgrade_factory_only.py): with block 60 of 183 skipped, `0x23` is answered with 1 and the App runs. A changed bit in a block with a right CRC isn't noticed either.
-- **Effect:** the DSP relies on the ARM to send every block and check each reply. Whether the ARM does wasn't tried.
-- **Verdict:** a real risk in the DSP that switches the power stage. **When our firmware sends updates (T18), it must stop at the first block without a good reply** and never send `0x23` after one.
+- **Evidence:** emulated, frames sent straight to the bootloader: with block 60 of 183 skipped, `0x23` is answered with 1 and the App runs. A changed bit in a block with a right CRC isn't noticed either.
+- **Effect:** the DSP relies on the ARM, and the factory ARM does its part: it goes on only when a block is answered, and sends it again if not (emulated with damaged and lost
+  blocks: [`accept_upgrade_factory_only.py`](../tests/accept_upgrade_factory_only.py)). From version `05` on it also notices gaps in what the dongle sends ([Q138](#q138--12000xp-arm-03-and-04-install-a-file-with-a-packet-missing)).
+- **Also:** a block that comes again, because its answer was lost, is written again without an erase, and answered with "good" even if the flash reports an error. The contents
+  are the same, so it should do no harm, but TI allows one write per erase.
+- **Verdict:** no danger with the factory's ARM. **When our firmware sends updates (T18), it must stop at the first block without a good reply** and never send `0x23` after one.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q138 — 12000XP: ARM `03` and `04` install a file with a packet missing
+
+- **What:** the running App takes update packets (`0x22`) in any order, and `0x23` only needs the last one. With packet 3 of 4 never sent, `0x23` is answered with "good", and the App marks the
+  image as ready for the bootloader. That checks only a few tags, so the gap would go into flash as it is.
+- **Versions:** ARM `03` and `04`. From `05` on a packet out of order is refused, with the number of the last good one.
+- **Expected:** what `05` does.
+- **Evidence:** emulated over the Modbus port, up to the marker `LOCB`. The part after that is known from other runs.
+- **Effect:** only with a sender that goes on after a packet without an answer.
+- **Also:** in `03` to `05` the packet number in the answer to `0x23` is meaningless (`06` and `07` give the last packet's).
+- **Verdict:** a bug, fixed by the vendor. **A sender must check every answer** and send that packet again.
+- **Status:** `fixed-upstream` in `05`; no real-unit check.

@@ -148,7 +148,7 @@ own raw-page path (#4).
   an RS-485 Modbus conduit (ARM = slave); DSP/MPPT programmed over USART3/USART1 serial
   loaders.
 - **Proven later:** the bootloader copies the App image from SPI `0x700000` into internal flash, emulated with the one in `ceaa-05xx`
-  ([docs/43](43-firmware-update-bootloader.md#the-bootloaders-at-work-2026-12)).
+  ([docs/43](43-firmware-update-bootloader.md#an-update-from-start-to-end-12000xp-2026-12)).
 - **Inferred:** that the same decode/staging path is
   reused for the DSP/MPPT compressed images before they are streamed over USART3/USART1.
   The exact per-flavour command codes and the SPI source regions per flavour are not yet

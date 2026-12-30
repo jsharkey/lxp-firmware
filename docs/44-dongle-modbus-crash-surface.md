@@ -105,7 +105,7 @@ still answers. Faults surface as `arm_sim` `RuntimeError("emu fault …")`.
 | read `start+count` in `[0x0FFF,0x1388)` | exception (no fault) |
 | `0x06` write-single, every HR 0–260 × {0x0000, 0xFFFF} | echo or exception; **ARM alive**; unknown regs → exception |
 | `0x10` write-multiple: `num=0xFFFF`, `nByte=0xFF`, `num=100/nByte=200`, mismatched count/bytes | all answered; **ARM alive** |
-| extended function codes `0x21/0x23/0x31/0x33` | **silently dropped**, no reply, ARM alive — a dongle **cannot** drive the ARM into a firmware-update/erase path here |
+| extended function codes `0x21/0x23/0x31/0x33` | silently dropped, no reply, ARM alive. **Corrected 2026-12:** the frames tried then were probably not complete, valid ones. A dongle **can** update the ARM and the DSP with them ([docs/43](43-firmware-update-bootloader.md)) |
 | bad-CRC / 300-byte random garbage / `addr`+junk flood | dropped; channel **recovers** |
 | truncated (half) frame then valid frame | next frame lost until the stall-flush fires (~10 comms-task cycles); **self-heals on an idle gap** — see Q13 |
 | HR 11 all command bits incl. bit 7 (InvReboot), bit 1 (AlltoDefault) | echoed; **ARM alive** in-emulator (reboot did not manifest as a crash) — see Q14 |

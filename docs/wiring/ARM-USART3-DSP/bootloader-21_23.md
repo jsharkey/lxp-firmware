@@ -24,7 +24,7 @@ sector-0 **bootloader** `FUN_00080aa8` (not the application comms task):
 - **Endianness note:** the bootloader path uses *little*-endian readers
   (`FUN_000810E6`/`FUN_000810D7`) — unlike the big-endian config path on the same
   wire. Don't mix the readers.
-- **An update, frame by frame** ✅ emulated, the bootloaders in `xx03` to `xx08`, each taking the next version
+- **An update, frame by frame** ✅ emulated, the bootloaders in `xx03` to `xx08`, each taking the next version. [The whole way from the dongle](../../43-firmware-update-bootloader.md)
   ([`accept_upgrade_factory_only.py`](../../../tests/accept_upgrade_factory_only.py)). Every frame starts `00 func`, 10 bytes of serial number, and ends with
   the CRC. Numbers have the low byte first, flash words the high byte first.
 
@@ -32,7 +32,7 @@ sector-0 **bootloader** `FUN_00080aa8` (not the application comms task):
   |---|---|---|
   | `0x21` | `EDSN`, number of blocks (2 bytes), checksum (4) | erases the whole App bank, `0x90000`-`0x9FFFF` |
   | `0x22` | block number (2), `02`, length + 4 (2), word address (4), data (up to `0x180` words) | writes 8 words at a time. Blocks for the bootloader's own area are acknowledged but not written |
-  | `0x23` | `02`, number of blocks, checksum | ends the update. The bootloader sets a pin and waits in a loop, presumably for a reset |
+  | `0x23` | `02`, number of blocks, checksum | ends the update. The bootloader sets GPIO20 and waits in a loop, presumably for a reset |
 
   The byte after the serial number in the reply is 1 for done, 0 for refused. A frame with a wrong CRC isn't written. **The data as a whole isn't checked:**
   [Q137](../../31-factory-quirks.md).

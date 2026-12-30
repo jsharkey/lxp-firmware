@@ -254,12 +254,16 @@ class Can:
 
 
 class Wire:
-    def __init__(self, model, ticks=1500, path=None, can=False):
+    def __init__(self, model, ticks=1500, path=None, can=False, spi=None, prepare=None):
+        """spi: an arm_sim.SpiNorFlash in place of a new one with default settings. prepare(sim): called before the reset, and before
+        anything is read from the image."""
         path, self.vt = (path, IMAGES[model][1]) if path else image(model)
         self.model, self.ticks, self.ms, self.baud, self.hclk = model, 0, 1.0, 19200, 72e6
         s = self.sim = ArmSim.from_image(path)
         if model == "gridboss":
             s.attach_spi_flash(cs_pin="PB12", spi_base=0x40003800)                      # its settings flash is on SPI2, still blank
+        elif spi:
+            s.attach_spi_flash(cs_pin="PA4", spi_base=0x40013000, flash=spi)
         else:
             s.attach_config_flash(cs_pin="PA4", spi_base=0x40013000)
         u = s.uc
@@ -267,6 +271,8 @@ class Wire:
             u.hook_add(UC_HOOK_MEM_READ, lambda uc, a, ad, *_: uc.mem_write(ad & ~3, b"\0" * 4 if ad & ~3 in (CAN[0] + 12, CAN[0] + 16) else b"\xff" * 4) or True,
                        begin=CAN[0], end=CAN[1])
         u.hook_add(UC_HOOK_MEM_READ, lambda uc, *_: uc.mem_write(FLASH_SR, b"\x20\0\0\0") or True, begin=FLASH_SR, end=FLASH_SR + 3)
+        if prepare:
+            prepare(s)
         for pin in ("PC0", "PC1", "PC2", "PC3"):
             s.set_input(pin, 1)
         s.enable_rtos(interval=TICK)

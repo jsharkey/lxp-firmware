@@ -264,13 +264,13 @@ class Link:
     so that is still the one place to set the voltage; use bms.board.set() for everything else, and for single cells of the first pack, which
     sets dsp.battery too.
 
-    arm, dsp: the firmware files."""
+    arm, dsp: the firmware files. wire: more for modbus_wire.Wire."""
     can = True
 
-    def __init__(self, to_dsp=True, to_arm=True, power=True, boot=500, bms=0, protocol=0, arm=ARM_IMAGE, dsp=DSP_IMAGE):
+    def __init__(self, to_dsp=True, to_arm=True, power=True, boot=500, bms=0, protocol=0, arm=ARM_IMAGE, dsp=DSP_IMAGE, **wire):
         import modbus_wire
         self.mw, self.images = modbus_wire, (arm, dsp)
-        self.arm = modbus_wire.Wire("12000xp", ticks=boot, path=arm, can=bool(bms))
+        self.arm = modbus_wire.Wire("12000xp", ticks=boot, path=arm, can=bool(bms), **wire)
         self.dsp, self.to_dsp, self.to_arm = Dsp(dsp, power=power), to_dsp, to_arm
         self.port, self.sent, self.seen = self.arm.ports["usart2"], [], 0
         self.stack, self.bms, self.volts, self.inverter = None, None, None, []     # inverter: (ms, id, data) the ARM sent on CAN

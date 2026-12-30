@@ -62,18 +62,37 @@ The file comes over Modbus in blocks and is staged in the SPI flash ([docs/48](4
 - ✅ The signature check (`sub_08036e14`) was run in emulation with a test key of our own: a good signature passes, a bad one doesn't. The rest is static.
 - 📖 **Hand-over to the bootloader:** the App erases the page at `0x08031800` and writes `LOCB` when the image is ready in the SPI flash, or `UARB` when the
   bootloader has to receive it itself because the SPI flash can't be used. Normally the word is `NOTB`.
-- 📖 Blocks for addresses below `0x08005000` are acknowledged but not written, so an update can't replace the bootloader.
+- 📖 Blocks for addresses below `0x08005000` are acknowledged but not written, so an update can't replace the bootloader. ✅ The same for the DSP's.
 
-## The bootloaders at work (2026-12)
+## An update from start to end (12000XP, 2026-12)
 
-✅ Emulated: both factory bootloaders, from reset, put a new App into flash.
+✅ Emulated with ARM and DSP linked, for every version we have. We only play the dongle, at the ARM's Modbus port (USART3); the rest is the factory's code.
 
-- **ARM** (from `ceaa-05xx`, the only 12000XP file with a bootloader; the one in newer units may differ). With an image in the SPI flash at `0x700000` it
-  erases the 245 pages `0x08005000`-`0x0807F7FF`, copies the image and resets. The only things it checks are tags, not the contents: one wrong bit in the
-  staged image went into flash unnoticed.
-- It starts the App only with `SNEC` at `0x08005800` and `0x0807F7FC`, and `NOTB` at `0x08031800`. So after a power cut half-way it stays in charge, and starts over by itself.
-- **DSP:** [frames and checks](wiring/ARM-USART3-DSP/bootloader-21_23.md). After a power cut it waits for the whole update again.
-- Not emulated yet: the running App receiving a file, and handing over to either bootloader.
+1. **`0x21`, `0x22`, `0x23` to the running App.** It keeps the file in the SPI flash at `0x700000`. An ARM file goes in as it is, a DSP file frame by frame.
+   The inverter goes on running, and still says the old version. [The frames](wiring/ARM-USART3-DSP/bootloader-21_23.md) are the same on both wires.
+2. **ARM file:** the App writes `LOCB` and resets itself, 1.3 s after `0x23` with version `06`, about 7 s with `03` to `05`. The bootloader erases the 245 pages
+   `0x08005000`-`0x0807F7FF`, copies the image and resets again. The new App starts.
+3. **DSP file:** the ARM asks the DSP for update mode (IR 0 becomes 2). After about a second the DSP's App jumps into its bootloader. The ARM passes the file on, each
+   block until it is answered. IR 213 shows the progress. Then the DSP restarts, and the ARM, which wasn't restarted, says the new version.
+
+What happens when something goes wrong:
+
+| what | then |
+|---|---|
+| a damaged packet | no answer; send it again |
+| a packet out of order | refused. ARM `03` and `04` take it ([Q138](31-factory-quirks.md)) |
+| power cut while the file comes in | the old version runs on; start from the beginning |
+| an ARM file with other tags | `0x23` is refused |
+| power cut while the ARM's bootloader writes | it starts over by itself, from the SPI flash |
+| power cut while the DSP's bootloader writes | the ARM runs, the DSP waits in its bootloader (its version reads 0). Sending the file again repairs it |
+| noise between ARM and DSP | the ARM sends the block again |
+| `0x21` with the same number of packets and checksum as the last one, without a restart in between | the ARM goes on after the last packet it has, also if the file was complete |
+
+- The ARM's bootloader starts the App only with `SNEC` at `0x08005800` and `0x0807F7FC`, and `NOTB` at `0x08031800`. It checks only such tags, not the contents: one
+  wrong bit in the staged image went into flash unnoticed.
+- **Assumed:** the DSP's bootloader ends by setting GPIO20 and waiting in a loop. We take that pin as its reset.
+- The ARM's bootloader is the one in `ceaa-05xx`, the only 12000XP file that has it; the one in newer units may differ.
+- Not emulated: the compressed way, `0x31` to `0x33`.
 
 ### Accepting a new firmware file
 
@@ -81,22 +100,27 @@ The file comes over Modbus in blocks and is staged in the SPI flash ([docs/48](4
 
 ```
 make test-upgrade                   # what is accepted, and what still has to run
-make test-upgrade ARM=07 DSP=09     # about half a minute; ARM=all DSP=all under two
+make test-upgrade ARM=07 DSP=09     # about 6 minutes; ARM=all DSP=all takes much longer
 ```
 
-| run | must hold |
-|---|---|
-| upgrade | The unit starts with the version before this one, whole, and says so in HR 9 or 10. After the update it says the new version. ARM and DSP run together both times |
-| every bit | The same update, but the App area starts as the **inverse** of the new image. Two versions have much in common, and this shows that those parts were written too |
-| both | Every part of the App area is erased once and written at most once, nothing else changes, the contents equal the vendor's file, and the bootloader starts the App |
-| power cut | A mix of old and new doesn't start, and a second attempt ends as an undisturbed one. ARM: after the first erased page, and half-way. DSP: half-way, and a damaged frame isn't written |
-| ignored erase | The test notices a flash that doesn't erase, and so keeps the old version |
+The unit starts with the version before the new one, and gets the file over Modbus, as above. A file is accepted if:
 
-- "The version before" is the nearest older file we have. The oldest one, `03`, is tested as a downgrade from `04`.
-- The ARM's bootloader is always the one from `05`. The DSP's is the one in the older file.
-- A pass is recorded in [`accepted_upgrades.json`](../tests/accepted_upgrades.json), by the file's SHA-256. The file runs again only if the test changes (other than
-  comments). `FORCE=1` runs it anyway, for example after a big change to the emulators.
-- **Accepted so far:** all twelve 12000XP files we have, ARM `03` to `07` and DSP `03` to `09`. Other models don't work yet.
+- the unit says the old version in HR 9 or 10 before, and the new one after, while the other chip's version stays;
+- every part of the App area is erased once and written at most once in the update, nothing else changes, and the contents equal the vendor's file;
+- it comes through the troubles in the table: the power cuts, the noise, and an ARM file with a wrong tag;
+- the new version takes updates too, so that it isn't the last one that can be installed. For the newest file there is no real next version, so the same unit then gets
+  a made-up one: the same image with only its version number raised by one, all the way to the restart and the new number in HR 9 or 10. An older file only has to
+  start another update; the rest is shown by the next version's own run;
+- and the test itself notices a flash that doesn't erase, and so keeps the old version.
+
+"The version before" is the nearest older file we have. The oldest one, `03`, is tested as a downgrade from `04`. A pass is recorded in
+[`accepted_upgrades.json`](../tests/accepted_upgrades.json), by the file's SHA-256. The file runs again only if the test changes (other than comments).
+`FORCE=1` runs it anyway, for example after a big change to the emulators. To save time, the line to the dongle runs at 4 times its real speed
+(`BAUD=19200` for the real one). Only 12000XP files work.
+
+When a real next version comes, run it: it is then tested from the version that is the newest now, and takes the place of the made-up one.
+
+**Accepted so far:** `make test-upgrade` without a version lists it.
 
 ## What we can and cannot drive in the harness
 
