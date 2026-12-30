@@ -119,6 +119,18 @@ For changes to the simulator; otherwise `make test-regressions` is enough.  The 
 slowest tests first, on every core until the last one.  `make test-linked ONLY="rsd unplugged"` runs those with one of the words in their name, and
 each suite still has its own target.  A new file goes into the list in [`tests/run_linked.py`](../tests/run_linked.py).
 
+### Skipped idle loops
+
+The emulators don't execute the idle loops of the ARM and the batteries: they notice that the machine is going round in circles and move its
+clock to the next event ([`tools/idle_skip.h`](../tools/idle_skip.h)).  Memory, registers, instruction counts and frames stay the same bit for bit.
+It finds the loops by itself, so a new firmware version needs no work.
+
+- **`make test-idle-skip` proves it** for the reference firmware and Apps `04` to `06`, by running each with and without.  It is part of
+  `test-linked`.  Add a line there for each new version.
+- A test that sees a difference with `LXP_IDLE_SKIP=0` or `LXP_WIRE_NATIVE=0` has found a bug in the emulator.
+- A code, block or RAM hook added from Python switches the skipping off for that processor.
+- The DSP has no idle loop to skip: its background work never waits.
+
 ### Not waiting
 
 - `k.clock("05:59:58")` sets the inverter's time of day (or a `datetime`), and it runs on from there.  For time windows, midnight, month ends.

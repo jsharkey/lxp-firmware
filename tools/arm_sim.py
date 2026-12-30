@@ -376,7 +376,7 @@ class ArmSim:
         fsz = (len(self.data) + 0xFFF) & ~0xFFF
         uc.mem_map(FLASH_BASE, max(fsz, 0x80000))
         uc.mem_write(FLASH_BASE, self.data)
-        uc.mem_map(RAM_BASE, RAM_SIZE)
+        self._map_ram(uc)
         self._map_io(uc)
         uc.mem_map(STOP, 0x1000)                       # zero-filled -> nop sled
         for b in USARTS: uc.mem_write(b, struct.pack("<I", USART_SR_READY))
@@ -412,6 +412,9 @@ class ArmSim:
         uc.hook_add = hook_add
 
     # Overridden by arm_sim_native, which installs C versions of these hooks.
+    def _map_ram(self, uc):
+        uc.mem_map(RAM_BASE, RAM_SIZE)
+
     def _map_io(self, uc):
         uc.mem_map(PERIPH, PERIPH_SZ)
         uc.mem_map(CORE, CORE_SZ)

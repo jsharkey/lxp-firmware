@@ -40,8 +40,9 @@
   "chip": "arm",
   "version": "07",
   "from": "lux1375_ceaa-06xx_vE_260117.hex",
+  "bootloader": "lux1185_ceaa-05xx_vE_250325.hex",
   "date": "2026-12-30",
-  "test": "0e7fae7b1f92f51a"
+  "test": "b8105ae0c30fd871"
  },
  "a7c89f5fd6175eb0f305e6ced23bff4084522b0169a8ae562a0a8e9409b07078": {
   "file": "lux0999_CEAA-xx03_DSP_vE_241106.hex",
@@ -102,7 +103,8 @@
   "chip": "dsp",
   "version": "09",
   "from": "lux1376_CEAA-xx08_vE_260128.hex",
+  "bootloader": "lux1376_CEAA-xx08_vE_260128.hex",
   "date": "2026-12-30",
-  "test": "0e7fae7b1f92f51a"
+  "test": "b8105ae0c30fd871"
  }
 }

@@ -14,6 +14,7 @@ How time works: a SysTick comes every TICK instructions and stands for 1 ms. SYS
 10 bits / 19200 baud = 0.52 ms of that time, and the transmitter takes as long for each byte it sends, so gaps and overlaps are to scale
 to within a tick. The chip runs more instructions per tick than we do, so a timeout counted in ticks is right, and pure code speed isn't.
 """
+import ctypes
 import glob
 import os
 import struct
@@ -272,15 +273,126 @@ class Can:
         self.pend()
 
 
+# ---- the same in C (modbus_wire_native.h), with sim._st: LXP_SIM_NATIVE=1. Port, Can and Wire above and below are the reference.
+_QUEUE, _CAN_QUEUE = 4096, 1024
+
+
+class _Port(ctypes.Structure):                  # port_t
+    _fields_ = ([(n, ctypes.c_double) for n in ("credit", "room")] + [(n, ctypes.c_int32) for n in "ready tc late irq rx_n rx_used tx_n".split()]
+                + [("base", ctypes.c_uint32), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE), ("tx_at", ctypes.c_int64 * _QUEUE),
+                   ("w", ctypes.c_void_p)])
+
+
+class _Frame(ctypes.Structure):                 # can_frame_t
+    _fields_ = [("id", ctypes.c_uint32), ("len", ctypes.c_int32), ("data", ctypes.c_uint8 * 8), ("at", ctypes.c_int64)]
+
+    def set(self, i, data):
+        self.id, self.len, self.data[:] = i, len(data), bytes(data).ljust(8, b"\0")
+
+    def get(self):
+        return self.id, bytes(self.data[:self.len])
+
+
+class _Can(ctypes.Structure):                   # can_t
+    _fields_ = ([(n, ctypes.c_int32) for n in "on connected lost bad_filter rx_n rx_used tx_n".split()]
+                + [("done", ctypes.c_uint32), ("fifo_n", ctypes.c_int32 * 2), ("mail_on", ctypes.c_int32 * 3), ("fifo", _Frame * 3 * 2),
+                   ("mail", _Frame * 3), ("rx", _Frame * _CAN_QUEUE), ("tx", _Frame * _CAN_QUEUE)])
+
+
+class _Wire(ctypes.Structure):                  # wire_t
+    _fields_ = [("ticks", ctypes.c_int64), ("ms", ctypes.c_double), ("baud", ctypes.c_double), ("irqs", ctypes.c_uint32 * 4), ("timer", ctypes.c_int32),
+                ("beats", ctypes.c_int32), ("s", ctypes.c_void_p), ("port", _Port * 5), ("can", _Can)]
+
+
+def _in(name, conv):
+    return property(lambda self: conv(getattr(self.c, name)), lambda self, v: setattr(self.c, name, v))
+
+
+class NativePort(Port):
+    credit, room, ready, tc = _in("credit", float), _in("room", float), _in("ready", int), _in("tc", bool)
+    late = _in("late", bool)
+
+    def __init__(self, wire, name, c):
+        self.w, self.name, self.c = wire, name, c
+        self.base, c.irq = UARTS[name]
+        self.vec, c.base = 16 + c.irq, self.base
+        self.rx, self.tx, self.credit, self.room, self.ready, self.tc, self.late = [], [], 0.0, 0.0, 0, True, False
+
+    def into(self):
+        n = self.c.rx_n = min(len(self.rx), _QUEUE)
+        if n:
+            self.c.rx[:n] = self.rx[:n]
+
+    def out(self):
+        c = self.c
+        if c.rx_used:
+            del self.rx[:c.rx_used]
+            c.rx_used = 0
+        if c.tx_n:
+            self.tx += zip(c.tx_at[:c.tx_n], c.tx[:c.tx_n])
+            c.tx_n = 0
+
+
+class NativeCan(Can):
+    connected, done, lost = _in("connected", bool), _in("done", int), _in("lost", int)
+
+    def __init__(self, wire, c):
+        self.w, self.name, self.c, self.uc = wire, "can1", c, wire.sim.uc
+        self.connected, self.rx, self.tx = True, [], []
+
+    @property
+    def fifo(self):
+        return tuple([f.get() for f in self.c.fifo[n][:self.c.fifo_n[n]]] for n in (0, 1))
+
+    @fifo.setter
+    def fifo(self, v):
+        for n, frames in enumerate(v):
+            self.c.fifo_n[n] = len(frames)
+            for to, f in zip(self.c.fifo[n], frames):
+                to.set(*f)
+
+    @property
+    def mail(self):
+        return {i: self.c.mail[i].get() for i in range(3) if self.c.mail_on[i]}
+
+    @mail.setter
+    def mail(self, v):
+        for i in range(3):
+            self.c.mail_on[i] = i in v
+            if i in v:
+                self.c.mail[i].set(*v[i])
+
+    def into(self):
+        n = self.c.rx_n = min(len(self.rx), _CAN_QUEUE)
+        for to, f in zip(self.c.rx, self.rx[:n]):
+            to.set(*f)
+
+    def out(self):
+        c = self.c
+        if c.bad_filter:
+            raise NotImplementedError("filter bank %d isn't one 32-bit mask" % (c.bad_filter - 1))
+        if c.rx_used:
+            del self.rx[:c.rx_used]
+            c.rx_used = 0
+        if c.tx_n:
+            self.tx += ((f.at, *f.get()) for f in c.tx[:c.tx_n])
+            c.tx_n = 0
+
+
 class Wire:
+    def __new__(cls, *a, **k):
+        native = os.environ.get("LXP_SIM_NATIVE") == "1" and os.environ.get("LXP_WIRE_NATIVE", "1") != "0"
+        return super().__new__(NativeWire if cls is Wire and native else cls)
+
     def __init__(self, model, ticks=None, path=None, can=False, settings=None, spi=None, prepare=None):
         """settings: what the settings chip holds, spi_flash.mem of an earlier one. spi: an arm_sim.SpiNorFlash in place of a new one with default
         settings. prepare(sim): called before the reset, and before anything is read from the image."""
         path, self.vt = (path, IMAGES[model][1]) if path else image(model)
         if model == "18kpv":
             self.vt = app_start(path, self.vt)
-        self.model, self.ticks, self.ms, self.baud, self.hclk = model, 0, 1.0, 19200, 72e6
         s = self.sim = ArmSim.from_image(path)
+        self.model, self.ticks, self.ms, self.baud, self.hclk, self.irqs = model, 0, 1.0, 19200, 72e6, set()     # irqs: enabled in the controller
+        self.timer, self.beats = TIMER.get(model), 0
         if spi:
             s.attach_spi_flash(*BLANK.get(model, ("PA4", 0x40013000)), flash=spi)
         elif model in BLANK:
@@ -289,11 +401,7 @@ class Wire:
             s.attach_config_flash(cs_pin="PA4", spi_base=0x40013000)
         if settings:
             s.spi_flash.mem[:] = settings
-        u = s.uc
-        if not can:                                                                     # an idle CAN bus
-            u.hook_add(UC_HOOK_MEM_READ, lambda uc, a, ad, *_: uc.mem_write(ad & ~3, b"\0" * 4 if ad & ~3 in (CAN[0] + 12, CAN[0] + 16) else b"\xff" * 4) or True,
-                       begin=CAN[0], end=CAN[1])
-        u.hook_add(UC_HOOK_MEM_READ, lambda uc, *_: uc.mem_write(FLASH_SR, b"\x20\0\0\0") or True, begin=FLASH_SR, end=FLASH_SR + 3)
+        self._bus(s.uc, can)
         if prepare:
             prepare(s)
         for pin in ("PC0", "PC1", "PC2", "PC3"):
@@ -301,20 +409,30 @@ class Wire:
         s.enable_rtos(interval=TICK)
         s.enable_systick(interval=TICK)
         s.w32(0xE000ED08, self.vt)
-        self.irqs = set()                                                               # enabled in the interrupt controller
+        self._attach(s.uc, can, s.r32(self.vt + 0x3C) & ~1, s.r32(self.vt + 64 + 4 * self.timer) & ~1 if self.timer else 0)
+        self._go(s.run_reset, max_insn=2_000_000, vector_base=self.vt)
+        self.hclk = (s.r32(0xE000E014) + 1) * 1000
+        self.run(ticks or BOOT.get(model, 1500))
+
+    # NativeWire has its own of these three.
+    def _bus(self, u, can):
+        if not can:                                                                     # an idle CAN bus
+            u.hook_add(UC_HOOK_MEM_READ, lambda uc, a, ad, *_: uc.mem_write(ad & ~3, b"\0" * 4 if ad & ~3 in (CAN[0] + 12, CAN[0] + 16) else b"\xff" * 4) or True,
+                       begin=CAN[0], end=CAN[1])
+        u.hook_add(UC_HOOK_MEM_READ, lambda uc, *_: uc.mem_write(FLASH_SR, b"\x20\0\0\0") or True, begin=FLASH_SR, end=FLASH_SR + 3)
+
+    def _attach(self, u, can, tick, beat):
+        """tick, beat: the handlers of the SysTick and of the timer."""
         u.hook_add(UC_HOOK_MEM_WRITE, self._iser, begin=0xE000E100, end=0xE000E10F)
         self.ports = {n: Port(self, n) for n in UARTS}
         if can:
             self.can = self.ports["can1"] = Can(self)                                   # a port like the others: ticks, and is in the snapshot
-        self.timer, self.beats = TIMER.get(model), 0
         if self.timer:
-            at = s.r32(self.vt + 64 + 4 * self.timer) & ~1
-            u.hook_add(UC_HOOK_CODE, self._beat, begin=at, end=at)
-        st = s.r32(self.vt + 0x3C) & ~1
-        u.hook_add(UC_HOOK_CODE, self._tick, begin=st, end=st)
-        s.run_reset(max_insn=2_000_000, vector_base=self.vt)
-        self.hclk = (s.r32(0xE000E014) + 1) * 1000
-        self.run(ticks or BOOT.get(model, 1500))
+            u.hook_add(UC_HOOK_CODE, self._beat, begin=beat, end=beat)
+        u.hook_add(UC_HOOK_CODE, self._tick, begin=tick, end=tick)
+
+    def _go(self, run, *a, **k):
+        run(*a, **k)
 
     def _iser(self, uc, _a, addr, size, value, _u):
         self.irqs |= {(addr - 0xE000E100) * 8 + i for i in range(8 * size) if value >> i & 1}
@@ -335,7 +453,7 @@ class Wire:
     def run(self, ticks, until=None):
         t0, budget = self.ticks, 4 * ticks + 20
         while self.ticks - t0 < ticks and budget > 0:
-            self.sim.run(TICK * 4)
+            self._go(self.sim.run, TICK * 4)
             budget -= 4
             if until and until():
                 return True
@@ -382,6 +500,50 @@ class Wire:
 
     def write(self, reg, value, **k):
         return parse(self.ask(req(6, reg, value), **k))
+
+
+class NativeWire(Wire):
+    """Wire with modbus_wire_native.h, 1:1. Only in _go() do rx and tx of the ports move."""
+    ticks, ms, baud, beats = _in("ticks", int), _in("ms", float), _in("baud", float), _in("beats", int)
+    timer = property(lambda self: self.c.timer or None, lambda self, v: setattr(self.c, "timer", v or 0))
+
+    def __init__(self, *a, **k):
+        self.c = _Wire()
+        super().__init__(*a, **k)
+
+    @property
+    def irqs(self):
+        return {i for i in range(128) if self.c.irqs[i // 32] >> i % 32 & 1}
+
+    @irqs.setter
+    def irqs(self, v):
+        for n in range(4):
+            self.c.irqs[n] = sum(1 << i - 32 * n for i in v if i // 32 == n)
+
+    def _bus(self, u, can):
+        import arm_sim_native
+        lib, self._check = arm_sim_native._lib(), arm_sim_native._ck
+        if lib.wire_size() != ctypes.sizeof(_Wire):
+            raise RuntimeError("modbus_wire_native.h and _Wire differ")
+        lib.wire_attach_bus.argtypes = [ctypes.c_void_p, ctypes.POINTER(_Wire)]
+        lib.wire_attach.argtypes = [ctypes.c_void_p, ctypes.POINTER(_Wire), ctypes.c_uint32, ctypes.c_uint32]
+        self.lib, self.c.s, self.c.can.on = lib, ctypes.addressof(self.sim._st), can
+        self._check(lib.wire_attach_bus(u._uch, self.c))
+
+    def _attach(self, u, can, tick, beat):
+        self.ports = {n: NativePort(self, n, self.c.port[i]) for i, n in enumerate(UARTS)}
+        if can:
+            self.can = self.ports["can1"] = NativeCan(self, self.c.can)
+        self._check(self.lib.wire_attach(u._uch, self.c, tick, beat))
+
+    def _go(self, run, *a, **k):
+        for p in self.ports.values():
+            p.into()
+        try:
+            run(*a, **k)
+        finally:
+            for p in self.ports.values():
+                p.out()
 
 
 def parse(r):

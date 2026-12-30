@@ -22,11 +22,13 @@ Link(bms=N) adds N batteries with their own BMS firmware (bms_sim.py, docs/86), 
 A DSP millisecond is `tick` words of code, not cycles: the chip has 120,000 cycles. At 55,000 the fast loop misses passes on grid and trips
 on harmless steps; `missed` counts them.
 
-Speed: both sides' peripherals are in C (dsp_link_native.c, arm_sim_native.c, compiled on first use into build/), about 0.6 s of real time
-per simulated second, 0.12 s more for each battery. What made it so, for the next processor (measure first; every step was bit-identical):
+Speed: both sides' peripherals are in C (dsp_link_native.c, arm_sim_native.c, compiled on first use into build/), about 0.25 s of real time
+per simulated second, 0.03 s more for each battery. What made it so, for the next processor (measure first; every step was bit-identical):
   - no Unicorn memory hooks: one of them, on any address, slows every load and store. Use I/O pages (uc_mmio_map), or for flash a read-only
     page and UC_HOOK_MEM_WRITE_PROT;
   - map memory that holds no code without UC_PROT_EXEC: stores to an executable page are slow. The core has to honour it, which our patch does;
+  - skip idle loops (idle_skip.h: exact, no addresses, any version). 47% of the ARM's instructions and 92% of the batteries'; the DSP never idles;
+  - no Python in a hook that runs often: one also switches the idle skip off, as whoever watches should see every round;
   - a small buffer for translated code, ctl_set_tcg_buffer_size. The default of 1 GB puts all but the first engine out of reach of direct calls.
 Getting on grid takes 11 simulated seconds. prebooted() does it once (on_grid, on_grid_50, off_grid) and keeps the state in build/ (private,
 like the images: never commit it); forked() runs each scenario in its own process on a copy of that state, several at once.
@@ -281,6 +283,7 @@ class Link:
         self.mw, self.images = modbus_wire, (arm or self.IMAGES[0], dsp or self.IMAGES[1])
         self.arm = modbus_wire.Wire(self.MODEL, ticks=boot or self.BOOT, path=self.images[0], can=bool(bms), settings=settings, **wire)
         self.dsp, self.to_dsp, self.to_arm = self.DSP(self.images[1], power=power), to_dsp, to_arm
+        self.arm.sim.keep_drive_log = False
         self.port, self.sent, self.seen = self.arm.ports["usart2"], [], 0
         self.port.tx.clear()                                                            # what the ARM sent before the DSP had power
         self.stack, self.bms, self.volts, self.inverter = None, None, None, []     # inverter: (ms, id, data) the ARM sent on CAN
@@ -299,7 +302,7 @@ class Link:
         while self.dsp.ms < end:
             t = self.arm.ticks
             self.arm.run(2)
-            self.arm.sim.drive_log = []                                              # grows by 500 entries a ms
+            self.arm.sim.drive_log = []                                              # with the Python engine it grows by 500 entries a ms
             new = [b for _, b in self.port.tx]
             self.port.tx.clear()
             self.sent += new
@@ -508,9 +511,9 @@ def prebooted(make=on_grid, cls=Link, **options):
     images = options.get("dsp", known[1]), options.get("arm", known[0])
     lib = os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(os.path.dirname(unicorn.__file__), "lib"), "libunicorn.so.2")
     h = hashlib.sha256(repr(images).encode())                                           # the state has their paths
-    for p in (*images, __file__, make.__code__.co_filename, os.path.join(HERE, "modbus_wire.py"), os.path.join(HERE, "arm_sim.py"), os.path.join(HERE, "arm_sim_native.c"),
-              os.path.join(HERE, "arm_sim_native.py"),
-              os.path.join(HERE, native), os.path.join(HERE, "bms_sim.py"), os.path.join(HERE, "bms_sim_native.c"), BMS_IMAGE, lib):
+    ours = ["modbus_wire.py", "modbus_wire_native.h", "arm_sim.py", "arm_sim_native.c", "arm_sim_native.py", native, "bms_sim.py",
+            "bms_sim_native.c", "idle_skip.h", "idle_skip.py"]
+    for p in (*images, __file__, make.__code__.co_filename, *(os.path.join(HERE, n) for n in ours), BMS_IMAGE, lib):
         if os.path.exists(p):
             with open(p, "rb") as f:
                 h.update(f.read())

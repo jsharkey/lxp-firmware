@@ -20,8 +20,17 @@ It is a CPU only: no PIE, timers, ADC, PWM, serial or CAN.  Those are hooks for 
 [`../dsp_link.py`](../dsp_link.py) boots the 12000XP's DSP on it from reset and joins it to the ARM.
 `example.py` shows a peripheral register and an interrupt; `selftest.c` covers more.
 
-The patch also changes one thing in the ARM core: stores to RAM mapped without `UC_PROT_EXEC` take the fast path, which makes the battery in
-[`../bms_sim.py`](../bms_sim.py) twice as fast.  Results are the same without it, so the released Unicorn still does for ARM-only work.
+The patch also makes Unicorn faster for the ARM and the C28x.  Results are the same without it, so the released Unicorn still does for ARM-only work.
+
+- ARM stores to RAM mapped without `UC_PROT_EXEC` take the fast path, which makes the battery in [`../bms_sim.py`](../bms_sim.py) twice as fast.
+- The check for a stop request, at each block and after each load and store, is inline and no longer a call.  On x86-64 hosts only.
+- `uc_mmio_map` pages, and RAM accesses made by helpers such as the C28x interrupt entry, skip the search for the memory region if there are no
+  memory hooks.
+- With several code or block hooks, a block that only one of them covers calls it directly.  So a hook added while the CPU is running takes
+  effect at the next `uc_emu_start` in blocks that had one already.
+- C28x jumps to another 4 KB page are chained like those within one.
+
+Together, per simulated second of the 12000XP: DSP 146 to 105 ms, ARM 123 to 90 ms.
 
 ## Words and bytes: the rule
 

@@ -69,7 +69,7 @@ class Bench:
     arm: str = ""                               # the inverters' App and DSP: a version ("06"), looked up in ../lxp-factory, or a file.
     dsp: str = ""                               # "" = the reference image, or $ARM_IMAGE and $DSP_IMAGE. Versions that fit: docs/changelog
 
-    def __post_init__(self):                    # our limits: a simulated second costs about 0.75 s for each inverter and 0.5 s for each battery
+    def __post_init__(self):                    # our limits: a simulated second costs about 0.25 s for each inverter and 0.03 s for each battery
         if self.model not in MODELS:
             raise ValueError("model: %s, not %s" % (" or ".join(MODELS), self.model))
         if self.model != "12000xp" and self.inverters > 1:
