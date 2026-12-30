@@ -125,6 +125,7 @@ These aren't regressions, but they say as much about testing:
 
 **Judgment** 🟡: a test suite that runs before each release and covers settings, protections and Modbus is very unlikely. If we had to give a number, below 10 %. We only see the finished
 firmware, not how the vendor works, so this can't be proved.
+A closer look at one CPU, the 12000XP's DSP, comes to the same result: [docs/90](90-dsp-development-practices.md).
 
 ### Why we think so
 

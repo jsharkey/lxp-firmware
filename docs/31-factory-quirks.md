@@ -1884,3 +1884,14 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated, ARM and DSP linked: `test_new_battery_type_needs_a_restart` in [`test_18kpv_link_factory_only.py`](../tests/test_18kpv_link_factory_only.py).
 - **Effect:** software that sets the battery type has to say that a restart is needed, and write HR 23 and 24 afterwards.
 - **Status:** emulated only; no real-unit check.
+
+## Q140 — 12000XP: with only the second AC leg present, its voltage is never used
+
+- **What:** the DSP picks the AC input voltage it calculates with. With only leg 1 present it uses leg 1, scaled up to both legs. The branch for only leg 2 asks for leg 1 to be absent *and* present, so it can
+  never run, and the measured total counts instead. The grid and the generator have the same mistake.
+- **Versions:** 12000XP DSP `0x03` to `0x09`, all we have. `0x09` changed the calculation for leg 1 (120/208 V) and left the condition. Other models not read.
+- **Expected:** leg 2, scaled up, as the DSP's own voltage checks do.
+- **Evidence:** static. `0x9a9a2` in `0x08` tests bit 1 of the presence flags twice, where bit 2 is meant. In `0x09` (`0x9c178`) the dead branch is gone from the code.
+- **Effect:** inferred: the current limits, the bus voltage target and the reduction at low AC voltage use another voltage with leg 2 alone than with leg 1 alone. How much that matters wasn't measured.
+- **Verdict:** a bug, probably from copying the line. **Don't replicate it:** our firmware should treat both legs alike.
+- **Status:** read from the code, not run; no real-unit check. Found for [docs/90](90-dsp-development-practices.md).
