@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""What must hold on every bench, whatever is on it: factory 12000XPs with their batteries, all processors running (tools/bench.py).
+"""What must hold on every bench, whatever is on it: factory 12000XPs or an 18kPV with their batteries, all processors running (tools/bench.py).
 
-    make test-benches                   # classic (1 inverter, 2 batteries), lead-acid, parallel (2 inverters on one bank of 2 batteries)
+    make test-benches                   # every bench in bench.BENCHES
+    make test-benches BENCH=18kpv
     make test-benches BENCH=parallel
     make test-benches BATTERIES=5
 
@@ -9,11 +10,13 @@ Write a scenario here for "every inverter" and "every battery". One about a sing
 benches, about 90 seconds. Needs the proprietary images and Unicorn with the C28x core (tools/dsp_unicorn/README.md); skips without them.
 """
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 import bench                                                                            # noqa: E402
+from arm_sim_runner import Skip                                                         # noqa: E402
 from bench_runner import Suite                                                          # noqa: E402
 
 suite = Suite(globals(), bench.chosen(), "every bench: " + ", ".join(map(str, bench.chosen())))
@@ -50,6 +53,17 @@ def grid(k, volts):
 
 
 @suite.scenario()
+def test_reports_its_firmware_versions(k):
+    """HR 9 high byte is the App's, HR 10 low byte the DSP's, which it only knows from the DSP itself. The files' names say the same."""
+    for u in k.unit:
+        names = [re.search(p, os.path.basename(f)) for p, f in zip((r"-(\w\w)xx", r"-xx(\w\w)_"), u.images)]
+        if not all(names):
+            raise Skip("the images' names don't tell their versions")
+        got = u.read(3, 9, 2)
+        assert ["%02X" % (got[0] >> 8), "%02X" % (got[1] & 0xFF)] == [n[1].upper() for n in names], [hex(x) for x in got]
+
+
+@suite.scenario()
 def test_on_grid_without_faults(k):
     k.run(2000)
     fine(k, "on grid")
@@ -71,7 +85,7 @@ def test_outage_and_return(k):
     fine(k, "off grid")
     grid(k, 240)
     back = k.until(lambda: every(k, "on grid"), 20000, 20)
-    assert back is not None, modes(k)
+    assert back is not None, (modes(k), faults(k))
     k.run(500)
     fine(k, "on grid")
     return back
@@ -80,9 +94,8 @@ def test_outage_and_return(k):
 def rsd(k, pressed_on):
     """Every inverter and every battery stops, whichever inverter the button is on. Released, the inverters come back."""
     stack = k.unit[0].stack
-    button = pressed_on.arm.sim
-    button.set_input("PD8", 0)
-    off = k.until(lambda: not any(fed(k)), 2000, 5)
+    pressed_on.press()
+    off = k.until(lambda: not any(fed(k)), pressed_on.HOLD, 5)
     assert off is not None, modes(k)
     k.run(1500)                                                                         # the message to the batteries may take 1.4 s
     assert every(k, "standby") and not any(fed(k)), (modes(k), fed(k))
@@ -90,8 +103,8 @@ def rsd(k, pressed_on):
     assert all(w & W006 for w in warnings), warnings
     if stack:
         assert stack.shut_down == [p.address for p in stack.packs], stack.shut_down
-    button.set_input("PD8", 1)
-    assert k.until(lambda: every(k, "on grid"), 20000, 20) is not None, modes(k)
+    pressed_on.press(False)
+    assert k.until(lambda: every(k, "on grid"), pressed_on.RETURN, 20) is not None, modes(k)
     return off
 
 
@@ -110,8 +123,8 @@ def test_rsd_off_grid_stops_everything(k):
     grid(k, 0)
     assert k.until(lambda: every(k, "off grid"), 2000, 20) is not None, modes(k)
     k.run(500)
-    k.master.arm.sim.set_input("PD8", 0)
-    off = k.until(lambda: not any(fed(k)), 2000, 5)
+    k.master.press()
+    off = k.until(lambda: not any(fed(k)), k.master.HOLD, 5)
     assert off is not None, modes(k)
     k.run(1500)
     assert every(k, "standby") and not any(fed(k)), (modes(k), fed(k))
@@ -132,14 +145,22 @@ def test_charge_state_reaches_every_inverter(k):
 
 @suite.scenario(lead_acid=True)
 def test_low_lead_acid_battery_warns_and_stops_the_output(k):
-    """Off grid at 40 V: warning IR 63 bit 10, then no output. Back at 52 V it restarts by itself."""
+    """Off grid at 39.5 V: warning IR 63 bit 10, then no output. Back at 52 V it restarts by itself. The 18kPV takes 100 s for each (docs/89)."""
+    slow = k.master.MODEL == "18kpv"
     grid(k, 0)
     k.run(2000)
     fine(k, "off grid")
-    k.bank(40)
+    for tenths in range(517, 394, -3):                                                  # at once would be a short circuit for the 18kPV
+        k.bank(tenths / 10)
+        k.run(100)
+    if slow:
+        k.skip(95)
     assert k.until(lambda: all(u.read(4, 63)[0] & 1 << 10 for u in k.unit), 10000, 100) is not None, [u.read(4, 63) for u in k.unit]
     assert k.until(lambda: not any(fed(k)), 15000, 50) is not None, modes(k)
     k.bank(52)
+    if slow:
+        k.run(1000)
+        k.skip(95)
     assert k.until(lambda: every(k, "off grid"), 30000, 50) is not None, modes(k)
 
 

@@ -3,8 +3,9 @@
 
     make test-regressions                   # every bug on its good and its bad versions
     make test-regressions ARM=07 DSP=09     # one firmware, which must have none of them
+    make test-regressions BENCH=18kpv ARM=2A DSP=2B
 
-One 12000XP with two EG4 batteries, all processors running their own code. Needs the vendor's files in ../lxp-factory (LXP_FACTORY_DIR) and
+One 12000XP with two EG4 batteries, or one 18kPV with a lead-acid battery, all processors running their own code. Needs the vendor's files in ../lxp-factory (LXP_FACTORY_DIR) and
 Unicorn with the C28x core (tools/dsp_unicorn/README.md); skips without them.
 """
 import os
@@ -16,7 +17,7 @@ from arm_sim_runner import Skip                                                 
 import bench                                                                            # noqa: E402
 from bench_runner import Suite, expect                                                  # noqa: E402
 
-suite = Suite(globals(), [], "12000XP regressions", "the versions in brackets")
+suite = Suite(globals(), [], "12000XP and 18kPV regressions", "the versions in brackets")
 
 
 def on(arm, dsp):
@@ -94,6 +95,76 @@ def test_generator_starts_with_smart_load_on(k):
 @suite.regression(**GENERATOR)
 def test_generator_starts_with_ac_couple_on(k):
     generator_starts(k, "AC couple", 1 << 11)
+
+
+# ---- 18kPV. The pairs are ones that were released together, or differ from one in a single chip and may be mixed (docs/87).
+
+def kpv(arm, dsp):
+    return bench.BENCHES["18kpv"].but(batteries=0, arm=arm, dsp=dsp)
+
+
+NEWEST_KPV = kpv("2A", "2B")
+
+
+@suite.regression(good=[NEWEST_KPV, kpv("27", "2B")], bad=[kpv("27", "28"), kpv("1B", "1C")])
+def test_one_bad_grid_leg_disconnects(k):
+    """DSP 1B to 28 have a check of each 120 V leg, but a reversed condition keeps it off: with a loose neutral, 160 V on one leg and 80 V on the
+    other, the unit stays on the grid. Only the DSP changes between 27/28 and 27/2B."""
+    over, seconds = k.read(3, 30)[0] / 10, k.read(3, 32)[0] / 100                       # US defaults: 264 V, 13 s. A leg: half of that, and 10 V more
+    k.dsp.lean = 5
+    k.run(2000)
+    assert k.dsp.bypass and k.mode == "on grid", k.mode
+    k.dsp.lean = 40
+    assert 120 + 40 > over / 2 + 10, over
+    k.run(1000)
+    assert [round(v / 10) for v in k.read(4, 140, 2)] == [160, 80] and abs(k.read(4, 12)[0] - 2400) < 12, (k.read(4, 140, 2), k.read(4, 12))
+    left = k.until(lambda: not k.dsp.bypass, round(seconds * 1000) + 4000, 20)
+    expect(left is not None, "still on the grid after %.0f s with legs of 160 and 80 V" % (seconds + 5))
+    assert abs(left + 1000 - seconds * 1000) < 500, left
+    return left + 1000
+
+
+@suite.regression(good=[kpv("21", "22"), NEWEST_KPV], bad=[kpv("23", "23"), kpv("27", "27")])
+def test_main_breaker_limit_survives_a_restart(k):
+    """App 23 to 27 set HR 252, the rating of the main breaker, to 5000 A at every start, so the limit is gone after a power cut."""
+    assert k.write(252, 175) and k.write(202, 451)                                      # and another setting next to it, which stays
+    k.run(3000)
+    assert k.read(3, 252) == [175], k.read(3, 252)
+    k = k.restarted()
+    k.run(2000)
+    assert k.read(3, 202) == [451], k.read(3, 202)
+    amps = k.read(3, 252)[0]
+    expect(amps == 175, "HR 252 is %d A after a restart, not 175" % amps)
+
+
+@suite.regression(good=[kpv("1B", "1C"), kpv("21", "21"), NEWEST_KPV], bad=[kpv("1E", "1E"), kpv("20", "21")])
+def test_forced_discharge_stops_at_its_voltage(k):
+    """App 1E to 20 cut the stop voltage HR 202 short, so a forced discharge set by voltage goes on below it. Only the App changes between 20/21 and
+    21/21. The judge is why the DSP waits, IR 6: 7 = the battery is needed; 6 = it isn't, or in App 2A 2 = nothing to do and 5 = it may not
+    discharge. Power can't tell, as our model doesn't hold a power target: its DC bus has a fixed voltage. That power does come is checked."""
+    by_voltage = k.read(3, 179)[0] | 0x600                                              # bits 9 and 10: charge and discharge by voltage
+    k.dsp.load = 0                                                                      # or the battery is needed for that
+    for reg, v in {202: 540, 179: by_voltage, 82: 80, 83: 20, 84: 0, 85: 23 | 59 << 8, 21: k.read(3, 21)[0] & ~0x80 | 0x8400, 103: 100}.items():
+        assert k.write(reg, v), reg                                                     # HR 21: forced discharge and export on, AC charge off
+    k.run(3500)
+    why = k.read(4, 6)[0] >> 8
+    assert k.mode == "standby" and why in (2, 5, 6, 7) and k.read(4, 5)[0] & 0xFF > 20, (k.mode, hex(why), k.read(4, 5))
+    assert k.write(202, 400)
+    k.run(2500)
+    assert k.read(4, 6)[0] >> 8 & 15 == 7, "no discharge from 52 V down to 40 V: %#x" % k.read(4, 6)[0]
+    assert k.until(lambda: k.dsp.watts > 600, 40000, 100) is not None, (k.mode, k.read(4, 6))
+    expect(why != 7, "the discharge goes on at 52 V with a stop at 54 V")
+
+
+@suite.regression(good=[kpv("1B", "1C"), kpv("1F", "1E"), NEWEST_KPV], bad=[kpv("1E", "1E")])
+def test_fan_fault_warns(k):
+    """App 1E counts bad fan checks to 3000 in 8 bits, so W009 never comes. The quick way to a bad check: a fan that signals turning while it should
+    be off. A fan that stands still at full speed goes through the same counter, after 120 s more. Only the App changes between 1E/1E and 1F/1E."""
+    assert k.read(4, 60, 4) == [0] * 4 and k.read(4, 185)[0] & 0xFF == 0, (k.read(4, 60, 4), k.read(4, 185))
+    k.arm.sim.set_input("PD13", 0)
+    took = k.until(lambda: k.read(4, 62)[0] & 1 << 9, 70000, 500)                       # App 1B: 5 s, 1F: 60 s
+    expect(took is not None, "no W009 in 70 s")
+    return took
 
 
 if __name__ == "__main__":

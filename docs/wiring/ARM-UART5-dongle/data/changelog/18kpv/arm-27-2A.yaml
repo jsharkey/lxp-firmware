@@ -335,10 +335,10 @@
   - HR 105
   - HR 125
   notes: announced
-  proof: static
+  proof: emulated
   confidence: medium
-  evidence: '08027f04 -> 0801ed18, 08028cbc -> 0801febc, 08026724 -> 0801d4cc. The start check run in both images with HR 252 = 1234: old 5000, new 1234.
-    The preset was read.'
+  evidence: '08027f04 -> 0801ed18, 08028cbc -> 0801febc, 08026724 -> 0801d4cc. App and DSP linked: 175 A is still
+    there after a restart, and 5000 on 0x23 and 0x27. The start check run in both images with HR 252 = 1234: old 5000, new 1234. The preset was read.'
   open: Code 4 is probably the EG4-branded unit; that is a conclusion, not proved.
 - at: 0x2A
   cpu: arm

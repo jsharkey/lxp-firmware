@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 033db09..241f8b8 100644
+index 033db096..241f8b8a 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -86,7 +86,7 @@ option(UNICORN_FUZZ "Enable fuzzing" OFF)
@@ -92,7 +92,7 @@ index 033db09..241f8b8 100644
  # Extra tests
  set(UNICORN_TEST_FILE ${UNICORN_TEST_FILE} test_mem)
 diff --git a/bindings/const_generator.py b/bindings/const_generator.py
-index 982b48f..e52b6ce 100644
+index 982b48f4..e52b6ceb 100644
 --- a/bindings/const_generator.py
 +++ b/bindings/const_generator.py
 @@ -6,7 +6,7 @@ import sys, re, os
@@ -161,7 +161,7 @@ index 982b48f..e52b6ce 100644
              'comment_open': '//',
              'comment_close': '',
 diff --git a/bindings/python/unicorn/__init__.py b/bindings/python/unicorn/__init__.py
-index a93e12a..f69d68a 100644
+index a93e12a0..f69d68ad 100644
 --- a/bindings/python/unicorn/__init__.py
 +++ b/bindings/python/unicorn/__init__.py
 @@ -1,4 +1,4 @@
@@ -172,7 +172,7 @@ index a93e12a..f69d68a 100644
  from .unicorn import Uc, ucsubclass, uc_version, uc_arch_supported, version_bind, debug, UcError, __version__
 diff --git a/bindings/python/unicorn/c28x_const.py b/bindings/python/unicorn/c28x_const.py
 new file mode 100644
-index 0000000..01ff210
+index 00000000..01ff2107
 --- /dev/null
 +++ b/bindings/python/unicorn/c28x_const.py
 @@ -0,0 +1,37 @@
@@ -214,7 +214,7 @@ index 0000000..01ff210
 +UC_C28X_REG_PIEVECT = 31
 +UC_C28X_REG_ENDING = 32
 diff --git a/bindings/python/unicorn/unicorn_const.py b/bindings/python/unicorn/unicorn_const.py
-index 82476d2..8b003b0 100644
+index 82476d20..8b003b02 100644
 --- a/bindings/python/unicorn/unicorn_const.py
 +++ b/bindings/python/unicorn/unicorn_const.py
 @@ -19,7 +19,8 @@ UC_ARCH_M68K = 7
@@ -228,7 +228,7 @@ index 82476d2..8b003b0 100644
  UC_MODE_LITTLE_ENDIAN = 0
  UC_MODE_BIG_ENDIAN = 1073741824
 diff --git a/bindings/python/unicorn/unicorn_py3/unicorn.py b/bindings/python/unicorn/unicorn_py3/unicorn.py
-index 6f50eab..efe0a97 100644
+index 6f50eab8..efe0a97e 100644
 --- a/bindings/python/unicorn/unicorn_py3/unicorn.py
 +++ b/bindings/python/unicorn/unicorn_py3/unicorn.py
 @@ -329,7 +329,8 @@ def debug() -> str:
@@ -252,7 +252,7 @@ index 6f50eab..efe0a97 100644
  
          subclass = wrapped()
 diff --git a/include/uc_priv.h b/include/uc_priv.h
-index c3132dc..ce0b7fe 100644
+index c3132dcc..6bbc4a3d 100644
 --- a/include/uc_priv.h
 +++ b/include/uc_priv.h
 @@ -35,6 +35,7 @@
@@ -263,9 +263,17 @@ index c3132dc..ce0b7fe 100644
  
  #define ARR_SIZE(a) (sizeof(a) / sizeof(a[0]))
  
+@@ -362,6 +363,7 @@ struct uc_struct {
+     struct list hook[UC_HOOK_MAX];
+     struct list hooks_to_del;
+     int hooks_count[UC_HOOK_MAX];
++    bool hooks_changed; // a code or block hook was added: translate again at the next uc_emu_start
+ 
+     // hook to count number of instructions for uc_emu_start()
+     uc_hook count_hook;
 diff --git a/include/unicorn/c28x.h b/include/unicorn/c28x.h
 new file mode 100644
-index 0000000..da9ddd2
+index 00000000..da9ddd2d
 --- /dev/null
 +++ b/include/unicorn/c28x.h
 @@ -0,0 +1,60 @@
@@ -330,7 +338,7 @@ index 0000000..da9ddd2
 +
 +#endif
 diff --git a/include/unicorn/unicorn.h b/include/unicorn/unicorn.h
-index b4ffc6b..2690eca 100644
+index b4ffc6bc..2690eca4 100644
 --- a/include/unicorn/unicorn.h
 +++ b/include/unicorn/unicorn.h
 @@ -36,6 +36,7 @@ typedef size_t uc_hook;
@@ -349,9 +357,93 @@ index b4ffc6b..2690eca 100644
      UC_ARCH_MAX,
  } uc_arch;
  
+diff --git a/qemu/accel/tcg/cputlb.c b/qemu/accel/tcg/cputlb.c
+index 3d0bebd3..026d24b2 100644
+--- a/qemu/accel/tcg/cputlb.c
++++ b/qemu/accel/tcg/cputlb.c
+@@ -1081,6 +1081,41 @@ static void io_writex(CPUArchState *env, CPUIOTLBEntry *iotlbentry,
+     }
+ }
+ 
++/*
++ * Unicorn: an aligned access to an I/O page that is in the TLB, with no memory
++ * hooks and the right permission, needs none of the checks in load_helper and
++ * store_helper. Looking up the region there costs more than the access.
++ */
++static inline bool plain_io(CPUArchState *env, CPUIOTLBEntry *iotlbentry,
++                            target_ulong tlb_addr, target_ulong addr,
++                            size_t size, int hook, uint32_t perm)
++{
++    struct uc_struct *uc = env->uc;
++    MemoryRegion *mr;
++
++    if (!(tlb_addr & TLB_MMIO) || !tlb_hit(uc, tlb_addr, addr) ||
++        (tlb_addr & (TLB_WATCHPOINT | TLB_BSWAP)) || (addr & (size - 1)) ||
++        uc->hook[hook].head != NULL || uc->snapshot_level) {
++        return false;
++    }
++    mr = iotlb_to_section(env_cpu(env), iotlbentry->addr, iotlbentry->attrs)->mr;
++    return mr != &uc->io_mem_unassigned && !mr->ram && (mr->perms & perm);
++}
++
++/*
++ * Unicorn: the same for RAM. Generated code only gets to the slow path when
++ * this doesn't hold; it is for helpers that access memory.
++ */
++static inline bool plain_ram(CPUArchState *env, target_ulong tlb_addr,
++                             target_ulong addr, size_t size, int hook)
++{
++    struct uc_struct *uc = env->uc;
++
++    return !(tlb_addr & ~TARGET_PAGE_MASK) && tlb_hit(uc, tlb_addr, addr) &&
++           !(addr & (size - 1)) && uc->hook[hook].head == NULL &&
++           !uc->snapshot_level;
++}
++
+ static inline target_ulong tlb_read_ofs(CPUTLBEntry *entry, size_t ofs)
+ {
+ #if TCG_OVERSIZED_GUEST
+@@ -1539,6 +1574,19 @@ load_helper(CPUArchState *env, target_ulong addr, TCGMemOpIdx oi,
+                              mmu_idx, retaddr);
+     }
+ 
++    if (!code_read && plain_io(env, &env_tlb(env)->d[mmu_idx].iotlb[index],
++                               tlb_addr, addr, size, UC_HOOK_MEM_READ_IDX,
++                               UC_PROT_READ) &&
++        !HOOK_EXISTS(uc, UC_HOOK_MEM_READ_AFTER)) {
++        return io_readx(env, &env_tlb(env)->d[mmu_idx].iotlb[index], mmu_idx,
++                        addr, retaddr, access_type, op);
++    }
++    if (!code_read && plain_ram(env, tlb_addr, addr, size,
++                                UC_HOOK_MEM_READ_IDX) &&
++        !HOOK_EXISTS(uc, UC_HOOK_MEM_READ_AFTER)) {
++        return load_memop((void *)((uintptr_t)addr + entry->addend), op);
++    }
++
+     /* If the TLB entry is for a different page, reload and try again.  */
+     if (!tlb_hit(env->uc, tlb_addr, addr)) {
+         if (!victim_tlb_hit(env, mmu_idx, index, tlb_off,
+@@ -2178,6 +2226,17 @@ store_helper(CPUArchState *env, target_ulong addr, uint64_t val,
+                              mmu_idx, retaddr);
+     }
+ 
++    if (plain_io(env, &env_tlb(env)->d[mmu_idx].iotlb[index], tlb_addr, addr,
++                 size, UC_HOOK_MEM_WRITE_IDX, UC_PROT_WRITE)) {
++        io_writex(env, &env_tlb(env)->d[mmu_idx].iotlb[index], mmu_idx, val,
++                  addr, retaddr, op);
++        return;
++    }
++    if (plain_ram(env, tlb_addr, addr, size, UC_HOOK_MEM_WRITE_IDX)) {
++        store_memop((void *)((uintptr_t)addr + entry->addend), val, op);
++        return;
++    }
++
+     /* If the TLB entry is for a different page, reload and try again.  */
+     if (!tlb_hit(env->uc, tlb_addr, addr)) {
+         if (!victim_tlb_hit(env, mmu_idx, index, tlb_off,
 diff --git a/qemu/c28x.h b/qemu/c28x.h
 new file mode 100644
-index 0000000..29586ae
+index 00000000..29586ae0
 --- /dev/null
 +++ b/qemu/c28x.h
 @@ -0,0 +1,1299 @@
@@ -1655,7 +1747,7 @@ index 0000000..29586ae
 +#define restore_state_to_opc restore_state_to_opc_c28x
 +#endif
 diff --git a/qemu/configure b/qemu/configure
-index cfd344f..97d38f2 100755
+index cfd344f7..97d38f2a 100755
 --- a/qemu/configure
 +++ b/qemu/configure
 @@ -871,7 +871,7 @@ default_target_list="aarch64-softmmu \
@@ -1678,8 +1770,23 @@ index cfd344f..97d38f2 100755
    unicore32)
    ;;
    xtensa|xtensaeb)
+diff --git a/qemu/include/exec/gen-icount.h b/qemu/include/exec/gen-icount.h
+index 8b484cbc..1d1acb67 100644
+--- a/qemu/include/exec/gen-icount.h
++++ b/qemu/include/exec/gen-icount.h
+@@ -32,6 +32,10 @@ static inline void gen_io_end(TCGContext *tcg_ctx)
+ 
+ static inline void gen_tb_start(TCGContext *tcg_ctx, TranslationBlock *tb)
+ {
++    if (gen_check_exit_inline(tcg_ctx)) {
++        return;
++    }
++
+     TCGv_ptr puc = tcg_const_ptr(tcg_ctx, tcg_ctx->uc);
+     TCGv_i32 tmp = tcg_const_i32(tcg_ctx, 0);
+     // Unicorn:
 diff --git a/qemu/include/exec/poison.h b/qemu/include/exec/poison.h
-index 7b9ac36..3ce6e3a 100644
+index 7b9ac361..3ce6e3a1 100644
 --- a/qemu/include/exec/poison.h
 +++ b/qemu/include/exec/poison.h
 @@ -33,6 +33,7 @@
@@ -1690,8 +1797,75 @@ index 7b9ac36..3ce6e3a 100644
  #pragma GCC poison TARGET_UNICORE32
  #pragma GCC poison TARGET_XTENSA
  
+diff --git a/qemu/include/tcg/tcg-op.h b/qemu/include/tcg/tcg-op.h
+index 93026d1d..405dd954 100644
+--- a/qemu/include/tcg/tcg-op.h
++++ b/qemu/include/tcg/tcg-op.h
+@@ -29,6 +29,26 @@
+ #include "exec/helper-proto.h"
+ #include "exec/helper-gen.h"
+ 
++/*
++ * Unicorn: test for an exit request in the generated code and only call
++ * helper_check_exit_request if there is one, where the backend can.
++ */
++void HELPER(check_exit_request)(void *uc, uint32_t in_delay_slot);
++static inline bool gen_check_exit_inline(TCGContext *tcg_ctx)
++{
++#ifdef TCG_TARGET_HAS_uc_check_exit
++    if (tcg_ctx->delay_slot_flag == NULL) {
++        tcg_gen_op3(tcg_ctx, INDEX_op_uc_check_exit,
++                    (int32_t)(offsetof(ArchCPU, neg.icount_decr.u32) -
++                              offsetof(ArchCPU, env)),
++                    (uintptr_t)tcg_ctx->uc,
++                    (uintptr_t)HELPER(check_exit_request));
++        return true;
++    }
++#endif
++    return false;
++}
++
+ static inline void gen_uc_tracecode(TCGContext *tcg_ctx, int32_t size, int32_t type, void *uc, uint64_t pc)
+ {
+     TCGv_i32 tsize = tcg_const_i32(tcg_ctx, size);
+@@ -47,12 +67,17 @@ static inline void gen_uc_tracecode(TCGContext *tcg_ctx, int32_t size, int32_t t
+     };
+ 
+     const int hook_type = type & UC_HOOK_IDX_MASK;
+-    if (puc->hooks_count[hook_type] == 1 && !(type & UC_HOOK_FLAG_NO_STOP)) {
++    // If a single hook applies here, call it directly. uc_hook_add drops the translated code when that may change.
++    int here = 0;
++    for (cur = puc->hook[hook_type].head; cur; cur = cur->next) {
++        here += HOOK_BOUND_CHECK((struct hook *)cur->data, pc) != 0;
++    }
++    if (here == 1 && !(type & UC_HOOK_FLAG_NO_STOP)) {
+         cur = puc->hook[hook_type].head;
+         
+         while (cur) {
+             hk = cur->data;
+-            if (!hk->to_delete) {
++            if (HOOK_BOUND_CHECK(hk, pc)) {
+                 tdata = tcg_const_ptr(tcg_ctx, hk->user_data);
+                 args[3] = tcgv_ptr_temp(tcg_ctx, tdata);
+                 puc->add_inline_hook(uc, hk, (void**)args, 4);
+diff --git a/qemu/include/tcg/tcg-opc.h b/qemu/include/tcg/tcg-opc.h
+index 22033870..5e978185 100644
+--- a/qemu/include/tcg/tcg-opc.h
++++ b/qemu/include/tcg/tcg-opc.h
+@@ -220,6 +220,11 @@ DEF(insn_start, 0, 0, TLADDR_ARGS * TARGET_INSN_START_WORDS,
+     TCG_OPF_NOT_PRESENT)
+ DEF(exit_tb, 0, 0, 1, TCG_OPF_BB_EXIT | TCG_OPF_BB_END)
+ DEF(goto_tb, 0, 0, 1, TCG_OPF_BB_EXIT | TCG_OPF_BB_END)
++/* Unicorn: offset of the exit request in env, uc, helper_check_exit_request */
++#ifdef TCG_TARGET_HAS_uc_check_exit
++DEF(uc_check_exit, 0, 0, 3, TCG_OPF_SIDE_EFFECTS)
++#endif
++
+ DEF(goto_ptr, 0, 1, 0,
+     TCG_OPF_BB_EXIT | TCG_OPF_BB_END | IMPL(TCG_TARGET_HAS_goto_ptr))
+ 
 diff --git a/qemu/include/tcg/tcg.h b/qemu/include/tcg/tcg.h
-index bbeb4b9..ff8dd27 100644
+index bbeb4b9a..ff8dd278 100644
 --- a/qemu/include/tcg/tcg.h
 +++ b/qemu/include/tcg/tcg.h
 @@ -794,6 +794,9 @@ struct TCGContext {
@@ -1725,7 +1899,7 @@ index e19d6c17..59b5b8e8 100644
          return true;
 diff --git a/qemu/target/c28x/cpu-param.h b/qemu/target/c28x/cpu-param.h
 new file mode 100644
-index 0000000..1b878fd
+index 00000000..1b878fd4
 --- /dev/null
 +++ b/qemu/target/c28x/cpu-param.h
 @@ -0,0 +1,11 @@
@@ -1742,7 +1916,7 @@ index 0000000..1b878fd
 +#endif
 diff --git a/qemu/target/c28x/cpu-qom.h b/qemu/target/c28x/cpu-qom.h
 new file mode 100644
-index 0000000..1fc3555
+index 00000000..1fc35557
 --- /dev/null
 +++ b/qemu/target/c28x/cpu-qom.h
 @@ -0,0 +1,16 @@
@@ -1764,7 +1938,7 @@ index 0000000..1fc3555
 +#endif
 diff --git a/qemu/target/c28x/cpu.c b/qemu/target/c28x/cpu.c
 new file mode 100644
-index 0000000..5508593
+index 00000000..05715804
 --- /dev/null
 +++ b/qemu/target/c28x/cpu.c
 @@ -0,0 +1,133 @@
@@ -1903,7 +2077,7 @@ index 0000000..5508593
 +}
 diff --git a/qemu/target/c28x/cpu.h b/qemu/target/c28x/cpu.h
 new file mode 100644
-index 0000000..7cf98fc
+index 00000000..7cf98fc7
 --- /dev/null
 +++ b/qemu/target/c28x/cpu.h
 @@ -0,0 +1,121 @@
@@ -2030,7 +2204,7 @@ index 0000000..7cf98fc
 +#endif
 diff --git a/qemu/target/c28x/decode-insn.inc.c b/qemu/target/c28x/decode-insn.inc.c
 new file mode 100644
-index 0000000..a12f53d
+index 00000000..a12f53df
 --- /dev/null
 +++ b/qemu/target/c28x/decode-insn.inc.c
 @@ -0,0 +1,2836 @@
@@ -4872,7 +5046,7 @@ index 0000000..a12f53d
 +}
 diff --git a/qemu/target/c28x/helper.h b/qemu/target/c28x/helper.h
 new file mode 100644
-index 0000000..38ad891
+index 00000000..38ad8911
 --- /dev/null
 +++ b/qemu/target/c28x/helper.h
 @@ -0,0 +1,22 @@
@@ -4900,7 +5074,7 @@ index 0000000..38ad891
 +DEF_HELPER_FLAGS_2(c28x_i2f, TCG_CALL_NO_RWG_SE, i32, i32, i32)
 diff --git a/qemu/target/c28x/insn.decode b/qemu/target/c28x/insn.decode
 new file mode 100644
-index 0000000..3062735
+index 00000000..30627358
 --- /dev/null
 +++ b/qemu/target/c28x/insn.decode
 @@ -0,0 +1,329 @@
@@ -5235,7 +5409,7 @@ index 0000000..3062735
 +SQRTF32         11100010 01110111           &none
 diff --git a/qemu/target/c28x/op_helper.c b/qemu/target/c28x/op_helper.c
 new file mode 100644
-index 0000000..e3eeee6
+index 00000000..e3eeee6a
 --- /dev/null
 +++ b/qemu/target/c28x/op_helper.c
 @@ -0,0 +1,314 @@
@@ -5555,10 +5729,10 @@ index 0000000..e3eeee6
 +}
 diff --git a/qemu/target/c28x/translate.c b/qemu/target/c28x/translate.c
 new file mode 100644
-index 0000000..51ccefa
+index 00000000..e8f7d6e9
 --- /dev/null
 +++ b/qemu/target/c28x/translate.c
-@@ -0,0 +1,2944 @@
+@@ -0,0 +1,2943 @@
 +/*
 + * TI TMS320C28x translation
 + *
@@ -6180,9 +6354,8 @@ index 0000000..51ccefa
 +static void goto_tb(DisasContext *ctx, int slot, uint32_t dest)
 +{
 +    dest &= 0x3fffff;
-+    if (!ctx->base.singlestep_enabled &&
-+        (ctx->base.tb->pc & TARGET_PAGE_MASK) ==
-+        ((dest * 2) & TARGET_PAGE_MASK)) {
++    /* There is no MMU, so a jump to another page can be chained as well. */
++    if (!ctx->base.singlestep_enabled) {
 +        G(goto_tb, slot);
 +        save_pc(ctx, dest);
 +        G(exit_tb, ctx->base.tb, slot);
@@ -8505,7 +8678,7 @@ index 0000000..51ccefa
 +}
 diff --git a/qemu/target/c28x/unicorn.c b/qemu/target/c28x/unicorn.c
 new file mode 100644
-index 0000000..b249129
+index 00000000..b249129e
 --- /dev/null
 +++ b/qemu/target/c28x/unicorn.c
 @@ -0,0 +1,145 @@
@@ -8656,7 +8829,7 @@ index 0000000..b249129
 +}
 diff --git a/qemu/target/c28x/unicorn.h b/qemu/target/c28x/unicorn.h
 new file mode 100644
-index 0000000..e3672de
+index 00000000..e3672de0
 --- /dev/null
 +++ b/qemu/target/c28x/unicorn.h
 @@ -0,0 +1,11 @@
@@ -8671,8 +8844,63 @@ index 0000000..e3672de
 +void uc_init_c28x(struct uc_struct *uc);
 +
 +#endif
+diff --git a/qemu/tcg/i386/tcg-target.h b/qemu/tcg/i386/tcg-target.h
+index 24ba5d19..c22e8cce 100644
+--- a/qemu/tcg/i386/tcg-target.h
++++ b/qemu/tcg/i386/tcg-target.h
+@@ -133,6 +133,7 @@ extern bool have_avx2;
+ #define TCG_TARGET_HAS_muluh_i32        0
+ #define TCG_TARGET_HAS_mulsh_i32        0
+ #define TCG_TARGET_HAS_goto_ptr         1
++#define TCG_TARGET_HAS_uc_check_exit    1
+ #define TCG_TARGET_HAS_direct_jump      1
+ 
+ #if TCG_TARGET_REG_BITS == 64
+diff --git a/qemu/tcg/i386/tcg-target.inc.c b/qemu/tcg/i386/tcg-target.inc.c
+index 15cc1c05..ee5d52c6 100644
+--- a/qemu/tcg/i386/tcg-target.inc.c
++++ b/qemu/tcg/i386/tcg-target.inc.c
+@@ -2638,6 +2638,24 @@ static inline void tcg_out_op(TCGContext *s, TCGOpcode opc,
+     case INDEX_op_mb:
+         tcg_out_mb(s, a0);
+         break;
++    case INDEX_op_uc_check_exit:
++        {
++            /* The helper doesn't return if there is a request, so no register
++               has to survive the call. */
++            uint8_t *jump;
++
++            tcg_out_modrm_offset(s, OPC_ARITH_EvIb, ARITH_CMP, TCG_AREG0,
++                                 (int32_t)args[0]);
++            tcg_out8(s, 0);
++            tcg_out8(s, OPC_JCC_short + JCC_JNS);
++            jump = s->code_ptr;
++            tcg_out8(s, 0);
++            tcg_out_movi(s, TCG_TYPE_PTR, tcg_target_call_iarg_regs[0], args[1]);
++            tcg_out_movi(s, TCG_TYPE_I32, tcg_target_call_iarg_regs[1], 0);
++            tcg_out_call(s, (tcg_insn_unit *)(uintptr_t)args[2]);
++            *jump = s->code_ptr - jump - 1;
++        }
++        break;
+     case INDEX_op_mov_i32:  /* Always emitted via tcg_out_mov.  */
+     case INDEX_op_mov_i64:
+     case INDEX_op_movi_i32: /* Always emitted via tcg_out_movi.  */
+diff --git a/qemu/tcg/tcg-op.c b/qemu/tcg/tcg-op.c
+index d0223ea2..2f263ce3 100644
+--- a/qemu/tcg/tcg-op.c
++++ b/qemu/tcg/tcg-op.c
+@@ -2858,6 +2858,9 @@ void check_exit_request(TCGContext *tcg_ctx)
+     if (tcg_ctx->uc->no_exit_request) {
+         return;
+     }
++    if (gen_check_exit_inline(tcg_ctx)) {
++        return;
++    }
+ 
+     TCGv_ptr puc = tcg_const_ptr(tcg_ctx, tcg_ctx->uc);
+     TCGv_i32 tmp = tcg_const_i32(tcg_ctx, 0);
 diff --git a/symbols.sh b/symbols.sh
-index bcedaea..111848f 100755
+index bcedaea9..111848f1 100755
 --- a/symbols.sh
 +++ b/symbols.sh
 @@ -6552,7 +6552,12 @@ restore_state_to_opc \
@@ -8690,7 +8918,7 @@ index bcedaea..111848f 100755
  for arch in $ARCHS; do
  
 diff --git a/uc.c b/uc.c
-index 75b89a0..217307a 100644
+index 75b89a01..eeffc209 100644
 --- a/uc.c
 +++ b/uc.c
 @@ -26,6 +26,7 @@
@@ -8728,7 +8956,18 @@ index 75b89a0..217307a 100644
  #endif
          }
  
-@@ -1184,6 +1198,12 @@ uc_err uc_emu_start(uc_engine *uc, uint64_t begin, uint64_t until,
+@@ -1089,6 +1103,10 @@ uc_err uc_emu_start(uc_engine *uc, uint64_t begin, uint64_t until,
+     // Avoid nested uc_emu_start saves wrong jit states.
+     if (uc->nested_level == 0) {
+         UC_INIT(uc);
++        if (uc->hooks_changed) {
++            uc->hooks_changed = false;
++            uc->tb_flush(uc);
++        }
+     }
+ 
+     // Advance the nested levels. We must decrease the level count by one when
+@@ -1184,6 +1202,12 @@ uc_err uc_emu_start(uc_engine *uc, uint64_t begin, uint64_t until,
      case UC_ARCH_TRICORE:
          uc_reg_write(uc, UC_TRICORE_REG_PC, &begin_pc32);
          break;
@@ -8741,7 +8980,22 @@ index 75b89a0..217307a 100644
  #endif
      }
      uc->skip_sync_pc_on_exit = false;
-@@ -2428,6 +2448,12 @@ static context_reg_rw_t find_context_reg_rw(uc_arch arch, uc_mode mode)
+@@ -2017,6 +2041,14 @@ uc_err uc_hook_add(uc_engine *uc, uc_hook *hh, int type, void *callback,
+                     }
+                 }
+                 uc->hooks_count[i]++;
++                // Translated blocks call the only hook that applied to them
++                // (gen_uc_tracecode). The instruction counter comes first and
++                // is there from the first counted run on.
++                if ((i == UC_HOOK_BLOCK_IDX || i == UC_HOOK_CODE_IDX) &&
++                    uc->hooks_count[i] > 1 &&
++                    hook->callback != (void *)hook_count_cb) {
++                    uc->hooks_changed = true;
++                }
+             }
+         }
+         i++;
+@@ -2428,6 +2460,12 @@ static context_reg_rw_t find_context_reg_rw(uc_arch arch, uc_mode mode)
          rw.read = reg_read_tricore;
          rw.write = reg_write_tricore;
          break;

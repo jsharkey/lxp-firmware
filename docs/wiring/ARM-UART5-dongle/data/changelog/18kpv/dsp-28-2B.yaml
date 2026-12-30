@@ -198,14 +198,17 @@
 - at: 0x2B
   cpu: dsp
   area: protection
-  what: At start the inverter now checks the zero points of six current measurements. If one is too far off, it doesn't start the supply for off-grid operation.
+  what: At start the inverter now checks the zero points of six current measurements. If one is too far off, the inverter stays in standby,
+    with a good grid too, and shows no fault. Only the high byte of IR 6 says 1, not ready.
   before: 'There was no check: any zero point was taken as good.'
   who: Units with a defective current sensor or measuring board.
+  registers:
+  - IR 6 b8-15
   notes: silent
-  proof: static
-  confidence: medium
-  evidence: 9e0d6 -> 9e288, 9ba47 -> 9dd56, 95465 -> 956a6.
-  open: Whether a fault number is shown.
+  proof: emulated
+  confidence: high
+  evidence: '9e0d6 -> 9e288, 9ba47 -> 9dd56, 95465 -> 956a6. Para375, 9e28f: App 0x27 and DSP linked, three PV current inputs at half scale instead of 0. DSP
+    0x28 gets on grid, 0x2B waits in standby with IR 60-63 at 0.'
 - at: 0x2B
   cpu: dsp
   area: parallel

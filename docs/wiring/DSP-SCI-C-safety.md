@@ -33,7 +33,10 @@ Link driver `FUN_0009EEFA`. Bidirectional:
 
 - **DSP receives** frames with SOF **`'T'` (0x54)** — 30 bytes, CRC-16
   big-endian over the first 28 — carrying **~7 big-endian u16 samples + a status
-  byte** (into `DAT_000111C8…D2`).
+  byte** (into `DAT_000111C8…D2`). On `fAAB-xx1C_Para375`, bytes 2-3, 4-5, 12-13 and 14-15 are
+  **temperatures in 0.1 °C**: they come out as IR 65, 66, 64 and 108 ✅ (emulated, ARM and DSP linked,
+  [docs/89](../89-18kpv-linked-emulator.md)). So not all of the "samples" are for voting.
+- **Silence** gives E017 and stops the inverter in under 2 s; the grid relay stays closed ✅ (emulated).
 - **DSP transmits** a short **`'D'` (0x44)** command/mode frame back:
   `[1] = DSP working-state byte (DAT_0001230E)`, `[2] = (DAT_00011205 & 0xC) >> 2`.
   **No grid/PV/frequency is sent over SCI-C** — only a state byte + a 2-bit flag.

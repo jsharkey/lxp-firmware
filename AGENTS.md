@@ -90,7 +90,8 @@ The factory firmware binaries are **proprietary and must stay out of the tree.**
 
 ## Build & test before you push
 
-**Run our pure Unicorn tests: `make test-regressions`** (about 45 s). They run
+**Run our pure Unicorn tests: `make test-regressions`** (about 2.5 minutes; the first
+time 5, to boot every version). They run
 whole firmware images, every processor on its own code, and look only from
 outside ([docs/87](docs/87-test-benches.md#regressions)). Put new regressions
 there, and write new tests in that style.
@@ -101,8 +102,9 @@ found with Ghidra. They are switched off, in `make` and when a file is run by
 itself ([`tests/old_harness.py`](tests/old_harness.py)). Use `LXP_OLD_TESTS=1`
 only if you're asked to.
 
-`make test-linked` runs every pure Unicorn suite, about 2 minutes: for changes to
-the simulator (`tools/dsp_link*`, `bench.py`, `bms_sim*`, `parallel_link.py`). It
+`make test-linked` runs every pure Unicorn suite, about 7 minutes: for changes to
+the simulator (`tools/dsp_link*`, `arm_sim*`, `idle_skip*`, `modbus_wire*`,
+`bench.py`, `bms_sim*`, `parallel_link.py`). It
 runs the factory's firmware, not ours.
 
 Only when you work on our own firmware (`src/`, `include/`), also run these, and

@@ -5,7 +5,11 @@
     make test-benches BENCH=parallel            # one, or several with commas
     make test-benches BATTERIES=3               # the classic one with three batteries; or BENCH=parallel BATTERIES=3
 
+    make test-benches BENCH=18kpv               # an 18kPV with two batteries
+
     make test-benches ARM=06 DSP=08             # the classic one with these firmware versions, or paths to image files
+
+    make test-benches BENCH=18kpv ARM=2A DSP=2B # App and DSP have to fit, see docs/87
 
     b = bench.BENCHES["classic"].but(protocol="lux")
     k = b.on_grid()                             # booted, from build/ if possible
@@ -16,36 +20,64 @@ until(). The batteries are on unit[0].
 import dataclasses
 import glob
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bms_sim                                                                          # noqa: E402
+import dsp18k_link                                                                      # noqa: E402
 import dsp_link                                                                         # noqa: E402
 import parallel_link                                                                    # noqa: E402
 
 # name: the protocol chosen on the battery's panel, the inverter's lithium brand (HR 0 bits 10-14)
 PROTOCOLS = {"eg4": (bms_sim.EG4, 1), "lux": (bms_sim.LUX, 6)}
 
-ARCHIVE = os.path.join(os.environ.get("LXP_FACTORY_DIR", os.path.join(dsp_link.ROOT, "..", "lxp-factory")), "firmware_archive", "PCS", "CEAA")
-PRIVATE = os.path.join(ARCHIVE, "..", "..", "..", "12000xp")    # the pair that EG4 gave out: ARM 07, DSP 04 and 09
+# name: where on_grid() is, and the class it returns
+MODELS = {"12000xp": (dsp_link, dsp_link.Link), "18kpv": (dsp18k_link, dsp18k_link.Link18k)}
+
+PCS = os.path.join(os.environ.get("LXP_FACTORY_DIR", os.path.join(dsp_link.ROOT, "..", "lxp-factory")), "firmware_archive", "PCS")
+PRIVATE = os.path.join(PCS, "..", "..", "12000xp")              # the pair that EG4 gave out: ARM 07, DSP 04 and 09
+FILES = {"12000xp": {"arm": "CEAA/*_ceaa-%sxx_*.hex", "dsp": "CEAA/*_CEAA-xx%s_*.hex"},
+         "18kpv": {"arm": "FAAB/*_FAAB-%sxx_*.hex", "dsp": "FAAB/*_fAAB-xx%s_*.hex"}}       # fAAB: for the DSP chip that dsp18k_link.py has
 
 
-def firmware(chip, version):
-    """The vendor's file for chip "arm" or "dsp" and a version such as "06". If there is none, a path that says what is missing."""
-    name = {"arm": "ceaa-%sxx_*.hex", "dsp": "CEAA-xx%s_*.hex"}[chip] % version
-    found = sorted(glob.glob(os.path.join(ARCHIVE, "*_" + name)) + glob.glob(os.path.join(PRIVATE, chip + "-firmware", name)))
-    return os.path.normpath((found or [os.path.join(ARCHIVE, name)])[0])
+def firmware(chip, version, model="12000xp"):
+    """The vendor's file for chip "arm" or "dsp" and a version such as "06". If there is none, a path that says what is missing. Of several builds
+    for the 18kPV the newest, without the LUMA ones, which are for one utility."""
+    name = os.path.join(PCS, FILES[model][chip] % version)
+    if model == "18kpv":
+        found = [f for f in glob.glob(name) if "LUMA" not in f and "unpacked" not in f]
+        found.sort(key=lambda f: re.findall(r"_(20\d{6})", f)[-1:], reverse=True)
+    else:
+        found = sorted(glob.glob(name) + glob.glob(os.path.join(PRIVATE, chip + "-firmware", os.path.basename(name)[2:])))
+    return os.path.normpath((found or [name])[0])
+
+
+def after_1c(path):
+    """An 18kPV file's side of the step from 1C to 1E, or None if its name doesn't tell. App and DSP must be on the same: across it the DSP's
+    values moved, and with an older App the DSP takes a main breaker of 50 A (docs/changelog/18kpv.md)."""
+    version = re.search(r"AAB[-_](?:xx([0-9A-F]{2})|([0-9A-F]{2})xx)_", os.path.basename(path))
+    return version and int(version[1] or version[2], 16) >= 0x1E
 
 
 @dataclasses.dataclass(frozen=True)
 class Bench:
+    model: str = "12000xp"                      # or "18kpv"
     inverters: int = 1                          # 2 or more: joined by the parallel cable
     batteries: int = 2                          # one bank for all inverters, own firmware, DIP switches 1, 2 ...; 0 = lead-acid, no BMS
     protocol: str = "eg4"
     arm: str = ""                               # the inverters' App and DSP: a version ("06"), looked up in ../lxp-factory, or a file.
     dsp: str = ""                               # "" = the reference image, or $ARM_IMAGE and $DSP_IMAGE. Versions that fit: docs/changelog
 
-    def __post_init__(self):                    # our limits: a simulated second costs about 0.75 s for each inverter and 0.5 s for each battery
+    def __post_init__(self):                    # our limits: a simulated second costs about 0.25 s for each inverter and 0.03 s for each battery
+        if self.model not in MODELS:
+            raise ValueError("model: %s, not %s" % (" or ".join(MODELS), self.model))
+        if self.model != "12000xp" and self.inverters > 1:
+            raise ValueError("INVERTERS: only the 12000XP can be in parallel here")
+        if self.model == "18kpv":
+            sides = [after_1c(self.images.get(chip, image)) for chip, image in zip(("arm", "dsp"), self.reference)]
+            if None not in sides and sides[0] != sides[1]:
+                raise ValueError("ARM and DSP: both up to 1C or both from 1E on, not %s with %s" % tuple(v or "the reference" for v in (self.arm, self.dsp)))
         if not 1 <= self.inverters <= 4:
             raise ValueError("inverters: 1 to 4, not %s" % self.inverters)
         if not 0 <= self.batteries <= 16:
@@ -68,12 +100,17 @@ class Bench:
         name = next((n for n, b in BENCHES.items() if b == self.but(arm="", dsp="")), None)
         what = "%d x %s" % (self.batteries, self.protocol) if self.batteries else "lead-acid"
         other = ["%s %s" % (chip, os.path.basename(v)) for chip, v in (("App", self.arm), ("DSP", self.dsp)) if v]
-        return ", ".join([name or "%d inverter%s, %s" % (self.inverters, "s" * (self.inverters > 1), what)] + other)
+        return ", ".join([name or "%d %s%s, %s" % (self.inverters, "inverter" if self.model == "12000xp" else self.model, "s" * (self.inverters > 1), what)] + other)
+
+    @property
+    def reference(self):
+        """The ARM and DSP images it runs without `arm` and `dsp`."""
+        return MODELS[self.model][1].IMAGES
 
     @property
     def images(self):
         """{"arm": file, "dsp": file}, without those that are the reference."""
-        return {chip: v if os.path.exists(v) else firmware(chip, v) for chip, v in (("arm", self.arm), ("dsp", self.dsp)) if v}
+        return {chip: v if os.path.exists(v) else firmware(chip, v, self.model) for chip, v in (("arm", self.arm), ("dsp", self.dsp)) if v}
 
     def on_grid(self):
         options = self.images
@@ -81,11 +118,12 @@ class Bench:
             protocol, brand = PROTOCOLS[self.protocol]
             options.update(bms=self.batteries, protocol=protocol, brand=brand)
         if self.inverters == 1:
-            return dsp_link.prebooted(**options)
+            module, cls = MODELS[self.model]
+            return dsp_link.prebooted(module.on_grid, cls, **options)
         return dsp_link.prebooted(parallel_link.on_grid, parallel_link.Cable, n=self.inverters, limit=30000, **options)
 
 
-BENCHES = {"classic": Bench(), "lead-acid": Bench(batteries=0), "parallel": Bench(inverters=2)}
+BENCHES = {"classic": Bench(), "lead-acid": Bench(batteries=0), "parallel": Bench(inverters=2), "18kpv": Bench(model="18kpv")}
 
 
 def _names():
@@ -97,7 +135,7 @@ def _names():
 
 
 def changes():
-    """The fields set in the environment, by their names in capitals: BATTERIES, INVERTERS, PROTOCOL, ARM, DSP."""
+    """The fields set in the environment, by their names in capitals: MODEL, BATTERIES, INVERTERS, PROTOCOL, ARM, DSP."""
     return {f.name: type(f.default)(v) for f in dataclasses.fields(Bench) if (v := os.environ.get(f.name.upper()))}
 
 

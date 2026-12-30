@@ -44,6 +44,10 @@ class Boot:
     def on_grid(self):
         return L.prebooted(self.make, self.cls)
 
+    @property
+    def reference(self):
+        return getattr(self.cls, "IMAGES", L.Link.IMAGES)
+
     def __str__(self):
         return self.make.__name__
 
@@ -65,7 +69,8 @@ def disabled(why):
 
 def missing(boot):
     """Why this can't be booted here, or None."""
-    return L.available(**getattr(boot, "images", {})) or (bms_sim.available() if boot.batteries else None)
+    arm, dsp = boot.reference
+    return L.available(**{"arm": arm, "dsp": dsp, **getattr(boot, "images", {})}) or (bms_sim.available() if boot.batteries else None)
 
 
 def _child(f):

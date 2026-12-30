@@ -21,6 +21,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+try:
+    from idle_skip import Idle, idle_api
+except ImportError:                             # no Unicorn: available() says so
+    pass
 BMS_IMAGE = os.environ.get("BMS_IMAGE", os.path.join(os.environ.get("LXP_FACTORY_DIR", os.path.join(ROOT, "..", "lxp-factory")),
                                                      "battery-firmware", "BATT_IN280-Z03T13.bin"))
 APP, FLASH_SIZE, RAM, RAM_SIZE = 0x20000, 0x80000, 0x1FFF8000, 0x30000
@@ -56,7 +60,7 @@ class _State(ctypes.Structure):
                    "tick systick check active masked event reset connected can_first can_n can_rbuf can_lost sent_n".split()]
                 + [("pc", ctypes.c_uint32), ("erase", ctypes.c_uint32), ("fp", ctypes.c_uint32 * 17), ("uart", _Uart * 4),
                    ("in", _Frame * CAN_FRAMES), ("rbuf", _Frame * 10), ("sent", _Frame * CAN_FRAMES)]
-                + [(n, ctypes.c_void_p) for n in ("mem", "scs", "flash")])
+                + [(n, ctypes.c_void_p) for n in ("mem", "scs", "flash", "idle")])
 
 
 _lib = None
@@ -71,6 +75,7 @@ def _native():
             raise RuntimeError("bms_sim_native.c and _State differ")
         lib.bms_attach.argtypes = [ctypes.c_void_p, ctypes.POINTER(_State)]
         lib.bms_run.argtypes = [ctypes.c_void_p, ctypes.POINTER(_State), ctypes.c_int]
+        idle_api(lib)
         _lib = lib
     return _lib
 
@@ -142,16 +147,17 @@ class Bms:
         self.c, self.board, self.sent, self.address, self.resets = c, CellBoard(), [], address, 0
         self.periph, self.scs = (ctypes.c_uint8 * 0x80000)(), (ctypes.c_uint8 * 0x1000)()
         self.flash = (ctypes.c_uint8 * FLASH_SIZE)(*b"\xff" * FLASH_SIZE)
+        self.idle = Idle(_native())
         s = self.state = _State(tick=tick, tick_at=tick, pc=0, erase=0xFFFFFFFF, connected=1, mem=ctypes.addressof(self.periph),
-                                scs=ctypes.addressof(self.scs), flash=ctypes.addressof(self.flash))
+                                scs=ctypes.addressof(self.scs), flash=ctypes.addressof(self.flash), idle=self.idle.ptr)
         with open(image or BMS_IMAGE, "rb") as h:
             data = h.read()
         ctypes.memmove(ctypes.addressof(self.flash) + APP, data, len(data))
         u = self.uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
         u.ctl_set_tcg_buffer_size(64 << 20)                                             # faster calls into Unicorn (arm_sim.py: _build)
         u.ctl_set_cpu_model(c.UC_CPU_ARM_CORTEX_M4)
-        u.mem_map(RAM, RAM_SIZE, UC_PROT_READ | UC_PROT_WRITE)                          # not executable: stores are faster
-        u.mem_map(RETENTION, 0x1000)
+        self.idle.ram(u, RAM, RAM_SIZE, UC_PROT_READ | UC_PROT_WRITE)                   # not executable: stores are faster
+        self.idle.ram(u, RETENTION, 0x1000)
         self._check(_native().bms_attach(u._uch, s))
         self._reset()
         if protocol != EG4:
@@ -210,7 +216,7 @@ class Bms:
         self.uc.ctl_flush_tb()
         s = self.state
         ctypes.memmove(ctypes.addressof(s), state, len(state))
-        s.mem, s.scs, s.flash = (ctypes.addressof(x) for x in (self.periph, self.scs, self.flash))
+        s.mem, s.scs, s.flash, s.idle = *(ctypes.addressof(x) for x in (self.periph, self.scs, self.flash)), self.idle.ptr
         for n, v in regs.items():
             self.uc.reg_write(getattr(self.c, "UC_ARM_REG_" + n), v)
         vars(self.board).update(board)

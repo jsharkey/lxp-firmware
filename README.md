@@ -130,6 +130,8 @@ work in two phases:
    [`docs/82-firmware-lineage-and-changelog-plan.md`](docs/82-firmware-lineage-and-changelog-plan.md).
    The worst bugs that came in with updates, and what the log says about the vendor's releases and testing, are in
    [`docs/84-firmware-release-quality.md`](docs/84-firmware-release-quality.md).
+   How the 12000XP's DSP firmware is developed (size of changes, rewrites, tests) is in
+   [`docs/90-dsp-development-practices.md`](docs/90-dsp-development-practices.md).
    What changed in the 18kPV's fan logic at App 26, and why that didn't change IR 67, is in
    [`docs/83-18kpv-fan-logic.md`](docs/83-18kpv-fan-logic.md).
    When the 12000XP leaves the grid and takes it back, with both of its CPUs run on a simulated grid, is in
@@ -141,6 +143,7 @@ work in two phases:
    and which firmware, tests of factory bugs on the versions around them, and the plan for models are in [`docs/87-test-benches.md`](docs/87-test-benches.md).
    Which TI chip each model's DSP is, and which register names that changes, is in
    [`docs/88-dsp-chips.md`](docs/88-dsp-chips.md).
+   The 18kPV's ARM and DSP running together, and what that showed, is in [`docs/89-18kpv-linked-emulator.md`](docs/89-18kpv-linked-emulator.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log

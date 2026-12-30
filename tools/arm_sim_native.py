@@ -17,9 +17,10 @@ raises; leave "io" out for such a trace. Needs a C compiler; the library is buil
 import collections.abc, ctypes, glob, hashlib, os, subprocess
 import numpy as np
 import unicorn
-from unicorn import UcError, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
+from unicorn import UcError, UC_HOOK_MEM_FETCH_PROT, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_PROT_ALL, UC_PROT_READ, UC_PROT_WRITE
 from unicorn.arm_const import UC_ARM_REG_PC
-from arm_sim import ArmSim, GPIO, PERIPH, PERIPH_SZ, CORE, CORE_SZ
+from arm_sim import ArmSim, GPIO, RAM_BASE, RAM_SIZE, PERIPH, PERIPH_SZ, CORE, CORE_SZ
+from idle_skip import Idle, idle_api
 from tft import Tft, W, H
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -35,7 +36,11 @@ _IO_FN = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_uint64, 
 
 class _IoHook(ctypes.Structure):          # io_hook_t
     _fields_ = [("type", ctypes.c_uint64), ("begin", ctypes.c_uint64), ("end", ctypes.c_uint64),
-                ("fn", ctypes.c_void_p), ("ud", ctypes.c_void_p)]
+                ("fn", ctypes.c_void_p), ("ud", ctypes.c_void_p), ("pure", ctypes.c_int64)]
+
+
+class _IoSeen(ctypes.Structure):          # io_seen_t
+    _fields_ = [("key", ctypes.c_uint32), ("n", ctypes.c_int8), ("hook", ctypes.c_uint8 * 7)]
 
 
 class _State(ctypes.Structure):           # state_t
@@ -49,7 +54,10 @@ class _State(ctypes.Structure):           # state_t
                    ("log_n", ctypes.c_uint32), ("log_cap", ctypes.c_uint32),
                    ("log", ctypes.POINTER(ctypes.c_uint16)),
                    ("periph", ctypes.c_void_p), ("core", ctypes.c_void_p),
-                   ("n_io", ctypes.c_int32), ("io", _IoHook * _MAX_IO)])
+                   ("n_io", ctypes.c_int32), ("io", _IoHook * _MAX_IO)]
+                + [(n, ctypes.c_int32) for n in ("io_new", "log_off", "running", "stopped")]
+                + [(n, ctypes.c_int64) for n in ("run_end", "starts", "idle_starts")]
+                + [("idle", ctypes.c_void_p), ("io_seen", _IoSeen * 256)])
 
 
 class _TftState(ctypes.Structure):        # tft_t
@@ -76,7 +84,7 @@ def compile_and_load(name):
     if not ucso:
         raise RuntimeError("no libunicorn.so in %s" % pkg)
     src = os.path.join(_HERE, name + ".c")
-    key = hashlib.sha256(open(src, "rb").read() + ucso[0].encode()
+    key = hashlib.sha256(b"".join(open(f, "rb").read() for f in [src, *sorted(glob.glob(os.path.join(_HERE, "*.h")))]) + ucso[0].encode()
                          + unicorn.__version__.encode()).hexdigest()[:12]
     out = os.path.join(os.path.dirname(_HERE), "build", "%s-%s.so" % (name, key))
     if not os.path.exists(out):
@@ -96,6 +104,7 @@ def _build_lib():
     lib.free_log.argtypes, lib.free_log.restype = [st], None
     lib.hook_tft.argtypes = [vp, st, tf]
     lib.run_rtos.argtypes = [vp, st, ctypes.c_int64, ctypes.c_int, ctypes.POINTER(ctypes.c_int)]
+    idle_api(lib)
     if (lib.state_size(), lib.tft_size()) != (ctypes.sizeof(_State), ctypes.sizeof(_TftState)):
         raise RuntimeError("arm_sim_native: C and Python struct layouts differ")
     return lib
@@ -161,11 +170,23 @@ class NativeArmSim(ArmSim):
         if self._parts - _PARTS or self._parts >= {"rtos"} and "block" not in self._parts:
             raise ValueError("LXP_SIM_NATIVE=%r: use 1 or parts of block,gpio,rtos,io" % want)
         self._st = _State()
+        self.idle = Idle(_lib())
+        self._st.idle = self.idle.ptr
+        if self._parts != _PARTS:
+            _lib().idle_off(self.idle.ptr)
         self._log_list = []
         self._hook_error = None
         super().__init__(image, symbols)
         self._st.vector_base = self.vector_base()
         self._st.image_len = len(self.data)
+        add = self.uc.hook_add
+
+        def hook_add(htype, cb, user_data=None, begin=1, end=0, *rest):
+            h = add(htype, cb, user_data, begin, end, *rest)
+            if h >= 0:                                 # it watches the code or RAM, and shall see every round of an idle loop
+                _lib().idle_off(self.idle.ptr)
+            return h
+        self.uc.hook_add = hook_add
 
     @property
     def _pending_irqs(self): return _IrqQueue(self._st)
@@ -202,6 +223,30 @@ class NativeArmSim(ArmSim):
     def drive_log(self, v):
         self._st.log_n = 0
         self._log_list = v
+
+    # Set to False, pins are driven without a line in drive_log: the LCD alone makes 500 of them a millisecond.
+    keep_drive_log = property(lambda self: not self._st.log_off, lambda self, v: setattr(self._st, "log_off", not v))
+
+    # ---- RAM ----------------------------------------------------------------
+    def _map_ram(self, uc):
+        """RAM, and whatever is mapped later, in memory that idle_skip.h can compare. Not executable, which makes stores faster, until
+        something runs there."""
+        self.idle.ram(uc, RAM_BASE, RAM_SIZE, UC_PROT_READ | UC_PROT_WRITE)
+        unmap = uc.mem_unmap
+
+        def mem_map(address, size, perms=UC_PROT_ALL):
+            self.idle.ram(uc, address, size, perms)
+
+        def mem_unmap(address, size):
+            unmap(address, size)
+            self.idle.gone(address)
+
+        def fetch(_uc, _access, address, _size, _value, _ud):
+            if not RAM_BASE <= address < RAM_BASE + RAM_SIZE: return False
+            uc.mem_protect(RAM_BASE, RAM_SIZE, UC_PROT_ALL)
+            return True
+        uc.mem_map, uc.mem_unmap = mem_map, mem_unmap
+        uc.hook_add(UC_HOOK_MEM_FETCH_PROT, fetch)
 
     # ---- registers as I/O pages (map_io in the C file) ----------------------
     def _map_io(self, uc):
@@ -253,11 +298,11 @@ class NativeArmSim(ArmSim):
             fn = _IO_FN(call)
             self._io_fns.append(fn)                    # for good: a hook may remove itself while it runs
             st.io[i] = _IoHook(htype, begin, end, ctypes.cast(fn, ctypes.c_void_p).value, None)
-            st.n_io = max(st.n_io, i + 1)
+            st.n_io, st.io_new = max(st.n_io, i + 1), 1
             return -1 - i                                      # Unicorn's own handles are pointers
 
         def hook_del(h):
-            if h < 0: st.io[-1 - h].type = 0
+            if h < 0: st.io[-1 - h].type, st.io_new = 0, 1
             else: delete(h)
         uc.mem_read, uc.mem_write, uc.hook_add, uc.hook_del = mem_read, mem_write, hook_add, hook_del
 
