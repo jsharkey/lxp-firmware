@@ -9,6 +9,11 @@
 > the far end. The xx07-era DSP findings this doc cites were not re-checked. The status words in the frame are
 > variables of the DSP image too ([docs/71](../71-xp-status-words.md)).
 
+> ✅ **Run end to end (2026-12, [`tools/dsp_link.py`](../../tools/dsp_link.py)).** The 12000XP's ARM (`ceaa-07xx`) and DSP (`CEAA-xx09`) were both booted from reset
+> in the emulator and joined ARM USART2 <-> DSP SCI-B. Each accepts the other's frames: the DSP's version shows up in HR 10 (0 with the
+> wire cut), and HR 101 and 102 written over Modbus land in DSP words `0xAE2A` and `0xAE2C`. No other CPU was needed for that. Proven: the two
+> images speak to each other over these ports. Still inferred: the copper, and whether a safety CPU exists as well.
+
 **Authoritative** for this link. Research trail:
 [`docs/30`](../30-safety-cpu-arm-handoff.md) (ARM-side resolution — primary),
 [`docs/29`](../29-safety-cpu.md) (DSP/safety-CPU side),

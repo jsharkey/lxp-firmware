@@ -17,6 +17,7 @@ It is a CPU only: no PIE, timers, ADC, PWM, serial or CAN.  Those are hooks for 
     cmake .. -G Ninja -DCMAKE_BUILD_TYPE=Release -DUNICORN_ARCH="c28x;arm" -DUNICORN_BUILD_TESTS=OFF && ninja
     PYTHONPATH=../bindings/python LIBUNICORN_PATH=$PWD python3 .../tools/dsp_unicorn/example.py
 
+[`../dsp_link.py`](../dsp_link.py) boots the 12000XP's DSP on it from reset and joins it to the ARM.
 `example.py` shows a peripheral register and an interrupt; `selftest.c` covers more.
 
 ## Words and bytes: the rule

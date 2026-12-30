@@ -312,6 +312,11 @@ test-sim: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(F
 test-window: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(FACTORY_BIN))
 	python3 tests/test_timewindow.py --ours-bin $(BUILD)/$(TARGET).bin --ours-elf $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(FACTORY_BIN),)
 
+# The factory 12000XP ARM and DSP, booted and joined over their serial link (tools/dsp_link.py). About a minute. Needs both images
+# (DSP_IMAGE, ARM_IMAGE) and Unicorn with the C28x core (tools/dsp_unicorn), which pip doesn't have, so it isn't part of test-sim.
+test-dsp-link:
+	python3 tests/test_dsp_link_factory_only.py
+
 # Flashing helpers (uncomment the one matching your tooling). FLASH_ADDR follows
 # the selected VARIANT: 0x08000000 for the 12000XP, 0x0800C800 for the 18kPV App
 # (the 18kPV bootloader below that address is NOT part of this image).
@@ -321,4 +326,4 @@ test-window: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

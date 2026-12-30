@@ -1402,6 +1402,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### HR 99-102, 144 — lead-acid charge/discharge
 
+- **HR 101 all the way to the DSP:** [`test_dsp_link_factory_only.py`](../../../../tests/test_dsp_link_factory_only.py) `test_setting_reaches_a_dsp_variable`, with the 12000XP factory ARM and DSP both running.
 - **HR 101 (ChargeCurr):** write/read-back [`test_arm_sim.py`](../../../../tests/test_arm_sim.py) `test_modbus_charge_current_write_read`; flash persistence `test_settings_persist_across_cold_boot`; cross-image persistence [`test_persist_crossimage.py`](../../../../tests/test_persist_crossimage.py); HMI edit [`test_hmi.c`](../../../../tests/test_hmi.c) (`HR_CHARGE_CURR`).
 - **Write validation (T04):** [`test_settings_validate.py`](../../../../tests/test_settings_validate.py) / [`settings_contract.py`](../../../../tests/settings_contract.py) — HR 101 `141` (> spec max 140) is **accepted** (cold default also reads `250`): the factory enforces no upper bound ([`docs/31`](../../../31-factory-quirks.md) Q6, replicated for parity). Host [`test_settings_validate.c`](../../../../tests/test_settings_validate.c).
 - **HR 99 (ChargeVoltRef):** exercised as the BMS charge-V ceiling (T11a) — `IR 83 = min(0x351, HR 99)`: factory-oracled sim test [`test_arm_sim.py`](../../../../tests/test_arm_sim.py) `test_bms_charge_volt_ref_clamps_to_setting` (+ the two `*telemetry*` tests for the pass-through branch), and the pure-function boundary sweep [`test_bms_limits.c`](../../../../tests/test_bms_limits.c).

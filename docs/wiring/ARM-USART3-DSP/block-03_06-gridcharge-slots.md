@@ -92,6 +92,8 @@ bytes — pinning the scalars the DSP-side triplet map above left as "rsv":
 | 3 | `0x1B` | **HR 105** EOD | **u8**, % | high byte of the `0x1B` word … |
 | 3 | `0x1C` | **HR 103** MaxBackFlow | **u8**, % | … and its low byte — the word packs **[EOD, backflow]** |
 
+✅ Both ends, `ceaa-07xx` with `CEAA-xx09` running (`tools/dsp_link.py`): HR 101 ends up in DSP word `0xAE2A` and HR 102 in `0xAE2C`, in 0.1 A.
+
 The apparent moves at payload `0x15`/`0x16` and anywhere in **block 0** are shared
 modbus-RX-buffer **residue**, not fields — they appear identically across blocks
 0/3/4/5 for *every* register and are excluded by looking only at the target block at

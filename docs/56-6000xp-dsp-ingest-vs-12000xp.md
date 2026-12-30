@@ -302,7 +302,7 @@ Ghidra (12.1.2 + the `outlandnish/ghidra-tms320c28x` module, setup below) on bot
 `CEAA-xx09_vE_260113` (12000XP) and `CCAA-xxxx12_dsp_251010_3` (6000XP).
 
 **The 6000XP DSP is a different, smaller chip.** Its flash sits at word `0x3E8000`-`0x3F7FFF` with the
-reset branch at `0x3F7FF6` (F2803x-class C28x; the 12000XP's is the F28377D at `0x80000`). It sends
+reset branch at `0x3F7FF6` (F2803x-class C28x; the 12000XP's is at `0x80000`, imported as an F28377D but probably an F28003x, [docs/07](07-dsp-ac-first-mode.md)). It sends
 the frame on its **SCI-A** (`0x7050` block), where the 12000XP's DSP uses SCI-B. The code that builds
 the frame is nonetheless the same, routine for routine:
 

@@ -389,6 +389,9 @@ block 0 @`0x1E` (`ae2e`) is read **only** by the sync code (`== 3`), never as an
 output-priority enum. That fits the ARM's constant 3
 ([`block-00`](wiring/ARM-USART3-DSP/block-00-output-priority.md)).
 
+> ✅ **Confirmed in the emulator (2026-12):** [`tools/dsp_link.py`](../tools/dsp_link.py) boots both images and joins USART2 to SCI-B;
+> frames are accepted both ways ([`ARM-USART2-safety`](wiring/ARM-USART2-safety.md)). The pins still need hardware.
+
 ## 9. Power sharing between paralleled units (DSP)
 
 > Status: static, from the `CEAA-xx09` decompilation only. Nothing here ran. The

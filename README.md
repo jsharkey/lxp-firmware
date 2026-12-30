@@ -81,7 +81,7 @@ ports, pins, framing — lives in [`docs/wiring/`](docs/wiring/README.md).)
                                          v                     +-----------+ | +------------------+
                                   +--------------------------+  | config    | | | graphic LCD      |
                                   |  TI C2000 Control DSP    |  | NOR flash | | | 240x160 mono     |
-                                  |  (F2837x) real-time FSM  |  | (ARM-SPI1)| | | MIPI-DCS, 1bpp   |
+                                  |  (C28x)   real-time FSM  |  | (ARM-SPI1)| | | MIPI-DCS, 1bpp   |
                                   |  measures PV & grid      |  +-----------+ | | (ARM-LCD)        |
                                   +--+-------------------+---+                | +------------------+
                 MPPT USART1 0x42      | DSP = master  [~]|  SCI-C 9600 TTL     |

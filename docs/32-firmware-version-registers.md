@@ -36,7 +36,7 @@ split matches the construction above exactly.
 
 | protocol term | this project's name | chip | link to the ARM |
 |---|---|---|---|
-| Control CPU | **Control DSP** / "the DSP" | TI C2000 F2837x | USART3 (SCI-B, direct) + USART2 (relayed) |
+| Control CPU | **Control DSP** / "the DSP" | TI C2000 F2837x (12000XP: probably F28003x, [docs/07](07-dsp-ac-first-mode.md)) | USART3 (SCI-B, direct) + USART2 (relayed) |
 | Communication CPU | **com MCU** | ST STM32F103VE | — (this project) |
 | Redundant CPU | **safety CPU** | 3rd on-board MCU | USART2 (via the safety CPU link, docs/30) |
 
