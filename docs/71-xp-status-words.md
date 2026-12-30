@@ -127,7 +127,7 @@
 |---|---|
 | b0, b1 | 6 s since start; sensor offsets measured |
 | b2, b3 | battery converter soft start; running |
-| b4, b5 | battery relay closed; reference voltage reached |
+| b4, b5 | battery relay closed; battery converter soft start finished (12k `0x9c837`, static; corrected 2026-12-30, this said reference voltage reached) |
 | b6 | battery converter didn't start within 2 min (clears after 5 min) |
 | b7, b8, b9 | battery converter regulating; its loop running; bus precharged |
 | b10 | no setter |
