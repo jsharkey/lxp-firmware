@@ -1,0 +1,305 @@
+# lux0660_FAAB-xx0E_075DSP_20230513 -> lux0697_FAAB-xx10_Para075_20230701: 284 differences judged. Fields: docs/82.
+- at: 0x10
+  cpu: dsp
+  area: protection
+  what: The relay fault E016 clears by itself after 10 minutes.
+  before: It stayed until a restart.
+  who: 'Anyone with an E016 fault: the inverter tries again without a restart.'
+  registers:
+  - IR 60-61 b16
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '0x98e2b -> 0x98dbc (0x98e28): 1200 passes of 500 ms, read in the code; running it did not succeed'
+  open: If another part of the old version cleared it was not checked.
+- at: 0x10
+  cpu: dsp
+  area: battery
+  what: Grid peak shaving and generator boost are retuned. The battery starts to help 100 W below the set import power (before 50 W) and after about 3 s;
+    with the external meter on, after 0.1 s. Charging starts only when the import is more than 300 W below the set power (before 50 W) and stops 200 W below
+    it. The inverter goes straight from AC charging to discharging.
+  before: It waited about 8 s, or 0.8 s with the meter on, ramped its limits, and went from AC charging to standby first.
+  who: 'Owners who use grid peak shaving (HR 179 bit 7) or generator boost (HR 179 bit 8): import peaks are cut sooner. The change from charging to discharging
+    also helps with AC-coupled PV.'
+  registers:
+  - HR 179 b7
+  - HR 179 b8
+  - HR 206
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x8b16e -> 0x8b1b3, 0x8b576 -> 0x8b5d8, 0x8a0ee -> 0x8a127, 0x8a561 -> 0x8a59c, 0x8e2e5 -> 0x8e373, 0x90723 -> 0x90801. Powers are in 0.1 W.
+    Offsets 3000, 1000 and 2000 at 0x8b256, 0x8b274 and 0x8b69c The direction routine 0x8b576 / 0x8b5d8 run with a limit of 2000 W: 1960 W starts it in
+    both, 1920 W only in the new one; 200 and 50 passes in the old, 200 and 5 in the new. Charging is asked for at 1720 W in the old, only at 1650 W in
+    the new. The ramps and the direct change were read.'
+  open: The times rest on one pass for each mains cycle, which was not measured.
+- at: 0x10
+  cpu: dsp
+  area: grid
+  what: 'The largest AC input current is lower: 100 A instead of 200 A for the 12 kW class (18kPV), and 60 A instead of 90 A for the smaller classes.'
+  before: 200 A and 90 A.
+  who: 'Users who charge from the grid or a generator: this current times the voltage limits the charge power.'
+  registers:
+  - HR 0 b5-7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: rating table 0x9553a -> 0x95660, run in both for all classes; used in 0x8ae72 -> 0x8aeb7 (0x8af5e). The value is in 0.1 A
+- at: 0x10
+  cpu: dsp
+  area: protection
+  what: Fault E026 (a PV input or the half bus more than 50 V above the bus) now also needs a PV voltage of at least the start voltage (HR 22) less 25 V,
+    or a half bus of 100 V. It clears by itself when the condition is gone.
+  before: A difference of 50 V raised it at any voltage, and this part of the program never cleared it.
+  who: Owners who saw E026 at dawn, dusk or start-up.
+  registers:
+  - IR 60-61 b26
+  - HR 22
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '0x8e9b6 -> 0x8ea4a. The half-bus part was run in both: 90 V raised E026 only in the old version, 110 V in both, and only the new one cleared
+    it. The PV part was read, not run'
+- at: 0x10
+  cpu: dsp
+  area: grid
+  what: With HR 0 bit 15 set, the grid voltage must be 10.0 V inside the first trip limits before the inverter connects again.
+  before: It could connect again right at the trip limits.
+  who: 'Units with that bit set: fewer clicks of the relay on a weak grid.'
+  registers:
+  - HR 0 b15
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0x88801 -> 0x88822
+  open: What HR 0 bit 15 stands for. It is 0 by default.
+- at: 0x10
+  cpu: dsp
+  area: pv
+  what: The PV short-circuit detection (warning W023, fault E024) must see its condition for 100 passes, about 2 s, instead of 5 passes.
+  before: About 0.1 s.
+  who: Fewer false PV short alarms, for example at sunrise.
+  registers:
+  - IR 60-61 b24
+  - IR 62-63 b23
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x8dbb7 -> 0x8dc45
+  open: The time of a pass (one mains cycle) is inferred.
+- at: 0x10
+  cpu: dsp
+  area: parallel
+  what: E009 (no master) and E029 (parallel sync lost) are only raised when the unit is set to parallel operation.
+  before: The timers also ran in a single unit.
+  who: 'Single inverters: no false parallel faults.'
+  registers:
+  - IR 60-61 b9
+  - IR 60-61 b29
+  - HR 112
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x93bed -> 0x93cf5, test of the parallel setting added before both timers. Run in both for 900 passes with the parallel setting off and no
+    sync signal: both faults come only in the old version; with the setting on, in both'
+- at: 0x10
+  cpu: dsp
+  area: protection
+  what: Fault E027 (the two readings of the bus voltage are more than 50 V apart) is not checked while the inverter is not synchronised to the grid, nor
+    while it waits as a parallel slave.
+  before: It was always checked, unless a setting switched it off.
+  who: Fewer E027 faults at start or as a waiting parallel slave.
+  registers:
+  - IR 60-61 b27
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x988ae -> 0x98a5d, both run: without the synchronised flag, or as a waiting slave, only the old version raises E027'
+- at: 0x10
+  cpu: dsp
+  area: modbus
+  what: An export limit (HR 103) above 200 % now counts as 1000 %, so in practice there is no limit.
+  before: The number was used as it is.
+  who: Owners who want full export, and clients that write HR 103.
+  registers:
+  - HR 103
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x940b8 -> 0x941da, settings block parser run in both: 201 gave 201 % before and 1000 % now, 200 and below are unchanged. In the factory no-battery
+    test the discharge percentage is also 75 instead of 85 (read)'
+- at: 0x10
+  cpu: dsp
+  area: grid
+  what: One bad mains cycle no longer ends the synchronisation. Good cycles count up to 100 (10 on a generator), each bad one takes one off, and it ends
+    only at zero.
+  before: The first cycle outside the limits ended it.
+  who: 'Users on a distorted grid or a generator with an uneven speed: fewer losses of synchronisation.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: phase lock 0x845b8 -> 0x86cdf, at 0x86d98
+- at: 0x10
+  cpu: dsp
+  area: off-grid
+  what: Off-grid with AC-coupled PV, a single inverter now raises its output frequency slowly while the DC bus voltage is above its charge reference. The
+    coupled PV inverters then reduce their power.
+  before: No such correction; only the frequency shift set by the power control was used.
+  who: Off-grid sites with AC-coupled PV and a single inverter. DSP 0x16 replaces this by a better control.
+  registers:
+  - HR 179 b11
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: new 0x97912, used in the phase lock 0x845b8 -> 0x86cdf (0x86ea8). The added part is limited to 0 to 0.1 of the scaled frequency
+  open: The size of the shift in Hz was not worked out.
+- at: 0x10
+  cpu: dsp
+  area: generator
+  what: A generator is accepted only when its voltage is at least 10.0 V inside the widest voltage limits.
+  before: Accepted right at the limits (frequency window 45-65 Hz unchanged).
+  who: Users with a generator that runs at the edge of the voltage range.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x88e9c -> 0x88ed3, both run: 176, 180, 276 and 279 V were accepted before and are refused now; 188 and 270 V are accepted by both'
+- at: 0x10
+  cpu: dsp
+  area: grid
+  what: Micro-grid mode (HR 110 bit 2) now makes the inverter treat the AC input like a generator, although it keeps using the relay and the readings of
+    the grid side.
+  before: The bit only made connecting easier; the generator rules needed a generator on the generator port.
+  who: Sites that feed the inverter from another inverter or a micro-grid with HR 110 bit 2 set.
+  registers:
+  - HR 110 b2
+  - IR 13
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x8c0ee -> 0x8c15e (choice), 0x82888 -> 0x84f98 (flags to the control loops), control-loop code at flash 0x82d9c-0x82dec, 0x8b1b3 (direction
+    code for generator mode), telemetry record 6 (the generator bit, 0x94e81 -> 0x94fa7, now follows the choice of the source)
+  open: If the inverter also never exports in this mode was not checked.
+- at: 0x10
+  cpu: dsp
+  area: off-grid
+  what: Under grid rule 11 (units without the US bit) the inverter works off-grid by itself although the grid is there. It now goes back to the grid as
+    soon as the battery can no longer discharge.
+  before: It went back only when the App asked for AC charging for 1.8 s, even with an empty battery.
+  who: Units with grid rule 11. DSP 0x12 gives this mode to all units (HR 110 bit 14).
+  registers:
+  - HR 0 b0-4
+  - HR 203
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x83754 -> 0x85e71, 0x8eb48 -> 0x8ec01, 0x8ebdf -> 0x8ec9c. 18000 passes of 100 us = 1.8 s
+  open: Which country the number 11 stands for.
+- at: 0x10
+  cpu: dsp
+  area: grid
+  what: Under grid rule 11 on units without the US bit, the external CT is read as the load current. The grid power is worked out from it, the output of
+    the inverter and AC charging.
+  before: The CT gave the grid power under every rule.
+  who: Only units set to grid rule 11 (HR 203) with an external CT.
+  registers:
+  - HR 0 b0-4
+  - HR 203
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x8804d in both versions, block after the CT scaling
+  open: Which country the number 11 stands for.
+- at: 0x10
+  cpu: dsp
+  area: other
+  what: Power class 3 (HR 0 bits 5-7) now is an 11 kW inverter with 11.4 kW battery power and 18.6 kW off-grid in total.
+  before: It was a 9 kW class with a 15.0 kW off-grid total.
+  who: Only units with that model code.
+  registers:
+  - HR 0 b5-7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: rating table 0x9553a -> 0x95660, run in both for all classes
+- at: 0x10
+  cpu: dsp
+  area: generator
+  what: On models with three PV trackers the CT now gives the generator power that goes to the loads, and AC charging is added for the total.
+  before: The CT gave the total, and AC charging was taken off to get the share of the loads. Models with two trackers already worked the new way.
+  who: Anyone who reads generator power or load; it also changes how much AC charge is allowed on the generator.
+  registers:
+  - IR 123
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x8804d, generator branch at 0x884fd -> 0x8850a; the load value feeds the AC charge limit in 0x8ae72 -> 0x8aeb7
+  open: The register number is from the documentation of later versions.
+- at: 0x10
+  cpu: dsp
+  area: protection
+  what: An over-current of the third PV input now stops the converters, like one of the first two.
+  before: Its signal was cut off on the way.
+  who: Models with three PV inputs, like the 18kPV.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x82888 -> 0x84f98 (mask 0x1F -> 0x3F), stop test 0xF80 -> 0x1F80 in 0x83840 -> 0x85f67; control-loop code at flash 0x8413e
+  open: That the sixth bit is PV input 3 follows from the order of the current sensors.
+- at: 0x10
+  cpu: dsp
+  area: protection
+  what: The fast DC over-voltage trip acts about 9 V earlier on the full bus and on each half bus.
+  before: It acted at the set limit; for a half bus at 294.7 V.
+  who: Not visible in normal use.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '0x97be6 -> 0x97912/0x9796a: limits lowered by 102 counts of 0.0879 V (half bus 3356 -> 3254 counts)'
+  open: The scale is taken from a later version.
+- at: 0x10
+  cpu: dsp
+  area: protection
+  what: After an overload the fast current limit is released only when both output legs are low enough, and one more converter stage is limited in both
+    directions.
+  before: One leg was enough; the other stage was limited in one direction.
+  who: Not visible directly; it protects the hardware.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'control-loop code: release test at flash 0x83dc2-0x83e0c, two-sided test at 0x840cc-0x840fa'
+- at: 0x10
+  cpu: dsp
+  area: modbus
+  what: Two battery currents go to the App divided by 100 instead of 10, one of them the limit in IR 143.
+  before: They were ten times larger on the link.
+  who: Readers of IR 143. Which scale the App of that time expected was not checked.
+  registers:
+  - IR 143
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x94a77 -> 0x94b9d, record 6. The telemetry version number goes from 0x0E to 0x10.
+- at: 0x10
+  cpu: dsp
+  area: pv
+  what: Power class 1 (7.6 kW) with two PV trackers now allows 25 A on the second PV input.
+  before: 15 A.
+  who: Only units with that model code and two PV trackers.
+  registers:
+  - HR 0 b5-7
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: rating table 0x9553a -> 0x95660, at 0x957dc
+- at: 0x10
+  cpu: dsp
+  area: other
+  what: In factory tests, E025 also comes when the temperature sensors differ by 20 °C or more and the coldest reads -5 °C or less.
+  before: No comparison.
+  who: Only production tests.
+  registers:
+  - IR 60-61 b25
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x98842 -> 0x989cd

@@ -1,0 +1,107 @@
+# lux0860_FAAB-1Bxx_20240528_App -> lux1112_EXT2-1Cxx_20240710: 18 differences judged. Fields: docs/82.
+- at: 0x1C
+  cpu: arm
+  area: battery
+  what: AC charge that you switch off in the middle of a charge no longer goes on by itself when you switch it on again. Between the start level and the
+    stop level it now waits until the battery is below the start level.
+  before: It went on at once, although the battery was above the start level.
+  who: Owners who use AC charge by battery level (HR 160/67) or by voltage (HR 158/159), set with HR 120 bits 1-3, and switch it off and on by hand or from
+    a home automation.
+  registers:
+  - HR 21 b7
+  - HR 120 b1-3
+  - HR 160
+  - HR 67
+  - HR 158
+  - HR 159
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0800fe50 -> 0800fe50, run on both images with HR 160 = 30, HR 67 = 80 and the levels 20 on, 50 on, 50 off, 50 on: 0x1B charges again at once,
+    0x1C waits until the level is 29.'
+  open: Tried with the battery level; the voltage form was read only.
+- at: 0x1C
+  cpu: arm
+  area: grid
+  what: Under three grid rules (HR 0 b0-4 = 5, 6 or 7 on units that aren't US units) the meter counts as lost after 5 missed answers in a row, about 1.5
+    s, and the last readings are then set to zero.
+  before: 3 missed answers, about 0.9 s.
+  who: 'Owners of a unit with one of those rules and a meter: fewer false warnings that the meter is lost.'
+  registers:
+  - HR 0 b0-4
+  - IR 62 b3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0803ed78 -> 08030404, run on both images with rule 5: lost after 0.9 s in 0x1B, 1.5 s in 0x1C, IR 62 b3 set. With the slow mode of HR 1 b9
+    it was 6.5 s.'
+- at: 0x1C
+  cpu: arm
+  area: grid
+  what: 'HR 1 bit 9 now selects slow polling of the electricity meter: one request every 2 s. The serial port is set up again after 5 missed answers, and
+    the meter counts as lost after more than 10, about 20 s.'
+  before: The bit had no effect. The meter was asked every 0.3 s and counted as lost after more than 25 misses, about 8 s. This is still so with the bit
+    off.
+  who: Installers with a meter behind a slow link, such as a wireless bridge. While the slow mode is on, export control works on values that can be 2 s
+    old.
+  registers:
+  - HR 1 b9
+  - IR 62 b3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0803ed78 -> 08030404, run on both images without a meter: one request every 300 ms and lost after 7.8 s with the bit off, every 2000 ms and
+    lost after 18.5 s with it on; 0x1B ignores the bit.'
+  open: That it is meant for a wireless link is a guess. Which screen or site sets the bit isn't known.
+- at: 0x1C
+  cpu: arm
+  area: modbus
+  what: 'New HR 231, a one-time command: bit 0 clears the lock that DSP 0x1C sets when the export goes over its limit under one grid rule outside the US
+    (HR 0 bits 0-4 = 5, with HR 0 bit 15 clear). The App sends the value and then clears bit 0.'
+  before: HR 231 was refused.
+  who: Installers on that grid rule, with DSP 0x1C.
+  registers:
+  - HR 231
+  - HR 0 b0-4
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '0801ff16, 08023098 (bytes 0x21-0x22 of block 7). Run on both images: 0x1B refuses 0x1235, 0x1C takes it and reads 0x1234 after the link has
+    sent it. DSP 0x1C: parser 000966c1, counter 108ae.'
+  open: The DSP side was only read. The value isn't kept over a restart. Bits 1-15 have no use that was found.
+- at: 0x1C
+  cpu: arm
+  area: modbus
+  what: When the unit starts without valid settings and loads the defaults, bits 10-13 of the model word HR 1 stay as they are. Bits 8 and 9 are still cleared.
+    A factory reset by Modbus (HR 11 b1) doesn't touch these bits in either version.
+  before: Bits 8-13 were all cleared.
+  who: Hardly anyone.
+  registers:
+  - HR 1 b8-13
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '08016000 -> 08016010, called only from the start-up checks (08017d54, 080187fc in 0x1C). HR 11 = 2 run on both images: HR 1 stays.'
+  open: What bits 10-13 are for.
+- at: 0x1C
+  cpu: arm
+  area: grid
+  what: A meter answer that announces more than 145 data bytes is thrown away.
+  before: It was collected past the end of the receive buffer.
+  who: Nobody in normal use. It guards against garbage on the meter line.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '0803ed78 -> 08030404: a length byte plus 5 above 150 resets the receiver. The older code lacks the check.'
+- at: 0x1C
+  cpu: arm
+  area: modbus
+  what: The App reports version 0x1C in place of 0x1B, in HR 9 (high byte) and in the version text.
+  before: HR 9 high byte 0x1B.
+  who: Anyone who reads the version.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0803ab14 -> 0802c190, 08035600; HR 9 read on both images: 0x1B00 and 0x1C00'

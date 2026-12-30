@@ -1,0 +1,520 @@
+# lux0661_FAAB-0Dxx_20230513_App -> na0051_FAAB-0Exx_20230518_1_App: 74 differences judged. Fields: docs/82.
+- at: 0x0E
+  cpu: arm
+  area: battery
+  what: AC charge can start by battery level instead of by time. With HR 120 bits 1-3 set to 1 the inverter charges from the grid at any hour once the battery
+    is below the start value (HR 160 in %, or HR 158 in V) and stops at the end value (HR 67 or HR 159). The time windows are then not used.
+  before: AC charge ran in the time windows only, with a stop value and no start value.
+  who: Users with AC charge on; on the screen and over the dongle.
+  registers:
+  - HR 120 b1-3
+  - HR 158
+  - HR 160
+  - HR 67
+  - HR 159
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '080369a0 -> 0803973c. 0803973c run with HR 120 = 2, HR 160 = 40, HR 67 = 80 at 3:00 without a time window: starts at SOC 39, not at 40 and
+    up. With a window all day and SOC 30 above HR 160 = 5 it does not start; with HR 120 = 0 it does. The voltage part was read.'
+- at: 0x0E
+  cpu: arm
+  area: other
+  what: 'Two small series, with serial numbers that begin with 253254 or 309228 (only part of each), now charge from the grid with at most 6.0 kW. A higher
+    stored value is lowered at start. The same cap was meant for charging from a generator, but there it goes wrong: the App tells the DSP 0 %, so on these
+    units a generator does not charge the battery.'
+  before: No limit by serial number.
+  who: Owners of those units. The generator fault is repaired in 0x10; the 6 kW cap stays.
+  registers:
+  - HR 66
+  - HR 198
+  - HR 2-6
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: New 0801bada, used in 0801bb54, 0801d51c and 0801fdb4. 0801bada run with serial endings; the settings frame built with HR 198 = 50, 150 and
+    250.
+  open: Why these units. A request above the full rating is passed on as 100 %, without any cap.
+- at: 0x0E
+  cpu: arm
+  area: battery
+  what: 'Two lithium battery codes (HR 0 bits 10-14) moved up by one: the RS485 battery with code 25 is now code 26, and code 24 is now 25 (for that one
+    only the lost-connection check is there, no data).'
+  before: 24 and 25.
+  who: 'Owners of these batteries: the stored number means another battery after the update and must be chosen again.'
+  registers:
+  - HR 0 b10-14
+  notes: none
+  proof: emulated
+  confidence: medium
+  evidence: '08026b2c -> 08035538, 0802a3ec -> 0802a310. 20-30 s of silence with every code: the codes that never report lost communication are 24 and 25
+    before, 25 and 26 now.'
+  open: 'Whether the stored value is converted at start: nothing in the changed code does it.'
+- at: 0x0E
+  cpu: arm
+  area: battery
+  what: 'New half-hour schedule: each half hour of the day can carry a mark, 1 = AC charge, 2 = charge first, 3 = forced discharge. HR 126 holds the first
+    four hours, two bits per half hour, lowest bits first; HR 127-131 the rest. A mark works beside the normal time windows of the same function, which
+    must be switched on. The AC charge mark does nothing while AC charge starts by battery level (HR 120 bits 1-3 = 1).'
+  before: Only the three start/end windows per function; HR 126-131 did not exist.
+  who: Anyone who writes the schedule over the dongle; off by default (all marks 0). A block write must hold all six registers.
+  registers:
+  - HR 126-131
+  - HR 21 b7
+  - HR 21 b10
+  - HR 21 b11
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '0803d0fc calls the new 08039554; 080362f4 -> 08038e60, 08036614 -> 080391c0, 080369a0 -> 0803973c. Schedule unpacked and the three functions
+    called at 13:29, 13:30, 13:59 and 14:00 with a mark in slot 27 (HR 129): each mark starts only its own function, from 13:30 to 13:59. Nothing in 0x0D.'
+- at: 0x0E
+  cpu: arm
+  area: battery
+  what: 'Peak shaving in voltage mode now sees an empty battery correctly: the battery counts as empty when it is below the on-grid cut-off voltage (HR
+    169).'
+  before: 'The comparison was the wrong way round: a battery ABOVE the cut-off counted as empty, so with HR 179 b10 = 1 the peak-shaving windows treated
+    a full battery like an empty one.'
+  who: Users of grid peak shaving with lead-acid or voltage mode.
+  registers:
+  - HR 179 b10
+  - HR 169
+  - HR 208
+  - HR 219
+  - HR 206
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Peak shaving. 08036e08 -> 08039c94 run with HR 169 = 40.0 V and start 52.0 V: 52.1 V and more gave "empty" before; now "off" at 54.0 V and
+    "empty" only below 40.0 V.'
+  open: What the later power calculation did with that state was not run.
+- at: 0x0E
+  cpu: arm
+  area: modbus
+  what: 'Start and stop values that belong together are now checked against each other. AC charge: HR 158 must stay 2.0 V below HR 159, HR 160 below HR
+    67. AC couple: HR 220 below HR 221, HR 222 below HR 223. A write that breaks this is refused; the screen page is checked the same way.'
+  before: Each register had only its own fixed range.
+  who: 'Anyone who writes these registers: a write can now fail, depending on the other value and on the order of writes.'
+  registers:
+  - HR 67
+  - HR 158-160
+  - HR 220-223
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 08014fbc -> 08015404, screen 080112cc -> 0801144c. Limit sweep on both images; screen 080112cc -> 0801144c read.
+- at: 0x0E
+  cpu: arm
+  area: generator
+  what: The generator power (HR 177) and the generator charge current (HR 198) are no longer limited by the power rating when written. HR 177 takes 0-255
+    (25.5 kW), HR 198 takes 0-4000.
+  before: HR 177 up to the rating (12.0 kW on a 12 kW unit), HR 198 up to the rated current (250).
+  who: Owners of a generator larger than the inverter.
+  registers:
+  - HR 177
+  - HR 198
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08014fbc -> 08015404, screen 080112cc -> 0801144c. Limit sweep and writes on every rating code: HR 177 up to 255, HR 198 up to 4000.'
+  open: What the inverter really draws is limited elsewhere too; not followed here.
+- at: 0x0E
+  cpu: arm
+  area: generator
+  what: With microgrid on (HR 110 b2) the generator dry contact works by its normal rules although smart load is on, and good voltage on the grid input
+    no longer ends a run.
+  before: Smart load handed the contact to the DSP, and the App ended a run 4 seconds after the grid input looked good, which the generator itself causes
+    there.
+  who: Users with a generator on the grid input.
+  registers:
+  - HR 110 b2
+  - HR 179 b13
+  - HR 194-197
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Contact function. 080395d0 -> 0803c498 called with smart load on and with a run in progress and no grid warning: microgrid now starts at the
+    start SOC and keeps running after 250 passes; 0x0D did neither.'
+- at: 0x0E
+  cpu: arm
+  area: generator
+  what: With microgrid on, the battery charge power that is sent to the DSP follows the generator charge current (HR 198), not the AC charge power (HR 66).
+  before: HR 198 was used only when a generator was seen on the generator input.
+  who: Users with a generator on the grid input.
+  registers:
+  - HR 110 b2
+  - HR 198
+  - HR 66
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '0801ee0c -> 0801fdb4. Settings frame built with microgrid on and no generator seen: charge power byte 50 % (HR 66) before, 22 / 65 / 100 %
+    for HR 198 = 50 / 150 / 250 now.'
+- at: 0x0E
+  cpu: arm
+  area: protection
+  what: 'US units can choose a fifth grid rule: HR 203 value 6 (grid code 4 in HR 0), KIUC on Kauai, Hawaii. Its trip limits are those of HR 203 = 1, for
+    example 211.2 and 264.0 V, 57.00 and 63.00 Hz. Power reduction at high frequency is on by default.'
+  before: US units had four rules (HR 0 codes 0-3; HR 203 values 0-2 and 5).
+  who: Installers of units in that utility area.
+  registers:
+  - HR 0 b0-4
+  - HR 203
+  - HR 24-50
+  - HR 21 b1
+  - HR 96
+  - HR 97
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '0801b7c8 -> 0801c5e0. HR 203 = 6 at 240 and 208 V, 50 and 60 Hz: HR 0 code 4, HR 25/30 2112/2640, HR 42/43 5700/6300; all of HR 0-239 compared
+    with rule 1.'
+  open: The name of the rule is not in the image; it comes from the register notes.
+- at: 0x0E
+  cpu: arm
+  area: modbus
+  what: 'The numbers of the grid standards outside the US moved up by one: on a unit without the US bit, HR 203 values from 6 on now start at 7. The settings
+    behind each standard are the same.'
+  before: Values from 6 on selected the standards that are now one number higher.
+  who: 'Anyone who writes or reads HR 203 on a non-US unit: the same number means another standard. 5 and 6 are refused there.'
+  registers:
+  - HR 203
+  - HR 0 b0-4
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08014fbc -> 08015404, 080185da -> 080190ee. US bit off, HR 203 = 3-23 written in both: the limits of an old number 6-22 are those of the new
+    number one higher; HR 0 code is the same. 5 and 6 are refused now.'
+- at: 0x0E
+  cpu: arm
+  area: battery
+  what: After a start the App waits before it decides on AC charge and peak shaving, until it knows the battery's level (SOC mode) or has the first measurements
+    from the DSP (voltage mode).
+  before: It decided at once, on whatever values were there. AC charge could then start for a moment on a value of 0.
+  who: Users with AC charge or peak shaving, in the first seconds after start.
+  registers:
+  - HR 21 b7
+  - HR 179 b7
+  - HR 179 b9
+  - HR 179 b10
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '080369a0 -> 0803973c, 08036e08 -> 08039c94. AC charge function run with the "not known yet" flags: starts before, waits now, in SOC and in
+    voltage mode. The peak shaving part was read.'
+  open: The length of the wait was not measured.
+- at: 0x0E
+  cpu: arm
+  area: battery
+  what: Peak shaving is released at 100 % SOC, whatever the start SOC is.
+  before: It was released only at start SOC + 5 %, which a start SOC above 95 % never reached.
+  who: Users with HR 207 or HR 218 above 95 %.
+  registers:
+  - HR 207
+  - HR 218
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08036e08 -> 08039c94. Same run, start SOC 98: still on at 100 % before, released at 100 % now.'
+- at: 0x0E
+  cpu: arm
+  area: battery
+  what: 'New CAN battery type: lithium code 20, with its own messages (0x351, 0x355, 0x356, 0x359, 0x35F and 0x399 in, 0x305 out).'
+  before: Code 20 had no CAN handling.
+  who: Owners of such a battery.
+  registers:
+  - HR 0 b10-14
+  - IR 80 b0-7
+  - IR 85-94
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '0802a3ec -> 0802a310, new 080298a4, 08029654, 080295de. Frames fed with code 20: IR 5, 80-94 filled, 0x305 sent once a second; nothing in 0x0D.'
+  open: Which brand it is. A sister model's screen calls code 20 Revov.
+- at: 0x0E
+  cpu: arm
+  area: battery
+  what: 'Batteries of lithium type 1 or 6 that send the name "HINAESS" on CAN are recognised. The inverter then takes data of each pack, up to 32 packs,
+    and serves them, four packs per page, in IR 5000-5126: protections, currents, SOC, cell voltages, temperatures, version and name. IR 79 gives the number
+    of pages (low byte).'
+  before: Only the summary of the whole battery was available; IR 79 showed DSP status bits.
+  who: Dongle users with these batteries.
+  registers:
+  - IR 5000-5126
+  - IR 79
+  - HR 0 b10-14
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08028f04 -> 0802816c, 08023d34 -> 08024e48, new 0802808c, 08029d82, 08029bb8. Name frame and pack frames 0x400-0x4C5 fed with code 1: IR 5000-5059
+    filled; 0x405 is sent about once a minute with code 1 or 6 whatever the name is. IR 79 written and read back.'
+  open: With no such battery the block reads 0.
+- at: 0x0E
+  cpu: arm
+  area: off-grid
+  what: The rated output voltage (HR 90) can be set to 220 V.
+  before: Only 202, 208, 230 and 240 were accepted.
+  who: Installers.
+  registers:
+  - HR 90
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08014fbc -> 08015404. Limit sweep: 220 accepted.'
+- at: 0x0E
+  cpu: arm
+  area: battery
+  what: 'On the model variant with HR 19 = 1 and lithium type 18, a lost BMS connection no longer blocks the battery: the inverter runs it by voltage, like
+    a lead-acid battery, with the current and voltage limits you set, until the BMS answers again.'
+  before: The battery was treated as a lithium battery without BMS data.
+  who: Owners of that variant when the battery cable or BMS fails. It takes a little over a minute of silence.
+  registers:
+  - HR 19
+  - HR 0 b10-14
+  - IR 62 b0
+  - IR 5
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '0802a3ec -> 0802a310. Lithium type 18, frames for 4 s, then silence: between 60 and 80 s W000 (IR 62 b0) comes on; with HR 19 variant 1 the
+    open-loop flag comes on and the SOC in IR 5 goes from 57 (BMS) to 25 (own estimate); with variant 0 and in 0x0D it stays 57.'
+  open: Which product the variant is.
+- at: 0x0E
+  cpu: arm
+  area: battery
+  what: 'Factory defaults of the model variant with HR 19 = 1 now choose voltage mode for charge and discharge and set its voltages: end of charge 54.5
+    V (HR 99, 159, 195, 201), cut-offs 51.2 V (HR 100, 118, 169, 202, 222), generator start 50.8 V (HR 194), AC couple end 54.8 V (HR 223).'
+  before: That variant got the general voltages and SOC mode.
+  who: Owners of that variant after a factory reset.
+  registers:
+  - HR 19
+  - HR 179 b9-10
+  - HR 99
+  - HR 100
+  - HR 118
+  - HR 159
+  - HR 169
+  - HR 194
+  - HR 195
+  - HR 201
+  - HR 202
+  - HR 222
+  - HR 223
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '0801b6c4 -> 0801c44c. Default function 0801c44c run for variant 1: all registers and values as claimed; HR 179 = 0x640.'
+- at: 0x0E
+  cpu: arm
+  area: other
+  what: 'On the model variant with HR 19 = 1 the 90 % limit for generator settings is gone: HR 198 takes any value and a stored generator power (HR 177)
+    is not lowered at start. The order to the DSP was still meant to be capped at 90 %, but the DSP is told 0 % for any request up to the full rating, so
+    a generator does not charge the battery on this variant either; repaired in 0x10.'
+  before: HR 198 stopped at 90 % of the rated current, and HR 177 was lowered to 90 % at start. The limit of the AC charge power (HR 66) stays.
+  who: Owners of that variant.
+  registers:
+  - HR 19
+  - HR 177
+  - HR 198
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '0801c6a8 -> 0801d51c, 0801ee0c -> 0801fdb4. Same run: HR 198 accepted up to 4000 and, at 250 A, 100 % sent (0x0D stopped at 225 A). 0801c6a8
+    -> 0801d51c read.'
+- at: 0x0E
+  cpu: arm
+  area: other
+  what: Power rating code 3 (HR 0 bits 5-7) now means 11.4 kW with 238 A battery current.
+  before: Code 3 was 9.0 kW with 188 A.
+  who: Units set to code 3; the App works out all percentages of rated power from it.
+  registers:
+  - HR 0 b5-7
+  - HR 66
+  - HR 74
+  - HR 82
+  - HR 101
+  - HR 102
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '0801ae70 -> 0801bb54, 0801c6a8 -> 0801d51c. Rating function run with code 3: HR 66/74/82 90 -> 114, HR 101/102 188 -> 238.'
+- at: 0x0E
+  cpu: arm
+  area: other
+  what: 'New power rating code 7 (HR 0 bits 5-7): 7.0 kW with 146 A battery current.'
+  before: 'Code 7 had no rating of its own: 10 kW at start.'
+  who: Units set to code 7.
+  registers:
+  - HR 0 b5-7
+  - HR 66
+  - HR 74
+  - HR 82
+  - HR 101
+  - HR 102
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '0801ae70 -> 0801bb54, 0801c6a8 -> 0801d51c. Rating function run with code 7: 50 / 104 -> 70 / 146.'
+- at: 0x0E
+  cpu: arm
+  area: modbus
+  what: 'Small powers read 0 up to 100 W: home load (IR 114), export (IR 26) and import (IR 27). The screen hides the same small values.'
+  before: Export and import had a limit of 50 W, IR 114 had none; the screen hid values up to 50 W.
+  who: Users who look at small loads or a small export.
+  registers:
+  - IR 26
+  - IR 27
+  - IR 114
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08023d34 -> 08024e48, screen 0800d2f0 -> 0800d300. Same scenarios with 60, 75 and 90 W: IR 114 -> 0, and IR 26 and IR 27 too.'
+- at: 0x0E
+  cpu: arm
+  area: modbus
+  what: IR 170 (load power) is now in steps of 1 W, reads 0 up to 100 W and wraps above 6553 W.
+  before: Steps of 0.1 W, no lower limit.
+  who: Dongle clients that show IR 170.
+  registers:
+  - IR 170
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08023d34 -> 08024e48. Scenarios with real DSP frames: 44000 -> 4400, 0 up to 100 W.'
+- at: 0x0E
+  cpu: arm
+  area: grid
+  what: The energy counters for export, import, load and generator count only while the power is above 100 W.
+  before: From 50 W.
+  who: 'Users who compare daily energy: small loads and small export are missed more often.'
+  registers:
+  - IR 36
+  - IR 37
+  - IR 124
+  - IR 171
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08034fe8 -> 08037b50. Counters primed just before the next count: at 75 W they count before and not now (IR 36/56, 37/58, 124/125, 171/172).'
+- at: 0x0E
+  cpu: arm
+  area: modbus
+  what: 'The readable range changed: input registers end at 500 plus a block from 5000, holding registers at 500 plus a block from 5000. A read in between
+    is refused, and so is one of more than 127 registers.'
+  before: Input registers were accepted up to 1600, and 200 in one read were answered.
+  who: Dongle clients that read high input registers or long blocks.
+  registers:
+  - IR 500-1600
+  - IR 5000-5126
+  - HR 5000-5039
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08014c04, 08014ce4, 08014da8, 08014ea4 -> 08014e94, 08015018, 08015148, 080152a8. Block reads: IR 1000 and 1590 answered before, refused now;
+    IR 5000-5126 and HR 5000-5039 answered now.'
+- at: 0x0E
+  cpu: arm
+  area: modbus
+  what: IR 105 shows the state of a battery firmware update.
+  before: It showed the state of a screen update.
+  who: Dongle clients that watch an update.
+  registers:
+  - IR 105
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 08023d34 -> 08024e48; both state variables written and IR 105 read back in both images.
+- at: 0x0E
+  cpu: arm
+  area: modbus
+  what: 'New holding registers 5000-5017 are passed on to the battery over CAN: one value per pack (0-100, or 255 = not set, two packs per register) and
+    two free words.'
+  before: Registers above 500 did not exist for holding registers.
+  who: Dongle clients with lithium type 1 or 6; it acts on the battery, so do not write without knowing it.
+  registers:
+  - HR 5000-5017
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08014fbc -> 08015404, 080185da -> 080190ee, new 08029c6e and 08029c12. Writes and the frames sent afterwards: HR 5000-5015 go out as 0x501-0x504,
+    HR 5016-5017 as 0x505. 101 is refused.'
+  open: What the battery does with the values.
+- at: 0x0E
+  cpu: arm
+  area: screen
+  what: The screen shows the battery capacity, taken from the BMS or HR 204, and refreshes it by itself when it changes. It also gets a page for AC charge
+    by start SOC or voltage.
+  before: The capacity was not kept up to date; the AC charge start values did not exist.
+  who: Users at the screen.
+  registers:
+  - HR 204
+  - HR 120 b1-3
+  - HR 158
+  - HR 160
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: Screen data and handler. 0800d2f0/080112cc -> 0800d300/0801144c read; not seen on a screen.
+  open: 'What the page looks like: the screen project was not read.'
+- at: 0x0E
+  cpu: arm
+  area: other
+  what: The fans change speed gently and run down in steps. For rapid shutdown and the fan test they go to full speed at once.
+  before: They changed 25 times faster and stopped at once; for rapid shutdown they had to climb first.
+  who: Anyone who hears the fans.
+  registers:
+  - HR 170 b3
+  - HR 179 b14
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '080398a4 -> 0803c7c0. Fan function run 3400 times: rapid shutdown 100 % at once (before +1 % per pass); afterwards it falls 1 % per 25 passes
+    (before 0 at once).'
+- at: 0x0E
+  cpu: arm
+  area: protection
+  what: Writing the model code (HR 0-1) as a block is possible while the inverter runs.
+  before: The block write was refused in state 2 or higher unless the unit was in a test mode.
+  who: Installers who write over the dongle.
+  registers:
+  - HR 0
+  - HR 1
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 'Block write. 080185da -> 080190ee: the test on the state is gone. Read.'
+  open: The single write (0x06) of HR 0 was not compared here.
+- at: 0x0E
+  cpu: arm
+  area: update
+  what: Firmware files marked "DPOT" are accepted for the battery, when the named CAN battery is connected.
+  before: Such a file was refused as unknown.
+  who: Installers who update that battery through the inverter.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 'Update receiver. 08013d64 -> 08013fcc: the marker is taken only when the name matched. Read.'
+  open: The update was not run.
+- at: 0x0E
+  cpu: arm
+  area: update
+  what: A screen update file is refused on units with the smaller of the two memory chips for it.
+  before: It was accepted on every unit.
+  who: Installers who update the screen through the inverter.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 08013d64 -> 08013fcc; the chip type is found at start in 0801396c. Read, the update was not run.
+  open: Which units have the smaller chip.
+- at: 0x0E
+  cpu: arm
+  area: other
+  what: The firmware reports version 0x0E.
+  before: 0x0D.
+  who: Everyone who reads the version.
+  registers:
+  - HR 9 b8-15
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 0800e9bc -> 0800eaa0, 08022964 -> 080239a4. HR 9 3328 -> 3584.

@@ -35,6 +35,16 @@ The DSP is a **TI C28x** (C2000). Confirmed device class from the peripheral
 map Ghidra labelled: ePWM1–12, 4× ADC (A/B/C/D), CLA, eCAP/eQEP, DACs — an
 **F2837x-class** motor/power-control MCU. Flash runs from word `0x80000`.
 
+> ⚠️ **The 12000XP's DSP is probably an F28003x, not an F2837x (2026-12, inferred).** Evidence from its images (`CEAA-xx03`, `xx08`, `xx09`):
+> - It uses a block at `0x5E700` as a clock comparator (it writes a start key, then polls a done bit). TI lists a dual-clock comparator for the
+>   [F280039C](https://www.ti.com/product/TMS320F280039C). The 18kPV (`xx1C`, `xx25`) and XR 60 (`xx09`) DSP images never use that address.
+> - Booted in the emulator, `xx09` sets CPU timer 2 to 120,000 cycles for its scheduler tick. That is 1 ms at 120 MHz, the F28003x's top speed.
+> - `xx09` has data past word `0xA0000`, which needs the third of the F28003x's
+>   [three 64K-word flash banks](https://ti.com/document-viewer/lit/html/SPRSP61C/GUID-23FFC673-E9F3-4923-A6E8-CB3FDF94EE4C).
+>
+> Not checked: TI's register map, so the address itself isn't confirmed. Addresses, code and functions in these docs stand. **Peripheral
+> names** for the 12000XP came from Ghidra's F28377D map, so check them before relying on one. The 18kPV and XR 60 reading is unchanged.
+
 1. **Disassembler.** Ghidra **12.1.2** + the community SLEIGH processor module
    [`outlandnish/ghidra-tms320c28x`](https://github.com/outlandnish/ghidra-tms320c28x)
    (language `TMS320C28x:LE:32:default`, target F28377D). No mainline Ghidra /

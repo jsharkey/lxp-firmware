@@ -126,7 +126,7 @@ the method field-provenance called for). Result on the factory image:
 | AC-charge **SOC** HR 67 | **no** (write not stored) | — inert in this image |
 | **Charge-priority** HR 74–81 | **no** | — whole feature inert in this image |
 | **Forced-discharge** HR 82–89 | **no** | — whole feature inert in this image |
-| general charge/discharge power HR 64/65 | yes | (not probed for push) |
+| general charge/discharge power HR 64/65 | yes | **NO** — with both CPUs running (`tools/dsp_link.py setting 64 57 43`) no byte of blocks 0, 2-7 moves and no DSP word follows |
 
 So: **HR 66 is confirmed stored-but-not-pushed**, and **HR 67 + HR 74–89 are not
 even writable here** — the AC-charge-SOC, charge-priority and forced-discharge

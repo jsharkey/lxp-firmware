@@ -1,0 +1,252 @@
+# na0009_APP_PCS_FAAB_xx09_Para075_20230114 -> lux0660_FAAB-xx0E_075DSP_20230513: 62 differences judged. Fields: docs/82.
+- at: 0x0E
+  cpu: dsp
+  area: protection
+  what: While rapid shutdown (RSD, warning W006) is active, the output relay now opens.
+  before: The relay to the loads could stay closed during a rapid shutdown.
+  who: 'Installers and owners with a rapid-shutdown switch: the loads lose power when it is used.'
+  registers:
+  - IR 62
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '9847a -> 9871c run with an order to close: relay output on -> off when W006 is set. 90daa -> 90f12 run: GPIO 79 off -> on. W006 comes from
+    the ARM (951d5)'
+  open: One more output (GPIO 79) is held on at the same time; what it drives is not known.
+- at: 0x0E
+  cpu: dsp
+  area: battery
+  what: While charging from AC, the charge power is now cut back when the power drawn from the grid exceeds the allowed AC input. The allowance is 90 A
+    times the voltage, and at most the grid or generator input limit. With AC couple on, the import limit now also applies when the ARM asks for AC charge.
+  before: Without peak shaving or AC couple, the draw from the grid didn't reduce the charge power.
+  who: Owners who charge from the grid while the house takes much power.
+  registers:
+  - HR 176
+  - HR 177
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: '8a09a -> 8a0ee run with 6 kW charge, 10 kW import and 8.64 kW allowed: limit 12 kW -> 4.64 kW'
+  open: 90 A is the value for the ratings that were read here.
+- at: 0x0E
+  cpu: dsp
+  area: generator
+  what: The generator limit now holds back AC charging only while the generator is the source, and it uses the averaged load. With peak shaving or AC couple
+    on, AC charging follows the import limit. If the ARM asks for AC charge, the larger of the import limit and the AC charge percent counts.
+  before: The generator limit also applied on the grid, and it followed every short change of the load. With peak shaving the AC charge percent was ignored.
+  who: Owners with a generator, peak shaving or AC couple.
+  registers:
+  - HR 66
+  - HR 177
+  - HR 179 b11
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: 8adb1 -> 8ae10 run with several combinations of generator, peak shaving, AC couple and request of the ARM
+- at: 0x0E
+  cpu: dsp
+  area: battery
+  what: 'Charging from AC reaches full power ten times faster when soft start is off (HR 21 bit 6): in about 2 s instead of 17 s at 60 Hz.'
+  before: 0.1 % of the rated power for each step, now 1 %.
+  who: Everyone who charges from the grid or a generator.
+  registers:
+  - HR 21 b6
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '8adb1 -> 8ae10 run for one step at 12 kW rating: 12 W -> 120 W, with soft start 0.4 W in both. The current step is read'
+  open: The seconds assume one step for each mains cycle.
+- at: 0x0E
+  cpu: dsp
+  area: off-grid
+  what: The inverter now switches on only while the momentary AC voltage is close to zero, so it starts near a zero crossing. Charging from AC waits in
+    the same way; with micro-grid on, it goes by a second AC reading.
+  before: Both stages were switched on at once, at any point of the sine wave.
+  who: Everyone, when inverting or charging from AC starts. The likely purpose is a softer start.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 85efb -> 83840 (runs from RAM); limit 400 raw on 10840 and 10843. Read, not run
+  open: The limit in volts, and which terminals the two readings belong to.
+- at: 0x0E
+  cpu: dsp
+  area: parallel
+  what: In a parallel system, a slave now keeps its own setting for the direction of the grid CT.
+  before: The master's setting overwrote it.
+  who: 'Owners of parallel systems where only some units have the CT the wrong way round: each unit can be corrected by itself.'
+  registers:
+  - HR 179 b0
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 92c30 -> 92e0b. Read, not run
+- at: 0x0E
+  cpu: dsp
+  area: generator
+  what: The power at the generator port is worked out differently. On most models the measured power now is the whole generator or AC-couple power (IR 123,
+    IR 153), and AC charging is taken off to get the share of the loads. Both are 0 when neither a generator nor AC couple is in use.
+  before: The measured power counted as the share of the loads, and AC charging was added to get the total.
+  who: Owners with a generator or AC couple, in the generator and AC-couple power readings and in the generator charge limit.
+  registers:
+  - IR 123
+  - IR 153
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8804d -> 8804d. Run in both only without charge power; the subtraction is read. The telemetry field was traced to IR 123 on App 0x0A, and IR
+    153 follows IR 123 in App 0x0D
+  open: Models with bit 1 of the system type (probably those with two PV inputs) keep the old sum.
+- at: 0x0E
+  cpu: dsp
+  area: other
+  what: 'A 7 kW rating (code 7) is supported: 7.0 kW charge and discharge, 12.0 kW for off-grid loads and charging together, 25 A on PV1 and 15 A on PV2
+    (25 A on one model type). Grid rule 8 limits it to 6.3 kVA on non-US models.'
+  before: Code 7 ran with the 5 kW rating.
+  who: Owners of a 7 kW model.
+  registers:
+  - HR 0 b5-7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 9534b -> 95538 run with every value read back
+  open: Which model this is.
+- at: 0x0E
+  cpu: dsp
+  area: grid
+  what: On the 11 kW rating, the limit for DC in the grid current is 10 % higher with grid rules 8, 16 and 17 on non-US models.
+  before: 2174 raw, now 2391.
+  who: Owners of such a unit. It probably trips less often on DC injection.
+  registers:
+  - HR 0 b5-7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '9534b -> 95538 run: 2174 -> 2391 raw'
+  open: Which countries the rules stand for.
+- at: 0x0E
+  cpu: dsp
+  area: battery
+  what: When charging starts, the inner DC bus may be up to 30 V below its target, not only 20 V.
+  before: Up to 20 V below.
+  who: Everyone. A start with weak PV or low grid voltage probably succeeds more easily.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8d215 -> 8d366, 8d311 -> 8d462, 8d38b -> 8d4dc. Read, not run
+- at: 0x0E
+  cpu: dsp
+  area: protection
+  what: Bit 11 of HR 110 can switch off fault E027 (the bus voltages of the two processors differ by more than 50.0 V). Setting it also clears the fault.
+  before: The check always ran.
+  who: Service only.
+  registers:
+  - HR 110 b11
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 98605 -> 988ae run 200 times with 60.0 V difference, with and without the bit
+  open: Whether the App lets this bit through.
+- at: 0x0E
+  cpu: dsp
+  area: modbus
+  what: The reported power factor is at most 2000.
+  before: No upper limit.
+  who: Programs that read IR 19.
+  registers:
+  - IR 19
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '94892 -> 94a77 run with 950, 1000, 1999, 2000, 2001 and 5000: same value up to 2000, then 2000'
+- at: 0x0E
+  cpu: dsp
+  area: grid
+  what: The control of the power balance changes its mode at an export above 100 W, not 50 W.
+  before: Above 50 W.
+  who: Self-use systems with an export close to zero; probably fewer changes.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8b4b9 -> 8b576, 500 -> 1000 in 0.1 W. Read, not run
+- at: 0x0E
+  cpu: dsp
+  area: parallel
+  what: The phase correction (6 degrees by default) now also counts for units that make the second leg or another phase.
+  before: Only units on the first phase used it.
+  who: Parallel systems on several phases.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 86d52 -> 847c8; default set at 964a7. Read, not run
+  open: What an owner would see.
+- at: 0x0E
+  cpu: dsp
+  area: grid
+  what: The fine corrections of output power and AC-charge power now work only while the inverter or the charger really runs. Otherwise they are set to
+    0.
+  before: They kept changing while the power stage was off.
+  who: 'Hardly visible: a small power error right after a start is gone.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8a509 -> 8a561, 8ae0f -> 8ae72; they react to errors above 30 W. Read, not run
+- at: 0x0E
+  cpu: dsp
+  area: other
+  what: The diagnostic trace that goes to the ARM and to the serial console now holds the step of the relay self-test and the two voltages measured in it.
+  before: The trace held seven instantaneous readings from the moment of a fast grid-loss trip.
+  who: Service staff who read the trace after a failed relay test (IR 174-185 with App 0x1C and older).
+  registers:
+  - IR 174-185
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 85de0 -> 83754, 8cdb5 -> 8cec2, read; telemetry record 7 (94892 -> 94a77) run in both, same twelve words; App 0x0D stores that record in the
+    RAM of IR 174-185
+- at: 0x0E
+  cpu: dsp
+  area: other
+  what: Factory test 8 now charges at 56.0 V with the same current limit as test 7, and it forces PV charging.
+  before: Only test 7 had these settings.
+  who: Factory only.
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 8dafa -> 8dc4b, 8e410 -> 8e568, 93ed4 -> 940b8. Read, not run
+- at: 0x0E
+  cpu: dsp
+  area: other
+  what: In the no-battery test mode, the countdown to connect to the grid is fixed at 30 s.
+  before: The test used the set connect or reconnect delay.
+  who: Factory and test bench only.
+  registers:
+  - HR 23
+  - HR 24
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 88ea6 -> 88ee5, 60 counts of half a second. Read, not run
+- at: 0x0E
+  cpu: dsp
+  area: other
+  what: The PV source test now forces the request for AC charge and an AC charge power of 100 %.
+  before: It forced a different charge percent and blocked that request.
+  who: Factory and test bench only.
+  registers:
+  - HR 66
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 93ed4 -> 940b8. Read, not run
+- at: 0x0E
+  cpu: dsp
+  area: pv
+  what: 'In the PV source test, the PV current now follows the rated power and is much lower: about 2.8 A or 1.8 A on an 11 kW unit. Factory test 8 uses
+    this mode of regulation too.'
+  before: Fixed at 18 A or 12 A for all models.
+  who: Factory and test bench.
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 8c519 -> 8c5da, 8c86a -> 8c94f, 8cb54 -> 8cc4f. Read, not run
+  open: The amps assume that the reference has the same 0.01 A scale as the PV current limits.

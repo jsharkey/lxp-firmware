@@ -13,6 +13,7 @@ images:
     - {version: 0x18, name: FAAB-18xx_20240220_V11_App}
     - {version: 0x19, name: FAAB-19xx_20240307_App}
     - {version: 0x1B, name: FAAB-1Bxx_20240528_App}
+    - {version: 0x1C, name: EXT2-1Cxx_20240710}
     - {version: 0x1C, name: FAAB-1Cxx_V2_PRLUMA_20241231}
     - {version: 0x1E, name: FAAB-1Exx_20241120_V3_App}
     - {version: 0x1E, name: FAAB-1Exx_20241217_V4_App}
@@ -39,6 +40,7 @@ images:
     - {version: 0x18, name: lux0784_FAAB-18xx_20240220_V11_App}
     - {version: 0x19, name: lux0816_FAAB-19xx_20240307_App}
     - {version: 0x1B, name: lux0860_FAAB-1Bxx_20240528_App}
+    - {version: 0x1C, name: lux1112_EXT2-1Cxx_20240710}
     - {version: 0x1C, name: lux1078_FAAB-1Cxx_V2_PRLUMA_20241231}
     - {version: 0x1E, name: eg40133_FAAB-1Exx_20241120_V3_App}
     - {version: 0x1E, name: lux1115_FAAB-1Exx_20241217_V4_App}
@@ -345,7 +347,7 @@ changes:
     at: 0x16
     kind: added
     before: "always 0"
-    now: "copy of HR 112"
+    now: "the phase order value that the DSP reports (record 4 byte 10 bit 5), as stored next to the phase; HR 112 doesn't reach these bits"
     client: false
     proof: emulated
     evidence: "13 against 16 serializers"
@@ -425,7 +427,7 @@ changes:
     at: 0x18
     kind: meaning
     before: "a word of internal save flags, not a measurement"
-    now: "reactive power, from apparent and active power (root of S squared minus P squared, divided by 10)"
+    now: "reactive power, from apparent and active power (root of S squared minus P squared, divided by 10); too low above about 6.5 kvar"
     client: true
     proof: emulated
     evidence: "Own tasks of both images with the same DSP frames (scen.py): 0 on 17 and about 4800 on 18 from apparent and active power."
@@ -745,8 +747,8 @@ changes:
   - reg: "HR 90"
     at: 0x0E
     kind: range
-    before: "230-240."
-    now: "220-240."
+    before: "202, 208, 230 and 240, no values between."
+    now: "220 too."
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state"
@@ -850,7 +852,7 @@ changes:
     at: 0x0E
     kind: added
     before: "A read and a write give an exception."
-    now: "Per-pack battery percentages (5000-5015) and two more words (5016, 5017), written with func 0x10 at start 5000 (up to 16) and 5016 (up to 2)."
+    now: "Per-pack battery percentages (5000-5015) and two more words (5016, 5017), written one by one with func 0x06, or with func 0x10 at start 5000 (up to 16) and 5016 (up to 2). A block from another start is refused."
     client: true
     proof: emulated
     evidence: "every start and count probed on all images"
@@ -906,7 +908,7 @@ changes:
     at: 0x16
     kind: side effect
     before: "Setting it changes nothing else."
-    now: "Setting it (fast zero export) clears HR 103 and HR 21 b15."
+    now: "Setting it (fast zero export) clears HR 103 and HR 21 b15, and both are refused while it is on. Off by default for every grid code (it was on for 8 and 18)."
     client: true
     proof: emulated
     evidence: "every bit and value written, all settings read back"
@@ -922,7 +924,7 @@ changes:
     at: 0x16
     kind: effect
     before: "Stored, not used by the ARM."
-    now: "Set by the ARM itself from the phase that the DSP reports (record 4 byte 10 bits 4-5). HR 113 doesn't show them."
+    now: "Set by the ARM itself from one bit that the DSP reports (record 4 byte 10), probably the phase order: a change clears the phase found before. HR 113 doesn't show them, IR 113 b4-5 does."
     client: false
     proof: emulated
     evidence: "Own tasks (settings.py dspwrites): record 4 byte 10 bits 4 and 5 put 0 or 1 into the bits on 16, and clear b2-3; on 13 they stay. HR 113 doesn't show them: seen in RAM."
@@ -930,7 +932,7 @@ changes:
     at: 0x16
     kind: default
     before: "0."
-    now: "-400 (65136)."
+    now: "-400 (65136). A stored value of 0 or more becomes -400 at every start, until 0x18."
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state"
@@ -938,7 +940,7 @@ changes:
     at: 0x16
     kind: range
     before: "38.5-52.0 V, default 38.5."
-    now: "40.0-54.0 V, default 40.0."
+    now: "40.0-57.0 V and 2.0 V below HR 159 (so 54.0 with the default 56.0), default 40.0."
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state"
@@ -961,8 +963,8 @@ changes:
   - reg: "HR 194"
     at: 0x16
     kind: range
-    before: "40.0-55.9 V."
-    now: "40.0-54.0 V (2.0 V below HR 195)."
+    before: "40.0-58.9 V, below HR 195 (55.9 with its default)."
+    now: "40.0-57.0 V and 2.0 V below HR 195 (54.0 with its default)."
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state"
@@ -977,16 +979,16 @@ changes:
   - reg: "HR 222"
     at: 0x16
     kind: range
-    before: "Top 53.9 V."
-    now: "Top 52.0 V: 2.0 V below HR 223."
+    before: "40.0-58.9 V, below HR 223 (53.9 with its default)."
+    now: "40.0-57.0 V and 2.0 V below HR 223 (52.0 with its default)."
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state"
   - reg: "HR 223"
     at: 0x16
     kind: range
-    before: "From 50.1 V."
-    now: "From 52.0 V: 2.0 V above HR 222."
+    before: "40.1-59.0 V, above HR 222 (from 50.1 with its default)."
+    now: "42.0-59.0 V and 2.0 V above HR 222 (from 52.0 with its default)."
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state"
@@ -1058,7 +1060,7 @@ changes:
     at: 0x17
     kind: default
     before: "0, not used by the ARM."
-    now: "1 (HR 226 reads 128), and the ARM uses it."
+    now: "1 (HR 226 reads 128), and the ARM uses it: about 90 settings that change go through the DSP to the other parallel units."
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state"
@@ -1066,7 +1068,7 @@ changes:
     at: 0x17
     kind: side effect
     before: "Setting it changes nothing else."
-    now: "With HR 1 b3 clear, setting it also sets HR 110 b9."
+    now: "With HR 1 b3 clear, setting it also sets HR 110 b9, if HR 110 b8-9 are both 0."
     client: true
     proof: emulated
     evidence: "every bit and value written, all settings read back"
@@ -1074,7 +1076,7 @@ changes:
     at: 0x17
     kind: side effect
     before: "Setting it (micro-grid) loads the wide frequency limits (45.00/65.00 Hz in HR 27, 28, 42, 43, 46, 47, 50, 51), clears HR 21 b2, b4, b13, b15 and sets HR 21 b7."
-    now: "As before, but HR 21 b7 is not set."
+    now: "As before, but HR 21 b7 is not set. A start leaves HR 21 b13 alone, and the App no longer asks for AC charge all the time."
     client: true
     proof: emulated
     evidence: "every bit and value written, all settings read back"
@@ -1106,7 +1108,7 @@ changes:
     at: 0x18
     kind: side effect
     before: "A write sets the nominal frequency only."
-    now: "A write that changes the frequency reloads the frequency limits and times (HR 27, 28, 31, 32, 35, 36, 39, 40, 42-53, 115, 124; with HR 1 b3 set the whole grid table). Values that a client had set are lost."
+    now: "A write that changes the frequency loads the whole grid rule for it, on every unit: voltage and frequency limits, times and curves. Values that a client had set are lost, HR 29 and 54 too."
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back. Writing the present value again leaves changed limits alone (App 0x1B, 0x2A)"
@@ -1194,7 +1196,7 @@ changes:
     at: 0x1B
     kind: added
     before: "write refused (exception), a read gives 0 or repeats the value before it."
-    now: "0-1, default 1. Writing 1 clears HR 110 b10, 0 sets it; higher values are acknowledged and not stored."
+    now: "0-1, default 1. Writing 1 sets HR 110 b10, 0 clears it; every value above 0 counts as 1."
     client: true
     proof: emulated
     evidence: "all 65536 values written with 0x06 on both images from the booted state; every bit and value written, all settings read back"
@@ -1242,7 +1244,7 @@ changes:
     at: 0x1C
     kind: default
     before: "LUMA: HR 26 264.0 V, 27 48.50, 28 51.20, 42 48.50, 46 and 50 47.00 Hz, 57 244.8 V, 115 60.25, 134 59.96."
-    now: "LUMA: HR 26 254.4 V, 27 49.00, 28 51.00, 42 48.20, 46 and 50 46.50 Hz, 57 252.0 V, 115 61.20, 134 58.20; HR 21 b1 set, HR 179 b4 clear (volt-watt off), HR 36 and 40 0.16 s instead of 1.20 s. With HR 205 = 1 (208 V) HR 26 is 220.5 V, HR 57 218.4 V, and HR 42 stays 48.50. The 0x1E builds V3 and V4 have the older table again; 0x1E V6 and everything later has the new one."
+    now: "Only in the 0x1C build V2_PRLUMA of 2024-12-31, not in the normal 0x1C of 2024-07-10. LUMA: HR 26 254.4 V, 27 49.00, 28 51.00, 42 48.20, 46 and 50 46.50 Hz, 57 252.0 V, 115 61.20, 134 58.20; HR 21 b1 set, HR 179 b4 clear (volt-watt off), HR 36 and 40 0.16 s instead of 1.20 s. With HR 205 = 1 (208 V) HR 26 is 220.5 V, HR 57 218.4 V, and HR 42 stays 48.50. The 0x1E builds V3 and V4 have the older table again; 0x1E V6 and everything later has the new one."
     client: true
     proof: emulated
     evidence: "all images; frequencies are those with HR 91 at 50 Hz"
@@ -1274,14 +1276,14 @@ changes:
     at: 0x1E
     kind: meaning
     before: "Not used."
-    now: "Fourth bit of the rating code (code 8 and up)."
+    now: "Fourth bit of the rating code (code 8 and up). On another rating a write that sets it is refused once the DSP has answered; before that it is acknowledged and not stored."
     client: true
     proof: emulated
     evidence: "boot with each rating code"
   - reg: "HR 1 b9"
     at: 0x1E
     kind: effect
-    before: "Stored, not used by the ARM."
+    before: "From 0x1C on it slows the polling of the meter (see 0x1C); no use with a WattNode meter."
     now: "Used by the ARM: shorter waits in the set-up of a WattNode meter."
     client: false
     proof: emulated
@@ -2106,10 +2108,10 @@ changes:
     at: {dsp: 0x0E}
     kind: source
     before: "The power factor that the DSP commands from the reactive-power settings (HR 59 and the HR 53-62 curves): 1000 is unity, 0-1000 one sign, 1000-2000 the other."
-    now: "The fixed value 2000, in every version from 0x0E to 0x2B. It is no measurement."
+    now: "The same word, but at most 2000. It is what the DSP commands, no measurement."
     client: true
     proof: static
-    evidence: "Record 3 bytes 0x17-0x18: xx09 sends the word 10717, which 891be, 8934f, 894f9 and 89580 compute. xx0E-xx2B and xx04 put in the constants 7 and 0xD0."
+    evidence: "Record 3 bytes 0x17-0x18: xx09 sends the word 10717, which 891be, 8934f, 894f9 and 89580 compute. xx0E run with 950, 1000, 1999, 2000, 2001 and 5000: sent unchanged up to 2000, then 2000; the constants 7 and 0xD0 are only for a larger word. The same limit read in xx1E and xx2B."
   - reg: "IR 143"
     at: {dsp: 0x10}
     kind: scale
@@ -2121,11 +2123,11 @@ changes:
   - reg: "IR 6"
     at: {dsp: 0x10}
     kind: meaning
-    before: "Code 0x42 doesn't exist."
-    now: "Code 0x42 added."
+    before: "Code 0x42 is set in one place."
+    now: "Code 0x42 is set in a second place, too. The set of codes stays the same."
     client: false
     proof: static
-    evidence: "Record 5 bytes 8-9, setter compare xx0E against xx10."
+    evidence: "All constant writes compared: xx0E 90803; xx10 908d7 and 9090b."
   - reg: "IR 145"
     at: {dsp: 0x12}
     kind: meaning
@@ -2282,10 +2284,10 @@ changes:
     at: {dsp: 0x16}
     kind: condition
     before: "Set when the parallel system misses a phase."
-    now: "Also set when a parallel unit reports a different state of its relay flag for more than 99 passes. From the second xx22 build (2025-04-28) it needs more than 2 passes."
+    now: "Also set when another parallel unit on a 120/208 V service has its two legs in the other order on the phases, for 100 rounds. From the second xx22 build (2025-04-28) it needs more than 2 passes."
     client: true
-    proof: static
-    evidence: "xx09-xx12: copy of a parallel flag bit 6 (xx09 938f0). xx16 920d1 and 931b0: bit 6 or bit 11; bit 11 set in xx16 93009."
+    proof: emulated
+    evidence: "xx16 93009 run: another order sets bit 11 of the parallel flags after 100 rounds, the same order never. Read: the order comes from the phase angles (98b67); 920d1 and 931b0 make the warning of bit 6 or 11, xx09-xx12 of bit 6 only (xx09 938f0)."
   - reg: "IR 60-61 b30"
     at: {dsp: 0x1E}
     kind: added
@@ -2298,10 +2300,10 @@ changes:
     at: {dsp: 0x1E}
     kind: added
     before: "Never set (0x09-0x1C)."
-    now: "GridBOSS: the unit was ready to connect for 1250 calls and the GridBOSS didn't take it, or for 50 calls while a state bit is set. Not the meter warning that this bit had in the xx04 line."
+    now: "GridBOSS: the unit was ready to connect for 1250 calls and the GridBOSS didn't take it, or for 50 calls while a state bit is set. In the xx04 line, probably another product, the bit is a guard against too much export."
     client: true
     proof: emulated
-    evidence: "exp_18k.py (routine run alone, DSP 0x2B): set after 1250 calls, 50 with the state bit; never on 1C. Start at xx1E (91a3a) and the xx04 meaning (reversed meter) read."
+    evidence: "exp_18k.py (routine run alone, DSP 0x2B): set after 1250 calls, 50 with the state bit; never on 1C. Start at xx1E (91a3a) read. xx04 8a9be run: set at pass 3000 with the export above its limit, only under grid rule 5."
   - reg: "IR 60-61 b28"
     at: {dsp: 0x26}
     kind: removed
@@ -2330,7 +2332,7 @@ changes:
     at: {dsp: 0x1B}
     kind: condition
     before: "Set above a fixed 30.0 V, cleared below 20.1 V."
-    now: "Set above HR 242 for 100 mains cycles (2 s at 50 Hz), cleared 3.0 V below it after as many. Start value 5.0 V."
+    now: "Set above HR 242 for 100 mains cycles (2 s at 50 Hz), cleared 3.0 V below it after as many. With the default of HR 242 that is 30.0 and 27.0 V. The DSP alone starts at 5.0 V, until the App sends its value."
     client: true
     proof: emulated
     evidence: "exp_18k.py (routine run alone, DSP 0x1C and 0x2B): HR 242 = 30.0 V: set after 100 calls at 30.1 V, cleared at 27.0 and not at 27.1 V; HR 21 b5 off: never. Before 0x1B only read (xx19)."
@@ -2363,17 +2365,25 @@ changes:
     kind: condition
     before: "Both chip variants test it when a power word is above 3000, or when another word isn't 0."
     now: "The Para375 images xx1E, xx1F, xx20, xx21 and both xx22 leave out the second way. The Para075 images keep it, and from xx23 on both variants have it again."
-    client: true
+    client: false
     proof: static
-    evidence: "xx1E 8c818 (Para075) against 8c7ae (Para375); xx22 8c9af in both; xx23 8c9de in both. The only fault or warning condition found that differs between the chip variants."
+    evidence: "xx1E 8c818 (Para075) against 8c7ae (Para375); xx22 8c9af in both; xx23 8c9de in both. The only fault or warning condition found that differs between the chip variants. The second way is a test value of the service console, 0 after every start, so nobody meets the difference in use."
+  - reg: "IR 14"
+    at: {dsp: 0x0E}
+    kind: condition
+    before: "The whole word is the count."
+    now: "On the Para375 chip the high byte carries a start state of the DSP in this version only. The count is in the low byte."
+    client: true
+    proof: emulated
+    evidence: "Telemetry record run on both chip variants of xx0E; no difference in the other versions."
   - reg: "HR 206"
     at: {dsp: 0x10}
     kind: effect
     before: "With peak shaving on, the DSP starts discharging at 50 W below the limit."
-    now: "It starts at 100 W below the limit, and holds charging back to stay 200 W below. A status flag of the DSP now depends on the grid power reaching 300 W and 100 W below the limit."
+    now: "It starts at 100 W below the limit, and holds charging back to stay 200 W below. It asks for charging only below 300 W under the limit, not 50 W."
     client: true
     proof: emulated
-    evidence: "exp_18k_shave.py (routine run alone, 1C): discharging starts above 1.9 / 4.9 kW of grid import for HR 206 = 2.0 / 5.0. xx0E (offset 50 W), xx10, the 200 W (8aaef) and the flag (8be86) read."
+    evidence: "exp_18k_shave.py (routine run alone, 1C): discharging starts above 1.9 / 4.9 kW of grid import for HR 206 = 2.0 / 5.0. xx0E 8b576 and xx10 8b5d8 run at 2.0 kW: 1920 W starts it only on xx10, 1720 W asks for charging only on xx0E. The 200 W read (8aaef)."
   - reg: "HR 206"
     at: {dsp: 0x12}
     kind: range
@@ -2393,19 +2403,19 @@ changes:
   - reg: "HR 176"
     at: {dsp: 0x12}
     kind: effect
-    before: "App 0x0A-0x0E sends HR 176 in block 3 bytes 0x18-0x19. The DSP doesn't read those bytes."
-    now: "The DSP reads them, but the App uses them for HR 177 by then. Newer Apps fold HR 176 into the peak-shaving byte."
+    before: "App 0x0A-0x0E sends HR 176 in block 3 bytes 0x18-0x19, and DSP 0x0E and 0x10 use them as the limit of the AC input power."
+    now: "The DSP still uses them so, but the App sends HR 177 there by then. Newer Apps fold HR 176 into the peak-shaving byte."
     client: false
-    proof: static
-    evidence: "No parser line for block 3 byte 0x18 in xx09-xx10. App side: out/faab-."
+    proof: emulated
+    evidence: "Settings routine of xx0E, xx10 and xx12 run with bytes 0x12 0x34: all three store the same limit, 4660 times 100 W. Its use in xx0E and xx10 read (8af25, 8af6a, 8afd1); xx09 not looked at."
   - reg: "HR 177"
     at: {dsp: 0x12}
     kind: added
-    before: "The DSP doesn't read it."
-    now: "On the generator, the power taken from it to charge the battery stays below HR 177."
+    before: "The same limit exists in DSP 0x0E and 0x10, but the Apps of that time send HR 176 there."
+    now: "On the generator, the power taken from it to charge the battery stays below HR 177. The DSP itself didn't change here."
     client: true
     proof: static
-    evidence: "Block 3 bytes 0x18-0x19 from xx12 on; limiter xx12 8aebc, xx17 8b8ee. App 0x16 is the first that sends HR 177 there."
+    evidence: "Settings routine of xx0E, xx10 and xx12 run: the same word is stored. Limiter read: xx12 8aebc, xx17 8b8ee. App 0x16 is the first that sends HR 177 there."
   - reg: "HR 110 b14"
     at: {dsp: 0x12}
     kind: added
@@ -2441,16 +2451,16 @@ changes:
   - reg: "HR 115"
     at: {dsp: 0x16}
     kind: effect
-    before: "Over-frequency derating on its own curve only."
-    now: "Off grid, the DSP also takes the power down to 10 % over a span that starts at HR 115, if HR 115 is above 50.00 Hz (60.00 Hz) and below HR 47."
+    before: "Used only for over-frequency derating."
+    now: "Off grid with AC-coupled PV, a single unit also aims for a frequency 0.05 Hz below HR 115, if HR 115 is above 50.00 Hz (60.00 Hz) and below HR 47; else for 50 or 60 Hz."
     client: true
-    proof: static
-    evidence: "xx12 88bd9 against xx16 88d17."
+    proof: emulated
+    evidence: "xx16 88d17 run: HR 115 = 50.20, 50.50, 60.50 and 60.60 Hz give 50.15, 50.45, 60.45 and 60.55 Hz. xx12 88bd9 read: only the nominal frequency."
   - reg: "HR 226 b4"
     at: {dsp: 0x17}
     kind: added
     before: "The DSP doesn't get HR 226."
-    now: "Closes a relay output on the master of a parallel system."
+    now: "Closes a relay output on the master of a parallel system or a single unit, by its name the one that joins neutral and earth. Only while the grid relay is open, and only on boards made for it."
     client: false
     proof: static
     evidence: "xx17 9a6a3 (GPIO 44) and later. The word is block 7 byte 0x1B, first read in xx17."
@@ -2466,10 +2476,10 @@ changes:
     at: {dsp: 0x18}
     kind: added
     before: "The DSP doesn't get it."
-    now: "Used; values under 4 act as 4."
+    now: "After a generator run or test run ends, the generator input stays unused for this time. Each step lasts 10.8 s, not the 0.1 minute of the setting. Values under 4 act as 4."
     client: true
     proof: emulated
-    evidence: "exp_18k_gen.py (parser run alone, 1C and 2B): 0, 1, 3 become 4; 4, 5, 60 stay. What the DSP does with the value wasn't run; start at 0x18 read."
+    evidence: "exp_18k_gen.py (parser run alone, 1C and 2B): 0, 1, 3 become 4; 4, 5, 60 stay. xx18 8379b run with 4 and 10: released after 432000 and 1080000 passes of 100 us."
   - reg: "HR 242"
     at: {dsp: 0x1B}
     kind: added
@@ -2482,18 +2492,18 @@ changes:
     at: {dsp: 0x1E}
     kind: added
     before: "Not tested."
-    now: "Bit 10 says that a GridBOSS is there, also if only one parallel unit has it set. Bit 8 allows the generator input to be used in some parallel systems."
+    now: "Bit 10 says that a GridBOSS is there, also if only one parallel unit has it set. Bit 8 allows the low-battery mode: without grid, on request of the App, the DSP takes the loads off by a contact and runs off-grid with the battery above 40.0 V, so that it can be charged. Not with a GridBOSS."
     client: true
     proof: static
-    evidence: "xx1E 92573 (bit 10), 8da2d (bit 8)."
+    evidence: "xx1E 92573 (bit 10) read. Bit 8: 8da9d and 939aa run at 40.0, 40.1 and 45.0 V, with and without the bit and a GridBOSS."
   - reg: "HR 233 b4-9"
     at: {dsp: 0x1E}
     kind: added
     before: "The DSP doesn't get HR 233."
-    now: "Two fields that choose what the generator input is used for: bits 4-7 (value 2 is tested) and bits 8-9."
+    now: "Bits 4-7: value 2 gives the dry contact to the low-battery mode of HR 226 b8 (needed on newer boards only). Bits 8-9: at 1, with an external meter in use, the current clamps measure a branch of their own. It isn't grid power, but counts for the breaker limit of HR 252."
     client: true
     proof: static
-    evidence: "xx1E 8805d and 8dae6 (bits 8-9), 8da2d (bits 4-7); same tests in xx2B."
+    evidence: "xx1E 8805d (bits 8-9) run: the clamp power goes to the separate branch only with the meter and value 1. 8da9d (bits 4-7) run with 2, read for the other values."
   - reg: "HR 252"
     at: {dsp: 0x1E}
     kind: added
@@ -2561,7 +2571,7 @@ changes:
   - reg: "HR 231"
     at: 0x1E
     kind: meaning
-    before: "A stored word: any value reads back as written."
+    before: "Any value reads back as written until it has been sent to the DSP, about 1.5 s; then bit 0 is gone."
     now: "Another variable. Bit 0 is a command that clears itself, so an odd value reads back 1 lower."
     client: true
     proof: emulated
@@ -2593,7 +2603,7 @@ changes:
   - reg: "IR 25"
     at: 0x10
     kind: condition
-    before: "0 in state 0x60 (off-grid with battery and PV)"
+    before: "in state 0x60 (off-grid with AC-coupled charging) it keeps the value of the state before, 0 only after a start"
     now: "the EPS power in state 0x60 too"
     client: true
     proof: emulated
@@ -2633,7 +2643,7 @@ changes:
   - reg: "IR 77 b1, 114, 153, 170"
     at: 0x0D
     kind: added
-    before: "with AC coupling on (HR 179 b11), IR 114 is the GEN-port power alone and IR 153 stays 0"
+    before: "on hardware with strap bit 1 set (IR 78 b1), with AC coupling on (HR 179 b11), IR 114 is the GEN-port power alone and IR 153 stays 0; with the bit clear 0x0A already works like 0x0D"
     now: "AC-coupled power is counted: IR 153 shows it, IR 77 b1 is set, and IR 114 and 170 add it to the house load"
     client: true
     proof: emulated
@@ -3438,8 +3448,784 @@ changes:
     client: false
     proof: static
     evidence: "xx2B a1923"
+  - reg: "HR 63"
+    at: {dsp: 0x17}
+    kind: effect
+    before: "Slope of the power rise after connecting."
+    now: "No effect on the slope, which comes from the grid rule. The value sets how long the generator input stays unused after a run, 36 ms for each step."
+    client: true
+    proof: emulated
+    evidence: "Settings frame with 291 run in xx16 and xx17: the value lands in the slope, then only in the hold time (9538f, 95c6e)."
+  - reg: "HR 63"
+    at: {dsp: 0x18}
+    kind: effect
+    before: "No effect on the slope."
+    now: "Sets the slope again."
+    client: true
+    proof: emulated
+    evidence: "Same run on xx18 (96403)."
+  - reg: "HR 237"
+    at: {dsp: 0x1B}
+    kind: scale
+    before: "Each step lasts 10.8 s."
+    now: "Each step lasts 6 s, the 0.1 minute of the setting."
+    client: true
+    proof: emulated
+    evidence: "xx1B 837ae run with 1, 4 and 10: 60000 passes of 100 us for each step, 108000 before."
+  - reg: "HR 110 b14"
+    at: {dsp: 0x17}
+    kind: effect
+    before: "A generator is accepted after 100 good mains cycles."
+    now: "With the bit off, an off-grid unit accepts a generator only after 7200 cycles (2 minutes at 60 Hz). With it on 100 cycles stay enough."
+    client: true
+    proof: emulated
+    evidence: "8907b -> 89296 run in both."
+  - reg: "HR 206"
+    at: {dsp: 0x17}
+    kind: effect
+    before: "Divided by the number of parallel units and compared with the own import."
+    now: "One limit for the whole group."
+    client: true
+    proof: static
+    evidence: "9538f -> 95c6e, 8a77d -> 8aab9."
+  - reg: "HR 103"
+    at: {dsp: 0x17}
+    kind: effect
+    before: "A parallel slave takes the value of the master."
+    now: "Each unit uses its own value."
+    client: true
+    proof: emulated
+    evidence: "923e1 -> 92904 run as a slave."
+  - reg: "HR 0 b8-14"
+    at: {dsp: 0x17}
+    kind: condition
+    before: "A parallel slave always takes the battery type and number of the master."
+    now: "Only with a shared battery (HR 110 b3)."
+    client: true
+    proof: emulated
+    evidence: "923e1 -> 92904 run as a slave, bit on and off."
+  - reg: "IR 62-63 b26"
+    at: {dsp: 0x18}
+    kind: condition
+    before: "Set after 100 mains cycles of low battery voltage."
+    now: "Set after 6000 cycles (100 s at 60 Hz), and cleared as slowly."
+    client: true
+    proof: emulated
+    evidence: "8e6d3 -> 8ecb5 run in both."
+  - reg: "IR 62-63 b28"
+    at: {dsp: 0x18}
+    kind: condition
+    before: "A load of 135 to 150 % of the rated power sets it after 18000 mains cycles."
+    now: "After 3000 cycles. The other levels are the same."
+    client: true
+    proof: emulated
+    evidence: "8f605 -> 8fbfa run at 115 to 210 %."
+  - reg: "IR 60-61 b23, 62-63 b21"
+    at: {dsp: 0x18}
+    kind: condition
+    before: "Judged with every source."
+    now: "Not judged with a generator as the AC source or with HR 110 b2 on."
+    client: true
+    proof: emulated
+    evidence: "8c5c3 -> 8c784 run for IR 60-61 b23; 8be14 -> 8bf6c read."
+  - reg: "HR 110 b2"
+    at: {dsp: 0x18}
+    kind: effect
+    before: "Reactive power rules, power by frequency and voltage and the islanding search work also with the bit on."
+    now: "They are off with the bit on or a generator as the source, and nothing is exported."
+    client: true
+    proof: static
+    evidence: "8cd46 -> 8cf0f run for the flag; the functions that test it read."
+  - reg: "HR 19 b9-12"
+    at: {dsp: 0x19}
+    kind: effect
+    before: "The AC input takes 60 A at ratings of 5 to 10 kW."
+    now: "80 A with the value 4."
+    client: true
+    proof: emulated
+    evidence: "98051 -> 98085 run for all ratings with 0 and 4."
+  - reg: "HR 24"
+    at: {dsp: 0x1B}
+    kind: effect
+    before: "Off-grid, a returning grid counts as good at once; the wait comes after it."
+    now: "Off-grid, the grid must be good for this time before the unit leaves off-grid operation. With HR 110 b2 on it is a fixed 6000 mains cycles."
+    client: true
+    proof: emulated
+    evidence: "88b00 -> 88af9 run in both with 5 and 300 s."
+  - reg: "HR 29-30, 37-40"
+    at: {dsp: 0x1B}
+    kind: effect
+    before: "Compared with the total grid voltage only."
+    now: "A check of each 120 V leg is in the code too, but a reversed condition keeps it off. It works from 0x2B on."
+    client: false
+    proof: emulated
+    evidence: "88af9 run with legs of 160 and 80 V: no trip."
+  - reg: "HR 23-24"
+    at: {dsp: 0x1C}
+    kind: effect
+    before: "AC charging waits 10 s, except under grid rule 8."
+    now: "AC charging waits HR 23, or HR 24 after a grid fault. 3 s if the time already ran off-grid."
+    client: true
+    proof: emulated
+    evidence: "8be29 -> 8be86 run in both."
+  - reg: "HR 231 b0"
+    at: {dsp: 0x1C}
+    kind: added
+    before: "The DSP doesn't get it."
+    now: "Clears the lock after too much export under grid rule 5."
+    client: true
+    proof: emulated
+    evidence: "xx1C 8ab90 run: the lock goes when the bit is set. That HR 231 fills the word: block position."
+  - reg: "HR 21 b6"
+    at: {dsp: 0x1C}
+    kind: condition
+    before: "AC charging follows the soft start whatever the source."
+    now: "With HR 110 b2 on, AC charging uses a fixed ramp of 1 % for each step."
+    client: true
+    proof: static
+    evidence: "8bb1f -> 8bb76."
+  - reg: "HR 21 b6"
+    at: {dsp: 0x1E}
+    kind: condition
+    before: "With HR 110 b2 on, AC charging uses a fixed ramp."
+    now: "It follows the soft start there again, beginning with 500 W or more."
+    client: true
+    proof: static
+    evidence: "8bb76 -> 8c07f."
+  - reg: "HR 177"
+    at: {dsp: 0x1E}
+    kind: effect
+    before: "With peak shaving or AC couple on, AC charging may go up to HR 66 although the generator has nothing left."
+    now: "AC charging stays within what the limit leaves, down to 0."
+    client: true
+    proof: emulated
+    evidence: "8bb76 -> 8c07f run in both with 0 and 2 kW left."
+  - reg: "IR 60-61 b21"
+    at: {dsp: 0x1E}
+    kind: condition
+    before: "Set at 600.0 V on every unit."
+    now: "At 550.0 V on 11.4, 12 and 16 kW units with the newer power board (IR 78 b6-8)."
+    client: true
+    proof: static
+    evidence: "97cab -> 998c5 run for the limits; the check 8fe8d read."
+  - reg: "HR 110 b11"
+    at: {dsp: 0x0E}
+    kind: effect
+    before: "The check behind fault E027 ignores it."
+    now: "Switches fault E027 off and clears it."
+    client: true
+    proof: emulated
+    evidence: "98605 -> 988ae run with 60.0 V of difference."
+  - reg: "IR 123, 153"
+    at: {dsp: 0x0E}
+    kind: source
+    before: "Measured power plus AC charging."
+    now: "The measured power itself on most models; 0 with neither a generator nor AC couple."
+    client: true
+    proof: static
+    evidence: "8804d in both, partly run."
+  - reg: "HR 179 b0"
+    at: {dsp: 0x0E}
+    kind: effect
+    before: "A parallel slave takes the value of the master."
+    now: "Each unit keeps its own."
+    client: true
+    proof: static
+    evidence: "92c30 -> 92e0b."
+  - reg: "HR 0 b5-7"
+    at: {dsp: 0x0E}
+    kind: added
+    before: "Code 7 works as 5 kW."
+    now: "Code 7 is a 7 kW rating."
+    client: true
+    proof: emulated
+    evidence: "9534b -> 95538 run."
+  - reg: "HR 21 b6"
+    at: {dsp: 0x0E}
+    kind: effect
+    before: "With the bit off, AC charging rises by 0.1 % of the rated power for each step."
+    now: "By 1 %."
+    client: true
+    proof: emulated
+    evidence: "8adb1 -> 8ae10 run."
+  - reg: "HR 101, 102, 198"
+    at: 0x0D
+    kind: range
+    before: "Up to 250 A at every power rating."
+    now: "The top follows the rating: 104 A at 5 kW to 250 A at 12 kW."
+    client: true
+    proof: emulated
+    evidence: "rating function run, then writes"
+  - reg: "HR 66, 177, 198"
+    at: 0x0D
+    kind: condition
+    before: "No limit by model variant."
+    now: "With HR 19 = 1 stored values above 90 % of the rating are lowered at start (HR 66, 177) or refused (HR 198). Gone for HR 177 and 198 at 0x0E."
+    client: true
+    proof: emulated
+    evidence: "rating function run, start routine read"
+  - reg: "HR 110 b3"
+    at: 0x0D
+    kind: effect
+    before: "The battery's current limits are always divided by the number of units."
+    now: "Divided only with b3 on."
+    client: true
+    proof: emulated
+    evidence: "current limit function run with 1-3 units, b3 on and off"
+  - reg: "HR 179 b14"
+    at: 0x0D
+    kind: effect
+    before: "The fans follow load and temperature only."
+    now: "They run at full speed during a rapid shutdown."
+    client: true
+    proof: emulated
+    evidence: "fan function run on 0x0A to 0x10"
+  - reg: "HR 169, 179 b10"
+    at: 0x0E
+    kind: effect
+    before: "Peak shaving in voltage mode takes a battery above HR 169 for empty."
+    now: "A battery below HR 169 is empty."
+    client: true
+    proof: emulated
+    evidence: "function run on both images"
+  - reg: "HR 207, 218"
+    at: 0x0E
+    kind: condition
+    before: "Peak shaving is released 5 % above the start level, never with a start above 95 %."
+    now: "Also released at 100 %."
+    client: true
+    proof: emulated
+    evidence: "function run on both images"
+  - reg: "HR 21 b7, 179 b7"
+    at: 0x0E
+    kind: condition
+    before: "AC charge and peak shaving decide at once after a start."
+    now: "They wait for the battery level or the first DSP data. From 0x10 charge first, forced discharge, AC couple and smart load wait too."
+    client: true
+    proof: emulated
+    evidence: "functions run with the flags set and clear"
+  - reg: "HR 66, 198"
+    at: 0x0E
+    kind: condition
+    before: "No limit by serial number."
+    now: "At most 6.0 kW on two small series (serial numbers that begin with 253254 or 309228, part of each). Charging from a generator gets 0 % there until 0x10."
+    client: true
+    proof: emulated
+    evidence: "serial check, rating function and settings frame run"
+  - reg: "HR 0 b10-14"
+    at: 0x0E
+    kind: meaning
+    before: "RS485 battery types 24 and 25."
+    now: "They are 25 and 26. New CAN type 20."
+    client: true
+    proof: emulated
+    evidence: "frames and silence with all 32 codes"
+  - reg: "HR 0 b10-14, 19"
+    at: 0x0E
+    kind: effect
+    before: "Type 18 is blocked when the BMS is lost."
+    now: "With HR 19 = 1 it is run by voltage, like lead-acid."
+    client: true
+    proof: emulated
+    evidence: "80 s of silence with variants 0 and 1"
+  - reg: "HR 99, 100, 118, 159, 169, 179, 194, 195, 201, 202, 222, 223"
+    at: 0x0E
+    kind: default
+    before: "The same for all variants."
+    now: "With HR 19 = 1: voltage mode, charge to 54.5 V, cut-offs 51.2 V, generator start 50.8 V, AC couple end 54.8 V."
+    client: true
+    proof: emulated
+    evidence: "default function run"
+  - reg: "HR 110 b2, 198"
+    at: 0x0E
+    kind: effect
+    before: "In micro-grid mode the charge power follows HR 66 and good grid voltage ends a generator run."
+    now: "It follows HR 198, and the contact works by its normal rules. The input limit follows HR 177 from 0x10."
+    client: true
+    proof: emulated
+    evidence: "contact function and settings frame run; the input limit was read"
+  - reg: "HR 0 b10-14"
+    at: 0x10
+    kind: removed
+    before: "Types 3, 4, 7, 9, 10, 12, 17 on CAN and 9, 13, 15, 26 on RS485 have a protocol."
+    now: "No data from these batteries (17 again from 0x11). New CAN type 21."
+    client: true
+    proof: emulated
+    evidence: "frames and silence with all 32 codes on CAN; the RS485 part was read. On 0x0E types 3, 7, 10, 12, 17 read the same frames as type 2, and 4, 9 as type 0"
+  - reg: "IR 96"
+    at: 0x10
+    kind: effect
+    before: "0 with lithium type 1."
+    now: "Filled for type 1 too."
+    client: true
+    proof: emulated
+    evidence: "frame 0x359 with type 1: 0 -> 2"
+  - reg: "HR 194-197"
+    at: 0x10
+    kind: condition
+    before: "The stop level always ends a generator run."
+    now: "The run goes on while the BMS asks for a charge or the battery may not discharge."
+    client: true
+    proof: emulated
+    evidence: "contact function run"
+  - reg: "HR 101"
+    at: 0x13
+    kind: condition
+    before: "Lead-acid: 250 A goes to the DSP in the states 0x60 and 0x88 with AC couple."
+    now: "The setting is sent in every state."
+    client: true
+    proof: emulated
+    evidence: "frames run on both images"
+  - reg: "HR 226 b3"
+    at: 0x13
+    kind: effect
+    before: "The App drops the grid warnings before its own logic, so an automatic generator start doesn't see that the grid is gone."
+    now: "It only hides the three warnings."
+    client: true
+    proof: emulated
+    evidence: "frames run on both images"
+  - reg: "HR 100"
+    at: 0x16
+    kind: range
+    before: "Up to 52.0 V."
+    now: "Up to 56.0 V, not above HR 169."
+    client: true
+    proof: emulated
+    evidence: "every value written with HR 169 = 56.0 V"
+  - reg: "HR 101, 102, 204"
+    at: 0x16
+    kind: side effect
+    before: "Lead-acid: half of the capacity, 425 A at 850 Ah."
+    now: "Half of the capacity, at most 250 A."
+    client: true
+    proof: emulated
+    evidence: "HR 204 = 850 written"
+  - reg: "HR 110 b5-6"
+    at: 0x16
+    kind: default
+    before: "1 on every unit with HR 1 b3 set."
+    now: "1 only with rating code 3 or 6 as well."
+    client: true
+    proof: emulated
+    evidence: "factory reset run for all ratings"
+  - reg: "HR 17"
+    at: 0x16
+    kind: effect
+    before: "No effect on lead-acid current limits."
+    now: "On: HR 101 and 102 don't count for lead-acid, 250 A goes to the DSP from the next start. A write of 0 switches it on too."
+    client: true
+    proof: emulated
+    evidence: "writes and DSP frames run"
+  - reg: "HR 100, 125"
+    at: 0x16
+    kind: effect
+    before: "The discharge permission goes after 60 s at the cut-off level."
+    now: "After 120 s."
+    client: true
+    proof: emulated
+    evidence: "level held at 5 % on both images"
+  - reg: "HR 194-197, 110 b7"
+    at: 0x16
+    kind: effect
+    before: "The generator contact opens at the stop level."
+    now: "120 s later while the unit runs off-grid."
+    client: true
+    proof: emulated
+    evidence: "contact function run with the battery at the stop level: 6000 calls of 20 ms on 0x16, 1 on 0x13"
+  - reg: "HR 110 b3"
+    at: 0x17
+    kind: default
+    before: "Off."
+    now: "On with HR 1 b3 set."
+    client: true
+    proof: emulated
+    evidence: "factory reset run"
+  - reg: "HR 110 b7"
+    at: 0x17
+    kind: effect
+    before: "The test run ends with the need for the generator."
+    now: "The bit goes off after 20 minutes; the contact really opens only from 0x18 on."
+    client: true
+    proof: emulated
+    evidence: "contact routine run"
+  - reg: "HR 110 b15"
+    at: 0x17
+    kind: condition
+    before: "Stored at any time."
+    now: "Only taken in standby or fault (IR 0 = 0 or 1); a change restarts the unit."
+    client: true
+    proof: emulated
+    evidence: "written in four states"
+  - reg: "HR 205"
+    at: 0x17
+    kind: side effect
+    before: "A change has no restart."
+    now: "A change restarts the unit."
+    client: true
+    proof: emulated
+    evidence: "written on both images"
+  - reg: "HR 112"
+    at: 0x17
+    kind: effect
+    before: "Every unit switches the generator contact by its own battery."
+    now: "With 2 (slave) it doesn't."
+    client: true
+    proof: emulated
+    evidence: "contact routine run"
+  - reg: "HR 194-197"
+    at: 0x17
+    kind: effect
+    before: "The generator contact opens 4 s after the grid is back."
+    now: "After 120 s."
+    client: true
+    proof: emulated
+    evidence: "contact routine run"
+  - reg: "IR 79 b0-7"
+    at: 0x17
+    kind: scale
+    before: "Highest pack number divided by 4."
+    now: "Divided by 3, rounded up."
+    client: true
+    proof: emulated
+    evidence: "1-12 packs run"
+  - reg: "HR 0 b10-14"
+    at: 0x18
+    kind: meaning
+    before: "Types 30 and 31 wait for a BMS."
+    now: "Batteries of 15 and 16 cells without communication: run by the settings, with an SOC estimate from the voltage. The screen can't change 30 or 31 to another lithium type until 0x1E."
+    client: true
+    proof: emulated
+    evidence: "battery routine and the screen's settings handler run"
+  - reg: "HR 110 b3"
+    at: 0x18
+    kind: effect
+    before: "Off: each unit gets its own battery's current limit."
+    now: "Off: that limit times the number of units, up to HR 101/102. Right again at 0x1E."
+    client: true
+    proof: emulated
+    evidence: "frame builder run on both images"
+  - reg: "HR 21 b15, 103"
+    at: 0x18
+    kind: default
+    before: "US units: export on, 120."
+    now: "US units: export off, 0."
+    client: true
+    proof: emulated
+    evidence: "factory reset run on both images"
+  - reg: "HR 179 b7"
+    at: 0x18
+    kind: condition
+    before: "Peak shaving follows its windows and limits only."
+    now: "Off with a generator as the AC input and in micro-grid mode."
+    client: true
+    proof: static
+    evidence: "read"
+  - reg: "HR 21 b2"
+    at: 0x18
+    kind: condition
+    before: "The demand response inputs always act."
+    now: "Ignored with a generator as the AC input and in micro-grid mode."
+    client: true
+    proof: static
+    evidence: "read"
+  - reg: "HR 90"
+    at: 0x18
+    kind: side effect
+    before: "A write changes the output voltage only."
+    now: "With HR 205 = 1 a value other than 208 V scales the grid voltage limits to it; writing 208 doesn't scale them back."
+    client: true
+    proof: emulated
+    evidence: "HR 90 written on both images"
+  - reg: "HR 19"
+    at: 0x18
+    kind: effect
+    before: "A write is lost at the next start unless another setting is saved."
+    now: "A write is saved."
+    client: true
+    proof: emulated
+    evidence: "write run, save flag read"
+  - reg: "IR 62 b10"
+    at: 0x18
+    kind: added
+    before: "Never set."
+    now: "Warning W010: the generator gives more than HR 177 plus 500 W for 60 s."
+    client: true
+    proof: emulated
+    evidence: "overload routine run"
+  - reg: "HR 195, 197"
+    at: 0x19
+    kind: effect
+    before: "No generator charging without the start contact, except by the AC charge settings."
+    now: "The battery charges from a generator on the AC input after 5 minutes below the level, also without the start contact."
+    client: true
+    proof: emulated
+    evidence: "routine run on both images"
+  - reg: "HR 59, 179 b4, 179 b6"
+    at: 0x1B
+    kind: default
+    before: "LUMA: volt-var and volt-watt off, active power command left as it was."
+    now: "LUMA: HR 59 = 6, volt-watt on, active power command off."
+    client: true
+    proof: emulated
+    evidence: "rule loaded on both images"
+  - reg: "HR 110 b5-6"
+    at: 0x1B
+    kind: default
+    before: "Brand code 4 follows the rating."
+    now: "US units with brand code 4 start with 3000:1."
+    client: true
+    proof: emulated
+    evidence: "factory reset run on both images"
+  - reg: "HR 233"
+    at: 0x1B
+    kind: default
+    before: "Kept over a factory reset."
+    now: "0 after a factory reset."
+    client: true
+    proof: emulated
+    evidence: "factory reset run on both images"
+  - reg: "HR 244, 245"
+    at: 0x1B
+    kind: added
+    before: "Read 0."
+    now: "A number of the bootloader, and the size of the processor's flash in kB."
+    client: true
+    proof: static
+    evidence: "read"
+  - reg: "HR 21 b7"
+    at: 0x1C
+    kind: effect
+    before: "Switched off and on again, an unfinished AC charge goes on."
+    now: "It waits until the battery is below the start level."
+    client: true
+    proof: emulated
+    evidence: "charge routine run on 0x1B and 0x1C"
+  - reg: "HR 1 b9"
+    at: 0x1C
+    kind: effect
+    before: "No effect."
+    now: "The meter is asked every 2 s instead of 0.3 s and counts as lost after about 20 s."
+    client: true
+    proof: emulated
+    evidence: "meter task run without a meter on 0x1B, 0x1C and 0x1E"
+  - reg: "IR 62 b3"
+    at: 0x1C
+    kind: condition
+    before: "The meter is lost after 3 missed answers."
+    now: "After 5 with grid codes 5-7 outside the US."
+    client: true
+    proof: emulated
+    evidence: "meter task run on 0x1B and 0x1C"
+  - reg: "HR 201-202"
+    at: 0x1E
+    kind: effect
+    before: "The whole stop voltage is compared."
+    now: "Only its low 8 bits, until 0x21: 54.0 V acts as 2.8 V. Charge first never starts, forced discharge never stops at HR 202."
+    client: true
+    proof: emulated
+    evidence: "both functions run on 0x0A to 0x1C (right in all) and on 0x1E, 0x1F and 0x20 (wrong)"
+  - reg: "HR 194-197"
+    at: 0x1E
+    kind: source
+    before: "The App closes the generator contact by its own rules."
+    now: "Only on an order from the DSP, which DSP 0x1C doesn't send."
+    client: true
+    proof: emulated
+    evidence: "contact routine run on both images; the DSP was read"
+  - reg: "HR 27, 28, 42, 43, 46, 47, 50, 51, 67"
+    at: 0x1E
+    kind: side effect
+    before: "Not touched."
+    now: "Overwritten when a GridBOSS changes over to its generator, and when micro-grid mode is switched on at the screen: 45.00 and 65.00 Hz, HR 67 = 100."
+    client: true
+    proof: emulated
+    evidence: "GridBOSS record run; the screen was read"
+  - reg: "HR 101, 102, 110 b3"
+    at: 0x1E
+    kind: effect
+    before: "In a parallel group the battery's limit is multiplied by the number of units (from 0x18)."
+    now: "Each unit gets its battery's limit, or its share of a shared battery."
+    client: true
+    proof: emulated
+    evidence: "settings block 5 run on both images"
+  - reg: "HR 100, 125"
+    at: 0x1E
+    kind: effect
+    before: "After a start with an empty battery the discharge permission goes after about a minute."
+    now: "At the first check."
+    client: true
+    proof: emulated
+    evidence: "routine run on both images"
+  - reg: "HR 217, 179 b15"
+    at: 0x1E
+    kind: scale
+    before: "Smart load compares the PV power in W with HR 217 in kW."
+    now: "Both in kW. Always on (b15) needs a grid that isn't a generator."
+    client: true
+    proof: emulated
+    evidence: "smart load routine run; b15 read"
+  - reg: "HR 110 b1, 27, 28"
+    at: 0x1E
+    kind: default
+    before: "As for other US units."
+    now: "US units with brand code 4: fast zero export on; with HR 0 b15 set 59.00 and 61.00 Hz."
+    client: true
+    proof: static
+    evidence: "read"
+  - reg: "IR 62 b9"
+    at: 0x1E
+    kind: effect
+    before: "A stuck fan is reported after 250 bad checks."
+    now: "Never in normal use: 3000 checks are wanted from an 8-bit counter. Right again at 0x1F."
+    client: true
+    proof: emulated
+    evidence: "fan check run with a stuck fan: after 6250 calls on 0x1C, not in 20000 on 0x1E"
+  - reg: "HR 110 b2"
+    at: {dsp: 0x10}
+    kind: effect
+    before: "It only makes connecting easier. The generator rules need a generator."
+    now: "The AC input is treated like a generator, too."
+    client: true
+    proof: static
+    evidence: "xx0E 8c0ee against xx10 8c15e."
+  - reg: "HR 103"
+    at: {dsp: 0x10}
+    kind: effect
+    before: "Used as it is."
+    now: "A value above 200 counts as 1000 %."
+    client: true
+    proof: emulated
+    evidence: "xx0E 940b8 and xx10 941da run with 200, 201 and 250."
+  - reg: "HR 0 b5-7"
+    at: {dsp: 0x10}
+    kind: effect
+    before: "Code 3 is a 9 kW class. The AC input takes up to 200 A in the 12 kW class and 90 A in the smaller ones."
+    now: "Code 3 is 11 kW with 11.4 kW battery power. The AC input takes up to 100 A in the classes 11 and 12 kW and 60 A in the smaller ones."
+    client: true
+    proof: emulated
+    evidence: "Rating table xx0E 9553a and xx10 95660 run for all codes."
+  - reg: "HR 0 b5-7"
+    at: {dsp: 0x12}
+    kind: effect
+    before: "Code 5 is 11 kW."
+    now: "Code 5 is 9.6 kW."
+    client: true
+    proof: emulated
+    evidence: "Rating table xx10 95660 and xx12 95c14 run for all codes."
+  - reg: "HR 203"
+    at: {dsp: 0x10}
+    kind: effect
+    before: "The external CT gives the grid power under every rule."
+    now: "Under rule 11 without the US bit (HR 1 b3) it is read as the load. In its off-grid mode the unit goes back to the grid when the battery is empty."
+    client: true
+    proof: static
+    evidence: "xx10 8804d; xx0E 83754 against xx10 85e71."
+  - reg: "IR 60-61 b9"
+    at: {dsp: 0x10}
+    kind: condition
+    before: "No master for some time, also on a single unit."
+    now: "Only with the parallel setting (HR 112) on."
+    client: true
+    proof: emulated
+    evidence: "xx0E 93bed and xx10 93cf5 run for 900 passes without a sync signal."
+  - reg: "IR 60-61 b29"
+    at: {dsp: 0x10}
+    kind: condition
+    before: "No parallel sync signal for some time, also on a single unit."
+    now: "Only with the parallel setting (HR 112) on."
+    client: true
+    proof: emulated
+    evidence: "xx0E 93bed and xx10 93cf5 run for 900 passes without a sync signal."
+  - reg: "IR 60-61 b27"
+    at: {dsp: 0x10}
+    kind: condition
+    before: "Checked all the time."
+    now: "Not checked while the unit is not synchronised or waits as a parallel slave."
+    client: true
+    proof: emulated
+    evidence: "xx0E 988ae and xx10 98a5d run."
+  - reg: "IR 60-61 b16"
+    at: {dsp: 0x10}
+    kind: condition
+    before: "Not cleared by this part of the program."
+    now: "Clears after 10 minutes."
+    client: true
+    proof: static
+    evidence: "xx0E 98e2b against xx10 98dbc: 1200 passes of 0.5 s."
+  - reg: "IR 60-61 b24"
+    at: {dsp: 0x10}
+    kind: condition
+    before: "The condition must last for 5 passes."
+    now: "For 100 passes, about 2 s."
+    client: true
+    proof: static
+    evidence: "xx0E 8dbb7 against xx10 8dc45. One pass for a mains cycle is inferred."
+  - reg: "IR 62-63 b23"
+    at: {dsp: 0x10}
+    kind: condition
+    before: "The condition must last for 5 passes."
+    now: "For 100 passes, about 2 s."
+    client: true
+    proof: static
+    evidence: "xx0E 8dbb7 against xx10 8dc45. One pass for a mains cycle is inferred."
+  - reg: "HR 179 b11"
+    at: {dsp: 0x10}
+    kind: effect
+    before: "Off grid the frequency follows only the power control."
+    now: "Off grid, the frequency of a single unit also rises while the bus is above its charge reference, so that the coupled PV reduces its power."
+    client: true
+    proof: static
+    evidence: "xx10 97912, 86ea8."
+  - reg: "IR 62-63 b28"
+    at: {dsp: 0x12}
+    kind: condition
+    before: "Load above 125 % for 3000 passes or 110 % for 15000, by the battery discharge power. Voltage of the lower leg below 80 % for 25, 87.5 % for 15000 or 95 % for 30000."
+    now: "Load above 125 % for 18000 or 110 % for 36000, by the AC output, in total or of one leg. Voltage below 75 % for 18000, 80 % for 36000, 87.5 % for 50000 or 95 % for 60000. The levels 200 and 150 % stay at 25 and 50 passes."
+    client: true
+    proof: emulated
+    evidence: "xx10 8e7df and xx12 9129f run at 115 to 210 % load and 68 to 92 % voltage, counters set shortly before the end. One pass for a mains cycle is inferred."
+  - reg: "IR 62-63 b28"
+    at: {dsp: 0x16}
+    kind: condition
+    before: "Load by the active power. The lowest voltage level is 75 %."
+    now: "Load by the active power or 0.9 times the apparent power, if that is larger. A voltage below 70 % sets it after 50 passes."
+    client: true
+    proof: emulated
+    evidence: "xx16 919e0 run with apparent power alone (115 % nothing, 125 to 230 % trip) and at 68 to 92 % voltage."
+  - reg: "IR 62-63 b6"
+    at: {dsp: 0x12}
+    kind: effect
+    before: "Each unit of a parallel system stops only by its own bit."
+    now: "On a unit that is not a slave (HR 112) it stops the whole group."
+    client: true
+    proof: emulated
+    evidence: "xx12 93d1f run with every system type; its use read."
+  - reg: "HR 179 b3"
+    at: {dsp: 0x12}
+    kind: added
+    before: "The DSP ignores the two bits that the App sends for it from 0x11 on."
+    now: "The export follows the power of PV and AC-coupled PV."
+    client: true
+    proof: static
+    evidence: "Settings routine xx10 941da against xx12 9473a (bits 5 and 6); use in 8a123, 8b683."
+  - reg: "HR 21 b8"
+    at: {dsp: 0x16}
+    kind: effect
+    before: "A fast grid voltage trip marks the grid as lost only with the bit on."
+    now: "In a parallel group also with the bit off."
+    client: true
+    proof: static
+    evidence: "xx12 85793 against xx16 82f0e, 83189."
+  - reg: "IR 60-61 b22"
+    at: {dsp: 0x16}
+    kind: condition
+    before: "Clears after 60 s."
+    now: "Clears after 120 s. For the count see IR 67."
+    client: true
+    proof: static
+    evidence: "xx12 993e0 against xx16 9a0e5."
 same:
-  - {reg: "IR 0-5, 7-11, 14, 16-22, 25, 28-35, 40-55", from: 0x0A, to: 0x2A, how: "same variable and transform (random-RAM runs of neighbouring serializers), writers compared whole (static); DSP-fed ones confirmed by marked frames on all 26 images"}
+  - {reg: "IR 0-5, 7-11, 16-22, 25, 28-35, 40-55", from: 0x0A, to: 0x2A, how: "same variable and transform (random-RAM runs of neighbouring serializers), writers compared whole (static); DSP-fed ones confirmed by marked frames on all 26 images"}
   - {reg: "IR 23", from: 0x0A, to: 0x2A, how: "same variable; it follows IR 15 in the states that copy the grid (see the IR 15 change)"}
   - {reg: "IR 60, 61, 63", from: 0x0A, to: 0x2A, how: "same words from the DSP state frame; the ARM's own bit writes are the same apart from IR 62 b1-2 (0A and 0x25 on: high word IR 63 has the same bits throughout)"}
   - {reg: "IR 64-66, 68-75", from: 0x0A, to: 0x2A, how: "same variable and transform (emulated), writers unchanged (static)"}
@@ -3454,7 +4240,7 @@ same:
   - {reg: "HR 0 b8-15", from: 0x0A, to: 0x2A, how: "bit by bit"}
   - {reg: "HR 1 b0-2, b4-7, b10-13", from: 0x0A, to: 0x2A, how: "bit by bit"}
   - {reg: "HR 11 b4-15", from: 0x0A, to: 0x2A, how: "command bits compared in the handler on all images"}
-  - {reg: "HR 110 b3-4, b11", from: 0x0A, to: 0x2A, how: "stored on all; same users in (b3 not found on 0x0A by the search, code there not compared by hand)"}
+  - {reg: "HR 110 b4, b11", from: 0x0A, to: 0x2A, how: "stored on all; same users in all"}
   - {reg: "HR 113 b0-5, b8-15", from: 0x0A, to: 0x2A, how: "Run on both images"}
   - {reg: "HR 179 b0-1, b7, b12-15", from: 0x0A, to: 0x2A, how: "Run on both images"}
   - {reg: "HR 226 b0-2, b8-9, b14-15", from: 0x0A, to: 0x2A, how: "stored freely on every image; b8 selects between functions from 0x1E on"}
@@ -3467,8 +4253,8 @@ same:
   - {reg: "IR 26, 27, 64-66, 108", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Same offsets, unit and sign."}
   - {reg: "IR 140, 141", from: {dsp: 0x17}, to: {dsp: 0x2B}, how: "Record 1 bytes 0x16-0x19, the same."}
   - {reg: "IR 105, 113, 139, 232", from: {dsp: 0x17}, to: {dsp: 0x2B}, how: "The bits that the App reads are at the same place. Bits were added: record 4 byte 0x16 bit 7 and byte 0x17 bit 4 at 0x1E, bit 5 at the first xx22."}
-  - {reg: "IR 60-63", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Bit by bit. The DSP can set E008-E012, E014-E029, W012-W014, W016-W018 and W020-W029 with the same cause in every version. Bits 0-7 of the faults and 0-11 of the warnings never come from the DSP."}
-  - {reg: "HR 0, 1 b15, 18, 22, 59-63, 67, 181-184", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Block 0: same offsets, same users. HR 18 and HR 67 are stored and never used."}
+  - {reg: "IR 60-63", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Bit by bit. The DSP can set E008-E012, E014-E029, W012-W014, W016-W018 and W020-W029 with the same cause in every version, apart from the changes of condition listed above. Bits 0-7 of the faults and 0-11 of the warnings never come from the DSP."}
+  - {reg: "HR 0, 1 b15, 18, 22, 59-62, 67, 181-184", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Block 0: same offsets, same users. HR 18 and HR 67 are stored and never used."}
   - {reg: "HR 19", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Stored and used as a start value only in the same single place."}
   - {reg: "HR 21", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Each bit is tested in every version: 0 EPS, 1 over-frequency derating, 2 DRMS, 3 LVRT, 4 anti-islanding, 5 neutral, 6 soft start, 8 seamless transfer, 9 standby, 12 insulation test (off skips it), 13 GFCI (off clears W021 from 0x25), 14 DCI, 15 feed-in. Bits 7, 10, 11 are tested in one place only."}
   - {reg: "HR 25-58, 41, 46-53, 170", from: {dsp: 0x09}, to: {dsp: 0x2B}, how: "Blocks 2-4: same offsets, same users (grid limits and times, reconnect, curves)."}
@@ -3485,7 +4271,7 @@ open:
   - {reg: "IR 79 b8-15, 105, 148, 149, 185", why: "The bits are listed in docs/74, partly on App 0x2A only. docs/76 has the codes of IR 148."}
   - {reg: "IR 80-84, 96-106", why: "new BMS protocol variants at 0x10/0x11, 0x23 and 0x25 change what a given battery brand fills in; not compared brand by brand. IR 80 at 0x26 and 0x27 also has changed writers that weren't separated from that"}
   - {reg: "HR 225", why: "The password of a protected page of the screen (docs/75). The comparison was run on 0x2A and read on 0x1B and 0x27."}
-  - {reg: "HR 231", why: "Run-time word sent to the DSP on 0x1C only, b0 clears itself. What the DSP does with it is for the dsp part."}
+  - {reg: "HR 231", why: "Run-time word sent to the DSP on 0x1C only, b0 clears itself. For bit 0 on the DSP see the change at DSP 0x1C."}
   - {reg: "HR 335 b4-15", why: "Stored; a factory reset clears b4 and b5. No function follows them on 0x2A. b0-3 choose what the meter port is for (docs/75), codes 1 and 2 open."}
   - {reg: "HR 226 b11-12", why: "On 0x2A a two-bit field that matters with a GridBOSS: 0 = AC couple follows the GridBOSS, not 0 = it uses this unit's own HR 220-223. The names of 1-3 aren't known."}
   - {reg: "HR 11 b8", why: "On 0x2A it clears the first-start date (HR 264-266), after a check that isn't traced (docs/75)."}
@@ -3497,5 +4283,4 @@ open:
   - {reg: "HR 40000-41193, 50000-51014", why: "Accepted numbers proven per version; the mapping of each SunSpec number to a setting was only sampled."}
   - {reg: "IR 80, 83, 85-96, 77, 56-59", why: "The bits are listed for App 0x1B (docs/72, docs/74). The DSP side is the same except for bits added at 0x1E, which weren't listed one by one. IR 85-94 depend on the battery brand, and brands whose firmware we don't have stay open."}
   - {reg: "IR 14, 21, 22", why: "They were compared statement by statement, and the decompiler renames enough that a small change of a condition could have been missed."}
-  - {reg: "HR 231", why: "App 0x1C sends it in block 7; from App 0x1E the bytes are flags of the ARM. xx1C stores the word; what it does wasn't traced."}
-  - {reg: "HR 21 b6", why: "From 0x1C the soft start is skipped under one more internal flag, whose source isn't traced."}
+  - {reg: "HR 231", why: "App 0x1C sends it in block 7; from App 0x1E the bytes are flags of the ARM. Bit 0 clears the export lock (see the change at DSP 0x1C); no use of the other bits was found."}

@@ -114,6 +114,9 @@ class Tft:
 
 def attach_tft(sim):
     """Attach a Tft to an ArmSim, driven from GPIOB BSRR/BRR writes. Returns it."""
+    t = sim.attach_tft()               # the C model, with LXP_SIM_NATIVE
+    if t is not None:
+        return t
     t = Tft()
 
     def hook(uc, access, addr, size, value, ud):

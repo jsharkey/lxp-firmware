@@ -33,6 +33,7 @@ they describe what each *firmware* does, not the board.
 
 1. **Same silicon class.** Both are **TI C28x / F2837x-class** (flash word-base
    `0x80000`; ePWM, 4× ADC, CLA peripherals labelled on both).
+   ⚠️ Later correction: the 12000XP's is probably an F28003x, so not the same chip ([docs/07](07-dsp-ac-first-mode.md#how-the-dsp-image-was-opened-reproducible)).
 2. **Same vendor image format.** Intel HEX with byte addresses = 2× the C28x
    word address, and **byte-swapped** (each 16-bit word stored high-byte-first).
    Both needed the identical swap to decode — `LCR` opcode counts jump

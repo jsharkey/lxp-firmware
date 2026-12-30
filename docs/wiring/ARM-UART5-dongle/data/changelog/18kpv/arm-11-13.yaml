@@ -1,0 +1,186 @@
+# eg40014_FAAB-11xx_20230701_App -> lux0711_FAAB-13xx_20230809_App: 29 differences judged. Fields: docs/82.
+- at: 0x13
+  cpu: arm
+  area: battery
+  what: With a lead-acid battery, your charge current limit (HR 101) is now sent to the DSP in every operating state.
+  before: While the unit ran off-grid and charged from AC-coupled solar, the limit was left out and 250 A was sent.
+  who: 'Off-grid owners with lead-acid batteries and AC-coupled solar: the battery could be charged faster than you allowed. With lithium, the limit of
+    the battery itself is sent as before.'
+  registers:
+  - HR 101
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'DSP settings frame 0801fdc0 -> 0801ffe8. Ran HR 101 = 60 with lead-acid: states 0x60 and 0x88 send 250 A -> 60 A, states 4 and 0x40 send 60
+    A in both The states are 0x60, and 0x88 with the AC-couple flag set.'
+- at: 0x13
+  cpu: arm
+  area: battery
+  what: 'With a lead-acid battery, setting the capacity also sets the charge and discharge current limits to half of it: 400 Ah gives 200 A for both. This
+    happens on the screen, with HR 204, and with a block write of HR 0-1 that changes the battery type or capacity; a single write of HR 0 does not do it.'
+  before: The current limits kept the value that they had
+  who: 'Lead-acid owners: a change of the capacity overwrites HR 101 and 102, so set the currents after the capacity.'
+  registers:
+  - HR 204
+  - HR 101
+  - HR 102
+  - HR 0 b8-14
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0801144c (screen), 0801542c -> 08015464 (single write), 08019116 -> 0801917a (block write), 0801bb78 -> 0801bc48 (rating defaults). Ran HR
+    204 = 100/400/850 with lead-acid: HR 101 stays 104 -> 50/200/425; a block write with 400 Ah gives 104 -> 200'
+- at: 0x13
+  cpu: arm
+  area: generator
+  what: '"Run without grid" (HR 226 bit 3) now only hides the three grid warnings. The automatic generator start and the polling of the external meter see
+    the real state of the grid.'
+  before: 'With the setting on, the App did not see that the grid was gone: a generator never started by itself, and the meter was asked on without a grid.'
+  who: Owners who switched on "run without grid" and have a generator or an external meter
+  registers:
+  - HR 226 b3
+  - IR 62-63 b16-18
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'DSP status receiver 080211b0 -> 080213b4 keeps the grid state in its own flags; generator control 0803b5b0 -> 0803b5c4 and meter task 080284ac
+    -> 0802874c read them. Ran frames without a grid: IR 63 hides the warnings in both; the internal count of the time without grid stays 0 -> runs. The
+    generator start itself was read, not run'
+- at: 0x13
+  cpu: arm
+  area: protection
+  what: 'In a parallel system a slave now follows the rapid shutdown of the group: it switches its own shutdown output (pin PD6) when the DSP reports that
+    a unit of the group is shut down. This needs DSP 0x12 or later.'
+  before: Every unit switched this output on while off-grid, and off again after about 100 status messages without a grid warning.
+  who: Owners of parallel systems with rapid shutdown. Update App and DSP together. The master follows the group from 0x18 on.
+  registers:
+  - HR 112
+  - HR 179 b14
+  - IR 62 b6
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: '080211b0 -> 080213b4: DSP status byte 3 bit 7, HR 112 = 2, port D pin 6. Ran all combinations of HR 112 = 1/2/3, the flag, DSP version 0x10/0x11
+    and on-grid/off-grid DSP 0x12 fills the flag from warning W006 of any unit of the group (read).'
+  open: That the pin leads to the rapid shutdown output follows from the DSP side; it was not checked on a board.
+- at: 0x13
+  cpu: arm
+  area: grid
+  what: 'The LUMA (Puerto Rico) grid rule loads its own set of values: connect window 48.50-51.20 Hz or 58.50-61.20 Hz and 88-110 % voltage, over-frequency
+    derating from 60.25 Hz, a volt-var curve with at most 30 % reactive power, and volt-watt switched off with a slow response (10 000 instead of 10).'
+  before: 'It got the common values: connect window 59.50-60.10 Hz and 220-252 V, over-frequency derating from 60.04 Hz, volt-var limit 44 %, and volt-watt
+    on.'
+  who: Installers in Puerto Rico when they choose the grid regulation; the settings of a unit in service stay as they are
+  registers:
+  - HR 203
+  - HR 25-28
+  - HR 54-58
+  - HR 96
+  - HR 115
+  - HR 134
+  - HR 179 b4
+  - HR 183
+  - HR 189
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: grid code loader 0801c604 -> 0801c750, code 3 of HR 0 b0-4. Ran HR 203 = 5 with the US flag at 50 and 60 Hz and compared every holding register
+  open: On a 50 Hz selection the derating start is still 60.25 Hz.
+- at: 0x13
+  cpu: arm
+  area: battery
+  what: The default charge voltage of a lead-acid battery is 55.0 V. The highest values of HR 118 and HR 144 follow the charge voltage and are 1.0 V lower.
+  before: 56.0 V.
+  who: Lead-acid owners after "restore defaults" or on a new unit; a stored setting is not changed
+  registers:
+  - HR 99
+  - HR 118
+  - HR 144
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'defaults loader 0801bf08 -> 0801c054; HR 99 read after a factory reset: 560 -> 550'
+- at: 0x13
+  cpu: arm
+  area: other
+  what: Power rating code 5 (HR 0 bits 5-7) now stands for a 9.6 kW inverter with a 200 A battery limit. The highest AC charge, PV charge and forced discharge
+    power, and the battery currents, follow it.
+  before: Code 5 stood for 11 kW and 229 A
+  who: Owners of a unit with rating code 5 only; every other rating keeps its values
+  registers:
+  - HR 0 b5-7
+  - HR 66
+  - HR 74
+  - HR 82
+  - HR 101
+  - HR 102
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'start-up rating table 0801d540 -> 0801d754, rating defaults 0801bb78 -> 0801bc48, percent conversion 0800f97c. Ran a block write of HR 0-1
+    with code 5: HR 66/74/82 110 -> 96, HR 101/102 229 -> 200'
+  open: Which product has code 5 is not in the App
+- at: 0x13
+  cpu: arm
+  area: modbus
+  what: Load power (IR 170) is right above 6553 W.
+  before: 'The value wrapped around: 6554 W and more showed as a small number'
+  who: Everyone who reads the load power over Modbus
+  registers:
+  - IR 170
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08024e54 -> 080250ec. Ran a load of 7000 W: IR 170 reads 446 -> 7000'
+- at: 0x13
+  cpu: arm
+  area: modbus
+  what: 'IR 106 gives the battery cycle count. The generator and fan flags that it held moved to the free bits of IR 105: bits 2-5 for generator and flash
+    type, bits 8-15 for the fans.'
+  before: IR 105 held only the state of the battery firmware update; IR 106 held the flags
+  who: Modbus clients that read IR 105 or 106
+  registers:
+  - IR 105
+  - IR 106
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: input registers 08024e54 -> 080250ec; regver.py regs
+- at: 0x13
+  cpu: arm
+  area: protection
+  what: The fans go back to normal when the rapid shutdown button is released early.
+  before: A short press left the fan override on, so the fans ran on at 100 %
+  who: Units with rapid shutdown in use
+  registers:
+  - IR 185
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'rapid shutdown input 080360d0, fan control 0803b92c. Ran 100 passes with the button held, then released: the override stays on -> goes off;
+    5 and 500 passes behave the same in both'
+- at: 0x13
+  cpu: arm
+  area: update
+  what: 'Updates of the DSP through the inverter are handled more carefully: the progress follows the real size of the file, no byte is overwritten on the
+    way, and the App restarts itself after the last step.'
+  before: The progress used an old or default size, bytes could be lost on the way, and after the last step the App kept waiting.
+  who: Installers who update the firmware
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: update request handler 08013ff4 -> 0801401c, block sender 080225b0 -> 08022844 with the new restart routine 08021d48, serial interrupts 080294bc
+    -> 08029760 and 080295f8 -> 080298aa
+  open: No update was run in emulation
+- at: 0x13
+  cpu: arm
+  area: modbus
+  what: The App reports version 0x13 on the screen and over Modbus.
+  before: '0x11'
+  who: Anyone who reads the version
+  registers:
+  - HR 9 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: constants in 0800eaa0 (screen) and 080239b0 -> 08023c48 (holding registers); regver.py regs

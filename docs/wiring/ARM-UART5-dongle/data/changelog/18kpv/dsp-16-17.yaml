@@ -1,0 +1,324 @@
+# eu0154_FAAB-xx16_Para075_20231020_1 -> eg40047_FAAB-xx17_075DSP_20240112V11: 528 differences judged. Fields: docs/82.
+- at: 0x17
+  cpu: dsp
+  area: protection
+  what: When rapid shutdown (warning W006) is active in the unit or in its parallel group, the inverter now leaves off-grid operation.
+  before: Rapid shutdown was not asked when the inverter decided to go or stay off-grid.
+  who: 'Owners and installers with a rapid-shutdown switch: the backup output no longer keeps running.'
+  registers:
+  - IR 62 b6
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: 'New common function 919e4 run in 0x17: with good conditions it allows off-grid, with the W006 of the unit or of the group it does not. The
+    same decision in 0x16 (8e9cb and its twins) has no such test (read).'
+- at: 0x17
+  cpu: dsp
+  area: generator
+  what: 'After a generator run or test run ends, the generator input is not used again until a hold time has passed: 36 s by default. The time comes from
+    HR 63 (36 ms for each step), which is really the setting for the power slope.'
+  before: No hold time.
+  who: 'Owners with a generator: it can cool down and stop without load.'
+  registers:
+  - HR 63
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '16: 836e1, 8cb81, 8907b -> 17: 8378b, 8fba1, 89296. Read in both versions; the 360 passes per unit were run in 0x17. The settings frame puts
+    HR 63 into this time in 0x17 only (run).'
+  open: 0x18 gives the time its own setting, HR 237.
+- at: 0x17
+  cpu: dsp
+  area: generator
+  what: While the inverter runs off-grid, a started generator must show good voltage and frequency for 7200 mains cycles (2 minutes at 60 Hz) before it
+    takes the load. With the off-grid mode on (HR 110 bit 14) the short time stays.
+  before: 100 cycles were enough.
+  who: 'Off-grid users with a generator: it warms up without load, and the change-over comes later.'
+  registers:
+  - HR 110 b14
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '8907b -> 89296. Run in both versions with a good generator: 0x16 accepts after 100 passes; 0x17 needs 7200 off-grid, and 100 with that setting
+    or on the grid.'
+- at: 0x17
+  cpu: dsp
+  area: grid
+  what: A second, faster detector notices a lost grid. It looks for a voltage collapse of about 4 ms and at the sum over 24 voltage samples, so the change
+    to off-grid operation can come sooner. It acts only with the off-grid output and seamless switching on (HR 21 bits 0 and 8), and lets go after 40 good
+    checks.
+  before: Only the older detector on the wave shape and the slower voltage and frequency trips existed.
+  who: 'Users with loads on the off-grid output: a shorter gap when the grid fails.'
+  registers:
+  - HR 21 b0
+  - HR 21 b8
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'No partner in 0x16 (836e1, 9a005, 8cb81, 88952) -> 0x17: 993b1, 8cf72, 8cec3, 8d013, 8d023, called from 8378b and 9abf9; result used in 8fba1
+    and 88b04. Run in 0x17: low voltage is marked after 40 passes of 100 us, and the grid flag follows only with both HR 21 bits on.'
+  open: How much time it saves was not measured.
+- at: 0x17
+  cpu: dsp
+  area: grid
+  what: 'HR 63 (slope of the power rise after connecting) has no effect in this version. The slope always comes from the grid rule: 1000, or 166 for rules
+    2 and 3 of US units.'
+  before: HR 63 set the slope.
+  who: Everyone who changed HR 63, for example for the grid operator.
+  registers:
+  - HR 63
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '9538f -> 95c6e. The settings frame with HR 63 = 291 was run in both versions: the value lands in the slope -> only in the hold time. The slope
+    is then written only by the rating function (9794e, 97cc2).'
+  open: 'Probably a slip: the value landed in the new generator hold time. 0x18 repairs it.'
+- at: 0x17
+  cpu: dsp
+  area: other
+  what: HR 226 bit 4 switches a relay that joins neutral and earth (N-PE) inside the inverter. The master or single unit closes it only while the grid relay
+    is open, and only on boards made for it.
+  before: No such setting; the pin belonged to a DC relay.
+  who: Installers of off-grid or backup systems who need the neutral bonded in the inverter. Never use it together with another bond.
+  registers:
+  - HR 226 b4
+  notes: partly
+  proof: inferred
+  confidence: medium
+  evidence: '16: 99b8d, 837f4 -> 17: 9a4e0, 95c6e (reads HR 226); pin GPIO44. Read in both versions.'
+  open: Seen as an output pin only. That it drives the N-PE relay follows from the name of the setting.
+- at: 0x17
+  cpu: dsp
+  area: grid
+  what: The export limit in percent (HR 103) no longer goes from the master to the other units inside the DSP. Each unit uses the value of its own App.
+  before: The slaves took the value of the master.
+  who: 'Owners of parallel systems: HR 103 must be right in every unit. App 0x17 shares it between the units itself (HR 226 bit 7, on by default); with
+    an older App set it on each one.'
+  registers:
+  - HR 103
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '16: 923e1, 95d9b, 9669a, 95b73 -> 17: 92904, 966aa, 97019, 9648d. Read in both versions. Run as a slave: 0x16 takes the 150 of the master,
+    0x17 ignores it.'
+- at: 0x17
+  cpu: dsp
+  area: grid
+  what: In a parallel group the peak shaving limit (HR 206) is now one limit for the whole group. It is no longer divided by the number of units.
+  before: Each unit took its share of the limit and compared it with its own import.
+  who: Owners of parallel systems with peak shaving.
+  registers:
+  - HR 206
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '16: 9564e, 8a77d, 8b865, 8bcd0 -> 17: 95f51, 8aab9, 8bc42, 8c135. Read in both versions.'
+  open: The generator limit (HR 177) is still divided by the number of units that share it.
+- at: 0x17
+  cpu: dsp
+  area: parallel
+  what: In a parallel group, a unit takes over the battery type and battery number of the master (HR 0) only when a shared battery is set (HR 110 bit 3).
+  before: The values of the master were always taken over.
+  who: 'Owners of parallel systems with separate batteries: HR 0 must be right in every unit.'
+  registers:
+  - HR 0
+  - HR 110 b3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '923e1 -> 92904. Read in both versions. Run as a slave with a master of another type: 0x16 takes its battery type with and without a shared
+    battery, 0x17 only with it.'
+- at: 0x17
+  cpu: dsp
+  area: parallel
+  what: 'Units in a parallel group now share the load by the values of the whole group: PV, generator, battery, AC and meter power, mean battery voltage
+    and number of units. Zero export, peak shaving and AC charging work with averages, and a small correction evens out the battery voltages.'
+  before: Each unit used mainly its own values and the share of the meter power.
+  who: 'Owners of parallel systems: more even power and battery use. Give all units the same DSP version, as their messages changed.'
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: '16: 8a77d, 8aa00, 8b865, 8bcd0, 920d1, 9279b, 92a0d, 92aa0, 93478, 93984 -> 17: 8aab9, 8adcd, 8bc42, 8c135, 924c4, 92c88, 93011, 930d8, 93af3,
+    94251, new 93c8d, 93cbb, 93d4c. Read in both versions.'
+  open: No group was simulated; the effect of mixed versions is unknown.
+- at: 0x17
+  cpu: dsp
+  area: parallel
+  what: The DSP passes settings from one unit of a parallel group to the others. The App gives it a group number and the values, the DSP sends them over
+    the parallel line, and the other units hand them to their App.
+  before: No such way. Only a few settings of the master reached the slaves.
+  who: Owners of parallel systems. It needs App and DSP 0x17 in every unit.
+  registers:
+  - HR 226 b7
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '16: 9538f, 95d9b, 923e1 -> 17: 95c6e (four words of block 7, sent on by 9322b), 92904 (received), 966aa (to the App). Read in both versions.
+    App 0x17 sends its groups in the same block.'
+  open: The way over the line was not run with two units.
+- at: 0x17
+  cpu: dsp
+  area: parallel
+  what: 'The way back from off-grid to the grid is agreed in the group: every unit must be ready first. A unit that may not discharge says so and is counted
+    apart, so it no longer holds up the others.'
+  before: A unit that could not discharge kept the group from going on.
+  who: Owners of parallel systems, above all with separate batteries.
+  registers:
+  - HR 110 b3
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '16: 92e34, 92e61, 931b0, 8f2ca, 8f2ea, 8f3e8, 9a005, 8e9cb-8f0f4 -> 17: 933aa, 9348a, 93829, 91fff, 92023, 92125, 9abf9, 919e4, 93692. Read
+    in both versions.'
+  open: Only the conditions were read; no group was simulated.
+- at: 0x17
+  cpu: dsp
+  area: parallel
+  what: When a parallel group changes from off-grid to the grid, all units follow one group order, given by the master as soon as any unit has its run order
+    (HR 21 bit 9).
+  before: Each unit used its own order. While it is on the grid, a unit still does.
+  who: 'Owners of parallel systems: one unit in standby no longer stays behind at this step.'
+  registers:
+  - HR 21 b9
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '16: 836e1, 8dd13, 8e9cb, 8eb83, 8ed54, 8ef5a, 8f0f4 -> 17: 8378b, 90d1e, 91a2f, 91b44, 91c73, 91ddb, 91ec9 (bit 15 of 10f46 instead of 11697).
+    Read in both versions.'
+- at: 0x17
+  cpu: dsp
+  area: parallel
+  what: A parallel group now also counts as wrongly set up when its units have different US service types (HR 1 bits 5-7).
+  before: Only the battery-related and grid-rule settings were compared.
+  who: Installers of parallel systems.
+  registers:
+  - HR 1 b5-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '16: 93099 -> 17: 93706. Read in both versions.'
+- at: 0x17
+  cpu: dsp
+  area: grid
+  what: Peak shaving decides by the real battery and AC charging power. With a CT as the meter (HR 1 bit 0) the short delay grows from 5 to 12 passes.
+  before: They compared calculated limits, with a shorter delay.
+  who: 'Users of peak shaving: fewer changes to and fro.'
+  registers:
+  - HR 179 b7
+  - HR 1 b0
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '16: 8b865, 8bcd0 -> 17: 8bc42, 8c135. Read in both versions.'
+- at: 0x17
+  cpu: dsp
+  area: grid
+  what: On the grid, the inner DC bus now stays at 400 V or more.
+  before: At 370 V or more.
+  who: 'Everyone on the grid with low PV voltage: more reserve for the inverter stage, slightly other losses.'
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 9049c -> 8e06f (limit 3700 -> 4000 in 0.1 V; the upper limit of 500.0 V is unchanged). Read in both versions.
+- at: 0x17
+  cpu: dsp
+  area: other
+  what: 'AC power is measured anew, for each leg by itself: inverter output, AC charge, grid meter, and the generator and AC-couple port. Newer boards have
+    two current sensors of their own for the port, and these are used there.'
+  before: Several of these powers were calculated for both legs together or from other currents, and the port had no sensors of its own.
+  who: Everyone with split-phase service, mostly owners with a generator or AC-coupled PV. The shown powers can differ a little from before.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '16: 828a2, 82cdf, 82f0e, 8340b, 8805d -> 17: 828b0, 82d0e, 82f52, 8347b, 8805d (new channels 100b2, 100b3). Read in both versions.'
+  open: The accuracy was not checked.
+- at: 0x17
+  cpu: dsp
+  area: off-grid
+  what: Off-grid, the direct-current part of the output voltage is measured and corrected for each 120 V leg by itself.
+  before: One correction for both legs together.
+  who: 'Off-grid users with split-phase loads, such as transformers and motors: less DC on each leg.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '16: 8bc55, 9112a, 828a2, co-processor 85558-85b84 -> 17: 8c06c, 8ecfd, 828b0, co-processor 855f8-85cf0. Read in both versions.'
+  open: The effect on the wave form was not examined.
+- at: 0x17
+  cpu: dsp
+  area: other
+  what: The DSP recognises more hardware from pins and an ID voltage. It then chooses the scales of the current sensors and the relay times.
+  before: One fixed set of scales; the kind of board only as sent by the App.
+  who: Buyers of units with newer boards. On such boards an older DSP version would show wrong currents.
+  registers:
+  - IR 78
+  - HR 110 b5-6
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '17: 98d4f, 98dbe, 98e88 called from 98f04; users 971de, 95c6e, 97019, 92904, 88ecb, 82f52. 16: 988ed, 96883, 9538f, 9669a, 923e1, 88d17, 82f0e.
+    Read in both versions.'
+  open: Which production units have which board is unknown.
+- at: 0x17
+  cpu: dsp
+  area: pv
+  what: Some steps of starting and changing state now ask whether micro-grid operation really runs, not only whether it is set. After AC charging ends,
+    the unit can go straight to charging from PV with export.
+  before: The start step looked at HR 110 bit 2, and this direct change did not exist.
+  who: Mainly users with the micro-grid setting; for others a smoother change of state.
+  registers:
+  - HR 110 b2
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '16: 9031a, 8e890, 8e485 -> 17: 8deee, 9189d, 91490. Read in both versions.'
+- at: 0x17
+  cpu: dsp
+  area: other
+  what: 'HR 110 bit 15 now has an effect: it selects another timing for the DC relays. It is read once at start and is ignored in parallel operation.'
+  before: The routine existed, but no setting could select it.
+  who: Installers with special relay wiring.
+  registers:
+  - HR 110 b15
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '16: 9669a -> 17: 97019 (971ba). Read in both versions.'
+  open: The purpose of the other timing is unknown.
+- at: 0x17
+  cpu: dsp
+  area: other
+  what: On this kind of hardware the relay test before connecting waits 100 passes.
+  before: 50 passes.
+  who: 'Owners of units with that hardware: hardly visible.'
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: '16: 989a3 -> 17: 98fd2, variable 10012. Read in both versions.'
+  open: The model name is not in the DSP.
+- at: 0x17
+  cpu: dsp
+  area: protection
+  what: Two fast limits in the co-processor of the DSP are higher, now 4.14 and 3.27 in its own units.
+  before: 3.10 and 2.80.
+  who: Not known. If these are current limits, they act later, for example with starting motors.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 863e6-86480 -> 86554-865ee, constants decoded in both versions.
+  open: Neither the signals nor the units are known, nor whether the sensor scale changed with them.
+- at: 0x17
+  cpu: dsp
+  area: modbus
+  what: IR 78 now shows hardware pins instead of a second battery voltage, IR 145 also carries digits of the running state, and IR 147 a build number (11).
+    The version reads 0x17. The generator port power comes from the new measurement when a generator is the source.
+  before: Version 0x16, no build number.
+  who: Users of the app and Modbus.
+  registers:
+  - IR 78
+  - IR 145
+  - IR 147
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 95d9b, 96514 -> 966aa, 96e84. Read in both versions.
+  open: The generator frequency field can show the grid frequency on older power stages.

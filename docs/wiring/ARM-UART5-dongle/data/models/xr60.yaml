@@ -288,7 +288,7 @@ HR:
   62: {field: PFCMD, scale: 0.001, decimals: 3, rating: medium, range: {write: "750-1000, 1750-2000"}, default: 1000}
   63: {field: PowerSoftStartSlope, unit: ‰/min, scale: 1, decimals: 0, rating: medium, range: {write: 0-60000}, default: 1000, note: "Used only with HR 21 bit 6 set."}
   64: {field: ChargePowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: unused, range: {write: 0-100}, default: 100, note: "Stored, but nothing uses it."}
-  65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100, note: "Nothing uses it from App 0x08."}
+  65: {field: DischgPowerPercentCMD, unit: "%", scale: 1, decimals: 0, rating: medium, range: {write: 0-100}, default: 100, note: "No effect from App 0x08 or DSP 0x0B on: then nothing but forced discharge has a power limit (HR 82)."}
   66: {field: ACChgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-165, site: 0-540, app: 0-255}, default: 50, note: "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set."}
   67: {field: ACChgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 1-100, app: 0-100}, default: 100}
   68 b0-7: {field: ACChgStartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
@@ -317,7 +317,7 @@ HR:
   80 b8-15: {field: ChgFirstStartMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
   81 b0-7: {field: ChgFirstEndHour2, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
   81 b8-15: {field: ChgFirstEndMinute2, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
-  82: {field: ForcedDischgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-165, site: 0-500, app: 0-160}, default: 50, note: "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set."}
+  82: {field: ForcedDischgPowerCMD, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-165, site: 0-500, app: 0-160}, default: 50, note: "A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. With App 0x08 on DSP 0x08 or 0x09 it limits every discharge."}
   83: {field: ForcedDischgSOCLimit, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, app: 0-100}, default: 20, note: "Discharge resumes 5 % higher."}
   84 b0-7: {field: ForcedDischgStartHour, unit: h, scale: 1, decimals: 0, rating: high, range: {write: 0-23}, default: 0}
   84 b8-15: {field: ForcedDischgStartMinute, unit: min, scale: 1, decimals: 0, rating: high, range: {write: 0-59}, default: 0}
@@ -459,7 +459,7 @@ HR:
   220: {field: ACCoupleStartSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 0-100, site: 0-80, app: 0-99}, default: 100}
   221: {field: ACCoupleEndSOC, unit: "%", scale: 1, decimals: 0, rating: high, range: {write: 1-255, site: 0-100, app: 0-100}, default: 255}
   222: {field: ACCoupleStartVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 750-1130, site: 750-1180}, default: 750}
-  223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 800-1180, site: 750-1180}, default: 1180, note: "The default is 1130 from App 0x08, and updating to it resets this setting."}
+  223: {field: ACCoupleEndVolt, unit: V, scale: 0.1, decimals: 1, rating: high, range: {write: 800-1180, site: 750-1180}, default: 1180, note: "The default is 1130 from App 0x08; the update keeps a stored value."}
   224: {field: HoldWord224, rating: low, range: {write: none}, default: 0}
   225: {field: HoldWord225, rating: unused, range: {write: 0-65535}, default: 0, note: "Stored, but nothing uses it."}
   226 b2: {field: GridCTConnection, unit: bool, rating: low, range: {write: 0-1}, default: 0}

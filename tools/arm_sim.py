@@ -300,6 +300,13 @@ class _ResetWatch:
 
 
 class ArmSim:
+    def __new__(cls, *args, **kw):
+        # LXP_SIM_NATIVE=1 (opt-in): the same class with its hot paths in C.
+        if cls is ArmSim and os.environ.get("LXP_SIM_NATIVE", "0") not in ("", "0"):
+            from arm_sim_native import NativeArmSim
+            cls = NativeArmSim
+        return super().__new__(cls)
+
     def __init__(self, image, symbols=None):
         # image: a path to a flat .bin, or the flat image bytes directly
         self.data = bytes(image) if isinstance(image, (bytes, bytearray)) \
@@ -372,7 +379,7 @@ class ArmSim:
         uc.mem_map(CORE, CORE_SZ)
         uc.mem_map(STOP, 0x1000)                       # zero-filled -> nop sled
         for b in USARTS: uc.mem_write(b, struct.pack("<I", USART_SR_READY))
-        uc.hook_add(UC_HOOK_MEM_WRITE, self._on_write, begin=PERIPH, end=PERIPH+PERIPH_SZ)
+        self._hook_gpio(uc)
         uc.hook_add(UC_HOOK_MEM_READ,  self._on_read,  begin=PERIPH, end=PERIPH+PERIPH_SZ)
         # Scope the STOP-sentinel code hook to the STOP page only. Every run path
         # stops at STOP via emu_start's native `until` (call/_run_rtos/_fire_systick
@@ -396,12 +403,22 @@ class ArmSim:
         self.uc = uc
         raw_hook_add = uc.hook_add
         def hook_add(htype, cb, user_data=None, begin=1, end=0, *rest):
-            h = raw_hook_add(htype, cb, user_data, begin, end, *rest)
+            h = raw_hook_add(htype, self._guard_hook(cb), user_data, begin, end, *rest)
             if htype & UC_HOOK_MEM_WRITE and self._it_guard is None and not any(
                     lo <= begin and end < lo + n for lo, n in ((PERIPH, PERIPH_SZ), (CORE, CORE_SZ))):
                 self._it_guard = raw_hook_add(UC_HOOK_BLOCK, self._on_it_guard)
             return h
         uc.hook_add = hook_add
+
+    # Overridden by arm_sim_native, which installs C versions of these hooks.
+    def _hook_gpio(self, uc):
+        uc.hook_add(UC_HOOK_MEM_WRITE, self._on_write, begin=PERIPH, end=PERIPH+PERIPH_SZ)
+
+    def _guard_hook(self, cb):
+        return cb
+
+    def attach_tft(self):
+        return None                            # no built-in LCD model: tft.py hooks its own
 
     _ITSTATE = (3 << 25) | (0x3F << 10)
 
@@ -784,7 +801,7 @@ class ArmSim:
         # branches to an EXC_RETURN value (0xFFFFFFFx). The hook only *flags* the
         # event and stops; the _run driver performs the state change and restarts
         # emu_start at the new PC (rewriting PC from inside a hook is unreliable).
-        self.uc.hook_add(UC_HOOK_INTR, self._on_intr)
+        #
         # A per-block hook drives the engine between instructions. It (a) counts
         # real instructions, so the SysTick cadence and run budget stay right
         # however a quantum ends, and (b) stops emulation *promptly* at a block
@@ -797,13 +814,18 @@ class ArmSim:
         # the ready set so every switch lands on the idle task. Stopping at a
         # block boundary (never mid-instruction, unlike a store hook) is safe: PC
         # is left on a real instruction, so nothing re-executes.
-        self.uc.hook_add(UC_HOOK_BLOCK, self._on_block)
+        #
         # Track PENDSVSET with a cheap flag set here (ICSR writes are rare) so the
         # per-block hook never has to read ICSR from memory to notice a pending
         # context switch.
+        self._hook_engine()
+        return self
+
+    def _hook_engine(self):
+        self.uc.hook_add(UC_HOOK_INTR, self._on_intr)
+        self.uc.hook_add(UC_HOOK_BLOCK, self._on_block)
         self.uc.hook_add(UC_HOOK_MEM_WRITE, self._on_icsr_write,
                          begin=SCB_ICSR, end=SCB_ICSR + 4)
-        return self
 
     def _on_icsr_write(self, uc, access, addr, size, value, ud):
         if value & (1 << 28):                                # PENDSVSET

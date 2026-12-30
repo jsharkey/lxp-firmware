@@ -104,10 +104,39 @@ and `tools/factory_hmi.py`):
 - A **right-sized key hold**: a press holds the key only as long as the firmware
   needs to latch it (~2 M instructions, measured), not an arbitrary long press.
 
-Result: factory boot ~29 s, each keypress a few seconds; the open-source build
+Result (Python engine): factory boot ~29 s, each keypress a few seconds; the open-source build
 boots in ~14 s. All of it runs the real firmware — none of these shortcuts skip
 or fake any of its logic (what stays faked is only what the harness always
 models: peripheral-ready flags, the config flash, the bxCAN FIFO).
+
+### The C engine
+
+The browser app runs the emulator's hot paths in C (`tools/arm_sim_native.c`, built on first use). It falls
+back to Python if that can't be built (no C compiler, or not Linux); `LXP_SIM_NATIVE=0` forces Python. Every
+other tool and test uses Python unless `LXP_SIM_NATIVE=1` is set. Profiled on the
+factory image, one press is 4.4-6.0 M instructions, and Python was called for:
+
+| Per press (first press) | Calls |
+|---|---|
+| per-block hook (`_on_block`) | 888,000 |
+| GPIO write hook, and again for the LCD model | 336,000 each |
+| exception entry + return (task switches and system calls) | 21,800 each |
+
+No single one dominates, so all three have to move. Two presses, same machine:
+
+| In C | Time | Speed-up |
+|---|---|---|
+| nothing | 14.8 s | |
+| block hook only | 11.3 s | 1.3x |
+| GPIO + LCD only | 9.4 s | 1.6x |
+| all, with the RTOS run loop | 0.8 s | 19x |
+
+A fresh factory boot goes from 24.9 s to 1.9 s. The C is a port of the Python methods, which stay the
+reference: `tests/test_native_sim.py` runs both and requires identical registers, memory, engine state,
+drive log and LCD. A change to one of those methods needs the same change in the C.
+
+It covers every `ArmSim` tool, not only the HMI. With a RAM-wide write hook (the trace tools) the run loop
+falls back to Python, because the IT-block guard needs it.
 
 ### Boot cache
 
@@ -141,7 +170,7 @@ python3 tools/factory_hmi_app.py App.hex    # a vendor image
 ```
 
 The page shows the 240×160 panel (FSTN-tinted) and the four keys as buttons (also
-arrow keys / Enter / Esc). It boots once (a spinner shows — the open build in
+arrow keys / Enter / Esc). It boots once (a spinner shows — about 2 s with the C engine; in Python the open build in
 ~14 s, the factory in ~20 s), then each press runs the firmware and repaints.
 Needs `pip install unicorn numpy pillow`; the factory image also needs
 `reference/ceaa-07xx_vE_260214.bin`.
@@ -173,6 +202,7 @@ first milestone; `make hmi-sim` shows it.
 |---|---|
 | `tools/tft.py` | LCD controller model: GPIOB serial stream → unpack 8 px/byte → drop off-panel margin → 240×160 monochrome image |
 | `tools/factory_hmi.py` | boot **any** firmware image, read the screen, press keys (default: the open-source build) |
+| `tools/arm_sim_native.py`, `.c` | the C engine (default in the browser app, else `LXP_SIM_NATIVE=1`) |
 | `tools/factory_hmi_app.py` | browser app: the panel + four keys, driven by the real firmware |
 | `src/hmi/lcd_tft.c` | the open firmware's driver for this panel (same bit-banged format) |
 

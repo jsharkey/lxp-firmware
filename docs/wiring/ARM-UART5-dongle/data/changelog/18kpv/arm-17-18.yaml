@@ -1,0 +1,459 @@
+# eg40044_FAAB-17xx_20240116V8_App -> lux0784_FAAB-18xx_20240220_V11_App: 49 differences judged. Fields: docs/82.
+- at: 0x18
+  cpu: arm
+  area: battery
+  what: '⚠️ The battery level (SOC) that the inverter estimates for brands 30 and 31 has two faults. Brand 30: at any normal voltage SOC counts down while
+    discharging and never rises while charging. Both brands: if the App starts with a nearly empty battery (at rest under about 47.5 V for brand 30, 50.6
+    V for brand 31), SOC starts at 100 %.'
+  before: Brands 30 and 31 had no estimate.
+  who: 'Owners who pick these brands: a 15-cell battery stops discharging too early, and after a restart with a low battery the shown SOC is far too high.
+    Let the voltage limits protect the battery.'
+  registers:
+  - HR 0 b10-14
+  - IR 5
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0800da18 (new part of 0x17 08020e94), called in the states rest, discharge and charge at 14 voltages from 44 to 55 V, once for the first estimate
+    and 180 times for the drift. The 100 % comes from a negative result cut to 8 bits before the limit in 0800d6d0.
+  open: Whether a stored SOC is put back before the first estimate was not looked at.
+- at: 0x18
+  cpu: arm
+  area: battery
+  what: Lithium brands 30 and 31 (HR 0 bits 10-14) are now batteries without communication, with 15 and 16 cells. The inverter takes charge voltage, cut-off
+    voltage and currents from the settings, as for lead-acid, and works out SOC (IR 5) from its own voltage reading, by 1 % per 30 s at most.
+  before: The inverter waited for a BMS, as for every other lithium brand.
+  who: Owners of a home-made or silent LiFePO4 battery.
+  registers:
+  - HR 0 b8-9
+  - HR 0 b10-14
+  - IR 4
+  - IR 5
+  - IR 95
+  - HR 99
+  - HR 100
+  - HR 101
+  - HR 102
+  - HR 118
+  - HR 144
+  - HR 106-109
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800da18 (0x17 08020e94), called through tools/verlab for brands 30, 31 and lead-acid at 14 voltages; also 080236cc, 08019374, 08021eb6, 0802ef80,
+    08033d4c, 0803c15c IR 95 read in both images: with brand 30 it follows the inverter''s own state in 0x18, the BMS flags in 0x17.'
+- at: 0x18
+  cpu: arm
+  area: battery
+  what: 'Once lithium brand 30 or 31 (batteries without communication) is chosen, the screen can no longer change to another lithium brand: the old number
+    stays, also between 30 and 31.'
+  before: The brand could be changed on the screen at any time.
+  who: 'Owners who try these brands. Way out: choose lead-acid first and then the lithium brand, or write HR 0 over Modbus. Repaired in 0x1E.'
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'The screen''s settings handler 08038018 (0x17 08036528) was run with a made-up page: from brand 31 to 5 stays 31, from 30 to 31 stays 30; 0x17
+    takes both. The plain 0x1C build does the same as 0x18. Lead-acid first, then brand 5, works.'
+  open: The screen's own firmware was not looked at.
+- at: 0x18
+  cpu: arm
+  area: parallel
+  what: ⚠️ In parallel systems where each unit has its own lithium battery (HR 110 bit 3 off), the App multiplies the current limit of the battery by the
+    number of units before it caps it at HR 101 and HR 102. With 2 units and batteries that allow 100 A each, every inverter is told 140 A when HR 101 is
+    140.
+  before: Each unit got its own battery's limit, whatever the number of units.
+  who: 'Owners of parallel systems with a battery on each unit: set HR 101 and HR 102 to what one battery can take. Repaired in 0x1E.'
+  registers:
+  - HR 110 b3
+  - HR 101
+  - HR 102
+  - IR 81
+  - IR 82
+  - IR 113 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: frame builder 080236cc (0x17 0800ee38) block 5, called in both images with 0-3 units, shared on and off
+  open: Whether the DSP limits the current again was not checked.
+- at: 0x18
+  cpu: arm
+  area: grid
+  what: US units leave the factory, and come out of a factory reset, with export to the grid off (HR 21 bit 15 and HR 103 are 0).
+  before: Export was on, with HR 103 at 120. Other units keep that.
+  who: 'Owners and installers of US units after a factory reset: export has to be turned on by hand.'
+  registers:
+  - HR 21 b15
+  - HR 103
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Default settings 080168f8 (0x17 0801593c). HR 11 = 2 written on a US and a non-US unit in both images.
+- at: 0x18
+  cpu: arm
+  area: battery
+  what: 'New quick charge (HR 233 bit 0): the battery charges from the grid at once, at any hour and even with AC charge off, for the minutes in HR 234
+    (60 at first), but only up to the AC charge limit (HR 67 or HR 159). HR 234 counts down and can be written only while quick charge is on; at 0 it turns
+    itself off. Peak shaving stops while it runs.'
+  before: HR 233 and HR 234 did not exist.
+  who: Owners and Modbus clients.
+  registers:
+  - HR 233 b0
+  - HR 234
+  - HR 21 b7
+  - HR 67
+  - HR 159
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0800fef4 (0x17 080230e4), HR write handler 0801c99c (0x17 08019990), 080107d4. HR 233 was written and the charge task run for more than 60 minutes
+    of passes; also at SOC 50 to 95 with HR 67 = 80.
+- at: 0x18
+  cpu: arm
+  area: battery
+  what: 'New battery backup charge (HR 233 bit 1): charging from the grid is allowed at any hour until it is turned off, and peak shaving stops. Turning
+    it on sets the AC charge stop to 100 % (HR 67), or to 57.6 V (HR 159) if AC charge goes by voltage, and ends a quick charge.'
+  before: HR 233 did not exist.
+  who: Owners who want a full battery for a power cut. ⚠️ The old stop limit isn't put back when it is turned off.
+  registers:
+  - HR 233 b1
+  - HR 67
+  - HR 159
+  - HR 179 b9
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0801c99c (0x17 08019990), 0800fef4 (0x17 080230e4), 080107d4. HR 233 was written with 2 and 3 in both SOC and voltage mode and the charge task
+    run.
+- at: 0x18
+  cpu: arm
+  area: generator
+  what: 'New warning W010 (IR 62 bit 10): the generator, or the grid input in micro-grid mode, gives more than HR 177 plus 500 W for 60 s. It clears as
+    soon as the power is below that.'
+  before: No such warning.
+  who: Owners with a generator that is overloaded; the screen and Modbus show it.
+  registers:
+  - IR 62 b10
+  - HR 177
+  - IR 123
+  - IR 27
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: New function 08013040, called every 20 ms from 080141ac (0x17 08026f2a). Run at 400 W and 600 W above HR 177 with a generator, in micro-grid
+    mode and on plain grid.
+- at: 0x18
+  cpu: arm
+  area: generator
+  what: 'New generator boost (HR 179 bit 8): solar and battery help a generator that is too small for the load, above the power in HR 177. While it is active,
+    the battery is charged from that input only if it is empty or its BMS asks for a charge, and AC couple is off. It works with a generator on the AC input,
+    and in micro-grid mode with a grid present.'
+  before: The bit did nothing.
+  who: Owners with a generator that is too small for the load.
+  registers:
+  - HR 179 b8
+  - HR 177
+  - HR 110 b2
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: 080107d4 (0x17 08023768), 08010a58 (0x17 0802396c), run with and without a generator, micro-grid mode and grid; the stop of the charging was
+    read in 0800fef4.
+  open: 'The DSP side was read: DSP 0x18 keeps the generator 200 W under HR 177. The two were not run together.'
+- at: 0x18
+  cpu: arm
+  area: grid
+  what: 'Peak shaving has a power for each of its two time windows: HR 206 for window 1 and the new HR 232 for window 2 (0-25.5 kW, only with HR 179 bit
+    7 on).'
+  before: HR 206 was used in both windows.
+  who: Owners who use the second peak shaving window. ⚠️ HR 232 is 0 after the update, so window 2 needs a new setting.
+  registers:
+  - HR 206
+  - HR 232
+  - HR 179 b7
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 080107d4 (0x17 08023768), frame builder 080236cc (0x17 0800ee38) block 3 byte 0x1b, write handler 0801c99c. Both images run at a time in each
+    window; HR 232 written with 0, 50, 255, 256.
+  open: 'That HR 232 reads 0 after an update is a conclusion: nothing at start sets it.'
+- at: 0x18
+  cpu: arm
+  area: generator
+  what: 'The generator test run (HR 110 bit 7) now really ends after 20 minutes: the start contact opens.'
+  before: After 20 minutes the switch went off, but the start contact stayed closed and the generator ran on as long as it gave power.
+  who: Owners who test their generator from the inverter.
+  registers:
+  - HR 110 b7
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08013130 (0x17 08025ea0), run for 75000 passes of 20 ms in both images with a generator on the input: the contact opened at pass 60001 in 0x18
+    and stayed closed in 0x17.'
+- at: 0x18
+  cpu: arm
+  area: protection
+  what: In a parallel system every unit, also the master, now switches its rapid shutdown output when another unit of the group is shut down. While it does
+    so it raises no warning W006 of its own.
+  before: Only a unit set as slave (HR 112) followed the group.
+  who: Owners of parallel systems with rapid shutdown.
+  registers:
+  - HR 112
+  - HR 179 b14
+  - IR 62 b6
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800d41a and 08024c00 (0x17: 080208b8 and 080102bc). DSP frames with the signal on were fed to both images with HR 112 = 1 to 4: 0x17 drove
+    the output only at 2, 0x18 always. The ignored contact was read, not run.'
+  open: That the signal is the rapid shutdown of the group is taken from the DSP (read, not run together).
+- at: 0x18
+  cpu: arm
+  area: generator
+  what: The generator start contact now also works with AC couple on, if micro-grid mode is on. After a start of the App the contact stays off until the
+    DSP has sent its first battery voltage.
+  before: AC couple on always blocked the start contact. The contact waited only for the first SOC, not for the voltage.
+  who: Owners with AC couple and a generator with automatic start.
+  registers:
+  - HR 179 b11
+  - HR 110 b2
+  - IR 105
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 08013130 (0x17 08025ea0), run in both images at SOC 5 and 50 with AC couple, micro-grid mode and the two start-up flags. The flags are set in
+    08018b14 and cleared in 0800da18 and 08022204.
+- at: 0x18
+  cpu: arm
+  area: grid
+  what: 'Changing the grid frequency (HR 91, 50 or 60 Hz) now loads the whole grid rule for that frequency: voltage and frequency limits, trip and reconnect
+    times, volt-var, volt-watt and frequency-watt settings. On US units it also sets HR 90 to 240 V, or 208 V with grid type 1 (HR 205).'
+  before: The write changed only the frequency.
+  who: Installers and Modbus clients. ⚠️ Own grid settings are lost.
+  registers:
+  - HR 91
+  - HR 90
+  - HR 23-59
+  - HR 62
+  - HR 96
+  - HR 97
+  - HR 115
+  - HR 124
+  - HR 134-136
+  - HR 179
+  - HR 181-193
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801c99c (0x17 08019990), which now calls 08017094. HR 91 written on US units for grid rules 0-4 and two grid types in both images, all holding
+    registers compared. Also on non-US units for rules 0, 2 and 11.
+- at: 0x18
+  cpu: arm
+  area: grid
+  what: 'On units with grid type 1 (HR 205, 120/208 V), another voltage in HR 90 now scales the grid voltage limits and the volt-watt and volt-var points
+    to it, so a 220 V grid can be used. ⚠️ Writing 208 V again does not scale them back: the limits of the other voltage stay.'
+  before: The write changed only the output voltage and left the limits of the 208 V grid.
+  who: Installers of US units who pick another voltage. ⚠️ Own grid limits are lost.
+  registers:
+  - HR 90
+  - HR 205
+  - HR 25
+  - HR 26
+  - HR 29
+  - HR 30
+  - HR 33
+  - HR 34
+  - HR 37
+  - HR 38
+  - HR 41
+  - HR 55-58
+  - HR 181
+  - HR 182
+  - HR 185
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 0801c99c (0x17 08019990). HR 90 written with 240 and then 208 for grid rules 0-4 in both images, all holding registers compared.
+- at: 0x18
+  cpu: arm
+  area: grid
+  what: Normal peak shaving (HR 179 bit 7) no longer runs while the AC input is a generator or micro-grid mode is on.
+  before: It followed only its time windows and SOC or voltage limits.
+  who: 'Owners who use peak shaving and a generator: use generator boost (HR 179 bit 8) for the generator.'
+  registers:
+  - HR 179 b7
+  - HR 110 b2
+  - IR 77 b0
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 080107d4 (0x17 08023768)
+- at: 0x18
+  cpu: arm
+  area: battery
+  what: HR 204 (battery capacity) takes 50 to 5000 Ah. Above 1600 Ah with lead-acid the lead-acid code in HR 0 b10-14 becomes 31. On brands 30 and 31 a
+    write also sets the charge and discharge current, as for lead-acid.
+  before: The highest value was 1600 Ah.
+  who: Owners with large lead-acid banks or batteries without communication.
+  registers:
+  - HR 204
+  - HR 101
+  - HR 102
+  - HR 0 b10-14
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 0801c99c (0x17 08019990), the same on the screen in 08038018 (0x17 08036528). HR 204 written with 8 values on 4 battery types in both images.
+- at: 0x18
+  cpu: arm
+  area: grid
+  what: The CT power offset (HR 119) keeps a value of 0 or more over a restart.
+  before: At every start a value of 0 or more was set back to -400.
+  who: Installers who set a zero or positive offset.
+  registers:
+  - HR 119
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: start-up 08018098 (0x17 080170a8)
+- at: 0x18
+  cpu: arm
+  area: pv
+  what: With micro-grid mode on, the App no longer lets AC-coupled solar export to the grid.
+  before: 'Micro-grid mode made no difference: export was allowed if HR 21 bit 15 was on and HR 103 wasn''t 0.'
+  who: Owners with AC couple and micro-grid mode.
+  registers:
+  - HR 179 b11
+  - HR 110 b2
+  - HR 21 b15
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '08010a58 (0x17 0802396c), run in both images with AC couple, export and micro-grid mode on: the export flag to the DSP was on in 0x17 and off
+    in 0x18.'
+- at: 0x18
+  cpu: arm
+  area: other
+  what: Turning micro-grid mode on (HR 110 bit 2) over Modbus leaves the function switches in HR 21 as they are. It still loads wide frequency limits (45-65
+    Hz) and sets HR 67 to 100.
+  before: It also cleared eight switches in HR 21, bits 1, 2, 4, 5, 8, 10, 13 and 15, among them forced discharge, seamless switching, leakage check and
+    export.
+  who: Owners who use micro-grid mode.
+  registers:
+  - HR 110 b2
+  - HR 21
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801c99c (0x17 08019990). HR 110 bit 2 set with all bits of HR 21 on in both images. HR 67 was read, it is 100 by default.
+- at: 0x18
+  cpu: arm
+  area: modbus
+  what: IR 139 now gives the reactive power in var, worked out from the apparent and the active power. It is always positive, and 0 off grid and in standby.
+    ⚠️ Above about 6.5 kvar the sum overflows and the value is far too low.
+  before: IR 139 gave an internal flag word that has nothing to do with reactive power.
+  who: Modbus clients and the portal.
+  registers:
+  - IR 139
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08011898 (0x17 0802477c), new square root 0800d004, IR reader 0803c15c. Run with 7 pairs: 4800 VA and 4000 W gave 2653 var, 7000 VA and 0 W
+    gave 2460 var.'
+- at: 0x18
+  cpu: arm
+  area: screen
+  what: With a generator on the input, the house load on the screen and in IR 114 now counts the power that the inverter gives.
+  before: It was the generator power minus the charging power, so the battery's or PV's part was missing.
+  who: Owners who run on a generator with solar or battery help.
+  registers:
+  - IR 114
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 08033d4c (0x17 080322fc)
+- at: 0x18
+  cpu: arm
+  area: screen
+  what: After an overload off the grid (warning W028) the alarm page and IR 175 show the seconds until the inverter tries its output again.
+  before: No countdown; IR 175 read an unrelated debug value.
+  who: Owners after an off-grid overload.
+  registers:
+  - IR 175
+  - IR 63 b12
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 08022204 (0x17 0800d998), 080354cc (new), 080366f8 (0x17 08034c0c), 08037400, 0803c15c
+  open: The count comes from DSP 0x18.
+- at: 0x18
+  cpu: arm
+  area: battery
+  what: 'New HR 236: the current at which a lead-acid charge counts as finished and changes over to float, in percent of the capacity (HR 204), 1-255, factory
+    value 1. DSP 0x18 uses it, but never goes below 100 W.'
+  before: HR 236 was refused; the DSP got neither value.
+  who: Owners with lead-acid batteries. Needs DSP 0x18.
+  registers:
+  - HR 236
+  - HR 204
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0801c99c, 080236cc block 2 bytes 0x1f-0x21, default in 080168f8; regver limits run
+  open: After an update the register probably reads 0 until a factory reset or a write; the DSP then counts it as 1 %.
+- at: 0x18
+  cpu: arm
+  area: generator
+  what: 'New HR 237: the generator''s cooling time, in 0.1 min, factory value 0.4 min. The App only passes it on to the DSP.'
+  before: Refused.
+  who: 'Owners with a generator. Needs DSP 0x18. ⚠️ DSP 0x18 and 0x19 count far slower: one step is about 11 s, and values under 4 count as 4 (about 43
+    s). From DSP 0x1B it is a true 0.1 min.'
+  registers:
+  - HR 237
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0801c99c, 080236cc block 3 byte 0x20, default in 080188cc; regver limits run
+  open: After an update the register probably reads 0 until a factory reset or a write.
+- at: 0x18
+  cpu: arm
+  area: grid
+  what: The demand response inputs are ignored while the AC input is a generator or micro-grid mode is on.
+  before: They acted in these cases too.
+  who: Installers in Australia and similar regions (HR 0 grid rule 2 or 3, HR 21 bit 2, not US units).
+  registers:
+  - HR 21 b2
+  - HR 0 b0-4
+  - HR 110 b2
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 08010e4c (0x17 08023d60)
+- at: 0x18
+  cpu: arm
+  area: modbus
+  what: HR 19 is saved over a restart, and HR 120 accepts any word and stores its low byte. A write above 255 to HR 120 used to be refused.
+  before: A write to HR 19 alone was lost at the next start, unless another setting was saved after it.
+  who: Modbus clients.
+  registers:
+  - HR 19
+  - HR 120
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801c99c (0x17 08019990). HR 19 and HR 120 written in both images; the save flag and the values read back.
+- at: 0x18
+  cpu: arm
+  area: modbus
+  what: The build number of the App in the upper byte of HR 200 and IR 147 is 11.
+  before: '8.'
+  who: Modbus clients that compare these registers.
+  registers:
+  - HR 200 b8-15
+  - IR 147 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: HR reader 0803ab94 (0x17 0803c420) and IR reader 0803c15c (0x17 0803d940); both registers read in both images.
+  open: The meaning is a guess.

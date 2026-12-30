@@ -55,7 +55,8 @@ def page(model, steps, jumps):
     out = ["# %s firmware: what changed" % title, "",
            "<!-- Written by tools/changelog_docs.py from docs/wiring/ARM-UART5-dongle/data/changelog/%s/. Don't edit this page. -->" % model, "",
            "Each version listed here was compared function by function with the one before it (how: [docs/82](../82-firmware-lineage-and-changelog-plan.md)). "
-           "%d changes, newest first. **Silent** means that the vendor's notes don't mention it (%d of them)." % (len(count), silent), "",
+           "%d changes, newest first. " % len(count) + ("There are no vendor's notes for this model to compare with." if count and all(e["notes"] == "none" for e in count) else
+           "**Silent** means that the vendor's notes don't mention it (%d of them)." % silent), "",
            "The App is the ARM firmware with the menus, Modbus and battery protocols. The DSP controls the power. Their version numbers are separate, in hexadecimal. "
            "*Emulated*: the factory code was run. *Static*: it was read. *Inferred*: a conclusion. Nothing here was tried on a real inverter.", ""]
     if jumps:
@@ -97,7 +98,8 @@ def main(check):
         if steps:
             pages[model + ".md"] = page(model, steps, jumps)
             every = [e for _, es in steps for e in es]
-            index.append("| [%s](%s.md) | %d | %d | %d |" % (MODELS[model], model, len(steps), len(every), sum(e["notes"] == "silent" for e in every)))
+            index.append("| [%s](%s.md) | %d | %d | %s |" % (MODELS[model], model, len(steps), len(every),
+                         "no vendor's notes" if all(e["notes"] == "none" for e in every) else sum(e["notes"] == "silent" for e in every)))
     pages["README.md"] = "\n".join(["# Firmware change logs", "", "<!-- Written by tools/changelog_docs.py. -->", "",
                                     "What each firmware version changed, read from the factory images, with the changes that the vendor never mentioned.", "",
                                     "| model | steps | changes | silent |", "|---|---|---|---|", *index, ""])

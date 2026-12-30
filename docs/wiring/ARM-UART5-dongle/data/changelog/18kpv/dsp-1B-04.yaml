@@ -1,0 +1,215 @@
+# lux0861_FAAB-xx1B_Para075_20240523 -> lux0845_FAAB-xx04_Para075_20240415: 83 differences judged. Fields: docs/82.
+- at: 0x04
+  cpu: dsp
+  area: update
+  what: This image is very probably for another product. It names itself HAAA, its loader takes only a DSP file for model code HAA2, and it reports version
+    0x04. All else fits a 230 V single-phase hybrid of 4.6 to 10 kW with two PV inputs, made from the 18kPV code after DSP 0x19.
+  before: 0x1B names itself FAAB, changes the first letter to E or F with the rating, and its loader takes model code EAA2.
+  who: 'Anyone holding this file: do not put it on an 18kPV. It is neither an older nor a newer 18kPV version. All entries below are about that other product.'
+  registers:
+  - HR 7
+  - HR 8
+  - HR 10 b0-7
+  notes: none
+  proof: inferred
+  confidence: high
+  evidence: Loader 80534 -> 80534; name text 9e42a -> 9e0c2; version 97063 -> 96f7e. Read only. The kind of product is a conclusion from the ratings and
+    the fixed two-input hardware.
+  open: The brand and sales name aren't in the image. No App image of this family was compared.
+- at: 0x04
+  cpu: dsp
+  area: modbus
+  what: 'The settings frames from the App have another layout. Block 6 ends one word earlier, because the neutral fault limit is missing. The last block
+    is one word longer: a new command word whose bit 0 clears the latch, count and warning of the export guard.'
+  before: 0x1B expects the neutral fault limit in block 6 and has no command word.
+  who: 'Anyone who mixes this DSP with an 18kPV App: the frames of the two don''t match in length.'
+  registers:
+  - HR 242
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 965c9 -> 964eb, read only. The effect of bit 0 was run at 8a9be in 04.
+  open: Which register or menu item feeds the word needs the App of this family. What a mixed pair does was not tried.
+- at: 0x04
+  cpu: dsp
+  area: off-grid
+  what: 'Most off-grid overload stops come later: above 175 % of the rated power after 10 s, 150 % after 1 minute, 125 % after 3 minutes and 110 % after
+    15 minutes (at 50 Hz). By a slip, the wait between 135 and 150 % is never set, so such a load may stop the output at once or only after many minutes.'
+  before: 200 % after 0.5 s, 150 % after 1 s, 135 % after 1 minute, 125 % after 6 minutes and 110 % after 12 minutes.
+  who: Off-grid users who start large loads.
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 8fcad -> 8fbd3, run in both at loads from 105 to 210 percent. At 140 percent 04 tripped at the first pass or after 16384 passes, by what the
+    stack held.
+  open: What the stack holds at that place in a running unit isn't known. The time per pass comes from the task table, not from a measurement.
+- at: 0x04
+  cpu: dsp
+  area: protection
+  what: New guard against too much export. If the export stays above the limit for 3000 passes, about one minute at 50 Hz, the unit raises warning W030
+    and sets a latch that bars grid operation. It works only under grid rule 5, with fast zero export on, HR 0 bit 15 clear and the export limit set above
+    the rated power.
+  before: 0x1B has no such guard; it only regulates to the limit.
+  who: Units under grid rule 5 with an export limit.
+  registers:
+  - HR 0 b0-4
+  - HR 0 b15
+  - HR 103
+  - HR 110 b1
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 8ab7c -> 8aa5f, 04 run at 8a9be in and out of the condition. While it counts, 20.0 W are taken off the export target; 50.0 W below the limit
+    clears the count, not the latch. The latch is read at 916e3, 919e9, 91b9d and 91d1e.
+  open: The condition that the limit is above the rated power looks odd and could be a slip.
+- at: 0x04
+  cpu: dsp
+  area: protection
+  what: 'The neutral fault E023 has a fixed limit: above 5.0 V sets it, 2.0 V or less clears it. HR 242 has no effect.'
+  before: The limit comes from HR 242, at least 5.0 V, and the fault clears 3.0 V below it.
+  who: 'Units with voltage between neutral and earth: with HR 242 above 5.0 V, 0x1B is more tolerant.'
+  registers:
+  - HR 242
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 8c84c -> 8c78f, run in both with limits of 5.0 and 10.0 V.
+- at: 0x04
+  cpu: dsp
+  area: other
+  what: 'The power rating code means other sizes: 0 = 4.6 kW, 1 = 5, 2 = 6, 3 = 7, 5 = 10, and 4 or any other = 8 kW. The battery current limit follows:
+    about 96, 104, 125, 146, 208 and 167 A. The off-grid total is 10 kW up to the 6 kW size, 12 kW for 7 and 8 kW, and 15 kW for 10 kW.'
+  before: 0 = 5 kW, 1 = 7.6, 2 = 8, 3 = 11.4, 4 = 10, 5 = 9.6, 6 = 12, 7 = 7 kW. The battery limit at 5, 8 and 10 kW is the same; the off-grid total is
+    9 kW at 5, 13.5 kW at 8 and 16.5 kW at 10 kW.
+  who: 'Anyone who reads or writes the rating code: the same number is another size.'
+  registers:
+  - HR 0 b5-7
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 98249 -> 97f59, run in both for all eight codes. The start value is 8 kW in both (98b08 -> 98800).
+  open: The battery amps are worked out from the raw limit of the 12 kW size, taken as 250 A.
+- at: 0x04
+  cpu: dsp
+  area: grid
+  what: The current limit of the AC input relay is 60.0 A for every rating.
+  before: 60 A, or 80 A on one hardware type, and 100 A for the 11.4 and 12 kW sizes.
+  who: Units that pass much load from the grid.
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 98249 -> 97f59. The 60 and 100 A cases were run, the 80 A case only read.
+- at: 0x04
+  cpu: dsp
+  area: pv
+  what: Both PV inputs may always take 25.0 A, at every rating.
+  before: 5 kW units get 15.0 A on both inputs. Other sizes get 25.0 A on the first; the second gets 25.0 A only on two-input hardware up to 10 kW, else
+    15.0 A. A 10 kW unit under grid rule 11 gets 18.0 A on both.
+  who: Owners of the branch product with strong PV strings.
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 98249 -> 97f59, run in both for all codes, two hardware types and four grid rules.
+- at: 0x04
+  cpu: dsp
+  area: generator
+  what: 'The cool-down time of the generator input (HR 237) lasts 1.8 times as long as set: 10.8 s for each step of 0.1 minute.'
+  before: 6 s for each step.
+  who: Generator users who set HR 237.
+  registers:
+  - HR 237
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 837ae -> 8376e. Both are called from the same half of the PWM interrupt, and the timer setup is the same (9918c -> 98e78). Main line 0x19 also
+    has 108000, so 0x1B changed it after the branch had left.
+  open: The 10 kHz rate behind these times was not measured.
+- at: 0x04
+  cpu: dsp
+  area: battery
+  what: The highest battery current the converter control may use is twice the battery current limit, at most about 300 A.
+  before: 'It is about 1.1 times the limit: about 115 A at 5 kW and 229 A at 10 kW.'
+  who: Units with sudden load steps on the battery.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 'Values run in both, 98249 -> 97f59: 1910 -> 3472 at 5 kW, 3819 -> 5000 at 10 kW. Handed to the control core at 8f740, 90601 and 907d4 in 04
+    (read only).'
+  open: How the control core uses the figure wasn't run.
+- at: 0x04
+  cpu: dsp
+  area: protection
+  what: The first limit for direct current in the grid output applies whatever HR 0 bit 15 says. It matters only under grid rules 8, 16 and 17.
+  before: 0x1B skips this limit while HR 0 bit 15 is set.
+  who: Units under those grid rules with HR 0 bit 15 set.
+  registers:
+  - HR 0 b0-4
+  - HR 0 b15
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 8c1d6 -> 8c11e, run in both with the bit set and clear.
+- at: 0x04
+  cpu: dsp
+  area: other
+  what: The firmware is fixed to one hardware type, the one with two PV inputs. A PV input mode that includes the third input is turned into the matching
+    mode without it. The relay waits and relay order of the other type are gone, and so is the routine that pulsed the relay coils to hold them with less
+    power.
+  before: '0x1B picks all this by the hardware type. On the other type it uses the third PV input and waits longer: 50 counts instead of 30 for the grid
+    relay, 80 instead of 32 for the generator relay.'
+  who: Nobody on the branch product. On hardware of the other type the relay timing would be wrong.
+  registers:
+  - HR 20
+  notes: none
+  proof: static
+  confidence: high
+  evidence: PV modes 8f12e -> 8f05a, 8d926 -> 8d884, 8dcbd -> 8dc02. Relays 82f59 -> 82f4c, 921bd -> 920e3, 999bc -> 996a6, 9afd3 -> 9ac95. Coil routine
+    84a12, called from 84f94, absent in 04.
+  open: 0x1B also changes one measuring scale on newer boards (99879 -> 99565) and 0x04 doesn't; which values that touches isn't known.
+- at: 0x04
+  cpu: dsp
+  area: grid
+  what: With the micro-grid setting on, the check of the grid also runs in standby and off-grid. The check of each leg works here, but a single-phase product
+    does not use it.
+  before: 0x1B skips the check with micro-grid on, and its check of each leg never works in normal use.
+  who: Micro-grid users of that product.
+  registers:
+  - HR 110 b2
+  notes: none
+  proof: static
+  confidence: low
+  evidence: 88af9 -> 889c3.
+  open: The effect on reconnecting wasn't run.
+- at: 0x04
+  cpu: dsp
+  area: modbus
+  what: 'Load power and off-grid output power are always worked out the way of the two-input hardware type: off-grid power from its own measurement, load
+    from the grid side plus the inverter.'
+  before: 0x1B chooses between that and a second set of formulas by hardware type.
+  who: Readers of load and off-grid power. On the branch hardware the figures match what 0x1B would show for that type.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8805d -> 8805d.
+  open: The input registers weren't traced one by one.
+- at: 0x04
+  cpu: dsp
+  area: off-grid
+  what: Off-grid, the voltage correction drops to zero while the output is clearly above its target. 0x19 does the same.
+  before: 0x1B keeps it.
+  who: Hardly visible; perhaps less overshoot when a large load goes off.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8961b -> 894e3 and 897ec -> 896c1. Main line 0x19 does the same as 0x04.
+  open: The effect was not measured.
+- at: 0x04
+  cpu: dsp
+  area: protection
+  what: The temperature limits for less power (115.0 °C) and for the end of the fault E025 are fixed.
+  before: The same by default, but a service command could change the limit.
+  who: Service only.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8f757 -> 8f67d, 8f992 -> 8f8b8, 9b3a5 -> 9b053; command 963de in 0x1B.

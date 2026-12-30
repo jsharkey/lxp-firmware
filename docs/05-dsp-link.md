@@ -100,6 +100,8 @@ main thing still to decode.
 > strings — the ARM-side Modbus map is the Rosetta stone. First decode target
 > ("AC First" output-priority logic) written up in
 > [`docs/07-dsp-ac-first-mode.md`](07-dsp-ac-first-mode.md).
+>
+> ⚠️ Later correction: the chip is probably an F28003x ([docs/07](07-dsp-ac-first-mode.md#how-the-dsp-image-was-opened-reproducible)).
 
 ## Comms stack & write-path (RE on the corrected image)
 

@@ -1,0 +1,98 @@
+# lux0861_FAAB-xx1B_Para075_20240523 -> lux0952_FAAB-xx1C_Para075_20240619: 72 differences judged. Fields: docs/82.
+- at: 0x1C
+  cpu: dsp
+  area: battery
+  what: 'AC charging now waits for the connect time before it starts: HR 23, or HR 24 after a grid fault, 300 s each by default. If this time already ran
+    off-grid it is only 3 s. With the micro-grid setting on, parallel units start one after another, 10 s apart, so that a generator is not loaded at once.'
+  before: A fixed 10 s with every grid rule but number 8, and all parallel units at once.
+  who: 'Everyone who charges from the grid: it starts minutes later, not after 10 s. Parallel units on a generator.'
+  registers:
+  - HR 23
+  - HR 24
+  - HR 110 b2
+  - HR 112
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Power direction 0x8be29 (0x1B) -> 0x8be86 (0x1C), both run: 20 half seconds before for every rule but 8; now HR 23, HR 24 after a trip, 6 half
+    seconds when the time already ran off-grid, plus 20 half seconds for each address above 1 with the micro-grid option.'
+- at: 0x1C
+  cpu: dsp
+  area: parallel
+  what: When the inner DC bus of one parallel unit gets too high, all units now disconnect the AC-coupled PV. Each unit tells the others.
+  before: Each unit looked only at its own bus.
+  who: Owners of parallel units with AC-coupled PV, off-grid.
+  registers:
+  - HR 179 b11
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Main task 0x929b5 copies bit 11 of 0x10349 to bit 15 of the unit status 0x10f83; new 0x93cc7 joins the units into bit 4 of 0x10f86; the relay
+    function 0x9b0d4 tests that bit in the branch where the grid relay is open. The flag is set in 0x84bd0 near the bus over-voltage level. Run in 0x1C:
+    the report of another unit sets the group bit, and with it the relay function opens the AC-couple relay instead of closing it.'
+- at: 0x1C
+  cpu: dsp
+  area: protection
+  what: Under grid rule 5 (HR 0 bits 0-4), too much export now stops the inverter for good. It happens after 3100 mains cycles (62 s at 50 Hz) with the
+    power above both the export limit less 100 W and the rated power plus 20 W. Only HR 231 bit 0 (App 0x1C) or another grid rule lets it start again. With
+    HR 0 bit 15 on the check is off.
+  before: No such trip.
+  who: Owners outside the US with grid rule 5.
+  registers:
+  - HR 0 b0-4
+  - HR 0 b15
+  - HR 103
+  - HR 231 b0
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 'New in the output limit function 0x8ab90 (0x1C), absent in 0x1B. Run: trips at pass 3100, not with another rule and not with HR 0 bit 15; clears
+    with the clear order or a rule change. That the connect sequence 0x89406 then refuses was read.'
+  open: Which country rule 5 stands for. That HR 103 sets the limit was not traced, and the clear order was not run with both processors together.
+- at: 0x1C
+  cpu: dsp
+  area: battery
+  what: With the micro-grid setting on (HR 110 bit 2), AC charging uses a short fixed ramp of 1 % per step, also when soft start is on.
+  before: It followed the slow ramp of the soft start.
+  who: Owners with the micro-grid setting and soft start on (HR 21 bit 6). A small generator gets its load faster; DSP 0x1E takes this back.
+  registers:
+  - HR 110 b2
+  - HR 21 b6
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'AC charge limit 0x8bb76: the ramp by 0x116cd is used only when bit 7 of 0x10be9 is clear. 0x1E goes back to the slow ramp.'
+- at: 0x1C
+  cpu: dsp
+  area: parallel
+  what: When the inverter tunes in to the phase of the grid or of other units, it may shift its frequency twice as far, so it gets there faster.
+  before: Half the shift.
+  who: Hardly visible; parallel units, and the way back to the grid.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Phase lock 0x84637 and its twin 0x8479c: only these float limits of the integral and of the sum differ; the gains are the same.'
+  open: The raw limits (+0.27 and -0.09) are probably Hz.
+- at: 0x1C
+  cpu: dsp
+  area: parallel
+  what: Off-grid, a slave again sets its voltage correction to zero when its own output is more than 10.0 V too high. This holds for one of the two regulators,
+    not for the one used in groups.
+  before: 0x1B had removed this from both.
+  who: Hardly visible.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '0x89622: test "error below -100" before the writes to 0x154c and 0x154d is back; 0x897ec is unchanged from 0x1B.'
+- at: 0x1C
+  cpu: dsp
+  area: other
+  what: The DSP reports version 0x1C.
+  before: 0x1B.
+  who: Anyone who reads the firmware version.
+  registers:
+  - HR 10 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Telemetry builder 0x97164: version byte 0x1c.'

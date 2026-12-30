@@ -1,0 +1,407 @@
+# eg40260_FCAA-xx08_DSP_260330 -> eg40267_FCAA-xx09_DSP_260715: 351 differences judged. Fields: docs/82.
+- at: 0x09
+  cpu: dsp
+  area: battery
+  what: The hard battery voltage limit is 125.0 V. Above it charging stops at once, "battery voltage high" (W025) appears and an AC-coupled source
+    is dropped; the limit is released below 118.0 V.
+  before: 150.0 V
+  who: Owners whose battery voltage overshoots.
+  registers:
+  - IR 63 b9
+  - IR 13
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 85377 -> 82d2b, 851c7 -> 82b77, 940ee -> 9491a; run with the battery reading around both limits (0x1801 -> 0x1401) and with the limit
+    flag set
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: 'Volt-Watt (less power at high grid voltage) works on a smoothed voltage. With grid rule HR 203 = 1, once power is at its minimum it stays
+    there until the voltage has fallen to the new recovery voltage HR 323. That setting needs App 0x07: App 0x06 sends 0 V, and the power then
+    stays at the minimum even at normal voltage.'
+  before: Unsmoothed voltage; power came back along the same curve.
+  who: Installers and owners on grids with high voltage. Whoever updates only the DSP on App 0x06 can end up with a unit that stays at reduced
+    power.
+  registers:
+  - HR 323
+  - HR 181-184
+  - HR 179 b4
+  - HR 203
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '8aae2 -> 8ac7a, run in both. After 266 V with HR 184 = 20: back along the curve on 0x08; on 0x09 20 % until the voltage is under
+    HR 323 (254.4 or 250.0 V); with the 0 that App 0x06 sends still 20 % at 248 V. Only a restart of the DSP was found to end it (read).'
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: Power after a grid connection rises differently. With soft start on (HR 21 b6) the first rise still follows HR 63; later rises of more
+    than 300 W follow a new setting, HR 336 (probably 0.1 % of rated power per second, default 100 %/s). With soft start off there is no ramp
+    at all, except with grid rules 2 and 3. HR 336 needs App 0x07; with 0x06 the default counts.
+  before: With soft start off, power rose by a fixed 0.2 % of rated power per mains cycle (about 8 s to full). A higher export limit was approached
+    with the HR 63 slope.
+  who: Installers with grid-code ramp settings. With soft start off the power jumps up at once.
+  registers:
+  - HR 336
+  - HR 21
+  - HR 63
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 8b653, 8b726 -> 8b838, 8b90a; run in both with soft start on and off under grid rule 1, and later rises with HR 336 = 100, 500 and
+    1000. Grid rules 2 and 3 were read. Setting read in 9ba25, sent by App 0x07 0801b154.
+- at: 0x09
+  cpu: dsp
+  area: protection
+  what: The XR 60 cuts back power from 120 °C at heat sink 1, and stops with fault E025 at 125 °C. DSP 0x0B lowers both again by 5 °C.
+  before: 130 °C and 135 °C
+  who: Owners in hot places.
+  registers:
+  - IR 61 b9
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 9cbbe -> 9d630, used in 954ee and a13a8 (0x514 -> 0x4B0)
+- at: 0x09
+  cpu: dsp
+  area: battery
+  what: Battery voltage high (W025, 118.1 V) must last 300 mains cycles (5 s at 60 Hz) before it is reported. Charging comes back only after the
+    same time below the limit, at any battery voltage.
+  before: 100 cycles (1.7 s) both ways. Below the discharge cut-off voltage charging came back at once.
+  who: Owners with batteries that overshoot briefly.
+  registers:
+  - IR 63 b9
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '940ee -> 9491a; run: 101 -> 301 cycles to report, 101 -> 301 to return at 110.0 V, 1 -> 301 at 85.0 V'
+- at: 0x09
+  cpu: dsp
+  area: modbus
+  what: 'Backup-output power and current while on grid read 14.5 % lower on the XR 60: the scale of that current sensor was corrected.'
+  before: Readings 17 % higher for the same load.
+  who: Everyone who reads backup power on grid.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9cbbe -> 9d630 (0x211F -> 0x1C4F), used in 82d2b for 11bb3-11bb5
+- at: 0x09
+  cpu: dsp
+  area: protection
+  what: At start the DSP checks the zero of six current sensors. If one is off, it raises a flag (IR 6 b6), keeps the power stages and off-grid
+    output off, but still talks to the App.
+  before: 'No such check: the unit went on with a bad sensor zero.'
+  who: Owners with a failed current sensor. App 0x06 does not show the flag.
+  registers:
+  - IR 6
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9e6c0 -> 9f140, 9c716 -> 9d170, 98a78 -> 99465, 9bdb4 -> 9c7ff
+  open: Which of the six sensors failed is not reported.
+- at: 0x09
+  cpu: dsp
+  area: generator
+  what: Power of an AC-coupled source on the generator port (IR 123) is reported only when an input line of the DSP confirms the ordered relay
+    position, or when another unit in the group reports such a source. Otherwise it reads 0, and energy counted from it stands still.
+  before: Reported as soon as one of the two AC-couple orders was given.
+  who: Owners with AC-coupled PV on the generator port.
+  registers:
+  - IR 123
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9bdb4 -> 9c7ff (gate on bit 5 of 11ec7), set by 9781f from bit 7 of 11ec6, which 9ba25 sets
+- at: 0x09
+  cpu: dsp
+  area: battery
+  what: The battery discharge limit rises up to 15 times faster (about 4.5 battery amperes per mains cycle). A small discharge stays allowed when
+    the DC bus is more than 20 V under its target. The discharge limit in percent (HR 65, or HR 82 with App 0x08) is ignored while the inverter
+    supports a low grid frequency, and discharge power is also capped by the battery current limit and the rated power.
+  before: About 0.3 battery amperes per cycle, no minimum, the percentage always applied, no such caps.
+  who: Owners notice a quicker response to load steps on grid.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 94de1, 94dbe -> 95610
+- at: 0x09
+  cpu: dsp
+  area: battery
+  what: While the arc-fault warning (W002) is on, battery charging and discharging are both blocked.
+  before: W002 did not block the battery.
+  who: Owners with an arc-fault warning.
+  registers:
+  - IR 62 b2
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 940ee -> 9491a; the block was also seen when 9491a was run
+- at: 0x09
+  cpu: dsp
+  area: parallel
+  what: Inverters in a parallel group now share one "AC-coupled PV is active" flag. It is set when this unit, or any other unit that is present,
+    has AC coupling active on its generator or smart port. Charging, reactive power, generator power and bus control all use this shared flag.
+    The relay branch for AC coupling is now used off-grid only.
+  before: Each unit looked only at its own two AC-couple bits.
+  who: Owners of parallel systems with AC-coupled PV on one unit.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: new 9781f; 9bdb4 -> 9c7ff, 9ae47 -> 9b839, a0640
+- at: 0x09
+  cpu: dsp
+  area: off-grid
+  what: Off-grid, each inverter raises the frequency by itself to slow down AC-coupled PV. It drops the AC-coupled source when the battery is
+    above its hard voltage limit.
+  before: The group master coordinated the shift.
+  who: Owners with AC-coupled PV off-grid.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 87167 -> 84b24, 84c13
+  open: Steps and times were not compared by running both.
+- at: 0x09
+  cpu: dsp
+  area: pv
+  what: PV over-voltage is checked first. After it, PV must stay near or above the start voltage for 250 mains cycles (about 4 s) before it is
+    used again.
+  before: About 26 cycles (0.4 s)
+  who: Owners with PV strings near the voltage limit.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 945af -> 94df5
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: A new export limit from the App is applied at once.
+  before: With soft start on and a target above 200 W the limit was approached with the soft-start slope.
+  who: Owners with a changing export limit.
+  registers:
+  - HR 21
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9b020 -> 9ba25
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: 'While on grid the DSP adds a fixed offset to the reactive current: about 0.37 kvar at 240 V for power factors from 0.90 to 1.00, growing
+    to about 1.1 kvar at 0.75 and below. It always has the same sign and also applies when no power factor is set.'
+  before: No offset.
+  who: 'Installers who set a power factor or reactive power: the meter shows another power factor at low power.'
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8a171, 8a1ae -> 8a25a, 8a2a0
+  open: It looks like compensation for the output filter; that was not proven.
+- at: 0x09
+  cpu: dsp
+  area: parallel
+  what: A unit without a battery also tells the group that it cannot discharge, when PV-only running is off or PV is not ready.
+  before: Only a fault or a battery that could not discharge was reported.
+  who: Owners of parallel systems where one unit has no battery.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9ada0, 9ae47 -> 9b792, 9b839
+- at: 0x09
+  cpu: dsp
+  area: parallel
+  what: Taking over the synchronisation master role waits until the GridBOSS off-grid path is inactive. With two of the battery-sharing kinds
+    the new master starts its sync signal only from phase angle 270° onward.
+  before: Took over at once.
+  who: 'Owners of parallel systems: fewer off-grid disturbances when a master drops out.'
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9eb62, 9ebef -> 9f607, 9f6af
+  open: Effect not run.
+- at: 0x09
+  cpu: dsp
+  area: off-grid
+  what: In a parallel group on 240 V split service, a unit that finds its two legs 165-195° apart for 51 samples refuses off-grid output. DSP
+    0x0B takes this check out again.
+  before: No check.
+  who: Installers with crossed legs.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: a04b5 -> a0be3, 9530b -> 95bf5
+- at: 0x09
+  cpu: dsp
+  area: protection
+  what: A fault reported by the auxiliary board is believed only after 10 good replies, and not while the unit is stopping for an update.
+  before: Believed from the first reply.
+  who: 'Owners: fewer false faults (E031) at start-up or during an update.'
+  registers:
+  - IR 61 b15
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: a095a -> a1499 (E031)
+- at: 0x09
+  cpu: dsp
+  area: update
+  what: When the App orders a stop before an update, the DSP hands over to the updater only after it has answered the App at least twice in standby.
+  before: It handed over as soon as the stop order was seen.
+  who: 'Everyone who updates: the App gets its answer before the DSP goes away.'
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: a0fcb -> a1b24, 9c716 -> 9d170
+  open: The hand-over itself was not run.
+- at: 0x09
+  cpu: dsp
+  area: modbus
+  what: 'The DSP gives a reason for refused off-grid output (IR 151 low byte). 1: off-grid is on but an overload, output or short warning blocks
+    it; 2-4: off-grid is off and that warning is set; 5-13: parallel set-up problems. Off-grid switched off alone gives no code, and an old code
+    is never cleared.'
+  before: The byte was always 0.
+  who: Integrators and support. App 0x07 or later shows the code.
+  registers:
+  - IR 151
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 98550 -> 98e95; run with every mix of the enable bit and the three warnings
+  open: Codes 5-13 were read, not run.
+- at: 0x09
+  cpu: dsp
+  area: modbus
+  what: 'The "why is the battery not charged" code (IR 13 high byte) can now be 4: battery voltage above the hard limit (125.0 V).'
+  before: Only codes 1 to 3; the hard limit did not appear here and did not refuse charging at this point.
+  who: Integrators who read IR 13.
+  registers:
+  - IR 13
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '9850b -> 98e46; both run with every reason: with the limit flag set 08 allows charging, 09 refuses with code 4'
+- at: 0x09
+  cpu: dsp
+  area: modbus
+  what: 'The "why is the grid not accepted" code (IR 148 high byte) can be 0x0B: the leg-phase check has not passed. DSP 0x0B renumbers these
+    codes.'
+  before: That case had no code.
+  who: Integrators who read IR 148.
+  registers:
+  - IR 148
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9858c -> 98f6b
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: The output current limit keeps a floor of 0.6 A peak, or 2.5 A peak for up to 200 mains cycles while the DC bus is within about 30 V of
+    its over-voltage trip.
+  before: No floor.
+  who: 'Owners with a tight export limit: fewer bus over-voltage trips.'
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8b726 -> 8b90a
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: Power support at high and at low grid frequency starts only when the inverter delivers more than 500 W, ends below that, and uses an averaged
+    frequency.
+  before: No power condition and unaveraged frequency.
+  who: Installers who run grid tests at low power.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8a698, 8d0cb, 8d1cc -> 8a809, 8d3d9, 8d4b3
+- at: 0x09
+  cpu: dsp
+  area: off-grid
+  what: The internal sign "close to off-grid overload" comes one stage earlier.
+  before: It came only at the trip limits themselves.
+  who: Owners who let the smart load port switch off at high load.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9530b -> 95bf5
+- at: 0x09
+  cpu: dsp
+  area: generator
+  what: When charging from the generator with less than 2.0 A peak of computed current, the charger uses a fixed 0.4 A peak.
+  before: The small computed value was used.
+  who: Generator owners at very low charge power.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8c12d -> 8c40b
+- at: 0x09
+  cpu: dsp
+  area: modbus
+  what: IR 6 b2-4 show which hardware over-current input was active at the moment of a trip. Two internal trip counters that were swapped are
+    corrected.
+  before: 'Always 0: nothing in 0x08 writes that byte.'
+  who: Support staff.
+  registers:
+  - IR 6
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 87805 -> 84ff3 writes 11eb0, sent by 9c7ff; its counterpart 11e70 is only read in 08
+- at: 0x09
+  cpu: dsp
+  area: parallel
+  what: The DSP now always sends the number of parallel units (IR 113 high byte) and its group status word to the App.
+  before: The count was sent only when not 0, the status word not at all.
+  who: Not visible by itself.
+  registers:
+  - IR 113
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9bdb4 -> 9c7ff (record 4)
+  open: No use of the status word in the App was looked for.
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: The headroom limit for charging also applies while PV alone is exported.
+  before: Only in the other export modes.
+  who: Not visible to most owners.
+  notes: none
+  proof: static
+  confidence: low
+  evidence: 8ae71 -> 8b04a
+- at: 0x09
+  cpu: dsp
+  area: modbus
+  what: DSP version is reported as 0x09.
+  before: '0x08'
+  who: Anyone who reads the firmware version.
+  registers:
+  - HR 10
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 9bdb4 -> 9c7ff, 910fd -> 918fc
+- at: 0x09
+  cpu: dsp
+  area: other
+  what: In factory test mode 5 the discharge percent (HR 65) is no longer forced to 90 %; in mode 6 it is forced to 90 %.
+  before: Mode 5 forced 90 %, mode 6 100 %.
+  who: Factory only; normal running is unchanged.
+  registers:
+  - HR 65
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 9b020 -> 9ba25
+- at: 0x09
+  cpu: dsp
+  area: other
+  what: Four control values were changed (500 to 600 and 128 to 200; 500 to 600 and 150 to 200).
+  before: The old values.
+  who: Not known.
+  notes: none
+  proof: static
+  confidence: low
+  evidence: 9d99a -> 9e414
+  open: What they control was not found.

@@ -201,6 +201,9 @@ SIM_OURS_COMMON = python3 tests/test_arm_sim.py $(BUILD)/$(TARGET).bin
 SIM_OURS_SELF   = python3 tests/test_arm_sim_self_only.py $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf
 SIM_FAC_COMMON  = LXP_MODBUS_PORT=dsp python3 tests/test_arm_sim.py $(FACTORY_BIN)
 SIM_FAC_ONLY    = python3 tests/test_arm_sim_factory_only.py $(FACTORY_BIN)
+# The opt-in C engine (LXP_SIM_NATIVE=1) must match the Python one bit for bit.
+SIM_NATIVE      = python3 tests/test_native_sim.py $(BUILD)/$(TARGET).bin
+SIM_NATIVE_FAC  = python3 tests/test_native_sim.py $(FACTORY_BIN)
 # Cross-image: settings persisted by one firmware are read by the other (needs both).
 SIM_CROSS       = python3 tests/test_persist_crossimage.py $(BUILD)/$(TARGET).bin $(FACTORY_BIN)
 # Clock, baud and CAN divider registers per model: our build and the factory images that are here.
@@ -301,7 +304,8 @@ test-sim: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(F
 	$(SIM_ACXFER) || rc=1; \
 	$(SIM_RLYDEB) || rc=1; \
 	$(SIM_GCHG) || rc=1; \
-	$(if $(HAVE_FACTORY),$(SIM_FAC_COMMON) || rc=1; $(SIM_FAC_ONLY) || rc=1; $(SIM_CROSS) || rc=1;,echo "# test-sim: no factory image (set LXP_FACTORY_HEX=... or 'make factory'); ran ours only";) \
+	$(SIM_NATIVE) || rc=1; \
+	$(if $(HAVE_FACTORY),$(SIM_NATIVE_FAC) || rc=1; $(SIM_FAC_COMMON) || rc=1; $(SIM_FAC_ONLY) || rc=1; $(SIM_CROSS) || rc=1;,echo "# test-sim: no factory image (set LXP_FACTORY_HEX=... or 'make factory'); ran ours only";) \
 	exit $$rc
 
 # Focused time-window micro-tests (docs/35): a cheap complement to test-sim that
@@ -315,6 +319,11 @@ test-sim: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(F
 test-window: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(FACTORY_BIN))
 	python3 tests/test_timewindow.py --ours-bin $(BUILD)/$(TARGET).bin --ours-elf $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(FACTORY_BIN),)
 
+# The factory 12000XP ARM and DSP, booted and joined over their serial link (tools/dsp_link.py). About a minute. Needs both images
+# (DSP_IMAGE, ARM_IMAGE) and Unicorn with the C28x core (tools/dsp_unicorn), which pip doesn't have, so it isn't part of test-sim.
+test-dsp-link:
+	python3 tests/test_dsp_link_factory_only.py
+
 # Flashing helpers (uncomment the one matching your tooling). FLASH_ADDR follows
 # the selected VARIANT: 0x08000000 for the 12000XP, 0x0800C800 for the 18kPV App
 # (the 18kPV bootloader below that address is NOT part of this image).
@@ -324,4 +333,4 @@ test-window: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

@@ -1239,7 +1239,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 1 % | — | — | — | — | 0-100 | 100 | n/a (unused) | 6 | Stored, but nothing uses it. |
 | 18kPV | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 | Limits battery discharge, except while forced discharge is active. Then HR 82 is the limit. |
 | 6000XP | 1 % | — | — | — | — | 0-100 | 100 | n/a (unused) | 6 |  |
-| XR 60 | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 | Nothing uses it from App 0x08. |
+| XR 60 | 1 % | — | — | — | — | 0-100 | 100 | medium | 6 | No effect from App 0x08 or DSP 0x0B on: then nothing but forced discharge has a power limit (HR 82). |
 | GridBOSS | — | — | — | — | — | 0-100 | 100 | n/a (inherited) | — |  |
 
 ## HR 66: AC charge power
@@ -1557,7 +1557,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 18kPV | 0.1 kW | — | 0-255 | 0-255 | 0-120 | 0-120 | — | very high | 6 | A write goes up to the rated power: 120 on the 12 kW model. It applies only while forced discharge is active; otherwise HR 65 is the limit. |
-| XR 60 | 0.1 kW | — | — | 0-500 | 0-160 | 0-165 | 50 | high | 6 | A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. |
+| XR 60 | 0.1 kW | — | — | 0-500 | 0-160 | 0-165 | 50 | high | 6 | A write goes up to a limit set by the rated power: 165 at 18 kW, and 50 until the rating is set. With App 0x08 on DSP 0x08 or 0x09 it limits every discharge. |
 | GridBOSS | — | — | — | — | — | 50-50 | 50 | n/a (inherited) | — |  |
 
 ## HR 83: Forced discharge stop SOC
@@ -2750,7 +2750,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 12000XP | 1 W | 0-15000 | 0-15000 | 0-15000 | 0-255 | 0-15000 (0-65534 in parallel) | 15000 | very high | 5 | Before ceaa-07xx a single unit accepts up to 18000 W, its default then. The screen goes in steps of 500 W, a write in 1 W. Setting HR 112 to a parallel type also sets this to 65534. EG4 Connect sends 0.1 kW steps, so its number is wrong here. The DSP also uses it to limit battery charging from the generator, from version 0x08. |
-| 18kPV | 0.1 kW | — | 0-216 | 0-65535 | 0-255 | 0-65535 | 120 | very high | 6 | Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. App 0x0A-0x13 accept at most 255. The DSP uses it from version 0x12. |
+| 18kPV | 0.1 kW | — | 0-216 | 0-65535 | 0-255 | 0-65535 | 120 | very high | 6 | Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. App 0x0A-0x13 accept at most 255. The DSP uses it from version 0x0E at the latest. |
 | 6000XP | 1 W | — | 0-7369 | 0-7370 | 0-255 | 0-7370 (0-65534 in parallel) | 7370 | very high | 5 | The limit is worked out as it runs. EG4 Connect sends 0.1 kW steps, so its number is wrong here. |
 | XR 60 | 0.1 kW | — | — | — | 0-190 | 0-65535 | 120 | high | 6 | Sent to the DSP in place of HR 176 while the generator is the source. |
 | GridBOSS | 0.1 kW | — | 0-255 | 0-255 | 0-65535 | 0-255 | 120 | high | — | Sent to the inverters. Only the low byte is kept, so 25.5 kW is the most. EG4 Connect sends whole watts, so its number is wrong here. |
@@ -3505,7 +3505,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.1 V | — | 420-800 | 400-560 | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
 | 18kPV | 0.1 V | — | 400-560 | 420-800 | 420-800 | 420-800 | 800 | high | 4 ac-couple-volt | A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. Follows HR 222: see Linked limits. |
 | 6000XP | 0.1 V | — | 400-590 | — | 420-800 | 400-590 | 540 | high | 4 ac-couple-volt | Follows HR 222: see Linked limits. |
-| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1180 | high | 4 ac-couple-volt | The default is 1130 from App 0x08, and updating to it resets this setting. Follows HR 222: see Linked limits. |
+| XR 60 | 0.1 V | — | — | 750-1180 | — | 800-1180 | 1180 | high | 4 ac-couple-volt | The default is 1130 from App 0x08; the update keeps a stored value. Follows HR 222: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 0-590 | 540 | n/a (inherited) | — |  |
 
 ## HR 224: Unknown setting 224

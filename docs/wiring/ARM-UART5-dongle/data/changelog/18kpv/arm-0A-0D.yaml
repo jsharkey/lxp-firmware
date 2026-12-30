@@ -1,0 +1,166 @@
+# na0012_APP_PCS_FAAB-0Axx_20230225_Para_ACCoupled_App_ -> lux0661_FAAB-0Dxx_20230513_App: 41 differences judged. Fields: docs/82.
+- at: 0x0D
+  cpu: arm
+  area: parallel
+  what: In a parallel system with lithium batteries the inverter divides the battery's charge and discharge current limit by the number of units only when
+    shared battery is on.
+  before: It always divided, also when each unit had its own battery, so the units charged and discharged with less current than their batteries allow.
+  who: 'Parallel systems where each inverter has its own battery. Leave shared battery (HR 110 bit 3) on when all inverters hang on one battery: with it
+    off, each unit now takes the full current the battery allows.'
+  registers:
+  - HR 110 b3
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Current limit. 080211b6 -> 0801d882 run with a limit of 300 and 1-3 units: 150 and 100 with 2 and 3 units whatever HR 110 b3 says before; now
+    only with b3 on. With lead-acid never divided, in both.'
+- at: 0x0D
+  cpu: arm
+  area: battery
+  what: 'The highest charge and discharge current you can set now follows the unit''s power rating: 250 A at 12 kW, 229 A at 11, 208 A at 10, 188 A at 9,
+    167 A at 8, 158 A at 7.6 and 104 A at 5 kW. The same goes for the battery current from the generator (HR 198).'
+  before: Every rating accepted up to 250 A.
+  who: 'Owners and clients of units rated below 12 kW: a higher value is now refused, on the screen as well as over Modbus. Nothing changes at 12 kW.'
+  registers:
+  - HR 101
+  - HR 102
+  - HR 198
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801b4e0 -> 0801ae70, at start 0801cc18 -> 0801c6a8. Rating function run with codes 0, 3 and 6, then writes over Modbus: HR 101/102/198 accepted
+    up to 250 on every code before, 104 / 188 / 250 now. The other ratings were read in the table (0801b4e0 -> 0801ae70).'
+- at: 0x0D
+  cpu: arm
+  area: generator
+  what: The generator's rated power can't be set above the inverter's own rating any more (12.0 kW on a 12 kW unit, 5.0 kW on a 5 kW unit).
+  before: Up to 25.5 kW was accepted over Modbus.
+  who: 'Anyone with a generator bigger than the inverter: the write is refused. The limit is gone again in 0x0E.'
+  registers:
+  - HR 177
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write handler -> 08014fbc. Limit sweep on both images: 0-255 -> 0-120 at 12 kW, 0-50 at 5 kW.'
+- at: 0x0D
+  cpu: arm
+  area: protection
+  what: The arc-fault (AFCI) board for the PV strings is no longer used by the App. Arc alarms and the board's communication warning can't come up any more,
+    whatever HR 179 bit 12 says.
+  before: On US units with HR 179 bit 12 on, the App polled the board over its own serial line, warned when it did not answer or saw an arc, held an alarm
+    above the level in HR 180, and could clear it and start a self-test.
+  who: 'Anyone with an arc-fault board, or who relied on the arc alarm: this protection is gone, without an error message. App 0x25 and later talk to an arc board again (0x27 only in a test), but none of them up to 0x2A raises an alarm on an arc.'
+  registers:
+  - HR 179 b12
+  - HR 179 b2
+  - HR 170 b5
+  - HR 180
+  - IR 62 b1-2
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0800d554 and helpers 0800d3ae, 0800d470, 0800d4ce, 0800d8be -> gone; 08034662 only clears both warning bits. Read.
+  open: Whether the DSP has an arc detection of its own in these versions was not found.
+- at: 0x0D
+  cpu: arm
+  area: pv
+  what: On hardware whose strap input 1 is set (IR 78 bit 1) the AC-couple power and the home load power no longer have a calculation of their own. AC-couple
+    power is the power on the generator port while AC couple is on, else 0; the load power counts it in. Other hardware is unchanged.
+  before: With that strap, AC-couple power was worked out from the power balance, and the load power could read 0 while there was load.
+  who: Clients that read these on such hardware.
+  registers:
+  - IR 153
+  - IR 114
+  - IR 170
+  - IR 77 b1
+  - IR 78 b1
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '08036e50 -> 0800d2f0. HR 179 b11 on, strap bit 1 set, three load cases: IR 114 0 -> 2300/5180/5300, IR 170 0 -> 23000/51800/53000, IR 153 0
+    -> 135/136/3000, IR 77 4 -> 6. With the strap bit forced to 0 the old image gives the new values too.'
+  open: Which hardware sets that strap.
+- at: 0x0D
+  cpu: arm
+  area: protection
+  what: While the rapid shutdown input is active the fans go up to full speed, even when the unit is cool and not converting. They stop when it ends.
+  before: The fans followed only load and temperature, so they stopped after a shutdown.
+  who: Anyone near the unit during a rapid shutdown.
+  registers:
+  - IR 62 b6
+  - HR 179 b14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08012c60 -> 080398a4. Fan function 08012c60 -> 080398a4 run 400 times with the rapid shutdown flag on, cool unit: fan output 0 % before; now
+    1 % after one pass, 10 % after 10, 100 % after 100, and 0 % in the pass after the flag ends.'
+  open: The time to full speed was not measured.
+- at: 0x0D
+  cpu: arm
+  area: screen
+  what: The screen now refuses AC charge, charge-first and forced-discharge power above the unit's rating.
+  before: AC charge took up to 12.0 kW on any rating; charge-first and forced discharge took any value.
+  who: Whoever sets these on the screen, mostly on units below 12 kW.
+  registers:
+  - HR 66
+  - HR 74
+  - HR 82
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Screen handler. 0803aedc -> 080112cc: charge first and forced discharge got a limit, AC charge went from a fixed 12.0 kW to the rating. Read.'
+- at: 0x0D
+  cpu: arm
+  area: modbus
+  what: 'IR 140-143 and 145-152 (arc currents, live and maximum arc levels) read 0: nothing fills them any more. IR 144 no longer shows arc alarms.'
+  before: They showed the arc board's readings.
+  who: A Modbus client that reads the arc values.
+  registers:
+  - IR 140-152
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Writer 0800d3ae -> gone; no code of 0x0D writes the RAM behind these registers. Read.
+- at: 0x0D
+  cpu: arm
+  area: modbus
+  what: 'The serial ports (dongle, screen, meter, battery) lose fewer messages: after a damaged message the next one is found at once, and bytes that arrive
+    while the App empties its buffer are kept.'
+  before: A bad byte was thrown away together with its message, and the message after it was lost too.
+  who: 'Clients that send requests back to back, or on a noisy line: fewer lost answers.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'Ring buffers. 080197e4/08019948 -> 080190ae/08019122: a byte that breaks a frame starts the next one; the buffer restarts only when it is empty.
+    Read.'
+  open: How much it helps in practice was not measured.
+- at: 0x0D
+  cpu: arm
+  area: other
+  what: On the model variant with HR 19 = 1, the battery current from the generator is limited to 90 % of the rating. At start, higher stored values of
+    AC charge power and generator power are lowered to 90 %. The screen has the same limit for AC charge; a Modbus write of HR 66 does not.
+  before: No such cap.
+  who: Only units set to that variant.
+  registers:
+  - HR 19
+  - HR 66
+  - HR 177
+  - HR 198
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801cc18 -> 0801c6a8, 0801b4e0 -> 0801ae70. Same run with HR 19 variant 1: HR 198 accepted up to 93 / 169 / 225 (90 %) with codes 0 / 3 / 6;
+    HR 66 over Modbus still up to the full rating (50 / 90 / 120). At start HR 66 and HR 177 are lowered (0801c6a8, read).'
+  open: Which product HR 19 = 1 stands for.
+- at: 0x0D
+  cpu: arm
+  area: other
+  what: The firmware reports version 0x0D.
+  before: 0x0A.
+  who: Screen and Modbus clients.
+  registers:
+  - HR 9 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Limit and register sweep. HR 9 2560 -> 3328.

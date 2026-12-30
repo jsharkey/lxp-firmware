@@ -1107,6 +1107,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### HR 9-10 — firmware versions (per processor)
 
+- **HR 10 low byte comes from the DSP:** [`test_dsp_link_factory_only.py`](../../../../tests/test_dsp_link_factory_only.py) `test_dsp_version_reaches_modbus` reads 0x09 with the 12000XP factory DSP running and 0 with the wire cut.
 - **Write validation (T04):** [`test_settings_validate.py`](../../../../tests/test_settings_validate.py) / [`settings_contract.py`](../../../../tests/settings_contract.py) — these are **read-only**; a dongle write draws Modbus exception 4 (SLAVE_FAILURE) and stores nothing. Host [`test_settings_validate.c`](../../../../tests/test_settings_validate.c) covers both HR 9 and HR 10.
 - **W008 identity compare + DSP version (T12):** host [`test_w008.c`](../../../../tests/test_w008.c) (`make test`) covers the case-insensitive identity match, the latch, and the `bank+2` DSP-version read. Factory oracle: [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) `test_usart2_identity_drives_version_health_bit` (identity → health bit 10, both directions) and `test_usart2_dsp_version_reaches_hr10_low` (relayed DSP version → HR 10 low over Modbus). Ours: [`test_arm_sim_self_only.py`](../../../../tests/test_arm_sim_self_only.py) `test_w008_tracks_relayed_peer_identity`.
 
