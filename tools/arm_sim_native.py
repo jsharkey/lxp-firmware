@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """
-arm_sim_native — an opt-in C version of arm_sim's hot paths (prototype).
+arm_sim_native — a C version of arm_sim's hot paths.
 
-    LXP_SIM_NATIVE=1 make factory-hmi
-
-makes `ArmSim(...)` return a NativeArmSim: the same class with its per-block hook,
+The browser app (factory_hmi_app.py) uses it by default; elsewhere it is opt-in.
+LXP_SIM_NATIVE=1 makes `ArmSim(...)` return a NativeArmSim: the same class with its per-block hook,
 GPIO latch, LCD model and RTOS exception engine running in arm_sim_native.c, so
 Unicorn no longer calls into Python for each of them. The C is a port, not a new
 model: machine state must come out bit-identical (tests/test_native_sim.py).

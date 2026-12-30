@@ -10,9 +10,10 @@ own menus. The browser shows exactly what the device shows.
     python3 tools/factory_hmi_app.py            # port 8090
     python3 tools/factory_hmi_app.py --port 9000
 
-The first boot takes ~25 s (later ones restore a cache) and each keypress a few
-seconds, with a spinner meanwhile. LXP_SIM_NATIVE=1 runs the emulator's hot paths
-in C: ~2 s and about half a second (docs/28, "Speed"; needs a C compiler). No
+The first boot takes ~2 s (later ones restore a cache) and each keypress about half
+a second, with a spinner meanwhile. That is with the emulator's hot paths in C, the
+default here (docs/28, "Speed"). Without a C compiler, or with LXP_SIM_NATIVE=0, they
+run in Python: ~25 s and several seconds. No
 third-party deps beyond unicorn + numpy + pillow. Needs reference/ceaa-07xx_vE_260214.bin +
 reference/symbols.csv.
 """
@@ -190,6 +191,18 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(200, json.dumps(_STATE))
 
 
+def _pick_engine():
+    """Use the C engine unless LXP_SIM_NATIVE says otherwise or it can't be built."""
+    if "LXP_SIM_NATIVE" in os.environ:
+        return
+    try:
+        import arm_sim_native
+        arm_sim_native._lib()
+        os.environ["LXP_SIM_NATIVE"] = "1"
+    except Exception as e:
+        print("C engine unavailable (%s); using the slower Python one" % e, flush=True)
+
+
 def main():
     global _FIRMWARE
     ap = argparse.ArgumentParser(description="On-screen HMI for any firmware for this MCU.")
@@ -200,6 +213,7 @@ def main():
     ap.add_argument("--host", default="0.0.0.0")
     args = ap.parse_args()
     _FIRMWARE = args.firmware
+    _pick_engine()
     threading.Thread(target=_boot, daemon=True).start()
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
     print("HMI app on http://localhost:%d/  (%s; booting)"
