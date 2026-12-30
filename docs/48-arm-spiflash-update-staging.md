@@ -147,8 +147,9 @@ own raw-page path (#4).
   self-update orchestrator decoding to SPI `0x700000` + marker + reboot; the dongle being
   an RS-485 Modbus conduit (ARM = slave); DSP/MPPT programmed over USART3/USART1 serial
   loaders.
-- **Inferred:** that the bootloader (absent from this App-only image) copies the decoded
-  App image from SPI `0x700000` into internal flash; that the same decode/staging path is
+- **Proven later:** the bootloader copies the App image from SPI `0x700000` into internal flash, emulated with the one in `ceaa-05xx`
+  ([docs/43](43-firmware-update-bootloader.md#the-bootloaders-at-work-2026-12)).
+- **Inferred:** that the same decode/staging path is
   reused for the DSP/MPPT compressed images before they are streamed over USART3/USART1.
   The exact per-flavour command codes and the SPI source regions per flavour are not yet
   individually pinned.

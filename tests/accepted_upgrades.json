@@ -1,0 +1,18 @@
+{
+ "c48a5b46af3dd7da5509f27eddb5d6725b9755564b62f7eb44f0c6b3127361fc": {
+  "file": "ceaa-07xx_vE_260214_Br7k5_2.hex",
+  "chip": "arm",
+  "version": "07",
+  "bootloader_from": "lux1185_ceaa-05xx_vE_250325.hex",
+  "date": "2026-12-30",
+  "test": "a9cb738ed4cadd38"
+ },
+ "0dc0b956ac817e6198c088664bd83fbfa7c51e3af79807f65fdb3febb4862a9b": {
+  "file": "CEAA-xx09_vE_260113.hex",
+  "chip": "dsp",
+  "version": "09",
+  "bootloader_from": "lux1376_CEAA-xx08_vE_260128.hex",
+  "date": "2026-12-30",
+  "test": "a9cb738ed4cadd38"
+ }
+}

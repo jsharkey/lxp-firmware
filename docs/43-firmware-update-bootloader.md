@@ -56,13 +56,44 @@ The file comes over Modbus in blocks and is staged in the SPI flash ([docs/48](4
 
 | functions | file | the App's check |
 |---|---|---|
-| `0x21`-`0x23` | plain | three marker words in an ARM image must equal those of the running App. No signature; what the bootloader checks isn't known |
+| `0x21`-`0x23` | plain | three marker words in an ARM image must equal those of the running App. No signature, and the bootloader checks only its tags (below) |
 | `0x31`-`0x33` | compressed | the same markers, and an ECDSA signature (secp256r1) over the SHA-256 of the unpacked image |
 
 - ✅ The signature check (`sub_08036e14`) was run in emulation with a test key of our own: a good signature passes, a bad one doesn't. The rest is static.
 - 📖 **Hand-over to the bootloader:** the App erases the page at `0x08031800` and writes `LOCB` when the image is ready in the SPI flash, or `UARB` when the
   bootloader has to receive it itself because the SPI flash can't be used. Normally the word is `NOTB`.
 - 📖 Blocks for addresses below `0x08005000` are acknowledged but not written, so an update can't replace the bootloader.
+
+## The bootloaders at work (2026-12)
+
+✅ Emulated: both factory bootloaders, from reset, put a new App into flash.
+
+- **ARM** (from `ceaa-05xx`, the only 12000XP file with a bootloader; the one in newer units may differ). With an image in the SPI flash at `0x700000` it
+  erases the 245 pages `0x08005000`-`0x0807F7FF`, copies the image and resets. The only things it checks are tags, not the contents: one wrong bit in the
+  staged image went into flash unnoticed.
+- It starts the App only with `SNEC` at `0x08005800` and `0x0807F7FC`, and `NOTB` at `0x08031800`. So after a power cut half-way it stays in charge, and starts over by itself.
+- **DSP:** [frames and checks](wiring/ARM-USART3-DSP/bootloader-21_23.md). After a power cut it waits for the whole update again.
+- Not emulated yet: the running App receiving a file, and handing over to either bootloader.
+
+### Accepting a new firmware file
+
+[`tests/accept_upgrade_factory_only.py`](../tests/accept_upgrade_factory_only.py), by hand, once for every file:
+
+```
+make test-upgrade                   # what is accepted, and what still has to run
+make test-upgrade ARM=07 DSP=09     # about half a minute
+```
+
+| run | must hold |
+|---|---|
+| upgrade | every part of the App area is erased once and written at most once, nothing else changes, the contents equal the vendor's file. Then the bootloader starts the App, and ARM and DSP together report its version in HR 9 or 10 |
+| power cut | half an App doesn't start, and a second attempt ends the same way as an undisturbed one. DSP: a damaged frame isn't written |
+| ignored erase | the test notices a flash that doesn't erase |
+
+- The App area starts as the **inverse** of the new image, not blank: a blank one would hide a missing erase.
+- A pass is recorded in [`accepted_upgrades.json`](../tests/accepted_upgrades.json), by the file's SHA-256. The file runs again only if the test changes (other than
+  comments). `FORCE=1` runs it anyway, for example after a big change to the emulators.
+- **Accepted so far:** `ceaa-07xx` and `CEAA-xx09`. Only 12000XP files work.
 
 ## What we can and cannot drive in the harness
 

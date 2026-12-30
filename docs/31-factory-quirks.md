@@ -1848,3 +1848,14 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Effect:** the generator can be tried again as soon as the check starts over (inferred).
 - **Verdict:** probably a bug.
 - **Status:** read from the code, not run; no real-unit check.
+
+## Q137 — 12000XP: the DSP's bootloader accepts an update with a block missing
+
+- **What:** `0x23` ends the update as done, and the bootloader then starts the App, although one `0x22` block in the middle was never sent and its place in flash is blank. The
+  checksum in `0x21` and `0x23` can be any number, as long as both frames have the same. Only the last block can't be missing, as it holds the mark `0xAA` at `0x9FFF8`.
+- **Versions:** the bootloader in `CEAA-xx08`. The file `xx09` has a different build of it, not tried.
+- **Expected:** compare the checksum with what is in flash, or at least the number of blocks received with the number announced.
+- **Evidence:** emulated with `DspChip.session()` in [`accept_upgrade_factory_only.py`](../tests/accept_upgrade_factory_only.py): with block 60 of 183 skipped, `0x23` is answered with 1 and the App runs. A changed bit in a block with a right CRC isn't noticed either.
+- **Effect:** the DSP relies on the ARM to send every block and check each reply. Whether the ARM does wasn't tried.
+- **Verdict:** a real risk in the DSP that switches the power stage. **When our firmware sends updates (T18), it must stop at the first block without a good reply** and never send `0x23` after one.
+- **Status:** confirmed in emulation; no real-unit check.
