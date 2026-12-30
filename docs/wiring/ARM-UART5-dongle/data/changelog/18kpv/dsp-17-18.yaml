@@ -1,0 +1,246 @@
+# eg40047_FAAB-xx17_075DSP_20240112V11 -> lux0786_FAAB-xx18_Para075_20240226_1_V11: 271 differences judged. Fields: docs/82.
+- at: 0x18
+  cpu: dsp
+  area: generator
+  what: 'Generator boost: with HR 179 bit 8 on, PV and battery help a running generator. The power from the generator is held 200 W below its limit (HR
+    177), and the inverter feeds the rest beside it.'
+  before: The bit did nothing in the DSP. With a generator as source the inverter did not feed beside it; peak shaving worked for the grid only.
+  who: Owners who run loads larger than their generator can carry.
+  registers:
+  - HR 179 b8
+  - HR 177
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: '17: 8aab9, 8adcd, 892ed, 8b044, 8b508, 8bc42, 8c135, 90184 -> 18: 8aa07, 8aa7a, 89316, 8b0ec, 8b5f5, 8bd3e, 8c294, 907fb; also the state functions
+    (items 73 to 79). Read in both versions.'
+  open: How stably a real generator runs this way is unknown. With the micro-grid setting (HR 110 bit 2) the same limit works on the meter power.
+- at: 0x18
+  cpu: dsp
+  area: off-grid
+  what: 'Off-grid, a load above 135 % of the rated power now ends in an overload stop after 3000 mains cycles: 50 s at 60 Hz, 1 minute at 50 Hz.'
+  before: 'A load of 135 to 150 % could run for 18000 cycles (5 minutes at 60 Hz). The other levels stay: 110 % for 10 minutes, 125 % for 5 minutes, 150
+    % for 50 cycles, 200 % for 25 cycles.'
+  who: 'Off-grid users with loads far above the rating: the output goes off earlier.'
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '8f605 -> 8fbfa. Run in both versions at 115, 130, 140, 160 and 210 % load: at 140 % the trip comes at 18000 cycles -> 3000 cycles; the other
+    levels are unchanged.'
+- at: 0x18
+  cpu: dsp
+  area: battery
+  what: The low battery voltage warning W026, which stops the discharge, needs 6000 mains cycles (100 s at 60 Hz) of low voltage. It goes away as slowly,
+    and only with the voltage well above the limit.
+  before: 100 cycles (1.7 s) were enough.
+  who: Everyone with a battery. Short dips under load no longer stop the discharge; a truly empty battery is discharged 100 s longer.
+  registers:
+  - IR 63 b10
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '17: 8e6d3 (limit 100) -> 18: 8ecb5 (limit 6000), counter 1142a. Read in both versions. Run in both with a limit of 45.0 V: the warning comes
+    at pass 100 -> 6000. In 0x18 the count goes back at 48.5 V, not at 47.5 V.'
+  open: The separate stop at the voltage of HR 100 was not looked at here.
+- at: 0x18
+  cpu: dsp
+  area: protection
+  what: With a generator as the AC source, or with the micro-grid setting on (HR 110 bit 2), the inverter no longer watches for residual current (HR 21
+    bit 13) and for neutral voltage (E023, HR 21 bit 5).
+  before: Both were watched in these cases too.
+  who: 'Owners with a generator or a micro-grid: fewer false faults, but these two protections are missing there. The installation needs its own.'
+  registers:
+  - HR 21 b5
+  - HR 21 b13
+  - HR 110 b2
+  - IR 60
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '17: 8be14, 8c5c3 -> 18: 8bf6c, 8c784; new test of bit 5 of 10be7. Read in both versions. E023 run with 40 V on the neutral: 0x17 trips after
+    100 passes in all cases, 0x18 only without a generator or micro-grid. The residual current part was read.'
+- at: 0x18
+  cpu: dsp
+  area: generator
+  what: 'HR 237 now sets the cool-down time: after a generator run or test run the generator input stays unused for that long. The setting counts in 0.1
+    minute, but each step lasts 10.8 s, so the time is 1.8 times what you set. Values below 4 count as 4 (43 s).'
+  before: 'The time came by mistake from HR 63: 36 s with its default.'
+  who: Owners with a generator. DSP 0x1B corrects the length.
+  registers:
+  - HR 237
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '8378b, 95c6e, 9812b -> 8379b, 96403, 98910. Run in both versions with the values 4 and 10: release after 1440 and 3600 passes -> 432000 and
+    1080000 passes. The pass time of 100 us comes from the timer setup.'
+- at: 0x18
+  cpu: dsp
+  area: parallel
+  what: A rapid shutdown (W006) at any unit of a parallel group now counts for the whole group, also when it comes from a slave.
+  before: Some slaves were left out of this check.
+  who: 'Owners of parallel systems with a rapid shutdown switch: all units open their relays, not only the one with the switch.'
+  registers:
+  - IR 62 b6
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '9333e -> 93a8c; the result is used in 9acf8, 9210d, 927f1, 8ecb5, 8f07b. Read in both versions. The check was run in both with a unit of that
+    kind in rapid shutdown: 0x17 leaves it out, 0x18 counts it.'
+  open: No group was simulated.
+- at: 0x18
+  cpu: dsp
+  area: grid
+  what: 'With a generator as the AC source, or with the micro-grid setting on (HR 110 bit 2), the functions meant for the public grid are off: reactive
+    power, power by frequency and voltage, less AC charging at low voltage, and the search for islanding. Export is held at 0.'
+  before: These functions worked there too, and the export limit of HR 103 was used.
+  who: Owners with a generator, or who use the unit on a micro-grid, for example on another off-grid source.
+  registers:
+  - HR 110 b2
+  - HR 103
+  - HR 21 b4
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '8cd46 -> 8cf0f sets the flag (run: set after two passes with a generator and with HR 110 b2); tested in 82f52, 88ecb, 8905d, 89e8e, 8a36c,
+    8a798, 8b472, 8b654, 95c6e -> 82f4c, 88ec7, 8907e, 89ed1, 8a3b3, 8a7e3, 8b55b, 8b741, 96403. Read in both versions.'
+- at: 0x18
+  cpu: dsp
+  area: grid
+  what: 'HR 63 works again: it sets how fast power rises after connecting to the grid.'
+  before: Version 0x17 stored HR 63 in the generator hold time. The slope then always came from the table of the grid rule (1000, or 166 for the US rules
+    2 and 3).
+  who: Everyone who changed HR 63. A value that did nothing on 0x17 acts again.
+  registers:
+  - HR 63
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '95c6e -> 96403. The settings frame with HR 63 = 291 was run in both versions: the value lands in the generator hold time -> in the slope again.
+    Users of the slope: 8a36c, 8b044, 8b508, 8c7b3.'
+- at: 0x18
+  cpu: dsp
+  area: grid
+  what: After a grid loss, the older detector lets go only after 3.6 s of good grid.
+  before: After 0.07 s.
+  who: 'Everyone with the off-grid output and seamless switching on: after a short outage the return to the grid can take a little longer.'
+  registers:
+  - HR 21 b0
+  - HR 21 b8
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '8378b -> 8379b. Run in both versions: the flags clear when the counter reaches 720 -> 36000. The pass time of 100 us comes from the timer setup.'
+- at: 0x18
+  cpu: dsp
+  area: battery
+  what: The end of lead-acid absorption can be set. The end power is calculated from the battery capacity in HR 204 (if 1600 or more, otherwise from the
+    battery number in HR 0) and the percentage in HR 236 (at least 1), and is at least 100 W.
+  before: The end power was 1 % of the capacity that follows from the battery number.
+  who: Owners with lead-acid batteries.
+  registers:
+  - HR 204
+  - HR 236
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '17: 965e3 -> 18: 96da0, 96664. Read in both versions.'
+  open: Why capacities below 1600 Ah are taken from HR 0 is not known; the App keeps both in step.
+- at: 0x18
+  cpu: dsp
+  area: parallel
+  what: In parallel groups on a 208 V service (HR 1 bits 5-7), each unit again controls its power by its own meter and battery values.
+  before: 0x17 used the averages of the group there too.
+  who: Owners of parallel systems on 208 V.
+  registers:
+  - HR 1 b5-7
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 8a9b8, 8aab9, 8bc42, 8c135 -> 8aa07, 8aa99, 8bd3e, 8c294 (new test of the group layout). Read in both versions.
+  open: No group was simulated.
+- at: 0x18
+  cpu: dsp
+  area: generator
+  what: The power at the generator and AC-couple port can now count as negative inside the control, and with a generator as source the power that the inverter
+    feeds itself is taken off. The shown value stays at 0 or more.
+  before: Negative values were cut to 0 before use, and the inverter power was not subtracted.
+  who: 'Owners with a generator or AC-coupled PV: better balance, and other port readings while the unit supports the generator.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 8805d (same address), 966aa, 8bc42 -> 8805d, 96e88, 8bd3e. Read in both versions.
+- at: 0x18
+  cpu: dsp
+  area: off-grid
+  what: The DSP reports the seconds until the off-grid output comes back after an overload, or how near it is to such a stop. App 0x18 shows the value in
+    IR 175.
+  before: IR 175 was 0.
+  who: Users of Modbus or the app; it needs App 0x18 too.
+  registers:
+  - IR 175
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '18: 8fbfa with the new helper 9abf3 (largest value), sent by 96e88. 17: 966aa has no such field. The DSP version byte is now 0x18. Read in
+    both versions.'
+- at: 0x18
+  cpu: dsp
+  area: generator
+  what: With HR 179 bit 13 on, the micro-grid setting (HR 110 bit 2) now works too. A generator is still refused as the AC source with this bit on.
+  before: With bit 13 on, the micro-grid setting had no effect.
+  who: Only users who have both bits on.
+  registers:
+  - HR 179 b13
+  - HR 110 b2
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 8cd46 -> 8cf0f, with the check before it (89296 -> 892bf). Run in both versions with the grid lost and a good generator, for each mix of HR
+    110 bit 2 and HR 179 bits 11 and 13.
+- at: 0x18
+  cpu: dsp
+  area: grid
+  what: The fast grid loss detector no longer runs with the off-grid output or seamless switching off (HR 21 bits 0 and 8).
+  before: It could still write an event with these settings off.
+  who: 'Users without the off-grid output: no needless events.'
+  registers:
+  - HR 21 b0
+  - HR 21 b8
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '17: 993b1 -> 18: 99b76. Read in both versions.'
+- at: 0x18
+  cpu: dsp
+  area: grid
+  what: 'Very small power limits are kept better: below 50 W the fine correction can no longer add power, and the soft start begins at 0.'
+  before: The correction could still raise the power when the limit was near 0.
+  who: Users with zero export or a very low charge limit. DSP 0x19 takes most of it back.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '17: 8b044, 8b508, 8b950 -> 18: 8b0ec, 8b5f5, 8ba3a. Read in both versions.'
+- at: 0x18
+  cpu: dsp
+  area: other
+  what: On newer boards the insulation resistance is measured with another scale, and one group of current channels has its own scale for each board.
+  before: One insulation scale for all boards.
+  who: Only owners of units with newer boards. The insulation resistance is shown differently there.
+  registers:
+  - IR 78
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '17: 82d0e, 98d4f, 98e88, 98f04, 8dbfe, 971de -> 18: partners, 99654, 996ba, 8e0e3, 979d0 (scale 0x116 or 0xc9). Read in both versions.'
+  open: Which production units have these boards is unknown.
+- at: 0x18
+  cpu: dsp
+  area: parallel
+  what: Parallel units exchange more data, among it the generator power and counters of grid changes.
+  before: These fields were 0 or missing, and AC power was always reported as grid power.
+  who: Owners of parallel systems. All units should have the same DSP version.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 92ba9, 92c4b, 92c88, 92f55, 93766, 937cd, 93d4c -> 932d2, 9337a, 933ba, 9369f, 93ea6, 93f15, 94497. Read in both versions.
+  open: The effect with mixed versions was not examined.

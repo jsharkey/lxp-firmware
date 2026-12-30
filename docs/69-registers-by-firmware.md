@@ -107,7 +107,7 @@ the same, nor as open.
 ## Corrections to earlier docs
 
 - **18kPV IR 146-150 and 152** had the Modbus PDF's AFCI names. Those hold only on App `0x0A`. Our reference version has something else there.
-- **18kPV IR 19** isn't the power factor: the DSP sends a fixed 2000 from version `0x0E` on 📖.
+- **18kPV IR 19** isn't a measured power factor: it is the one the DSP is told to keep, at most 2000 from version `0x0E` on ✅.
 - **18kPV HR 110 bits 12-13** are part of the grid CT ratio from DSP `0x1F` 📖, not a ratio for a PV CT.
 - **18kPV faults 28 and 30 and warnings 15 and 30** depend on the DSP version ([faults](wiring/ARM-UART5-dongle/topics/faults.md)) 📖. That
   settles W030, where the screen and the manual disagreed.

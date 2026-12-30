@@ -1,0 +1,61 @@
+# lux0784_FAAB-18xx_20240220_V11_App -> lux0816_FAAB-19xx_20240307_App: 13 differences judged. Fields: docs/82.
+- at: 0x19
+  cpu: arm
+  area: generator
+  what: The battery charges from a generator that you started by hand, also with AC charge (HR 21 bit 7) off. Charging starts once the battery has been
+    below HR 197 (SOC) or HR 195 (voltage) for 5 minutes, and stops when it reaches that level. The same goes for micro-grid mode with a grid present.
+  before: The rule was there, but its 5-minute counter did nothing. Without the start contact, the battery charged only by the normal AC charge settings
+    and hours.
+  who: Owners with a hand-started generator or micro-grid mode.
+  registers:
+  - HR 195
+  - HR 197
+  - HR 179 b9
+  - HR 110 b2
+  - IR 77 b0
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0800fef4 in both versions, run for 16000 passes of the 20 ms loop with AC charge off, by SOC and by voltage: charging began at pass 15000 in
+    0x19 and never in 0x18.'
+- at: 0x19
+  cpu: arm
+  area: generator
+  what: A closed start contact counts as generator charging only when a generator really feeds the AC input (or micro-grid mode is on with a grid present).
+  before: The closed contact alone gave permission to charge from the AC input, whatever was connected.
+  who: 'Owners with automatic generator start: no grid charging outside the set hours while the generator warms up.'
+  registers:
+  - IR 105
+  - IR 77 b0
+  - HR 110 b2
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0800fef4 in both versions, run with the start contact closed and with and without a generator or micro-grid mode.
+- at: 0x19
+  cpu: arm
+  area: other
+  what: The App now tells the DSP the brand code (HR 19) along with the hardware type.
+  before: Only the hardware type was sent.
+  who: 'Units with brand code 4 and 5 to 10 kW: DSP 0x19 then allows 80 A on the AC input instead of 60 A. Update App and DSP together.'
+  registers:
+  - HR 19
+  - IR 78
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Frame builder 080236cc, in 0x19 08023728: block 0, byte 0x22. Built with HR 19 = 5: upper half 5.'
+- at: 0x19
+  cpu: arm
+  area: modbus
+  what: The build number of the App in the upper byte of HR 200 and IR 147 is 0.
+  before: '11.'
+  who: Modbus clients that compare these registers.
+  registers:
+  - HR 200 b8-15
+  - IR 147 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: HR reader 0803ab94, in 0x19 0802c230, and IR reader 0803c15c, in 0x19 0802d7f8; both registers read in both images.
+  open: The meaning is a guess.

@@ -1,0 +1,249 @@
+# na0051_FAAB-0Exx_20230518_1_App -> lux0696_FAAB-10xx_20230701_App: 43 differences judged. Fields: docs/82.
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: 'Several lithium battery codes no longer work: 3, 4, 7, 9, 10, 12 and 17 on CAN and 9, 13, 15 and 26 on RS485. The inverter gets no data from the
+    battery and warns that the BMS connection is lost (IR 62 bit 0); with code 26 even the warning stays off.'
+  before: All of these codes had a protocol. On CAN, codes 3, 7, 10, 12 and 17 read the same messages in the same way as code 2, and codes 4 and 9 the same
+    as code 0.
+  who: 'Owners who had chosen one of these codes: choose code 2 instead of 3, 7, 10, 12 or 17, and code 0 instead of 4 or 9 (HR 0 bits 10-14). Code 17 has
+    a protocol again from 0x11. The other codes do not come back.'
+  registers:
+  - HR 0 b10-14
+  - IR 62 b0
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'CAN 0802a310 -> 0802a728, RS485 08035538 -> 08034590. Standard frames and silence fed with every code 0-31: 3, 4, 7, 9, 10, 12 and 17 gave
+    IR 5, 80-103 before; now they stay 0 and W000 comes within 14 s. RS485 part read (08035538 -> 08034590). Emulated with the same CAN frames on 0x0E,
+    0x10 and 0x13: codes 3, 7, 10, 12, 17 gave the values of code 2 and codes 4, 9 those of code 0 on 0x0E, and nothing on 0x10.'
+  open: Which brands the codes stand for on this model. A sister model's screen names them 3 Enopte, 4 MSUN, 7 Aobo, 9 Stealth, 10 TeLongMei, 12 BYD, 13
+    SHINWA, 15 Murata, 17 OKSolar. The replacement codes were tested with made-up CAN messages, not with a battery.
+- at: 0x10
+  cpu: arm
+  area: generator
+  what: 'A generator charges the battery again on the two small series with the 6 kW limit (serial numbers that begin with 253254 or 309228): the cap is
+    now really 6.0 kW. On the model variant with HR 19 = 1 the 90 % cap works too.'
+  before: The DSP was told 0 %, so a generator did not charge the battery; for a request above the full rating it was told 100 %, without any cap.
+  who: 'Owners of those units with a generator: do not stay on 0x0E.'
+  registers:
+  - HR 198
+  - HR 2-6
+  - HR 19
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801fdb4 -> 0801fdec. Settings frame built with such a serial number, 12 kW: HR 198 = 50/150/250 gave 0/0/100 %, now 22/50/50 %. Variant 1
+    with HR 198 = 250: 100 -> 90 %.'
+  open: Not seen on a unit.
+- at: 0x10
+  cpu: arm
+  area: generator
+  what: 'The generator contact stays on past the stop value as long as there is another reason to run: the battery may not discharge, or the BMS asks for
+    a forced charge.'
+  before: Reaching the stop SOC or voltage (HR 197, HR 195) was enough to end the run.
+  who: Users with a generator on the dry contact; the generator no longer stops and starts again at once.
+  registers:
+  - HR 195
+  - HR 197
+  - IR 95
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Contact function. 0803c498 -> 0803b4a8 called with a run in progress: at the stop SOC (80) it went off and on again while the BMS asked for
+    a forced charge or discharge was not allowed; now it stays on. Without these it stops at 80 as before.'
+- at: 0x10
+  cpu: arm
+  area: off-grid
+  what: 'IR 25 (off-grid output in VA) is right while the unit runs off-grid and AC coupling charges the battery (state 0x60): it takes the value of IR
+    24.'
+  before: In that state it kept the value from before the state began (0 after a start).
+  who: Dongle users with AC coupling, during a power cut.
+  registers:
+  - IR 25
+  - IR 24
+  - IR 0
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0803ad94 -> 08039d98; DSP frames of state 0x40 and then 0x60 in all four versions: IR 25 stayed 4941 in 0x0A, 0x0D and 0x0E and became 1500
+    in 0x10.'
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: After start, charge first, forced discharge, AC couple and smart load wait too, until the battery SOC (SOC mode) or the first measurements from
+    the DSP (voltage mode) are there.
+  before: Only AC charge, generator and peak shaving waited; the others decided at once on whatever values were there.
+  who: Users of these functions, in the first seconds after start.
+  registers:
+  - HR 21 b10-11
+  - HR 179 b9-11
+  - HR 179 b13
+  - HR 220-223
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '080391c0 -> 08038184, 08038e60 -> 08037df0, 08039fdc -> 08038fa0, 0803a1a0 -> 08039188. Charge first and forced discharge functions called
+    with the "not known yet" flags: they started before, now they wait, in SOC and in voltage mode. AC couple and smart load read.'
+  open: The length of the wait was not measured.
+- at: 0x10
+  cpu: arm
+  area: generator
+  what: With microgrid on (HR 110 b2) the input power limit sent to the DSP is the generator power (HR 177).
+  before: It was the grid input power limit (HR 176), unless a generator was seen on the generator input.
+  who: 'Users with a generator on the grid input: the generator is no longer loaded up to the grid limit.'
+  registers:
+  - HR 110 b2
+  - HR 177
+  - HR 176
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Settings frame. 0801fdb4 -> 0801fdec, two bytes of the settings frame. Read.
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: 'New CAN battery type: lithium code 21. The battery can ask for a forced charge or block charge and discharge.'
+  before: Code 21 had no protocol.
+  who: Owners of such a battery.
+  registers:
+  - HR 0 b10-14
+  - IR 85-94
+  - IR 95
+  - IR 62 b4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0802a310 -> 0802a728, new 08029cb0 and 08029ac4. Code 21: IR 5, 80-85, 87-88, 95 filled, 0x305 once a second. Mode 1 sets IR 95 b4; mode 2
+    clears the charge and discharge permission (IR 95 = 0) and sets W004.'
+  open: Which brand it is. A sister model's screen calls code 21 BeebeeJ. The meaning of the battery's modes is read from what the App does with them.
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: Batteries of lithium type 2 now get two frames in turn on CAN, 0x305 and 0x307, both with all bytes 0.
+  before: Only 0x305 was sent.
+  who: Owners of batteries of that type.
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0802a310 -> 0802a728; the frames sent were recorded: 40 times 0x305 before, 20 times each now.'
+  open: What the battery does with 0x307.
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: The number of battery packs (IR 96) is now shown for lithium code 1 (EG4) too, and the alarm registers IR 85-94 for this code come from the same
+    CAN frame as for the other codes of that family.
+  before: IR 96 read 0 with code 1.
+  who: Dongle users with EG4 batteries.
+  registers:
+  - IR 96
+  - IR 85-94
+  - HR 0 b10-14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08024e48 -> 08024e6c. Code 1: IR 96 0 -> 2 with the same frame 0x359; IR 90 now from the same frame as with code 0.'
+- at: 0x10
+  cpu: arm
+  area: generator
+  what: Generator energy (IR 124) also counts the energy from AC coupling.
+  before: It counted only while a generator was the AC input.
+  who: Users with AC coupling.
+  registers:
+  - IR 124
+  - IR 125
+  - HR 179 b11
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08037b50 -> 08036aa0. AC couple on, no generator: IR 124/125 stay before and count now.'
+- at: 0x10
+  cpu: arm
+  area: off-grid
+  what: On units without the US bit that use grid rule 11, the backup output VA are worked out from the two legs, as on US units, and the values of each
+    leg are filled.
+  before: From one voltage and one current; the values of the legs read 0.
+  who: Owners of such units.
+  registers:
+  - IR 25
+  - IR 131
+  - IR 132
+  - HR 0 b0-4
+  - HR 1 b3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801e89a -> 0801e8c6. Rule 11 without the US bit: IR 25 4800 -> 4941, IR 131 0 -> 2400, IR 132 0 -> 2541.'
+  open: Which standard rule 11 is.
+- at: 0x10
+  cpu: arm
+  area: grid
+  what: 'Export limit on the screen: a limit above 0 with export switched off is now refused.'
+  before: It was accepted and stored as 0.
+  who: 'Users at the screen: the entry is refused instead of silently becoming 0.'
+  registers:
+  - HR 21 b15
+  - HR 103
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '0801144c in both: the page is answered as refused. Read.'
+  open: How the page shows it.
+- at: 0x10
+  cpu: arm
+  area: protection
+  what: The full-speed fan request of rapid shutdown is also cleared when the rapid shutdown input is switched off in the settings.
+  before: It stayed set, so the fans could keep running at full speed.
+  who: Users who switch HR 179 b14 while the input is active.
+  registers:
+  - HR 179 b14
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Rapid shutdown. 08037180 -> 080360c0; the request is also cleared on units without the US bit. Read.
+- at: 0x10
+  cpu: arm
+  area: parallel
+  what: In a parallel system the screen shows the letter P for the master.
+  before: M. The letters for a slave (S) and a single unit (N) stay.
+  who: Users at the screen of a parallel system.
+  registers:
+  - HR 112
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0800d004 in both. Read.
+- at: 0x10
+  cpu: arm
+  area: update
+  what: Battery update files marked "DPOT" can be up to 256 kB.
+  before: 128 kB.
+  who: Installers who update the named CAN battery.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'Update receiver. 08013fcc -> 08013ff4: size limit 0x20001 -> 0x40001. Read, the update was not run.'
+- at: 0x10
+  cpu: arm
+  area: screen
+  what: During the screen and key test all three status LEDs are lit.
+  before: They showed the normal state.
+  who: The factory or service.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 08038b68 -> 08037acc. Read.
+- at: 0x10
+  cpu: arm
+  area: other
+  what: The firmware reports version 0x10.
+  before: 0x0E.
+  who: Everyone who reads the version.
+  registers:
+  - HR 9 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0800eaa0, 080239a4 -> 080239c8. HR 9 3584 -> 4096.

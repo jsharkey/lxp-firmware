@@ -1,0 +1,229 @@
+# lux0697_FAAB-xx10_Para075_20230701 -> lux0712_FAAB-xx12_Para075_20230801: 291 differences judged. Fields: docs/82.
+- at: 0x12
+  cpu: dsp
+  area: protection
+  what: A hardware over-current now only cuts off the running switching cycle, and the inverter goes on. The fault E022 comes only above 60000 such cuts;
+    the count starts again after 30 minutes.
+  before: Every such event stopped the inverter at once, and E022 came after 100 of them.
+  who: 'Mostly off-grid users with loads that draw a high starting current (pumps, air conditioners): fewer drop-outs.'
+  registers:
+  - IR 60-61 b22
+  - IR 67
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 'PWM set-up 0x96b6c -> 0x97149: trip-zone inputs 1 to 3 moved from the one-shot to the cycle-by-cycle group on all PWM modules; trip counter
+    in 0x871d9 -> 0x8726e; outputs no longer forced in 0x87376 -> 0x8741f; the counter that goes out as IR 67 is the one counted up at 0x872ba'
+  open: A lasting trip still exists and raises E022 as before.
+- at: 0x12
+  cpu: dsp
+  area: off-grid
+  what: 'More overload is allowed off-grid: above 125 % of the rated power for 5 minutes and above 110 % for 10 minutes (at 60 Hz). It is now measured at
+    the AC output, in total and for each leg against half the rating.'
+  before: 125 % for 50 s and 110 % for 4 minutes, measured by the battery discharge power. 200 % for 0.4 s and 150 % for 0.8 s stay.
+  who: All off-grid users. One overloaded leg alone now also stops the output (warning W028).
+  registers: &id001
+  - IR 62-63 b28
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0x8e7df -> 0x9129f. At one pass per mains cycle 18000 is 5 minutes and 36000 is 10 minutes at 60 Hz Both run at 115, 130, 160 and 210 %: the
+    old one trips after 15000, 3000, 50 and 25 passes, the new one after 36000, 18000, 50 and 25, for the total and for one leg alone (counters set shortly
+    before the end).'
+  open: The times rest on one pass for each mains cycle, which was not measured.
+- at: 0x12
+  cpu: dsp
+  area: off-grid
+  what: 'Low output voltage off-grid is tolerated far longer: below 75 % for 5 minutes, below 80 % for 10, below 87.5 % for 14 and below 95 % for 17 minutes
+    (at 60 Hz). The total voltage is checked too, not only the lower leg.'
+  before: 0.4 s below 80 %, 4 minutes below 87.5 % and 8 minutes below 95 %.
+  who: 'Off-grid users: motors can start without a stop of the output, but the loads see a low voltage for longer. DSP 0x16 adds a fast stop for a collapsed
+    output.'
+  registers: *id001
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x8e7df -> 0x9129f; thresholds are 0x300, 0x333, 0x380, 0x3cd of 0x400 of the target voltage Both run at 68, 73, 78, 85 and 92 % of the voltage:
+    the old one trips after 25, 25, 25, 15000 and 30000 passes, the new one after 18000, 18000, 36000, 50000 and 60000 (counters set shortly before the
+    end).'
+  open: The times rest on one pass for each mains cycle, which was not measured.
+- at: 0x12
+  cpu: dsp
+  area: off-grid
+  what: The off-grid mode of HR 110 bit 14 now works on all models. The inverter supplies the loads from the battery although the grid is there, and goes
+    back to the grid when the battery or the off-grid output is not available, on a stop, an update or a fault.
+  before: HR 110 bit 14 did nothing here; only units with grid rule 11 and without the US bit worked this way.
+  who: Owners who want to run from the battery and keep the grid as a backup. No screen shows this setting.
+  registers:
+  - HR 110 b14
+  - HR 203
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: new flag set in 0x8c2db -> 0x8c398, used in 0x85e71 -> 0x85f3d, 0x871d9 -> 0x8726e, 0x88822, 0x88f1e -> 0x88f19, 0x9091b -> 0x8e1be, 0x8d13a
+    -> 0x8fbe1. Switch-over needs 1.8 s of stable conditions (18000 passes of 100 us)
+- at: 0x12
+  cpu: dsp
+  area: off-grid
+  what: When off-grid operation ends because of a stop command, an update, an empty battery, or most faults, the inverter first checks whether the grid
+    is usable, and if so hands the load over to the grid.
+  before: It stopped straight away; the hand-over existed only for the normal return to the grid.
+  who: 'Single units with backup loads: the load stays powered when the battery runs empty with the grid present.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'states 40, C0, 88, 80, 60: 0x90a60 -> 0x8e2f9, 0x90b68 -> 0x8e4b1, 0x90c89 -> 0x8e682, 0x90de2 -> 0x8e888, 0x90ed0 -> 0x8ea22. The hand-over
+    flag keeps the output relay closed (0x86047 -> 0x8604c)'
+  open: Which faults are left out was not named one by one.
+- at: 0x12
+  cpu: dsp
+  area: grid
+  what: '"Export PV only" (HR 179 bit 3) now works in the DSP: the export follows the power of PV and AC-coupled PV, so the battery is not discharged into
+    the grid.'
+  before: The DSP ignored the two bits that the App sends for it from 0x11 on.
+  who: Owners who may not or do not want to export battery energy. It works in the forced discharge windows.
+  registers:
+  - HR 179 b3
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: parser 0x941da -> 0x9473a; use in 0x8a127 -> 0x8a123, 0x8b5d8 -> 0x8b683, 0x903a7 -> 0x8dc12, 0x9069e -> 0x8df24
+  open: Only one of the two bits is passed on to other parallel units; what follows for them was not checked.
+- at: 0x12
+  cpu: dsp
+  area: parallel
+  what: A rapid shutdown (RSD, warning W006) now stops the whole parallel group when it comes from a unit that is not set as slave (HR 112). On a slave
+    it still stops only that slave.
+  before: Each unit followed only its own warning.
+  who: 'Parallel systems with a rapid shutdown switch: it must act on the master to reach all units. The App part came with 0x13.'
+  registers:
+  - IR 62-63 b6
+  - HR 112
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'new 0x93d1f, run with own and received warnings and each system type: only type 2 (slave) is left out. Called from the group round 0x9408a
+    -> 0x945e7; used in 0x9101a -> 0x8ec18, 0x8d91a -> 0x903c5, 0x8dcd9 -> 0x9078b, 0x988a7 -> 0x98e9a (read), each beside the unit''s own warning'
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: With AC-coupled PV and charge first, the battery is charged with just the power that the coupled PV delivers. Charging starts above 100 W of it
+    and stops below 50 W.
+  before: It followed the import and export of the grid.
+  who: Sites with AC-coupled PV that use charge first.
+  registers:
+  - HR 179 b11
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0x8b1b3 -> 0x8b21a, 0x8a127 -> 0x8a123, 0x8a350 -> 0x8a3a5
+- at: 0x12
+  cpu: dsp
+  area: off-grid
+  what: After an overload stop off-grid the counters run down slowly, and the output comes back only when all of them are at zero.
+  before: All counters were cleared at once, so the full overload was allowed again right after the restart.
+  who: 'Off-grid users with a lasting overload: longer pauses between restarts.'
+  registers: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x8e7df -> 0x9129f, end of the function End of the warning run in both with one counter left at 20: at once in the old, after 20 passes in
+    the new.'
+- at: 0x12
+  cpu: dsp
+  area: off-grid
+  what: The control of the output voltage was rewritten, with a control of its own for each leg. A single unit now holds its voltage under load; parallel
+    units still let it drop a little, to share the load.
+  before: One simpler control, with that drop always active.
+  who: 'Off-grid users: stiffer voltage and better behaviour with uneven or non-linear loads.'
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: control-loop code at flash 0x82ab2-0x82d6d (B), droop choice at 0x84a5c-0x84a9e, driven by the parallel flag set in 0x84f98 -> 0x85060
+  open: The effect on the voltage was not simulated.
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: When coupled PV charges the battery off-grid (IR 0 = 0x60), a new charge current limit counts at once.
+  before: It was approached in steps of 0.5 A.
+  who: 'Off-grid sites with AC-coupled PV: less risk of a high bus voltage when the PV comes up.'
+  registers:
+  - HR 179 b11
+  - IR 0
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0x8e5fc -> 0x910b5
+- at: 0x12
+  cpu: dsp
+  area: off-grid
+  what: The two halves of the DC bus are balanced much more strongly.
+  before: The correction was limited to 80 of 1024; now to 1000, and a second term is added.
+  who: Off-grid users with an uneven load on the two legs, or loads that use half a wave.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x97a59 -> 0x98024; used in the control-loop code at flash 0x830da-0x83188
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: With peak shaving, generator boost or AC coupling, a low discharge limit no longer keeps charging from starting, nor the other way round.
+  before: Charging was held back while the last limit was above 100 W, even when that limit was not in use.
+  who: Users of grid peak shaving, generator boost or AC coupling.
+  registers:
+  - HR 179 b7
+  - HR 179 b8
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x8b1b3 -> 0x8b21a
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: Grid peak shaving power (HR 206) below 200 W counts as 200 W.
+  before: Any value was used.
+  who: Users who set the grid peak shaving power to almost zero.
+  registers:
+  - HR 206
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x941da -> 0x9473a, settings block 3 run in both: the same byte (100 W) is stored as 100 W before and 200 W now'
+- at: 0x12
+  cpu: dsp
+  area: off-grid
+  what: With a stop command from the App, the DC bus is no longer prepared for off-grid output in standby.
+  before: Only the off-grid switch and the state of the battery were checked.
+  who: Users who switch the inverter to standby.
+  registers:
+  - HR 21 b9
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x8f080 -> 0x8c8e5
+  open: That the command is the standby setting (HR 21 bit 9) is inferred.
+- at: 0x12
+  cpu: dsp
+  area: other
+  what: Power class 5 (HR 0 bits 5-7) now is 9.6 kW. Class 4 (10 kW) under grid rule 11 without the US bit allows 18 A on each of the two PV inputs.
+  before: Class 5 was 11 kW. Class 4 had 25 A on the first and 15 A on the second PV input.
+  who: Only units with these model codes.
+  registers:
+  - HR 0 b5-7
+  - HR 203
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: rating table 0x95660 -> 0x95c14, run in both for all eight classes
+- at: 0x12
+  cpu: dsp
+  area: modbus
+  what: IR 145 holds only the shutdown flag of the group in bit 7.
+  before: It held the number of the start-up step.
+  who: Readers of IR 145. Apps serve it only from 0x17 on, and DSP 0x17 gives the step again.
+  registers:
+  - IR 145
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x952fb -> 0x958ac, write to buffer byte 3

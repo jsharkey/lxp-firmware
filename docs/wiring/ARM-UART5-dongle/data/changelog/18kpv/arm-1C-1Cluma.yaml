@@ -1,0 +1,104 @@
+# lux1112_EXT2-1Cxx_20240710 -> lux1078_FAAB-1Cxx_V2_PRLUMA_20241231: 24 differences judged. Fields: docs/82.
+- at: 0x1C
+  cpu: arm
+  area: protection
+  what: 'LUMA build: with the grid rule for LUMA, Puerto Rico (HR 203 = 5), the unit trips sooner on high voltage, after 0.16 s at levels 2 and 3, and lets
+    the frequency fall further: levels 2 and 3 trip at 56.50 Hz, and on 240 V units level 1 trips at 58.20 Hz.'
+  before: 1.20 s, 57.00 Hz and 58.50 Hz. The voltages, the high frequencies and the other times are the same.
+  who: Installers in Puerto Rico, when the grid rule for LUMA is chosen again or after a factory reset. An update alone keeps the stored values.
+  registers:
+  - HR 36
+  - HR 40
+  - HR 42
+  - HR 46
+  - HR 50
+  - HR 203
+  - HR 0 b0-4
+  builds:
+  - FAAB-1Cxx_V2_PRLUMA_20241231
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08016d24 -> 08016cc8, limit tables. Wrote HR 203 0-7 and 12 at 240 and 208 V, 50 and 60 Hz in both images and compared HR 16-57, 90, 110-141,
+    179: only HR 203 = 5 (HR 0 grid code 3) differs; HR 36/40 120 -> 16, HR 46/50 5700 -> 5650, HR 42 5850 -> 5820 (at 240 V only).'
+- at: 0x1C
+  cpu: arm
+  area: grid
+  what: 'LUMA build: with that rule the unit connects only between 59.00 and 61.00 Hz and up to 254.4 V (240 V units) or 220.5 V (208 V units).'
+  before: 58.50-61.20 Hz, and up to the level 1 trip voltage.
+  who: 'Units with that rule: they wait longer before they connect to a poor grid.'
+  registers:
+  - HR 26
+  - HR 27
+  - HR 28
+  builds:
+  - FAAB-1Cxx_V2_PRLUMA_20241231
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08016d24 -> 08016cc8. Same run: HR 26 2640 -> 2544 (208 V: 2288 -> 2205), HR 27 5850 -> 5900, HR 28 6120 -> 6100.'
+- at: 0x1C
+  cpu: arm
+  area: grid
+  what: 'LUMA build: with that rule the unit reduces its power at high frequency by default, from 61.20 Hz on; the response to low frequency starts at 58.20
+    Hz.'
+  before: Reduction was off by default; the start points were 60.25 and 59.96 Hz.
+  who: Units with that rule, when it is loaded again.
+  registers:
+  - HR 21 b1
+  - HR 115
+  - HR 134
+  builds:
+  - FAAB-1Cxx_V2_PRLUMA_20241231
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08016d24 -> 08016cc8. Same run: HR 21 62037 -> 62039 (b1 on), HR 115 6025 -> 6120, HR 134 5996 -> 5820.'
+- at: 0x1C
+  cpu: arm
+  area: grid
+  what: 'LUMA build: with that rule volt-watt is off by default, and the volt-var curve starts to take reactive power later, at 252.0 V (240 V units) or
+    218.4 V (208 V units).'
+  before: Volt-watt was on; the curve started at 244.8 V or 212.2 V.
+  who: Units with that rule, when it is loaded again.
+  registers:
+  - HR 179 b4
+  - HR 57
+  builds:
+  - FAAB-1Cxx_V2_PRLUMA_20241231
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08016d24 -> 08016cc8. Same run: HR 179 b4 on -> off, HR 57 2448 -> 2520 at 240 V, 2122 -> 2184 at 208 V.'
+- at: 0x1C
+  cpu: arm
+  area: battery
+  what: 'LUMA build: on the model variant with HR 19 = 5, the number of battery modules no longer changes the power rating (lithium code 19).'
+  before: 'The rating was set from the module count on every variant: 5, 8 or 12 kW.'
+  who: Owners of that variant.
+  registers:
+  - HR 19
+  - HR 0 b5-7
+  builds:
+  - FAAB-1Cxx_V2_PRLUMA_20241231
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0803c1b4 -> 0803c1ac. Frame 0x359 with module counts 1-8 and lithium type 19, variants 0-5: old changes HR 0 b5-7 for variants 0, 1 and 5,
+    new leaves it alone for variant 5.'
+  open: Which product variant 5 is.
+- at: 0x1C
+  cpu: arm
+  area: modbus
+  what: The LUMA build has build number 2 in the high bytes of HR 200 and IR 147. The main version is still 0x1C.
+  before: 0 in the normal 0x1C.
+  who: Modbus clients that want to know which of the two builds is installed.
+  registers:
+  - HR 200 b8-15
+  - IR 147 b8-15
+  builds:
+  - FAAB-1Cxx_V2_PRLUMA_20241231
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0802c190 -> 0802c150, 0802d808 -> 0802d7c8. All holding and input banks of a fresh start compared: only HR 200 and IR 147 differ.'

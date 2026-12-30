@@ -1,0 +1,169 @@
+# lux0817_FAAB-xx19_Para075_20240307_V2 -> lux0861_FAAB-xx1B_Para075_20240523: 464 differences judged. Fields: docs/82.
+- at: 0x1B
+  cpu: dsp
+  area: off-grid
+  what: After an outage the inverter now stays off-grid until the grid has been good for the whole reconnect time (HR 24, 300 s by default). Only then it
+    connects, about 3 s later. Any new grid fault starts the time again. With the micro-grid setting on (HR 110 bit 2) and no generator, the wait is 6000
+    mains cycles (100 s at 60 Hz) in every state.
+  before: It left off-grid operation at the first good reading and then waited HR 23 or HR 24 before it fed in or charged. Only with the off-grid mode (HR
+    110 bit 14) there was a wait of 15000 cycles, which stays.
+  who: 'Everyone with backup loads: they stay on the battery longer after an outage, but do not go back and forth with a shaky grid. The battery must last
+    for this time.'
+  registers:
+  - HR 24
+  - HR 23
+  - HR 110 b2
+  - HR 110 b14
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Voltage trip function 0x88af9 (was 0x88b00): counter 0x1091e against 0x10a1e x frequency / 200 when state bit 6 or 7 is set; 6000 for bit 7
+    of 0x10be9; sets bit 9 of 0x10be9 (grid qualified) and the new bit 2 of 0x10bea. Connect sequence 0x89406 loads 6 half seconds when that bit is set.
+    The per-leg limits added in the same function run only when both factory test modes are on. Run in both versions: 0x19 calls the grid good after 1 pass;
+    0x1B off-grid after 300 passes with HR 24 at 5 s and 18000 with 300 s at 60 Hz, on the grid after 1, with micro-grid after 6000. A voltage outside the
+    limits sets the count to 0.'
+  open: The step from "grid good" to the change-over was read, not run.
+- at: 0x1B
+  cpu: dsp
+  area: protection
+  what: A check of each 120 V leg against its own voltage limits was added for US split-phase units, but a reversed condition keeps it off. With 240 V in
+    total, legs of 160 and 80 V still do not take the inverter off the grid.
+  before: No check of the legs, only of the total.
+  who: 'US owners who count on this protection, for example with a loose neutral: it does not work in any DSP from 0x1B to 0x28. DSP 0x2B is the first where
+    it does.'
+  registers:
+  - HR 29-30
+  - HR 37-40
+  - IR 140
+  - IR 141
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '88b00 (0x19) -> 88af9 (0x1B). Run with legs of 160 and 80 V and of 180 and 60 V: no trip in either version. 0x1B trips after 97 passes only
+    with both factory test modes on. A total of 205 V trips in both.'
+  open: 0x1A, where it may have come in, was not available.
+- at: 0x1B
+  cpu: dsp
+  area: parallel
+  what: Parallel units without a three-phase set-up now also use the totals of the whole group (grid, inverter, battery, load) for charging, discharging,
+    peak shaving and the import and export limits.
+  before: Each unit used only its own values there. Only groups on two or three phases used totals.
+  who: 'Owners of two or more units on one split-phase or 208 V service: the units act together and should no longer work against each other.'
+  registers:
+  - HR 113
+  notes: partly
+  proof: emulated
+  confidence: medium
+  evidence: 'Test on the group kind (0x9417b values 4, and 2 with service type 1) removed in 0x8aaf7, 0x8be29 and 0x8c36e. 0x92c9d and the master functions
+    0x9469e, 0x94805 now fill 0x11108-0x11115 with the sum of the three phase sums and the number of all units. The choice of direction was run with a peak
+    shaving limit of 2 kW, a group import of 4 kW and an own import of 0: 0x19 looks at its own import in these set-ups, 0x1B at the group.'
+  open: How the power then splits between the units was not run.
+- at: 0x1B
+  cpu: dsp
+  area: generator
+  what: 'The cool-down time of the generator input (HR 237) is now right: one step is 6 s, the 0.1 minute of the setting.'
+  before: One step lasted 10.8 s, so 5 minutes became 9.
+  who: Owners with a generator who set this time.
+  registers:
+  - HR 237
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Fast supervision 0x8379d to 0x837ae: the factor of 0x11736 is 0xea60 in place of 0x1a5e0; the timer 0x10056 still counts once per call from
+    the PWM interrupt. Run in 0x1B with the values 1, 4 and 10: released after 60000 passes for each step; 0x18 needed 108000.'
+  open: The 10 kHz rate comes from the timer setup, not from a measurement.
+- at: 0x1B
+  cpu: dsp
+  area: protection
+  what: The limit of the neutral fault E023 is now a setting, HR 242 in 0.1 V, never below 5.0 V. The fault goes away 3.0 V below the limit. With the default
+    of 30.0 V only this point changes, from 20.0 to 27.0 V.
+  before: 'Fixed: it came above 30.0 V and went at 20.0 V.'
+  who: 'Owners with the neutral check on (HR 21 bit 5). App and DSP must match: with an App that does not send HR 242 the limit falls to its lowest value,
+    5.0 V.'
+  registers:
+  - HR 242
+  - HR 21 b5
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Neutral check 0x8c790 (0x19) -> 0x8c84c (0x1B), both run. Limit 30.0 V: 30.1 V trips after 100 cycles in both; clears at 27.0 V in 0x1B, at
+    20.0 V in 0x19. Limit 10.0 V trips at 10.1 V. The lowest value 5.0 V is set where the settings arrive, 0x965c9 (read only).'
+  open: What App 0x19 leaves at this place in its message was not run.
+- at: 0x1B
+  cpu: dsp
+  area: battery
+  what: With peak shaving, generator boost or AC couple on, AC charging may only go beyond the import limit, up to its own percent limit (HR 66), while
+    the App really asks for AC charging.
+  before: The DSP looked at another request of the App for this.
+  who: 'Owners who charge from the grid with AC couple or peak shaving on: probably no more charging past the stop level.'
+  registers:
+  - HR 66
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 'AC charge limit 0x8bb1f: test bit 7 in place of bit 6 of 0x10be8; 0x8d020 copies these from bits 2 and 3 of the control word of the App. The
+    power direction 0x8be29 also uses bit 7 as the charge request.'
+  open: The names of the two requests were not traced in the App.
+- at: 0x1B
+  cpu: dsp
+  area: pv
+  what: On non-US units with grid rule 11 (HR 0 bits 0-4), the power of AC-coupled PV now comes from its own measurement, and it goes to 0 when nothing
+    is measured.
+  before: The calculated load power was shown instead, and a value could stay at its last reading.
+  who: Owners of such units with AC-coupled PV. Which country rule 11 stands for is not known here.
+  registers:
+  - HR 0 b0-4
+  - HR 179 b11
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0x82f59 saves the leg power sums 0x102ea and 0x102ee for all models (before not for all), 0x8805d uses them for 0x10b8a, 0x10b8c and 0x10b8e
+    in this case and sets 0x10b8e to 0 in the two idle branches.
+- at: 0x1B
+  cpu: dsp
+  area: grid
+  what: The first limit for direct current in the grid output is skipped when HR 0 bit 15 is set. The second limit stays.
+  before: The first limit always worked.
+  who: Only units where HR 0 bit 15 is set.
+  registers:
+  - HR 0 b15
+  - HR 21 b14
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '0x8c1d6: extra condition on bit 15 of 0x116c0 for the first limit 0x10a1f; the second limit 0x10a20 is tested before it without the condition.'
+  open: What HR 0 bit 15 stands for. It is 0 by default.
+- at: 0x1B
+  cpu: dsp
+  area: parallel
+  what: Off-grid, a parallel slave keeps following the voltage correction of the master also when its own output is more than 10.0 V too high.
+  before: It set its correction to zero then, while the master went on.
+  who: 'Owners of parallel units off-grid: fewer jumps in the sharing.'
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Off-grid voltage regulators 0x8961b and 0x897ec: the test "error below -100" in front of the writes to the trims 0x154c and 0x154d is gone
+    in the slave branch; the +-800 limits stay, and the master branch keeps its test.'
+- at: 0x1B
+  cpu: dsp
+  area: grid
+  what: The filter for the ripple of the inner DC bus follows the 50 or 60 Hz setting also without a grid voltage.
+  before: At a start without grid it could run without the right filter.
+  who: 'Hardly noticeable: steadier bus reading at start or off-grid without grid.'
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'ADC scaling 0x82b75 and 0x82d11: extra alternative "0x10a40 below 600" in front of the filter choice.'
+- at: 0x1B
+  cpu: dsp
+  area: other
+  what: The DSP reports version 0x1B.
+  before: 0x19, with build number 2 in IR 147 (now 0).
+  who: Anyone who reads the firmware version.
+  registers:
+  - HR 10 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Telemetry builder 0x97063: version byte 0x1b, build number 0 in place of 2. One internal trace word (IR 147) has the same source at a moved
+    address.'

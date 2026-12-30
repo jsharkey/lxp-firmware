@@ -1,0 +1,425 @@
+# eu0153_FAAB-16xx_20231018_App -> eg40044_FAAB-17xx_20240116V8_App: 39 differences judged. Fields: docs/82.
+- at: 0x17
+  cpu: arm
+  area: parallel
+  what: Parallel units share their settings. A change of about 90 registers on one unit (time windows, battery limits, generator, AC couple and more) is
+    sent through the DSP to the others, which take it over and save it. HR 226 bit 7 switches the sending on and is on by default.
+  before: Each unit had to be set by itself.
+  who: Owners of parallel systems. Needs App and DSP 0x17 on all units. ⚠️ A unit takes over received settings even when its own HR 226 bit 7 is off.
+  registers:
+  - HR 226 b7
+  - HR 23-24
+  - HR 59-61
+  - HR 64-89
+  - HR 99-103
+  - HR 105
+  - HR 116-118
+  - HR 120
+  - HR 125-131
+  - HR 144
+  - HR 158-160
+  - HR 169
+  - HR 176-177
+  - HR 194-198
+  - HR 201-202
+  - HR 204
+  - HR 206-223
+  - HR 225-228
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'new sender 08010bc0, new receiver 08012b10 (called in 0800d998), frame 0800ee38. Ran it: 89 registers start a group with the bit on, none with
+    it off; all 25 groups are taken over with the bit off, too'
+  open: The values are taken over without a range check. Two units were not run against each other.
+- at: 0x17
+  cpu: arm
+  area: off-grid
+  what: Micro-grid mode no longer forces AC charging on. Switching it on leaves the AC charge switch as it was, and the charge request to the DSP follows
+    the normal charge rules.
+  before: Switching micro-grid on also switched AC charging on, and the App asked for it all the time.
+  who: 'Owners who run the unit behind a generator or on a small grid: if AC charging is wanted there, switch it on.'
+  registers:
+  - HR 110 b2
+  - HR 21 b7
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '08019990, AC charge logic 08026e08 -> 080230e4. Ran it: HR 21 b7 goes on -> stays off; with a charged battery the request to the DSP is there
+    -> is gone'
+- at: 0x17
+  cpu: arm
+  area: pv
+  what: 'AC-coupled solar stays connected at a full battery by default: the factory settings are 255 % and 80.0 V to stop it and 100 % and 59.5 V to start
+    it again.'
+  before: It was switched off at 90 % or 54.0 V and came back at 50 % or 50.0 V.
+  who: New units, or after "restore defaults"; an update alone keeps your stored settings. ⚠️ With the new defaults the AC-coupled inverter must reduce
+    its power by itself when the frequency rises. If yours can't, set lower stop values, so that the generator relay disconnects it.
+  registers:
+  - HR 220
+  - HR 221
+  - HR 222
+  - HR 223
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: defaults 0801e3b4 -> 080178f4; regver.py limits
+- at: 0x17
+  cpu: arm
+  area: generator
+  what: The generator runs on for 120 s after it is no longer needed because the grid is back.
+  before: 4 s.
+  who: 'Owners with automatic generator start: the generator gets 2 minutes to cool down.'
+  registers:
+  - HR 194-197
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '08029bc0 -> 08025ea0. Ran it: contact off after 4 s -> 120 s'
+- at: 0x17
+  cpu: arm
+  area: generator
+  what: The generator test run (HR 110 bit 7) is now meant to last 20 minutes and then end by itself. The switch does go off, but the start contact stays
+    closed as long as the generator gives power; 0x18 repairs this. When the battery needs the generator, a normal run starts instead and the switch goes
+    off.
+  before: It ran until the battery was charged, or until the need for the generator ended.
+  who: 'Owners who use the test run: check that the generator really stops.'
+  registers:
+  - HR 110 b7
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '08029bc0 -> 08025ea0. Ran the passes of 20 ms: on past 25 min -> off after 1200 s'
+- at: 0x17
+  cpu: arm
+  area: generator
+  what: A parallel slave no longer switches its generator contact by its own battery rules.
+  before: Every unit did.
+  who: 'Parallel systems with a generator at a slave: wire the start contact to the master.'
+  registers:
+  - HR 112
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '08025ea0. Ran HR 112 = 2 with the battery at 10 %: contact on -> off. The contact now follows a flag from the DSP'
+  open: The meaning of the DSP flag (bit 0 of its second flag byte) is not known here
+- at: 0x17
+  cpu: arm
+  area: battery
+  what: Shared battery (HR 110 bit 3) is on by default for US units.
+  before: Off by default.
+  who: New US units, or after "restore defaults", in parallel systems. ⚠️ Switch it off if each inverter has its own battery.
+  registers:
+  - HR 110 b3
+  - HR 1 b3
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'defaults loader 0801c440 -> 0801593c. Ran a factory reset with HR 1 b3 on: HR 110 b3 0 -> 1'
+- at: 0x17
+  cpu: arm
+  area: other
+  what: Support for a newer main board. The App reads the type of the board from the DSP and an input of its own and shows it in IR 78; a combination it
+    does not know gives the model fault E001.
+  before: Only the older board was known; IR 78 held a few strap bits.
+  who: Units with the new board need this version or later; nothing changes on older boards.
+  registers:
+  - IR 78
+  - HR 137
+  - IR 60-61 b1
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800d998 with new helpers 08014a46 and 08014a90, output control 080102bc, analog averaging 0802ad06. Ran codes 0, 2, 8, 9 and 0x1009: IR 78,
+    IR 60 b1 and the pin writes follow them'
+  open: On the new board pin PA1 takes over from PD6, with the opposite level. HR 137 holds the average of the analog input, it is not a setting.
+- at: 0x17
+  cpu: arm
+  area: battery
+  what: HR 110 bit 15 (battery ECO by the register notes) can be changed only in standby or fault (IR 0 = 0 or 1), a change restarts the unit, and the factory
+    default is off.
+  before: The bit could be written at any time and did nothing.
+  who: Modbus clients that set HR 110
+  registers:
+  - HR 110 b15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '080156d0 -> 08019990, defaults 0801c440 -> 0801593c. Ran writes in states 0, 1, 4 and 0x40: always stored -> refused in 4 and 0x40, restart
+    request in 0 and 1'
+  open: DSP 0x17 switches a relay at other times when the bit is set, and ignores it in parallel systems; what it is good for is not known.
+- at: 0x17
+  cpu: arm
+  area: pv
+  what: 'The AC-couple limits accept values that mean "never": start 0-100 %, stop up to 255 %, start voltage up to 59.5 V, stop voltage up to 80.0 V.'
+  before: Start up to 99 %, stop up to 100 %, start voltage up to 57.0 V, stop voltage up to 59.0 V.
+  who: Installers and Modbus clients
+  registers:
+  - HR 220
+  - HR 221
+  - HR 222
+  - HR 223
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 080156d0 -> 08019990, screen handler 0801151c -> 08036528. Ran every value on the four registers
+- at: 0x17
+  cpu: arm
+  area: battery
+  what: The lead-acid capacity can be set up to 1600 Ah.
+  before: 850 Ah.
+  who: Owners of large lead-acid banks. The current limits that follow the capacity still stop at 250 A.
+  registers:
+  - HR 204
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08019990. Ran the values: highest accepted 850 -> 1600; HR 101 stays 250'
+- at: 0x17
+  cpu: arm
+  area: protection
+  what: With micro-grid mode on, a restart no longer switches ground-fault detection off.
+  before: Every start switched it off
+  who: Owners with micro-grid mode; switching the mode on still clears ground-fault detection (HR 21 bit 13).
+  registers:
+  - HR 110 b2
+  - HR 21 b13
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'start-up 0801db48 -> 080170a8. Ran it with micro-grid on and HR 21 b13 switched on again: goes off -> stays on'
+- at: 0x17
+  cpu: arm
+  area: grid
+  what: A change of HR 205 stops and restarts the unit.
+  before: It worked on without a restart.
+  who: Installers who change the grid type
+  registers:
+  - HR 205
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08019990. Ran HR 205 0 -> 1: no restart request -> restart request'
+- at: 0x17
+  cpu: arm
+  area: pv
+  what: Outside the US, switching AC coupling on also sets HR 110 bits 8-9 (what the PV CT measures) to 2 when they were 0.
+  before: HR 110 stayed as it was.
+  who: Installers outside the US.
+  registers:
+  - HR 179 b11
+  - HR 110 b8-9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08019990 and screen handler 08036528. Ran HR 179 b11 on with and without the US flag: HR 110 0x400 stays -> 0x600, only without it'
+- at: 0x17
+  cpu: arm
+  area: grid
+  what: The factory default of the CT power offset is 0 on the new board. It lasts only until the next start, which still replaces 0 by -400.
+  before: -400 for every unit.
+  who: New units with the new board, until the first restart
+  registers:
+  - HR 119
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'defaults 0801e3b4 -> 080178f4, start-up 080170a8. Ran a factory reset with board code 9: -400 -> 0, then the start routine: -400 again'
+- at: 0x17
+  cpu: arm
+  area: battery
+  what: A battery that announces itself as "EG4-LL" is treated like one that says "HINAESS", which allows a firmware update of the battery through the inverter.
+  before: Only the name "HINAESS" counted.
+  who: Owners of EG4-LL batteries with battery code 1 or 6
+  registers:
+  - IR 79 b8
+  - HR 0 b10-14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'battery CAN decoder 0802b38a -> 0802d00a, update request 08014288 -> 08018538 (second file mark). Ran the name with battery code 1: IR 79 b8
+    0 -> 1'
+  open: No battery update was run.
+- at: 0x17
+  cpu: arm
+  area: battery
+  what: A failed start of a battery update is tried again, up to 10 times, before the inverter gives up and returns to normal battery messages.
+  before: It gave up after the first wait.
+  who: Installers who update batteries
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0802e120 -> 0802fe50, 0802bcdc -> 0802d964, 0802bc88 -> 0802d91c; read, not run
+- at: 0x17
+  cpu: arm
+  area: battery
+  what: When the battery stops asking for forced charging, the request to the DSP is taken back at once, also with AC charging switched off and the generator
+    running.
+  before: In that case the request stayed until the generator stopped.
+  who: Owners with a lithium battery and a generator
+  registers:
+  - HR 21 b7
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '08026e08 -> 080230e4. Ran the demand on and off with HR 21 b7 off and the generator contact on: the flag stays -> goes'
+- at: 0x17
+  cpu: arm
+  area: grid
+  what: 'Values that come from the DSP are handled more carefully: export power is set to 0 only when export goes from on to off, switching fast zero export
+    on clears the export power and the export switch, and switching peak shaving off clears its power.'
+  before: The export power was cleared with every such message while export was off; the other two were not cleared.
+  who: Mainly parallel systems, where these switches come from another unit
+  registers:
+  - HR 21 b15
+  - HR 103
+  - HR 110 b1
+  - HR 179 b7
+  - HR 206
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'DSP receiver 0801f1ec -> 0800d998. Ran the record with HR 21 and 110: export off keeps HR 103 at 40 (was cleared), fast zero export on clears
+    HR 103 and export (was kept). The peak shaving part was read'
+- at: 0x17
+  cpu: arm
+  area: grid
+  what: A write of HR 0 and 1 together loads the defaults that belong to the new values.
+  before: The grid defaults were loaded with the old US flag (HR 1 bit 3) and stored afterwards.
+  who: Installers and factory tools that change the model code with one block write
+  registers:
+  - HR 0
+  - HR 1
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'block write 0801952e -> 0801d942, grid default loader 080160a4. Ran a write that switches the US flag off: HR 23 becomes 300 -> stays 30, and
+    the other limits likewise'
+- at: 0x17
+  cpu: arm
+  area: grid
+  what: The DSP now gets HR 226, too, so its switches can work inside the DSP.
+  before: HR 226 stayed in the App.
+  who: Users of the switches in HR 226
+  registers:
+  - HR 226
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'settings frame 080204f0 -> 0800ee38. Ran HR 226 = 0x1235: not in the frame -> in it'
+  open: DSP 0x17 uses bit 4 for a relay on the master of a parallel system; the other bits were not followed.
+- at: 0x17
+  cpu: arm
+  area: modbus
+  what: 'IR 140-147 are filled: grid voltages of the two legs (140, 141), current limits (142, 143), the reasons for the limits (144), the previous state
+    and a status byte (145), a counter (146), and build numbers (147). The two bytes of IR 13 changed places.'
+  before: IR 140-147 read 0.
+  who: Modbus clients that read these registers
+  registers:
+  - IR 13
+  - IR 140-147
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08033514 -> 0803d940. Ran marked DSP records on both: 0 -> the marks; IR 13 0x4849 -> 0x4948'
+  open: The names come from the register notes; the App only copies DSP values
+- at: 0x17
+  cpu: arm
+  area: battery
+  what: The pack group count is the highest pack address divided by 3, rounded up.
+  before: Divided by 4.
+  who: Clients that use the count to know how many pack blocks to read
+  registers:
+  - IR 79 b0-7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0802d774 -> 0802f408. Ran 1-7 and 12 packs: 1/1/1/1/2/2/2/3 -> 1/1/1/2/2/2/3/4 groups'
+- at: 0x17
+  cpu: arm
+  area: battery
+  what: 'Per-battery data are cleaned up: a pack that no longer reports reads as 0, and the list of packs is rebuilt from what reports in each round.'
+  before: The last values of a missing pack stayed for ever.
+  who: Clients that read the data of single packs; owners who remove a pack
+  registers:
+  - IR 5000-5126
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'pack message decoder 0802d774 -> 0802f408, input registers 08033514 -> 0803d940. Ran 12 packs and then 3: the rows of the missing ones keep
+    their values -> read 0'
+  open: CAN batteries with codes 1 and 6 only.
+- at: 0x17
+  cpu: arm
+  area: modbus
+  what: IR 90 shows the charge and discharge permission byte of a CAN battery.
+  before: It showed a word that only RS485 batteries fill.
+  who: Modbus clients with a CAN battery
+  registers:
+  - IR 90
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0803d940. Ran it with a CAN battery: the byte shows in IR 90'
+  open: The bits of the byte were not decoded
+- at: 0x17
+  cpu: arm
+  area: other
+  what: After a heavy load the fans slow down to their lowest speed as soon as the load is under half of the rating.
+  before: They kept the last speed, up to 100 %, until the load fell under 40 %.
+  who: 'Everyone: less fan noise at medium load'
+  registers:
+  - IR 185
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'fan control 08029f70 -> 080264c8, timer set-up 0801b7c4 -> 08014cc0. Ran 9000, 5800 and 4700 W off-grid: duty 99/100/1 -> 99/40/0 %'
+- at: 0x17
+  cpu: arm
+  area: generator
+  what: The "generator charge finished" state is taken back when the battery needs charge again before the generator has stopped.
+  before: Once set, it stayed until the stop.
+  who: Owners with automatic generator start
+  registers:
+  - IR 105 b12
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08025ea0. Ran 95 % for 10 s and then 10 %: the state stays on -> goes off'
+- at: 0x17
+  cpu: arm
+  area: other
+  what: Settings that the DSP sends are written to the memory only after they have been quiet for 8 messages.
+  before: Each message with a change was saved at once.
+  who: Nobody directly; less wear of the settings memory in parallel systems. After a sudden power loss a fresh change can be missing.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801f1ec -> 0800d998, 08012b10. Ran every group: the save request comes with the 8th message'
+- at: 0x17
+  cpu: arm
+  area: other
+  what: Two calibration commands for the voltage of the off-grid legs are new (HR 4127 and 4128), with a range of about 90-110 %.
+  before: The commands were accepted and ignored.
+  who: Service only.
+  registers:
+  - HR 4127
+  - HR 4128
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08019990. Ran HR 4127/4128 at 120.0 V: the stored factor stays -> follows; a value far off is refused'
+- at: 0x17
+  cpu: arm
+  area: modbus
+  what: 'The App reports version 0x17. HR 200 is new: its high byte is the build number of the App (8 here), its low byte the build number that the DSP
+    sends.'
+  before: 0x16; HR 200 read 0.
+  who: Anyone who reads the version; two files with the same version but another build can now be told apart.
+  registers:
+  - HR 9
+  - HR 200
+  - IR 147
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'constants in 08033b20 (screen) and 0803c420 (holding registers); DSP record 7 in 0800d998. Read on both booted images: HR 200 0 -> 0x0800'

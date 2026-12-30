@@ -1,0 +1,61 @@
+# lux0786_FAAB-xx18_Para075_20240226_1_V11 -> lux0817_FAAB-xx19_Para075_20240307_V2: 43 differences judged. Fields: docs/82.
+- at: 0x19
+  cpu: dsp
+  area: protection
+  what: The voltage between neutral and earth, which the neutral fault E023 looks at, is now measured with a scale for each kind of board. On some boards
+    the same voltage counts 3.2 times as much, so the fault at 30.0 V comes at about a third of the old real voltage. On all others the reading is 6 % lower.
+  before: One fixed scale for every board.
+  who: 'Owners with the neutral check on (HR 21 bit 5): E023 can appear or go away after the update.'
+  registers:
+  - HR 21 b5
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 'Scale fixed at 0x82d0c (0x18) -> variable 0x11711 set at 0x9956d from the hardware pins (0x19). Neutral check 0x8c790 run on 0x19: more than
+    30.0 V for 100 mains cycles trips, 20.0 V or less clears. The scale itself was read, not run.'
+  open: Which production units have the boards with the large change.
+- at: 0x19
+  cpu: dsp
+  area: generator
+  what: Units with the code 4 in HR 19 bits 9-12 may take up to 80 A through the AC input, from the grid or a generator, instead of 60 A. AC charging and
+    the loads that pass through count together.
+  before: 60 A whatever that code. The 11.4 and 12 kW ratings had 100 A before and still have.
+  who: Owners of units with that code, rated 5 to 10 kW. Others see no change. It needs App 0x19, which sends the code.
+  registers:
+  - HR 19 b9-12
+  - HR 0 b5-7
+  - HR 176
+  - HR 177
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Parser 0x96414 splits the last byte of settings block 0: low half system type as before, high half to the new 0x11725. Ratings 0x979e6: rating
+    codes 0, 1, 2, 4, 5 and 7 set 0x1174a to 800 for value 4, else 600 (0.1 A); 0x8ba40 multiplies it with the AC voltage and caps generator and import
+    power. App 0x19 (0x08023728) puts the byte written by HR 19 in that high half; App 0x18 did not. Rating function run in both for all eight ratings with
+    code 0 and 4: 60 A (100 A for ratings 3 and 6) in 0x18, 80 A with code 4 in 0x19.'
+  open: Which product has the code 4.
+- at: 0x19
+  cpu: dsp
+  area: grid
+  what: The fine correction that brings the real export or AC charge power up to its limit works again for limits below 50 W. Only with the generator boost
+    it stays off there.
+  before: 0x18 never let it raise the power there, so the real power could stay a little below the limit.
+  who: 'Hardly noticeable: units that export or AC charge at a limit near zero.'
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: 'Output limit 0x8b0ec and AC charge limit 0x8ba40: the test "limit below 500 (0.1 W) and trim positive" gained the condition bit 1 of 0x10be8,
+    set in 0x8aa99 for generator boost.'
+- at: 0x19
+  cpu: dsp
+  area: other
+  what: The DSP reports version 0x19, and build number 2 in IR 147.
+  before: 0x18.
+  who: Anyone who reads the firmware version, on the screen, in the app or by Modbus.
+  registers:
+  - HR 10 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Telemetry builder 0x96e88 / 0x96e9e: the version byte is 0x19 in place of 0x18, and the build number in another record is 2 in place of 11,
+    as in the file names (V2, V11).'

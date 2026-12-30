@@ -1,0 +1,282 @@
+# lux0712_FAAB-xx12_Para075_20230801 -> eu0154_FAAB-xx16_Para075_20231020_1: 658 differences judged. Fields: docs/82.
+- at: 0x16
+  cpu: dsp
+  area: off-grid
+  what: Off-grid overload is now judged by the larger of the active power and 0.9 times the apparent power (VA), in total and for each leg.
+  before: Only the active power counted.
+  who: 'Off-grid users with motors and other loads with a poor power factor: the stop (warning W028) comes earlier. The limits themselves did not change.'
+  registers: &id001
+  - IR 62-63 b28
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x919e0 (overload supervision), new helper 0x99a68, apparent power worked out in 0x8804d -> 0x8805d Run with apparent power alone: 115 % does
+    nothing, 125, 145, 170 and 230 % trip at the levels 110, 125, 150 and 200 %, for the total and for one leg.'
+- at: 0x16
+  cpu: dsp
+  area: off-grid
+  what: An output voltage below 70 % of the set voltage off-grid now stops the output after 50 passes, about 1 s.
+  before: The lowest level was 75 % with 5 minutes, so a collapsed output could stay on for that long.
+  who: Off-grid users with a short circuit or a heavy overload.
+  registers: *id001
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0x919e0: factor 0x2cd/1024, 50 passes; the levels 75 % / 18000, 80 % / 36000 and higher stay Run at 68 % of the voltage: 0x16 trips at pass
+    50, 0x12 only after 18000; at 73 to 92 % both alike.'
+  open: One pass is about one mains cycle (inferred).
+- at: 0x16
+  cpu: dsp
+  area: protection
+  what: Fault E022 (hardware over-current) comes after 10000 cuts of the current and clears by itself after 120 s.
+  before: After 60000 cuts, cleared after 60 s.
+  who: 'Users with loads that hit the current limit again and again: the inverter stops sooner and waits longer.'
+  registers:
+  - IR 60-61 b22
+  - IR 67
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x8726e -> 0x84ed4 (limit 0x2710); 0x993ba -> 0x9a0bf (240 counts of 0.5 s)
+- at: 0x16
+  cpu: dsp
+  area: off-grid
+  what: Off-grid with AC-coupled PV, a single unit now runs 0.05 Hz below the start of over-frequency derating (HR 115), for example at 60.45 Hz with 60.50.
+    When the battery charge current nears its limit, the frequency rises further, so that the coupled PV reduces its power.
+  before: The frequency started from 50 or 60 Hz and was shifted by several sums of battery and bus values.
+  who: 'Off-grid sites with AC-coupled PV: smoother control and less overcharging. The frequency is a little above nominal all the time.'
+  registers:
+  - HR 115
+  - HR 179 b11
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x88bd9 -> 0x88d17; new function 0x84a0e replaces 0x97edd; phase step 0x86d74 -> 0x8455e; CLA charge limit at 0x86ed6. 0x88d17 run with a derating
+    start of 50.20, 50.50, 60.50 and 60.60 Hz: target 50.15, 50.45, 60.45 and 60.55 Hz; nominal if the start is at or above the limit or below nominal.
+    The slow regulator was only read'
+  open: The further rise, at most about 3 Hz, was only read.
+- at: 0x16
+  cpu: dsp
+  area: parallel
+  what: Parallel groups of split-phase units on a three-phase 120/208 V service are supported, also with only two units on two of the three phases. The
+    phase angle of the legs, the meter totals and the off-grid voltages are worked out for this wiring.
+  before: A three-phase group needed units on all three phases, and each unit counted with the meter value of one phase.
+  who: Such parallel systems. HR 112 = 4 with App 0x16 is the setting for a master of two units. All units need the same version, because messages between
+    them changed.
+  registers:
+  - HR 112
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: new functions 0x932c3 (replaces 0x94210), 0x9345b, 0x9357f, 0x93685, 0x9378b; layout choice 0x93ee9 -> 0x92ee5; phases served 0x94142 -> 0x931b0;
+    group check 0x94505 -> 0x93888; message storage 0x931db -> 0x920d1; phase angle 0x86f91 -> 0x8476c. The new layout is chosen when every unit has type
+    code 0 or none (0x92ee5; the code comes from the settings at 0x95b20); bit 6 of the same byte selects how the meter totals are formed (0x9345b)
+  open: Which wiring gives which arrangement was read, not tried.
+- at: 0x16
+  cpu: dsp
+  area: parallel
+  what: On a 120/208 V service each unit finds out in which order its two legs lie on the phases. If another unit has the other order for 100 rounds, warning
+    W012 comes and the off-grid output is not allowed.
+  before: The order was not checked.
+  who: 'Such parallel systems: swapped legs are now reported. W012 still also means a missing phase.'
+  registers:
+  - IR 62-63 b12
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 'new functions 0x98b67 (order from the phase angles, read) and 0x93009 (comparison; run: units with a different order set the status bit after
+    100 rounds, equal order never); permission 0x8c4cd -> 0x8cb4b; warning word in 0x920d1 and 0x931b0; the order is sent on the CAN link in place of the
+    step number, 0x93727 -> 0x9279b'
+- at: 0x16
+  cpu: dsp
+  area: pv
+  what: All PV voltages must be more than 25 V below the start voltage (HR 22) for 100 passes, about 2 s, before the inverter takes the PV as gone.
+  before: After 5 passes, about 0.1 s.
+  who: 'All PV users: a short dip no longer stops the PV.'
+  registers:
+  - HR 22
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0x9078b -> 0x90ec6 run with HR 22 = 200 V: 174 V counts as gone at call 6 in the old and 101 in the new, 176 V in neither'
+  open: The time of a pass (one mains cycle) is inferred.
+- at: 0x16
+  cpu: dsp
+  area: grid
+  what: The fast detection of a lost grid now compares voltages only near the peak of the wave. On a 120/208 V service a parallel unit skips it until its
+    place in the group is known.
+  before: It also compared lower on the wave, nearer to zero.
+  who: 'Grid users with a distorted or weak grid: fewer false changes to off-grid. A real loss may be noticed slightly later by this path; the other paths
+    did not change.'
+  registers:
+  - HR 21 b0
+  - HR 21 b8
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: 0x85f3d -> 0x836e1 (100 us supervision); flag set in 0x98b67 (0x98bf8-0x98c05)
+- at: 0x16
+  cpu: dsp
+  area: off-grid
+  what: The slow correction of the off-grid output voltage is much stronger, so the voltage comes back sooner after a load step.
+  before: Gains 80 and 20; now 400 and 200, with the error limited to 20.0 V.
+  who: All off-grid users.
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: 0x890ff -> 0x892b4; start values in 0x96b1d -> 0x9778c
+- at: 0x16
+  cpu: dsp
+  area: battery
+  what: AC-coupled PV can no longer start charging during a forced discharge.
+  before: It could.
+  who: Users with AC-coupled PV and forced discharge times.
+  registers:
+  - HR 179 b11
+  - HR 21 b10
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0x8b21a -> 0x8b865
+- at: 0x16
+  cpu: dsp
+  area: battery
+  what: With peak shaving or zero export the battery starts to discharge early only when discharging is allowed, and the waiting time for it starts properly
+    from zero.
+  before: The permission was not checked, and the wait could start with an old count.
+  who: 'Users with peak shaving or zero export: fewer wrong changes of direction.'
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0x8b683 -> 0x8bcd0
+- at: 0x16
+  cpu: dsp
+  area: pv
+  what: 'The second current sensor can measure AC-coupled PV or a special load on units without the US bit, too: HR 110 bits 8-9 = 1 is a special load,
+    2 is AC-coupled PV.'
+  before: These units ignored the choice.
+  who: Units without the US bit with an external PV inverter or a special load on that sensor.
+  registers:
+  - HR 110 b8-9
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: power calculation 0x8804d -> 0x8805d and 0x8a123 -> 0x8a77d; the needed sum of voltage times current is new at 0x83550
+  open: The names of 1 and 2 come from public register lists.
+- at: 0x16
+  cpu: dsp
+  area: parallel
+  what: In a parallel system a fast grid voltage trip marks the grid as lost at once, even with seamless transfer (HR 21 bit 8) off.
+  before: Only with HR 21 bit 8 on.
+  who: Owners of parallel systems.
+  registers:
+  - HR 21 b8
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x85793 -> 0x82f0e
+- at: 0x16
+  cpu: dsp
+  area: off-grid
+  what: In off-grid parallel groups the other units follow the voltage correction of the master for each leg. They drop it when their own voltage is more
+    than 10 V too high.
+  before: One control for single units and groups; most groups ignored the correction from the master.
+  who: 'Off-grid parallel groups, mostly on three-phase service: more equal leg voltages.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: new function 0x89492, 0x890ff -> 0x892b4, 0x9351c -> 0x924d9
+  open: The behaviour of a group was not simulated.
+- at: 0x16
+  cpu: dsp
+  area: parallel
+  what: A parallel unit without a role now waits up to 6 rounds before it makes itself the master, unless it is set as master. The address messages cover
+    16 units instead of 8.
+  before: It took the role without this wait.
+  who: Owners of parallel systems, at start-up or after the master failed.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x930bc -> 0x91fa5, 0x9315e -> 0x92052, 0x931b8 -> 0x920ac, 0x991ff -> 0x99ef2
+  open: Start of a group was not simulated.
+- at: 0x16
+  cpu: dsp
+  area: generator
+  what: On a generator, only the state of the generator decides if the source is good, no longer the grid voltage and the relay.
+  before: The grid conditions were used for the generator too.
+  who: Generator users.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x88822 -> 0x88952, 15000 passes stay as the wait
+- at: 0x16
+  cpu: dsp
+  area: off-grid
+  what: 'The control of the output voltage and current was retuned: more damping and one more filter stage.'
+  before: Less damping, three filter stages instead of four.
+  who: Mostly off-grid; the likely purpose is less ringing.
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: CLA program 0x82800 -> 0x852cc, RAM 0x8b2a, 0x8c96, 0x913a..0x91a0; table 0x88000 grew from 0x30 to 0x40 words
+  open: The effect on the wave form was not worked out.
+- at: 0x16
+  cpu: dsp
+  area: grid
+  what: A synchronised unit of a parallel group may correct its phase twice as fast.
+  before: Half as fast as a single unit.
+  who: Parallel systems on a weak or distorted grid.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x853ee -> 0x82b47 and 0x85586 -> 0x82cdf; phase lock 0x86d74 -> 0x8455e
+- at: 0x16
+  cpu: dsp
+  area: grid
+  what: The feedback of the grid relay must be there for 20 ms before the relay counts as closed.
+  before: 15 ms.
+  who: Hardly noticeable.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x97d19 -> 0x989a3
+- at: 0x16
+  cpu: dsp
+  area: generator
+  what: The easier loss of synchronisation on a generator (10 cycles instead of 100) now applies only when the generator is chosen as the AC source.
+  before: It depended on another status bit.
+  who: Generator users; hardly visible.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: phase lock 0x86d74 -> 0x8455e, at 0x8456b
+- at: 0x16
+  cpu: dsp
+  area: modbus
+  what: The records from the DSP to the App carry version 0x16 and more status bits of a parallel group (phases, order of the legs).
+  before: Version 0x12 and fewer bits.
+  who: Update App and DSP together. No register shows the bits directly.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0x95146 -> 0x95d9b
+- at: 0x16
+  cpu: dsp
+  area: parallel
+  what: 'Between parallel units, debug messages with phase angles are gone and two new messages came: relay refusal codes and off-grid voltages.'
+  before: Three messages carried phase angles.
+  who: Only somebody who listens on the parallel CAN bus.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x93b2d -> 0x92a0d, 0x93a8f -> 0x92b58, 0x94252 -> 0x93305
+- at: 0x16
+  cpu: dsp
+  area: other
+  what: 'Program parts for another relay layout were added, but they cannot run in this version: their option is always 0.'
+  before: Not there.
+  who: Nobody yet.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'variable 0x115ec: only write is 0 in 0x9778c; readers 0x84ed4, 0x8d14e, 0x90115, 0x837f4; new functions 0x98c23, 0x99c8f; CLA RAM 0x8f2c'

@@ -1,0 +1,117 @@
+# lux0816_FAAB-19xx_20240307_App -> lux0860_FAAB-1Bxx_20240528_App: 55 differences judged. Fields: docs/82.
+- at: 0x1B
+  cpu: arm
+  area: grid
+  what: 'Grid rule 3 on US units, LUMA (Puerto Rico), has new limits. At 60 Hz and 240 V: trip below 57.0 or above 62.0 Hz after 0.16 s, below 58.5 or above
+    61.2 Hz after 300 s; undervoltage 211.2 V after 21 s and 120.0 V after 2 s; overvoltage 264 V after 13 s and 288 V after 1.2 s. The volt-var curve (HR
+    59 = 6, 44 %, delay 5) and volt-watt (HR 179 bit 4) are now on, and the active power command (HR 179 bit 6) is turned off.'
+  before: 59.2 and 60.5 Hz after 300 s, 57.5 and 61.5 Hz after 10 s; undervoltage 211.2 V after 2 s, 144.0 V after 1 s and 108.0 V after 0.16 s; overvoltage
+    264 V after 1 s and 288 V after 0.16 s. Volt-var and volt-watt were off, and the active power command stayed as it was, on by default.
+  who: Installers in Puerto Rico, and Modbus clients there that limit the power. The new values load with a factory reset, or when the grid rule or frequency
+    is set again.
+  registers:
+  - HR 0 b0-4
+  - HR 29-53
+  - HR 54-59
+  - HR 96
+  - HR 179 b4
+  - HR 179 b6
+  - HR 183
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '080170f0 (0x19) and 08016d04 (0x1B), run for the grid rules at both frequencies, 5 grid types, US units (rules 0-4) and others (0-20): only
+    rule 3 on US units differs'
+  open: The volt and time scales come from the field notes (0.1 V, 0.01 s, 0.01 Hz).
+- at: 0x1B
+  cpu: arm
+  area: pv
+  what: The default PV start voltage is 200 V.
+  before: 140 V.
+  who: 'Owners after a factory reset, and new inverters: short strings between 140 and 200 V no longer start unless HR 22 is lowered.'
+  registers:
+  - HR 22
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Default settings 08016590 (0x19 08016954); HR 22 read after a factory reset in both images.
+- at: 0x1B
+  cpu: arm
+  area: protection
+  what: 'New HR 242: the limit of the neutral fault E023 (voltage between neutral and earth), in 0.1 V. It is 30.0 V at first, also after an update. A write
+    takes any value; 0 turns into 30.0 V at the next start.'
+  before: The limit was fixed in the DSP.
+  who: Installers with fault E023. Needs DSP 0x1B, which never goes below 5.0 V. ⚠️ With DSP 0x1B and an older App the limit falls to 5.0 V, so update both.
+  registers:
+  - HR 242
+  - HR 21 b5
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: frame builder 08023064 (0x19 08023728) block 6 bytes 0x21-0x22, 0801c704, 08017d54, 080185c6; regver limits run
+- at: 0x1B
+  cpu: arm
+  area: grid
+  what: US units with brand code 4 (HR 19) get a CT ratio of 3000:1 as the factory default.
+  before: Only two inverter types did; the others got 1000:1.
+  who: Owners of that brand after a factory reset.
+  registers:
+  - HR 19
+  - HR 110 b5-6
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 08016590 (0x19 08016954). Factory reset run with brand codes 0, 1 and 4, inverter types 1, 3 and 6, US and not, in both images.
+  open: Which brand code 4 stands for isn't in the image.
+- at: 0x1B
+  cpu: arm
+  area: battery
+  what: A factory reset ends quick charge and battery backup charge (HR 233 = 0).
+  before: They stayed on over a factory reset.
+  who: Owners who reset the settings.
+  registers:
+  - HR 233
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08016590 (0x19 08016954). HR 233 set to 3 before a factory reset in both images: it stayed 3 in 0x19 and was 0 in 0x1B.'
+- at: 0x1B
+  cpu: arm
+  area: other
+  what: The fan test (HR 170 bit 3) keeps a fan fault that it finds (warning W009) through the test and for 30 s after it.
+  before: The test could lose what it had just found.
+  who: Service people who run the fan test.
+  registers:
+  - HR 170 b3
+  - IR 62 b9
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08013d1c (0x19 08013dc0), 080136f8 (0x19 080137a8); 1500 passes of 20 ms
+- at: 0x1B
+  cpu: arm
+  area: modbus
+  what: 'New HR 241, 0 or 1, switches HR 110 bit 10, which allows the unit to work on the grid ("permit service"): writing 1 sets the bit, 0 clears it.
+    Every value above 0 counts as 1.'
+  before: HR 241 was refused.
+  who: Modbus clients. ⚠️ Leave it at 1.
+  registers:
+  - HR 241
+  - HR 110 b10
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 0801c704 (0x19 0801c9f8), 08017d54, 0803ab14. HR 241 written with 0, 1, 2 and 65535 in both images and HR 110 read back.
+  open: The meaning of bit 10 comes from the register notes.
+- at: 0x1B
+  cpu: arm
+  area: modbus
+  what: HR 244 gives a number stored with the bootloader (probably its version) and HR 245 the size of the processor's flash in kB; both can be read only.
+  before: HR 238-245 read 0.
+  who: Modbus clients.
+  registers:
+  - HR 238-245
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: HR reader 0803ab14 (0x19 0802c230); values taken at start in 0801ac3c (0x19 0801af60); regver regs run

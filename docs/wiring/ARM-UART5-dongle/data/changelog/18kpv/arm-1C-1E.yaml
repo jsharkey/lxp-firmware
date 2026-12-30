@@ -1,0 +1,694 @@
+# lux1112_EXT2-1Cxx_20240710 -> eg40133_FAAB-1Exx_20241120_V3_App: 148 differences judged. Fields: docs/82.
+- at: 0x1E
+  cpu: arm
+  area: battery
+  what: '⚠️ Charge first and forced discharge by battery voltage are broken. Charge first with a stop voltage (HR 201) never starts, and forced discharge
+    doesn''t stop at its stop voltage (HR 202), because the App cuts the value short: 54.0 V counts as 2.8 V. The same settings by battery level work.'
+  before: Charge first ran up to HR 201 and forced discharge stopped at HR 202, in every version from 0x0A to 0x1C.
+  who: 'Owners who control charging (HR 179 bit 9) or discharging (bit 10) by voltage, mostly with lead-acid. Until 0x21, which repairs it, use the battery
+    level instead, or keep a safe cut-off voltage: only the other battery limits end a forced discharge.'
+  registers:
+  - HR 201
+  - HR 202
+  - HR 179 b9
+  - HR 179 b10
+  - HR 21 b10
+  - HR 21 b11
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800f908 -> 080444d4 (charge) and 0800f444 -> 08043f20 (discharge), run on both images from 23 to 56 V: with HR 201 = 54.0 V 0x1C charges below
+    53 V, 0x1E never; with HR 202 = 40.0 or 54.0 V 0x1C stops there, 0x1E goes on at 23 V. The later images 0x1F and 0x20 do the same. Both functions were
+    run on 0x0A, 0x0D, 0x0E, 0x10, 0x11, 0x13, 0x16 to 0x19, 0x1B and both builds of 0x1C with stops at 54.0 V: right in all. Wrong in the 0x1E builds V3,
+    V4 and V6 (LUMA), in 0x1F and 0x20.'
+  open: Run for the App's order to charge or discharge; the limits in the DSP were not part of it.
+- at: 0x1E
+  cpu: arm
+  area: update
+  what: '⚠️ There is no way back to 0x1C or older by a normal update: the running App 0x1E takes an older file, looks at it at the end of the download,
+    and refuses it. 0x1E itself goes on running.'
+  before: 0x1C refuses a finished 0x1E file in the same way, but it takes the bridge file with the version name CC01. The way up is 0x1C, bridge, 0x1E.
+  who: Everyone on 0x1C or older. Settings are kept when you go up.
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08028a12 -> 08040574, run with whole App files: 0x1C takes only a 0x1C file, 0x1E takes 0x1E and 0x20 files and refuses 0x1C. Receiver 0801b2e8
+    -> 080218c0.'
+  open: The bootloaders are not part of the App images, so what they do with an older file is not known.
+- at: 0x1E
+  cpu: arm
+  area: generator
+  what: '⚠️ The start contact of the generator now closes only on an order from the DSP. DSP 0x1E sends it, DSP 0x1C does not: with App 0x1E and an older
+    DSP the generator never starts by itself.'
+  before: The App closed the contact from its own battery and time checks.
+  who: 'Owners with automatic generator start: update App and DSP together. In a parallel system the DSP decides for the whole group.'
+  registers:
+  - IR 77 b0
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '080130ec -> 080485c8, run on both images with a low battery and no grid: 0x1C closes the contact by itself, 0x1E asks and closes it only when
+    bit 5 of DSP record 1 is set (080152a8). DSP 0x1C (00097164) fills only bits 0-4, DSP 0x1E (00098c74) also 5 and 6.'
+  open: The DSP side was read, not run. The manual start was not tried.
+- at: 0x1E
+  cpu: arm
+  area: other
+  what: 'The spare copy of the settings doesn''t work any more: the App saves it at a new place but still looks for it at the old one. If the settings memory
+    of the unit fails, it starts with factory settings. The normal settings are not touched by the update.'
+  before: A unit with a bad settings memory got its settings back from the spare copy.
+  who: 'Units with a failing settings memory: battery type, grid rule and limits then go back to factory values. Note your settings down.'
+  registers:
+  - HR 0-240
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'The restore function (0803ff36, was 080287e2) was run on both images with a valid record: both find it at 0x0803F800 and neither finds it at
+    0x0807C000. The save function 0803fffa (was 08028872) writes 0x0807C000 in the newer image. The place 0x0803F800 of the newer image holds code. 080201a8
+    then loads the defaults. The spare copy moved from 0x0803F800 to 0x0807C000; the reader still uses 0x0803F800.'
+  open: The start with a dead outside flash was read, not run.
+- at: 0x1E
+  cpu: arm
+  area: battery
+  what: The battery current limits that go to the DSP are right again for each unit of a parallel group. Units with their own lithium battery get that battery's
+    limit. With one shared battery (HR 110 bit 3) each unit gets its share, now also for lead-acid batteries and for limits set by hand.
+  before: 'Since 0x18 the limit of a lithium battery of its own was multiplied by the number of units: a 100 A battery gave 200 A with two units, up to
+    HR 101/102. With a shared lead-acid battery every unit used the full HR 101/102.'
+  who: Owners of parallel units, above all with a small battery on each unit.
+  registers:
+  - HR 110 b3
+  - HR 101
+  - HR 102
+  - IR 81
+  - IR 82
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08023098 -> 08016e40, settings block 5, run on both images with one to three units, 100 A from the battery and HR 101/102 = 250 A: own battery
+    200 A (two units) and 250 A (three) before, 100 A now; shared lead-acid 250 A before, 125 A and 83.3 A now.'
+  open: Only the value that the App sends was measured.
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: 'When a GridBOSS changes over to its generator, the App opens the grid limits by itself: all low frequency limits go to 45.00 Hz, all high ones
+    to 65.00 Hz, and the AC charge stop level (HR 67) to 100 %. Nothing sets the old values back when the grid returns.'
+  before: No such step.
+  who: 'Owners of a GridBOSS (the outside box that switches grid, generator and AC-coupled solar) with a generator. Your own values of these limits and
+    of HR 67 are lost: check them after a generator run.'
+  registers:
+  - HR 27
+  - HR 28
+  - HR 42
+  - HR 43
+  - HR 46
+  - HR 47
+  - HR 50
+  - HR 51
+  - HR 67
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08021bd0 -> 080152a8, fed with DSP record 5 on 0x1E: 47.50/51.50 Hz become 45.00/65.00 Hz with HR 226 b10 on, stay with it off, and don''t
+    go back when the generator flag clears.'
+  open: The new values are saved with the next change of any setting. A restart before that should bring the old ones back; this was not run.
+- at: 0x1E
+  cpu: arm
+  area: protection
+  what: ⚠️ The warning for a stuck fan (W009) never comes in normal use. The App now wants 3000 bad checks before it warns, but its counter ends at 255.
+  before: The warning came after 250 bad checks, about 5 s, once the fan had had time to settle.
+  who: 'All owners: a dead fan goes unnoticed, except in the fan test (HR 170 bit 3). Repaired in 0x1F.'
+  registers:
+  - IR 62 b9
+  - IR 105
+  - IR 185
+  - HR 170 b3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08013d2c -> 08049300. 08013d2c -> 08049300 run with the sense pin held at "not turning" and the fan at 100 %: 0x1C raised the fault after 6250
+    calls of 20 ms, 0x1E not in 20000.'
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: Support for a GridBOSS, the outside box that switches grid, generator and AC-coupled solar. The App turns it on by itself (HR 226 bit 10) when the
+    DSP reports the box. The box then tells whether the input is grid or generator, and the unit treats a generator behind it like its own.
+  before: The box was not known.
+  who: 'Owners of a GridBOSS. Needs DSP 0x1E and brand code 0 or 4: without them a write of HR 226 bit 10 is answered as good, but the bit stays 0.'
+  registers:
+  - HR 226 b10
+  - HR 110 b15
+  - IR 170
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 08021bd0 -> 080152a8 (record 4); use in 08044b0c, 080455a0, 08045e60, 08042b5c, 08048490, 08014f40, 08016e40; screen switch 0804e774. Writes
+    of HR 226 b10 run on 0x1E with and without the condition.
+  open: The box's own messages go through the DSP and were not followed here.
+- at: 0x1E
+  cpu: arm
+  area: off-grid
+  what: 'The dry contact can be used for other things (HR 233 bits 4-7): 1 follows the generator as before, 2 is a low-battery contact, 3 follows the smart
+    load, 4 is on without grid. In mode 2 (needs HR 226 bit 8) the contact works without grid, while generator or AC-coupled solar runs, between the times
+    in HR 238 and 239 and with the battery at or under the off-grid stop level. If the charging power stays under HR 240 (in 100 W) for about 5 minutes,
+    it lets go for about 15.'
+  before: The contact followed the generator only. HR 238-240 were refused.
+  who: Owners who use the dry contact. Mode 2 disconnects loads so that an empty system can charge and start again. It needs DSP 0x1E, and while it asks,
+    forced discharge and peak shaving are blocked.
+  registers:
+  - HR 233 b4-7
+  - HR 238
+  - HR 239
+  - HR 240
+  - HR 226 b8
+  - IR 145
+  - IR 78
+  - HR 233 b13-15
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '08045900 run on 0x1E for mode 2: no request with grid, outside the window, at a higher level or without HR 226 b8; request dropped after 1200
+    calls at 0 W and back after 3600 more; the pin moves only on the DSP''s order. 080185bc (modes 1 and 4), 080460b4 (mode 3), 0801d9ba (start value).
+    HR 233 = 0x2000 is refused on 0x1E when the DSP reports the port in use; 0x4000 is taken.'
+  open: The times are estimated.
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: The power rating, the type bits and the serial number are protected. A write of HR 0 bits 5-7, HR 1 bits 3 and 14-15 or HR 2-6 is answered as good,
+    but the old value stays; the same goes for clearing the records with HR 11 bits 0, 2 and 3. HR 17, 18, 19 and 170 are refused, and so is a write that
+    turns on HR 1 bit 8 on another rating once the DSP has answered.
+  before: All of them were taken, so a wrong write could change the rating or the serial number.
+  who: 'Modbus clients that write whole register blocks back: a good answer is no proof, read the value again.'
+  registers:
+  - HR 0 b5-7
+  - HR 1 b3
+  - HR 1 b8
+  - HR 1 b14-15
+  - HR 2-6
+  - HR 17-19
+  - HR 170
+  - HR 11 b0
+  - HR 11 b2-3
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0801c724 -> 0802320c and 08020bc2 -> 08027a5a. Single writes run on both images: HR 0 = 0x60 stored before, stays now; HR 2 = 5 reads 0; HR
+    17-19 and 170 refused now; HR 1 b8 taken before, error now (dropped silently before the DSP has answered); HR 11 = 1, 4 and 8 cleared records before,
+    change nothing now.'
+  open: HR 17-19 and 170 were tried in one state of the unit only; another state may allow them. A service request can still change the protected values.
+- at: 0x1E
+  cpu: arm
+  area: battery
+  what: Another lithium brand can be chosen on the screen again after brand 30 or 31 (batteries without communication).
+  before: From 0x18 on the screen kept 30 or 31 whatever lithium brand was chosen; only the way over lead-acid or Modbus changed it.
+  who: Owners of a battery without communication who set it up on the screen.
+  registers:
+  - HR 0 b10-14
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'The screen''s settings handler 08038018 -> 0804e774 was run with a made-up page: from brand 31 to 5 stayed 31 and is 5 now, from 30 to 31 stayed
+    30 and is 31 now. Over Modbus the brand could be set in both versions.'
+  open: The screen's own firmware was not looked at.
+- at: 0x1E
+  cpu: arm
+  area: battery
+  what: The charge and discharge current limits HR 101 and HR 102 take values up to 4000 A, over Modbus and on the screen.
+  before: The limit was the current of the power rating, about 250 A at 12 kW.
+  who: 'Everyone who sets these limits: ⚠️ a typing error isn''t caught any more.'
+  registers:
+  - HR 101
+  - HR 102
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Single writes run on both images: 0x1C stops at the current of the rating, 0x1E takes 4000 and refuses 4001. The screen handler 08038018 ->
+    0804e774 has the same limit.'
+  open: Whether the DSP cuts the value to what the hardware can do was not checked here.
+- at: 0x1E
+  cpu: arm
+  area: off-grid
+  what: 'Smart load: the solar power needed to switch it on (HR 217, in kW) is now compared correctly. ''Always on with grid'' (HR 179 bit 15) now needs
+    a connected grid that is not a generator.'
+  before: A few watts of solar were enough, whatever HR 217 said.
+  who: Owners who use the smart load output. It may stay off where it was on before.
+  registers:
+  - HR 217
+  - HR 179 b13
+  - HR 179 b15
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08010c34 -> 080460b4, run on both images with HR 217 = 2: 0x1C switches on at 50 W of PV, 0x1E not at 50 or 1500 W, but at 2500 W.'
+  open: The change of the 'always on' setting was read, not run.
+- at: 0x1E
+  cpu: arm
+  area: other
+  what: 'New model, probably the FlexBOSS 21: rating code 8 (HR 1 bit 8 set with HR 0 bits 5-7 = 0), 12 kW on the grid, 16 kW from the battery, 250 A. It
+    has its own default powers, a fifth fan and another blink of the status light. The code is only taken on the matching board (IR 78 bits 6-8 of 2 or
+    more).'
+  before: Rating codes 0-7 only.
+  who: Owners of the new model (FlexBOSS 21). The 18kPV is not changed by it.
+  registers:
+  - HR 0 b5-7
+  - HR 1 b8
+  - HR 19 b13
+  - IR 78 b6-8
+  - IR 185 b0
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0801e118 replaces 08015e1c; ratings in 0801e4cc, 0801e8fc, 080201a8 and 0804cb40; light 08043b80; fan 08049300; warning 08050bcc.
+  open: The model name comes from the powers and the HR 19 value, no text in the image was tied to it.
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: When the DSP reports another grid voltage (HR 90) on a unit with grid type 1 (208 V), the App now scales the grid voltage limits to it, in proportion
+    to 208 V.
+  before: The voltage changed and the limits stayed.
+  who: Units on 208 V grids. Own values of these limits are overwritten.
+  registers:
+  - HR 90
+  - HR 205
+  - HR 25
+  - HR 26
+  - HR 29
+  - HR 30
+  - HR 33
+  - HR 34
+  - HR 37
+  - HR 38
+  - HR 41
+  - HR 55-58
+  - HR 181
+  - HR 182
+  - HR 185
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08021bd0 -> 080152a8, record 4; read in both images. A write of HR 90 by Modbus changes only HR 90 (emulated).
+  open: When the DSP sends this was not followed.
+- at: 0x1E
+  cpu: arm
+  area: parallel
+  what: 'More settings are kept equal between parallel units: HR 106-109, 232-234, 237-242 and 248-254. Some, among them HR 99, go across only when the
+    battery is shared (HR 110 bit 3).'
+  before: These settings had to be set on each unit, except for a smaller group.
+  who: Owners of parallel units. A value set on one unit now shows up on the others.
+  registers:
+  - HR 99
+  - HR 106-109
+  - HR 232-234
+  - HR 237-242
+  - HR 248-254
+  - HR 110 b3
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Sender 08024f6c -> 08018f84 and receiver 08026ebc -> 0801b598 compared in both images.
+  open: No two units were run against each other.
+- at: 0x1E
+  cpu: arm
+  area: parallel
+  what: In a parallel system the App now gets totals of the whole group from the DSP. While the group runs without grid and solar feeds the loads, IR 24
+    and the screen show the group's load divided by the number of units. With grid, and while the battery discharges, IR 24 is still the unit's own value.
+  before: Always the unit's own value.
+  who: Owners of parallel units who read IR 24 or look at the screen.
+  registers:
+  - IR 24
+  - IR 25
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '08021bd0 -> 080152a8 (record 7), 08015146; 08011860 -> 08046bdc run on both images in ten operating states: the group''s share appears in the
+    states 0x60, 0x80 and 0x88 only.'
+  open: What each total means was taken from how it is used.
+- at: 0x1E
+  cpu: arm
+  area: generator
+  what: With generator boost on (HR 179 bit 8), the generator charges the battery only when it is at or under the on-grid stop level (HR 105 or HR 169),
+    and until it is 5 % or 2 V above it.
+  before: The normal start and stop levels were used, with or without boost.
+  who: Owners with a generator and boost.
+  registers:
+  - HR 179 b8
+  - HR 105
+  - HR 169
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0800fe50 -> 08044b0c, generator part; the level flag is set in 08042064.
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: 'New HR 252: the current limit of the main breaker in A, factory value 240. DSP 0x1E stays under 80 % of it. A value under 50 is answered as good,
+    but it isn''t stored.'
+  before: HR 252 was refused.
+  who: 'US units: set it to your breaker. With an older App, DSP 0x1E takes 50 A, so update both.'
+  registers:
+  - HR 252
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08023098 -> 08016e40, end of block 3. Writes run on both images: 0x1C refuses it, 0x1E stores 50 and more and leaves 240 at 49; 080201a8 repairs
+    values under 50 at start.'
+  open: The DSP side was read.
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: 'The WattNode meter is used in full: its totals (IR 56-59) and the power per phase, and the size and direction of its current transformers can be
+    set with HR 248-251. These four can only be written together; the first answer is an error while the meter is being set, so repeat the write.'
+  before: Only the basic values were read; IR 56-59 always came from the unit's own count.
+  who: Owners of a WattNode meter (HR 1 b1-2 = 1).
+  registers:
+  - HR 248-251
+  - HR 1 b1-2
+  - IR 26
+  - IR 27
+  - IR 56-59
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 'Request 080301bc -> 0805cf78, answer 0802f5d4 -> 0805c010, task 08030404 -> 0805d474, registers 08027a5a and 08022b8c, DSP block 8 in 08016e40.
+    Writes run on 0x1E: single ones and ones without HR 1 b1-2 = 1 are refused, sizes up to 6000 A taken, 6001 refused.'
+  open: No meter dialogue was run.
+- at: 0x1E
+  cpu: arm
+  area: battery
+  what: Peak shaving no longer goes into a 'battery too low' state of its own at the on-grid stop level (HR 105 or HR 169).
+  before: At or under that level the App told the DSP another state than just under the peak shaving limit.
+  who: Owners who use peak shaving with a low battery.
+  registers:
+  - HR 105
+  - HR 169
+  - HR 218
+  - HR 219
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08010668 -> 08045490, run on both images with a limit of 50 % and a stop level of 20 %: at 15 % the state is 2 before and 1 now; at 25, 45
+    and 80 % nothing changed.'
+  open: What the DSP does differently for that state is not known.
+- at: 0x1E
+  cpu: arm
+  area: off-grid
+  what: After a start with the battery at or under the off-grid stop level, the inverter stops discharging at once.
+  before: It stopped only after about a minute.
+  who: 'Owners who start a unit with an empty battery: it stops sooner.'
+  registers:
+  - HR 125
+  - HR 100
+  - IR 80 b1
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800d658 -> 08042064, run on both images with a level under HR 125: the permission stays in 0x1C and is gone after the first call in 0x1E.'
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: The demand response input for 50 % is no longer read; its two pins have other uses now (generator contact and fan).
+  before: With one of two grid rules, the pair on pins PE5 and PE6 set the limit to 50 %.
+  who: Units in Australia and New Zealand with a demand response device.
+  registers:
+  - HR 0 b0-4
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '08010e14 -> 08046340: the block for these two pins is gone, the others are the same.'
+- at: 0x1E
+  cpu: arm
+  area: generator
+  what: The load power IR 170 now includes the inverter's own output while a generator is the AC input. The energy counters IR 171-173 follow it.
+  before: Only generator power plus AC input minus the charging power, so the load read too low when the inverter helped the generator.
+  who: Owners with a generator who read IR 170.
+  registers:
+  - IR 170
+  - IR 171-173
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08021924 -> 08014f40, one term more in the generator branch.
+- at: 0x1E
+  cpu: arm
+  area: parallel
+  what: A parallel slave no longer asks the electricity meter on its serial port. After a lost meter link all of the meter's values are cleared.
+  before: Every unit asked for the meter, and some old values stayed after a loss.
+  who: 'Owners of parallel units: the meter belongs on the master.'
+  registers:
+  - HR 112
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08030404 -> 0805d474, compared in both images.
+- at: 0x1E
+  cpu: arm
+  area: generator
+  what: On US units the generator overload warning (W010) can now also come at once, on a flag from the DSP.
+  before: Only from the unit's own generator power, after a minute. This still works.
+  who: US owners with a generator, above all with parallel units.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 08021bd0 -> 080152a8 (record 4), 08012ffc -> 08048490; read only.
+  open: When the DSP sets the flag is not known.
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: Turning on the micro-grid mode (HR 110 b2) on the screen now also opens the frequency limits to 45.00 and 65.00 Hz and sets HR 67 to 100 %.
+  before: On the screen only the bit was set. A write by Modbus opened the frequency limits already.
+  who: Owners who set the micro-grid mode on the screen.
+  registers:
+  - HR 110 b2
+  - HR 27
+  - HR 28
+  - HR 42
+  - HR 43
+  - HR 46
+  - HR 47
+  - HR 50
+  - HR 51
+  - HR 67
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08038018 -> 0804e774. By Modbus both images change the limits the same way (emulated).
+- at: 0x1E
+  cpu: arm
+  area: battery
+  what: The warnings for missing battery data are cleared more strictly right after a start or a lost battery link.
+  before: A battery level that wasn't zero was enough.
+  who: Owners of parallel units.
+  registers:
+  - IR 5
+  - IR 80
+  - IR 107
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 0800d974 -> 080423b0, compared in both images.
+  open: Read only; the effect in use was not tried.
+- at: 0x1E
+  cpu: arm
+  area: battery
+  what: Lithium brand 18 (HR 0 b10-14) gets the same repeated CAN request after a lost link as brand 0.
+  before: Brand 18 did not get it.
+  who: Owners of a battery with this brand number.
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 0803ed28 -> 0805b4f8, one condition more.
+  open: What the battery is. A sister model's screen calls code 18 GW.
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: The grid voltage and frequency values IR 12, 15, 140 and 141 go to 0 when the DSP says so.
+  before: The last values stayed.
+  who: Anyone who watches these values while the grid is off.
+  registers:
+  - IR 12
+  - IR 15
+  - IR 140
+  - IR 141
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08021bd0 -> 080152a8, fed with record 5 on 0x1E: the four values go from 2400 to 0 with the bit set.'
+  open: When the DSP does that is not known.
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: 'Factory settings: US units of brand code 4 start with fast zero export on (HR 110 b1). HR 1 b10-13 are cleared when a unit starts without valid
+    settings, not by a reset over Modbus.'
+  before: HR 110 b1 was off, HR 1 b10-13 stayed as they were.
+  who: New units, or units after a factory reset. Nothing changes by the update alone.
+  registers:
+  - HR 110 b1
+  - HR 1 b10-13
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 080165b0 -> 0801e8fc and 08016010 -> 0801e328, compared in both images.
+- at: 0x1E
+  cpu: arm
+  area: grid
+  what: 'Factory settings: US units of brand code 4 with HR 0 b15 set start with 59.00 and 61.00 Hz as limits for connecting to the grid.'
+  before: 59.50 and 60.50 Hz.
+  who: New units, or units after a factory reset or a change of the grid rule.
+  registers:
+  - HR 27
+  - HR 28
+  - HR 0 b15
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '08016d24 -> 0801f120: one new branch after the grid tables, which are the same.'
+- at: 0x1E
+  cpu: arm
+  area: update
+  what: The App moved inside the processor, to 0x08010000, and leaves room in front of it for a second bootloader. It needs a chip with 512 kB of flash
+    (HR 245).
+  before: The App started at 0x0800C800 and fitted a chip with 256 kB.
+  who: 'Everyone who updates from 0x1C or older: this is why files up to 0x1C and from 0x1E on cannot stand in for each other.'
+  registers:
+  - HR 245
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: Vector table and reset address in both images; 08015bd0 -> 0801decc sets the vector offset 0x10000 in place of 0xC800; markers read from both
+    images. Second loader 0x0800C800-0x0800FFFF, App up to 0x0807C000, spare settings at 0x0807C000, waiting place for a new loader 0x0807C800-0x0807FFFF.
+  open: The archived bridge file (EXT3-CC01) holds this second bootloader and a small App for the new place, and App 0x1C takes it (its check was run). What the unit does between the bridge and 0x1E was only read.
+- at: 0x1E
+  cpu: arm
+  area: update
+  what: The App can replace the second bootloader with a file of its own kind. HR 244 shows the version of that bootloader (low byte) and the progress (high
+    byte).
+  before: No bootloader file was known.
+  who: 'Installers. ⚠️ Do not cut the power during such an update: for a moment there is no second bootloader.'
+  registers:
+  - HR 244
+  - HR 245
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: '080218c0 (was 0801b2e8) takes the file, 080401ba tests the outside flash, 08040238 erases 7 pages, 080402b4 writes, 08040574 checks ''EAA1''/''BTLD'',
+    080211e4 runs the states 11 and 12; 0804d490 and 0804daf4 show it on the screen. HR 244 high byte: b0 waiting place, b1 started, b2 data came in, b3
+    complete, b4 erased, b5 written.'
+  open: What the first bootloader does when the second one is missing is not known.
+- at: 0x1E
+  cpu: arm
+  area: other
+  what: The App runs the processor faster, at 120 MHz, and needs a chip that can do that.
+  before: 72 MHz.
+  who: Nobody in normal use, if the board has the right chip.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '08014b64 -> 0801cda0: 1 ms tick count 72000 to 120000, CAN prescaler 12 to 20, TIM1 period 1800 to 600 (08048cd4 scales the duty). Cortex-M4
+    instructions such as smulbb and uxtah occur all over 0x1E and nowhere in 0x1B or 0x1C.'
+- at: 0x1E
+  cpu: arm
+  area: screen
+  what: The screen gets a page with the totals of the parallel group and new pictures for single unit, group and GridBOSS. The kind of meter can be chosen
+    on it.
+  before: No group page.
+  who: Owners who use the screen; the screen needs newer firmware, too.
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: Page list with 0x3C added, 08049dd4, 0804cd18, 08037400 -> 0804daf4 and 08038018 -> 0804e774.
+  open: The screen's own firmware was not looked at.
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: New registers HR 500-723 for a schedule by day of the week. They read 0 and can't be set yet.
+  before: HR 500 and up were refused.
+  who: 'Modbus clients: leave them alone in this version.'
+  registers:
+  - HR 500-723
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08022b8c and 08022dc0 read them, 0803f8b4 and 0803fbde save and load records 14 and 15. Writes run on 0x1E: single and in groups of 4, 8 and
+    16 at 500, 508, 556, 612 and 668 are refused and nothing is stored; 08027a5a refuses the whole range before it looks at the values.'
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: New HR 253 (5-80, factory value 5) and HR 254 (20-100, factory value 20). They are stored and shared with parallel units, but nothing in this version
+    uses them.
+  before: Both were refused.
+  who: 'Modbus clients: a value has no effect yet.'
+  registers:
+  - HR 253
+  - HR 254
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 'Writes run on both images: 10 and 50 stored, 4 and 19 refused. Defaults read back 5 and 20.'
+  open: Searched for in the App only.
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: IR 186-210 can be read. All of them are 0 in this version. The low byte of IR 185 shows a stopped fifth fan.
+  before: IR 186 and up were not served.
+  who: 'Modbus clients: a zero there is not a measured value.'
+  registers:
+  - IR 185
+  - IR 186-210
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0802d808 -> 08055028; input registers read on both images. IR 210 reads a word that no code writes.
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: HR 231 is only a one-time command now. A value reads back at once without bit 0, and only that bit is passed to the DSP.
+  before: The whole word went to the DSP, and bit 0 was cleared after that.
+  who: Modbus clients.
+  registers:
+  - HR 231
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801c724 -> 0802320c, 08023098 -> 08016e40 (end of block 7). 0x1235 written on both images: 0x1C reads 0x1235 and after 1.5 s 0x1234, 0x1E
+    reads 0x1234 at once.'
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: 'Some registers answer without a meaning: a write of HR 243 is answered as good and dropped, and HR 724-849 read leftovers. The build number of
+    the App in the high byte of HR 200 is 3.'
+  before: HR 243 and HR 724 and up were refused; the build number was 0.
+  who: Modbus clients that scan the register range.
+  registers:
+  - HR 200 b8-15
+  - HR 243
+  - HR 724-849
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801c1bc -> 08022b8c and 0801c724 -> 0802320c; reads of HR 200, 724 and 800 and a write of HR 243 run on both images.
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: The hidden second view of IR 174-183 (after 1 is written to HR 7) no longer gets new values.
+  before: After that write IR 174-183 showed ten words from the DSP.
+  who: Only service.
+  registers:
+  - HR 7
+  - IR 174-183
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: The switch by HR 7 = 1 was seen in the emulator (0802320c). In 080152a8 record 7 fills the totals and no longer the ten words that 08055028
+    reads; no other code writes them.
+- at: 0x1E
+  cpu: arm
+  area: modbus
+  what: The App reports version 0x1E in place of 0x1C, in HR 9 (high byte) and in the version text.
+  before: HR 9 high byte 0x1C.
+  who: Anyone who reads the version.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0802c190 -> 080536a0; HR 9 read on both images: 0x1C00 and 0x1E00.'

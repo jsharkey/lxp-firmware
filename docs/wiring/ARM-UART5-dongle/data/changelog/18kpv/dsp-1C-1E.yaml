@@ -1,0 +1,367 @@
+# lux0952_FAAB-xx1C_Para075_20240619 -> lux1116_FAAB-xx1E_Para075_V0_20241113: 660 differences judged. Fields: docs/82.
+- at: 0x1E
+  cpu: dsp
+  area: parallel
+  what: The inverter can work with a GridBOSS. It hears it on the parallel line and takes from it whether grid or generator is present, the permission to
+    connect, the power at the grid point, the generator limit and the wishes for AC couple, peak shaving and generator boost. Its own grid and generator
+    checks and relays step back. Even a single inverter then behaves as part of a group.
+  before: The DSP did not know a GridBOSS; every unit checked grid and generator itself.
+  who: 'Owners of a GridBOSS: with DSP 0x1C or older the inverter does not work with it. Switch it on with HR 226 bit 10, which needs App 0x1E too.'
+  registers:
+  - HR 226 b10
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: New receive and store code 0x925e3, 0x92618, 0x92662, 0x93027; presence is bit 8 of the group status 0x11646, its status words are 0x1171c-0x1171e.
+    Used in the state functions 0x951c7-0x95f1a, the power limits 0x940ba, the relays 0x9cffb, the source choice 0x8d648/0x8d778 and the settings parser
+    0x98077.
+  open: Read on the receiving side and compared with the messages of the GridBOSS; the two devices were not run together.
+- at: 0x1E
+  cpu: dsp
+  area: parallel
+  what: 'The messages between parallel units changed: up to 16 other units instead of 15, addresses that start one lower, and other contents. A unit with
+    0x1E and one with 0x1C or older cannot work in one group.'
+  before: 15 other units, older addresses and contents.
+  who: 'Everyone with inverters in parallel: update the DSP of all of them in one go, with the system switched off.'
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Receive and send functions 0x92b05-0x94b5d (0x1C) and 0x91016-0x93746 (0x1E), unit table 0x12240, message identifiers and masks in each of
+    them; layout of the phase bits read by 0x92ce7 and 0x9d64c. The rating check 0x92a1d compares the new rating bit too. Read on both sides again: 0x1C
+    stores a unit at its address less 2, 0x1E at its address less 1, and the master sends its status word with other meanings.'
+  open: Two units were not run against each other.
+- at: 0x1E
+  cpu: dsp
+  area: other
+  what: 'App and DSP must both go to 0x1E: their messages changed. An old App with the new DSP leaves the main breaker limit at 50 A, so the inverter cuts
+    its power above 40 A in one phase, and it shows wrong group values.'
+  before: Shorter messages, without HR 233, HR 252, GridBOSS and external meter values.
+  who: Anyone whose update stopped halfway.
+  registers:
+  - HR 233
+  - HR 252
+  - IR 170
+  - IR 174-183
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Settings blocks 2 and 3 are two bytes longer, a new block brings the values of an external meter, and ten words of record 7 became group powers.
+    Parser 0x966c1 -> 0x98077, telemetry 0x97164 -> 0x98c74. The settings frames of App 0x1C run through DSP 0x1E: all blocks taken, breaker limit 50 A.'
+  open: The wrong values were read, not run as a pair.
+- at: 0x1E
+  cpu: dsp
+  area: protection
+  what: New limit for the main breaker of the house, on US split-phase units only (HR 252, 240 A by default). When a phase at the house connection carries
+    more than 80 % of it for 20 s, the inverter lowers its power, from full to zero within 10 s. The power comes back after 30 s about 2 A below. So the
+    default acts above 192 A.
+  before: No such limit.
+  who: US owners who export or charge with high power. Set HR 252 to the real breaker. With an App older than 0x1E the DSP takes 50 A and cuts the power
+    above 40 A. App 0x23 and later set 5000 A, which switches the limit off.
+  registers:
+  - HR 252
+  - IR 144
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'New function 0x8db56 (0x1E), run with HR 252 at 100 A: 80 A nothing, 81 A acts after 1200 passes at 60 Hz or 1000 at 50 Hz, one pass per mains
+    cycle; full power to zero in 600 passes; 79 A does not end it, 78 A does after 1800. Other models: nothing. Phase currents 0x93840 and connect sequence
+    0x8962b were read.'
+  open: With a GridBOSS the limit is left to it (read only).
+- at: 0x1E
+  cpu: dsp
+  area: off-grid
+  what: New mode for a battery that is nearly empty without grid. While the App asks for it, the DSP switches a contact that can take the loads off, and
+    lets the inverter run off-grid although the battery is too low to discharge, so that AC-coupled PV or a generator can charge it. It works only above
+    40.0 V, and not with a GridBOSS.
+  before: 'No such mode: these settings did nothing in the DSP.'
+  who: Off-grid owners with AC-coupled PV. Needs App 0x1E, HR 226 bit 8 on, and on newer boards the contact in mode 2 (HR 233 bits 4-7) with a relay for
+    the loads.
+  registers:
+  - HR 226 b8
+  - HR 233 b4-7
+  - HR 238-240
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: 'New function 8da9d with the discharge permission 939aa (902e9 in 0x1C), run in 0x1E: with the bit on and the request of the App, discharge
+    is allowed at 40.1 and 45.0 V, not at 40.0 V, not with a GridBOSS and not with the bit off. The contact is GPIO 78.'
+  open: The contact and the loads were not run together with an App. In the same place the test "cannot discharge" now looks at the battery type (HR 0 bits
+    8-9) instead of the shared battery setting.
+- at: 0x1E
+  cpu: dsp
+  area: generator
+  what: With peak shaving or AC couple on, AC charging from a generator now stays within what the generator limit (HR 177) leaves beside the loads, down
+    to 0.
+  before: While the App asked for AC charging, the larger of that rest and the AC charge percent (HR 66) counted, so charging went on although the loads
+    already used the whole generator.
+  who: 'Owners who charge from a generator: less risk of overload.'
+  registers:
+  - HR 177
+  - HR 66
+  - HR 179 b7
+  - HR 179 b11
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: 'AC charge power 8bb76 -> 8c07f, run in both with the request on, 100 % (6 kW) and nothing left of the limit: 6 kW -> 0. With 2 kW left: 6 kW
+    -> 2 kW. On the grid both give 6 kW.'
+  open: How the rest of the limit is shared in a parallel group was not run.
+- at: 0x1E
+  cpu: dsp
+  area: protection
+  what: 'With a GridBOSS the inverter widens its own grid limits by 10.0 V and 0.10 Hz on both sides, so the GridBOSS acts first. On US units with 208 V
+    service the fixed inner voltages for riding through a grid sag now fit that voltage: 104.0, 183.0 and 228.8 V.'
+  before: The limits were used as set, and the inner voltages were 120, 211.2 and 264 V on every service.
+  who: Owners of a GridBOSS, and US owners on a 208 V service during short grid sags.
+  registers:
+  - HR 226 b10
+  notes: partly
+  proof: emulated
+  confidence: medium
+  evidence: 'Voltage trips 0x88af9 -> 0x88c34, run on 0x1E: with limits of 264.0 and 211.0 V it trips at 265.0 V without a GridBOSS, and with one not at
+    273.0 V but at 274.5 V; low side not at 202.0 V but at 200.5 V. Frequency 0x8916a -> 0x89348 and the 208 V limits were read.'
+  open: The frequency limits and the 208 V values were read only.
+- at: 0x1E
+  cpu: dsp
+  area: grid
+  what: Peak shaving and the AC input limit keep a larger distance. The battery starts to help 200 W below the set power, and charging is held 400 W below
+    it. The smallest peak shaving power is 0.4 kW. In a parallel group a change between charging and discharging must last 21 cycles.
+  before: 100 W, 200 W and 0.2 kW, and no waiting.
+  who: 'Owners who use peak shaving or an AC input limit: a little more battery use, fewer swings.'
+  registers:
+  - HR 206
+  - HR 176
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Direction choice 0x8be86 -> 0x8c3a5, run in both versions with a limit of 2000 W: discharging starts above 1900 W in 0x1C and above 1800 W
+    in 0x1E. Charging side 0x8ab0b, 0x8ab90, 0x8c409 -> 0x8ad82, 0x8ae60, 0x8c9b6, the minimum in 0x98077 and the 21 cycles were read.'
+- at: 0x1E
+  cpu: dsp
+  area: protection
+  what: 'Two new messages for systems with a GridBOSS. E030: the inverter sees more than 100.0 V less at its grid input than the GridBOSS reports, for example
+    with an open breaker or wire. W030: the inverter is ready but the GridBOSS does not take it, or it no longer hears the GridBOSS.'
+  before: No such messages.
+  who: Owners of a GridBOSS.
+  registers:
+  - IR 60-61 b30
+  - IR 62-63 b30
+  - HR 226 b10
+  notes: partly
+  proof: emulated
+  confidence: medium
+  evidence: 'New function 0x91aaa (0x1E), run for E030 (GridBOSS at 240.0 V: 139.9 V trips, 140.0 V does not; 215.1 V clears, 215.0 V does not) and for
+    the 50 silent passes. The 1250 passes were only read. Error bits 28 to 30 no longer come from the auxiliary processor: 0x9b596 -> 0x9d4eb.'
+  open: The length of one pass was not timed.
+- at: 0x1E
+  cpu: dsp
+  area: generator
+  what: AC charging from a generator or with the micro-grid setting follows the soft start again and begins with at least 500 W.
+  before: 0x1C used a short fixed ramp there.
+  who: 'Owners who charge from a generator: its load rises more slowly.'
+  registers:
+  - HR 21 b6
+  - HR 110 b2
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: AC charge power 0x8bb76 (0x1C) and 0x8c07f (0x1E).
+- at: 0x1E
+  cpu: dsp
+  area: generator
+  what: With the generator boost on, connecting and AC charging wait only 3 s.
+  before: They waited the full time of HR 23 or HR 24.
+  who: Owners who use the generator boost.
+  registers:
+  - HR 23
+  - HR 24
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 'Connect sequence 0x89406 -> 0x8962b and power direction 0x8be86 -> 0x8c3a5: the boost flag, bit 1 of 0x11208, now also selects 6 half seconds.
+    Read only.'
+- at: 0x1E
+  cpu: dsp
+  area: other
+  what: 'A 16 kW rating is known: 16 kW output and 12 kW battery power. With the newer power board it has its own temperature limits (72.0 and 130.0 °C),
+    and the over-temperature fault E025 then goes away at 69.0 °C.'
+  before: Ratings up to 12 kW only.
+  who: Owners of the new model, by its ratings the FlexBOSS 21. Nothing changes for the 18kPV.
+  registers:
+  - HR 1 b8
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: Rating table 0x97cab -> 0x998c5, run on 0x1E for all ratings and hardware revisions; fault E025 0x9d3fa run with limit 72.0. The overload base
+    in 0x90af4 was read.
+  open: The DSP names no model; the name comes from the App side.
+- at: 0x1E
+  cpu: dsp
+  area: pv
+  what: With the newer power board, the 11.4, 12 and 16 kW models may take 26.0 A on PV inputs 1 and 2, and the PV over-voltage fault E021 already comes
+    at 550.0 V. With the older board it stays at 25.0 and 15.0 A and 600.0 V. PV input 3 has its own limit of 15.0 A.
+  before: One set of limits for all hardware revisions.
+  who: 'Owners of units with the newer board: keep the PV strings below 550 V. Units of 10 kW with grid rule 11 get 18.0 A on all inputs.'
+  registers:
+  - IR 78 b6-8
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: Limits set at 0x97cab -> 0x998c5, run on 0x1E for all ratings and both kinds of revision. Their use in the PV over-voltage check 0x8fe8d was
+    read.
+  open: Which production date starts the newer board. IR 78 bits 6-8 tell it.
+- at: 0x1E
+  cpu: dsp
+  area: protection
+  what: 'When the inverter gets too hot it lowers its power faster: at once to 500 W above the present power, then in steps 1.5 times as large. A second
+    temperature limit is 120.0 instead of 115.0 °C.'
+  before: The limit sank slowly from full power.
+  who: Owners with a hot place of installation and high power.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'Derating functions 0x8b0ec -> 0x8b561 and 0x8f80e -> 0x904bc, step factor 4 -> 6; limits set in 0x9a95e. All read. The fault E025 was run in
+    both versions (0x9b4a8 -> 0x9d3fa): it still clears at 75.0 degrees C on all existing models.'
+  open: Which sensor the second limit belongs to.
+- at: 0x1E
+  cpu: dsp
+  area: grid
+  what: With an external grid meter in use, the current clamps can measure a branch of their own (HR 233 bits 8-9 = 1). Its power does not count as grid
+    power, but its current counts for the main breaker limit (HR 252).
+  before: The clamps did nothing when an external meter was used.
+  who: Owners with an external meter in place of the clamps.
+  registers:
+  - HR 233 b8-9
+  - HR 252
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 'Metering 0x8805d in both versions, run on 0x1E: with the meter and value 1 the clamp power goes to the separate branch and the grid power from
+    the clamps is zero; with values 0 and 2, or without the meter, it does not. Breaker limit 0x8db56, new block in 0x98077 and group totals 0x948fb ->
+    0x93311, 0x94794 -> 0x934ae were read. The 32-sample average of the generator load power is gone.'
+  open: What the values 2 and 3 do, and what is meant to sit on the clamps.
+- at: 0x1E
+  cpu: dsp
+  area: grid
+  what: The inverter can go straight between exporting and charging from AC while its power stage keeps running.
+  before: A change of direction was a stop and a new start.
+  who: Owners with zero export, AC coupling or peak shaving when power swings around zero.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Two more values of the mode word 0x11209, set in 0x8c9b6 and read in 0x93b63, 0x940ba and 0x94cde; the start and stop sequence 0x8391e keeps
+    running on the two new hand-over bits of 0x11549. Read only.
+  open: When exactly each of the two new modes is chosen.
+- at: 0x1E
+  cpu: dsp
+  area: parallel
+  what: A group goes back from off-grid to the grid only when all units have locked to the grid phase; with a GridBOSS its message gives the word.
+  before: Each unit looked only at itself.
+  who: Owners of parallel groups when the grid returns.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'Off-grid states 0x922bf-0x92759 (0x1C) and 0x95a91-0x95f1a (0x1E): bit 7 of the group status 0x11646.'
+- at: 0x1E
+  cpu: dsp
+  area: parallel
+  what: When one unit of a parallel group stops its power stage for a moment, all units now stop and start again together.
+  before: Each unit stopped and started again on its own.
+  who: Owners of parallel groups, probably during short grid disturbances.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Bit 9 of the group status 0x11646 is made in the new function 0x926d2 from bit 12 of the unit status of all units; read in the measurement interrupt
+    0x82f79 (0x82f59 in 0x1C); sequence 0x8391e.
+  open: Which event causes it. Not run with two units.
+- at: 0x1E
+  cpu: dsp
+  area: off-grid
+  what: The warning for a wrong off-grid output voltage (W029) now waits a fixed 12 mains cycles.
+  before: It waited the trip time of the first over-voltage limit of the grid.
+  who: Off-grid users; the grid standard no longer changes this delay.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Off-grid protection 0x8fd64 (0x1C) and 0x90af4 (0x1E), warning bit 13 of 0x11639.
+- at: 0x1E
+  cpu: dsp
+  area: pv
+  what: PV input 3 now obeys its own current limit.
+  before: It used the limit of PV input 2.
+  who: Owners who use PV input 3.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Tracker 0x8e09c (0x1C) and 0x8ed40 (0x1E) read 0x11f0e in place of 0x11f0d; the same swap in 0x940ba.
+- at: 0x1E
+  cpu: dsp
+  area: grid
+  what: The correction that keeps direct current out of the grid output may go 2.5 times as far.
+  before: Limited to raw 200, now 500.
+  who: Owners with the warning about direct current in the output (DCI, W022) can see it less often.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Correction 0x8c26b (0x1C) and 0x8c818 (0x1E).
+  open: The raw scale was not shown.
+- at: 0x1E
+  cpu: dsp
+  area: other
+  what: On newer boards a new control keeps the two halves of the inner DC bus equal, with an extra pair of switches.
+  before: No such control.
+  who: Only units with the newer hardware.
+  registers:
+  - IR 78 b6-8
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: New functions 0x9bc8a (control) and 0x9c857 (over-current interrupt); fifth PWM module set up in 0x9aff5; bus measurements in 0x85006.
+  open: Which boards carry the switches.
+- at: 0x1E
+  cpu: dsp
+  area: other
+  what: 'Unknown: large parts of the fast control program changed, which steers current and bus voltage within each mains cycle. 48 places have new states,
+    another order or other factors, and what they do for an owner is not understood.'
+  before: An older form of the same program.
+  who: Everyone with the 0x1E DSP, in ways not known here.
+  registers: []
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: Code of the co-processor (CLA) between 0x85463 and 0x87888, compared as instructions only. There is no emulator for it here.
+  open: What an owner would notice, if anything.
+- at: 0x1E
+  cpu: dsp
+  area: grid
+  what: The inverter follows a slightly wider frequency range and tunes in to a generator by its own signal.
+  before: Grid and generator shared one signal path.
+  who: Hardly visible; matters with a generator that runs off its frequency.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Phase lock 0x84637 (0x1C) and 0x846aa (0x1E), helper 0x8489d; phase source bits of 0x11688.
+  open: The raw limits (+0.279 and -0.099, before +0.27 and -0.09) are probably Hz.
+- at: 0x1E
+  cpu: dsp
+  area: other
+  what: Raising the inner DC bus before AC charging or feeding in takes twice as long (600 steps).
+  before: 300 steps.
+  who: Hardly visible; a start takes a little longer.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Four ramp functions 0x8e53d, 0x8ea18, 0x8eca7, 0x8ed97 (0x1C) and 0x8f1e1, 0x8f6c0, 0x8f94f, 0x8fa3f (0x1E).
+  open: The time of one step.
+- at: 0x1E
+  cpu: dsp
+  area: other
+  what: The DSP reports version 0x1E.
+  before: 0x1C.
+  who: Anyone who reads the version.
+  registers:
+  - HR 10 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Telemetry builder 0x97164 (0x1C) and 0x98c74 (0x1E).

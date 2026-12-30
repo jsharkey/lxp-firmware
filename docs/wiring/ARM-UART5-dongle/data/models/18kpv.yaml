@@ -23,7 +23,7 @@ IR:
   16: {field: Pinv, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`", note: "Non-zero only in states that invert."}
   17: {field: Prec, unit: W, scale: 1, decimals: 0, rating: very high, traced: true, home_note: "user override: never on home; evidence alone: yes, inverter flow arrow VP `5045`", note: "Non-zero only in states that charge from AC."}
   18: {field: IinvRMS, unit: A, scale: 0.01, decimals: 2, rating: medium, note: "Leg 1 on split phase. The firmware multiplies it by the grid voltage (IR 12) to get the apparent power, which confirms the scale."}
-  19: {field: PF, scale: 0.001, decimals: 3, rating: low, note: "Not a measurement: the DSP sends a fixed 2000 from version 0x0E on. Only DSP 0x09 sends a real value, the power factor it was told to keep."}
+  19: {field: PF, scale: 0.001, decimals: 3, rating: low, note: "Not a measurement: the power factor that the DSP is told to keep by the reactive-power settings (HR 59 and the HR 53-62 curves). From DSP 0x0E on at most 2000."}
   20: {field: VepsR, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, home: "UPS V, VP `505B`"}
   21: {field: ExitReason1, scale: 1, decimals: 0, rating: high, traced: true}
   22: {field: ExitReason2, scale: 1, decimals: 0, rating: high, traced: true}
@@ -414,7 +414,7 @@ HR:
   169: {field: OngridEOD_Voltage, unit: V, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 400-560, manual: 400-560, site: 400-560, app: 400-560}, default: 400}
   170: {field: RelayOverrideCmd, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: 0-65535}, default: 0, note: "For factory tests. Bit 0: generator relay. Bit 2: the relay that AC couple and the generator use. Bit 3: a 30 s fan test. Bit 4: screen and key test. From App 0x1E this needs a service code that only the vendor has: without it, the write is refused."}
   176: {field: MaxGridInputPower, unit: kW, scale: 0.1, decimals: 1, rating: high, range: {write: 0-65535, site: 0-65535, app: 0-65534}, default: 65535, note: "65535 is no limit."}
-  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-65535, manual: 0-216, site: 0-65535, app: 0-255}, default: 120, note: "Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. App 0x0A-0x13 accept at most 255. The DSP uses it from version 0x12."}
+  177: {field: GenRatePower, unit: kW, scale: 0.1, decimals: 1, rating: very high, traced: true, range: {write: 0-65535, manual: 0-216, site: 0-65535, app: 0-255}, default: 120, note: "Warning bit 10 comes on after 60 s at 500 W above it. The manual's range is the most that the generator input takes, 21.6 kW. App 0x0A-0x13 accept at most 255. The DSP uses it from version 0x0E at the latest."}
   179 b0: {field: ACCTDirection, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 0}
   179 b1: {field: PVCTDirection, unit: enum, rating: low, range: {write: 0-1}, default: 0}
   179 b2: {field: AFCIAlarmClr, unit: enum, rating: very high, traced: true, range: {write: 0-1}, default: 0, note: "Stays 1 until a restart, so write 0 afterwards."}
