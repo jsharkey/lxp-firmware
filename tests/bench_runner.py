@@ -19,7 +19,7 @@ A bug that one firmware version brought and a later one repaired (tests/test_reg
         expect(right, "what went wrong")        # what the bug breaks
 
 On a good bench everything must hold. On a bad one expect() must fail, and nothing before it: a broken set-up doesn't count as the bug.
-With ARM= or DSP= set, it runs on that firmware instead, as a good one.
+With ARM= or DSP= set, it runs on that firmware instead, as a good one, if it is for that model (BENCH=18kpv).
 """
 import os
 
@@ -66,7 +66,9 @@ class Suite:
     def regression(self, good, bad):
         def add(f):
             if bench.changes().keys() & {"arm", "dsp"}:
-                return self.scenario(benches=[bench.Bench.from_env()])(f)
+                if bench.Bench.from_env().model != good[0].model:                       # nothing to do with the firmware asked for
+                    return
+                return self.scenario(benches=[good[0].but(arm="", dsp="").but(**bench.changes())])(f)
             self.scenario(benches=good)(f)
             for b in bad:
                 self.namespace["%s [%s: has the bug]" % (f.__name__, b)] = test = _caught(f)

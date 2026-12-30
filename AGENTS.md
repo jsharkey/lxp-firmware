@@ -90,7 +90,8 @@ The factory firmware binaries are **proprietary and must stay out of the tree.**
 
 ## Build & test before you push
 
-**Run our pure Unicorn tests: `make test-regressions`** (about 45 s). They run
+**Run our pure Unicorn tests: `make test-regressions`** (about 2.5 minutes; the first
+time 5, to boot every version). They run
 whole firmware images, every processor on its own code, and look only from
 outside ([docs/87](docs/87-test-benches.md#regressions)). Put new regressions
 there, and write new tests in that style.

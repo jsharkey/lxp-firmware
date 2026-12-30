@@ -5,7 +5,8 @@ how it works; here is only what differs.
     python3 tools/dsp18k_link.py                # on grid, an outage, off grid, the grid's return: what the unit does and measures
 
 Images, in reference/ and private: ARM FAAB-1Bxx_20240528_App.bin, DSP fAAB-xx1C_Para375_20240619.bin, together "FAAB-1B1C". The addresses
-in here and in dsp18k_link_native.c are from this pair.
+in here and in dsp18k_link_native.c are from this pair. They are the chip's own, so other pairs run too, 17/17 to 2A/2B; which fit
+together: bench.py.
 
 The DSP has a second processor for the control loops (CLA), which the native part runs too. On its text and other ports:
   - SCI-C, the safety CPU (docs/wiring/DSP-SCI-C-safety.md): a frame with four temperatures every `peer` ms. 0 = it says nothing, fault E017;
@@ -15,6 +16,7 @@ takes that power. The bus and the battery hold their voltage. PV inputs exist (p
 A new HR 0 only counts after the unit was off and on again, as on the real one: until then the ARM tells the DSP not to run. on_grid() does so.
 """
 import ctypes
+import hashlib
 import os
 import sys
 
@@ -27,10 +29,12 @@ from modbus_wire import crc                                                     
 
 OTP_ROUTINES = 0x703AC                          # TI's ADC trim routines, five of them; blank = none, and the App goes without
 _QUEUE = 8192
+LOW_BATTERY = 0x1142A, 6000                     # for Link18k.skip(): mains cycles with a low battery, and how many give W026 and stop the discharge
+TIMED_DSP = "86c8b1c0264e4691f900"              # fAAB-xx1C_Para375_20240619, the start of its flash's SHA-256
 
 
 class _State(ctypes.Structure):                 # dsp_t in dsp18k_link_native.c
-    _fields_ = ([(n, ctypes.c_double) for n in "grid hz battery bus bus2 pv1 pv2 pv3 load temp1 temp2 temp3 temp4 angle out1 out2 amps1 amps2 watts".split()]
+    _fields_ = ([(n, ctypes.c_double) for n in "grid lean hz battery bus bus2 pv1 pv2 pv3 load temp1 temp2 temp3 temp4 angle out1 out2 amps1 amps2 watts".split()]
                 + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles budget cla_runs cla_steps".split()]
                 + [(n, ctypes.c_int32) for n in "tick power sending wait have byte tx_irq rx_irq rx_first rx_n tx_n".split()]
                 + [(n, ctypes.c_int32) for n in "peer peer_sent peer_wait peer_have peer_rx_irq peer_sending peer_tx_irq".split()]
@@ -40,7 +44,7 @@ class _State(ctypes.Structure):                 # dsp_t in dsp18k_link_native.c
 
 
 class Dsp18k(dsp_link.Dsp):
-    """Inputs: grid (V rms, L1 to L2), hz, battery (V), bus (V), bus2 (V; 0 = the battery's 6-fold, which the DSP insists on), pv1 to pv3 (V),
+    """Inputs: grid (V rms, L1 to L2), lean (V that L1 has more and L2 less than half of it), hz, battery (V), bus (V), bus2 (V; 0 = the battery's 6-fold, which the DSP insists on), pv1 to pv3 (V),
     load (W on the output, half on each leg), temp1 to temp4 (C, from the safety CPU), peer (ms between its frames).
     `watts` is what the battery gives, negative = charging; out1 and out2 are the output's two halves at this moment, in V."""
     NATIVE, STATE, MARKS = "dsp18k_link_native", _State, ()
@@ -112,6 +116,20 @@ class Link18k(dsp_link.Link):
             port.tx.clear()
             yield n
 
+    def skip(self, seconds):
+        """Let `seconds` pass for the DSP's low battery count, whichever way it is going, and for nothing else. It stops half a second short of the
+        end, so that run() shows what happens there. Takes 0.1 s itself. DSP 1C only."""
+        if not hashlib.sha256(dsp_link.dsp_flash(self.images[1]).rstrip(b"\xff")).hexdigest().startswith(TIMED_DSP):
+            raise dsp_link.UnknownImage("the timers' addresses are not known for this DSP image: %s" % self.images[1])
+        address, limit = LOW_BATTERY
+        before = self.dsp.r(address)
+        self.run(100)
+        now, cycles, short = self.dsp.r(address), round(seconds * self.dsp.hz), round(self.dsp.hz / 2)
+        if now > before:
+            self.dsp.w(address, max(now, min(now + cycles, limit - short)))
+        elif now < before:
+            self.dsp.w(address, min(now, max(now - cycles, short)))
+
     def saved(self):
         return self.panel.memory, self.panel.got, super().saved()
 
@@ -131,7 +149,7 @@ def on_grid(hz=60, bms=0, protocol=0, brand=1, **images):
     k.run(300)
     # HR 0 lead-acid, or lithium and its brand in bits 10-14. Within a second or so it puts HR 23/24 back to 300 s, so it goes first. HR 21 bit 7:
     # AC charge, HR 68/69: 00:00-23:59, as without PV the unit has no other reason to connect. HR 23/24: seconds until it connects. HR 91 nominal Hz.
-    settings = {0: 0x8240 | brand << 10 if bms else 0x99C0, 21: 0x72D5, 23: 5, 24: 5, 68: 0, 69: 23 | 59 << 8, 91: hz}
+    settings = {0: 0x8240 | brand << 10 if bms else 0x9940, 21: 0x72D5, 23: 5, 24: 5, 68: 0, 69: 23 | 59 << 8, 91: hz}
     for reg, v in settings.items():
         if not k.write(reg, v):
             raise RuntimeError("HR %d = %#x was refused" % (reg, v))

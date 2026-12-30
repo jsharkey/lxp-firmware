@@ -37,7 +37,11 @@ The 8 s of rapid shutdown are 400 passes of an ARM routine (`0x800d37c`).  The p
   [docs/74](74-18kpv-status-words.md) says, and IR 0 says standby.  It didn't clear in 40 s without a grid; with the grid back the relay closed after 2.6 s.
   A battery sagging at 2 V/s doesn't do this.
 - **W007 is the display** on this model: 1000 polls without an answer, about 50 s, and gone with the first good frame (`0x803a544`, `0x803a4d6`).
-- **W009 is one of four fan inputs**, PD12 to PD15.  Each must be high most of the time (`0x8014030`).  IR 105 bits 12-15 are set while they are low.
+- **W009 is one of four fan inputs**, PD12 to PD15 (`0x8014030`).  Low means turning.  While the fans are off they must be high, or IR 105 bits 12-15 come, then W009;
+  at full speed it is the other way round (bits 8-11).
+- **A low battery stops the discharge only after 100 s** (W026, IR 63 bit 10): 6000 mains cycles below the limit, counted at DSP word `0x1142a`.  Up to DSP
+  `17` it was 1.7 s ([change log](changelog/18kpv.md#dsp-18-from-17)).  Seen with 39.5 V off grid, with discharge by voltage and by charge level: 100.3 s.  It counts back as slowly before the unit
+  restarts.
 - **W016 just means no grid.**  It is there whenever the unit is off grid.
 - **E017, a silent safety CPU**, stops the inverter in under 2 s.  The grid relay stays closed.
 - The Modbus port is read only every 500 ms.
@@ -57,7 +61,7 @@ The 8 s of rapid shutdown are 400 passes of an ARM routine (`0x800d37c`).  The p
 
 ## Open
 
-- **Low lead-acid battery off grid:** at 36 V the unit ran on for 35 s, without a warning, with discharge controlled by SOC or by voltage (HR 179 bit 10).  The firmware
-  or our model?  The bench test for it skips here.
 - Compare with the Monitor Center history, and with a bus trace when there is one.
-- Other versions: `ARM=` and `DSP=` take files, but settings other than this pair's and all addresses in the model are untested there.
+- Other versions run, and which pairs fit is in [docs/87](87-test-benches.md#another-inverter-firmware).  Beyond getting on grid and the regressions there, only this pair is tested.
+- DSP `2B` wants the three PV current inputs at 0 when it starts.  Which PV input is which is concluded from their order.
+- The residual current test before feeding in has no answer here, so there is no discharge to the grid yet.

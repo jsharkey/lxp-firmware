@@ -58,6 +58,13 @@ def image(model):
     return hits[0], vt
 
 
+def app_start(path, usual, other=0x08010000):
+    """Where the 18kPV's App is: `usual`, or from App 1E on `other`. An App starts with its stack's address, in RAM."""
+    from arm_sim import load_flat
+    at = usual - 0x08000000
+    return usual if load_flat(path)[at + 2:at + 4] in (b"\x00\x20", b"\x01\x20", b"\x02\x20") else other
+
+
 def crc(data):
     c = 0xFFFF
     for b in data:
@@ -268,6 +275,8 @@ class Can:
 class Wire:
     def __init__(self, model, ticks=None, path=None, can=False, settings=None):
         path, self.vt = (path, IMAGES[model][1]) if path else image(model)
+        if model == "18kpv":
+            self.vt = app_start(path, self.vt)
         self.model, self.ticks, self.ms, self.baud, self.hclk = model, 0, 1.0, 19200, 72e6
         s = self.sim = ArmSim.from_image(path)
         if model in BLANK:

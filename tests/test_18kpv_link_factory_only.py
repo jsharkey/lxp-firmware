@@ -19,7 +19,7 @@ from scenarios import scenario                                                  
 
 SUITE = "18kPV: ARM + DSP link", os.path.basename(D.KNOWN_ARM)
 on_grid = scenario(D.on_grid, cls=D.Link18k)
-W007, W009, W016, E017 = 1 << 7, 1 << 9, 1 << 16, 1 << 17
+W007, W009, W016, W026, E017 = 1 << 7, 1 << 9, 1 << 16, 1 << 26, 1 << 17
 
 
 def faults(k):
@@ -61,8 +61,8 @@ def test_dsp_version_reaches_modbus_only_over_the_link():
 
 @on_grid
 def test_charges_from_the_grid(k):
-    """AC charge all day: Modbus agrees with what the battery takes."""
-    k.run(9000)
+    """AC charge all day: Modbus agrees with what the battery takes. The power rises by about 200 W a second."""
+    assert k.until(lambda: k.dsp.watts < -3000, 25000, 200) is not None, k.dsp.watts
     charge, discharge = k.read(4, 10, 2)
     assert k.read(4, 0)[0] == 0x20 and discharge == 0 and charge > 2000, (k.read(4, 0), charge, discharge)
     assert near(charge, -k.dsp.watts, 10), (charge, k.dsp.watts)
@@ -114,11 +114,39 @@ def test_new_battery_type_needs_a_restart(k):
 
 
 @on_grid
-def test_a_stuck_fan_warns(k):
+def test_a_fan_that_turns_while_it_should_be_off_warns(k):
     k.arm.sim.set_input("PD13", 0)
     assert k.until(lambda: faults(k) == (0, W009), 12000, 100) is not None, faults(k)
     k.arm.sim.set_input("PD13", 1)
     assert k.until(lambda: faults(k) == (0, 0), 20000, 100) is not None, faults(k)
+
+
+def low_battery(k, skip):
+    """Off grid with the battery down to 39.5 V. Returns the ms from the first count of the DSP to the warning, skipped ones included."""
+    k.dsp.grid = 0
+    k.run(2000)
+    while k.dsp.battery > 39.5:
+        k.dsp.battery -= 0.3
+        k.run(100)
+    start = k.ms
+    if skip:
+        k.skip(skip)
+    assert k.until(lambda: faults(k)[1] & W026, 105000 - skip * 1000, 100) is not None, faults(k)
+    took = k.ms - start + skip * 1000
+    assert k.until(lambda: not k.dsp.switching, 2000, 20) is not None and 97000 < took < 102000, took
+    return took
+
+
+@on_grid
+def test_low_battery_stops_after_100_s(k):
+    """6000 mains cycles since DSP 18; before, 100."""
+    return low_battery(k, 90)
+
+
+@on_grid
+def test_low_battery_without_skipping(k):
+    """The control for Link18k.skip(): the same, really waited for."""
+    return low_battery(k, 0)
 
 
 @on_grid

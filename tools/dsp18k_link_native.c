@@ -26,7 +26,7 @@ enum { INT2 = 1 << 1, INT3 = 1 << 2, INT8 = 1 << 7, INT9 = 1 << 8, INT14 = 1 << 
 
 /* Mirrored field for field by _State in dsp18k_link.py. */
 typedef struct {
-    double grid, hz, battery, bus, bus2, pv1, pv2, pv3, load, temp1, temp2, temp3, temp4, angle, out1, out2, amps1, amps2, watts;
+    double grid, lean, hz, battery, bus, bus2, pv1, pv2, pv3, load, temp1, temp2, temp3, temp4, angle, out1, out2, amps1, amps2, watts;
     int64_t ms, ticks, passes, missed, cycles, budget, cla_runs, cla_steps;
     int32_t tick, power, sending, wait, have, byte, tx_irq, rx_irq;
     int32_t rx_first, rx_n, tx_n;
@@ -455,7 +455,7 @@ static void output(dsp_t *s)
 {
     enum { STEPS = 5 };
     static const double HENRY = 0.5e-3, FARAD = 20e-6, OHM = 0.05;
-    double dt = (double)PERIOD / 2 / CLOCK / STEPS, line = s->grid / 2 * sqrt(2) * sin(2 * M_PI * s->angle);
+    double dt = (double)PERIOD / 2 / CLOCK / STEPS, wave = sqrt(2) * sin(2 * M_PI * s->angle);
     double *v[2] = {&s->out1, &s->out2}, *a[2] = {&s->amps1, &s->amps2}, siemens = s->load / 2 / (120 * 120) + 1e-4, power = 0;
 
     for (int i = 0; i < 2; i++) {
@@ -465,7 +465,7 @@ static void output(dsp_t *s)
 
         for (int n = 0; n < STEPS; n++) {
             *a[i] = off ? 0 : *a[i] + (drive - *v[i] - OHM * *a[i]) / HENRY * dt;
-            if (bypass(s)) *v[i] = i ? -line : line;
+            if (bypass(s)) *v[i] = i ? (s->lean - s->grid / 2) * wave : (s->grid / 2 + s->lean) * wave;
             else *v[i] += (*a[i] - siemens * *v[i]) / FARAD * dt;
         }
         power += drive * *a[i];
@@ -480,6 +480,7 @@ static void adc(dsp_t *s)
     double wave = sqrt(2) * sin(2 * M_PI * s->angle), grid = s->grid * wave, noise, in[32];
 
     for (int i = 0; i < 32; i++) in[i] = 2048;                                          /* zero, for everything that can be negative */
+    in[B + 3] = in[D + 3] = in[A + 5] = 0;                                              /* PV currents; DSP 2B insists on 0 at its start */
     in[A + 3] += 4.545 * grid;
     in[A] += BATTERY_AMP * s->watts / s->battery;
     in[D + 4] += 4.555 * (s->out1 - s->out2);
@@ -492,7 +493,7 @@ static void adc(dsp_t *s)
         in[D + 5] = s->pv3 / 0.14985;
     }
     if (way == 0 || way == 2) in[B] = s->bus / 2 / 0.08325;                             /* the two halves */
-    if (way == 1 || way == 3) in[B] += (way == 3 ? 4.555 : -4.555) * grid / 2;                                /* L2 and L1 */
+    if (way == 1 || way == 3) in[B] += 4.555 * (way == 3 ? grid / 2 + s->lean * wave : s->lean * wave - grid / 2);     /* L1, L2 */
     if (way == 1) in[D + 5] = s->battery / 0.01592;
     if (way == 3) in[B + 1] = (s->bus2 ? s->bus2 : 6 * s->battery) / 0.133;                    /* the battery's side of the transformer */
     if (way >= 2) {

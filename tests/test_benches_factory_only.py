@@ -145,16 +145,22 @@ def test_charge_state_reaches_every_inverter(k):
 
 @suite.scenario(lead_acid=True)
 def test_low_lead_acid_battery_warns_and_stops_the_output(k):
-    """Off grid at 40 V: warning IR 63 bit 10, then no output. Back at 52 V it restarts by itself."""
-    if k.master.MODEL == "18kpv":
-        raise Skip("open: at 36 V it runs on for 35 s without a warning, with HR 179 bit 10 too. The firmware or our model? docs/87")
+    """Off grid at 39.5 V: warning IR 63 bit 10, then no output. Back at 52 V it restarts by itself. The 18kPV takes 100 s for each (docs/89)."""
+    slow = k.master.MODEL == "18kpv"
     grid(k, 0)
     k.run(2000)
     fine(k, "off grid")
-    k.bank(40)
+    for tenths in range(517, 394, -3):                                                  # at once would be a short circuit for the 18kPV
+        k.bank(tenths / 10)
+        k.run(100)
+    if slow:
+        k.skip(95)
     assert k.until(lambda: all(u.read(4, 63)[0] & 1 << 10 for u in k.unit), 10000, 100) is not None, [u.read(4, 63) for u in k.unit]
     assert k.until(lambda: not any(fed(k)), 15000, 50) is not None, modes(k)
     k.bank(52)
+    if slow:
+        k.run(1000)
+        k.skip(95)
     assert k.until(lambda: every(k, "off grid"), 30000, 50) is not None, modes(k)
 
 
