@@ -10,20 +10,32 @@ model: machine state must come out bit-identical (tests/test_native_sim.py).
 
 LXP_SIM_NATIVE can also name parts, to time them or to find one that differs:
 "block" (hooks of the engine), "gpio" (GPIO + LCD), "rtos" (the run loop; needs
-block). Needs a C compiler; the library is built once into build/.
+block), "io" (the peripheral and core registers as I/O pages, so that hooks on them
+don't slow down every RAM access). With "io" a hook on a register can't read PC: it
+raises; leave "io" out for such a trace. Needs a C compiler; the library is built once into build/.
 """
 import collections.abc, ctypes, glob, hashlib, os, subprocess
 import numpy as np
 import unicorn
-from unicorn import UcError
-from arm_sim import ArmSim, GPIO
+from unicorn import UcError, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
+from unicorn.arm_const import UC_ARM_REG_PC
+from arm_sim import ArmSim, GPIO, PERIPH, PERIPH_SZ, CORE, CORE_SZ
 from tft import Tft, W, H
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-_PARTS = {"block", "gpio", "rtos"}
+_PARTS = {"block", "gpio", "rtos", "io"}
 _PORTS = list(GPIO)                       # "A".."E", 0x400 apart: the C port index
 _MAX_IRQ = 256
 _ITERS = 50_000                           # loop turns per C call (well under a second)
+
+
+_MAX_IO = 128
+_IO_FN = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_int, ctypes.c_uint64, ctypes.c_int, ctypes.c_int64, ctypes.c_void_p)
+
+
+class _IoHook(ctypes.Structure):          # io_hook_t
+    _fields_ = [("type", ctypes.c_uint64), ("begin", ctypes.c_uint64), ("end", ctypes.c_uint64),
+                ("fn", ctypes.c_void_p), ("ud", ctypes.c_void_p)]
 
 
 class _State(ctypes.Structure):           # state_t
@@ -35,7 +47,9 @@ class _State(ctypes.Structure):           # state_t
                    ("n_irq", ctypes.c_int32), ("irq", ctypes.c_int32 * _MAX_IRQ),
                    ("shadow", ctypes.c_uint32 * len(_PORTS)),
                    ("log_n", ctypes.c_uint32), ("log_cap", ctypes.c_uint32),
-                   ("log", ctypes.POINTER(ctypes.c_uint16))])
+                   ("log", ctypes.POINTER(ctypes.c_uint16)),
+                   ("periph", ctypes.c_void_p), ("core", ctypes.c_void_p),
+                   ("n_io", ctypes.c_int32), ("io", _IoHook * _MAX_IO)])
 
 
 class _TftState(ctypes.Structure):        # tft_t
@@ -78,9 +92,9 @@ def compile_and_load(name):
 def _build_lib():
     lib = compile_and_load("arm_sim_native")
     vp, st, tf = ctypes.c_void_p, ctypes.POINTER(_State), ctypes.POINTER(_TftState)
-    lib.hook_gpio.argtypes = lib.hook_engine.argtypes = [vp, st]
+    lib.hook_gpio.argtypes = lib.hook_engine.argtypes = lib.hook_reads.argtypes = lib.map_io.argtypes = [vp, st]
     lib.free_log.argtypes, lib.free_log.restype = [st], None
-    lib.hook_tft.argtypes = [vp, tf]
+    lib.hook_tft.argtypes = [vp, st, tf]
     lib.run_rtos.argtypes = [vp, st, ctypes.c_int64, ctypes.c_int, ctypes.POINTER(ctypes.c_int)]
     if (lib.state_size(), lib.tft_size()) != (ctypes.sizeof(_State), ctypes.sizeof(_TftState)):
         raise RuntimeError("arm_sim_native: C and Python struct layouts differ")
@@ -145,7 +159,7 @@ class NativeArmSim(ArmSim):
         want = os.environ.get("LXP_SIM_NATIVE", "1")
         self._parts = _PARTS if want == "1" else set(want.split(","))
         if self._parts - _PARTS or self._parts >= {"rtos"} and "block" not in self._parts:
-            raise ValueError("LXP_SIM_NATIVE=%r: use 1 or parts of block,gpio,rtos" % want)
+            raise ValueError("LXP_SIM_NATIVE=%r: use 1 or parts of block,gpio,rtos,io" % want)
         self._st = _State()
         self._log_list = []
         self._hook_error = None
@@ -189,6 +203,73 @@ class NativeArmSim(ArmSim):
         self._st.log_n = 0
         self._log_list = v
 
+    # ---- registers as I/O pages (map_io in the C file) ----------------------
+    def _map_io(self, uc):
+        if "io" not in self._parts: return super()._map_io(uc)
+        st, areas, self._io_fns = self._st, [], []
+        for name, base, size in (("periph", PERIPH, PERIPH_SZ), ("core", CORE, CORE_SZ)):
+            buf = (ctypes.c_uint8 * size)()
+            setattr(st, name, ctypes.addressof(buf))
+            areas.append((base, size, buf, memoryview(buf).cast("B")))
+        _ck(_lib().map_io(uc._uch, st))
+        read, write, add, delete = uc.mem_read, uc.mem_write, uc.hook_add, uc.hook_del
+        self._real_hook_add = add
+
+        def area(begin, end):
+            """The registers that hold all of begin..end-1, or None."""
+            for a in areas:
+                if a[0] <= begin and end <= a[0] + a[1]: return a
+
+        def mem_read(address, size):
+            a = area(address, address + size)
+            return bytearray(a[3][address - a[0]:address - a[0] + size]) if a else read(address, size)
+
+        def mem_write(address, data):
+            a = area(address, address + len(data))
+            if a: a[3][address - a[0]:address - a[0] + len(data)] = bytes(data)
+            else: write(address, data)
+
+        def no_pc(regs, *rest):
+            if regs == UC_ARM_REG_PC:
+                raise RuntimeError("PC isn't known in a hook on I/O pages: use sim._hook_add_pc, or LXP_SIM_NATIVE=block,gpio,rtos")
+            return type(uc).reg_read(uc, regs, *rest)
+
+        def hook_add(htype, cb, user_data=None, begin=1, end=0, *rest):
+            # `end` may be one past the last register, as the callers write it
+            if htype & ~(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE) or begin > end or not area(begin, end):
+                return add(htype, cb, user_data, begin, end, *rest)
+
+            def call(_uc, access, addr, size, value, _ud):
+                uc.reg_read = no_pc
+                try:
+                    cb(uc, access, addr, size, value, user_data)
+                except BaseException as e:                     # as Unicorn's binding does
+                    if uc._hook_exception is None: uc._hook_exception = e
+                    uc.emu_stop()
+                finally:
+                    del uc.reg_read
+            i = next((i for i in range(st.n_io) if not st.io[i].type), st.n_io)
+            if i == _MAX_IO: raise UcError(unicorn.UC_ERR_NOMEM)
+            fn = _IO_FN(call)
+            self._io_fns.append(fn)                    # for good: a hook may remove itself while it runs
+            st.io[i] = _IoHook(htype, begin, end, ctypes.cast(fn, ctypes.c_void_p).value, None)
+            st.n_io = max(st.n_io, i + 1)
+            return -1 - i                                      # Unicorn's own handles are pointers
+
+        def hook_del(h):
+            if h < 0: st.io[-1 - h].type = 0
+            else: delete(h)
+        uc.mem_read, uc.mem_write, uc.hook_add, uc.hook_del = mem_read, mem_write, hook_add, hook_del
+
+    def _hook_add_pc(self, htype, cb, user_data=None, begin=1, end=0):
+        # One of Unicorn's own hooks: it knows PC, and slows every memory access.
+        if "io" not in self._parts: return super()._hook_add_pc(htype, cb, user_data, begin, end)
+        return self._real_hook_add(htype, self._guard_hook(cb), user_data, begin, end)
+
+    def _hook_reads(self, uc):
+        if "io" not in self._parts: return super()._hook_reads(uc)
+        _ck(_lib().hook_reads(uc._uch, self._st))
+
     # ---- hook installation ------------------------------------------------
     def _hook_gpio(self, uc):
         if "gpio" not in self._parts: return super()._hook_gpio(uc)
@@ -202,7 +283,7 @@ class NativeArmSim(ArmSim):
         """The C LCD model, or None to use tft.Tft."""
         if "gpio" not in self._parts: return None
         t = NativeTft()
-        _ck(_lib().hook_tft(self.uc._uch, t._st))
+        _ck(_lib().hook_tft(self.uc._uch, self._st, t._st))
         self._tft = t                      # the hook holds a bare pointer to it
         return t
 

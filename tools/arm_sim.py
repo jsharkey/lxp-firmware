@@ -375,12 +375,11 @@ class ArmSim:
         uc.mem_map(FLASH_BASE, max(fsz, 0x80000))
         uc.mem_write(FLASH_BASE, self.data)
         uc.mem_map(RAM_BASE, RAM_SIZE)
-        uc.mem_map(PERIPH, PERIPH_SZ)
-        uc.mem_map(CORE, CORE_SZ)
+        self._map_io(uc)
         uc.mem_map(STOP, 0x1000)                       # zero-filled -> nop sled
         for b in USARTS: uc.mem_write(b, struct.pack("<I", USART_SR_READY))
         self._hook_gpio(uc)
-        uc.hook_add(UC_HOOK_MEM_READ,  self._on_read,  begin=PERIPH, end=PERIPH+PERIPH_SZ)
+        self._hook_reads(uc)
         # Scope the STOP-sentinel code hook to the STOP page only. Every run path
         # stops at STOP via emu_start's native `until` (call/_run_rtos/_fire_systick
         # all pass STOP; the one no-`until` path, a from-reset boot, never reaches
@@ -411,6 +410,17 @@ class ArmSim:
         uc.hook_add = hook_add
 
     # Overridden by arm_sim_native, which installs C versions of these hooks.
+    def _map_io(self, uc):
+        uc.mem_map(PERIPH, PERIPH_SZ)
+        uc.mem_map(CORE, CORE_SZ)
+
+    def _hook_add_pc(self, *a, **k):
+        """uc.hook_add for a memory hook that reads PC (arm_sim_native's register hooks can't)."""
+        return self.uc.hook_add(*a, **k)
+
+    def _hook_reads(self, uc):
+        uc.hook_add(UC_HOOK_MEM_READ, self._on_read, begin=PERIPH, end=PERIPH+PERIPH_SZ)
+
     def _hook_gpio(self, uc):
         uc.hook_add(UC_HOOK_MEM_WRITE, self._on_write, begin=PERIPH, end=PERIPH+PERIPH_SZ)
 
@@ -491,7 +501,7 @@ class ArmSim:
                     except Exception: pass
             return True
 
-        self.uc.hook_add(UC_HOOK_MEM_WRITE, on_aircr, begin=SCB_AIRCR, end=SCB_AIRCR + 4)
+        self._hook_add_pc(UC_HOOK_MEM_WRITE, on_aircr, begin=SCB_AIRCR, end=SCB_AIRCR + 4)
         return rec
 
     def reset_vector(self, base=FLASH_BASE):
