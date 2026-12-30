@@ -233,11 +233,13 @@ static void on_intr(uc_engine *uc, uint32_t no, void *ud)
     uc_emu_stop(uc);
 }
 
-/* A store to flash while the controller is in erase mode erases the 8 KB sector; in program mode it is a plain store. */
-static void on_flash(uc_engine *uc, uc_mem_type t, uint64_t a, int size, int64_t v, void *ud)
+/* A store to flash while the controller is in erase mode erases the 8 KB sector; in program mode it is a plain store.
+ * Flash is mapped read-only, which brings us here: a write hook would send every load and store of the firmware down Unicorn's slow path. */
+static bool on_flash(uc_engine *uc, uc_mem_type t, uint64_t a, int size, int64_t v, void *ud)
 {
     bms_t *s = ud;
     if ((s->mem[EFM + 0xC] & 0x70) == 0x40) s->erase = a & ~(SECTOR - 1);
+    return true;                                        /* Unicorn does the store */
 }
 
 int bms_attach(uc_engine *uc, bms_t *s)
@@ -248,8 +250,8 @@ int bms_attach(uc_engine *uc, bms_t *s)
     if ((e = uc_mmio_map(uc, PERIPH, PERIPH_SIZE, io_read, NULL, io_write, NULL))) return e;
     if ((e = uc_mmio_map(uc, 0x42000000, 32 * PERIPH_SIZE, bit_read, NULL, bit_write, NULL))) return e;
     if ((e = uc_mmio_map(uc, SCS, SCS_SIZE, scs_read, NULL, scs_write, NULL))) return e;
-    if ((e = uc_mem_map_ptr(uc, 0, FLASH_SIZE, UC_PROT_ALL, s->flash))) return e;
-    if ((e = uc_hook_add(uc, &h, UC_HOOK_MEM_WRITE, on_flash, s, 0, FLASH_SIZE - 1))) return e;
+    if ((e = uc_mem_map_ptr(uc, 0, FLASH_SIZE, UC_PROT_READ | UC_PROT_EXEC, s->flash))) return e;
+    if ((e = uc_hook_add(uc, &h, UC_HOOK_MEM_WRITE_PROT, on_flash, s, 0, FLASH_SIZE - 1))) return e;
     if ((e = uc_hook_add(uc, &h, UC_HOOK_INTR, on_intr, s, 1, 0))) return e;
     return uc_hook_add(uc, &h, UC_HOOK_BLOCK, on_block, s, 1, 0);
 }

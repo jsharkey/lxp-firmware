@@ -3,7 +3,7 @@
 
     make test-parallel
 
-One pair is booted and configured over Modbus, about 20 seconds; then each scenario runs on its own copy, in its own process.
+One pair is booted and configured over Modbus, about 15 seconds, and kept in build/; then each scenario runs on its own copy, in its own process.
 The smoke test is the first three: they find each other, a setting follows, and they leave the grid together. The rest are its controls: each wire
 of the cable, cut alone, must be missed by the DSPs in its own way. To add one: a function that takes the Cable, under @scenario.
 
@@ -30,8 +30,8 @@ def scenario(f):
             if L.available():
                 raise Skip(L.available())
             t = time.time()
-            cable = P.on_grid()
-            print("  booted in %.0f s" % (time.time() - t))
+            cable = L.prebooted(P.on_grid_two, P.Cable)
+            print("  booted or loaded in %.0f s" % (time.time() - t))
             _results.update(L.forked(cable, _scenarios))
         _, _, err = _results[f.__name__]
         assert err is None, err

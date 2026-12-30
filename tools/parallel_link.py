@@ -186,6 +186,11 @@ def on_grid(bms=0, limit=14000):
     return c
 
 
+def on_grid_two():
+    """on_grid() under a name of its own, as prebooted() names its files after the function and dsp_link has an on_grid too."""
+    return on_grid()
+
+
 def on_grid_shared():
     """One bank for both units: two EG4 batteries, their CAN cable in the first, which becomes the master. The master takes about 25 s to go on
     grid, 16 s longer than the slave; why isn't known. See Cable.bank for the voltage that both measure."""

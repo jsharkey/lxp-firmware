@@ -362,6 +362,8 @@ class ArmSim:
 
     def _build(self):
         uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+        # Unicorn reserves 1 GB for translated code. Beyond 2 GB from its library, where the next engine's lands, each call into it is slower.
+        uc.ctl_set_tcg_buffer_size(64 << 20)
         # The factory com-MCU executes ARMv7E-M DSP instructions (smlabb, sdiv, …)
         # with STM32F1-compatible peripherals -- i.e. an M4-class core (a GD32F303-
         # style F1 clone), not a true Cortex-M3. Use an M4 model so those decode;

@@ -137,7 +137,7 @@ class Bms:
     REGS = ["PRIMASK", "FPSCR", "SP", "LR", "XPSR"] + ["R%d" % i for i in range(13)] + ["S%d" % i for i in range(32)]
 
     def __init__(self, image=None, address=1, tick=20000, protocol=EG4):
-        from unicorn import UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB, Uc
+        from unicorn import UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB, UC_PROT_READ, UC_PROT_WRITE, Uc
         import unicorn.arm_const as c
         self.c, self.board, self.sent, self.address, self.resets = c, CellBoard(), [], address, 0
         self.periph, self.scs = (ctypes.c_uint8 * 0x80000)(), (ctypes.c_uint8 * 0x1000)()
@@ -148,8 +148,9 @@ class Bms:
             data = h.read()
         ctypes.memmove(ctypes.addressof(self.flash) + APP, data, len(data))
         u = self.uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
+        u.ctl_set_tcg_buffer_size(64 << 20)                                             # faster calls into Unicorn (arm_sim.py: _build)
         u.ctl_set_cpu_model(c.UC_CPU_ARM_CORTEX_M4)
-        u.mem_map(RAM, RAM_SIZE)
+        u.mem_map(RAM, RAM_SIZE, UC_PROT_READ | UC_PROT_WRITE)                          # not executable: stores are faster
         u.mem_map(RETENTION, 0x1000)
         self._check(_native().bms_attach(u._uch, s))
         self._reset()

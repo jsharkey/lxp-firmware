@@ -20,6 +20,9 @@ It is a CPU only: no PIE, timers, ADC, PWM, serial or CAN.  Those are hooks for 
 [`../dsp_link.py`](../dsp_link.py) boots the 12000XP's DSP on it from reset and joins it to the ARM.
 `example.py` shows a peripheral register and an interrupt; `selftest.c` covers more.
 
+The patch also changes one thing in the ARM core: stores to RAM mapped without `UC_PROT_EXEC` take the fast path, which makes the battery in
+[`../bms_sim.py`](../bms_sim.py) twice as fast.  Results are the same without it, so the released Unicorn still does for ARM-only work.
+
 ## Words and bytes: the rule
 
 **Every address passed to or from a Unicorn call is a byte address: the C28x word address times 2.

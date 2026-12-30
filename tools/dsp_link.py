@@ -22,8 +22,13 @@ Link(bms=N) adds N batteries with their own BMS firmware (bms_sim.py, docs/86), 
 A DSP millisecond is `tick` words of code, not cycles: the chip has 120,000 cycles. At 55,000 the fast loop misses passes on grid and trips
 on harmless steps; `missed` counts them.
 
-Speed: both sides' peripherals are in C (dsp_link_native.c, arm_sim_native.c, compiled on first use into build/), about 0.75 s of real time
-per simulated second. Map memory that holds no code without UC_PROT_EXEC: stores to an executable page are slow in Unicorn. Getting on grid takes 11 simulated seconds. prebooted() does it once (on_grid, on_grid_50, off_grid) and keeps the state in build/ (private,
+Speed: both sides' peripherals are in C (dsp_link_native.c, arm_sim_native.c, compiled on first use into build/), about 0.6 s of real time
+per simulated second, 0.12 s more for each battery. What made it so, for the next processor (measure first; every step was bit-identical):
+  - no Unicorn memory hooks: one of them, on any address, slows every load and store. Use I/O pages (uc_mmio_map), or for flash a read-only
+    page and UC_HOOK_MEM_WRITE_PROT;
+  - map memory that holds no code without UC_PROT_EXEC: stores to an executable page are slow. The core has to honour it, which our patch does;
+  - a small buffer for translated code, ctl_set_tcg_buffer_size. The default of 1 GB puts all but the first engine out of reach of direct calls.
+Getting on grid takes 11 simulated seconds. prebooted() does it once (on_grid, on_grid_50, off_grid) and keeps the state in build/ (private,
 like the images: never commit it); forked() runs each scenario in its own process on a copy of that state, several at once.
 """
 import ctypes
@@ -123,6 +128,7 @@ class Dsp:
         self.mem = (ctypes.c_uint16 * WORDS)()
         self.state = _State(grid=240, hz=60, battery=52, bus=400, ntc1=1500, ntc2=1500, tick=tick, power=power, mem=ctypes.addressof(self.mem))
         u = self.uc = Uc(UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN)
+        u.ctl_set_tcg_buffer_size(64 << 20)                                             # twice as fast (arm_sim.py: _build)
         with open(image, "rb") as h:
             flash = h.read()
         ctypes.memmove(ctypes.addressof(self.mem) + 2 * FLASH, flash, min(len(flash), 2 * (WORDS - FLASH)))
