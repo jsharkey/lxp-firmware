@@ -294,8 +294,8 @@ class Link:
         return [getattr(c, "UC_ARM_REG_" + n) for n in ["CONTROL", "MSP", "PSP", "PRIMASK", "BASEPRI", "FAULTMASK", "XPSR"]
                 + ["R%d" % i for i in range(13)] + ["SP", "LR", "PC"]]
 
-    def save(self, path):
-        """Everything needed to go on from here, in a file. It holds the images: keep it private."""
+    def saved(self):
+        """Everything needed to go on from here."""
         a = self.arm
         a.sim.drive_log.clear()
         flash, arm = a.sim.spi_flash, a.snapshot()
@@ -303,15 +303,11 @@ class Link:
         state = arm, a.irqs, a.hclk, flash.wel, bytes(flash.cmd), self.dsp.save(), self.sent, self.seen
         if self.bms:
             state += (self.stack.save(), self.volts, self.inverter, self.can)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path + ".%d" % os.getpid(), "wb") as h:
-            pickle.dump(state, h)
-        os.replace(h.name, path)
+        return state
 
     @classmethod
-    def load(cls, path):
-        with open(path, "rb") as h:                                                     # our own file, written by save()
-            arm, irqs, hclk, wel, cmd, dsp, sent, seen, *battery = pickle.load(h)
+    def restored(cls, state):
+        arm, irqs, hclk, wel, cmd, dsp, sent, seen, *battery = state
         k = cls(boot=1, bms=len(battery[0][0]) if battery else 0)
         for r, v in arm[0]["ctx"]:
             k.arm.sim.uc.reg_write(r, v)
@@ -390,8 +386,9 @@ def on_grid_packs_lux():
     return on_grid(bms=2, protocol=6, brand=6)
 
 
-def prebooted(make=on_grid):
-    """make(), from build/ if it was done before with the same images, tools and Unicorn."""
+def prebooted(make=on_grid, cls=Link):
+    """make(), from build/ if it was done before with the same images, tools and Unicorn. cls: what it returns, with saved() and restored().
+    The files hold the images: keep them private."""
     import unicorn
     lib = os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(os.path.dirname(unicorn.__file__), "lib"), "libunicorn.so.2")
     h = hashlib.sha256()
@@ -406,11 +403,15 @@ def prebooted(make=on_grid):
     with open(os.path.join(os.path.dirname(path), make.__name__ + ".lock"), "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)                                                # one process makes it, others wait for it
         if not os.path.exists(path):
-            make().save(path)
+            state = make().saved()
+            with open(path + ".%d" % os.getpid(), "wb") as h:
+                pickle.dump(state, h)
+            os.replace(h.name, path)
             for old in glob.glob(os.path.join(os.path.dirname(path), make.__name__ + "-*.state")):
                 if old != path:
                     os.remove(old)
-    return Link.load(path)
+    with open(path, "rb") as h:                                                         # our own file, written just above or earlier
+        return cls.restored(pickle.load(h))
 
 
 def forked(link, scenarios, jobs=None):

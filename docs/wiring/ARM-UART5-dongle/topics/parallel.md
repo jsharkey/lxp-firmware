@@ -614,6 +614,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### IR 113 — ParallelInfo
 
+- `tests/test_shared_battery_factory_only.py` (`make test-shared-battery`): HR 110 bit 3 and IR 4, 5, 95-97 on master and slave with one live battery bank.
 - `tests/test_parallel_factory_only.py` (`make test-parallel`): two emulated 12000XPs, `0x205` on the master and `0x206` on the slave. The emulator probe [`tools/parallel_probe.py`](../../../../tools/parallel_probe.py) (`roles`) exercises it through the USART2 wire, but it is a script, not an asserted test.
 
 - **Role source:** the tag-7 role/phase/address/count bytes are built by the DSP's tag builder (`CEAA-xx09` `FUN_00092110`, from the DSP's CAN role state `b426`: 1 master, 2 slave). Static, DSP decompilation; see [docs/52](../../../52-parallel-operation.md) §5.1.

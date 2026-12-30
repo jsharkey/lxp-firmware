@@ -58,6 +58,20 @@ and compares its Modbus answers.  In all six polls tried, 18 registers agree:
 - **Not compared:** BMS values, power and energy (no BMS or load here), and temperatures (fixed here).
 - **Differ, not explained by us:** IR 14, 22, 124-126 and 174.  The unit runs an older firmware we have no image of, with a BMS and a different history.
 
+## The link between ARM and DSP is lost
+
+All ✅ in the emulator, each direction cut alone (tests `test_link_*`, `test_garbled_*`):
+
+| | DSP stops hearing the ARM | ARM stops hearing the DSP |
+|---|---|---|
+| Noticed after | 0.25 to 0.6 s; 0.2 s is ridden through | about 5 s; until then Modbus serves the last values |
+| Fault (IR 60/61) | E018 | E000 |
+| On battery | output off at once | output off once the ARM has noticed: it stops the DSP |
+| On grid | state 0x11; **the relays stay closed and the grid feeds the output** | the same |
+| After the link is back | runs again by itself in about 10 s | in about 4.5 s |
+
+- Frames with a wrong CRC count as silence.  One bad byte in 43 spoils every frame and stops the output; one in 200 is ridden through.
+
 ## Off grid
 
 Seen once each with `dsp_link.off_grid()` as the start, not yet tests:
@@ -65,7 +79,6 @@ Seen once each with `dsp_link.off_grid()` as the start, not yet tests:
 - The output is HR 90 volts and follows a change of it (208, 230, 240 V) within 2.5 s.
 - Battery, lead-acid: warning IR 63 bit 10 at 42 V, output off some seconds later, sooner at 40 V.  Back at 52 V it restarts by itself.  Over 62 V, at 64 V, it faults with IR 63 bit 9.
 - DC bus: runs at 450 V, faults at 500 V, with no code in IR 60-63 after 0.5 s.
-- ARM silent for 0.37 s: the DSP faults and turns the output off.  DSP silent for 9.5 s: the ARM sets fault bit 0 (E000, internal communication).
 
 ## What it needs to run
 

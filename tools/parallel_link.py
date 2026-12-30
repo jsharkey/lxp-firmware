@@ -11,6 +11,8 @@ Images and Unicorn: as dsp_link.py. The units run in turn, one PWM period (52 us
     c.unit[1].write(112, 1)             # Modbus at the second unit's dongle port, while all units keep running
     c.cut(1)                            # pull its cable; c.cut(1, SYNC) breaks one wire
     c.frames                            # what was on the bus: (ms, unit, id, words)
+    c = L.prebooted(on_grid_shared, Cable)          # on grid with a shared battery bank, from build/ if possible (dsp_link.py: prebooted)
+    c.bank(50)                          # the bank's voltage, which both units measure
 
 Each unit has its own output: they aren't tied together, and no current flows. So this tests who is master, what is said, and when the units switch,
 not how they share a load.
@@ -77,9 +79,9 @@ class Unit(L.Link):
 
 
 class Cable:
-    def __init__(self, n=2, power=True):
+    def __init__(self, n=2, power=True, bms=0):
         self.state, self.frames = _Cable(), []
-        self.unit = [Unit(power=power) for _ in range(n)]
+        self.unit = [Unit(power=power, bms=0 if i else bms) for i in range(n)]
         for i, u in enumerate(self.unit):
             u.cable = self
             # Real units never start in step. The DSP makes its id from timer values while it boots, and two equal ids can't both join.
@@ -88,9 +90,25 @@ class Cable:
             for pin in ("PC13", "PD8"):         # output switch on, rapid shutdown not pressed
                 u.arm.sim.set_input(pin, 1)
 
+    def saved(self):
+        return bytes(self.state), self.frames, [u.saved() for u in self.unit]
+
+    @classmethod
+    def restored(cls, saved):
+        c, (state, c.frames, units) = cls(0), saved
+        ctypes.memmove(ctypes.addressof(c.state), state, len(state))
+        c.unit = [Unit.restored(u) for u in units]
+        for u in c.unit:
+            u.cable = c
+        return c
+
     def cut(self, i, wires=ALL):
         """Disconnect unit i from some of the cable's wires."""
         self.unit[i].dsp.plugged &= ~wires
+
+    def bank(self, volts):
+        for u in self.unit:
+            u.dsp.battery = volts
 
     def mend(self, i):
         self.unit[i].dsp.plugged = ALL
@@ -126,7 +144,7 @@ class Cable:
         """Run until f() is true. Returns the ms it took, or None after `limit`."""
         return self.unit[0].until(f, limit, step)
 
-    def parallel(self, system=1):
+    def parallel(self, system=1, battery=0x99C0):
         """Set up every unit as an installer would: 60 Hz, a lead-acid battery, HR 112, output on, AC First all day.
 
         HR 91 goes first, and into the DSP: a DSP that finds 60 Hz on its own sends back all of settings group 1 as it knows it, which can
@@ -136,7 +154,7 @@ class Cable:
         if self.until(lambda: all(u.dsp.r(0xAE03) & 8 for u in self.unit), 5000) is None:
             raise RuntimeError("HR 91 has not reached the DSPs")
         for u in self.unit:
-            for reg, v in ((0, 0x99C0), (112, system), (21, 0x201), (152, 0), (153, 23 | 59 << 8)):
+            for reg, v in ((0, battery), (112, system), (21, 0x201), (152, 0), (153, 23 | 59 << 8)):
                 u.set(reg, v)
 
     @property
@@ -155,17 +173,23 @@ class Cable:
                 and sorted(u.number for u in self.unit) == list(range(1, n + 1)) and all(u.count == n for u in self.unit))
 
 
-def on_grid():
-    """Two units, booted, joined and on grid."""
-    c = Cable()
+def on_grid(bms=0, limit=14000):
+    """Two units, booted, joined and on grid. bms: with that many EG4 batteries on the first, set to lithium brand 1, and none on the second."""
+    c = Cable(bms=bms)
     c.run(300)
-    c.parallel()
+    c.parallel(battery=0x82C0 | 1 << 10 if bms else 0x99C0)
     if c.until(lambda: c.joined, 10000) is None:
         raise RuntimeError("no parallel system after %d ms: %s" % (c.ms, [(u.role, u.number, u.count) for u in c.unit]))
-    if c.until(lambda: all(u.dsp.mode == "on grid" for u in c.unit), 14000) is None:
+    if c.until(lambda: all(u.dsp.mode == "on grid" for u in c.unit), limit) is None:
         raise RuntimeError("not on grid after %d ms: %s" % (c.ms, [u.dsp.mode for u in c.unit]))
     c.run(1000)
     return c
+
+
+def on_grid_shared():
+    """One bank for both units: two EG4 batteries, their CAN cable in the first, which becomes the master. The master takes about 25 s to go on
+    grid, 16 s longer than the slave; why isn't known. See Cable.bank for the voltage that both measure."""
+    return on_grid(2, 25000)
 
 
 def main(a):

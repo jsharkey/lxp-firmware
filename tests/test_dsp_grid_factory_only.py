@@ -280,6 +280,100 @@ def test_rsd_disabled_by_hr179_bit_14(k):
     assert k.until(lambda: k.dsp.mode != "on grid" or not k.dsp.bypass, 2500, 5) is None
     assert not k.read(4, 62)[0] & 1 << 6
 
+
+# The serial link between ARM and DSP, cut in one direction: to_dsp or to_arm.  Each side misses the other in its own way.
+def faults(k):
+    lo, hi = k.read(4, 60, 2)
+    return {i for i in range(32) if (hi << 16 | lo) >> i & 1}
+
+
+@scenario(L.off_grid)
+def test_link_to_dsp_lost_on_battery(k):
+    """The DSP stops the output within 0.6 s and reports E018.  About 9.5 s after the ARM is heard again it restarts by itself."""
+    d = k.dsp
+    k.to_dsp = False
+    t = k.until(lambda: is_off(k), 1000, 5)
+    assert t and 200 < t < 600, t
+    k.run(500)
+    assert d.mode == "fault" and faults(k) == {18} and k.read(4, 0) == [1], (d.mode, faults(k), k.read(4, 0))
+    k.to_dsp = True
+    k.run(5000)
+    assert is_off(k) and faults(k) == {18}, "back too soon"
+    t = k.until(lambda: d.mode == "off grid", 7000, 50)
+    k.run(500)
+    assert t and not is_off(k) and not faults(k), (t, d.mode, faults(k))
+
+
+@scenario()
+def test_link_to_dsp_lost_on_grid_keeps_the_relays_closed(k):
+    """The same loss on grid: E018 and state 0x11 (fault), but the grid still feeds the output.  It recovers in the same time."""
+    d = k.dsp
+    k.to_dsp = False
+    t = k.until(lambda: d.mode == 0x1111, 1000, 5)
+    assert t and 200 < t < 700, t
+    k.run(1000)
+    assert d.bypass and abs(d.reading()["output"] - 240) < 2 and faults(k) == {18} and k.read(4, 0) == [0x11], (d.mode, d.reading(), faults(k))
+    k.to_dsp = True
+    t = k.until(lambda: d.mode == "on grid", 12000, 50)
+    k.run(500)
+    assert t and t > 5000 and d.bypass and not faults(k), (t, d.mode, faults(k))
+
+
+@scenario(L.off_grid)
+def test_link_to_dsp_rides_through_150ms(k):
+    k.to_dsp = False
+    k.run(150)
+    k.to_dsp = True
+    assert k.until(lambda: k.dsp.mode != "off grid", 1000, 5) is None
+
+
+def garble(k, every):
+    """Flip a bit in every so many bytes the ARM sends."""
+    send, n = k.dsp.send, 0
+
+    def bad(data):
+        nonlocal n
+        out = []
+        for b in data:
+            n += 1
+            out.append(b ^ (n % every == 0))
+        send(out)
+    k.dsp.send = bad
+
+
+@scenario(L.off_grid)
+def test_garbled_frames_count_as_silence(k):
+    """One bad bit in every 43 bytes, so in every 71-byte frame: the CRC refuses them all and the output stops as if nothing came."""
+    garble(k, 43)
+    t = k.until(lambda: is_off(k), 1500, 5)
+    assert t and 200 < t < 700, t
+
+
+@scenario(L.off_grid)
+def test_some_garbled_frames_are_ridden_through(k):
+    """The control: a bad bit in every 200 bytes spoils about one frame in three."""
+    garble(k, 200)
+    assert k.until(lambda: k.dsp.mode != "off grid", 2500, 5) is None
+
+
+@scenario(L.off_grid)
+def test_link_to_arm_lost_on_battery(k):
+    """The ARM waits 5 s, serving its last values all the while, then reports E000 and stops the DSP.  Both recover about 4 s after the link."""
+    d = k.dsp
+    k.to_arm = False
+    k.run(4000)
+    assert d.mode == "off grid" and not faults(k), (d.mode, faults(k))
+    before, d.battery = k.read(4, 4), 50
+    k.run(300)
+    assert k.read(4, 4) == before and abs(before[0] - 520) <= 2, (before, k.read(4, 4))
+    t = k.until(lambda: is_off(k), 2000, 20)
+    assert t is not None and faults(k) == {0}, (t, faults(k))
+    k.to_arm = True
+    t = k.until(lambda: d.mode == "off grid", 8000, 50)
+    k.run(500)
+    assert t and not is_off(k) and not faults(k) and abs(k.read(4, 4)[0] - 500) <= 2, (t, d.mode, faults(k), k.read(4, 4))
+
+
 if __name__ == "__main__":
     rc = run_tests("12000XP on a simulated grid", os.path.basename(L.DSP_IMAGE), globals())
     for n, (s, _, _) in sorted(_results.items(), key=lambda x: -x[1][0]):

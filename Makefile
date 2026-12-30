@@ -334,6 +334,11 @@ test-dsp-grid:
 test-parallel:
 	python3 tests/test_parallel_factory_only.py
 
+# Two paralleled 12000XPs on one bank of two EG4 batteries, wired to the first (tools/parallel_link.py: on_grid_shared). The first run boots it,
+# about 90 s.
+test-shared-battery:
+	python3 tests/test_shared_battery_factory_only.py
+
 # The same pair against a real unit's Modbus answers. Needs the private captures in ../lxp-factory/dongle-packet-dumps (LXP_CAPTURES).
 test-dsp-capture:
 	python3 tests/test_dsp_capture_factory_only.py
@@ -356,4 +361,4 @@ test-bms-packs:
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-dsp-capture test-bms-link test-bms-packs coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

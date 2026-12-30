@@ -526,6 +526,17 @@ is that / 100), so a step is 300 W.
 | whole cable pulled | two masters, no fault ([Q135](31-factory-quirks.md)); back in, one of them is slave again within 1 s | ✔ |
 | HR 112 = 1 with no other unit | E008 after about 9 s | |
 
+**One battery bank, live:** `make test-shared-battery` puts two EG4 batteries with their own firmware on the first unit of such a pair, set to
+lithium brand 1 ([docs/86](86-live-battery-firmware.md)).  All emulated, factory code throughout:
+
+- The unit with the batteries became the master.  The slave shows the same SOC, voltage, permits (IR 95) and 560 Ah within seconds.  IR 96, the number
+  of batteries, stays 0 on it.
+- On battery, when the bank forbids discharging, both units stop, the slave 0.2 s after the master, and both restart by themselves.
+- Unplugging the second battery takes both units to 280 Ah.
+- **With CAN cut from the parallel cable the slave keeps the old SOC and permits**; E008 is the only sign.  With HR 110 bit 3 switched off on
+  the slave (the master follows), the slave's values freeze as well.
+- The master went on grid 16 s after the slave, 25 s after power-up.  Not explained; with lead-acid both take under 14 s.
+
 The outputs aren't tied together, so nothing here says how units share a load (§9 is still static).
 
 ## Open (hand-off)
