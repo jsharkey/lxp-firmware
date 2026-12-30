@@ -343,7 +343,7 @@ test-dsp-capture:
 test-bms-link:
 	python3 tests/test_bms_link_factory_only.py
 
-# Two of those batteries, joined by RS485: pack count, sums, and rapid shutdown from the button to both batteries. Needs the same.
+# BATTERIES (default 2) of those, joined by RS485: pack count, sums, and rapid shutdown from the button to every battery. Needs the same.
 test-bms-packs:
 	python3 tests/test_bms_packs_factory_only.py
 

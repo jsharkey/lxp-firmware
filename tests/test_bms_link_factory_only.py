@@ -4,7 +4,7 @@
     make test-bms-link
 
 The battery alone needs only its image (tools/bms_sim.py). The rest starts on grid with a lithium battery, each scenario in its own process
-on a copy of one booted set (tools/dsp_link.py: on_grid_bms), and also needs the two inverter images and Unicorn with the C28x core
+on a copy of one booted set (tools/rig.py), always with one battery, and also needs the two inverter images and Unicorn with the C28x core
 (tools/dsp_unicorn/README.md). Skips what is missing. About two minutes: a silent battery is noticed after 60 s.
 """
 import os
@@ -15,6 +15,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 from arm_sim_runner import Skip, run_tests                                              # noqa: E402
 import bms_sim as B                                                                     # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
+from rig import Rig                                                                     # noqa: E402
 
 CELLS = [3330 + i for i in range(16)]           # mV, 53.40 V together
 POLL_COUNTER = 0x2000DA26                       # the ARM's 100 ms passes since its last 0x405
@@ -29,7 +30,7 @@ def scenario(f):
             raise Skip(L.available() or B.available())
         if not _results:
             slow_first = sorted(_scenarios, key=lambda n: "unplugged" not in n)
-            _results.update(L.forked(L.prebooted(L.on_grid_bms), {n: _scenarios[n] for n in slow_first}))
+            _results.update(L.forked(Rig(batteries=1).on_grid(), {n: _scenarios[n] for n in slow_first}))
         _, _, err = _results[f.__name__]
         assert err is None, err
     test.__name__ = f.__name__

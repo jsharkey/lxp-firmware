@@ -137,7 +137,8 @@ work in two phases:
    Two such units also run in parallel on a simulated cable, from choosing a master to leaving the grid together:
    [`docs/52` §10](docs/52-parallel-operation.md).
    One unit with one or two EG4 batteries' own firmware, and rapid shutdown down to the batteries, are in
-   [`docs/86-live-battery-firmware.md`](docs/86-live-battery-firmware.md).
+   [`docs/86-live-battery-firmware.md`](docs/86-live-battery-firmware.md).  Choosing how many batteries, and the plan for inverters, firmware files
+   and models, is in [`docs/87-test-rigs.md`](docs/87-test-rigs.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log
