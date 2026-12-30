@@ -1,0 +1,55 @@
+# CCAA-xx0A -> CCAA-xx0B: 18 differences judged. Fields: docs/82.
+- at: 0x0B
+  cpu: dsp
+  area: battery
+  what: With a lithium battery (HR 0 battery type 2) the low battery warning voltage (HR 162) and the off-grid cut-off voltage (HR 100) no longer drop when
+    the load is high. For other battery types they still drop by 1.20 V from 20.0 % load and by 3.60 V from 50.0 % load.
+  before: Both thresholds dropped with load for every battery type.
+  who: 'Owners of a lithium battery whose end of discharge uses voltage: under heavy load the unit warns and cuts off at the set voltage, so earlier than
+    before.'
+  registers:
+  - HR 0
+  - HR 100
+  - HR 162
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 3f03df -> 3f03df, run on both images with set points 50.0 V and 46.0 V, battery types 1 and 2, load 19.9, 20.0, 49.9 and 50.0 %.
+- at: 0x0B
+  cpu: dsp
+  area: battery
+  what: 'Battery charging is cut back when temperature sensor 2 (IR 65) gets hot. From 56.0 C the limit falls steeply: a limit of 140.0 A is down to 100.0
+    A at about 58.6 C, 110.0 A at about 56.8 C. It is never set under 100.0 A by this.'
+  before: No such reduction.
+  who: Owners who charge with more than 100 A in a warm place. Not in test mode.
+  registers:
+  - IR 65
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: New 3f1d88 (called from 3f234c -> 3f240f, applied in 3f1d7a -> 3f1e1d and 3f1f8e -> 3f203e). Run with limits 140.0, 110.0 and 90.0 A from 56.0
+    to 70.0 C; the places that use the result were read only.
+- at: 0x0B
+  cpu: dsp
+  area: battery
+  what: After charging with more than 110.0 A for 90000 mains cycles without a break (25 minutes at 60 Hz, 30 at 50 Hz) the charge limit drops to 100.0
+    A and IR 535 b15 is set. The limit ends when charging stops or falls under 20.0 A.
+  before: No time limit on charging above 110.0 A.
+  who: Only the 6 kVA rating, which may charge with up to 140.0 A; the other ratings stop at 110.0 A anyway.
+  registers:
+  - IR 535 b15
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: New 3f1dc3 (called from 3f234c -> 3f240f). Run over the end of the count, at the 20.0 A release and at exactly 110.0 A, where the count starts
+    again. The 140.0 A ceiling is only set for a rating of 6000 W (3f1cd8, read).
+- at: 0x0B
+  cpu: dsp
+  area: other
+  what: The DSP reports its own version as 0x0B.
+  before: It reported 0x0A.
+  who: Anyone who reads the DSP version from the App.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '3ed0d0 in both, telemetry block 0: only the version byte and the moved CCAA text differ.'

@@ -1,0 +1,71 @@
+# eg40235_CCAA-xxxx14_260214 -> lux1423_CCAA-xxxx15_260519: 56 differences judged. Fields: docs/82.
+- at: 0x15
+  cpu: dsp
+  area: off-grid
+  what: When the grid is lost, the order to go off-grid is posted only if no other switching order is waiting or running, and in one uninterrupted step.
+    The running switch is finished first.
+  before: A single unit always wrote the loss order over the one in progress. If that one was already running, the order sequence got stuck and never finished;
+    a parallel master dropped the loss order but had already marked the grid as lost.
+  who: Someone whose grid fails at the very moment the unit is already switching between modes
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: '0x3ebc0c (old 0x3ebc29 with the helpers 0x3ea646 and 0x3ea658), called from the on-grid handlers 0x3f007f and 0x3f01f0 (old 0x3f0088 and 0x3f01fb).
+    Ran the posting routine with the fast routine 0x3e930f and the order steps 0x3ebc69 (old 0x3ebc72) for a single unit. Loss while an order runs: the
+    old version never completed in 1600 passes, the new one finished the order after 159 passes.'
+  open: The stuck case was run on these routines alone, not on a whole unit, so what the output does then is not known. The dropped loss order is asked
+    for again by the ordinary mode change (0x3ebab6, 0x3ec6fa), which was only read.
+- at: 0x15
+  cpu: dsp
+  area: grid
+  what: HR 0 bit 15 no longer switches off the waits before going on grid. Only the grid standard in HR 0 bits 0-4 (3 or 4) decides.
+  before: With HR 0 bit 15 set, which is the default, there was no wait, whatever the grid standard.
+  who: 'Units in grid standard 3 or 4: most of them now wait HR 23 or HR 24 seconds before they connect to the grid.'
+  registers:
+  - HR 0 b0-4
+  - HR 0 b15
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0x3f0872 (old 0x3f087f). Ran both with HR 0 = 0x8003 and a wait of 5 s: released at the first 20 ms pass before, now after 250 passes.'
+- at: 0x15
+  cpu: dsp
+  area: grid
+  what: 'The two waits before going on grid (HR 23, HR 24) are taken as full 16-bit values, so waits above 255 s work. Values above 1310 s do not work:
+    the timer overflows and the wait becomes much shorter (1311 gives 0.3 s, 1800 gives 489 s).'
+  before: One byte each, 0 to 255 s.
+  who: 'Owners and installers in grid standards 3 or 4. App and DSP must both be at 0x15: with App 0x14 this DSP starts, but reads the two waits wrongly.'
+  registers:
+  - HR 23
+  - HR 24
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 'Timer 0x3f0872 (old 0x3f087f). Ran it: 5 s takes 250 passes of 20 ms, 300 s 15000, 1311 s 14 and 1800 s 24464; 1310 s was still waiting after
+    27000 passes. The parser 0x3ee56d is unchanged, so only the meaning of the same four bytes moves. The settings frames that each App builds were run
+    into the parser and link task of each DSP, all 81 pairs. App 0x14 and 0x15 place the two values differently.'
+- at: 0x15
+  cpu: dsp
+  area: parallel
+  what: A unit set to single (HR 112 = 0) carries out its switching orders at once, without the sync line, even if it still remembers other units.
+  before: It skipped the sync line only when it counted fewer than two units.
+  who: Owners who have just changed a unit from parallel to single
+  registers:
+  - HR 112
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Fast routine 0x3e930f tests HR 112 besides the number of units, in two places.
+  open: How long a unit remembers others after the change wasn't checked.
+- at: 0x15
+  cpu: dsp
+  area: update
+  what: The DSP reports version 0x15.
+  before: '0x14'
+  who: Anyone who reads the firmware version
+  registers:
+  - HR 10 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Constant in telemetry frame 0, 0x3eeace (old 0x3eead7).

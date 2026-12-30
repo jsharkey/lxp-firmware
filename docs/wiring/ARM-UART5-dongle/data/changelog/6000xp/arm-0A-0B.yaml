@@ -1,0 +1,79 @@
+# lux0753_ccaa-xx0Axx_3 -> eg40042_ccaa-xx0Bxx_com_2: 55 differences judged. Fields: docs/82.
+- at: 0x0B
+  cpu: arm
+  area: battery
+  what: On a unit set to the 6000 W rating (HR 0 bits 5-7 = 6) the highest battery charge current is 125 A. The factory default for the discharge current
+    stays 140 A, but the screen and Modbus accept at most 125 A for it.
+  before: Both charge and discharge current went up to 140 A at that rating.
+  who: Owners and installers of a unit with the 6000 W rating. A stored charge current (HR 101) above 125 A is lowered to 125 A; a stored AC charge current
+    (HR 168) above 125 A falls back to its default of 30 A. All other ratings keep 110 A.
+  registers:
+  - HR 101
+  - HR 102
+  - HR 168
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Rating table 080112f6 (same address in both), defaults 08011512 (was 0801150a), start-up check 08011ab6 (was 08011a8a), limits 08010a34, write
+    path 0801cd54 (was 0801cd20). Run in an emulator: write limits of HR 101, 102 and 168 at two ratings in both versions, and settings of 0x0A with 140
+    A in each register started by 0x0B.'
+  open: The mismatch between the 140 A default and the 125 A write limit for discharge is repaired in the next build (0x0B build 6).
+- at: 0x0B
+  cpu: arm
+  area: off-grid
+  what: 'Off-grid operation without a battery (HR 110 bit 0) is switched on or off with the grid-protection choice: grid standard 1 turns it off, every
+    other choice turns it on.'
+  before: Loading defaults switched it on for every grid standard, and changing the grid standard did not touch it.
+  who: 'Installers who pick grid standard 1 or change HR 0: the setting is overwritten on a factory reset and when HR 0 is written.'
+  registers:
+  - HR 110 b0
+  - HR 0 b0-4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08011688 (was 08011680), called from the factory defaults 08011716, the settings check 080122ea and the write path 0801cd54. Run in an emulator:
+    HR 0 written with grid default 0, 1 and 2; bit 0 of HR 110 became 1, 0 and 1, before it was left alone.'
+  open: Which country grid standard 1 stands for isn't in this code.
+- at: 0x0B
+  cpu: arm
+  area: generator
+  what: The generator charge current (HR 198) can never be set above 110 A, whatever the power rating.
+  before: Its limit was the rating's charge current, so 140 A on a 6000 W unit.
+  who: Owners of a 6000 W unit who charge from a generator. A stored value above 110 A falls back to the default of 30 A at the first start. No change for
+    the other ratings.
+  registers:
+  - HR 198
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 'Screen 08006e80, start-up check 08011ab6 (was 08011a8a), write path 0801cd54 (was 0801cd20). Run in an emulator: write limits 1-140 before,
+    1-110 now; 140 A stored by 0x0A reads 30 A.'
+- at: 0x0B
+  cpu: arm
+  area: modbus
+  what: Some per-pack battery data (IR 5000 and up) are wrong in this version. The word with the pack's status flags (IR 5002) loses its high byte, which
+    holds the charge and discharge permits, and HR 5000 and up return the low byte of the cycle count instead of the state of charge.
+  before: IR 5002 held two bytes, IR 5004 was right, and HR 5000 and up gave the state of charge of two packs per register.
+  who: Modbus clients that read per-pack data, with a CAN battery that sends the extended 0x400-type frames. The inverter's own control uses none of these.
+  registers:
+  - IR 5002
+  - IR 5004
+  - HR 5000-5015
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Frame parser 080324a8 (same address in both), register read 08032bc4 (was 08032bb8), Modbus read 0801c8f2 (was 0801c8be). Ran the parser and
+    both reads in an emulator with numbered test bytes for 7 frame types.
+  open: IR 5004 can also be wrong for a moment, between two frames of one cycle. Fixed again in 0x0D.
+- at: 0x0B
+  cpu: arm
+  area: update
+  what: The App reports version 0x0B, on the screen and in HR 9.
+  before: 0x0A.
+  who: Anyone who checks the firmware version.
+  registers:
+  - HR 9 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Version constant in 0801b4f4 (was 0801b4c0) and in the version page 0800afc0. Run in an emulator: HR 9 reads 0x0A00 and 0x0B00.'

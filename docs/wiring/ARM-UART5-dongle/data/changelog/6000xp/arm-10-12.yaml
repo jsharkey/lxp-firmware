@@ -1,0 +1,368 @@
+# lux1181_ccaa-xx10xx_250322 -> lux1311_ccaa-xx12xx_comm_250806: 157 differences judged. Fields: docs/82.
+- at: 0x12
+  cpu: arm
+  area: grid
+  what: 'The grid input power limit HR 176 counts in 0.1 kW, can be set on the screen, is no longer cut in parallel, and takes effect for the first time
+    (with DSP 0x12). After the update it starts at its default: 8.0 kW, 9.0 at the 6000 W rating, 9.5 at 6500 W. On rating codes 1, 6 (6000 W) and 7 (6500
+    W) HR 176 and the generator limit HR 177 (default 7370 W) go back to the default at every restart.'
+  before: HR 176 was in watts, up to 8000 or 9000, was only stored, and both limits stayed over a restart.
+  who: 'Modbus clients: the same number now means 100 times more. Owners who limit the grid input or the generator: check both after each restart, or update
+    to App 0x14, which keeps them.'
+  registers:
+  - HR 176
+  - HR 177
+  - HR 112
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '08012f6a -> 0801490e, 08015736, 080157ec, 08036524. Run: both images restarted on their saved settings at rating codes 4 and 6; 0x12 started
+    on settings saved by 0x10. The parallel part was read only. Updates from 0x0D and 0x10 with set values and several restarts were run on an emulated
+    settings memory: 5000 W and 9000 W both became 8.0 kW at rating code 4, HR 177 was kept.'
+- at: 0x12
+  cpu: arm
+  area: update
+  what: App and DSP now use settings format number 8, with new blocks for the extended settings, limits, ratings and battery health. The App also waits
+    for battery values from the DSP before it sends part of the settings.
+  before: Format number 5 and fewer blocks.
+  who: Anyone who updates only the App. With DSP 0x11 the unit runs, but the DSP works as with a lead-acid battery whatever type is set. With DSP 0x0A to
+    0x0E it runs and takes the type, but doesn't share settings in parallel. With DSP 0x14 or 0x15 it stays in standby. App 0x12 belongs with DSP 0x12.
+  registers:
+  - HR 0 b8-9
+  - IR 90 b9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801f092-0801fec4, 0803a804 -> 08020a50, 08021768; new 0801f010, 0801f148, 0801fe36. The settings frames that each App builds were run into
+    the parser and link task of each DSP, all 81 pairs.
+- at: 0x12
+  cpu: arm
+  area: grid
+  what: 'Grid standard 8 has its own grid limits: 195.5-253.0 V, second level 34.5-264.5 V, frequency 49.80-50.20 Hz and 47.50-51.50 Hz, reconnect at 195.5-253.0
+    V and 49.90-50.10 Hz.'
+  before: Grid standard 8 got the general values (195.5-253.0 V, second level 115.0 V, 47.00-52.00 Hz).
+  who: 'Installers who choose grid standard 8: the unit leaves the grid at much smaller frequency errors.'
+  registers:
+  - HR 0 b0-4
+  - HR 25-53
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08013468 -> 08014f56. Run: region code 8 written on both images.'
+  open: The trip times are raw numbers 75/100, 10/10 and 0/8 for voltage and 5 for frequency; the unit of time was not shown.
+- at: 0x12
+  cpu: arm
+  area: battery
+  what: 'A lithium battery without data link can be used: 15 cells (brand code 30) or 16 cells (31), 1-10 strings in parallel (HR 133, with screen pages).
+    The first SOC comes from the voltage (16 cells: 47.0 V is 0 %, 53.4 V is 100 %; 15 cells: 44.1 and 50.1 V), then the current is counted and SOC is set
+    right near 46 V and 57 V.'
+  before: Such a battery showed 0 % and was not allowed to charge; it had to be set as lead-acid.
+  who: Owners with a battery that cannot talk to the inverter.
+  registers:
+  - HR 0 b8-14
+  - HR 133
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'SOC 08018dbc and 08017024 -> 08018ef6, battery values 08018b1c -> 0801b390, 080157ec, 08036524. Run: SOC and battery routines at fixed voltages
+    on both images.'
+  open: The estimate was not checked against a real battery.
+- at: 0x12
+  cpu: arm
+  area: battery
+  what: After a factory reset the lithium brand in HR 0 is 6.
+  before: It was 2.
+  who: 'Installers: after a factory reset set the battery brand again, it differs from the old default.'
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08013092 -> 08014aac. Run: HR 0 after a factory reset is 0x8A80 on 0x10 and 0x9A80 on 0x12.'
+- at: 0x12
+  cpu: arm
+  area: modbus
+  what: HR 228 (charge limit by voltage) stores the whole value.
+  before: A write was accepted, but only the low 8 bits were kept, so a voltage limit could not work.
+  who: Owners and Modbus clients who set HR 228. After a factory reset, new values of HR 227, 228, 176 and 177 are lost at the next restart until any older
+    setting, such as HR 105, has been changed once.
+  registers:
+  - HR 228
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08033e8c -> 08036524, settings place moved in 08014d28. Run: writes read back on both images. Several restarts were run on an emulated settings
+    memory, with and without a write to HR 105.'
+- at: 0x12
+  cpu: arm
+  area: pv
+  what: 'New settings HR 201 (40.0-59.5 V, default 59.5) and HR 75 (1-101 %, default 101), on the screen as PvChgFr: in the AC First time windows PV charges
+    the battery only up to this level.'
+  before: There was no such level.
+  who: Users of the AC First time windows. It needs DSP 0x12, which holds charging to about 50 W above the level; an older DSP doesn't look at it. With
+    the defaults PV charges as before.
+  registers:
+  - HR 201
+  - HR 75
+  - IR 94 b4
+  - IR 589 b0
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '080185f0 -> 0801ad48, 080157ec, 08036524. Run: limits and defaults. The request to the DSP was read only. 0801ad48 sets the flag below the
+    level and in every state outside the windows; DSP 0x12 3f278d uses it (run there).'
+- at: 0x12
+  cpu: arm
+  area: generator
+  what: The generator start contact stays closed for 2 more minutes after the request ends, and the generator counts as ready only 2 minutes after its start.
+    Then a pause of HR 237 (0.1 min steps) follows, which a new request ends. A manual start (HR 226 b15) ends by itself after 20 minutes. In parallel,
+    the request of the other unit counts too.
+  before: The contact simply followed the request, without these times.
+  who: Owners with a generator on the start contact. With DSP 0x12 the unit doesn't take load or charge from the generator during warm-up, cool-down and
+    pause and may run from the battery meanwhile; an older DSP doesn't know this request.
+  registers:
+  - HR 226 b15
+  - HR 237
+  - IR 14 b10
+  - IR 583
+  - IR 584 b7-8
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: '08010390 -> 08011b18, new 0801190c, shared flags 080277da. Run: contact routine at 20 ms steps: 120 s, 120 s, 60 s with HR 237 = 10, manual
+    start off after 1200 s. Parallel units were read only. 0801190c sets the request flag while the 2 minute times or the pause run; DSP 0x12 3ef6a8 then
+    ignores the generator when it decides about off-grid. Read in both images.'
+- at: 0x12
+  cpu: arm
+  area: generator
+  what: Two time windows limit when a low battery may start the generator (HR 256-259, new screen pages). The default is the whole day.
+  before: A low battery could ask for the generator at any hour.
+  who: Owners who want no generator noise at night. A battery far too low (2 V under HR 100 or 5 % under HR 125) or a charge request of the battery still
+    starts it.
+  registers:
+  - HR 256-259
+  - IR 583 b3
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 'Window check new 0801a24c, request 08017f10 -> 0801a918 and 0801a46c, limits 08036524. Run: only the limits of HR 256-259.'
+- at: 0x12
+  cpu: arm
+  area: battery
+  what: Writing minutes to HR 234 starts a quick charge from the grid at once. IR 210 shows the seconds left, in steps of 60. In parallel, units share it.
+  before: There was no quick charge.
+  who: Modbus clients and app users.
+  registers:
+  - HR 234
+  - IR 210
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Countdown 0801a3e8, charge request 0801a6e0, registers 08036524 and 08035088. Run: HR 234 = 3 written and followed for 2 minutes; 0x10 refuses
+    the write.'
+  open: It uses the grid; what limits its current was not traced.
+- at: 0x12
+  cpu: arm
+  area: battery
+  what: The charge voltages HR 99, 144 and 149 can be set down to 48.0 V.
+  before: The lowest value was 50.0 V.
+  who: Owners of 15-cell lithium batteries.
+  registers:
+  - HR 99
+  - HR 144
+  - HR 149
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08013be4 -> 080157ec, 08007304, 08036524. Run: 479 and 480 written on both images.'
+- at: 0x12
+  cpu: arm
+  area: battery
+  what: 'The margins by which a low battery must recover can be set: HR 253 (2-100 %, default 10) and HR 254 (1.0-25.0 V, default 3.0 V). HR 606 bit 0 lets
+    the unit beep at the battery-low warning; the screen has pages for it.'
+  before: These settings did not exist and there was no beep for this warning.
+  who: Owners off grid with a small battery. The margins need DSP 0x12; DSP 0x11 and older keep their fixed ones.
+  registers:
+  - HR 253
+  - HR 254
+  - HR 606
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '080157ec, 08036524, buzzer 0800f5b6 -> 08010818. Run: limits and defaults. The beep was read only.'
+- at: 0x12
+  cpu: arm
+  area: battery
+  what: The system charge limit (HR 228 voltage, HR 227 SOC) also stops charging of a lithium battery without data link. After a stop, charging waits 10
+    minutes.
+  before: Lithium batteries without data link were not supported. Lead-acid was and still is always allowed to charge.
+  who: Owners who set a charge limit on such a battery; on lead-acid the limit has no effect here.
+  registers:
+  - HR 227
+  - HR 228
+  - IR 95
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08018b1c -> 0801b390, 08018aa0 -> 0801b2e0. Run: HR 227 below the present SOC with lead-acid on both images: IR 95 stays 3. The 10 minutes
+    were read only.'
+- at: 0x12
+  cpu: arm
+  area: battery
+  what: Changing the battery type or brand now also clears the battery warning W004.
+  before: Only the battery fault was cleared, so W004 could stay after a change from lithium to lead-acid.
+  who: Installers who change the battery type on a unit that shows W004.
+  registers:
+  - HR 0 b8-14
+  - IR 62 b4
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 08018b1c in 0x10 clears bit 0 of the battery flags, 0801b390 in 0x12 clears bits 0 and 4. Read in both images.
+- at: 0x12
+  cpu: arm
+  area: battery
+  what: Decisions that use battery voltage (generator, AC charge, smart load, AC couple, charge limit) wait until the DSP has sent real values.
+  before: They could act on zeros in the first seconds, for example as if the battery were empty.
+  who: 'Owners, right after a start: fewer false starts of generator or grid charging.'
+  registers:
+  - HR 100
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '0801ae40, 0801afd4, 0801b2e0, 0801a46c-0801ad48; the flag is set by the DSP frame with the battery voltage in 0801fec4. Run: only the limit
+    routine without that frame.'
+  open: A false start in the older version was not reproduced.
+- at: 0x12
+  cpu: arm
+  area: other
+  what: 'The fans follow power and heat sink temperature: the speed rises between about 65 and 74 degrees C and is full at 84 degrees C, with slower steps.
+    The third fan also follows the generator. HR 178 no longer sets a slope, but still caps the speed (70 % at the default) below 84 degrees C.'
+  before: Full speed came at 76 degrees C and HR 178 could set the slope.
+  who: 'Everybody near the unit: a different fan sound, and a warmer heat sink at part load.'
+  registers:
+  - HR 178
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: '0800f7d4 -> 08010abc. Run: fan routine for 3 loads, 8 temperatures and 3 values of HR 178 on both images.'
+  open: Real speeds were not measured.
+- at: 0x12
+  cpu: arm
+  area: modbus
+  what: Smart load power (IR 232) and AC-couple energy of today and in total (IR 233-235) are measured separately, with off-grid output and grid side load
+    in IR 211 and 212. IR 77 shows smart load active (b3) and enabled (b4). The load page uses the new values.
+  before: Smart load and AC couple were not metered on their own.
+  who: Owners with smart load or AC-coupled solar, and Modbus clients.
+  registers:
+  - IR 211
+  - IR 212
+  - IR 232-235
+  - IR 153
+  - IR 170
+  - IR 77 b3-5
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 08010618 -> 08011dd8, 08013674, 0801be1c, 0801c158, 08033444, 08035088.
+- at: 0x12
+  cpu: arm
+  area: modbus
+  what: IR 5 carries the battery state of health in its high byte. IR 71-75 and 583-589 are new.
+  before: IR 5 held only SOC and its high byte was 0.
+  who: Modbus clients that read IR 5 as a plain percentage now see a number far over 100.
+  registers:
+  - IR 5
+  - IR 71-75
+  - IR 583-589
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 08032c04 -> 08035088, 0801b390.
+- at: 0x12
+  cpu: arm
+  area: grid
+  what: HR 46-53 (second and third frequency trip level and their times) can be read and written, 45.01-59.99 Hz low and 50.01-64.99 Hz high.
+  before: These registers gave an error.
+  who: 'Nobody in practice: the App stores and sends these values, but no DSP version uses them.'
+  registers:
+  - HR 46-53
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Reads 0803468c, writes 08036524. Run: limits scanned on both images. Searched in all DSP versions up to 0x15.'
+- at: 0x12
+  cpu: arm
+  area: grid
+  what: Switching the external grid CT on or off (HR 226 bit 2) also sets the CT power offset HR 119 to 0 or to its default 20 W.
+  before: HR 119 stayed as it was.
+  who: Modbus clients that change HR 226 after tuning HR 119.
+  registers:
+  - HR 226 b2
+  - HR 119
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08033e8c -> 08036524, 0801f148. Run: HR 119 = 7, then HR 226 bit 2 set and cleared: 0, then 20; 0x10 keeps 7.'
+- at: 0x12
+  cpu: arm
+  area: battery
+  what: For battery brand 19 the charge-allowed flag is no longer derived from one general CAN bit.
+  before: All CAN brands used that bit.
+  who: Owners of a brand 19 battery.
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 080203a8 -> 08023fc0.
+- at: 0x12
+  cpu: arm
+  area: update
+  what: After an update the App first saves the settings (it waits up to 5 s) and then restarts. A failed update is shown in IR 584 b10 and ended by a time
+    limit.
+  before: It restarted without waiting for the settings, and a failed update had no flag.
+  who: Anyone who updates the unit.
+  registers:
+  - IR 584 b10
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08018fbe-0801916c -> 0801b9ce-0801bb78, 08022550. No update was run.
+- at: 0x12
+  cpu: arm
+  area: screen
+  what: The settings menu on the screen has the new pages. The page for split-phase output is gone; that setting (HR 1 b3) is now only reachable by Modbus.
+  before: The SPLIT page was setting 33.
+  who: Installers who set split phase at the unit.
+  registers:
+  - HR 1 b3
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 080070e8 -> 08007304, 0800bf18 -> 0800cdf8; display drivers 0800fbe0-08010150.
+  open: Code for a second kind of display is in the image, but a fixed flag keeps it out of use.
+- at: 0x12
+  cpu: arm
+  area: modbus
+  what: Input registers 154-169 are answered from two stored lists that a factory reset clears.
+  before: The addresses read as 0.
+  who: Modbus clients that read whole blocks see no difference yet.
+  registers:
+  - IR 154-169
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: '08033a28 -> 0803604c. Run: block read of IR 150-173 on both images.'
+  open: Nothing that fills the lists was found, so they probably read 0.
+- at: 0x12
+  cpu: arm
+  area: modbus
+  what: The App reports version 0x12 on the screen and in HR 9.
+  before: 0x10.
+  who: Everybody who checks the version.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800cdf8, 0803468c. Run: HR 9 reads 0x1200.'

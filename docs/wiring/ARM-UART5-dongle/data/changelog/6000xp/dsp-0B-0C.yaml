@@ -1,0 +1,55 @@
+# CCAA-xx0B -> CCAA-xx0C: 17 differences judged. Fields: docs/82.
+- at: 0x0C
+  cpu: dsp
+  area: battery
+  what: For batteries that are not lithium, the lowering of the warning voltage (HR 162) and the cut-off voltage (HR 100) now follows the power that the
+    battery itself delivers, as a share of rated power. While the battery charges there is no lowering.
+  before: 'It followed the total output load, also when the grid or PV carried that load. The steps are unchanged: 1.20 V from 20.0 %, 3.60 V from 50.0
+    %.'
+  who: 'Owners of a lead-acid battery with a high load that is fed by PV or grid: warning and cut-off come at the set voltage instead of a lower one.'
+  registers:
+  - HR 100
+  - HR 162
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '3f11f5 -> 3f1209 run on both images, rating 6000 W: 3000 W load without battery power counts as 50.0 % -> 0 %; 3000 W from the battery without
+    load as 0 % -> 50.0 %; charging 0 %. 3f03df run on both: same voltage steps, lithium still exempt.'
+- at: 0x0C
+  cpu: dsp
+  area: battery
+  what: The two charge limits that came with 0x0B (hot sensor 2, and 25 or 30 minutes above 110.0 A) apply only to hardware variants 0 and 1.
+  before: They applied to every unit.
+  who: 'Owners of a unit with variant 2 or more: it may keep charging above 100 A for longer and when warmer.'
+  registers:
+  - IR 65
+  - IR 535 b15
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 3f1d88 -> 3f1daf and 3f1dc3 -> 3f1def. Run on 0x0C with variant 1 (limits work) and 2 (limit stays 140.0 A at 70.0 C, no time limit).
+- at: 0x0C
+  cpu: dsp
+  area: other
+  what: For board codes 7 to 9 the hardware variant is now the input pin plus 1, so 1 or 2.
+  before: The board code was added as well, which gave a variant of 8 to 11 on those boards.
+  who: 'Owners of units with such a board whose pin reads 0: parts that need variant 2 or more (bus half balancer and checks, neutral bond relay) are off.
+    The variant is the low four bits of IR 22; the App also unlocks screen settings 26-29, 31 and 32 with it, so these may disappear.'
+  registers:
+  - IR 22
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 3f0af2 -> 3f0afa, run on both images with board codes 0, 6, 7, 8, 9 and 10 and both pin levels. The effect on the screen settings is from earlier
+    App notes, not run.
+  open: Which production boards have codes 7 to 9 is not known from the firmware.
+- at: 0x0C
+  cpu: dsp
+  area: other
+  what: The DSP reports its own version as 0x0C.
+  before: It reported 0x0B.
+  who: Anyone who reads the DSP version from the App.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '3ed0d0 in both: only the version byte and the moved text address differ.'

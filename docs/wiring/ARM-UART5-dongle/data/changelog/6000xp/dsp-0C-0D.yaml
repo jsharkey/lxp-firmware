@@ -1,0 +1,254 @@
+# CCAA-xx0C -> lux0780_CCAA-xxxx0D_dsp_240204: 132 differences judged. Fields: docs/82.
+- at: 0x0D
+  cpu: dsp
+  area: off-grid
+  what: 'The neutral bond relay inside the unit (HR 226 b4) no longer closes off-grid: DSP 0x0D never switches its output on. It only works out whether
+    the bond is wanted and shows that in the status bits IR 532 b6 and b7, so the bond can look active when it isn''t.'
+  before: A unit with hardware variant 2 or more closed the relay itself when its off-grid output closed, and opened it when a grid, generator or output
+    relay closed or the output opened.
+  who: 'Safety: owners who rely on HR 226 b4 for the connection of neutral and earth off-grid. With this version don''t count on it; without the bond a
+    residual-current device may not trip. DSP 0x0E and newer close the relay again: update to it with the App that belongs to it, and have the bond measured
+    by an electrician.'
+  registers:
+  - HR 226 b4
+  - IR 532 b6
+  - IR 532 b7
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0x0C 3f38bc run: sets GPIO 12. 0x0D 3f38bc -> 3f3bca run: only a status bit. New group decision 3eb441 run over 24 combinations. That nothing
+    else drives GPIO 12 was read: in 0x0D only a clear at start (3f30c1). The relay routines were run for DSP 0x0C, 0x0D, 0x0E and 0x12 with HR 226 b4 on
+    and off, on grid and off-grid: 0x0C, 0x0E and 0x12 close the output off-grid, 0x0D writes nothing in any case. A search of the whole 0x0D image finds
+    the output only being cleared at start (static).'
+  open: Only one build of 0x0D was at hand. An output driven through a computed address would escape the search. Not tried on a unit.
+- at: 0x0D
+  cpu: dsp
+  area: off-grid
+  what: 'In standby (HR 21 b9 = 0) the output is no longer dead when grid or generator is there: the unit closes the bypass and feeds the output straight
+    from it. Only switching off the off-grid output (HR 21 b0) keeps it dead. The App can also forbid bypass, in test mode, during an update or by HR 18.'
+  before: Setting the unit to standby opened the bypass, so the output went dead.
+  who: 'Safety: everyone who sets the unit to standby to work on the output or its loads. Standby doesn''t make the output dead. Switch off the breakers
+    and measure. Users who want supply during standby get it.'
+  registers:
+  - HR 21 b9
+  - HR 21 b0
+  - IR 94 b0
+  - IR 94 b2
+  - IR 90 b10
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '3eee40 -> 3ef007, run on both images with each condition changed alone. The bypass decision was run on 0x0C and 0x0D with the run bit of the
+    App off and off-grid output on: refused on 0x0C, allowed on 0x0D; with off-grid output off both refuse. That HR 21 b9 sets the run bit was read in App
+    0x0B and 0x0C. The flag that forbids bypass is sent from App 0x0C on.'
+- at: 0x0D
+  cpu: dsp
+  area: generator
+  what: 'New function Generator Boost (HR 179 b8): on a generator the battery covers the load above the limit in HR 177 (divided between parallel units,
+    less a small margin). If the battery may not discharge, only its charging is cut back.'
+  before: With the generator as source the battery gave no power to the load.
+  who: 'Owners with a generator who switch the function on: loads larger than the generator can be fed. It needs App 0x0C or newer, which sends the setting.'
+  registers:
+  - HR 177
+  - HR 179 b8
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '3eed0c -> 3eeecd (state), 3f1f18 -> 3f19e6 (output), 3f222e -> 3f1d55 (battery). Run on 0x0D, limit 5000 W: with 7000 W load the output target
+    is 2000 W from the first cycle; below 5000 W the battery is charged with the rest; both 0 with the switch off. The three parts were run one by one,
+    not as a whole.'
+- at: 0x0D
+  cpu: dsp
+  area: generator
+  what: A usable generator now always keeps the unit out of battery-only off-grid operation.
+  before: That was so only while charging from the generator was wanted (IR 14 b14) or the on-grid end of discharge was reached (IR 14 b15); otherwise the
+    unit could stay on battery with the generator running.
+  who: 'Owners with a generator: the load moves to a running generator also when the battery needs no charge.'
+  registers:
+  - IR 14 b14
+  - IR 14 b15
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '3eec8d -> 3eee5b, run on both images: generator without a charge request gives battery-only allowed before, not allowed now; with IR 14 b14
+    or b15 set and on the grid no change.'
+- at: 0x0D
+  cpu: dsp
+  area: grid
+  what: With HR 110 b15 on, the unit no longer goes to grid operation with battery just because the battery may not be discharged (IR 14 b11 clear, or the
+    lockout flag IR 91 b15 not cleared).
+  before: A battery that may not be discharged led to that state whatever HR 110 b15 was; the setting only mattered for the on-grid end of discharge.
+  who: 'Owners who use HR 110 b15 with an empty battery on grid: the unit stays in bypass unless grid charging or another reason asks for the converter.'
+  registers:
+  - HR 110 b15
+  - IR 14 b11
+  - IR 91 b15
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: 3eed0c -> 3eeecd, run on both images with HR 110 b15 off and on.
+  open: That the unit then stays in bypass follows from the conditions; the whole state change was not run.
+- at: 0x0D
+  cpu: dsp
+  area: battery
+  what: On grid the battery power now jumps almost at once towards more discharge or less charge (up to about 1.8 kW per mains cycle). Towards more charge
+    it grows slowly, by about 7 W per cycle.
+  before: About 37 W per mains cycle in both directions. While charging from AC the average speed is the same in both versions (about 7 W per cycle).
+  who: 'Owners on grid who let the battery cover the load: it should follow load steps nearly at once (expected, not measured). Charging from PV surplus
+    rises more slowly.'
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: '3f230b -> 3f1e86, run on both images. On the high-voltage side: 0.10 A per cycle -> 5.00 A towards discharge and 0.02 A towards charge; from
+    AC 0.10 A per 5 cycles -> 0.04 A per 2. Watts worked out for about 370 V.'
+  open: The current scale of 0.01 A comes from matching with a later version.
+- at: 0x0D
+  cpu: dsp
+  area: battery
+  what: 'The charge current limit of the battery converter follows its target much faster: a full build-up takes about 6 seconds, and a cut-back is done
+    within about 0.3 seconds.'
+  before: About 80 seconds for a full build-up, and just as slow downwards.
+  who: 'Owners who charge the battery: charging comes up sooner and is cut back at once when power is missing.'
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: '3f2116 -> 3f1c3d, run on both images. On the high-voltage side of the converter: 0.02 A per 5 mains cycles up and down -> 0.10 A up and 2.00
+    A down per 2 cycles. Seconds worked out for 60 Hz and 16 A on that side.'
+  open: The current scale of 0.01 A comes from matching with a later version.
+- at: 0x0D
+  cpu: dsp
+  area: parallel
+  what: When two or more running units feed the same phase off-grid and a leg carries more than 0.5 A, each unit lets its voltage sag a little with its
+    current, by up to 0.375 V per ampere.
+  before: No such sag.
+  who: 'Owners with several units on one phase: load should be shared more evenly, and the output voltage is slightly lower under load.'
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 'New 3ed384, called from 3eeaec -> 3edada. Run on 0x0D: starts above 0.50 A with two units, builds up in 24 steps and goes back the same way.
+    Its use in the fast loop 3e95ed -> 3e95fc was only read.'
+  open: 0.375 V per A follows from 0.1 V and 0.1 A sample units; the current unit is of medium certainty.
+- at: 0x0D
+  cpu: dsp
+  area: generator
+  what: On a generator the current regulator is the same as on the grid. It also takes the voltage of the inverter side as its base, for grid and generator.
+  before: On a generator three extra filters worked against distortion of the current near the 3rd, 5th and 7th harmonic of 50 Hz, and the base was the
+    measured grid or generator voltage.
+  who: 'Owners who charge from a generator: the current shape, and with it the behaviour with a poor generator, can differ.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Fast loop 3e95ed (0C) to 3e95fc (0D). Filter frequencies of about 145, 242 and 346 Hz calculated from the filter constants at 19200 samples
+    per second.
+  open: Whether distortion gets better or worse was not measured.
+- at: 0x0D
+  cpu: dsp
+  area: grid
+  what: While running on AC the current of leg 2 now has its own regulator with its own measured voltage and current.
+  before: Leg 2 simply got the mirror image of leg 1. 0x0D still does that in test modes.
+  who: 'Owners with unequal leg voltages or loads on grid: each leg should hold its own current better (expected from the change, not measured).'
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: Fast loop 3e95ed (0C) to 3e95fc (0D); its start values in 3f445a and 3f447f.
+- at: 0x0D
+  cpu: dsp
+  area: grid
+  what: On a 50 Hz system the inverter no longer follows an AC source (or a parallel master) that runs slower than about 45.2 Hz.
+  before: It followed down to about 37 Hz. The upper limit (55.5 Hz) and a 60 Hz system (53.5 to 65.6 Hz) are unchanged.
+  who: 'Owners on 50 Hz with a weak generator: the unit does not lock to it while it runs that slow. With a normal source nothing changes.'
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '3f34ab -> 3f37be with 3f350c -> 3f381f, run on both images with sources from 41 to 55 Hz (50 Hz) and 54 to 65 Hz (60 Hz): only sources under
+    45.2 Hz, or up to 47 Hz while a large phase error is worked off, differ.'
+- at: 0x0D
+  cpu: dsp
+  area: modbus
+  what: The AC input power is now worked out for each leg. The DSP sends the averaged power of leg 1 and leg 2 to the App as two new 32-bit values in 0.1
+    W (telemetry blocks 1 and 2, offset 0x15 to 0x18).
+  before: Only one total was worked out; those places in the blocks were not filled.
+  who: 'Clients: App 0x0C and newer read the two values, App 0x0D and newer show them in IR 555 and 556. Parallel units that share an external CT get half
+    of their share on each leg.'
+  registers:
+  - IR 555
+  - IR 556
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '3f10c6 -> 3f12ab (powers) and 3ed0d0 -> 3ee3cd (telemetry) read. 3f1209 -> 3f1419 run on both images: 0x0D gives two leg means and their sum,
+    both versions give 0 in standby.'
+- at: 0x0D
+  cpu: dsp
+  area: grid
+  what: When the zero crossings of the grid or generator stay away, the flags for it (IR 93 b3 and b4) come up again and again for about 1.1 ms instead
+    of staying on.
+  before: The flag stayed set until zero crossings came back.
+  who: Clients that watch IR 93. The flags also count for "AC not usable", so with a dead source other checks (voltage, frequency) must keep that state.
+  registers:
+  - IR 93 b3
+  - IR 93 b4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '3e9193 -> 3e9197 (grid) run on both images: old flag stays on, new flag is on for one of about every 19 timer overflows of 1.09 ms. 3e922e
+    -> 3e9239 (generator) was only read.'
+  open: Whether the source choice (3eedf0) can flicker because of it was not run.
+- at: 0x0D
+  cpu: dsp
+  area: parallel
+  what: In three-phase groups where each unit feeds two legs 120 degrees apart, the count of units per phase now includes the unit that feeds a phase with
+    its second leg.
+  before: Each unit was counted only on the phase of its first leg.
+  who: 'Owners of such groups: the shared external CT power is divided by the right number of units.'
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 3eb222 (0C) to 3eb22d (0D); the counts are used in 3f12ab.
+  open: The effect on a real group was not run.
+- at: 0x0D
+  cpu: dsp
+  area: parallel
+  what: 'The angle between legs or units in three-phase use is now closer to 120 degrees: 120.0 degrees at 50 Hz and 120.4 at 60 Hz. With two legs 120 degrees
+    apart the time offset used for locking to the AC source also changed sign, from plus to minus 1.07 ms.'
+  before: 119.1 degrees at 50 Hz and 119.3 at 60 Hz because of rounding.
+  who: Owners of three-phase groups; hardly visible.
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: '3f39d8 -> 3f3cef and 3f3a59 -> 3f3d83. The angles were run on both images: 127 -> 128 of 384 samples, 106 -> 107 of 320. The changed offset
+    was only read.'
+  open: What the changed sign of the time offset corrects.
+- at: 0x0D
+  cpu: dsp
+  area: parallel
+  what: With the 6 kVA rating in a three-phase group with legs 120 degrees apart, a gain of the off-grid voltage regulator is 6 (raw).
+  before: It was 4 in every arrangement.
+  who: 'Owners of such a group: the output voltage reacts differently to load steps.'
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 3f1cff -> 3f17be, run on both images with ratings 6000 and 5000 W and four group settings.
+  open: The gain has no unit; the effect was not run.
+- at: 0x0D
+  cpu: dsp
+  area: parallel
+  what: The master sends a new order 17 to the group while a slave reports a certain status bit. The slaves on 0x0D do nothing with it, so no effect is
+    known.
+  before: The order did not exist.
+  who: Nobody that we can name.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: New 3ec9e3, used in 3eb7bb -> 3eb89a and 3eb874 -> 3eb959. The order handlers 3eba09 and 3f2087 have no case for 17.
+  open: The meaning of the slave status bit and of the order.
+- at: 0x0D
+  cpu: dsp
+  area: other
+  what: The DSP reports its own version as 0x0D.
+  before: It reported 0x0C.
+  who: Anyone who reads the DSP version from the App.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 3ed0d0 (0C) to 3ee3cd (0D).

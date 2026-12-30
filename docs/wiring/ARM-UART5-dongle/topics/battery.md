@@ -4,7 +4,7 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP IR 5, 10-11; 6000XP IR 4-5, 11; XR 60 IR 107.
+⚠️ **Different on some firmware** ([by firmware](../generated/by-firmware.md)): 12000XP IR 5, 10-11; 6000XP IR 4-5, 10-11; XR 60 IR 107.
 
 <!-- End of the generated part. -->
 

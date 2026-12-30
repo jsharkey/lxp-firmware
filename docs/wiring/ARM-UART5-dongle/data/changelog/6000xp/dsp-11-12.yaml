@@ -1,0 +1,304 @@
+# lux1182_CCAA-xxxx11_250323 -> lux1312_CCAA-xxxx12_dsp_251010_3: 165 differences judged. Fields: docs/82.
+- at: 0x12
+  cpu: dsp
+  area: update
+  what: The DSP waits for one more group of settings (number 9) before it reports itself ready. App 0x12 and newer send it; App 0x0A to 0x10 do not.
+  before: Ready after the former blocks.
+  who: 'Anyone who updates only the DSP: with App 0x10 or older the unit stays in standby. Update the App to 0x12 first.'
+  registers:
+  - IR 90 b9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 11 3ef49c, 3ee589, 3eea8f -> 12 3ef55e, 3ee572, 3eeab6. The settings frames that each App builds were run into the parser and link task of each
+    DSP, all 81 pairs. That the state task waits for the bit was read.
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: 'The DSP takes the battery type (HR 0 b8-9) only when the App''s settings carry format number 0 to 4 or 8. In practice that is App 0x12, 0x14 and
+    0x15: with every older App this DSP doesn''t leave standby at all.'
+  before: App 0x10 was accepted; with App 0x12 the type stayed at lead-acid.
+  who: 'Owners with a lithium battery: only with App 0x12 or newer the DSP works with the right type.'
+  registers:
+  - HR 0 b8-9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '11 3ee589 -> 12 3ee572, 3ee456. Settings block run with format numbers 0 to 9: the type is kept with 0 to 4 and dropped with 5, 6, 7 and 9.
+    For 8 it comes another way (read). What type 0 switches off was read: 12 3f1c42 and the battery routines. The settings frames that each App builds were
+    run into the parser and link task of each DSP, all 81 pairs. The type is 2 with App 0x12, 0x14 and 0x15.'
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: Charging stops at once, in the battery converter itself, when the BMS forbids charging, reports 100 % SOC or gives a charge current of 0. This holds
+    for every battery type.
+  before: For lithium batteries the DSP only held the charge voltage about 0.5 V above the battery voltage and let it rise again slowly.
+  who: Owners of batteries with a BMS, near the end of charge.
+  registers:
+  - HR 99
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: '11 3f10d1, 3f26a5, 3f21b9, 3e93a6 -> 12 3f1e9e, 3f2620, 3f216b, 3e9389. The new behavior was run on 12: converter charge limit 0 in each of
+    the three cases, full at 99 %. The old one was read.'
+- at: 0x12
+  cpu: dsp
+  area: grid
+  what: AC charging has its own import limit, HR 176, in steps of 0.1 kW, shared out between parallel units. The fixed upper cap is still rated power plus
+    3.0 kW, but 8.0 kW for every model below 5 kVA.
+  before: Only the fixed cap; the 5.5 kVA model had 9.0 kW (now 8.5 kW) and a 4 kVA model 7.0 kW.
+  who: Owners who limit what they take from the grid while charging. App 0x12 sets HR 176 to its default at the update.
+  registers:
+  - HR 176
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '11 3f22d7 -> 12 3f228b. Both run for four ratings; on 12 a limit of 4.0 kW with 2.0 kW of load leaves 2.0 kW for charging. The sharing was
+    read only. From the Modbus write in App 0x12 to the DSP: HR 176 at 2, 4 and 8 kW gives 2, 4 and 6 kW of charging without load.'
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: In an AC First window the battery is charged with at most 50.0 W, unless the App sets a flag that lifts this (IR 589 b0).
+  before: Surplus power went into the battery.
+  who: Owners who use AC First windows, above all with PV. App 0x12 lifts the limit while the battery is below the level in HR 201 or HR 75; with their
+    defaults PV charges as before.
+  registers:
+  - IR 94 b4
+  - IR 589 b0
+  - HR 75
+  - HR 201
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '11 3f27ed -> 12 3f278d; report 3eea74. Both run with 2000 W surplus: battery command 2050 W -> 50 W, and 2050 W with the flag.'
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: 'How far the battery must recover after a discharge cut-off is now a setting: an SOC margin (default 10 %) and a voltage margin (default 3.0 V)
+    above the cut-off.'
+  before: 10 % fixed; 3.0 V above HR 100 but at least 48.00 V, 3.0 V above HR 169 and 2.0 V above the warning level HR 162.
+  who: 'Owners who want discharge to resume sooner or later, and owners with a low voltage cut-off: it now resumes at a lower voltage.'
+  registers:
+  - HR 253
+  - HR 254
+  - HR 100
+  - HR 162
+  - HR 169
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '11 3f0e0e -> 12 3f1c42; defaults 12 3f4cd2. Both run with cut-off 44.0 V and 20 %: 48.00 V -> 47.0 V and 30 %; with margins 1.0 V and 5 %:
+    45.0 V and 25 %. With App 0x12 in front of the DSP: HR 254 at 3.0 V clears the HR 162 warning 3.0 V above it.'
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: The 'no usable battery' state also ends, after 10 s, when the BMS allows discharge and the battery hardly charges because it is full or limited.
+    Discharge is no longer blocked because another parallel unit sleeps in Green mode, and the fast reaction to a grid loss no longer needs discharge permission.
+  before: The battery had to charge with more than 140 W for the state to end.
+  who: Owners whose battery is full or limited by its BMS after such a state.
+  registers:
+  - IR 535 b5
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: '11 3f08b3, 3f0cd8, 3f1082 -> 12 3f16ce, 3f1b11, 3f1e62. State end and grid-loss flag run in both: 10 W at 99 % SOC, or with a 3.0 A limit,
+    or with charging forbidden, ends it only in 12. The Green mode part was read.'
+- at: 0x12
+  cpu: dsp
+  area: protection
+  what: The off-grid output over-voltage check uses the higher of the inverter voltage and the voltage at the output terminals.
+  before: Only the voltage at the inverter was checked.
+  who: Owners with other sources wired to the output; more cases are caught.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '11 3ed794 -> 12 3ed6fc. Both run at a 120.0 V setting: 136.0 V only at the terminals trips after 5 passes in 12, never in 11; 136.0 V at the
+    inverter trips in both.'
+- at: 0x12
+  cpu: dsp
+  area: generator
+  what: The App can make the unit start off-grid on its battery although a generator is present; a request shared by parallel units does the same. It also
+    ends running on the generator.
+  before: A usable generator always kept the unit from starting off-grid from the battery.
+  who: 'Owners with a generator and App 0x12: it asks for this during the 2 minutes of warm-up, the 2 minutes of cool-down and the pause HR 237.'
+  registers:
+  - HR 237
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: '11 3ef5d8, 3ef64a, 3ef32b, 3ea7d4 -> 12 3ef6a8, 3ef726, 3ef3b4, 3ea807. Start condition run in both with a generator present: only 12 starts,
+    and only with the App''s request. The App side was read in 0801190c of App 0x12.'
+- at: 0x12
+  cpu: dsp
+  area: parallel
+  what: 'The common switching of parallel units between grid and off-grid was rewritten: the relays switch near the zero point of the wave without the extra
+    step over a bridging switch. At a grid failure the master itself orders all units off the grid at once.'
+  before: Several steps with a bridging switch, and only the other units asked for the change.
+  who: Owners of parallel systems, at every change between grid and off-grid.
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 11 3ebb14, 3eba66, 3ea15c, 3ef8fb -> 12 3ebc72, 3ebb8c, 3ea0c6, 3ef9ee; new 3ebc29.
+  open: Whether the gap in the output gets longer or shorter was not measured.
+- at: 0x12
+  cpu: dsp
+  area: parallel
+  what: 'A parallel system can have at most 17 units in the DSP: the unit itself and 16 others.'
+  before: '27 units: itself and 26 others.'
+  who: Owners of very large parallel systems.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 11 3eac5e, 3eb10e, 3ec1e1, 3ecaa3 -> 12 3ead1b, 3eb230, 3ec149, 3eca0b; valid addresses 2 to 17.
+- at: 0x12
+  cpu: dsp
+  area: parallel
+  what: Shared settings carry format number 8 and six more values, among them the recovery margins and the import limit. The DSP shares settings only when
+    its own App uses 8 too, which is App 0x12 and newer, and it takes battery type and brand only from units that send 8.
+  before: Format number 5.
+  who: Owners of parallel systems. Units with older versions still exchange ordinary settings with updated ones, but not battery type and brand. Better
+    update all units.
+  registers:
+  - HR 112
+  - HR 0 b8-14
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 11 3ea687, 3ead08, 3ee17e, 3ee589, 3eea8f -> 12 3ea68b, 3eadc5, 3ee0f0, 3ee572, 3eeab6; new sender 3ee4fb. The receivers were run with messages
+    that carry numbers 0 to 8.
+  open: No run with two complete units.
+- at: 0x12
+  cpu: dsp
+  area: grid
+  what: With only one good leg the export limit is halved and the current commands are doubled for the remaining leg.
+  before: Only the AC charge cap was halved.
+  who: Installations that run with one 120 V leg.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 11 3f23ba, 3f24aa -> 12 3f237c, 3f2490.
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: The battery converter ramps up in about 5 s once it is ready.
+  before: About 20 s.
+  who: Owners who wait for the battery to join after start.
+  registers:
+  - IR 91 b7
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '11 3f48ad -> 12 3f4899: 311 steps of 1237 -> 300 samples at 19.2 kHz.'
+  open: Calculated, not run.
+- at: 0x12
+  cpu: dsp
+  area: protection
+  what: The App can ask the DSP to wait about 25 s before it reports the lost internal link E018.
+  before: Always about 0.56 s.
+  who: 'People who update the App from 0x12 on: it asks for this just before it restarts after its own update, so the unit does not trip at once.'
+  registers:
+  - IR 61 b2 (E018)
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 11 3ef49c, 3eea5c -> 12 3ef55e, 3eea74; 8 or 358 sends of 70 ms. App 0x12 sets the request in 08022550.
+- at: 0x12
+  cpu: dsp
+  area: generator
+  what: Generator Boost uses the battery only when it is present, its converter is ready and it is not being woken up.
+  before: These conditions were not checked.
+  who: Owners who use Generator Boost.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 11 3f23ba, 3f27ed, 3f2930 -> 12 3f237c, 3f278d, 3f2904.
+- at: 0x12
+  cpu: dsp
+  area: battery
+  what: With PV present, a sleeping battery is not woken from the grid or generator, and one hardware output that is used in standby stays off.
+  before: PV made no difference.
+  who: Owners whose BMS has switched off.
+  registers:
+  - IR 535 b11
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 11 3ef7e2, 3efabf -> 12 3ef8cf, 3efba0.
+  open: What the hardware output drives is not known. How PV wakes the battery instead was not traced.
+- at: 0x12
+  cpu: dsp
+  area: pv
+  what: Running on grid from PV without battery starts only when the grid is reported as usable.
+  before: This was not checked here.
+  who: Owners without a battery.
+  registers:
+  - IR 90 b5
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 11 3ef710 -> 12 3ef7f8.
+- at: 0x12
+  cpu: dsp
+  area: parallel
+  what: Parallel units agree on an AC source only when a source has been chosen.
+  before: Also with no source chosen.
+  who: Owners of parallel systems.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 11 3eb5ed -> 12 3eb70f.
+- at: 0x12
+  cpu: dsp
+  area: off-grid
+  what: Green mode switches the output off only when the output relay is closed.
+  before: The relay state was not checked.
+  who: Owners who use Green mode.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 11 3f0c0e -> 12 3f1a40.
+- at: 0x12
+  cpu: dsp
+  area: other
+  what: 'The DSP finds the start of a message from the App again faster after lost bytes: it looks for both start bytes and times out after 30 ms.'
+  before: 100 ms, with a looser start check.
+  who: Nobody directly; the internal link recovers faster.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 11 3ea4d9, 3ef486 -> 12 3ea469, 3ef548.
+- at: 0x12
+  cpu: dsp
+  area: modbus
+  what: IR 14 b10, the DSP's own wish to charge from the generator, is no longer set.
+  before: It showed that wish.
+  who: Clients that decode IR 14.
+  registers:
+  - IR 14 b10
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 11 3f12d4 (gone in 12); no other code in 12 sets the bit.
+  open: The App request IR 94 b13 is used instead.
+- at: 0x12
+  cpu: dsp
+  area: modbus
+  what: The battery SOC word from the App carries a second value in its high byte, which the DSP only sends back.
+  before: One value only.
+  who: Readers of the link between App and DSP.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 11 3ee589, 3f10d1, 3eea8f -> 12 3ee572, 3f1e9e, 3eeab6.
+  open: The meaning of the second byte is not known; SOH is possible.
+- at: 0x12
+  cpu: dsp
+  area: update
+  what: After a DSP update the DSP restarts itself through its watchdog.
+  before: It toggled an output pin instead.
+  who: Anyone who updates the DSP.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 3f63de in both versions.
+  open: What the pin did on the board is not known.

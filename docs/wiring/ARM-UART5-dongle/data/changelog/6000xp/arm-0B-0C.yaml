@@ -1,0 +1,320 @@
+# lux0775_ccaa-xx0Bxx_6 -> lux0779_ccaa-xx0Cxx_2_comm_240204: 225 differences judged. Fields: docs/82.
+- at: 0x0C
+  cpu: arm
+  area: modbus
+  what: The battery current (IR 98) and the charge and discharge limits from the BMS (IR 81 and 82) are now given in steps of 0.1 A, so the same current
+    reads a tenth of the old number. Currents above 327 A and limits above 655 A no longer overflow.
+  before: 'The registers were in steps of 0.01 A: 12.3 A read 1230, now 123.'
+  who: Every Modbus client that reads these registers has to change its scale at 0x0C; owners of large battery banks get right values.
+  registers:
+  - IR 81
+  - IR 82
+  - IR 98
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: Hand-over of the battery data 08014e40 and 080167b8 (were 080146c4, 08015f68), CAN and RS485 readers 080321fc, 08033222, 080336e4, 080346a8,
+    08034870, 08034ba0, 08034f50, 08035168, 08035374, 08035ca0, register read 0801c520 (was 0801bc7c). BMS frames with 12.3 A and 400 A were run in an emulator
+    in both versions; the RS485 readers were read.
+- at: 0x0C
+  cpu: arm
+  area: generator
+  what: The request to charge from the generator can start before the battery is down to the start value. While one state bit of the DSP is set (IR 90 bit
+    15, generator good), it starts as soon as the battery is more than 3.0 V under the generator stop voltage (HR 195), or more than 2 points under the
+    stop SOC (HR 197).
+  before: It started only below the start voltage (HR 194) or start SOC (HR 196).
+  who: 'Owners with a generator: a running generator is used to fill the battery, instead of idling until the battery is low.'
+  registers:
+  - HR 194
+  - HR 195
+  - HR 196
+  - HR 197
+  - IR 90 b15
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: '08015ea0 (was 080156fc). Run in an emulator: start SOC 20 %, stop SOC 100 %, DSP bit set: request at 19 % only before, up to 97 % now. The
+    voltage rule was read.'
+  open: The meaning of the DSP bit comes from the project's notes on the 6000XP, not from this image.
+- at: 0x0C
+  cpu: arm
+  area: generator
+  what: Charging by SOC from the grid or a generator, and the charge request at an empty battery, also work while the battery sends no data. This needs
+    the warning 'battery open' (bit 27 of the warning word IR 62-63), a configured battery, and either a waiting time, forced charging or battery-less operation.
+  before: Without battery data these rules were skipped.
+  who: 'Owners whose lithium battery has switched itself off: grid or generator charging can wake it.'
+  registers:
+  - IR 62-63 b27
+  - HR 125
+  - HR 160
+  - HR 161
+  - HR 196
+  - HR 197
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: '08015ea0 (was 080156fc), with the two flags set in 0801169c (same as before at 08010f28). Run in an emulator: no battery data and the warning
+    on, SOC 0 and 19 %: no request before, grid and generator request now; none at 20 % or without the warning. The permit with its waiting time was read.'
+  open: The waiting time is 3600 passes of a slow task, probably an hour.
+- at: 0x0C
+  cpu: arm
+  area: battery
+  what: 'The capacity of a lead-acid battery (HR 147) can be a free value. On the screen, one step beyond 1550 Ah shows ''CUS'', and a second page sets
+    it from 50 to 65500 Ah: the up key adds 100 Ah, the down key takes 50 Ah off. Over Modbus HR 147 takes 1 to 65535 Ah and no longer 0; HR 204 reads and
+    writes the same value.'
+  before: HR 147 took 0 to 10000 Ah, HR 204 was refused and read 0. The screen had only the fixed sizes from 50 to 1550 Ah.
+  who: Owners and installers of lead-acid banks above 1550 Ah or of an odd size; Modbus clients that write the capacity.
+  registers:
+  - HR 147
+  - HR 204
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: Screen 08006f14 (was 08006e80) and number field 08005f2c (was 08005f2e), new 08011b8c (replaces 0801141c), write path 0801d754 (was 0801cddc),
+    read 0801be10 (was 0801b57c). The write limits were run in an emulator in both versions, the screen steps were read.
+- at: 0x0C
+  cpu: arm
+  area: modbus
+  what: 'Old registers are gone: writes to HR 16 and HR 74 to 89 are refused. Writes to HR 64, 65 and 66 are answered as good but ignored, the values stay
+    at 100 %.'
+  before: HR 16 set the language, HR 74 to 89 held old time tables and limits, and HR 64 to 66 stored charge, discharge and AC charge power in percent.
+  who: 'Modbus clients and dongles that write these registers. The inverter''s behaviour stays the same: in 0x0B the App already stored these values without
+    using them.'
+  registers:
+  - HR 16
+  - HR 64
+  - HR 65
+  - HR 66
+  - HR 74-89
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Write path 0801d754 (was 0801cddc). All refusals and the ignored values were run in an emulator. In 0x0B the only readers of the stored values
+    are the register read and write themselves (reference search).
+  open: HR 64 to 66 can be written again in 0x0D, also without a use in the App.
+- at: 0x0C
+  cpu: arm
+  area: battery
+  what: Data of single battery packs is stored by the pack's address, for up to 32 packs, and only packs that were heard are returned. The data of pack
+    n start at IR 5000 + 30 n, so pack 1 is at IR 5030 and IR 5000 to 5029 read 0. The number of packs (IR 79) follows from the highest address.
+  before: Packs were stored in the order in which their messages arrived, the first one at IR 5000, so a pack could change its place.
+  who: Modbus clients that read per-pack data (IR 5000 and up); owners of banks with several packs on CAN.
+  registers:
+  - IR 79
+  - IR 5000+
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: CAN battery task 0801fa58 (was 0801f400), pack parser 080324a0 (was 080324a8), pack read 08032b5c (was 08032bc4). The parser was run in an emulator
+    with frames of two packs. IR 79 was read in the code.
+  open: The word with the status flags (address + 2) still has no high byte, and HR 5000 and up still return a wrong byte; both are fixed in 0x0D.
+- at: 0x0C
+  cpu: arm
+  area: generator
+  what: The new setting for the generator boost, screen setting 30 'GEN-BT' or HR 179 bit 8 over Modbus, is now sent to the DSP. In a parallel system it
+    is copied to the other units.
+  before: The setting was not on the screen, and bit 8 of HR 179 was stored but not sent to the DSP.
+  who: Owners who run a generator together with the battery. It takes effect only with DSP 0x0D or newer; an older DSP takes the bit and ignores it.
+  registers:
+  - HR 179 b8
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 'Screen 08006f14 (was 08006e80), page text 0800afc0 and 0800b2ec, parallel settings exchange 0803685a and 08036eb6 (were 080368fa, 08036f48).
+    Run in an emulator: the settings block to the DSP with one bit of HR 179 changed at a time. The screen and the parallel exchange were read. The use
+    of the bit was found in DSP 0x0D.'
+- at: 0x0C
+  cpu: arm
+  area: battery
+  what: 'Choosing a fixed lead-acid size sets the stored capacity to match it: size code plus one, times 50 Ah.'
+  before: The size code and the capacity in HR 147 were filled separately, so the capacity could stay at 150 Ah.
+  who: Installers who set a lead-acid battery on the screen or over Modbus.
+  registers:
+  - HR 0 b10-14
+  - HR 147
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'New 08011b8c (replaces 0801141c), called from the defaults, the settings check 08012234, the screen and the write path 0801d754. Run in an
+    emulator: HR 0 written with size code 0 sets HR 147 to 50 Ah only in this version.'
+- at: 0x0C
+  cpu: arm
+  area: modbus
+  what: The protection and alarm words from the battery (IR 88 and 89) are filled even when the third battery status word (IR 558) came first. IR 558 now
+    always follows the battery; IR 88 and 89 still hold their first value for a long time.
+  before: As soon as one of the three words was not 0, all three were frozen. A status word in IR 558 could keep the alarms at 0.
+  who: Modbus clients that read battery alarms.
+  registers:
+  - IR 88
+  - IR 89
+  - IR 558
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Battery data hand-over 08014e40 (was 080146c4). Run in an emulator: status word first, then alarms; IR 88 and 89 stay 0 before and take the
+    alarms now. The hold ends after 30000 passes.'
+  open: How long 30000 passes last was not measured.
+- at: 0x0C
+  cpu: arm
+  area: modbus
+  what: 'New input registers: grid voltage L1-N and L2-N (IR 193, 194), generator voltage L1 and L2 (IR 195, 196), and power per leg in IR 197 to 204: inverter
+    output, AC charging, export and import, two registers each. IR 581 returns an internal test word.'
+  before: They read 0.
+  who: Modbus clients that watch the balance between the two legs.
+  registers:
+  - IR 193-204
+  - IR 581
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: Register read 0801c520 (was 0801bc7c); the powers are computed in 0800f510 (was 0800f0c4). Read; that they were 0 before was seen by comparing
+    all registers of both images in an emulator.
+  open: The names of the four pairs follow from the sign tests in the code; they weren't checked against a unit.
+- at: 0x0C
+  cpu: arm
+  area: modbus
+  what: IR 80 always has bit 10 set now. Battery type (bits 0-1), brand (bits 2-6) and link type (bits 8-9) are at the same place as before.
+  before: Bit 10 was 0, so the high byte was just the link type.
+  who: 'Modbus clients that decode IR 80: mask the link type to bits 8-9.'
+  registers:
+  - IR 80
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 'Register read 0801c520 (was 0801bc7c), filled in 08014e40 and 080167b8. Run in an emulator: IR 80 reads 0x000A before and 0x040A now with the
+    same settings.'
+  open: What bit 10 stands for was not found.
+- at: 0x0C
+  cpu: arm
+  area: grid
+  what: Switching on HR 110 bit 2 (micro-grid) no longer changes other settings. HR 110 bits 2 and 11 are no longer sent to the DSP or copied to other units;
+    HR 179 bits 12 and 14 now are.
+  before: Switching it on also cleared several bits of HR 21, set bit 7 there and set HR 67 to 100 %.
+  who: Installers who use this bit, and owners of parallel systems, who set it on each unit.
+  registers:
+  - HR 110 b2
+  - HR 110 b11
+  - HR 21
+  - HR 67
+  - HR 179 b12
+  - HR 179 b14
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Write path 0801d754 (was 0801cddc), parallel exchange 0803685a and 08036eb6 (were 080368fa, 08036f48). Run in an emulator: writing HR 110 bit
+    2 changed HR 21 before and changes nothing now; the settings block to the DSP was compared for each bit. HR 67 and the exchange between units were read.'
+- at: 0x0C
+  cpu: arm
+  area: modbus
+  what: Writing a register with the value it already has no longer saves the settings to memory.
+  before: Every write marked the settings for saving.
+  who: 'Clients that repeat the same command: less wear of the memory. Nothing else changes.'
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Write path 0801d754 (was 0801cddc). Read only.
+- at: 0x0C
+  cpu: arm
+  area: modbus
+  what: After a change of the Modbus address (HR 15) the inverter still answers that write under the old address, and uses the new one from the next pass
+    on.
+  before: The new address was used at once, also for the answer.
+  who: 'Installers who change the address over Modbus: the answer is no longer lost.'
+  registers:
+  - HR 15
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: The address in use is a copy, refreshed in 08010704 (was 0800ffdc); used in the receive filters 08017a56, 08017f08, 08018228 and the reply builders
+    0801d2f0, 0801d754. Read only.
+- at: 0x0C
+  cpu: arm
+  area: battery
+  what: With battery brand 2 on RS485, packs 3 to 5 are asked for their detail data under their own address.
+  before: These requests all went to address 2.
+  who: Owners of several packs of that brand on RS485.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Polling 0802086c (was 08020200) and request builders. Read only.
+  open: Which make brand 2 stands for isn't in this code.
+- at: 0x0C
+  cpu: arm
+  area: other
+  what: 'Two of the status frames from the DSP to the App are longer: they carry a power value for each leg. The App also tells the DSP now when it forbids
+    feeding the output from the grid (in test mode, during an update, or by HR 18).'
+  before: The shorter frames had no value per leg.
+  who: 'Anyone who updates only one of the two processors: the unit still starts and takes its settings, but values per leg are missing with DSP 0x0C or
+    older, and only DSP 0x0D and newer act on the new flag.'
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Frame reader 080377f8 (was 08037874); the receive record grew from 0xb0 to 0xb8 bytes (080367f0, 08038be8). Read only. The settings frames that
+    each App builds were run into the parser and link task of each DSP, all 81 pairs. All of them with App 0x0C and DSP 0x0A to 0x0E come to ready.
+  open: How the App treats a frame of the old length wasn't tried.
+- at: 0x0C
+  cpu: arm
+  area: other
+  what: 'Small powers are set to zero per leg: a leg below 100 W is shown as 0 W.'
+  before: Only the sum of both legs was cleaned of such noise.
+  who: Anyone who looks at small loads in the app or over Modbus.
+  registers:
+  - IR 197-204
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0800f510 (was 0800f0c4). Read only.
+- at: 0x0C
+  cpu: arm
+  area: screen
+  what: The details on the four sections of the home page change only when the up or down key is pressed.
+  before: They also moved on by themselves after every 7 ticks of the screen's timer.
+  who: 'Anyone who watches the screen without touching it: it stays on the last chosen reading.'
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0800d868 replaces 0800d4e0, called from the screen task 0800d8c4 (was 0800d590); the four readers 080067cc, 080069c8, 08006b22, 08006db8 did
+    not change. Read only.
+  open: The length of a tick wasn't measured, nor the event bit traced to its sender.
+- at: 0x0C
+  cpu: arm
+  area: other
+  what: The factory fan test, started with a test word over Modbus (HR 170), runs for a fixed time and ends with a result that stays readable in IR 581.
+    The fans run at 50 % in the test, and a fan fault needs twice as many bad readings.
+  before: The fans ran in test as long as the test bit was set, and a separate check judged them.
+  who: Only the factory or a service shop.
+  registers:
+  - HR 170
+  - IR 581
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: New 0800f14c (replaces 0800ede0), fan speed 0800e6ec (was 0800e3bc), fan check 0800eeb4 (was 0800eb58). Read only.
+- at: 0x0C
+  cpu: arm
+  area: modbus
+  what: 'The check of the battery and charge currents has a gap: some very high values, for example 32768 or 32778, are accepted and stored as a small wrong
+    current such as 0 or 10 A.'
+  before: All values above the limit were refused.
+  who: Only Modbus clients that send nonsense values; normal values are checked as before. Later versions up to 0x0D have the same gap.
+  registers:
+  - HR 101
+  - HR 102
+  - HR 168
+  - HR 198
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Write path 0801d754 (was 0801cddc). Several values above the limit were written in an emulator on 0x0B, 0x0C and 0x0D.
+- at: 0x0C
+  cpu: arm
+  area: update
+  what: The App reports version 0x0C, on the screen and in HR 9.
+  before: 0x0B.
+  who: Anyone who checks the firmware version.
+  registers:
+  - HR 9 b8-15
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Version constant in 0801be10 (was 0801b57c), version page 0800b2ec (was 0800afbc). Run in an emulator: HR 9 reads 0x0B00 and 0x0C00.'

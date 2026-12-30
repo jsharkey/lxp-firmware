@@ -1,0 +1,110 @@
+# lux1312_CCAA-xxxx12_dsp_251010_3 -> eg40235_CCAA-xxxx14_260214: 56 differences judged. Fields: docs/82.
+- at: 0x14
+  cpu: dsp
+  area: update
+  what: The DSP waits for one more group of settings (number 8) before it reports itself ready. Only App 0x14 and 0x15 send it.
+  before: Groups 0 to 7 and 9 were enough.
+  who: 'Anyone who updates only the DSP: with App 0x12 or older the unit stays in standby. Update the App to 0x14 or 0x15 first.'
+  registers:
+  - IR 90 b9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Check of the received-blocks word in 0x3ef57f (old 0x3ef55e) has one more bit, set by the new block-8 case in 0x3ee576 (old 0x3ee572). The settings
+    frames that each App builds were run into the parser and link task of each DSP, all 81 pairs. That the state task waits for the bit was read.
+- at: 0x14
+  cpu: dsp
+  area: grid
+  what: 'The inverter waits before it goes on grid: HR 23 seconds after a start or a grid outage, HR 24 seconds when it had been on grid and grid voltage
+    stayed. The wait applies only in grid standards 3 and 4 (HR 0 bits 0-4) and only if HR 0 bit 15 is 0. That bit is 1 by default, and then there is no
+    wait. Plain bypass is not delayed.'
+  before: 'No wait: the DSP dropped the settings block with HR 23 and HR 24.'
+  who: Owners and installers in grid standards 3 or 4, with App 0x14.
+  registers:
+  - HR 23
+  - HR 24
+  - HR 0 b0-4
+  - HR 0 b15
+  - IR 21 low byte
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'New timer 0x3f087f, called every 20 ms from 0x3f1494 (old 0x3f13bf). Its done flag holds back the wanted states 0x10 and 0x04 in 0x3f3428 (old
+    0x3f3342; read, not run). Block 8 is read in 0x3ee576 (old 0x3ee572 has no such case). Ran the timer together with the grid check 0x3ecd20, HR 23 =
+    1 s and HR 24 = 3 s: 1 s at first connect and after a 2 s outage, 3 s when the grid stayed; no wait for other rules or with HR 0 bit 15 set.'
+  open: After a grid gap shorter than about 0.2 s the slow grid check may not notice the outage, and HR 24 then counts. The fast grid-loss test was not
+    part of that run.
+- at: 0x14
+  cpu: dsp
+  area: grid
+  what: With the output set to 208 V or to 127/220 V (legs 120 degrees apart), the voltage between the legs is worked out from one leg as 1.732 times the
+    leg. This moves the per-leg grid and generator checks, the fast grid-loss test on one leg, the bus voltage target and the off-grid low-bus stop. At
+    208 V a leg counts as too high from about 162 V instead of 140 V, and the low-bus stop comes at about 304 V instead of 349 V.
+  before: One leg was always doubled, which is right only for split phase (200 to 240 V settings).
+  who: Owners of units set to 208 V or 127/220 V. Nothing changes at 200, 220, 230 and 240 V
+  registers:
+  - HR 90
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Factor set with the output voltage in 0x3f4aab (old 0x3f4973): 0xddb/2048 for codes 0 and 5, else 2.0. Used in 0x3ecd20, 0x3ecf04 (old 0x3ecf05),
+    0x3ea0c6, 0x3f0a6f (old 0x3f09d0), 0x3f0c4a (old 0x3f0b83), 0x3ed805 (old 0x3ed807). Ran the voltage setting, the leg check and the low-bus test for
+    all six codes in both versions: leg limit 140.1 to 161.8 V for codes 0 and 5; low-bus stop 349.3 to 303.7 V (code 0) and 369.1 to 320.9 V (code 5);
+    codes 1-4 unchanged.'
+  open: The generator check, the fast grid-loss test and the bus voltage target were read, not run.
+- at: 0x14
+  cpu: dsp
+  area: battery
+  what: Charging is blocked by the battery's own report (charging not allowed, SOC 100 % or charge current limit 0) only while the link to a battery BMS
+    is alive. Without that link the DSP keeps the charging stage available.
+  before: The same three conditions blocked charging without a BMS link too.
+  who: Owners of lead-acid batteries or of batteries without communication, near the end of charging; also when a BMS link is lost
+  registers:
+  - IR 95 b0
+  notes: partly
+  proof: emulated
+  confidence: medium
+  evidence: 'Largest charging duty set in 0x3f2701 (old 0x3f2620). Ran both with eight combinations of flags, SOC and limit: the old one gives 0 in each
+    blocking case, the new one only with the link bit 0x100 set, otherwise 1562 (full). That positive duty is charging follows from reading the control
+    loop.'
+  open: What the App sends for a lead-acid battery wasn't checked. Charge current and battery voltage limits still apply.
+- at: 0x14
+  cpu: dsp
+  area: pv
+  what: The PV insulation check (HR 21 bit 12) is asked for as soon as there is PV voltage, in standby and also in bypass. Starting PV charging or PV power
+    on grid from bypass now waits until the check has passed; PV on grid also waits until the unit is in step with the grid.
+  before: The check was asked for only in standby, when a start condition was met. From bypass the unit started PV without looking at the result.
+  who: Owners with HR 21 bit 12 on, when the sun comes up while the loads run on bypass
+  registers:
+  - HR 21 b12
+  - IR 21 high byte
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: New shared routine 0x3ef6ce, called from all state handlers. The old copies were inside the standby handler 0x3efe94 (new 0x3efee2). The new
+    waits are in the bypass handler 0x3f0337 (old 0x3f0373), with new wait codes 0x4d, 0x4e, 0xb1 and 0xb2 in IR 21.
+  open: The check itself runs outside the DSP and wasn't read here. Going from bypass to on-grid work with the battery is not held back by it.
+- at: 0x14
+  cpu: dsp
+  area: modbus
+  what: The numbered 32-bit settings that the App sends to the DSP and that parallel units share grow from 6 to 10. The DSP accepts, stores, shares and
+    reports all ten.
+  before: Numbers 6 to 9 were refused.
+  who: 'Nobody directly: the DSP itself uses only numbers 0 and 4, as before.'
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Limit 6 became 10 in 0x3ee4ff (old 0x3ee4fb), 0x3eadc5, 0x3ea68b, telemetry frame 13 in 0x3eead7 (old 0x3eeab6) and the defaults 0x3f4e0e (old
+    0x3f4cd2).
+- at: 0x14
+  cpu: dsp
+  area: update
+  what: The DSP reports version 0x14.
+  before: '0x12'
+  who: Anyone who reads the firmware version
+  registers:
+  - HR 10 b0-7
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Constant in telemetry frame 0, 0x3eead7 (old 0x3eeab6).

@@ -1,0 +1,360 @@
+# lux0780_CCAA-xxxx0D_dsp_240204 -> lux0939_CCAA-xxxx0E_dsp_240816: 243 differences judged. Fields: docs/82.
+- at: 0x0E
+  cpu: dsp
+  area: off-grid
+  what: The neutral bond relay inside the unit (HR 226 b4) closes again off-grid. In a parallel system only the master, or a single unit, closes it; the
+    other units keep it open.
+  before: DSP 0x0D never closed it, although the status bits said so.
+  who: 'Safety: owners who use HR 226 b4. Units with DSP 0x0D that need the bond should get this version or a newer one. Have the connection of neutral
+    and earth measured by an electrician after the update, and check that there is no second bond elsewhere.'
+  registers:
+  - HR 226 b4
+  - IR 532 b6
+  - IR 532 b7
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 'The relay routine was run with HR 226 b4 on and off, on grid and off-grid, for master, single unit and slave: 0x0E sets the output only off-grid
+    with the bit on and only as master or single unit; 0x0D never sets it. DSP 0x12 does the same as 0x0E when run, 0x11, 0x14 and 0x15 read the same.'
+  open: Not tried on a unit. The relay needs hardware variant 2 or more.
+- at: 0x0E
+  cpu: dsp
+  area: generator
+  what: The generator port can also be a Smart Load output or an input for AC-coupled solar. The port relay follows the App's request; Smart Load can stay
+    on with the grid present (HR 179 b15), AC coupling works only off-grid from the battery. With either choice the port no longer counts as a generator.
+  before: The port was a generator input only.
+  who: Owners who wire a load or a grid-tie inverter to the generator port. The App decides about start and stop levels, so it needs App 0x0D or newer as
+    well.
+  registers:
+  - HR 179 b11, b13, b15
+  - IR 92-93
+  - IR 94 b9
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: new 3efbc2; settings block 3ee4ca; relay drivers 3f44fc, 3f4551; generator checks skipped at 3f4551 and 3ed12c. Read, not run.
+- at: 0x0E
+  cpu: dsp
+  area: grid
+  what: A grid or generator with only one of the two 120 V legs can be used. Only the good leg's relay closes, the other half of the inverter is not driven,
+    and the AC charge cap is halved.
+  before: Both legs had to be within limits, otherwise the source counted as absent.
+  who: Installations with a 120 V generator or a lost grid leg. From DSP 0x11 it is a choice (HR 1 b3), which only App 0x10 and newer send.
+  registers:
+  - IR 90 b2-3
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: '0D 3ecbfb, 3ecd0a, 3f0ec9, 3f3b8c, 3e95fc, 3ea191, 3f191c -> 0E 3ecd80, 3ecf45, 3f1633, 3f44cb, 3e95cf, 3ea123, 3f217c. Run on 0E: a source
+    with one good leg is accepted, cap 9.0 -> 4.5 kW for the 6 kVA model.'
+  open: Which relay bit is L1 and which is L2 on the board is not checked. A voltage calculation for leg 2 alone has a condition that can never be true.
+- at: 0x0E
+  cpu: dsp
+  area: parallel
+  what: Parallel units share more settings, among them the Smart Load and AC-coupling groups, under format number 3. A unit passes settings on only when
+    its own App uses number 3 too, which is App 0x0D. It still takes ordinary settings from units with any number.
+  before: Format number 2 with fewer settings.
+  who: Owners of parallel systems. With App 0x0C or older, or 0x10 or newer, this DSP runs but doesn't share its settings. Update App and DSP of all units.
+  registers:
+  - HR 112
+  - HR 213-217
+  - HR 220-223
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0D 3ea687, 3ea794, 3ea95b, 3eac02 -> 0E 3ea687, 3ea7c5, 3ea9a7, 3eac4f; new senders 3ee3f8, 3ee445, 3ee47f. The receiver was run with messages
+    that carry other numbers and accepts them; the test in the senders was read.
+  open: No run with two complete units.
+- at: 0x0E
+  cpu: dsp
+  area: update
+  what: The link between App and DSP has new blocks in both directions. The DSP reports version 0x0E.
+  before: Layout of 0x0D.
+  who: Anyone who updates only one processor. This DSP starts and takes the battery type with every App from 0x0A to 0x15, but the port functions need App
+    0x0D or newer, and settings are shared only with App 0x0D.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0D 3edf37, 3ee3cd -> 0E 3ee4ca, 3ee9b2. The settings frames that each App builds were run into the parser and link task of each DSP, all 81
+    pairs.
+- at: 0x0E
+  cpu: dsp
+  area: battery
+  what: 'The AC input cap while charging depends on the model: rated power plus 3.0 kW, so 9.0 kW for 6 kVA, 8.0 kW for 5 kVA and 7.0 kW below that.'
+  before: 8.0 kW for every model.
+  who: Owners who charge from the grid or a generator with loads on.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0D 3f191c -> 0E 3f217c. Both run for ratings 4, 5, 5.5 and 6 kVA: 8.0 for all -> 7.0, 8.0, 9.0, 9.0 kW.'
+  open: The battery current limits and the App's power command still apply.
+- at: 0x0E
+  cpu: dsp
+  area: grid
+  what: At a 60 Hz setting the grid now counts as unusable above 65.00 Hz and is accepted again below 63.00 Hz. The generator keeps the wider limit.
+  before: 67.00 Hz and 65.00 Hz for both grid and generator.
+  who: 60 Hz owners with a weak or generator-fed grid.
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0D 3ecbbb, 3eccba, 3ecdd0 -> 0E 3ecd26, 3ecef4, 3ed0d6. Both run with rising and falling frequency: grid upper limit 67 -> 65 Hz; generator
+    67 Hz, lower limit 55 Hz and the 50 Hz limits 40 to 55 Hz unchanged.'
+- at: 0x0E
+  cpu: dsp
+  area: protection
+  what: Bus over-voltage trips are less sensitive. The main bus trip at about 495 V needs 10 samples in a row (0.5 ms), and one bus half trips above 250.0
+    V for 40 samples (2 ms), with its own bit IR 6 b7. The half-bus trip exists only on newer hardware; both count towards E019.
+  before: Both tripped after 5 samples (0.26 ms), a half already at 247.6 V, on all hardware and in the common bit IR 6 b1.
+  who: Owners who saw E019 on short spikes, and clients that read the trip bits.
+  registers:
+  - IR 6 b1
+  - IR 6 b7
+  - IR 61 b3 (E019)
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0D 3ea191 -> 0E 3ea123. Both run: 495.1 V trips after 5 -> 10 samples, 494.9 V never; half at 247.7 V trips -> does not; half at 250.1 V trips
+    after 5 -> 40, on 0E only with hardware variant 2. The step to E019 (0E 3ef95f) was read only.'
+- at: 0x0E
+  cpu: dsp
+  area: protection
+  what: 'Before a single unit leaves standby it checks that no AC voltage is already on its output, and otherwise reports E020. That check is less sensitive
+    now: 20.0 V or more must be seen in 13 of 25 readings.'
+  before: 10.0 V in 5 of 11 readings was enough.
+  who: Owners who saw E020 at start, for example from induced or stray voltage on the output.
+  registers:
+  - IR 61 b4 (E020)
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0D 3ed8fb -> 0E 3edcaf. Both run: 12.0 V sets the E020 flag only in 0D; 24.0 V sets it after 5 readings in 0D and 13 in 0E. The allowed DC
+    part of the voltage went from 3.0 to 15.0 V.'
+- at: 0x0E
+  cpu: dsp
+  area: protection
+  what: 'A new check of the port relay runs before the port is used for Smart Load or AC coupling: if generator-like voltage (20.0 V or more at 40 to 65
+    Hz) is on the port while the relay is open, the unit reports relay fault E020. Only single units wait for this check, not parallel ones.'
+  before: No check of the port relay.
+  who: Owners of Smart Load or AC-coupled wiring.
+  registers:
+  - IR 61 b4 (E020)
+  notes: partly
+  proof: static
+  confidence: high
+  evidence: '0D 3ed8fb -> 0E 3edcaf, and 3efbc2. Check run on 0E: 0 V passes after 100 passes, 25.0 V sets the E020 flag. The effect on the relay was read
+    only.'
+- at: 0x0E
+  cpu: dsp
+  area: off-grid
+  what: Off-grid on battery with AC-coupled solar on the port, the DSP raises the output frequency by up to about 1 Hz when the bus voltage gets too high
+    and the battery already charges at its limit, so that the solar inverter reduces its power.
+  before: No such function.
+  who: Owners of AC-coupled solar inverters in off-grid use.
+  registers:
+  - HR 179
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: new 3f3e1b, caller 3f3ea6; largest shift 25 of 1562 steps, 1.6 %; only off-grid from battery with the port relay closed.
+  open: Not run. Whether 1 Hz is enough depends on the solar inverter.
+- at: 0x0E
+  cpu: dsp
+  area: battery
+  what: Waking a sleeping battery was reworked. It starts from the grid or generator only after the battery has been missing for 5 s (IR 90 b8), limits
+    the current to 6.0 A and starts more gently.
+  before: Any missing battery was enough to start waking from the AC side; the flag itself existed already.
+  who: Owners whose BMS has switched off at low charge.
+  registers:
+  - IR 90 b8
+  - IR 14 b13-14
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '0E 3ef564, 3ef6fc, 3f08f2, 3f0843, 3f0f9d, 3f1358, 3f1688, 3f1ede, 3f217c, 3f24a1; new 3f466c. Run on both: while waking, IR 14 is 0x1000 on
+    0D and 0x7000 on 0E.'
+  open: The whole sequence was not run.
+- at: 0x0E
+  cpu: dsp
+  area: battery
+  what: The battery input signal must be steady for 100 passes (2 s) before the DSP believes it. A missing signal is overridden when the DSP measures a
+    battery voltage, unless one particular battery sensor choice is set.
+  before: 5 passes (0.1 s), and the signal alone decided.
+  who: Owners who saw W015 when the battery signal dropped for a moment.
+  registers:
+  - IR 535 b8
+  - IR 62 b15 (W015)
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0D 3efe0a -> 0E 3f051e.
+- at: 0x0E
+  cpu: dsp
+  area: off-grid
+  what: An output voltage of 127.0 V per leg is supported.
+  before: The DSP did not know this choice and used 115.0 V for it.
+  who: Installers in countries with 127/220 V. App 0x0D and newer offer the value.
+  registers:
+  - HR 90
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0D 3f3d2b -> 0E 3f4744.
+- at: 0x0E
+  cpu: dsp
+  area: grid
+  what: For external grid CTs the DSP now applies the CT ratio (1000:1, 3000:1 or 2000:1) and the setting for reversed direction.
+  before: Both settings had no effect in the DSP.
+  who: Installers with external CTs.
+  registers:
+  - HR 110 b5-6
+  - HR 179 b0
+  - HR 226 b2
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0D 3f0cdf, 3e95fc -> 0E 3f1426, 3e95cf.
+  open: The switch for an external CT (HR 226 b2) worked before too.
+- at: 0x0E
+  cpu: dsp
+  area: parallel
+  what: In a three-phase system the unit measures the real phase order of the grid and the master passes it on to all units. Warning W019 also comes when
+    the measured order differs from the setting.
+  before: One fixed phase order; it was not measured.
+  who: Installers of three-phase parallel systems.
+  registers:
+  - IR 63 b3 (W019)
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '0D 3edae7, 3edb98, 3ed76d -> 0E 3edf7e, 3ee044, 3edabc, 3ea123; new 3f46f2, 3edc64. The warning rule was run on 0E: it comes when the measured
+    order and the setting differ, once the order has been settled.'
+- at: 0x0E
+  cpu: dsp
+  area: generator
+  what: The DSP measures the power at the generator port, reports it to the App, and takes the Smart Load power out of the load power when off-grid.
+  before: Port power was not reported and stayed part of the load.
+  who: Clients that read load or generator power.
+  registers:
+  - IR 153
+  - IR 232-234
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0D 3f12ab, 3f1419 -> 0E 3f1ac7, 3f1c62; telemetry 0E 3ee9b2.
+- at: 0x0E
+  cpu: dsp
+  area: generator
+  what: With Generator Boost on, the DSP no longer asks for generator charging by itself.
+  before: It could still ask for it from battery state alone.
+  who: Owners who use Generator Boost.
+  registers:
+  - HR 179 b8
+  - IR 14 b10
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0D 3f0a5a -> 0E 3f11a0.
+  open: The App decides the same thing, so an effect may only show when both disagree.
+- at: 0x0E
+  cpu: dsp
+  area: battery
+  what: A model with a 5.5 kVA rating is recognised and gets the 140 A battery limit and the matching AC limits.
+  before: That rating fell in the group of the smaller models.
+  who: Owners of a 5.5 kVA variant.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0D 3f17be -> 0E 3f201b.
+- at: 0x0E
+  cpu: dsp
+  area: parallel
+  what: A unit offers no charge current to the parallel system when its battery is within 1.00 V of the charge voltage and takes less than 5.0 A.
+  before: It offered its full charge limit in that case.
+  who: Owners of parallel systems with a nearly full battery.
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0D 3f16c5 -> 0E 3f1f25.
+  open: How the other units use the value was only read.
+- at: 0x0E
+  cpu: dsp
+  area: grid
+  what: 'Allowed import and export current now ramp up faster: 10.0 A per mains cycle for one and 2.0 A for the other. In the App''s test mode and while
+    waking a battery the ramp is slow, 0.2 A per cycle.'
+  before: 0.5 A per cycle normally, and 10.0 and 2.0 A in the test mode.
+  who: Owners with fast changing loads on the grid.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0D 3f1ad6 -> 0E 3f2358; step values read in the disassembly.
+  open: The effect on the real grid power was not measured.
+- at: 0x0E
+  cpu: dsp
+  area: parallel
+  what: One of the switching orders between parallel units must be wanted for 5 s before it is given.
+  before: 0.25 s.
+  who: Owners of parallel systems.
+  notes: partly
+  proof: static
+  confidence: low
+  evidence: 'order 17, 0D 3ec9e3 -> 0E 3ecaf8: 25 -> 500 passes of 10 ms.'
+  open: What an owner sees of this order was not established.
+- at: 0x0E
+  cpu: dsp
+  area: parallel
+  what: A parallel sync pulse within 14.29 ms of the last one is ignored.
+  before: Within 5.0 ms.
+  who: Nobody directly; the sync is less sensitive to noise.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0D 3f3cc1 -> 0E 3e9101.
+- at: 0x0E
+  cpu: dsp
+  area: modbus
+  what: IR 90 bits 2 and 3 tell which AC legs are connected.
+  before: The same bits meant that export is held at zero for 100 passes after PV1 or PV2 appears; the DSP now keeps that for itself.
+  who: Clients that decode IR 90.
+  registers:
+  - IR 90 b2-3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0D 3f19e6, 3f1f20 -> 0E 3f2268, 3f27dd; leg bits set at 3f44cb. The hold routine was run on both: when PV1 appears 0D sets IR 90 b2 for 100
+    passes, 0E leaves IR 90 alone. The new meaning was read.'
+- at: 0x0E
+  cpu: dsp
+  area: modbus
+  what: Off-grid from the battery with AC coupling on, a charge power below 20 W is reported as it is.
+  before: Up to 20 W was reported as 0.
+  who: Clients that read the battery charge power.
+  registers:
+  - IR 10
+  - HR 179 b11
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0D 3f1419 -> 0E 3f1c62. Both run: -15.0 and -19.0 W are sent as 0 on 0D and on 0E without AC coupling, unchanged with it; -21.0 W always passes.
+    The way to IR 10 was read in App 0x0D.'
+- at: 0x0E
+  cpu: dsp
+  area: protection
+  what: The circuit that keeps the two halves of the internal high-voltage bus equal now runs whenever the battery converter runs.
+  before: It worked only off-grid and in other states where the inverter makes the output.
+  who: 'Owners of units with hardware variant 2 or more: fewer bus faults by uneven halves are likely on grid (expected, not measured).'
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: '0D 3e95a5 -> 0E 3e9580: the state test is gone, the test for the converter is new.'
+- at: 0x0E
+  cpu: dsp
+  area: battery
+  what: 'The control of the battery converter was rewritten: one control for charging and discharging, with a new soft start and without a separate loop
+    against over-voltage.'
+  before: Separate controls for the two directions.
+  who: All owners with a battery; it can change how the unit reacts when a full battery meets surplus power.
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 0D 3f02b3 -> 0E 3f09f6 and the routines around it.
+  open: The effect on the bus voltage was not run.

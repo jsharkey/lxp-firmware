@@ -1,0 +1,76 @@
+# What to expect when versions of the 6000XP are skipped, mixed or taken back. Fields: docs/82.
+- when: "DSP 0x12 with App 0x10 or older, or DSP 0x14 or 0x15 with App 0x12 or older"
+  what: "The inverter stays in standby. The DSP waits for groups of settings that the older App doesn't send (IR 90 bit 9 stays 0)."
+  who: "Anyone who updates only the DSP. DSP 0x12 needs App 0x12 or newer, DSP 0x14 and 0x15 need App 0x14 or 0x15. Install the App first; if the inverter already sits in standby, update the App."
+  proof: emulated
+  evidence: "The settings frames that each App builds were run into the parser and link task of each DSP, all 81 pairs. That the state task waits for the bit was read."
+- when: "App 0x12, 0x14 or 0x15 with DSP 0x11"
+  what: "The inverter runs, but the DSP works as with a lead-acid battery, whatever type is set. Its voltage cut-off drops by 1.2 V from 20 % load and by 3.6 V from 50 %, and it charges with up to 2 A when a lithium battery asks for 0."
+  who: "Anyone who updates only the App from 0x10, above all with a lithium battery. Update the DSP to 0x12 or newer as well."
+  proof: emulated
+  evidence: "Same runs: ready, battery type stays 1. Cut-off, voltage limit and charge limit were run on DSP 0x11 and 0x12 with type 1 and 2."
+- when: "DSP 0x0D with any App: the neutral bond and standby"
+  what: "The neutral bond relay inside the unit (HR 226 b4) never closes, although the status bits can say so. DSP 0x0E and newer close it again off-grid, in a parallel system only on the master. Also from DSP 0x0D on, a unit in standby (HR 21 b9 = 0) feeds its output from the grid or generator, so standby no longer makes the output dead."
+  who: "Safety: owners who rely on the bond inside the unit should not stay on DSP 0x0D, and should have the bond measured by an electrician after any update. Everyone: switch off the breakers and measure before work on the output."
+  proof: emulated
+  evidence: "The relay routines of DSP 0x0C, 0x0D, 0x0E and 0x12 and the bypass decision of 0x0C and 0x0D were run; the relay in 0x11, 0x14 and 0x15 was read. Only one build of 0x0D was at hand, and nothing was tried on a unit."
+- when: "Which versions belong together"
+  what: "App 0x0A to 0x0C with DSP 0x0A to 0x0D, App 0x0D with DSP 0x0E, App 0x10 with DSP 0x11, App 0x12 with DSP 0x12, App 0x14 with DSP 0x12 or 0x14, App 0x15 with DSP 0x15 (or 0x12). These pairs start, take the battery type and share settings with parallel units."
+  who: "Anyone who updates App and DSP separately, or moves between the LuxPower and EG4 packages."
+  proof: emulated
+  evidence: "All pairs of nine Apps and nine DSPs run: settings complete, battery type, format number. Only the exchange of settings was run, not a whole inverter."
+- when: "Order of an update"
+  what: "App first, then the DSP. With a new App and an old DSP the inverter still starts; with DSP 0x12 or newer and an old App it stays in standby until the App follows. DSP 0x14 and 0x15 need App 0x14 or 0x15."
+  who: "Anyone who installs the two files one by one. Don't stop halfway: App 0x12 or newer on DSP 0x11 treats a lithium battery as lead-acid."
+  proof: emulated
+  evidence: "Follows from the pairs above."
+- when: "App 0x0D or older to 0x12 or newer, or App 0x10 to 0x12 or newer"
+  what: "HR 176, the most grid power, goes back to its default (8.0 kW, 9.0 at the 6000 W rating, 9.5 at 6500 W) and counts in 0.1 kW instead of W. The generator limit HR 177 was kept."
+  who: "Owners who limit grid power: set it again. With DSP 0x12 or newer the limit really acts for the first time. Clients that still write thousands of watts are refused."
+  proof: emulated
+  evidence: "Settings saved by 0x0D and 0x10 were loaded by 0x12 and 0x14 on an emulated settings memory and all settings compared: 5000 and 9000 W became 80."
+- when: "App 0x12: restart with rating code 1, 6 (6000 W) or 7 (6500 W)"
+  what: "HR 176 and HR 177, the limits for grid and generator power, go back to their defaults at every restart. App 0x14 and 0x15 keep them."
+  who: "Owners who set these limits because of a small breaker or generator: update to App 0x14 or newer, together with the DSP."
+  proof: emulated
+  evidence: "Restarts run on an emulated settings memory for all rating codes; codes 2 to 5 keep the values."
+- when: "App 0x0C or older to 0x0D or newer"
+  what: "The old stop value for AC charging by time (HR 67) becomes the new charge limit HR 227, which stops charging from every source, PV included. An HR 67 of 80 gives a battery that is never charged above 80 %."
+  who: "Owners of lithium batteries who had HR 67 below 100 %. Set HR 227 to 101 for no limit."
+  proof: emulated
+  evidence: "HR 67 = 77, 80 and 100 saved by 0x0A, 0x0B and 0x0C and loaded by 0x0D and 0x15."
+- when: "Setting HR 227 or HR 228 on App 0x12, 0x14 or 0x15 after a factory reset"
+  what: "The new value is lost at the next restart until any older setting has been changed once. On App 0x12 HR 176 and 177 are lost the same way. After an ordinary update with older settings changed before, the values stay. App 0x0D and 0x10 can't hold HR 228 at all: it goes back to 59.5 V."
+  who: "Users of the charge limits. Change another setting too, for example HR 105, restart, and check."
+  proof: emulated
+  evidence: "Several restarts run on an emulated settings memory, with and without a write to HR 105."
+- when: "Units in parallel on different versions, each with an App and DSP that belong together"
+  what: "Ordinary settings, such as battery limits, are still shared. The battery type isn't taken from units on another version. DSP 0x0E takes the battery brand from any unit, so an updated unit can change the brand of an old one."
+  who: "Owners who update parallel units one after the other. Check battery type and brand on every unit afterwards, and better update all of them."
+  proof: emulated
+  evidence: "Messages with other format numbers run into the receivers of seven DSP versions. No run with two complete units."
+- when: "A pair that starts but doesn't belong together, in a parallel system"
+  what: "The unit doesn't share its settings with the others. This holds for App 0x0D with DSP 0x0D or older, App 0x10 with DSP 0x0E or older, App 0x12 or newer with DSP 0x11 or older, and older Apps with DSP 0x0E or 0x11."
+  who: "Owners of parallel units who updated only one processor. A changed setting has to be made on each unit."
+  proof: static
+  evidence: "The number test was run in the receivers from DSP 0x11 on and read in the senders of every version."
+- when: "App 0x15 with DSP 0x14, or App 0x14 with DSP 0x15"
+  what: "The inverter starts, but reads the waiting times before it goes on grid (HR 23, HR 24) wrongly. This matters only in grid standards 3 and 4; the others don't wait."
+  who: "Owners in grid standards 3 or 4. Keep both processors at the same version."
+  proof: emulated
+  evidence: "Settings frames of both Apps run into both DSPs with HR 23 = 30 and HR 24 = 180."
+- when: "App 0x10 or newer back to 0x0D"
+  what: "An on-grid cut-off (HR 105) of 100 % goes to 15 %, and HR 120 goes to 0. The battery is then discharged much deeper than set."
+  who: "Owners who used the range above 90 %. App 0x12 to 0x10 keeps both."
+  proof: emulated
+  evidence: "Settings saved by 0x10 were loaded by 0x0D: 100 becomes 15, 261 becomes 0."
+- when: "App 0x12 or newer back to 0x10"
+  what: "HR 176 goes back to 9000 W, HR 227 and 228 (charge limits) to no limit, and the settings that are new in 0x12 are lost. A charge voltage under 50.0 V (HR 99) goes to 56.4 V."
+  who: "Anyone who takes the App back, above all with a 15-cell battery: check the charge voltage first. Take the DSP back to 0x11 too: 0x12 and newer don't start with App 0x10."
+  proof: emulated
+  evidence: "Settings saved by 0x12 were loaded by 0x10 on an emulated settings memory: HR 99 of 49.0 V becomes 56.4 V."
+- when: "App 0x0D back to 0x0C with a grid standard above 2, or App 0x10 back to 0x0D with the 6500 W rating"
+  what: "The older App doesn't know the code and resets the whole of HR 0: grid standard, power rating, battery type (to lithium) and brand (to 2). The charge voltage becomes 57.4 V."
+  who: "Owners in these cases, above all with a lead-acid battery: check battery type and grid standard before the inverter runs."
+  proof: emulated
+  evidence: "0x0D with standard 3 and lead-acid loaded by 0x0C, and 0x10 with rating code 7 and lead-acid loaded by 0x0D: HR 0 becomes 35456, HR 99 574."

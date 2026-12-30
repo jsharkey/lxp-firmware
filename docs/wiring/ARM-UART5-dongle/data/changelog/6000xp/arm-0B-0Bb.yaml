@@ -1,0 +1,92 @@
+# eg40042_ccaa-xx0Bxx_com_2 -> lux0775_ccaa-xx0Bxx_6: 14 differences judged. Fields: docs/82.
+- at: 0x0B
+  cpu: arm
+  area: battery
+  what: The settings for the end of discharge must be in a sensible order. At start the inverter lowers or raises stored values so that off-grid cut-off
+    is not above on-grid cut-off, and the low-battery level is not below the off-grid cut-off. HR 105 accepts 10-90 %, HR 125 at most 90 %, HR 164 not less
+    than HR 125, HR 169 at least 40.0 V.
+  before: 'These orders were only partly checked: HR 164 took anything from 0 to 90 %, HR 105 only looked at HR 125, and nothing was corrected at start.'
+  who: Anyone who sets the cut-off levels; stored settings can change at the first start after the update. Values out of range go to 15 %.
+  registers:
+  - HR 100
+  - HR 105
+  - HR 125
+  - HR 162
+  - HR 164
+  - HR 169
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 'Start-up check 08011abc (was 08011ab6), write path 0801cddc (was 0801cd54), screen 08006e80. HR 164 limits confirmed in an emulator (0-90 before,
+    15-90 now with default settings). Run in an emulator: settings stored by the first build started by this one: HR 105 5 -> 15 %, HR 164 0 -> 5 % or 15
+    %, following HR 125. The order of the voltages was read.'
+- at: 0x0B
+  cpu: arm
+  area: battery
+  what: The charge request at an empty battery starts when the state of charge is more than 5 points below the off-grid cut-off (HR 125), and ends only
+    when it is above the cut-off. With a cut-off under 10 % it starts below 5 %.
+  before: It started at exactly 5 points below, or at 5 %, and ended as soon as the cut-off was reached.
+  who: 'Off-grid users with a battery run down below the cut-off, when discharge is controlled by SOC: charging from grid or generator lasts one point longer.'
+  registers:
+  - HR 125
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '080156fc (was 08015680), the flag behind the AC and generator charge requests to the DSP. Run in an emulator: with a cut-off of 15 % the request
+    came at 10 % and ended at 15 % before, now at 9 % and 16 %; with a cut-off of 8 % at 5 and 8 % before, now 4 and 9 %.'
+- at: 0x0B
+  cpu: arm
+  area: battery
+  what: The low-battery voltage (HR 162) and the off-grid discharge cut-off voltage (HR 100) can be set up to 56.0 V. At start, a stored value above that
+    falls back to the default.
+  before: The highest value was 50.0 V.
+  who: Owners who want to stop discharging earlier by voltage. HR 100 is also on the screen, HR 162 only over Modbus. HR 100 still can not be above HR 162
+    or HR 169.
+  registers:
+  - HR 162
+  - HR 100
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Screen 08006e80 (both), start-up check 08011abc (was 08011ab6), write path 0801cddc (was 0801cd54). Limits of HR 162 found by writing all values
+    in an emulator (420-500 before, 420-560 now with default settings). Run in an emulator: HR 162 takes 42.0-50.0 V before, 42.0-56.0 V now. The limit
+    of HR 100 and the start check were read.'
+- at: 0x0B
+  cpu: arm
+  area: battery
+  what: 'The discharge current (HR 102) has its own upper limit again: 140 A at the 6000 W rating.'
+  before: It was held to the charge limit of 125 A, although the default was 140 A.
+  who: Owners of a unit with the 6000 W rating. Other ratings keep 110 A.
+  registers:
+  - HR 102
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Limit calculation 08010a30 (was 08010a34), screen 08006e80, write path 0801cddc (was 0801cd54). Run in an emulator: HR 102 takes 0-125 A before
+    and 0-140 A now at the 6000 W rating, 0-110 A at the other rating tried.'
+- at: 0x0B
+  cpu: arm
+  area: battery
+  what: The start voltage for AC charging (HR 158) and for generator charging (HR 194) can be set up to 57.0 V.
+  before: Up to 52.0 V.
+  who: Owners who start charging from the grid or a generator by battery voltage.
+  registers:
+  - HR 158
+  - HR 194
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: Screen 08006e80, start-up check 08011abc (was 08011ab6), write path 0801cddc (was 0801cd54). Read only.
+- at: 0x0B
+  cpu: arm
+  area: battery
+  what: When a battery stops sending its per-pack CAN data, the inverter notices and clears the pack count.
+  before: After the first such message the timeout was restarted on every pass, so the pack data stayed as it was even if the battery went silent.
+  who: Owners of batteries that send 0x400-type frames; Modbus clients that read the number of packs.
+  registers:
+  - IR 79
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'CAN battery task 0801f400 (was 0801f344): a ''seen'' mark is now cleared on every pass. Read only.'
+  open: The timeout is 3000 ticks of the task; the tick length wasn't measured.

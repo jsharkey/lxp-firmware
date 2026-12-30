@@ -1,0 +1,390 @@
+# lux0779_ccaa-xx0Cxx_2_comm_240204 -> lux0940_ccaa-xx0Dxx_comm_240809: 149 differences judged. Fields: docs/82.
+- at: 0x0D
+  cpu: arm
+  area: battery
+  what: The SOC limit for AC charging by time (HR 67) is gone; in time mode the grid now charges through the whole time window. HR 67 is refused, but its
+    stored value lives on as the new system charge limit HR 227.
+  before: Charging by time stopped when the battery had reached HR 67.
+  who: 'Owners who had HR 67 below 100 %: after the update that value stops charging from every source, also PV, on a lithium battery. Check HR 227 after
+    the update and set it to 101 for no limit.'
+  registers:
+  - HR 67
+  - HR 120 b1-3
+  - HR 227
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Charge request 08017208 (was 08015ea0), write path 08033a98 (was 0801d754), charge limit 08017da4. HR 67 = 80 was stored by 0x0C in an emulator
+    and that memory started by 0x0D: HR 227 reads 80. The time window was read.'
+- at: 0x0D
+  cpu: arm
+  area: battery
+  what: 'Writing the charge limit voltage (HR 228) stores a wrong value: only the low byte is kept, so 54.0 V becomes 2.8 V. The battery is then above the
+    limit, and a lithium battery is no longer charged. The next start sets the limit back to 59.5 V.'
+  before: The register is new in this version.
+  who: Anyone who writes HR 228 over Modbus or the app on 0x0D. Leave it alone on this version.
+  registers:
+  - HR 228
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write path 08033a98, store at 08035cb0-08035cb4. In an emulator: writing 540 reads back 28, 595 reads back 83; the charge check 08017da4 then
+    refuses at 52.0 V; the start-up check 0801327c restores 595.'
+  open: That charging stops completely follows from the cleared permission bit in 08017e20; how the DSP reacts wasn't run.
+- at: 0x0D
+  cpu: arm
+  area: battery
+  what: 'New system charge limit for lithium batteries: charging is allowed only while the battery is below a voltage (HR 228, default 59.5 V) and below
+    an SOC (HR 227, default 101 %, no limit). Both must hold, whatever the control mode.'
+  before: Only a full battery (100 %) or the BMS stopped charging.
+  who: Owners who want to stop all charging before 100 %. It has no effect on lead-acid batteries.
+  registers:
+  - HR 227
+  - HR 228
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'New 08017da4, used in 08017e20 (was 080167b8) for lithium batteries only, write path 08033a98. The decision was run in an emulator: 59.4 V
+    allowed, 59.5 V not; with a limit of 80 %, 79 % allowed and 80 % not.'
+- at: 0x0D
+  cpu: arm
+  area: generator
+  what: 'New smart load function: the generator port can feed a load that is switched by the battery. It goes on at a start voltage or SOC and off at an
+    end value. It also needs a minimum PV power (default above 0.5 kW), except in two operating states of the DSP. An option keeps it on whenever the grid
+    is present.'
+  before: The generator port had no such use.
+  who: Owners who set it on the screen (setting 31, 'SL-EN', 'SL-GRID', 'SL-Pv', 'SL-ON', 'SL-OFF') or over Modbus. It needs DSP 0x0E or newer. IR 77 bits
+    3 and 4 were not set by this version.
+  registers:
+  - HR 179 b13
+  - HR 179 b15
+  - HR 213-217
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'New control 08017940, relay request to the DSP in 080123cc (was 0801153e), screen 08006f90 (was 08006f14), write path 08033a98, defaults 08012ddc.
+    The control was run in an emulator: on at 54.0 V or 90 %, off under 48.0 V or 60 %, PV from 600 W, all operating states.'
+  open: The PV power isn't checked in DSP states 0x40 and 0x80; 0x40 is off-grid on battery, the meaning of 0x80 wasn't confirmed.
+- at: 0x0D
+  cpu: arm
+  area: generator
+  what: 'New AC couple function: a grid-tie inverter can be connected to the generator port. While the unit runs from the battery, the port is switched
+    on at or below a start voltage or SOC and off at the end value; while it runs with the grid the port is always on, and in other states, such as with
+    the generator, it is off. Its power is measured, shown and counted in the load.'
+  before: Not available.
+  who: Owners who set it on the screen (setting 32, 'AC COUPL') or over Modbus. It can't be on together with smart load and needs DSP 0x0E or newer.
+  registers:
+  - HR 179 b11
+  - HR 220-223
+  - IR 153
+  - IR 77 b1
+  - IR 77 b2
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'New control 08017abc, status 08011734 (was 0801092c), power sums 08010168 (was 0800f510), home page 08006b74 (was 08006b22), power from the
+    DSP in the longer block 3 (08039568). The control was run in an emulator over all states: on at 50.0 V or 50 %, off at 54.0 V or 90 %. The power sums
+    were read.'
+  open: The generator state is taken from the project's notes on the operating state numbers.
+- at: 0x0D
+  cpu: arm
+  area: parallel
+  what: 'More settings are shared between the units of a parallel system: smart load, AC couple, CT ratio and direction, several on/off bits of HR 21 and
+    the phase order. App and DSP now use settings format number 3, and the sharing works only when both sides of a unit use it.'
+  before: The older format 2 carried fewer settings.
+  who: Owners of parallel systems. App 0x0D shares settings only together with DSP 0x0E. With DSP 0x0D or older the unit runs, but a changed setting has
+    to be made on each unit.
+  registers:
+  - HR 21
+  - HR 110 b5-6
+  - HR 179
+  - HR 213-217
+  - HR 220-223
+  - HR 605
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Compare 080380f2 (was 0803685a), 0803876e, 080387ec, 08038836 (new), take-over 08038962 (was 08036eb6), receive 08039568 (was 080377f8), send
+    08039ff0 (was 08038228). Read only. The number test was run on DSP 0x0A to 0x14 and read in the senders. No run with two complete units.
+- at: 0x0D
+  cpu: arm
+  area: other
+  what: 'The data blocks between App and DSP changed again: several are longer, and the settings format number is 3.'
+  before: Format 2 without these fields.
+  who: 'Anyone who updates only one processor: the unit starts and takes the battery type with every DSP from 0x0A to 0x11, but not with DSP 0x12 or newer,
+    which stay in standby.'
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Send 08039ff0 (was 08038228), receive 08039568 (was 080377f8), receive record 0xbc instead of 0xb8 bytes (08038088, 0803abf8). Read only. The
+    settings frames that each App builds were run into the parser and link task of each DSP, all 81 pairs.
+- at: 0x0D
+  cpu: arm
+  area: off-grid
+  what: The off-grid output voltage can be set to 127 V (HR 90 = 127, code 5). A 6000 W unit set to 200 V is treated as a 5500 W unit with 125 A charge
+    and discharge current.
+  before: Voltages were 200, 208, 220, 230 and 240 V, and the rating did not depend on the voltage.
+  who: Owners of units for 127 or 200 V grids. At 200 V on a 6000 W unit the discharge limit falls from 140 to 125 A.
+  registers:
+  - HR 90
+  - HR 102
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'Voltage tables 08012858 and 08012892 (were 080119a8, 080119e6), rating 08012912 (was 08011a6e), screen 08006f90 (was 08006f14). Run in an emulator
+    at the 6000 W rating: HR 90 = 127 refused before, accepted now; HR 102 takes 140 A at 240 V and 125 A at 200 V, before 140 A at both.'
+- at: 0x0D
+  cpu: arm
+  area: grid
+  what: 'New registers hold grid limits: connect times and window (HR 23 to 28), voltage trip points and times (HR 29 to 40), frequency trip points and
+    times (HR 42 to 45), reactive power mode, active and reactive power, power factor and soft start (HR 59 to 63). In this version they are only stored:
+    the App never sends them to the DSP, so they change nothing.'
+  before: The registers were refused or read something else.
+  who: 'Installers and Modbus clients who set grid standards: writing these registers has no effect. Even later DSP versions use only HR 23 and 24 of them
+    (from DSP 0x14, with App 0x14 or newer). The defaults are the same for every grid standard: 195.5-253.0 V and 47.00-50.50 Hz to connect, trips at 47.00
+    and 52.00 Hz.'
+  registers:
+  - HR 23-40
+  - HR 42-45
+  - HR 59-63
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write path 08033a98, read 08032000, defaults 08012c76 (was 08011e1a), check 0801327c, frame builder 08039ff0 (was 08038228), frame sender 0803aaf0
+    (was 08038ae2). Run in an emulator: defaults and write limits; 18 frames after changing HR 28, 30 and 38 carry only blocks 0 to 7. The code for a block
+    8 with these values exists, but its number is never reached. All DSP versions were searched for a use of these settings: only 0x14 and 0x15 read any,
+    HR 23 and HR 24.'
+- at: 0x0D
+  cpu: arm
+  area: screen
+  what: The ratio and direction of the grid current transformer can be set on the screen ('CT 1000', '2000' or '3000', then 'CT REV'). HR 110 refuses the
+    unused ratio code 3. Switching the transformer off resets both.
+  before: The ratio could only be set over Modbus, and any code was accepted.
+  who: Installers with an external grid CT. Ratio and direction take effect only with DSP 0x0E or newer.
+  registers:
+  - HR 110 b5-6
+  - HR 179 b0
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Screen 08006f90 (was 08006f14), texts 0800bcd4 (was 0800b2ec), write path 08033a98, check 0801327c. Run in an emulator: HR 110 refuses ratio
+    code 3. The screen was read.'
+- at: 0x0D
+  cpu: arm
+  area: other
+  what: The fan speed limits (HR 178) apply only to the part of the speed that follows the power and the generator state. A hot unit (heat sink at 76.0
+    C or more) and the fan test can run the fans up to 100 %.
+  before: The limits capped the fans also when hot.
+  who: 'Owners who lowered the fan speed: the fans can be loud again when the unit is hot, and it is cooled better.'
+  registers:
+  - HR 178
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Fan control 0800f340 (was 0800e6ec). Read only.
+  open: The same function also corrects the second fan figure that is kept for the status, which repeated the first.
+- at: 0x0D
+  cpu: arm
+  area: other
+  what: In battery operation, power that flows backwards in a leg now counts as 0 in the apparent power of the off-grid output (IR 25, 131, 132) and in
+    the sums made from it. The AC couple power is kept out of these sums and can be shown on the home page.
+  before: The size of the reverse power was counted as output.
+  who: Anyone who compares output and load figures while power flows into the output, for example from another inverter.
+  registers:
+  - IR 25
+  - IR 131
+  - IR 132
+  - IR 153
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Power sums 08010168 (was 0800f510), home page 08006b74 (was 08006b22). Run in an emulator: 800 W out of one leg and 300 W into the other: IR
+    25 and IR 132 read 1099 and 299 before, 499 and 0 now; IR 24, 129 and 130 are the same. The AC couple part was read.'
+  open: Which counters change how much wasn't run.
+- at: 0x0D
+  cpu: arm
+  area: pv
+  what: The arc threshold (HR 180) starts at 150 instead of 100, and the default channel mask for arc faults (HR 602) is 10 instead of 5; a mask above 15
+    is reset. While HR 17 bit 0 is set, an arc is no longer reported in IR 144.
+  before: The default was more sensitive and watched the other two of the four channels. HR 17 had no influence.
+  who: 'Owners of units with PV arc detection, only after a factory reset: settings kept from 0x0C stay at 100 and 5.'
+  registers:
+  - HR 180
+  - HR 602
+  - HR 17
+  - IR 144
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: 'Defaults 08012ddc (was 08011ea8), check 0801327c, arc check 08021986 (was 0803a71c). Run in an emulator: defaults of both versions, and settings
+    of 0x0C started by 0x0D, and the arc check with HR 17 at 0 and 1.'
+  open: If channels 0 and 2 weren't wired, arc detection did not work with the old default; the wiring isn't known.
+- at: 0x0D
+  cpu: arm
+  area: battery
+  what: 'Per-pack battery data are right again: the word with the status flags (IR 5002, for pack n at IR 5002 + 30 n) has both bytes, and HR 5000 and up
+    give the state of charge of two packs.'
+  before: Two bytes were stored in the wrong place since 0x0B.
+  who: Modbus clients that read per-pack data.
+  registers:
+  - IR 5002
+  - IR 5004
+  - HR 5000-5015
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Frame parser 08036864 (was 080324a0), read 08036f20 (was 08032b5c), 08033638 (was 0801d2f0). Ran the parser and both reads with numbered test
+    bytes on both images.
+- at: 0x0D
+  cpu: arm
+  area: modbus
+  what: Writing HR 170 (test word) no longer changes HR 177, the power limit for the generator input.
+  before: In 0x0A to 0x0C a write to HR 170 also put the same value into HR 177 and saved it, as long as it was not above the highest value for HR 177.
+  who: Service tools that use HR 170. Whoever used it on an older version should check HR 177.
+  registers:
+  - HR 170
+  - HR 177
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Write path 08033a98 (was 0801d754). HR 170 was written in an emulator in all versions from 0x0A to 0x0D and HR 177 read back.
+- at: 0x0D
+  cpu: arm
+  area: grid
+  what: HR 0 accepts the grid standards 0 to 16.
+  before: Only 0 to 2.
+  who: Installers who choose a grid standard. Standards 1 and 2 give 240 V 60 Hz off-grid output, all others 230 or 220 V at 50 Hz, or 208 V when the unit
+    measures a two-leg grid.
+  registers:
+  - HR 0 b0-4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Check 080131da (was 0801219e), defaults 08012c76 (was 08011e1a). Run in an emulator: codes 0 to 16 accepted, 17 to 31 refused; rules 1 and
+    2 give 240 V 60 Hz, rules 0, 5 and 16 220 V 50 Hz. The other voltages were read.'
+  open: The names of the rules aren't in this code.
+- at: 0x0D
+  cpu: arm
+  area: grid
+  what: New setting for the most power taken from the grid (HR 176). The highest value is 9000 W on a 6000 W unit and 8000 W on others, without that limit
+    in a parallel system. It is 8000 W after a factory reset and 9000 W after an update from 0x0C.
+  before: The register was refused.
+  who: 'Modbus clients. In this version the App only stores the value: nothing in it reads HR 176 to limit the power, and it isn''t sent to the DSP. It
+    takes effect from App 0x12 with DSP 0x12, where it counts in 0.1 kW and starts again at its default.'
+  registers:
+  - HR 176
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Limits 08012912 and 0801201c (was 080111a0), write path 08033a98, check 0801327c. Write limits, reset and update were run in an emulator. A
+    search for readers of the stored value found only the register read, write and start-up check.
+- at: 0x0D
+  cpu: arm
+  area: modbus
+  what: The manual fan speed moved from HR 24 to HR 604. New are HR 603 (frequency self-adaptation) and HR 605 (order of the output phases). HR 146 accepts
+    only 0 and 1.
+  before: HR 24 set the fan speed; it is now the grid reconnect delay in seconds. HR 146 also took 2.
+  who: 'Service tools that write HR 24: the same command now changes a grid setting.'
+  registers:
+  - HR 24
+  - HR 146
+  - HR 603
+  - HR 604
+  - HR 605
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Write path 08033a98 (was 0801d754), read 08032000 (was 0801be10), fan speed 0800f340 (was 0800e6ec). The accepted values of all five registers
+    were run in an emulator, the use for the fans was read.
+  open: The names of HR 603 and 605 come from the project's notes.
+- at: 0x0D
+  cpu: arm
+  area: modbus
+  what: 'Some settings that exclude each other can''t be on together: HR 21 bits 10 and 11 (forced discharge, PV charge priority), where the one already
+    on is switched off, and HR 179 bits 11 and 13, where the write is refused. With grid standard 1, HR 179 bit 0 is refused.'
+  before: Any combination was stored.
+  who: Modbus clients that write these words. A stored bad pair is cleared at the next start.
+  registers:
+  - HR 21 b10
+  - HR 21 b11
+  - HR 179 b0
+  - HR 179 b11
+  - HR 179 b13
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write path 08033a98 (was 0801d754), check 0801327c (was 08012234). Run in an emulator: both pairs and HR 179 bit 0 with grid rule 1 were written
+    in both versions. The start check was read.'
+- at: 0x0D
+  cpu: arm
+  area: modbus
+  what: HR 64 to 66 (charge, discharge and AC charge power, 0-100 %) can be written again, and HR 133 (cells in series and parallel) is new with 15 or 16
+    cells in series.
+  before: HR 64 to 66 ignored writes, HR 133 was refused.
+  who: 'Modbus clients. All of these are only stored: nothing in the App uses them and they aren''t sent to the DSP, so they don''t limit any power.'
+  registers:
+  - HR 64
+  - HR 65
+  - HR 66
+  - HR 133
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Write path 08033a98, read 08032000, defaults 08012ddc and 08012c76. Writes were run in an emulator; the missing use comes from a search for
+    readers.
+- at: 0x0D
+  cpu: arm
+  area: modbus
+  what: 'IR 77 is a word of flags: bit 0 input from generator, bits 1 and 2 AC couple. IR 555 and 556 return two more powers per leg.'
+  before: IR 77 held only the input type, IR 555 and 556 read 0.
+  who: Modbus clients that compare IR 77 with 0 or 1.
+  registers:
+  - IR 77
+  - IR 555
+  - IR 556
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Status 08011734 (was 0801092c), register read 0803285c (was 0801c520). Read only.
+  open: IR 555 and 556 look like the difference between the inverter power and the output power of a leg.
+- at: 0x0D
+  cpu: arm
+  area: modbus
+  what: Clearing the energy counters (HR 11 bit 0) no longer clears the internal age count of the stored record, so an older copy isn't taken as the newer
+    one at the next start.
+  before: The running time (IR 69-70) was used as the age count and was cleared too. A backup copy with a higher count could bring the old totals back.
+  who: Owners who reset the energy counters.
+  registers:
+  - HR 11 b0
+  - IR 69
+  - IR 70
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '080130b2 and 08013174 (were 080120dc), choice of the copy 08013e4c (was 08012aea), count 08018978 (was 08017308). Run in an emulator: after
+    clearing, the running time is 0 in both versions, the separate age count is kept now.'
+  open: That old totals really came back on 0x0C is a conclusion from the code.
+- at: 0x0D
+  cpu: arm
+  area: modbus
+  what: HR 74 to 89 are gone from the register map and read 0.
+  before: They still returned fixed old values, but could not be written.
+  who: Modbus clients that show these old registers.
+  registers:
+  - HR 74-89
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Register read 08032000 (was 0801be10), defaults 08012bae (was 08011ca4). Run in an emulator: all of them read 0.'
+- at: 0x0D
+  cpu: arm
+  area: update
+  what: The App reports version 0x0D, on the screen and in HR 9.
+  before: 0x0C.
+  who: Anyone who checks the firmware version.
+  registers:
+  - HR 9 b8-15
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Version constant in 08032000 (was 0801be10), version page 0800bcd4 (was 0800b2ec).

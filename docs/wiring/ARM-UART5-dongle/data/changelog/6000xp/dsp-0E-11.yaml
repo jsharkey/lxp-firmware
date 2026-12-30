@@ -1,0 +1,204 @@
+# lux0939_CCAA-xxxx0E_dsp_240816 -> lux1182_CCAA-xxxx11_250323: 122 differences judged. Fields: docs/82.
+- at: 0x11
+  cpu: dsp
+  area: battery
+  what: The DSP takes the battery type (HR 0 b8-9) only when the App's settings carry format number 0 to 5, that is App 0x0A to 0x10. With App 0x12 or newer
+    it stays at the type it starts with, lead-acid, whatever is set.
+  before: The type was taken from any App.
+  who: 'Anyone who updates the App to 0x12 or newer and leaves this DSP: with a lithium battery the voltage cut-off drops by 1.2 V from 20 % load and by
+    3.6 V from 50 %, and the battery is charged with up to 2 A when it asks for 0. Update the DSP too.'
+  registers:
+  - HR 0 b8-9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0E 3ee4ca -> 11 3ee589, 3ee4e4. Settings block run with format numbers 0 to 9: 0E keeps the type with all, 11 with 0 to 4 and drops it with
+    6 to 9. For 5 it comes another way (read). What type 0 switches off was read: 11 3f0e0e and the battery routines. The settings frames that each App
+    builds were run into the parser and link task of each DSP, all 81 pairs. The type is 2 with App 0x0A to 0x10 and 1 with 0x12 to 0x15. Cut-off and charge
+    limit were then run with type 1 and 2.'
+- at: 0x11
+  cpu: dsp
+  area: protection
+  what: 'A new slow overload protection: when the average inverter output stays above 6600 VA for 30000 mains cycles (500 s at 60 Hz), the unit locks out
+    with the overload fault. IR 22 gives it sub-code 6. The limit is the same for every model.'
+  before: Only the faster overload steps existed.
+  who: Owners who run just above 6 kVA for many minutes.
+  registers:
+  - IR 22
+  - IR 63 b12 (W028)
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0E 3ed81b, 3ef9f2 -> 11 3ed895, 3efad8. Run on 11 with the counter preset to 29990: 6601 VA locks at 30000, 6600 VA does not.'
+- at: 0x11
+  cpu: dsp
+  area: grid
+  what: 'Running from a grid or generator with only one good leg is now a choice: HR 1 b3 must be set, and neither HR 18 nor the App''s test request may
+    be active. Otherwise such a source counts as absent.'
+  before: One-leg use was always allowed.
+  who: Installations with a 120 V generator or a lost grid leg. The setting is on by default from App 0x10 on. App 0x0D and older don't send it, so with
+    them this DSP refuses a one-leg source.
+  registers:
+  - HR 1 b3
+  - HR 18
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0E 3ecd80, 3ecf45, 3f1633 -> 11 3ecdb8, 3ecf9d, 3f1728; new 3f10af. Both run: 0E accepts one leg always, 11 only when allowed.'
+- at: 0x11
+  cpu: dsp
+  area: parallel
+  what: Shared settings carry format number 5 and now include battery type and brand. The DSP shares settings with other parallel units only when its own
+    App uses number 5, which is App 0x10, and it takes battery type and brand only from units that send 5 too.
+  before: Format number 3. DSP 0x0E takes over the battery brand from any unit, but never the type.
+  who: Owners of parallel systems. With any other App this DSP doesn't share settings. Update App and DSP of all units, then check battery type and brand
+    on each.
+  registers:
+  - HR 0 b8-15
+  - HR 112
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0E 3ea687, 3eacf9, 3ee0df, 3ee4ca, 3ee9b2 -> 11 3ea687, 3ead08, 3ee17e, 3ee589, 3eea8f. The receivers were run with messages that carry numbers
+    0 to 8.
+  open: No run with two complete units.
+- at: 0x11
+  cpu: dsp
+  area: generator
+  what: Charging from the generator follows only the App's request, for every grid standard, and never happens while the port is used for Smart Load or
+    AC coupling.
+  before: With a grid standard other than 1 (HR 0 b0-4) the DSP decided by itself from the BMS and a low battery, unless Generator Boost was on.
+  who: Owners who charge from a generator.
+  registers:
+  - HR 0 b0-4
+  - IR 14 b10
+  - IR 94 b13
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 0E 3f11a0 -> 11 3f12d4. Both run with grid rules 1 and 2, App request on and off, Smart Load and AC coupling.
+- at: 0x11
+  cpu: dsp
+  area: grid
+  what: AC-coupled solar on the port stays connected while the grid is present if export is allowed, and through the change to off-grid. Its power is taken
+    out of the calculated grid power, and Smart Load power out of the load, in all AC states.
+  before: The port was not kept for AC coupling with grid, and only the Smart Load was corrected, only off-grid.
+  who: Owners of AC-coupled solar or a Smart Load; clients that read load or grid power.
+  registers:
+  - HR 21 b15
+  - HR 179 b11, b13
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0E 3efbc2, 3f4551, 3f1ac7, 3f2612 -> 11 3efcb5, 3f440c, 3f1bd8, 3f27ed.
+  open: Read, not run.
+- at: 0x11
+  cpu: dsp
+  area: protection
+  what: The low bus voltage lock no longer acts when the unit runs off-grid from PV without battery; it now acts only off-grid from the battery.
+  before: It acted in both cases.
+  who: 'Owners who run off-grid from PV without a battery: fewer lockouts at weak sun.'
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0E 3ed81b -> 11 3ed895. Both run: from battery both lock after 5 passes; from PV 0E locks after 5, 11 not at all.'
+- at: 0x11
+  cpu: dsp
+  area: battery
+  what: The control of the battery converter was changed again. With PV present and the battery above its charge voltage it may now discharge with up to
+    1.00 A, and when the internal bus gets too high it may put up to 2.00 A into the battery.
+  before: Both were not possible.
+  who: 'Owners with a full battery and strong sun: fewer over-voltage faults are likely (expected, not measured).'
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0E 3e939e -> 11 3e93a6. Read, not run.
+- at: 0x11
+  cpu: dsp
+  area: battery
+  what: In an AC First window with AC-coupled solar on the port, surplus solar is stored in the battery and the battery is not discharged.
+  before: The battery command took no account of the port.
+  who: Owners who combine AC First with AC-coupled solar.
+  registers:
+  - IR 94 b4
+  - HR 179
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0E 3f2612 -> 11 3f27ed.
+  open: Read, not run.
+- at: 0x11
+  cpu: dsp
+  area: battery
+  what: 'A model with a 6.5 kVA rating is supported: 140 A battery limit, 80.0 A import and 43.0 A export.'
+  before: The highest accepted rating was 6.0 kVA.
+  who: Owners of a 6.5 kVA variant.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0E 3f201b, 3ee4ca -> 11 3f2165, 3ee589.
+- at: 0x11
+  cpu: dsp
+  area: parallel
+  what: A unit whose battery is charged by AC-coupled solar on its port tells the others, and they count it as able to supply.
+  before: Such a unit was not told apart.
+  who: Owners of parallel systems with AC-coupled solar.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0E 3f3156, 3eb30d -> 11 3f3343, 3eb331.
+- at: 0x11
+  cpu: dsp
+  area: parallel
+  what: The order to go to bypass is also carried out by a unit that runs off-grid from PV without battery.
+  before: Only units off-grid from the battery took part.
+  who: Owners of parallel systems with units that have no battery.
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 0E 3ebae1 -> 11 3ebb14.
+- at: 0x11
+  cpu: dsp
+  area: off-grid
+  what: When the grid fails, a unit prepares its change to off-grid at once instead of after the exchange with the master.
+  before: The next state followed the exchange with the master.
+  who: All owners at a grid failure, parallel systems most.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 0E 3efed0, 3f0053, 3f0096 -> 11 3f0029, 3effdf, 3f0169.
+  open: Whether the switching time changes was not measured.
+- at: 0x11
+  cpu: dsp
+  area: battery
+  what: A 5 % allowance for losses in AC charging now applies only on the inverter side; the battery side is held at the set power.
+  before: The allowance was on the battery command too.
+  who: Owners who set an AC charge power.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0E 3f217c, 3f2237, 3f2422 -> 11 3f22d7, 3f238a, 3f2574.
+  open: The effect on the real charge power was not run.
+- at: 0x11
+  cpu: dsp
+  area: other
+  what: In test mode 5 (HR 18) both grid leg relays close whatever the voltages are.
+  before: The relays followed the measured legs.
+  who: Service staff only.
+  registers:
+  - HR 18
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0E 3f44cb -> 11 3f437a.
+- at: 0x11
+  cpu: dsp
+  area: update
+  what: The link between App and DSP has a new layout. The DSP reports version 0x11.
+  before: Layout of 0x0E.
+  who: 'Anyone who updates only one processor. This DSP starts with every App, but belongs with App 0x10: only this pair shares settings and has every function.'
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0E 3ee4ca, 3ee9b2 -> 11 3ee589, 3eea8f. The settings frames that each App builds were run into the parser and link task of each DSP, all 81
+    pairs.

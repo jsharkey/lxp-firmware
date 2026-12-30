@@ -1,0 +1,300 @@
+# lux0940_ccaa-xx0Dxx_comm_240809 -> lux1181_ccaa-xx10xx_250322: 154 differences judged. Fields: docs/82.
+- at: 0x10
+  cpu: arm
+  area: other
+  what: Changing HR 0 no longer resets all settings. A new grid standard or rating resets the grid settings and the rating; a new battery type or brand
+    resets only the charge voltage (56.4 V or 57.4 V), the voltage/SOC choice and the lead-acid capacity.
+  before: Writing a different HR 0 brought back the factory settings.
+  who: Anyone who changes battery type, brand or grid standard on a configured unit.
+  registers:
+  - HR 0
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0801321c and 08013e2c -> 08013b30 and 08014820, new helpers 08013190 and 080131a6. Run: 25 settings changed, then nine values of HR 0 written
+    on both images.'
+  open: While HR 17 bit 0 is set, the first change still resets everything once.
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: The three SOC limits HR 105, HR 125 and HR 164 accept up to 100 %. HR 125 and HR 164 still have to fit the other limits, so HR 105 goes first.
+  before: The highest value was 90 %.
+  who: Owners who want to keep a full battery in reserve; Modbus clients that check the range.
+  registers:
+  - HR 105
+  - HR 125
+  - HR 164
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Screen 080070e8, write path 08033a98 -> 08033e8c, start-up check 0801327c -> 08013be4. Run: all values from 0 to 120 written on both images.'
+- at: 0x10
+  cpu: arm
+  area: update
+  what: App and DSP now use settings format number 5 with more fields, and a unit shares settings with parallel units only when its DSP uses 5 too, which
+    is DSP 0x11. Battery type and brand are now shared as well.
+  before: Format number 3; battery type and brand were not passed on.
+  who: Anyone who updates only one of the two processors. With DSP 0x0A to 0x0E the unit starts and takes the battery type, but doesn't share settings in
+    parallel. With DSP 0x12 or newer it stays in standby.
+  registers:
+  - HR 0 b8-14
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 'Link blocks 0-7: 080380f2-08039ff0 -> 080387de-0803a804. The settings frames that each App builds were run into the parser and link task of
+    each DSP, all 81 pairs. The number test for sharing was run on the DSPs; no run with two complete units.'
+- at: 0x10
+  cpu: arm
+  area: grid
+  what: In grid standard 1 export to the grid can now be switched on (HR 21 bit 15). After a factory reset in grid standard 1, HR 110 bit 0 (run from solar
+    without a battery) is on.
+  before: Export was refused in grid standard 1, and HR 110 bit 0 was off after a reset.
+  who: Owners in grid standard 1.
+  registers:
+  - HR 21 b15
+  - HR 110 b0
+  - HR 0 b0-4
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write path 08033a98 -> 08033e8c, reset 0801367a. Run: write and factory reset in region 1 on both images.'
+- at: 0x10
+  cpu: arm
+  area: grid
+  what: 'There is a setting for split-phase or single-phase output (HR 1 bit 3, screen page SPLIT, setting 33). It is on by default. When off, the screen
+    shows single values instead of one per leg. DSP 0x11 and newer also use it: only with the setting on may a grid or generator with just one good 120
+    V leg be used.'
+  before: Split phase was fixed; the bit was not used and HR 1 started at 3 instead of 11.
+  who: Installers on a single-phase system, and owners with a 120 V generator; older saved settings get the bit switched on automatically at the first start.
+    App 0x0D and older don't send it, so with them DSP 0x11 doesn't accept a one-leg source.
+  registers:
+  - HR 1 b3
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Settings page 08006f90 -> 080070e8, start values 080129be -> 08013092, link block 0 in 080387de. Run: reset value of HR 1 is 3 on 0x0D and
+    11 on 0x10. The screen and the link were read only. The use in DSP 0x11 was run there (3ecdb8, 3ecf9d).'
+- at: 0x10
+  cpu: arm
+  area: pv
+  what: AC-coupled solar is switched on while on grid only if export to grid is enabled.
+  before: It was switched on whatever the export setting.
+  who: 'Owners with AC-coupled solar and export off: it stays off while the grid is there. DSP 0x11 or newer also keeps the port connected on grid; DSP
+    0x0E doesn''t.'
+  registers:
+  - HR 21 b15
+  notes: announced
+  proof: static
+  confidence: high
+  evidence: 08017abc -> 080187b0.
+- at: 0x10
+  cpu: arm
+  area: grid
+  what: Grid standards 3 and 4 start with 127 V and 60 Hz. Choosing a grid standard sets the grid reconnect time HR 23 to 30 s only in grid standard 1;
+    in all others it keeps the value it had, also over a factory reset.
+  before: Grid standards 3 and 4 started with 220 or 230 V like most grid standards, and HR 23 went to 30 s everywhere.
+  who: 'Installers who choose a grid standard: check HR 23 afterwards.'
+  registers:
+  - HR 0 b0-4
+  - HR 23
+  - HR 90
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Region defaults 08012c76 -> 08013468. Run: HR 23 = 77, then regions 1, 3, 4, 5, 8 and a factory reset on both images. The start voltage was
+    read only.'
+- at: 0x10
+  cpu: arm
+  area: other
+  what: A factory reset keeps HR 17 bit 1, HR 226 bits 5 and 6, HR 19, HR 225 and HR 229, and outside grid standard 1 also HR 23.
+  before: These were reset too.
+  who: Installers after a factory reset.
+  registers:
+  - HR 17 b1
+  - HR 226 b5-6
+  - HR 19
+  - HR 225
+  - HR 229
+  - HR 23
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801367a, 08013bc4, 0801365c. Run: settings changed, then a factory reset with HR 11 on both images.'
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: HR 126-131 hold a schedule with two bits per half hour of the day. Value 1 allows AC charging in that half hour, when a time-based AC charge type
+    is chosen in HR 120. The schedule is lost at a restart.
+  before: The day was only divided by the three AC charge windows; writes to these registers were refused.
+  who: Modbus clients and energy managers that plan charging per half hour. It must be written again after each restart.
+  registers:
+  - HR 126-131
+  - HR 120 b1-3
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 'Time check 08016fe0 -> 08017ae4, write path 08033a98 -> 08033e8c. Run: schedule written, clock moved, time flag read: value 1 allows charging,
+    2 and 3 do not. The loss at a restart was read only.'
+- at: 0x10
+  cpu: arm
+  area: pv
+  what: AC-coupled solar power is part of the load and energy sums, with a new load value in IR 170. IR 77 shows AC couple as active only when it really
+    delivers. In bypass (state 0x11), small battery powers under 50 W count as 0 (IR 11).
+  before: AC-couple power was missing from the sums, so the load looked too low.
+  who: Owners with AC-coupled solar, on the screen and in the energy totals.
+  registers:
+  - IR 153
+  - IR 170
+  - IR 77 b1
+  - IR 11
+  - IR 26
+  - IR 27
+  notes: partly
+  proof: static
+  confidence: medium
+  evidence: 08010168 -> 08010618, 08011734 -> 08011d4c, input registers 08032c04.
+- at: 0x10
+  cpu: arm
+  area: other
+  what: A new power rating code 7 in HR 0 bits 5-7 stands for 6500 W. It allows up to 125 A charge current (HR 101), 140 A discharge current (HR 102) and
+    9000 W from the grid.
+  before: A write of rating code 7 was refused.
+  who: Owners of a 6500 W variant, when limits are set.
+  registers:
+  - HR 0 b5-7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Rating table 08012912 -> 08012f6a, users 08012d70 and 08013aae. Run: HR 0 with code 7 and then HR 101 and HR 102 written on both images.'
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: Battery brand 19 is read over RS485 with another register map (69 registers from 0x30) and is handled on CAN like brands 0, 1 and 6.
+  before: Brand 19 was only read over RS485, with an older map; its CAN frames were ignored.
+  who: Owners of that battery.
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 'RS485 map 0801f53e -> 08022c84-080230ec, 08023f6c, 080242ae; CAN 0801e10c, 08036f84, 080377e8. Run: CAN battery frames on both images: only
+    0x10 shows SOC and limits for brand 19. RS485 was read only.'
+  open: Which manufacturer brand 19 is was not read from the image.
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: Batteries of brand 13 are asked for data over RS485, and a battery that stays silent makes the inverter start the battery link again.
+  before: Brand 13 was not asked; there was no extra restart of the link.
+  who: Owners of a brand 13 battery or of an RS485 battery that sometimes stops answering.
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08023328 -> 08023f6c, 08023648 -> 080242ae; restart of the link after 21 requests without an answer.
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: A FreedWON battery (brand 2 with that name in its CAN message) that asks to be charged is followed, even when the system charge limit is on and
+    SOC is over 99 %.
+  before: The request was dropped like that of the other brands.
+  who: Owners of a FreedWON battery, near full charge.
+  registers:
+  - HR 0 b10-14
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08017e20 -> 08018b1c, name test against the received CAN name.
+  open: The exact battery message bit was not traced to a document.
+- at: 0x10
+  cpu: arm
+  area: update
+  what: During a firmware update IR 213 shows the progress, received blocks are acknowledged and a skipped block is rejected.
+  before: No progress could be read, and a missing block was not reported at once.
+  who: Anyone who updates the unit through the dongle or a PC.
+  registers:
+  - IR 213
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0801d612-0801e200 -> 0801e00e-0801ed8c, new 08024d68. No update was run.
+  open: Two more update targets are in the code, but nothing selects them.
+- at: 0x10
+  cpu: arm
+  area: battery
+  what: 'The low byte of IR 87 shows the permission flags of a lithium battery on the CAN bus: bit 0 charge, bit 1 discharge allowed.'
+  before: It held another byte of the battery data; with the same battery frames it stayed 0.
+  who: Modbus clients that read IR 87.
+  registers:
+  - IR 87 b0-7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '080161a8 -> 08016c94. Run: the same CAN battery frames on both images give 0xC000 and 0xC003.'
+- at: 0x10
+  cpu: arm
+  area: modbus
+  what: HR 120 and HR 226 keep all 16 bits of a write.
+  before: A write was accepted, but only the low 8 bits were stored.
+  who: Modbus clients that use the higher bits.
+  registers:
+  - HR 120
+  - HR 226
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write path 08033a98 -> 08033e8c. Run: values with high bits written and read back on both images.'
+- at: 0x10
+  cpu: arm
+  area: modbus
+  what: 'New registers: IR 170, 174, 213 and 582 and HR 224, 225 and 255 can be read. HR 225 can be written and is stored; HR 224 and HR 255 are read-only.'
+  before: These registers did not exist.
+  who: Modbus clients. IR 174 bit 9 shows that the generator start contact is closed.
+  registers:
+  - IR 170
+  - IR 174
+  - IR 213
+  - IR 582
+  - HR 224
+  - HR 225
+  - HR 255
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 'Reads 08032c04 and 0803236c, writes 08033a98 -> 08033e8c. Run: writes on both images.'
+  open: A port test for HR 0-6, 17-19 and 225 is in the code, but its only caller always passes the main port, so no client sees it.
+- at: 0x10
+  cpu: arm
+  area: other
+  what: HR 19 takes a product variant code that is stored and sent to the DSP. Only variant 4 is accepted, HR 19 then reads 2086; 0 goes back to 38.
+  before: HR 19 always read 38; a write was accepted and ignored.
+  who: Service staff only.
+  registers:
+  - HR 19
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Write path 08033a98 -> 08033e8c, validity test 08013af0, link frame 08022d4a -> 08023968. Run: HR 19 written with many values on both images.'
+  open: What variant 4 is. Presets for a variant 5 are in the code, but that value cannot be set.
+- at: 0x10
+  cpu: arm
+  area: screen
+  what: After power-on the screen shows identity, unit and firmware version until start-up is finished; the keys do nothing in that time.
+  before: The normal pages came up at once.
+  who: Anyone at the unit in the first seconds.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: New page 0800ea50, 0800bf18, 0800e5f4, 080122a0.
+- at: 0x10
+  cpu: arm
+  area: modbus
+  what: The App reports version 0x10 on the screen and in HR 9.
+  before: 0x0D.
+  who: Everybody who checks the version.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800bf18, 0803236c. Run: HR 9 reads 0x1000.'

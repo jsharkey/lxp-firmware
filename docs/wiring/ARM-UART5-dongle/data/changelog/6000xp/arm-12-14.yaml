@@ -1,0 +1,231 @@
+# lux1311_ccaa-xx12xx_comm_250806 -> eg40234_ccaa-xx14xx_260122: 237 differences judged. Fields: docs/82.
+- at: 0x14
+  cpu: arm
+  area: grid
+  what: The limits HR 176 (grid input) and HR 177 (generator) stay over a restart and a change of the grid standard. They go back to their defaults only
+    when the rating really changes, and at a factory reset.
+  before: Every change of the grid standard reset them, and on rating codes 1, 6 (6000 W) and 7 (6500 W) every restart did too.
+  who: Owners who limit the grid input or generator power, above all on a 6000 W unit.
+  registers:
+  - HR 176
+  - HR 177
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0801490e -> 080149c6. Run: both images restarted on their saved settings at rating codes 4 and 6; region codes changed.'
+- at: 0x14
+  cpu: arm
+  area: update
+  what: App 0x14 sends one more settings block (number 8, grid limits), which DSP 0x14 and 0x15 need before they start.
+  before: App 0x12 doesn't send it.
+  who: 'Anyone who installs the two files one by one: App 0x14 first, then the DSP. App 0x14 also runs with DSP 0x12, but with DSP 0x11 it works as with
+    a lead-acid battery.'
+  registers:
+  - IR 90 b9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: The settings frames that each App builds were run into the parser and link task of each DSP, all 81 pairs. DSP 0x14 and 0x15 set IR 90 bit 9
+    only with App 0x14 and 0x15.
+- at: 0x14
+  cpu: arm
+  area: grid
+  what: Grid standards 1 and 5 have new rules. Choosing grid standard 1 switches export off (HR 21 b15, HR 103 and HR 110 b10 are cleared). Grid standard
+    5 refuses HR 110 b10 like grid standard 1 and switches the neutral bond on (HR 226 b4). In both, the level for PV charging in the AC First windows (HR
+    201, HR 75) has no effect, and those screen pages are hidden.
+  before: A change of the grid standard left the export settings alone, grid standard 5 had no rules of its own and the level worked everywhere.
+  who: 'Owners and installers in grid standard 1: after choosing the grid standard, export must be switched on again. In grid standard 5, export stays as
+    it was and can still be written.'
+  registers:
+  - HR 0 b0-4
+  - HR 21 b15
+  - HR 103
+  - HR 110 b10
+  - HR 226 b4
+  - HR 201
+  - HR 75
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08014f56 -> 080150ca, 0801ad48 -> 0801b0a0, 08036524 -> 08038644, screen 08007304. Run: export settings on, then regions 1, 2, 3, 4, 5 and
+    8 and a factory reset on both images. The end point and the pages were read only.'
+  open: The code that clears the export settings also names grid standard 5, but an outer test lets only grid standard 1 in.
+- at: 0x14
+  cpu: arm
+  area: grid
+  what: After a change of the grid standard the grid reconnect time HR 23 is 30 s in every grid standard, and HR 24 is 180 s in grid standards 3 and 4 and
+    60 s elsewhere.
+  before: HR 23 was set to 30 s only in grid standard 1 and otherwise kept its value; HR 24 was 60 s everywhere.
+  who: Installers and owners in grid standards 3 and 4. The two waits take effect with DSP 0x14 or 0x15, only in these grid standards. HR 23 counts after
+    a start and after a real outage, HR 24 when the grid voltage stayed. DSP 0x14 waits only if HR 0 bit 15 is 0; it is 1 by default.
+  registers:
+  - HR 23
+  - HR 24
+  - HR 0 b0-4
+  - HR 0 b15
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08014f56 -> 080150ca. Run: HR 23 = 77 and HR 24 = 88, then regions 1, 2, 3, 4, 5 and 8 on both images. The use was run in DSP 0x14 and 0x15.'
+- at: 0x14
+  cpu: arm
+  area: battery
+  what: The system charge limit (HR 227, HR 228) reacts only after its condition has held for about 2 s. While the DSP has not sent battery values yet,
+    it leaves charging allowed.
+  before: It switched at once, so a short voltage peak could stop charging, and it blocked charging without battery values.
+  who: Owners who use HR 227 or HR 228. After a factory reset, new values of these two are still lost at the next restart until any older setting, such
+    as HR 105, has been changed once.
+  registers:
+  - HR 227
+  - HR 228
+  - IR 581 b7
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0801b2e0 -> 0801b650. Run: limit routine on both images: 1 pass before, 100 passes of 20 ms now. Restarts were run on an emulated settings
+    memory.'
+- at: 0x14
+  cpu: arm
+  area: battery
+  what: Off grid with AC-coupled solar, a lead-acid battery now goes on from the main charge stage to float charge and equalizing.
+  before: In that state it stayed in the main stage, at the higher charge voltage.
+  who: Owners of a lead-acid battery with AC-coupled solar, during a grid outage.
+  registers:
+  - HR 179 b11
+  - HR 144
+  - HR 149
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08019a44 -> 08019d20. Run: stage routine off grid, with and without AC couple, on both images: float after 250 passes only on 0x14 with AC
+    couple.'
+  open: The charging itself is done by the DSP and was not run.
+- at: 0x14
+  cpu: arm
+  area: battery
+  what: 'For a lithium battery without data link the SOC is set to empty at 45.0 V. Charging is slowed down earlier: from 2.0 V below the charge voltage
+    limit, down to about 10 % of the current at 1.0 V below it.'
+  before: Empty was at 46.0 V. Charging slowed down from 1.0 V below the limit, as it still does for other batteries.
+  who: 'Owners of such a battery (brand codes 30 and 31): a lower empty point, and a slower end of charge.'
+  registers:
+  - HR 0 b10-14
+  - HR 133
+  - IR 5
+  - IR 81
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'SOC 08018ef6 -> 08019172, charge current 080194f4 -> 08019770. Run: SOC routine at 9 voltages and current routine at 10 voltages on both images.'
+- at: 0x14
+  cpu: arm
+  area: update
+  what: 'The App accepts a second kind of firmware file: compressed, and installed only if its SHA-256 hash carries a valid signature (P-256). It exists
+    for the App and for the two DSP files.'
+  before: Only the plain update files with a check sum existed.
+  who: Anyone who updates the unit. The plain files are still accepted with the old checks, so other firmware is not locked out.
+  registers:
+  - IR 213
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 'Update commands 08021d04 -> 08023ac4; new: control 08033a88, unpacking 08033ec4 and 08034ddc-080350e0, hash and signature 08033f6c with 08035130-0803631c,
+    tables 080056d0 and 0802aaa0. No update was run.'
+  open: Which tools send the new files is not in the image.
+- at: 0x14
+  cpu: arm
+  area: battery
+  what: 'New settings: HR 82 power in 0.1 kW, HR 83 SOC (up to 100 %, default 15), HR 84-89 three time windows and HR 202 voltage (up to 56.0 V, default
+    42.0 V). HR 83 must not be under HR 105 and HR 202 not under HR 169 when written. They have no effect: the App only stores and sends them, and DSP 0x14
+    and 0x15 don''t use them.'
+  before: The registers did not exist.
+  who: 'Modbus clients and energy managers: writing them changes nothing. They look like a planned discharge that isn''t finished.'
+  registers:
+  - HR 82-89
+  - HR 202
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08014de0, 080159f0, 08036684, 08038644, link blocks 08020db6, 08021c1a, 08022834. Run: limits scanned on both images; 0x12 refuses all of them.
+    DSP 0x14 and 0x15 store the values and never read them.'
+- at: 0x14
+  cpu: arm
+  area: other
+  what: 'The manual fan slope in HR 178 works again when an enable bit (bit 0 or 8) is set: the speed then follows the power only, up to the point of full
+    speed at 84 degrees C. Without the bits the automatic control stays.'
+  before: In 0x12 the setting had no effect.
+  who: Owners who tuned the fans.
+  registers:
+  - HR 178
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08010abc -> 08010b30. Run: fan routine for 5 values of HR 178, 2 loads and 4 temperatures on both images.'
+- at: 0x14
+  cpu: arm
+  area: other
+  what: The unit can save the date of its first use about 10 s after it knows the time (HR 264-266), if the place is still blank (0xFFFF). Writing HR 11
+    b8 blanks it; the date is then saved after the next restart.
+  before: No such date was kept.
+  who: Owners, sellers and service staff. A unit updated from 0x12 can hold 0 there and then shows no date until HR 11 b8 is written.
+  registers:
+  - HR 264-266
+  - HR 11 b8
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08033444 -> 0803371c, 08036684, 08038644. Run: 0x14 started on settings saved by 0x12: 0 stays 0; after HR 11 b8 and a restart the date was
+    saved at the 500th pass of 20 ms.'
+- at: 0x14
+  cpu: arm
+  area: battery
+  what: 'The update of a battery over CAN is tried harder: a block up to 6 times and the whole transfer up to 3 times before it is reported as failed. A
+    second kind of battery file is accepted.'
+  before: A block was sent up to 11 times, then the transfer failed.
+  who: Owners who update a battery of brand 0, 1, 6 or 19 through the inverter.
+  registers:
+  - HR 0 b10-14
+  notes: announced
+  proof: static
+  confidence: medium
+  evidence: 08026d1c -> 08028c3c, 08033fde -> 080346ec, file names 08028f44 -> 0802b07c. Not tested with a battery.
+- at: 0x14
+  cpu: arm
+  area: modbus
+  what: IR 557 shows the charge (bit 0) and discharge (bit 1) permission that a lithium battery sends, over CAN or RS485.
+  before: The flags existed only inside the App.
+  who: Modbus clients that look for the reason why a battery is not charged.
+  registers:
+  - IR 557
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 08035088 -> 080371a0; written by the battery functions from 0801e8e0 on.
+  open: Which of the two bits is charge follows from the order in the battery code, not from a document.
+- at: 0x14
+  cpu: arm
+  area: modbus
+  what: New registers HR 233 (flags), HR 235 and HR 607 (on or off). Two flags of HR 233 and HR 607 go to the DSP. Of HR 235 only the high byte can be set;
+    the low byte is read-only.
+  before: The registers did not exist.
+  who: Modbus clients.
+  registers:
+  - HR 233
+  - HR 235
+  - HR 607
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '080205a6, 08020ef8, 08036684, 08038644. Run: writes read back; 0x12 refuses them.'
+  open: Their purpose. Writing bit 2 of HR 233 also stores a copy of the run-time counter.
+- at: 0x14
+  cpu: arm
+  area: modbus
+  what: The App reports version 0x14 on the screen and in HR 9.
+  before: 0x12.
+  who: Everybody who checks the version.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800cdf8 -> 0800ce68, 0803468c -> 08036684. Run: HR 9 reads 0x1400.'
