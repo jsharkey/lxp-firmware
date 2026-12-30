@@ -147,6 +147,7 @@ public class EmuServer extends GhidraScript {
       case "redir": redir.put(x, Long.parseLong(a[2], 16)); return "ok";
       case "unredir": redir.clear(); return "ok";
       case "span": span = x; return "ok";
+      case "forget": pairs.clear(); return "ok";      // the next trial reports every step it takes, not only new ones
       case "trial": return trial(x, Long.parseLong(a[2], 16), a);
       case "hook": hooks.put(x, 0); return "ok";
       case "hooks": return hooks + " " + others;
