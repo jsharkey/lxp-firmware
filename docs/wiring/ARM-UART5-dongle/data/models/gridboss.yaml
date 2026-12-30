@@ -469,14 +469,14 @@ HR:
   318: {field: GridFrequency, unit: enum, scale: 1, decimals: 0, rating: high, range: {write: 0-1, app: 0-1}, default: 1}
   319: {field: LeftoverWord319, rating: inherited, range: {write: 0-65535}, default: 0}
   320: {field: RestartRequest, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}, default: 0}
-  321: {field: BusbarRating, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240, note: "On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips."}
+  321: {field: BusbarRating, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240, note: "On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips. The update to 0x16 sets it to 240 A once, whatever was set before: write your value down and set it again."}
   322: {field: PendingSaveMask, unit: bits, scale: 1, decimals: 0, rating: low, range: {write: ignored}, default: 0}
   2002: {field: SmartPortMode_alias, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-255}, default: 0}
   2003-2097: {field: SmartPort_alias, rating: medium, note: "Ranges and defaults as at the first address, HR 224-318. EG4 Connect uses these addresses, so each counts as high where the first one does."}
   2098: {field: SmartPort_alias, rating: inherited, range: {write: 0-65535}, default: 0}
   2099: {field: BusbarRating_alias, unit: A, scale: 1, decimals: 0, rating: high, range: {write: 50-5000}, default: 240}
   2100: {field: RestartRequest_alias, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1}}
-  2101 b0: {field: BusbarProtectionEn, unit: bool, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0, note: "Checks the current fed toward the grid against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures."}
+  2101 b0: {field: BusbarProtectionEn, unit: bool, scale: 1, decimals: 0, rating: medium, range: {write: 0-1}, default: 0, note: "Checks inverter current plus export minus import, per leg, against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures."}
   2101 b1-4: {field: SmartLoadBySOCVolt, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0}
   2101 b5-8: {field: SmartLoadByTimeAndSOCVolt, unit: bits, scale: 1, decimals: 0, rating: high, range: {write: 0-15}, default: 0, note: "No effect before App 0x14."}
   2102 b0: {field: InverterCommBypass, unit: bool, scale: 1, decimals: 0, rating: low, range: {write: 0-1, app: 0-1}, default: 0, note: "⚠️ EG4 Connect offers it as the installation location, 1 = main panel, but that isn't what it does: 1 turns the busbar protection (HR 2101 bit 0) off and starts the generator without inverter data."}

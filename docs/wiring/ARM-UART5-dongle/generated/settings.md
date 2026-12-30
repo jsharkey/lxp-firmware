@@ -4283,7 +4283,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 A | — | — | — | — | 50-5000 | 240 | high | — | On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips. |
+| GridBOSS | 1 A | — | — | — | — | 50-5000 | 240 | high | — | On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips. The update to 0x16 sets it to 240 A once, whatever was set before: write your value down and set it again. |
 
 ## HR 322: Settings waiting to be saved
 
@@ -4435,7 +4435,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| GridBOSS | 1 bool | — | — | — | — | 0-1 | 0 | medium | — | Checks the current fed toward the grid against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures. |
+| GridBOSS | 1 bool | — | — | — | — | 0-1 | 0 | medium | — | Checks inverter current plus export minus import, per leg, against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures. |
 
 ## HR 2101 b1-4: Smart load based on SOC/Volt (ports 1-4)
 

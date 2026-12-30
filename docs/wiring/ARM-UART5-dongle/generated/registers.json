@@ -83030,7 +83030,7 @@
       "write": "50-5000"
      },
      "default": 240,
-     "note": "On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips.",
+     "note": "On App 0x11 and 0x13 the unit is 0.1 A, not A. 0x14 still has the default 8000, so its protection never trips. The update to 0x16 sets it to 240 A once, whatever was set before: write your value down and set it again.",
      "high": true,
      "offer": [
       50,
@@ -83308,7 +83308,7 @@
       "write": "0-1"
      },
      "default": 0,
-     "note": "Checks the current fed toward the grid against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures.",
+     "note": "Checks inverter current plus export minus import, per leg, against 80 % of HR 321. For a unit at the main panel. Forced off while HR 2102 bit 0 is 1. Before App 0x14 the protection always works, and this bit only picks what it measures.",
      "high": false,
      "offer": [
       0,
