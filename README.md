@@ -132,6 +132,8 @@ work in two phases:
    [`docs/84-firmware-release-quality.md`](docs/84-firmware-release-quality.md).
    What changed in the 18kPV's fan logic at App 26, and why that didn't change IR 67, is in
    [`docs/83-18kpv-fan-logic.md`](docs/83-18kpv-fan-logic.md).
+   When the 12000XP leaves the grid and takes it back, with both of its CPUs run on a simulated grid, is in
+   [`docs/85-12000xp-grid-switchover.md`](docs/85-12000xp-grid-switchover.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log

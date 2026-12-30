@@ -97,8 +97,9 @@ of 3,732 function runs and 7 of 60 handler runs.
 The reference is Ghidra with the public C28x module, **patched** with `../ghidra/c28x-module-fixes.patch` and
 then `ghidra-c28x.patch`: several of
 its instructions disagreed with the manual.  So for those, and for `PUSH`/`POP`/`IRET`, this is two
-readings of the manual by the same author, not independent evidence.  Nothing here has been compared
-with a real chip.  Worth trying on one:
+readings of the manual by the same author, not independent evidence.  One shared error was found by running
+an image: `MOVDL XT,loc32` has to copy the loaded value up, not XT's old one (SPRU430F, the example on page 295).  Both patches have it right now; the table's
+numbers are from before.  Nothing here has been compared with a real chip.  Worth trying on one:
 
 - `ADD loc16,#16` clears V when there is no overflow (the manual's text; most others leave it set).
 - Infinity minus infinity and 0 x infinity: the manual is silent.  The core gives +infinity and LVF.

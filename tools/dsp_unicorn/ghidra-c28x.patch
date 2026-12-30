@@ -60,21 +60,20 @@
      $(V) = $(V) | ovf;
 --- a/data/languages/tms320c28x_more.sinc
 +++ b/data/languages/tms320c28x_more.sinc
-@@ -139,6 +139,13 @@
+@@ -139,6 +139,12 @@
  # --- 16-bit / 32-bit moves ---------------------------------------------------
  # MOVDL XT,loc32    1010 0110 LLLL LLLL  -- store XT to loc32, then load XT from it
  :MOVDL "XT", loc32  is rpt_phase=1 & op_hi8=0xA6 & loc32  { loc32 = XT; XT = loc32; }
 +:MOVDL "XT", "@"loc_off6  is rpt_phase=1 & op_hi8=0xA6 & ctx_AMODE=0 & loc_b76=0b00 & loc_off6 {
 +    local a:4 = (zext(DP) << 6) | zext(loc_off6:4);
-+    local old:4 = XT;
 +    XT = *[ram]:4 a;
 +    a = a + 2;
-+    *[ram]:4 a = old;
++    *[ram]:4 a = XT;
 +}
  # MOVAD T,loc16     1010 0111 LLLL LLLL  -- T=loc16; ACC+=P (like MOVA, addr variant)
  # SPRU430F: N/Z/C/V + OVC on the ACC += P step. Also does [loc16+1]=T as a side effect
  # (data-move variant of MOVA); we model the register write, not the memory move.
-@@ -178,6 +185,7 @@
+@@ -178,6 +184,7 @@
  # with a 16-bit zero-extended store, which is fine for decompilation.)
  # NB: the AR0/AR1-indexed byte forms are BYTE-ADDRESSED (see below) and are excluded here.
  :MOVB loc16, AX^".LSB"  is rpt_phase=1 & op_hi7=0x1E & AX & loc_mode5!=0b10010 & loc_mode5!=0b10011 & loc16  { loc16 = (loc16 & 0xFF00) | (AX & 0xFF); }
@@ -82,7 +81,7 @@
  # Byte-addressed store counterparts of the MOVB AX.LSB,*+XARn[ARm] loads above: effective byte
  # addr = (XARn<<1)+ARm, byte lane = ARm&1. A whole-word store would clobber the adjacent packed
  # byte, so read-modify-write only the target lane (fatal otherwise for a byte-packed array such
-@@ -595,12 +603,9 @@
+@@ -595,12 +602,9 @@
  macro unpackst1(in) {
      ARP      = in[13,3];
      XF       = in[12,1];
@@ -95,7 +94,7 @@
      SPA      = in[4,1];
      VMAP     = in[3,1];
      PAGE0    = in[2,1];
-@@ -608,14 +613,30 @@
+@@ -608,14 +612,30 @@
      INTM     = in[0,1];
  }
  

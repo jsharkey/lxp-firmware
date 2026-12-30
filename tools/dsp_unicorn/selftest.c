@@ -212,8 +212,27 @@ static void peripherals(void)
     OK(uc_close(uc));
 }
 
+/* MOVDL XT,loc32 copies the long to the next one up, and to XT.  XT's old value is lost. */
+static void movdl(void)
+{
+    static const uint32_t mem[] = { 0x12345678, 0x9abcdef0 };
+    uc_engine *uc = new();
+
+    OK(uc_mem_write(uc, B(0x40), mem, 8));
+    set(uc, UC_C28X_REG_DP, 1);
+    set(uc, UC_C28X_REG_XT, 0x55555555);
+    set(uc, UC_C28X_REG_PC, 0x100);
+    CODE(uc, 0x100, 0xa600);                            /* MOVDL XT,@0 */
+    OK(uc_emu_start(uc, B(0x100), B(0x101), 0, 1));
+    CHECK(reg(uc, UC_C28X_REG_XT), 0x12345678);
+    CHECK(rd32(uc, 0x40), 0x12345678);
+    CHECK(rd32(uc, 0x42), 0x12345678);
+    OK(uc_close(uc));
+}
+
 int main(void)
 {
+    movdl();
     interrupts(0);
     interrupts(1);
     entry_and_return();

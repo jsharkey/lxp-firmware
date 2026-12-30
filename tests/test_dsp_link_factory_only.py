@@ -22,7 +22,7 @@ def linked():
     if why:
         raise Skip(why)
     if not _linked:
-        k = L.Link()
+        k = L.Link(power=False)
         k.run(1500)
         _linked.append(k)
     return _linked[0]
@@ -32,7 +32,7 @@ def test_dsp_boots_and_sends_telemetry():
     """The DSP alone, with nothing on its serial input."""
     if L.available():
         raise Skip(L.available())
-    d = L.Dsp()
+    d = L.Dsp(power=False)
     while d.ms < 2500:
         d.step()
     f = L.frames([b for _, b in d.tx], L.DSP_SOF)
@@ -52,7 +52,7 @@ def test_dsp_version_reaches_modbus():
     """HR 10 low byte is the DSP's version. The control has the DSP -> ARM wire cut."""
     k = linked()
     assert k.read(3, 10)[0] & 0xFF == 0x09
-    cut = L.Link(to_arm=False)
+    cut = L.Link(to_arm=False, power=False)
     cut.run(400)
     assert cut.read(3, 10)[0] & 0xFF == 0
 

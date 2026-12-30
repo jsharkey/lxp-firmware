@@ -317,6 +317,10 @@ test-window: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),
 test-dsp-link:
 	python3 tests/test_dsp_link_factory_only.py
 
+# The same pair on a simulated grid: outages, voltage and frequency limits, return to grid.
+test-dsp-grid:
+	python3 tests/test_dsp_grid_factory_only.py
+
 # Flashing helpers (uncomment the one matching your tooling). FLASH_ADDR follows
 # the selected VARIANT: 0x08000000 for the 12000XP, 0x0800C800 for the 18kPV App
 # (the 18kPV bootloader below that address is NOT part of this image).
@@ -326,4 +330,4 @@ test-dsp-link:
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

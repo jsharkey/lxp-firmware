@@ -7537,7 +7537,7 @@ index 0000000..51ccefa
 +    }
 +    v = load32(ctx, l.a);
 +    G(addi_i32, up, l.a, 4);
-+    store32(ctx, up, XT);
++    store32(ctx, up, v);
 +    G(mov_i32, XT, v);
 +    return true;
 +}

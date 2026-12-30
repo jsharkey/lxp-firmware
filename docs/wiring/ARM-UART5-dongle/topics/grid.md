@@ -835,6 +835,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### HR 146 — LineMode
 
+- **What it does on the 12000XP, both CPUs running:** [`test_dsp_grid_factory_only.py`](../../../../tests/test_dsp_grid_factory_only.py) `hr146_170V_limit_*` (0: leaves the grid under 90 V, 1: under 170 V); `test_measurements_reach_modbus` checks IR 12 and 15.
 - **DSP config-push (T25/T10):** LINE_MODE is packed into config-frame **block 0 @0x1a** (low byte of DSP `0xAD83`, alongside the EPS voltage-select enum and the 60 Hz bit): value `1` (UPS) sets bit `0x20` (GEN=2 is not dongle-writable in the bare boot, so its bit is unconfirmed). Found by resolving the T25 1-value registers; routing verified ours==factory in [`test_dsp_push.py`](../../../../tests/test_dsp_push.py) `test_{factory,ours}_grid_push_matches_spec` (`GRID_PUSH`), encoding locked in [`test_dsp_config.c`](../../../../tests/test_dsp_config.c). See the [HR→push matrix](../../ARM-USART3-DSP/hr-push-matrix.md).
 - **Write validation (T24/T24b):** the whole-HR sweep
   ([`test_wrsem_sweep.py`](../../../../tests/test_wrsem_sweep.py) /
