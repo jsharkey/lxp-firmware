@@ -71,11 +71,19 @@ def available():
 _QUEUE = 8192
 
 
+class _Object(ctypes.Structure):                # object_t: a CAN message object
+    _fields_ = [(n, ctypes.c_uint32) for n in "arb mask ctl".split()] + [("data", ctypes.c_uint8 * 8)]
+
+
 class _State(ctypes.Structure):                 # dsp_t in dsp_link_native.c
     _fields_ = ([(n, ctypes.c_double) for n in "grid hz battery bus ntc1 ntc2 angle out1 out2".split()]
                 + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles budget".split()]
                 + [(n, ctypes.c_int32) for n in "tick power xtal sending wait have byte tx_irq rx_irq edge rx_first rx_n tx_n".split()]
-                + [("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE), ("mem", ctypes.c_void_p)])
+                + [("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE)]
+                + [("sync_at", ctypes.c_int64)]
+                + [(n, ctypes.c_int32) for n in "plugged can_flag can_lost sync_edge switch_edge".split()] + [("object", _Object * 33)]
+                + [(n, ctypes.c_int32) for n in "text_rx_n text_rx_first text_tx_n text_wait text_sending text_tx_irq".split()]
+                + [("text_rx", ctypes.c_uint8 * 80), ("text_tx", ctypes.c_uint8 * _QUEUE), ("mem", ctypes.c_void_p)])
 
 
 _lib = None
@@ -179,6 +187,14 @@ class Dsp:
             s.rx[(s.rx_first + s.rx_n) % _QUEUE] = b
             s.rx_n += 1
 
+    def console(self, command, ms=700):
+        """A command for the text port (SCI-A, 9600 baud), and what comes back within `ms`: console("Q1"). docs/wiring/DSP-SCI-A-open.md."""
+        s, data = self.state, command.encode() + b"\r"
+        s.text_rx[:len(data)] = data
+        s.text_rx_first, s.text_rx_n, s.text_tx_n = 0, len(data), 0
+        self.run(ms)
+        return bytes(s.text_tx[:s.text_tx_n]).decode("latin1")
+
     def _check(self, err):
         if err:
             raise RuntimeError("DSP stopped at %#x (called from %#x): %s" % (self.reg("PC"), self.reg("RPC"), UcError(err)))
@@ -207,6 +223,11 @@ class Link:
         self.port, self.sent, self.seen = self.arm.ports["usart2"], [], 0
 
     def run(self, ms):
+        for n in self.steps(ms):
+            self.dsp.run(n)
+
+    def steps(self, ms):
+        """run() without the DSP: yields the ms that the caller has to run it for."""
         end = self.dsp.ms + ms
         while self.dsp.ms < end:
             t = self.arm.ticks
@@ -217,7 +238,7 @@ class Link:
             self.sent += new
             if self.to_dsp:
                 self.dsp.send(new)
-            self.dsp.run(self.arm.ticks - t)
+            yield self.arm.ticks - t
             if self.to_arm:
                 self.port.rx += [b for _, b in self.dsp.tx[self.seen:]]
             self.seen = len(self.dsp.tx)

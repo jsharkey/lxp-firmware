@@ -90,7 +90,7 @@ ports, pins, framing — lives in [`docs/wiring/`](docs/wiring/README.md).)
                                    | MPPT controller  |   |               | redundant / safety CPU |
                                    | CBAA, STM32G0    |   +-------------->| (part unknown)         |
                                    | (MPPT-USART1)    |      SCI-A 9600   | votes + gates inverter |
-                                   | PV V/I/P telem   |      bulk dump    | (DSP-SCI-C)            |
+                                   | PV V/I/P telem   |      console      | (DSP-SCI-C)            |
                                    +------------------+      (DSP-SCI-A)  +-----------+------------+
                                                                                      | USART2 PA2/PA3
                                                                                      | 19200 RS-485
@@ -134,6 +134,8 @@ work in two phases:
    [`docs/83-18kpv-fan-logic.md`](docs/83-18kpv-fan-logic.md).
    When the 12000XP leaves the grid and takes it back, with both of its CPUs run on a simulated grid, is in
    [`docs/85-12000xp-grid-switchover.md`](docs/85-12000xp-grid-switchover.md).
+   Two such units also run in parallel on a simulated cable, from choosing a master to leaving the grid together:
+   [`docs/52` §10](docs/52-parallel-operation.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log

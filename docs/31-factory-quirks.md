@@ -1816,3 +1816,19 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated on `ceaa-07xx`: [`test_board_facts.py`](../tests/test_board_facts.py), `test_flash_protection_is_pc4_and_chip_erase`.
 - **Verdict:** harmless: no caller in this image asks for it (static).
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q134 — 12000XP: finding a 60 Hz grid can switch "Battery shared" off again
+
+- **What:** when the DSP (`CEAA-xx09`) measures a grid frequency that differs from HR 91, it corrects it and sends its copy of all of settings group 1 to the ARM, which stores it. That group also has HR 110, among others. A change to HR 110 that has not reached the DSP yet (it takes up to about 2.5 s) is undone.
+  Setting HR 112 = 1 on a new unit (HR 91 = 50 by default) in the first seconds on a 60 Hz grid sets HR 110 bit 3 and loses it again. The units still become master and slave, but bit 3 is the gate of the settings sync, so settings other than group 1 no longer follow.
+- **Expected:** send back only the frequency.
+- **Evidence:** emulated, ARM and DSP linked: [`test_parallel_factory_only.py`](../tests/test_parallel_factory_only.py), `test_factory_quirk_finding_60Hz_undoes_battery_shared`: lost at 60 Hz, kept at 50 Hz.
+- **Verdict:** a race, only likely right after power-up. **Check HR 110 bit 3 on every unit** after setting up a parallel system, or set HR 91 first.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q135 — 12000XP: a parallel cable pulled while running makes two masters, without a fault
+
+- **What:** when a running slave loses the whole parallel cable, it makes itself a master in about 0.1 to 0.4 s. Both units carry on, each as master of one, with no fault. With one wire cut the slave does report it: E008 (CAN), E028 (sync), E029 (switch-over wire).
+- **Why it matters:** off grid, two units on one output would then each make their own voltage, no longer in step.
+- **Evidence:** emulated with two units: `test_cable_pulled_makes_two_masters_and_replugged_one` (on grid; off grid seen the same in a script, for 10 s). The outputs are **not** tied together in the emulator, so what overcurrent or voltage checks would then do is unknown.
+- **Verdict:** open. Not something to try on real units.
