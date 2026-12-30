@@ -1,4 +1,4 @@
-# 83 - Which TI chip each DSP image is for
+# 88 - Which TI chip each DSP image is for
 
 **Correction (2026-12-29).** Earlier docs called every DSP an "F2837x". That holds for one of the two 18kPV builds. **The 12000XP
 is an F28003x**, a smaller chip with fewer peripherals, some of them at other addresses.
