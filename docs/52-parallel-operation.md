@@ -509,6 +509,25 @@ is that / 100), so a step is 300 W.
 - A reimplementation that wants mixed fleets (ours + factory) must speak classes 5
   and 7 on the CAN bus, not just class 4 (§5).
 
+## 10. Two units, end to end (emulated)
+
+[`tools/parallel_link.py`](../tools/parallel_link.py) boots two units, each the factory ARM and DSP, and joins the DSPs by a simulated
+[parallel cable](wiring/DSP-CAN-A-parallel.md). `make test-parallel` checks the rows marked ✔; the rest were read from the same runs.
+
+| what | result | |
+|---|---|---|
+| start | both wait about 1 to 2 s; the first finds the "master here" wire free, pulls it and is master (number 1). It asks on CAN who is new; the other answers with its id, gets number 2 and is slave | ✔ |
+| IR 113 | `0x205` on the master, `0x206` on the slave: role, phase, 2 units | ✔ |
+| settings sync | HR 105 written on either unit is on the other 1 to 2.5 s later; with CAN cut it never is. §5 and §6 hold end to end | ✔ |
+| the slave alone loses its grid | both open their bypass relays within 30 ms and 3 ms of each other, and run off grid without a fault | ✔ |
+| CAN cut | the slave stops, and reports E008 after about 5 s | ✔ |
+| sync wire cut | the slave stops after 0.3 s, E028 | ✔ |
+| switch-over wire cut | nothing until the next change of mode, then E029 on the slave | ✔ |
+| whole cable pulled | two masters, no fault ([Q135](31-factory-quirks.md)); back in, one of them is slave again within 1 s | ✔ |
+| HR 112 = 1 with no other unit | E008 after about 9 s | |
+
+The outputs aren't tied together, so nothing here says how units share a load (§9 is still static).
+
 ## Open (hand-off)
 
 - **USART3's real peer** and the board-level pin pairing for USART2 ↔ SCI-B (§8).
@@ -519,9 +538,7 @@ is that / 100), so a step is 300 W.
   routine `0x9d4d` does; and whether a staged-off slave shows anything on its ARM.
   How HR 101/102/176/177 system totals are split is still untraced. No per-unit
   current target was found, so they may only bound the master's own loops.
-- **A two-unit end-to-end test**: two ARM emulators joined through a modelled DSP
-  pair. Today each end is proven separately: the ARM dynamically, the DSP from the
-  decompilation only.
+- **Two units' outputs tied together** in the emulator (§10), to test §9.
 - 18kPV / 6000XP: same questions, not started. For the 6000XP it is known when the settings of another unit are taken over: only when
   its protocol number is the same (2 on App `0x0A`-`0x0C`, 3 on `0x0D`, 5 on `0x10`, 8 from `0x12`), and without range checks. On the 18kPV the role is a
   setting rather than a relayed byte ([`parallel` §18kPV](wiring/ARM-UART5-dongle/topics/parallel.md#18kpv)),
