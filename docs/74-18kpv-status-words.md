@@ -43,7 +43,7 @@
 | 18kPV | IR 148 low | Why the grid relay last opened, 1-5 ([docs/76](76-raising-confidence.md)) | code | byte order emulated, meanings static | 2A 08010bf8, 0806d170; 2B 9fec7 | 2A/2B |
 | 18kPV | IR 148 high | Last reason why the grid (or generator) wasn't accepted, 1-12 | code | emulated (code per flag); causes static | 2B 951b0 | 2A/2B |
 | 18kPV | IR 149 | Result of updating the LCD's own files | bits | static | 2A 08056ab4 | 2A |
-| 18kPV | IR 185 low | Fan speed command, 0-100 | % | emulated | 1B 080136f8 | 1B |
+| 18kPV | IR 185 low | Fan speed command, 0-100. Another curve from App 0x26 ([docs/83](83-18kpv-fan-logic.md)) | % | emulated | 1B 080136f8, 26 0801ccc4 | 1B, 21, 23, 25, 26, 27, 2A |
 | 18kPV | IR 185 high | b0: fifth fan not turning (some models only) | bit | static | 2A 0806495c | 2A |
 | 18kPV | IR 62-63 b30 | GridBOSS didn't take the unit; never set up to DSP 0x1C | bit | static | 2B 989a9; 1C has no setter | 1C, 2B |
 | 18kPV | IR 21/22 | Exit reasons, one nibble per state left ([list](#exit-reasons-ir-2122-extra-static)) | code | static | 1C 91566-9287f | 1C |
@@ -122,8 +122,10 @@ IR 105:
 - b8-11 fan 1-4 doesn't turn at full speed; b12-15 fan 1-4 input active while the fans are off. Each needs 250 passes and also sets W009 (emulated).
 
 IR 185 low byte is the higher of two curves, and only when IR 0 is 3 or more:
-- **Load:** starts at 50 % of 12 kW (40 % speed), 100 % at 75 % load, stops below 40 % load.
-- **Temperature** (hottest of IR 64, 65, 66, 108): starts at 75.0 °C (30 % speed), 65 % at 85.0 °C, 100 % at 95.0 °C, stops below 65.0 °C.
+- **Load, up to App 0x25:** starts at 50 % of 12 kW (40 % speed), 100 % at 75 % load, stops at 40 % load.
+- **Temperature, up to App 0x25** (hottest of IR 64, 65, 66, 108): starts at 75.0 °C (30 % speed), 65 % at 85.0 °C, 100 % at 95.0 °C, stops at 65.0 °C.
+- **From App 0x26:** load 50 % gives 10 % speed and 100 % load gives 100 %. Temperature starts the fans at 65.0 °C (10 %), 100 % at 80.0 °C, stops below 55.0 °C, and
+  IR 65 counts 10 °C lower (emulated, [docs/83](83-18kpv-fan-logic.md)).
 - 100 % on hardware over-current (emulated), on rapid shutdown and in the fan test HR 170 b3 (static). Some early units are limited to 20 % (static).
 
 ### The rest

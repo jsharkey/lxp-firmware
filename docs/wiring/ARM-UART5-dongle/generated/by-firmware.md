@@ -454,6 +454,7 @@ Reference: `FAAB-1Bxx_20240528_App`. Checked: App 0A, 0D, 0E, 10, 11, 13, 16, 17
 | IR 183 | 0x2A (0x27 is still old) | another quantity | debug view: 0 | debug view: a generator start flag word | emulated |
 | IR 184, 185 | 0x2A (0x27 is still old) | gone | debug view: record 7 bytes 21-24 | debug view has no writer: 0 | emulated |
 | IR 185 b8-15 | 0x1E (0x1C is still old) | new | 0 | b8: the fifth fan doesn't turn (some models only) | emulated |
+| IR 185 b0-7 | 0x26 | when it applies | Fan speed: starts at 75 °C (30 %) or 50 % load (40 %), 100 % from 95 °C or 75 % load, stops at 65 °C and 40 % load | Starts at 65 °C (10 %) or 50 % load (10 %), 100 % from 80 °C or 100 % load, stops below 55 °C and 40 % load. IR 65 counts 10 °C lower than IR 64, 66 and 108 | emulated |
 | HR 1 b9 | 0x1E (0x1C is still old) | what it does | Stored, not used by the ARM. | Used by the ARM: shorter waits in the set-up of a WattNode meter. | emulated |
 | HR 1 b0-2 | DSP 0x2B (0x28 is still old) | accepted values | Values 0-3. | Value 4 is known too. | static |
 | HR 11 b1 | 0x2A (0x27 is still old) | side effect | Factory reset. | Also restores the new period 2/3 settings. | emulated |

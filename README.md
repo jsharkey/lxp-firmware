@@ -127,6 +127,8 @@ work in two phases:
    [`docs/81-esphome-only-feature-ideas.md`](docs/81-esphome-only-feature-ideas.md).
    How the factory versions descend from each other, and the plan for a complete change log, is in
    [`docs/82-firmware-lineage-and-changelog-plan.md`](docs/82-firmware-lineage-and-changelog-plan.md).
+   What changed in the 18kPV's fan logic at App 26, and why that didn't change IR 67, is in
+   [`docs/83-18kpv-fan-logic.md`](docs/83-18kpv-fan-logic.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log

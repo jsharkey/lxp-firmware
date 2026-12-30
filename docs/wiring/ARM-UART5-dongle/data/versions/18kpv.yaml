@@ -605,6 +605,14 @@ changes:
     client: false
     proof: emulated
     evidence: "marked record 7 frames, 27 against 2A"
+  - reg: "IR 185 b0-7"
+    at: 0x26
+    kind: condition
+    before: "Fan speed: starts at 75 °C (30 %) or 50 % load (40 %), 100 % from 95 °C or 75 % load, stops at 65 °C and 40 % load"
+    now: "Starts at 65 °C (10 %) or 50 % load (10 %), 100 % from 80 °C or 100 % load, stops below 55 °C and 40 % load. IR 65 counts 10 °C lower than IR 64, 66 and 108"
+    client: false
+    proof: emulated
+    evidence: "tools/fan18k.py on App 1B, 21, 23, 25, 26, 27 and 2A; docs/83"
   - reg: "IR 185 b8-15"
     at: 0x1E
     kind: added

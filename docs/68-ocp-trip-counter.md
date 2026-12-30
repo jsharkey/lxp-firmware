@@ -56,6 +56,7 @@ dropped the overwrite and the division but kept the ± 5. With a lithium battery
 gives 0 + 5 = **5**. The details are in
 [temperatures-fans](wiring/ARM-UART5-dongle/topics/temperatures-fans.md#ir-67-changed-at-faab-26xx). The vendor's release notes don't mention
 the move. The one for FAAB-2626 does add charge-voltage adjustment from the battery temperature probe, which may be why (🟡).
+The fan logic changed in the same version, but it doesn't use this count or this temperature (✅, [docs/83](83-18kpv-fan-logic.md)).
 
 **For a client:** HR 9's high byte is the App version. Below `0x26` read IR 67, from `0x26` read IR 151.
 

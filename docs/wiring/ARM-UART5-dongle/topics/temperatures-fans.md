@@ -296,7 +296,8 @@ defaults are the 07 boot values; HR 246 boots as `0x8D8D` and HR 247 as 141.
 | 0Axx to 25xx, every archived version | OCP count, whatever the battery setup | another word | ✅ emulated |
 | 26xx (2025-12-29), 27xx, 2Axx | a battery temperature | **OCP count** | ✅ emulated |
 
-[docs/68](../../../68-ocp-trip-counter.md) lists each version with its date.
+[docs/68](../../../68-ocp-trip-counter.md) lists each version with its date. The fan logic changed at 26xx too, but it reads neither word
+([docs/83](../../../83-18kpv-fan-logic.md)).
 
 **What changed:** the older code works out a temperature and then overwrites it with the OCP count. The newer code no longer overwrites it, and
 no longer divides it by 10. Addresses below are for 27xx (serializer `0x0805c61c`).
@@ -366,6 +367,13 @@ sensor input, p.23, and the ambient ratings). The older manuals' figure only rep
 > Firmware: `FAAB-1Bxx_20240528_App` (display FAAB-1B1C), DWIN LCD V18 build. Trace: `python3 tools/trace18k.py hr 176 181 --writes --defaults` ([method](../provenance.md#the-18kpv-columns-18kpv-traced-18kpv-confidence)).
 
 **HR 178 and the fan bytes aren't served.** They read 0 and writes are refused, so the 18kPV has no dongle fan settings.
+
+The fan speed can be read at IR 185 (low byte). What it follows depends on the App version (emulated, [docs/83](../../../83-18kpv-fan-logic.md)):
+
+| | up to App 25xx | from App 26xx |
+|---|---|---|
+| temperature: start, full speed, stop | 75 °C, 95 °C, 65 °C | 65 °C, 80 °C, below 55 °C; IR 65 counts 10 °C lower |
+| load, % of 12 kW: start, full speed | 50 % (40 % speed), 75 % | 50 % (10 % speed), 100 % |
 
 <a id="6000xp-serving-ccaa-xx12xx"></a>
 
@@ -627,7 +635,7 @@ Method: static disassembly (capstone) of each ARM image; `tools/ramxref.py` for 
 | model (image) | over-temp limit checked on the ARM? | W013 over-temp warning | E025 temperature fault | what the ARM does with the temperatures | confidence |
 |---|---|---|---|---|---|
 | **12000XP** (ceaa-07xx) | **no** | **relayed.** USART2 bank `+0xd4` bit 13. The classifier `sub_0801a678` keeps bits 10-31 from the frame (`lsr/lsl #10`, `0x0801a69e`), so W013 cannot be ARM-set | **relayed.** USART2 bank `+0xd0` bit 25. The ARM-local mask is `~0xfffdfffe` = bits 0 and 17 only (`0x0801a686`), so E025 cannot be ARM-set | fan demand `sub_080172d0` (`0x0801794a…0x080179a2`): 100 % when T2 ≥ 80.0 °C, T1 ≥ 73.0 °C **or the relayed W013 is set**; 0 once T2 < 70.0 °C and T1 < 63.0 °C | high (static; every reader of the temps and of both words read) |
-| **18kPV** (FAAB-1Bxx) | **no** | **no such bit.** Warning bit 13 is `Para no BM set` on this model, and none of the 32 warning bits is an over-temperature warning (see [IR 60-63](faults.md#18kpv)). Warning bits 12-15 are copied from telemetry frame byte `0x24` (`0x08024a04…0x08024a22`) | **relayed.** Fault bits 16-31 are copied from telemetry frame bytes 4-5 (`0x0802486c…0x08024890`; frame = the 40-byte `0x44` frame received into `0x2000952c` by `sub_080245cc`); E025 is frame byte 4 bit 1. The ARM's own writes to the fault word only change byte 0 (bits 0-7) and clear bits 14 and 22 | fan demand `sub_080136f8`: takes the highest of the four temps (`0x20009a14…1a`). At 75.0 °C or more the duty is 30 + 7·(T − 75.0 °C)/2 %. Below 65.1 °C it drops to 0. Load also raises the duty | high (static) |
+| **18kPV** (FAAB-1Bxx) | **no** | **no such bit.** Warning bit 13 is `Para no BM set` on this model, and none of the 32 warning bits is an over-temperature warning (see [IR 60-63](faults.md#18kpv)). Warning bits 12-15 are copied from telemetry frame byte `0x24` (`0x08024a04…0x08024a22`) | **relayed.** Fault bits 16-31 are copied from telemetry frame bytes 4-5 (`0x0802486c…0x08024890`; frame = the 40-byte `0x44` frame received into `0x2000952c` by `sub_080245cc`); E025 is frame byte 4 bit 1. The ARM's own writes to the fault word only change byte 0 (bits 0-7) and clear bits 14 and 22 | fan demand `sub_080136f8`: takes the highest of the four temps (`0x20009a14…1a`). At 75.0 °C or more the duty is 30 + 7·(T − 75.0 °C)/2 %. Below 65.1 °C it drops to 0. Load also raises the duty. Other limits from App 26xx ([docs/83](../../../83-18kpv-fan-logic.md)) | high (static; the fan curve is also emulated) |
 | **6000XP** (ccaa-xx12xx, 2025-08-06) | **no** | **relayed.** `WarningCode = (A+0x34 & ~0x1ff) \| (B+0xb4 & ~0x3ff) \| (local & 0x3ff)` (`sub_08013674`, `0x080136a4`), so bit 13 can come from either frame, never from the ARM | **relayed, and also ARM-set by a plausibility check.** `FaultCode = (A+0x30 & ~0x20001) \| (B+0xb0 & ~0x20001) \| (local 0x20007108 & 0x02020001)` (`0x08013682`). The local mask includes bit 25. The one local writer of bit 25 is `sub_080143ac` (`0x080145e0…0x080146ea`), described below | fan demand (`0x0801101c…0x08011094`): 100 when T1 or T2 ≥ 84.0 °C **or the relayed W013** (B `+0xb4` bit 13) is set; 0 when both are below 60.0 °C; 30 when either is ≥ 65.0 °C and a second input is below 3000. A ramp in `sub_08010abc` (`0x08010bce…`) works on the hotter of T1/T2 with breakpoints at 65.0, 70.0 and 74.0 °C | high (static) |
 
 A = the 6000XP's USART1 frame at `0x20006e0c` (RX buffer `0x20004e58`, parser `sub_080272f8`). B = its USART2 frame at `0x20006a78` (RX buffer `0x20004af0`, parser `sub_0801fec4`). B fills the same role as the 12000XP's USART2 bank: same `+0x1c`/`+0x1e` temperature offsets, same `ldrsh`/÷10 getter. See [Trace evidence (6000XP)](#trace-evidence-6000xp).

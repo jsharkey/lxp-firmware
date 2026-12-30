@@ -1761,3 +1761,12 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated, `xr_08.py frames`: 0 on `0x07` and 3 on `0x08` with the same input.
 - **Verdict:** harmless when the register is masked.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q129 — 18kPV: the fans can stay fast after the load has gone
+
+- **What:** when the load drops quickly while the hottest sensor is between the fans' stop and start temperatures, the fan speed keeps its last value until the unit is cooler.
+  On App `0x26` and newer that is 55 to 65 °C, up to `0x25` 65 to 75 °C.
+- **Expected:** a speed that follows the lower load.
+- **Evidence:** emulated on seven App images, `tools/fan18k.py`: 90 % load, then 30 % at 60 °C, leaves App `0x26` at 82 %. See [docs/83](83-18kpv-fan-logic.md).
+- **Verdict:** harmless, it only costs noise and a little power. On an 18kPV build of our firmware, work the speed out again on every pass.
+- **Status:** confirmed in emulation; no real-unit check.
