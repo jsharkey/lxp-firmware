@@ -284,11 +284,14 @@ Evidence, all from the ARM image:
   | ARM UART | baud | pins | transceiver | peer |
   |---|---|---|---|---|
   | USART3 | 19200 | PB10/PB11 | TTL (no DE pin) | **DSP control link** (internal) |
-  | USART2 | 19200 | PA2/PA3 | **RS-485** (DE on `PC2`, driven in its ISR `0x0801BDE4`) | **redundant/safety-CPU telemetry** (safety CPU→ARM, RX) — see [`docs/wiring/ARM-USART2`](wiring/ARM-USART2-safety.md) |
+  | USART2 | 19200 | PA2/PA3 | **RS-485** (no direction pin found; PC2 is UART5's) | **redundant/safety-CPU telemetry** (safety CPU→ARM, RX) — see [`docs/wiring/ARM-USART2`](wiring/ARM-USART2-safety.md) |
   | UART4 | 2400 | PC10/PC11 | RS-485 (DE on `PA15`) | external (meter / BMS-UART) |
-  | UART5 | 9600 | PC12/PD2 | RS-485 (DE on `PA15`) | **external RS-485 dongle / Modbus** |
+  | UART5 | 9600 | PC12/PD2 | RS-485 (DE on `PC2`) | **external RS-485 dongle / Modbus** |
 
-  Only USART3 is a plain point-to-point TTL link — the DSP. USART2/UART4/UART5 all
+  > **2026-12:** USART3 does have a direction pin, PA0 ([docs/16](16-arm-io-map.md)), and the dongle is on it ([wiring](wiring/README.md)). The table and
+  > the next sentence are the older reading.
+
+  Only USART3 is a plain point-to-point TTL link — the DSP. UART4 and UART5
   toggle an RS-485 direction GPIO, i.e. they are external multidrop buses, not an
   on-board link to the MPPT.
 

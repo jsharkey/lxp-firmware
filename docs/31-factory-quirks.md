@@ -1775,3 +1775,37 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated on seven App images, `tools/fan18k.py`: 90 % load, then 30 % at 60 °C, leaves App `0x26` at 82 %. See [docs/83](83-18kpv-fan-logic.md).
 - **Verdict:** harmless, it only costs noise and a little power. On an 18kPV build of our firmware, work the speed out again on every pass.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q130 — 12000XP: three Pylontech packs on RS485 can get a wrong discharge limit
+
+- **What:** with three packs answering in the Pylontech ASCII protocol, the charge limit is three times the smallest pack's. The discharge limit isn't always: if the first pack has the
+  smallest one, three times its *charge* limit is used; otherwise always three times the second pack's, also when the third pack's is smaller.
+- **Expected:** three times the smallest discharge limit, as with two packs.
+- **Evidence:** emulated on `ceaa-07xx`, `sub_0803b874`: [`test_board_facts.py`](../tests/test_board_facts.py), `test_q130_three_pylontech_packs`. With discharge limits 90, 90 and 40 the total is 270, not 120.
+- **Verdict:** bug. It matters when the packs report different limits, for example when one is cold or nearly empty. The packs' own protection still applies.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q131 — 12000XP: PV and battery power are made to fit the load
+
+- **What:** every 20 ms the ARM smooths the DSP's powers (95 % old, 5 % new) and then compares sources and use. What doesn't fit is replaced by a computed value. Off grid:
+
+| supply | the measured value is kept from | to | outside, IR shows |
+|---|---|---|---|
+| battery only (IR 11) | 1.05 × load | 1.4 × load | the nearer limit |
+| PV only (IR 7 + 8) | 1.02 × (load + 55 W) | 1.11 × (load + 55 W) | the nearer limit |
+
+- **Example:** a load of 1000 W and a measured PV power of 900 W: IR 7 says 1076 W. With 1500 W it says 1171 W.
+- **On grid** there are similar rules, for each combination of sources (static).
+- **The energies follow:** IR 7, 8, 10 and 11 are also what the ARM adds up for the PV, charge and discharge energies (static, `sub_08035eb4` file).
+- **Expected:** measured values.
+- **Evidence:** emulated on `ceaa-07xx`, `sub_08018d44`: [`test_board_facts.py`](../tests/test_board_facts.py), `test_powers_are_made_to_fit`.
+- **Verdict:** by design, to hide measurement errors. An efficiency calculated from these registers mostly shows the firmware's assumption.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q132 — 12000XP: the erase of the whole flash chip sends an address
+
+- **What:** `sub_0801c7b2` sends three address bytes after the chip-erase command `0xC7`, which takes none. It tests the command where it means the kind of erase. NOR chips normally
+  ignore an erase command with extra bytes, so it would do nothing.
+- **Evidence:** emulated on `ceaa-07xx`: [`test_board_facts.py`](../tests/test_board_facts.py), `test_flash_protection_is_pc4_and_chip_erase`.
+- **Verdict:** harmless: no caller in this image asks for it (static).
+- **Status:** confirmed in emulation; no real-unit check.

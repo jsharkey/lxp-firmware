@@ -41,7 +41,8 @@ below). The safety CPU's part number is not derivable from the images.
 ## Physical
 
 - **RS-485, 19200 8N1**, **RX-only** this boot (RXNEIE; `BRR 0x0c35`).
-- Direction/DE on **PC2** (`sub_0801bde4`, adjacent to the USART2 driver).
+- No direction pin found. PC2 was named here because its setter `sub_0801bde4` sits next to the USART2 driver; it belongs to UART5 (corrected 2026-12,
+  [`test_board_facts.py`](../../tests/test_board_facts.py)).
 - ISR IRQ38 `sub_0801bddc`; validated frames parsed by `sub_080259d8`
   (CRC `sub_08014bec`), length gate ≥ `0x54`.
 

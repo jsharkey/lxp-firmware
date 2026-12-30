@@ -85,7 +85,7 @@ cleanest single anchor (decoded directly from `sub_08024d74`).
 
 | what | where |
 |---|---|
-| USART2 peripheral | `0x40004400`; RS-485 DE on PC2 (docs/16) |
+| USART2 peripheral | `0x40004400` (PC2, once given here as its DE, is UART5's) |
 | RX staging buffer | `0x20008084` |
 | frame driver / validate | `sub_080259d8` (checks `[1]==1`, CRC via `sub_08014bec`) |
 | bulk telemetry parser | `sub_080241a8` (running-offset, BE reads via `sub_08014db8`) |
@@ -118,7 +118,7 @@ the DSP's mode+telemetry frame goes out the **same bidirectional SCI-B/USART3** 
 config push.
 
 **The DSP has no second ARM-facing telemetry port.** Its other SCI ports don't match
-USART2's profile (19200, RS-485 DE on PC2):
+USART2's profile (19200):
 - **SCI-A** (`aefc`) *is* used for TX — `FUN_0009C3FD` feeds `SCIA_SCITXBUF` — but it sends
   **unrelated bulk `LS4_RAM` records (0x1F8-byte, strided)** at ~9600 baud, **not** the
   type-1 telemetry frame.

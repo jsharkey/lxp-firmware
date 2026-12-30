@@ -49,6 +49,18 @@ only the calendar + those two pure helpers), callable in isolation with no boot.
 | 2024-02-28 23:59:58 | 4 | 2024-02-29 | **leap** Feb |
 | 2024-12-31 23:59:58 | 4 | 2025-01-01 | year roll |
 
+### Where the time comes from at start (2026-12)
+
+The board has a separate **clock chip**, on PB6 (SCL) and PB7 (SDA), driven by software. Its registers are those of a **PCF8563**: address `0xA2`,
+BCD time in registers 2 to 8, "power was lost" in bit 7 of the seconds. The part number itself isn't in the image.
+
+| step | function | what it does |
+|---|---|---|
+| detect | `sub_0802e452` | reads PB7 ten times at start; high (the bus's pull-up) at least 6 times means that there is a chip. Without one the ARM's internal RTC is used (static) |
+| start | `sub_080323ba` | five tries to read the time into `0x2000d850`. If none works, the time is 2020-01-01 and an error bit is set in `0x2000db30` |
+
+Both rows were run against a simulated chip: [`test_board_facts.py`](../tests/test_board_facts.py). The chip was read as a temperature sensor or share line before.
+
 ## 1a. Simulator RTC control + our firmware's RTC (both sides of the contract)
 
 The harness (`tools/arm_sim.py`) now owns a general wall-clock control so any

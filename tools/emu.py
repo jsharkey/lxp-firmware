@@ -35,6 +35,8 @@ USARTS = {0x40013800:"USART1", 0x40004400:"USART2", 0x40004800:"USART3",
 USART_SR_READY = 0x00C0         # TXE|TC set so TX loops proceed
 
 class Emu:
+    CPU = UC_CPU_ARM_CORTEX_M3  # some functions of the 12000XP's image need UC_CPU_ARM_CORTEX_M4 (docs/01)
+
     def __init__(self, image_path, symbols_path=None, trace_calls=False):
         self.data = open(image_path, "rb").read()
         self.names = {}
@@ -59,7 +61,7 @@ class Emu:
 
     def _build(self):
         uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
-        try: uc.ctl_set_cpu_model(UC_CPU_ARM_CORTEX_M3)
+        try: uc.ctl_set_cpu_model(self.CPU)
         except Exception: pass
         # flash (round up to page)
         fsz = (len(self.data) + 0xFFF) & ~0xFFF

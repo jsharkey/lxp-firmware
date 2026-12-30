@@ -33,7 +33,10 @@ below.
 > `docs/16` reading labelled the SPI1 CS cluster "LCD controller + config
 > EEPROM/flash." That is **corrected**: the graphic LCD is a **bit-banged GPIOB**
 > bus ([`ARM-LCD.md`](ARM-LCD-panel.md)), *not* on SPI1. Treat **PA4** as the config
-> flash CS; the role of **PC4** (second CS) is not separately established.
+> flash CS.
+>
+> **PC4 is no chip-select** (2026-12): it goes high before an erase or write of this flash and low after it, so it drives the chip's
+> write protection ([`test_board_facts.py`](../../tests/test_board_facts.py)).
 
 ## On-flash layout
 
@@ -67,6 +70,5 @@ below.
 
 ## Open
 
-- Identify the role of the second SPI1 CS (PC4).
 - Per-slot payloads for the ~47 still-rejected holding registers (docs/23).
 - Factory SPI clock rate.

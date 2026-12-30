@@ -50,6 +50,20 @@ So: dongle → Modbus write `ResetSetting.InvReboot` → ARM `NVIC_SystemReset` 
 bootloader at `0x08000000`. The ARM must cooperate (receive the command and reset
 itself); the dongle cannot force it.
 
+## How an update file is accepted (12000XP App `0x07`, 2026-12)
+
+The file comes over Modbus in blocks and is staged in the SPI flash ([docs/48](48-arm-spiflash-update-staging.md)). Then the App decides:
+
+| functions | file | the App's check |
+|---|---|---|
+| `0x21`-`0x23` | plain | three marker words in an ARM image must equal those of the running App. No signature; what the bootloader checks isn't known |
+| `0x31`-`0x33` | compressed | the same markers, and an ECDSA signature (secp256r1) over the SHA-256 of the unpacked image |
+
+- ✅ The signature check (`sub_08036e14`) was run in emulation with a test key of our own: a good signature passes, a bad one doesn't. The rest is static.
+- 📖 **Hand-over to the bootloader:** the App erases the page at `0x08031800` and writes `LOCB` when the image is ready in the SPI flash, or `UARB` when the
+  bootloader has to receive it itself because the SPI flash can't be used. Normally the word is `NOTB`.
+- 📖 Blocks for addresses below `0x08005000` are acknowledged but not written, so an update can't replace the bootloader.
+
 ## What we can and cannot drive in the harness
 
 The **command → reboot** path cannot be exercised as a pure black box in a cold

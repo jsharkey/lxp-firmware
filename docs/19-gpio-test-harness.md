@@ -376,6 +376,9 @@ the firmware drives **PB7 high**; hold it low → it does not.
 | 1 | True |
 | 0 | False |
 
+> **2026-12:** PB7 is the data line of the clock chip, and the factory does this once, at start, to see if there is a chip ([docs/36](36-rtc-calendar-and-energy-rollover.md)).
+> Ours repeats it in its loop.
+
 In the `ceaa-07xx` image this is factory `sub_0802e452` (debounce-sample PB7 10×,
 drive high on a majority); our `pb7_sample_poll()` (`src/gpio_sample.c`, called
 from `main`'s loop) mirrors it. The test warms the firmware once, snapshots, and

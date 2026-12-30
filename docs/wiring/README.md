@@ -40,12 +40,12 @@ is noted when only one side is proven) · **~** strong inference · **?** open.
 | Link doc | ARM port (base) | pins | peer | electrical / baud | framing | direction | conf. |
 |---|---|---|---|---|---|---|---|
 | [ARM-USART3](ARM-USART3-DSP/README.md) | USART3 `0x40004800` | PB10/PB11 | **dongle** (inferred; earlier read as the control DSP) | 19200 8N1 | EG4 Modbus (LE + 10-byte SN) + `0x21/22/23` update | dongle = master, ARM = slave | ✔ ARM side / ~ peer |
-| [ARM-USART2](ARM-USART2-safety.md) | USART2 `0x40004400` | PA2/PA3 (DE PC2) | **redundant/safety CPU** | RS-485, 19200, **RX-only** | EG4 type-1 (BE, CRC-16) | safety CPU→ARM | ✔ |
-| [ARM-UART5](ARM-UART5-dongle/README.md) | UART5 `0x40005000` | PC12/PD2 (DE PA15) | **battery BMS** over RS-485 (earlier read as the dongle) | RS-485, 9600 or 115200 by battery brand | per brand, incl. Pylontech `0x7E` ASCII | ARM = master | ✔ ARM side (static) |
+| [ARM-USART2](ARM-USART2-safety.md) | USART2 `0x40004400` | PA2/PA3 | **redundant/safety CPU** | RS-485, 19200, **RX-only** | EG4 type-1 (BE, CRC-16) | safety CPU→ARM | ✔ |
+| [ARM-UART5](ARM-UART5-dongle/README.md) | UART5 `0x40005000` | PC12/PD2 (DE PC2) | **battery BMS** over RS-485 (earlier read as the dongle) | RS-485, 9600 or 115200 by battery brand | per brand, incl. Pylontech `0x7E` ASCII | ARM = master | ✔ ARM side (static) |
 | [ARM-CAN1](ARM-CAN1-BMS.md) | CAN1 `0x40006400` | PB8/PB9 (remap) | **battery BMS** (HC32F460) | CAN, 500 kbit/s | classic 11-bit, SMA/Pylontech family | BMS→ARM `0x3xx`; ARM→BMS `0x30x/0x400` | ✔ pins / ~ baud |
 | [ARM-SPI1](ARM-SPI1-flash.md) | SPI1 | PA5/PA6/PA7, CS PA4 | **config NOR flash** | SPI master | SPI NOR cmds; 6-slot journaled store | ARM ↔ flash (read+write) | ✔ (ARM) |
 | [ARM-LCD](ARM-LCD-panel.md) | GPIO (GPIOB) | PB12/13/14/15 | **graphic LCD** panel | bit-banged 4-wire serial | MIPI-DCS, 240×160 1bpp | ARM→panel | ✔ |
-| [ARM-UART4](ARM-UART4-open.md) | UART4 `0x40004c00` | PC10/PC11 (DE PA15) | *meter? (open)* | RS-485, 2400 | *(EG4 family, presumed)* | open | ? |
+| [ARM-UART4](ARM-UART4-open.md) | UART4 `0x40004c00` | PC10/PC11 (DE PA15) | **arc-fault board**, or a **power meter** (HR 1 bit 0) | RS-485, 9600; meter 2400 or 9600 | Modbus RTU | ARM = master | ✔ ARM side / ~ meter model |
 | [ARM-USART1](ARM-USART1-open.md) | USART1 `0x40013800` | PA9/PA10 *(presumed)* | *open* | *off this boot (UE=0)* | — | — | ? |
 | [DSP-CAN-A](DSP-CAN-A-parallel.md) | DSP CAN-A `0x48000` | parallel cable | **other inverters' DSPs** | CAN, 500 kbit/s, 29-bit IDs | 4-word msgs: class/item + 3 data | multi-master (sync); master polls | ✔ (DSP, static) |
 | [DSP-SCI-C](DSP-SCI-C-safety.md) | DSP SCI-C | — | **redundant/safety CPU** | TTL, ~9600 | `'T'` in / `'D'` out, 30-byte, CRC-16 BE | DSP = master | ✔ (DSP) |
@@ -69,12 +69,14 @@ Panel keys, relays, fans and indicators are driven directly on ARM GPIOs. The
 | IO | pins | notes | conf. |
 |---|---|---|---|
 | Front-panel keys | PC9 Up, PA8 Down, PA11 Enter, PC8 Esc | IN-PU, debounced `sub_08016af0` | ✔ |
-| Power-path relays | PA12+PB3, PB2+PC6, PC5, PD11 | 4 logic fns; gated by operating mode + grid status; silkscreen identity inferred — see docs/18 | ✔ pins / ~ role |
+| Relays | PA12+PB3 (generator start), PB2+PC6, PD11 | 4 logic fns; gated by operating mode + grid status; silkscreen identity inferred — see docs/18 | ✔ pins / ~ role |
 | Cooling fans | PE9/PE11/PE13/PE14 | TIM1 CH1–4 PWM (remap→PE) | ✔ AF / ~ peer |
-| Buzzer | PC7 | TIM3 CH2 PWM (remap) | ~ |
+| Fan rotation signals | PC0/PC1/PE10/PE15 | fans 1, 2, 4, 5; a standing signal sets warning bit 9 | ✔ |
+| Buzzer | PC5 | on/off, HR 110 bit 7 enables it (PC7, named here before, is an unused PWM pin) | ✔ |
+| Rapid shutdown | PD8 in, PD10 out | PD8 active low; PD10 high while it is active | ✔ pins / ? PD10's peer |
 | **Front-panel LED ring** | PD15 | **TIM4 CH4 PWM + DMA1-Ch7** serial addressable-LED (WS2812-family) data line; colour/pattern from IR_STATE (IR 0) — see [`docs/40`](../40-led-ring.md). *(not a fan / LCD backlight)* | ✔ pin / ~ chip |
-| 1-/2-wire bus | PB6 (out) + PB7 (in/out) | bit-banged; temp sensor / share line | ~ |
-| Status LED / heartbeat | PB1, PD10, PD14 | indicator / run line / LCD-backlight-or-strobe | ~ |
+| Clock chip | PB6 SCL, PB7 SDA | bit-banged I²C, PCF8563 registers, address `0xA2` ([`docs/36`](../36-rtc-calendar-and-energy-rollover.md)) | ✔ |
+| Status LED | PB1, PD14 | indicator / LCD-backlight-or-strobe | ~ |
 
 > The reimplementation's front-panel display is the GPIOB graphic LCD in
 > [`ARM-LCD.md`](ARM-LCD-panel.md) (`src/hmi/lcd_tft.c`). An earlier 20×4 HD44780 I²C
@@ -114,11 +116,10 @@ table cell even where a correction note follows.
 
 ## Still open
 
-- USART1 and UART4 peer identities (and whether USART1 is ever brought up).
+- USART1's peer (and whether USART1 is ever brought up), and the make of UART4's meter.
 - CAN1 bit-rate on the BMS side (HC32 `SBT`). The ARM side is 500 kbit/s.
 - The literal copper pin-pairing ARM-USART3 ↔ DSP-SCI-B (schematic-level).
 - The safety CPU's part number, and whether its SCI-C peer and the USART2 peer
   are physically the same MCU (role-level inferred, not firmware-provable).
 - Confirm the `0x42` MPPT→DSP leg from a DSP image (absent in the two on hand).
-- The DE/direction GPIOs (PA0 for USART3?, PA15 shared by UART4/5) — firmware
-  association is inferred.
+- ~~The direction pins~~ settled 2026-12: PA0 USART3 (static), PA15 UART4 and PC2 UART5 (emulated, [`test_board_facts.py`](../../tests/test_board_facts.py)).

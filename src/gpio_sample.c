@@ -4,11 +4,11 @@
  * tests/test_arm_sim.py assert these against the factory oracle via
  * tools/arm_sim.py.
  *
- * pb7_sample_poll(): mirror of factory sub_0802e452. PB7 is the board's
- * bit-banged line (see docs/16-arm-io-map.md; its exact protocol is still being
- * decoded, docs/18-power-path-relays.md). The factory debounces PB7 as an INPUT
- * by sampling it 10 times and, when the majority (>=6) read high, latches the
- * state and drives PB7 HIGH. We reproduce that observable contract here.
+ * pb7_sample_poll(): mirror of factory sub_0802e452. PB7 is the data line of
+ * the board's I2C clock chip (docs/36). Once at start the factory samples it 10
+ * times; a majority (>=6) of highs, the bus's pull-up, means that the chip is
+ * there, and PB7 is then driven HIGH as the idle bus. We reproduce that
+ * observable contract here, but poll it repeatedly.
  */
 #include "stm32f103.h"
 #include "inv/gpio_sample.h"

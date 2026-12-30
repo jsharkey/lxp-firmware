@@ -9,13 +9,15 @@ physical silkscreen identity of each contactor is **reasoned from the gating +
 the influencing registers** and flagged by confidence. Builds on the pin map in
 [`docs/16`](16-arm-io-map.md).
 
-The six power-path relay pins from docs/16 are driven by four logic functions:
+> **Correction (2026-12): PC5 is the buzzer, not a relay.** See [its section](#pc5--the-buzzer-sub_08017022). That leaves five relay pins.
+
+The pins from docs/16 are driven by four logic functions:
 
 | Relay pin | GPIO driver | Logic (per-loop) function |
 |---|---|---|
 | **PA12**, **PB3** | `sub_080334fc`, `sub_08033536` | `sub_08018a7c` — AC transfer pair |
 | **PB2**, **PC6** | `sub_080334ae` (sel 1 / 2) | `sub_08016ec6` — state/run gating |
-| **PC5** | `sub_0803348e` | `sub_08017022` — slow, state-change gated |
+| **PC5** | `sub_0803348e` | `sub_08017022` — the buzzer, not a relay |
 | **PD11** | `sub_08033556` | `sub_08035ef2` — single grid-status bit |
 
 ## The shared machinery (proven)
@@ -128,26 +130,18 @@ Driven **together**, which is the signature of the grid/EPS transfer switch.
 > mode**, not `HR_OUTPUT_PRIO_CFG` (145). (This does not change docs/14's
 > conclusion about the AC-First *time windows* ending in telemetry.)
 
-### PC5 — slow, state-change gated (`sub_08017022`)
+### PC5 — the buzzer (`sub_08017022`)
 
-- Reacts to **changes** in the `IR_STATE` extended dword (`0x2000d0e4+0x98`,
-  diffed against saved copies `0x2000d950`/`0x2000db7b`), gated by
-  `0x2000cd5c+0x6c` bit 16, `0x2000d0e4+0x9c` bit 26, and finally
-  `0x2000c85c+0x13` **bit 23**, behind a **long ~1501-iteration debounce**
-  (`0x2000daae`). The long, deliberate debounce implies a relay that must switch
-  slowly/rarely.
-- **Name (reasoned):** a **slow AC relay — AC-couple or generator-input
-  contactor**, or an anti-island reconnect relay. The generator/AC-couple reading
-  fits the deliberate switching and the state-transition trigger.
-- **Executed decode (2026-11-07):** confirmed state-**change**-triggered, not a
-  level map: it reads the IR_STATE-extended dword `0x2000d0e4+0x98`, diffs it
-  against saved copies `0x2000d950`/`0x2000db7b`, gated by `0x2000cd5c+0x6c` bit 16
-  and `0x2000d0e4+0x9c` bit 26, behind the long `0x2000daae` debounce. Like PD11
-  its behavioural content is **change-detection + debounce timing**, not a clean
-  state→relay table — a timing micro-test target, not an oracle-vector target.
-- **Influencing registers:** `IR_STATE` (0); `IR_AC_INPUT_TYPE` (77 grid/gen) and
-  the generator-charge HR block if gen-input; AC-couple HRs if AC-couple.
-- **Confidence:** medium-low on the specific role.
+**Corrected 2026-12.** This section read PC5 as a slow AC relay (generator input or AC couple).
+
+- **Pattern:** a new fault gives a 0.1 s pulse about every 2 s for 30 s. A held key gives one every 0.6 s, a change of PC13 a single one (emulated,
+  with 20 ms per call). That is a beep, not the way to drive a relay. In the code a key press also ends the fault's beeps (static).
+- **What was read as a debounce:** the 1501 counts at `0x2000daae` are those 30 s.
+- **What was read as state changes:** `0x2000d0e4+0x98` is the fault word, compared with its last value.
+- **Gate:** HR 110 bit 7 (`0x2000c85c+0x13` bit 23), which the display calls "Buzzer Enable". With it off PC5 stays low.
+- **Warnings too:** `0x2000cd5c+0x6c` bit 16 ("Buzzer On ExCfg Enable") with warning bit 26 gives the same beeps (emulated).
+- **Confidence:** high for the function; the part itself hasn't been seen on a board.
+- **Evidence:** [`test_board_facts.py`](../tests/test_board_facts.py), `test_buzzer_is_pc5`.
 
 ### PD11 — single grid-status bit (`sub_08035ef2`)
 
@@ -169,9 +163,7 @@ Driven **together**, which is the signature of the grid/EPS transfer switch.
   (`make test-sim`) drives `sub_08035ef2` in isolation and confirms PD11 closes at
   **tick 10** with `+0xc4` bit 1 **set** (d9c8-bit10 latch) and at **tick 25** with
   it **clear** (da3a-bit1 path) — the "only ever closes" decode, as a regression lock.
-  PC5 (`sub_08017022`) is left at the executed-decode level above (state-*change*
-  triggered behind a ~1501-tick debounce — harder to drive deterministically and
-  lower value, since like PD11 it is a timing behaviour, not a state→relay map).
+  PC5 turned out to be the buzzer (above).
 
 ## Authoritative summary
 
@@ -179,10 +171,10 @@ Driven **together**, which is the signature of the grid/EPS transfer switch.
 |---|---|---|---|
 | PB3 / PA12 | **Grid line + EPS transfer contactors** | `IR_STATE` (0) | `HR_LINE_MODE` (146), `HR_CONNECT_TIME` (23), `IR_AC_INPUT_TYPE` (77), `HR_FUNC_EN` (21), `IR_VAC*/IR_FAC` (12-15) |
 | PC6 / PB2 | **Inverter run-enable / bypass** | `IR_STATE` (0) | grid/run status IR 12-27 |
-| PC5 | **Slow AC relay (gen-input / AC-couple)** | `IR_STATE` (0) change-trigger | `IR_AC_INPUT_TYPE` (77), gen-charge / AC-couple HRs |
+| PC5 | **Buzzer**, not a relay | faults, keys, PC13 | HR 110 bit 7 |
 | PD11 | **EPS/backup or dry-contact relay** | DSP grid-status bit (`0x2000ce5c+0xc4` b1) | EPS IR 20-27; "Dry Control" HMI setting |
 
-All six are overridden by the **AutoTest/manual** path (`0x2000d0e4+0xa9` +
+All of these but PC5 are overridden by the **AutoTest/manual** path (`0x2000d0e4+0xa9` +
 `0x2000da6c`, written by `sub_0801f596`; `IR_AUTOTEST` reg 71).
 
 ## How to finish (settle the silkscreen names)

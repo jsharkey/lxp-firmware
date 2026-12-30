@@ -56,7 +56,7 @@ Slot `k` = 0 … 3, one battery pack each ([paging](#paging) with more than 4).
 - **For the aggregate battery** use [IR 5](battery.md) and [IR 81-106](bms.md), which work with any pack.
 - **EG4 batteries fill it on request.** Every inverter image polls with an all-zero CAN frame `0x405`, and the master pack answers
   with seven `0x4xx` frames per pack ([details](#what-the-battery-sends)).
-- **The 18kPV and XR 60 also have holding registers at 5000,** which are something else ([HR 5000-5017](#holding-registers-5000-5017)).
+- **There are also holding registers at 5000** (XR 60, 18kPV, 12000XP), which are something else ([HR 5000-5017](#holding-registers-5000-5017)).
 
 ### Paging
 
@@ -126,8 +126,8 @@ IR 5000 (protection) and IR 5001 (alarm) use the bit order of CAN `0x359`. Which
 
 ### Holding registers 5000-5017
 
-**These are not the input registers above.** Function 03 at 5000 reads a separate block on the XR 60 and 18kPV. The 12000XP and 6000XP
-answer zeros there.
+**These are not the input registers above.** Function 03 at 5000 reads a separate block on the XR 60 and 18kPV. The 6000XP answers
+zeros there. The 12000XP reads zeros without packs, but accepts writes.
 
 | register | XR 60 |
 |---|---|
@@ -139,6 +139,9 @@ answer zeros there.
 - 📖 The XR 60 also copies each pack's SOC into this block, so the percentages are probably SOC values (❓), such as a calibration
   target. No EG4 battery image we have reads these frames.
 - 📖 18kPV: the function-03 handler has the same block and the image has the `0x501`/`0x502` senders. It wasn't run.
+- ✅ **12000XP App `0x07`** (corrected 2026-12: this said it had no such block): a write is accepted with the same limits and goes out in the same CAN frames, for
+  battery brands 0, 1, 6 and 19 (brand 0 emulated, the others static). Reading gives the packs' SOC, not what was written (static). Evidence:
+  [`test_board_facts.py`](../../../../tests/test_board_facts.py), `test_hr_5000_writes_go_to_the_batteries`.
 - ⚠️ **Don't write them.** What a battery does with them isn't known.
 
 ## 12000XP
@@ -524,6 +527,7 @@ writes one character at a time, so a string search never finds it. **Not observe
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
 - **IR 5000-5007, 5030-5037:** [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) `test_per_pack_telemetry_reaches_modbus` (**factory image only**: our firmware doesn't serve this bank).
+- **HR 5005, 5016, 5017, 5018 (writes):** [`test_board_facts.py`](../../../../tests/test_board_facts.py) `test_hr_5000_writes_go_to_the_batteries` (**factory image only**).
 - **IR 5008, 5026 and their other three slots:** no test. [`tools/perpack_probe.py`](../../../../tools/perpack_probe.py) checks the pack number and paging on all four factory images, and
   [`tools/perpack_fields.py`](../../../../tools/perpack_fields.py) every word, from a battery's own builder.
 

@@ -91,6 +91,8 @@ reboots** (`ResetSetting.InvReboot`, [`docs/43`](43-firmware-update-bootloader.m
 bootloader's job** — the bootloader is not in this (App-only) image, so that half is
 inferred from the handoff, not disassembled here.
 
+How the App decides whether to accept a file, and what the marker word says: [docs/43](43-firmware-update-bootloader.md#how-an-update-file-is-accepted-12000xp-app-0x07-2026-12).
+
 ## How the image gets to the inverter (the dongle)
 
 The dongle is a **transparent RS-485 Modbus conduit** ([`docs/26`](26-dongle-firmware.md),

@@ -538,7 +538,7 @@ drives `relay_set_transfer_inputs()`→`relay_poll()`→PA12/PB3 for all four ca
   at **tick 10** (`+0xc4` bit 1 set, d9c8-bit10 latch) and **tick 25** (bit clear,
   da3a-bit1 path), only ever *closing* (GPIOD bit 11 via `sub_08033556`). It is a
   debounce behaviour, not a state→relay map, so ours mirrors no verdict table for it.
-- **PC5 (gen/AC-couple, `sub_08017022`) — characterized (executed decode, docs/18).**
+- **PC5 — corrected 2026-12: it is the buzzer ([docs/18](18-power-path-relays.md#pc5--the-buzzer-sub_08017022)).** The older reading:
   State-*change*-triggered behind a ~1501-tick debounce (`0x2000daae`); like PD11 a
   timing behaviour, not a vector table. Left at the decode level (deterministic
   isolation-drive of a 1501-tick state-change is low value vs. PD11).
@@ -557,7 +557,7 @@ missing:
 > **The 2026-11-07 "release" (T14a blocked on the enable derivation) is now
 > superseded** — the AC-transfer state→relay map is cracked and reimplemented (see
 > the **Done** section above). The enable *provenance* (`sub_0801887c`) and the
-> debounce *sequencing* are the remaining pieces, with PC5/PD11 next.
+> debounce *sequencing* are the remaining pieces, with PD11 next.
 
 ### T15 — Charge/discharge schedules with SOC/voltage gates (HR 64-89, 158-169)
 **Status:** `[~] claude 2026-11-08` — **discharge-by-voltage AND discharge-by-SOC gates + the combined permit controller cracked + reimplemented + factory-verified**. The remaining wiring is **blocked by the image's config surface, not ours**: the discharge-gate thresholds have no dongle HR (writer-map gap HR 73→147) and there is no discharge-power consumer in ours (BMS `0x35C` switch-TX unpinned). HR 64-89 windows are inert on this image ([`docs/41`](41-charge-discharge-schedule-gates.md)) · **Layer:** **micro (window × SOC × V boundaries)** + sim · **Independent**

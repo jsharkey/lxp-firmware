@@ -46,8 +46,8 @@ the IO-map substance that the wiring docs reference.
 
 From `tools/periph_map.py` (base-address references): **USART1, USART2, USART3,
 UART4, UART5, CAN1, SPI1, TIM1, TIM2, TIM3, TIM4, TIM8, RTC, IWDG, PWR, BKP,
-AFIO, EXTI**. No I2C master transactions (so the settings store is not an I2C
-EEPROM — SPI1 is the candidate; cf. [`docs/09`](09-dsp-persistence-and-clock.md)
+AFIO, EXTI**. No transactions of the I2C peripheral (the clock chip is bit-banged on PB6/PB7), so the settings store is not an I2C
+EEPROM; it is the SPI1 flash (cf. [`docs/09`](09-dsp-persistence-and-clock.md)
 on the ARM owning persistence). No ADC pin is configured as analog-in — the com
 MCU does no analog metering (that is the DSP / `mppt` controller).
 
@@ -65,13 +65,16 @@ confirmed by other docs; others follow the standard pin-out.**
 | PC12 / PD2 | UART5 TX/RX | **external RS-485 dongle / Modbus** (docs/08) | high |
 | PB8 / PB9 | CAN1 RX/TX (remap) | **battery BMS CAN bus** | high AF / med peer |
 | PA5 / PA6 / PA7 | SPI1 SCK/MISO/MOSI | SPI bus (see CS pins below) | high AF |
-| PA4, PC4 | SPI1 chip-selects (GPIO) | two SPI1 devices — **LCD controller + config EEPROM/flash** | high CS / med peer |
+| PA4 | SPI1 chip-select (GPIO) | config flash ([ARM-SPI1](wiring/ARM-SPI1-flash.md)) | high |
+| PC4 | GPIO, not a chip-select | **write protection of that flash**: high for an erase or write, low after it (corrected 2026-12, emulated ¹) | high |
 | PE9 / PE11 / PE13 / PE14 | TIM1 CH1–4 PWM (remap→PE) | **cooling fans** (HMI "Fan1–5 …") | high AF / med peer |
-| PC7 | TIM3 CH2 PWM (remap) | single PWM — **buzzer** candidate | high AF / low peer |
+| PC7 | TIM3 CH2 PWM (remap) | set up at 25 kHz with duty 0, and nothing writes the duty after that (static): **unused**, not the buzzer. Perhaps meant for fan 3 (inferred) | high AF |
 | PD15 | TIM4 CH4 PWM (remap) | **front-panel LED ring** — TIM4-CH4 PWM + DMA1-Ch7 (TIM4_UP) serial addressable-LED (WS2812-family) data line, colour from IR_STATE; see [`docs/40`](40-led-ring.md) (corrects the earlier "aux fan / LCD backlight" read) | high AF / ~ peer |
 
 PE8/PE10/PE12/PE15 sit on TIM1's complementary/break pins but are configured as
 **GPIO inputs**, not used as TIM1 outputs.
+
+¹ Run on the factory image with simulated pins: [`test_board_facts.py`](../tests/test_board_facts.py), 2026-12.
 
 ## Full pin inventory (all 54 configured pins)
 
@@ -85,18 +88,22 @@ pin-init functions (main / comms / CAN groups).
 |---|---|---|---|---|
 | PA8, PA11, PC8, PC9 | IN-PU | `sub_08016af0` (debounced) | **front-panel keys** (UP/DOWN/ENTER/ESC) | high |
 | PA1, PB0, PE12 | IN-FLOAT | `sub_08012848` | digital detect / config straps | med |
-| PC13 | IN-FLOAT | `sub_0801ae14` | detect input | low |
-| PD8 | IN-FLOAT | `sub_0801ac2c` | detect input | low |
-| PB14 | IN (shared) | `sub_0802e49a` | status/feedback (also in the PB output bank) | low |
-| PB5, PC0, PC1, PE8, PE10, PE15 | IN | — (no reader hit) | inputs / straps / unused | low |
+| PC13 | IN-FLOAT | `sub_0801ae14` | detect input, 10 calls debounce → `0x2000d890` bit 18; the buzzer sounds when it changes (static). Meaning open | med |
+| PD8 | IN-FLOAT | `sub_0801ac2c` | **rapid shutdown**, active low, 10 calls debounce → warning bit 6. Ignored with the RSD-disable setting (emulated ¹) | high |
+| PB14 | IN (shared) | `sub_0802e49a` | sampled once at start → `0x2000d890` bit 4, a board or display kind (static) | low |
+| PC0, PC1, PE10, PE15 | IN | `sub_08018474` | **fan rotation signals** of fans 1, 2, 4 and 5. From 10 % speed on, 200 readings that hardly change mean blocked: warning bit 9. Skipped with HR 1 bit 15 (emulated ¹; the skip is static). Corrects "no reader hit" | high |
+| PB5, PE8 | IN | — (no reader hit) | inputs / straps / unused | low |
 
-### Outputs — comms transceiver direction/enable (inferred from UART adjacency)
+### Outputs — RS-485 direction
+
+The pin goes low before sending; the first byte follows 7 ticks later. **Corrected 2026-12:** PC2 was listed for USART2 and PA15 as shared
+by UART4 and UART5, from the order of the functions in the image. PA15 and PC2 were run (emulated ¹), PA0 is static.
 
 | Pin | Driver | Associated link | Conf. |
 |---|---|---|---|
-| PA0 | `sub_0801b560` (from USART3 TX path `sub_0801b976`) | USART3 / DSP dir-or-enable | med |
-| PC2 | `sub_0801bde4` (adjacent to USART2 driver `0x0801bd34`) | USART2 RS-485 direction | med |
-| PA15 | `sub_0801c0b8` (between UART4/UART5 drivers) | UART4/5 (dongle) direction | med |
+| PA0 | `sub_0801b560` | USART3 | high |
+| PC2 | `sub_0801bde4` | UART5 | high |
+| PA15 | `sub_0801c0b8` | UART4 only | high |
 
 ### Outputs — power-path relays / contactors (GPIO proven; identity inferred)
 
@@ -104,7 +111,7 @@ pin-init functions (main / comms / CAN groups).
 |---|---|---|---|
 | PA12 + PB3 | `sub_080334fc` / `sub_08033536` via `sub_08018a7c` (grid-connect debounce, `[+0xbc]` bit20 & bits29-30==2, ~50-tick) | **generator start contact** (corrected 2026-12, [docs/71](71-xp-status-words.md#ir-174-both); this said grid / EPS transfer contactors) | med |
 | PB2 + PC6 | `sub_080334ae` via `sub_08016ec6` (gated by `IR_STATE` `0x2000d0e4+0xa0` + override `0x2000da6c` bit4) | **inverter run-enable / bypass** | med |
-| PC5 | `sub_0803348e` via `sub_08017022` (multi-condition, 100/1501-tick debounce) | slow AC relay — gen-input / AC-couple | low-med |
+| PC5 | `sub_0803348e` via `sub_08017022` | **the buzzer** (corrected 2026-12, emulated ¹; [docs/18](18-power-path-relays.md)); this said slow AC relay | high |
 | PD11 | `sub_08033556` via `sub_08035ef2` (config bits + debounce) | **EPS/backup or dry-contact relay** | low-med |
 
 > **Full relay analysis in [`docs/18`](18-power-path-relays.md).** The byte at
@@ -122,16 +129,16 @@ pin-init functions (main / comms / CAN groups).
 | PB12, PB13, PB14, PB15 | `sub_080114d2` / `sub_08011698` (bit-banged) | **graphic-LCD 4-wire serial bus** — PB12 SCLK, PB13 SDA, PB14 DC, PB15 /CS (a 240×160 monochrome MIPI-DCS LCD, 1bpp 8px/byte; **not** on SPI1, which is the config flash). Corrects the earlier "status-LED bank" read — see [`docs/28`](28-factory-hmi.md) | high |
 | PB1 | `sub_0801154a` (set HIGH) | status-LED / indicator (HMI "LED Ctr/Mode") | low-med |
 | PD14 | `sub_08016af0` (key scan) + `sub_0801154a` | LCD backlight or key-column strobe | med |
-| PD10 | `sub_0801acf4` (set HIGH once per main loop) | enable / run / heartbeat line | med |
-| PA4, PC4 | SPI1 CS cluster (`sub_0801c6d0…`) | SPI1 device selects (LCD / EEPROM) | high |
-| PB6 + PB7 | `sub_08037c7a…dba` (PB6 out, PB7 in/out, bit-banged) | **bit-banged 1-/2-wire bus** (temp sensor / share line) | med |
+| PD10 | `sub_0801acf4` | **high while rapid shutdown is active**, from PD8 (emulated ¹) or reported by the DSP (static); also set high once at start. What it is wired to is open. This said heartbeat line | high |
+| PA4, PC4 | `sub_0801c6d0`, `sub_0801c720` | config flash: chip-select, write protection | high |
+| PB6 + PB7 | `sub_08037c68…f6a` | **I²C to a clock chip**, PB6 = SCL, PB7 = SDA: a PCF8563 or one with the same registers, address `0xA2` (corrected 2026-12, emulated ¹; [docs/36](36-rtc-calendar-and-energy-rollover.md)). This said temp sensor / share line | high |
 
 ## The "Dry Control" dry-contact relay — status
 
 `MENU_DRY_CONTROL` (HMI item 91) configures a user dry-contact relay. It is one
 of the bare relay outputs above — **`PD11` is the leading candidate** (an
 independent, config-gated, debounced relay not tied to the grid-connect or
-output-priority logic), with `PC5` second. This **cannot be pinned from firmware
+output-priority logic). `PC5`, once named second, is the buzzer. This **cannot be pinned from firmware
 alone** without (a) the holding-register → settings-offset for "Dry Control" and
 (b) the board schematic / silkscreen. The decisive experiment, reproducible with
 the committed harness: in Unicorn, set the Dry-Control setting (and sweep the
@@ -143,7 +150,7 @@ the same technique `tools/emu_acfirst.py` uses for the AC-First window.
 > the hidden `Debug` tab, and no Modbus register serves `0x2000db39`. On ceaa-07xx a user has
 > no way to set it. **Nothing reads it either:** only its own drawer and editor reference
 > `0x2000db39`, and an emulated run with it set to 1 had no reader. So on this image the
-> dry-contact relay doesn't follow `Dry Control` at all, and the PD11/PC5 question above
+> dry-contact relay doesn't follow `Dry Control` at all, and the PD11 question above
 > can't be settled through it (see
 > [provenance.md](wiring/ARM-UART5-dongle/provenance.md#settings-mode-re-crawl-which-fields-no-page-draws-2026-12)).
 
@@ -184,13 +191,12 @@ configured for (a battery-side setting, see `docs/20`).
   operating mode + PV/grid V/F **and** the E027/W008 cross-check status into
   `0x20009e54`; the ARM's core input registers + fault word come from here — peer
   pinned in [`docs/30`](30-safety-cpu-arm-handoff.md), see also [`docs/22`](22-arm-dsp-core-split.md)).
-  USART1/UART4 peers (meter, BMS-UART, console) are still not pinned.
+  UART4 is an arc-fault board or a meter ([ARM-UART4](wiring/ARM-UART4-open.md)). USART1's peer is still not pinned.
 - `IR_STATE` (reg 0) = byte at **`0x2000a0d8+0x90`** (getter `sub_0803289c`,
   written by the classifier `sub_0801b480`) — see [`docs/22`](22-arm-dsp-core-split.md).
   (Supersedes an earlier `0x2000d0e4+0xa0` note, which was a phantom address.)
   `0x2000da6c` = AutoTest/manual relay-override. Remaining: fix each relay's
   silkscreen identity (grid vs EPS vs gen vs dry).
-- Pin the dry contact (method above) and the SPI1 peers (LCD vs EEPROM) and the
-  PB6/PB7 bit-banged bus.
+- Pin the dry contact (method above), PC13, and what PD10 is wired to.
 - Map the EXTI inputs (external-interrupt lines) — the scan shows EXTI/AFIO use
   but this pass covered polled IO, not the interrupt pin config.

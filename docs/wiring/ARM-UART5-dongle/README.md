@@ -112,8 +112,8 @@ Both ends are proven: the ARM handler statically, and the dongle's own firmware
 
 ### Physical
 
-- **RS-485 half-duplex, 9600 8N1** (UART5 `BRR 0x186a`). Direction/DE candidate
-  **PA15** (shared with UART4; firmware association ~ inferred).
+- **RS-485 half-duplex, 9600 8N1** (UART5 `BRR 0x186a`). The factory's direction
+  pin is **PC2** (corrected 2026-12, emulated: [`test_board_facts.py`](../../../tests/test_board_facts.py)). PA15 is UART4's.
 - Dongle side proven RS-485 half-duplex with RTS as DE
   (`uart_set_mode(..., UART_MODE_RS485_HALF_DUPLEX)`, `RS485Service_Init`).
 - ISR IRQ53 `sub_0801c0b0`.
@@ -169,7 +169,7 @@ register ([`docs/34`](../../34-multi-battery-can.md)).
 > **Port binding (reimplementation): on UART5 (T01, resolved).** Our Modbus
 > slave runs on **UART5** (`modbus_port.c` → `uart5_init`), with the RS-485 DE on
 > **PA15** driven high before the first TX byte and released on TC
-> (`uart5_set_de`). USART3 is the DSP link's alone (`src/dsp/dsp_link_port.c`
+> (`uart5_set_de`). ⚠️ The factory uses PC2 for UART5, and low (not high) to send, so ours must change before it can talk on real hardware. USART3 is the DSP link's alone (`src/dsp/dsp_link_port.c`
 > brings it up). Was a USART3 placeholder; moved in T01 ([`docs/39`](../../39-parity-roadmap.md)).
 
 #### Harness / oracle note (T01)
@@ -210,7 +210,6 @@ sequencing around TX is pinned by `test_modbus_de_toggles_around_tx`
 ### Open
 
 - Real on-wire baud (bus capture).
-- Firmware confirmation of PA15 as the UART5 DE pin.
 - `IR 126` labelled `IR_EGEN_ALL_H` in the map but used as a status word in
   ceaa-07xx — do not assume `IR 126 = energy` for this image.
 

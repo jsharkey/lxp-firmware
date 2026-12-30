@@ -236,7 +236,7 @@ getter returns a constant for that register.
 | 521-598 | *(beyond the PDF)* | various | extended block (e.g. IR 554 VbusN, IR 582 ExitReason1) | [→](topics/diagnostics.md) |
 | 600-899 | — | | the DSP's debug array; 600-603 = bits behind the last stop ([docs/73](../../73-dsp-debug-table.md)) | [→](topics/event-history.md) |
 | 1000-1119 | WarnHist[0..19] | — | **warning history**, same layout with the warning bit | [→](topics/event-history.md) |
-| **5000-5126** | **per-pack battery bank** | — | **undocumented**; filled by EG4 batteries over CAN `0x4xx`; HR 5000-5017 is a separate block on the XR 60 and 18kPV | [→](topics/battery-packs.md) |
+| **5000-5126** | **per-pack battery bank** | — | **undocumented**; filled by EG4 batteries over CAN `0x4xx`; HR 5000-5017 is a separate block on the XR 60, 18kPV and 12000XP | [→](topics/battery-packs.md) |
 | **10000-10039** | **Daybreak capability / feature status** | — | **Daybreak-only** (block 0): `"DAYB"` magic, schema, SUPPORTED / ACTIVE / SAVED feature masks; ⬜ not implemented (T29) | [→](IR10000_10039-Daybreak-capability.md) |
 | 10040-10999 | Daybreak feature blocks 1-24 | — | **Daybreak-only**, exception 2 unless the owning feature is ACTIVE ([`docs/51`](../../51-daybreak-feature-flags.md)) | — |
 

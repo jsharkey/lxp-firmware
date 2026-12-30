@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PD11 dry-contact relay debounce -- factory micro-test (docs/18, T14).
 
-The T14 roadmap scoped PC5 (gen/AC-couple) and PD11 (dry-contact) as *timing*
+The T14 roadmap scoped PC5 (since found to be the buzzer, test_board_facts.py) and PD11 (dry-contact) as *timing*
 micro-tests, not oracle-vector reimplementations: they are change-detection +
 debounce behaviours, not clean state->relay maps (so ours mirrors no verdict
 table for them). This locks the one that drives cleanly in isolation -- **PD11**

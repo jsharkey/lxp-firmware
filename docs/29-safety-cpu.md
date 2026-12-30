@@ -61,7 +61,7 @@ the `'T'`/`'D'` peer is the safety CPU.)
 
 ## Where it connects — the ARM side (USART2), **PROVEN** (docs/30)
 
-The ARM reaches the safety CPU on **USART2** (19200, RS-485, DE on PC2). This was the
+The ARM reaches the safety CPU on **USART2** (19200). This was the
 "strong inference" in an earlier draft; [`docs/30`](30-safety-cpu-arm-handoff.md) then
 **proved it from the ARM image** by showing the ARM *reports* the cross-check status
 straight out of the USART2 frame rather than computing it:

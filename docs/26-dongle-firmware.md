@@ -112,7 +112,7 @@ against the two things the dongle firmware just proved — **external RS‑485**
 
 | ARM UART | peer / role (from ARM RE) | external RS‑485? | ARM is slave? | = dongle? |
 |---|---|---|---|---|
-| **UART5** `0x40005000` (PC12/PD2, DE≈PA15) | external **dongle** port | **yes** | **yes** (answers standard reads) | **✅ matches** |
+| **UART5** `0x40005000` (PC12/PD2, DE PC2) | external **dongle** port | **yes** | **yes** (answers standard reads) | **✅ matches** |
 | USART3 `0x40004800` (PB10/PB11) | **DSP** (C2000 SCI‑B): ARM **pushes** config + `0x21/0x22/0x23` bootloader; DSP is the slave | no (internal inter‑chip) | **no — ARM is the master here** | ❌ ruled out |
 | USART2 `0x40004400` (PA2/PA3) | DSP→ARM telemetry (inbound) | no | n/a (receive‑only link) | ❌ |
 | USART1 / UART4 | meter / console / ? (unpinned) | unknown | unknown | — |
@@ -187,7 +187,7 @@ concrete objections that stood against it.
 ## Conclusion
 
 - **The dongle is on ARM UART5** (`0x40005000`, TX `PC12` / RX `PD2`, direction/DE
-  candidate `PA15`), as an **RS‑485 half‑duplex** bus with the **ARM as Modbus
+  pin `PC2`), as an **RS‑485 half‑duplex** bus with the **ARM as Modbus
   slave**, **8N1**, at UART5's configured **9600** (docs/25/13) — note the
   spec‑vs‑observed baud discrepancy flagged above (spec cites 19200; UART5 reads
   9600).
@@ -204,7 +204,7 @@ To nail the pin from firmware alone, run the committed Unicorn harness against
 the ARM image: inject a crafted EG4 `0x04` (read‑input) frame into **each** UART
 RX handler in turn and watch for the pair of behaviours this doc predicts for the
 dongle link — (a) the handler **responds as a slave** (emits a register‑read
-reply) and (b) it **toggles an RS‑485 DE GPIO** (the `PA15` candidate) around the
+reply) and (b) it **toggles an RS‑485 DE GPIO** (`PC2`) around the
 TX. The UART that does both is UART5. USART3, by contrast, will only react to
 `0x21/0x22/0x23` and drives no external DE line. That experiment, plus this
 dongle analysis, closes docs/04's TODO and docs/16's "map UARTs→peers" item for

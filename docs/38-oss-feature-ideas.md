@@ -111,7 +111,7 @@ features on what the firmware actually supports.
 Publish a bitmap of the **actual output levels** of the six power-path relay
 pins (PA12, PB3, PB2, PC6, PC5, PD11, ✔ pins, [`docs/18`](18-power-path-relays.md)),
 plus whether the manual/AutoTest override (`0x2000da6c`-equivalent) is active, plus
-fan PWM duties (TIM1 CH1–4 on PE9/11/13/14, ✔ AF) and buzzer state (PC7, ~). The
+fan PWM duties (TIM1 CH1–4 on PE9/11/13/14, ✔ AF) and buzzer state (PC5, ✔). The
 factory never exposes relay state on Modbus. HA would see a grid-loss transfer as
 a relay edge rather than inferring it from IR 0. The **semantic** name of each bit
 stays ~ until the silkscreen mapping is pinned. Publish by pin first and name the
@@ -241,8 +241,8 @@ contactor; and an optional **SOC floor** below which `force_on` is dropped. That
 keeps the battery reserve for the EPS loads.
 
 **The open fact (?): what physically switches the Smart Port.** If its contactor
-is an ARM GPIO, this is easy: PC5 (slow, gen/AC-couple-like) and PD11 are the
-unnamed candidates ([`docs/18`](18-power-path-relays.md)), and the factory already
+is an ARM GPIO, this is easy: PD11 is the
+unnamed candidate (PC5 is the buzzer) ([`docs/18`](18-power-path-relays.md)), and the factory already
 has a manual relay-override path. If the switching decision is DSP-side, the
 feature needs the Smart Load fields in a config block, and the HMI's
 `fn_Smart_Load` writes into the block-push source struct `0x20009854` ✔
@@ -260,7 +260,7 @@ Direct start/stop with a lease, an **exercise schedule** (run 15 min weekly
 under load), and HA-driven start on a forecast deficit. The 07-series added
 warm-up/cool-down and quick-start ✔ strings ([`docs/11`](11-12000xp-revisions.md)),
 and the Daybreak command should go through that same sequencing, never around it.
-The dry-contact pin is PD11 (leading ~) or PC5 ([`docs/16`](16-arm-io-map.md)
+The dry-contact pin is probably PD11 (~) ([`docs/16`](16-arm-io-map.md)
 "Dry Control"). A **generic spare dry contact** mode ("HA-owned relay") would
 also enable SOC-staged load shedding, an external "grid down" signal and similar
 uses, provided that contact is not wired to the generator.
@@ -309,7 +309,7 @@ among the unread inputs PE8/10/12/15). If it is found, publish RPM.
 
 ### 4.7 Human-interface niceties — *easy; ARM-local, LCD driver ✔*
 - **Buzzer**: quiet hours, mute-until, an HA-triggered "locate" chirp. The buzzer
-  is PC7 TIM3 PWM (~).
+  is PC5, on/off only (✔).
 - **LCD**: an "HA page" whose few text lines HA writes over Modbus (price,
   forecast, message). Backlight schedule (PD14/PD15 candidates ~). Our own
   renderer already draws on the real panel ✔ ([`docs/28`](28-factory-hmi.md)).
@@ -378,13 +378,11 @@ Options, in order of least hardware change:
    reaches the Daybreak window for free.
 
 ### 5.2 A second Modbus slave on a spare UART — *gated on peer identity*
-UART4 (PC10/PC11, RS-485, 2400 baud, DE ~PA15) has an **unknown peer** ✔/?
+UART4 (PC10/PC11, RS-485, DE PA15) polls an **arc-fault board or a power meter** ✔
 ([`wiring/ARM-UART4`](wiring/ARM-UART4-open.md)). USART1 is not even enabled ✔
 ([`wiring/ARM-USART1`](wiring/ARM-USART1-open.md)). If either is free on the board
-(schematic/bench), it could host an HA-dedicated slave at a sane baud. **Caution**:
-PA15 appears to be shared as the DE line for UART4 *and* UART5 (~), so driving
-both as independent RS-485 slaves may be electrically impossible without a board
-change. Settle that before promising the feature.
+(schematic/bench), it could host an HA-dedicated slave at a sane baud. The direction
+pins don't stand in the way: PA15 is UART4's alone, UART5 has PC2 (corrected 2026-12).
 
 ### 5.3 Speak standard Modbus RTU too — *easy-medium; high HA value*
 The dongle framing is EG4-specific: a 10-byte SN after the function code and
@@ -712,7 +710,7 @@ These go to the hand-off list. Each is a concrete experiment.
 1. ✅ How does the factory answer IR/HR reads in the Daybreak window? **Answered** for the (moved) 10000+ window: reads `0`, writes exception 2 ([`docs/51`](51-daybreak-feature-flags.md) §2.2; UART5 pending T02).
 2. Is the Smart Port switched by an ARM GPIO or by the DSP? (harness sweep, §4.1)
 3. Which getter backs the 07-series `Psmart` / `Peps_port` / `Pgrid_side` HMI fields? (§3.4)
-4. Is UART4 or USART1 free on the board, and is PA15 really a shared DE line? (schematic/bench, §5.2)
+4. Is UART4 or USART1 free on the board? (schematic/bench, §5.2)
 5. Where does fan tach feedback (W009) enter, if anywhere? (§4.6)
 6. Byte layouts of `0x311–0x321` / `0x370–0x381`. (`docs/34` follow-up, §3.3)
 7. How does the factory answer function `0x65` on UART5, and how large a frame does the stock dongle relay? (harness / bench, §6.1)
