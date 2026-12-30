@@ -25,7 +25,7 @@ archive. [By firmware version](by-firmware.md) says what each change is, and [do
 | [12000XP](#12000xp) | 981 | 826 | 91 | 18 | 35 | 1 | 10 |
 | [18kPV](#18kpv) | 758 | 108 | 314 | 50 | 227 | 46 | 13 |
 | [6000XP](#6000xp) | 975 | 663 | 79 | 14 | 80 | 91 | 48 |
-| [XR 60](#xr-60) | 415 | 170 | 8 | 3 | 81 | 3 | 150 |
+| [XR 60](#xr-60) | 415 | 168 | 8 | 3 | 112 | 5 | 119 |
 | [GridBOSS](#gridboss) | 570 | 380 | 19 | 6 | 59 | 39 | 67 |
 
 ## 12000XP
@@ -833,11 +833,11 @@ Registers that no DSP version changed aren't listed.
 
 ## XR 60
 
-**Changed most often:** HR 65 🟧 (3 versions: 08, DSP 09, DSP 0B).
+**Changed most often:** IR 62 🟥 (4 versions: 07, 08, DSP 09, DSP 0B); HR 63 🟧 (3 versions: 07, 08, DSP 09); HR 65 🟧 (3 versions: 08, DSP 09, DSP 0B).
 
 **Not in the colors:**
 
-- HR 15-260, 1020 from 0x08 (the same for nearly every setting). Before: A write is stored to flash at once. Since: For nearly all of them: a write acts at once but is stored 15 minutes later, or 30 minutes later when there were 20 writes or more in that time. A restart through HR 11 bit 7 stores first. A power cut before that loses the change. HR 0, 122, 323 and 336 are still stored at once.
+- HR 15-260, 1020 from 0x08 (the same for nearly every setting). Before: A write is stored to flash at once. Since: For nearly all of them: a write acts at once but is stored 15 minutes later, or 30 minutes later when there were 20 writes or more in that time. A power cut before that brings the old value back. To store at once, write HR 122 and HR 336 again with their own values, or restart through HR 11 bit 7. HR 0, 122, 203, 323 and 336 are still stored at once.
 
 ### XR 60: map of the readings (IR)
 
@@ -846,11 +846,11 @@ Registers that no DSP version changed aren't listed.
 | IR 0-19 | 🟦⬜⬜⬜⬜⬜🟨⬜⬜⬜ | ⬜⬜⬜🟨⬜⬜⬜⬜⬜⬜ |
 | IR 20-39 | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ | ⬜⬜⬜⬜⬜⬜⬜⬜⬜⬜ |
 | IR 40-59 | ⬜▫️⬜▫️⬜▫️⬜▫️⬜▫️ | 🟧▫️🟧▫️⬜▫️⬜▫️⬜▫️ |
-| IR 60-79 | ⬜▫️🟨▫️⬜⬜⬜⬜⬜⬜ | ▫️⬜⬜⬜⬜⬜⬜🟧⬜⬜ |
+| IR 60-79 | ⬜▫️🟥▫️⬜⬜⬜⬜⬜⬜ | ▫️⬜⬜⬜⬜⬜⬜🟧⬜⬜ |
 | IR 80-99 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
 | IR 100-119 | 🟧🟧🟧🟧🟧🟧🟧🟧⬜▫️ | ▫️▫️▫️⬜⬜⬜▫️▫️▫️▫️ |
 | IR 120-139 | ⬜⬜⬜🟧⬜⬜▫️⬜⬜⬜ | ⬜⬜⬜⬜⬜⬜▫️⬜▫️⬜ |
-| IR 140-159 | ⬜⬜⬜⬜⬜⬜⬜▫️⬜⬜ | 🟥🟥🟥⬜▫️▫️▫️▫️▫️▫️ |
+| IR 140-159 | ⬜⬜⬜⬜⬜⬜⬜▫️🟥⬜ | 🟥🟥🟥⬜▫️▫️▫️▫️▫️▫️ |
 | IR 160-179 | ▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️ | ⬜⬜⬜▫️⬜⬜▫️▫️▫️▫️ |
 | IR 220-239 | ▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️ | ▫️▫️🟦▫️▫️▫️▫️▫️▫️▫️ |
 | IR 240-259 | ▫️▫️▫️▫️🟩🟩🟩🟩🟩▫️ | ▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️ |
@@ -865,19 +865,19 @@ Registers that no DSP version changed aren't listed.
 
 | registers | first ten | second ten |
 |---|---|---|
-| HR 0-19 | 🟧🟧🟦▫️▫️▫️▫️🟦▫️🟧 | 🟧🟦🟦🟦🟦🟦🟦▫️▫️▫️ |
-| HR 20-39 | 🟦🟧🟧⬜⬜🟧🟧🟧🟧🟧 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
-| HR 40-59 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 | 🟧🟧🟧🟧⬜⬜⬜⬜⬜⬜ |
-| HR 60-79 | ⬜⬜⬜🟧⬜🟧⬜⬜🟦🟦 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
-| HR 80-99 | 🟦🟦🟧🟦🟦🟦🟦🟦🟦🟦 | 🟧⬜⬜⬜⬜⬜⬜⬜▫️🟦 |
-| HR 100-119 | ⬜⬜⬜⬜⬜⬜🟦🟦🟦🟦 | 🟦▫️🟦🟦🟦🟦🟧▫️🟦🟦 |
-| HR 120-139 | 🟦⬜▫️▫️⬜⬜⬜⬜⬜⬜ | ⬜⬜⬜⬜⬜⬜⬜🟦▫️▫️ |
+| HR 0-19 | 🟧🟧🟦▫️▫️▫️▫️🟦▫️🟧 | 🟧🟧🟦🟦🟦🟦🟦▫️▫️▫️ |
+| HR 20-39 | 🟦🟧🟧🟧🟧🟧🟧🟧🟧🟧 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 |
+| HR 40-59 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧🟧 | 🟧🟧🟧🟧🟧🟧🟧🟧🟧⬜ |
+| HR 60-79 | ⬜⬜⬜🟧⬜🟧⬜🟧🟦🟦 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| HR 80-99 | 🟦🟦🟧🟦🟦🟦🟦🟦🟦🟦 | 🟧⬜🟧🟧🟧🟧🟧🟧▫️🟦 |
+| HR 100-119 | ⬜⬜⬜⬜⬜⬜🟦🟦🟦🟦 | 🟦▫️🟦🟦🟦🟧🟧▫️🟦🟦 |
+| HR 120-139 | 🟦🟧▫️▫️🟧⬜⬜⬜⬜⬜ | ⬜⬜⬜⬜🟧🟧🟧🟨▫️▫️ |
 | HR 140-159 | ▫️▫️▫️▫️🟦▫️▫️▫️▫️▫️ | ▫️▫️▫️▫️▫️▫️▫️▫️🟦🟦 |
-| HR 160-179 | 🟦▫️▫️▫️▫️▫️▫️▫️▫️🟦 | 🟦▫️▫️▫️▫️▫️⬜⬜▫️🟧 |
-| HR 180-199 | ⬜🟧🟧⬜⬜⬜⬜⬜⬜⬜ | ⬜⬜⬜⬜🟦🟦🟦🟦🟦▫️ |
-| HR 200-219 | ▫️🟦🟦🟦🟦🟦🟦🟦🟦🟦 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| HR 160-179 | 🟧▫️▫️▫️▫️▫️▫️▫️▫️🟦 | 🟦▫️▫️▫️▫️▫️⬜⬜▫️🟧 |
+| HR 180-199 | ⬜🟧🟧🟧🟧🟧🟧🟧🟧🟧 | 🟧🟧🟧🟧🟦🟦🟦🟦🟦▫️ |
+| HR 200-219 | ▫️🟦🟦🟧🟦🟧🟦🟦🟦🟦 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
 | HR 220-239 | 🟦🟦🟧🟧🟦🟦🟦🟦🟦▫️ | ▫️▫️🟦🟦🟦▫️▫️🟦▫️▫️ |
-| HR 240-259 | ▫️▫️▫️▫️▫️▫️▫️🟦▫️▫️ | ▫️▫️▫️🟦🟦▫️🟧🟧🟧🟧 |
+| HR 240-259 | ▫️▫️▫️▫️▫️▫️▫️🟦▫️▫️ | ▫️▫️▫️🟦🟦▫️🟦🟦🟦🟦 |
 | HR 260-279 | ▫️▫️▫️▫️🟩🟩🟩▫️▫️▫️ | ▫️▫️▫️▫️▫️▫️▫️▫️▫️▫️ |
 
 ### XR 60: App timeline
@@ -888,12 +888,12 @@ Registers that no App version changed aren't listed.
 |---|:-:|:-:|:-:|
 | IR 6 | 🟦 | 🟩 | 🟦 |
 | IR 50-53 | 🟦 | 🟧 | 🟦 |
-| IR 62 | 🟦 | 🟨 | 🟦 |
+| IR 62 | 🟦 | 🟧 | 🟧 |
 | IR 77 | 🟦 | 🟧 | 🟧 |
 | IR 80-104 | 🟦 | 🟧 | 🟦 |
 | IR 105 | 🟦 | 🟧 | 🟨 |
 | IR 106-107 | 🟦 | 🟧 | 🟦 |
-| IR 147 | 🟦 | 🟨 | 🟦 |
+| IR 147 | 🟦 | 🟨 | 🟨 |
 | IR 150 | 🟦 | 🟥 | 🟦 |
 | IR 151 | 🟦 | 🟥 | 🟨 |
 | IR 152 | 🟦 | 🟥 | 🟦 |
@@ -910,21 +910,32 @@ Registers that no App version changed aren't listed.
 | IR 5116 | 🟦 | 🟦 | 🟥 |
 | HR 0-1 | 🟦 | 🟧 | 🟦 |
 | HR 9 | 🟦 | 🟧 | 🟦 |
+| HR 11 | 🟦 | 🟦 | 🟧 |
 | HR 19 | 🟦 | 🟧 | 🟦 |
-| HR 21-22 | 🟦 | 🟧 | 🟦 |
-| HR 25-26 | 🟦 | 🟦 | 🟧 |
-| HR 27 | 🟦 | 🟧 | 🟧 |
-| HR 28-53 | 🟦 | 🟦 | 🟧 |
-| HR 63 | 🟦 | 🟦 | 🟧 |
+| HR 21 | 🟦 | 🟧 | 🟧 |
+| HR 22-24 | 🟦 | 🟧 | 🟦 |
+| HR 25-53 | 🟦 | 🟧 | 🟧 |
+| HR 54-58 | 🟦 | 🟧 | 🟦 |
+| HR 63 | 🟦 | 🟧 | 🟧 |
 | HR 65 | 🟦 | 🟦 | 🟧 |
+| HR 67 | 🟦 | 🟦 | 🟧 |
 | HR 82 | 🟦 | 🟦 | 🟧 |
+| HR 92-97 | 🟦 | 🟧 | 🟦 |
+| HR 115 | 🟦 | 🟧 | 🟦 |
 | HR 116 | 🟦 | 🟦 | 🟧 |
+| HR 121 | 🟦 | 🟧 | 🟦 |
+| HR 124 | 🟦 | 🟧 | 🟦 |
+| HR 134-136 | 🟦 | 🟧 | 🟦 |
+| HR 137 | 🟦 | 🟦 | 🟨 |
+| HR 160 | 🟦 | 🟦 | 🟧 |
 | HR 179 | 🟦 | 🟧 | 🟦 |
+| HR 181-193 | 🟦 | 🟧 | 🟦 |
 | HR 200 | 🟦 | 🟨 | 🟨 |
+| HR 203 | 🟦 | 🟦 | 🟧 |
+| HR 205 | 🟦 | 🟦 | 🟧 |
 | HR 222-223 | 🟦 | 🟧 | 🟧 |
-| HR 242 | 🟦 | 🟦 | 🟨 |
+| HR 242 | 🟦 | 🟦 | 🟧 |
 | HR 252 | 🟦 | 🟦 | 🟨 |
-| HR 256-260 | 🟦 | 🟦 | 🟧 |
 | HR 262-263 | ▫️ | 🟩 | 🟦 |
 | HR 264-266 | ▫️ | 🟩 | 🟩 |
 | HR 267-335 | ▫️ | 🟩 | 🟦 |
@@ -934,6 +945,8 @@ Registers that no App version changed aren't listed.
 | HR 1004-1017 | 🟦 | 🟨 | 🟦 |
 | HR 1019 | 🟦 | 🟨 | ▫️ |
 | HR 1020 | ▫️ | 🟩 | 🟦 |
+| HR 40000-41194 | 🟦 | 🟥 | 🟦 |
+| HR 50000-51124 | 🟦 | 🟥 | 🟦 |
 
 ### XR 60: DSP timeline
 
@@ -943,13 +956,18 @@ Registers that no DSP version changed aren't listed.
 |---|:-:|:-:|:-:|
 | IR 6 | 🟦 | 🟨 | 🟦 |
 | IR 13 | 🟦 | 🟨 | 🟦 |
+| IR 61-62 | 🟦 | 🟧 | 🟥 |
+| IR 63 | 🟦 | 🟧 | 🟧 |
 | IR 123 | 🟦 | 🟧 | 🟦 |
-| IR 147 | 🟦 | 🟦 | 🟨 |
+| IR 148 | 🟦 | 🟨 | 🟥 |
 | HR 10 | 🟦 | 🟧 | 🟦 |
+| HR 22 | 🟦 | 🟦 | 🟧 |
 | HR 63 | 🟦 | 🟧 | 🟦 |
 | HR 65 | 🟦 | 🟨 | 🟧 |
 | HR 90 | 🟦 | 🟦 | 🟧 |
 | HR 181-182 | 🟦 | 🟧 | 🟦 |
+| HR 252 | 🟦 | 🟦 | 🟧 |
+| HR 336 | 🟦 | 🟦 | 🟧 |
 
 ## GridBOSS
 

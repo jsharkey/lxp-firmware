@@ -38,10 +38,10 @@ changes:
     at: 0x07
     kind: meaning
     before: "A battery debug word"
-    now: "A code from the DSP, 1-13, for why it last refused to start the inverter: 1 told to stay off by a setting, 2-4 a fault, 5 and up a parallel or grid-port condition. It isn't cleared, so it shows the last refusal. 0 with DSP xx08"
+    now: "A code from the DSP, 1-13, for why off-grid output was last refused: 1 off-grid output is on (HR 21 b0) but an overload, output or short-circuit warning blocks it, 2-4 it is off and one of these warnings is set, 5 and up a parallel or grid-port condition. Off alone gives no code. It isn't cleared, so it shows the last refusal. 0 with DSP xx08"
     client: true
     proof: emulated
-    evidence: "Record 5 byte 14: the same DSP frames through both parsers. DSP builder 9c7ff (xx09) sends it, 98e95 sets it; 9bdb4 (xx08) sends a fixed 0"
+    evidence: "Record 5 byte 14: the same DSP frames through both parsers. 98e95 (xx09) run with every mix of the enable bit and W028, W029 and W031; codes 5-13 read. 9bdb4 (xx08) sends a fixed 0"
   - reg: "IR 6 b6"
     at: 0x07
     kind: added
@@ -62,10 +62,10 @@ changes:
     at: {dsp: 0x09}
     kind: range
     before: "Codes 1-3 for why charging isn't allowed"
-    now: "Code 4 is new: blocked by a DSP warning flag"
+    now: "Code 4 is new: the battery voltage is above the hard limit of 125.0 V (released under 118.0 V)"
     client: false
     proof: emulated
-    evidence: "exp_xr.py (routine run alone, both DSPs with App 0x07 settings): with that warning flag (11dc7 b5) set, xx08 allows charging and xx09 refuses it with code 4. Codes 1-3 are the same on both (98e46, 9850b)."
+    evidence: "exp_xr.py (routine run alone, both DSPs with App 0x07 settings): with that mark (11dc7 b5) set, xx08 allows charging and xx09 refuses it with code 4. Codes 1-3 are the same on both (98e46, 9850b). The mark is set from the battery voltage in 82d2b"
   - reg: "IR 123"
     at: {dsp: 0x09}
     kind: condition
@@ -86,10 +86,18 @@ changes:
     at: 0x07
     kind: source
     before: "Battery data come over CAN or over RS485: a battery that is silent on CAN is polled there"
-    now: "CAN only for those brands; the RS485 port is one more Modbus port. Brand code 3 is new. The special protocol of brand code 22 is now under code 28, and with it IR 85-94 come from that battery's own data"
+    now: "CAN only: the RS485 port is one more Modbus port, and a battery wired to it alone gives no data. App 0x08 is the same. Brand code 3 is new. The parser for brand code 22's special protocol now tests for code 28, but no byte reaches it"
     client: true
     proof: emulated
-    evidence: "xr_bat.py: 32 brands over CAN: 3 decodes only on 0x07. xr_485.py: 0x06 asks brands 0, 2, 11, 22 on port 3 and an answer fills IR 5, 80-107; 0x07 sends none. Codes 22, 28: read only"
+    evidence: "xr_bat.py: 32 brands over CAN: 3 decodes only on 0x07. xr_485.py: 0x06 asks brands 0, 2, 11, 22 on port 3 and an answer fills IR 5, 80-107; 0x07 sends none; 0x08 sends none and ignores answers (brands 0, 2, 22, 28). Code 28 on 0x07: read (0802481c is reached only from 080250ec)"
+  - reg: "IR 81-84"
+    at: 0x07
+    kind: default
+    before: "Without battery data 66.0 A, 66.0 A, 53.5 V and 40.0 V"
+    now: "0 until the battery sends data"
+    client: true
+    proof: emulated
+    evidence: "Own tasks of both, 16 s without a battery"
   - reg: "IR 147 b8-15"
     at: 0x07
     kind: default
@@ -134,10 +142,10 @@ changes:
     at: 0x07
     kind: added
     before: "Not served. A read answers with leftover data"
-    now: "Low bits: three AFCI module flags; bit 1 comes on after as many arc reports of the same kind in a row as HR 1020 says. The high byte is 0"
+    now: "Low bits: three AFCI module flags; bit 1 comes on after as many arc reports on one day as HR 1020 says. The high byte is 0"
     client: true
     proof: emulated
-    evidence: "xr_afci.py, module routine alone: with HR 1020 = 5, five arc reports of one kind set bit 1 (after the first, which starts the count). xr_misc2.py: 0x06 answers whatever is in its send buffer"
+    evidence: "xr_afci.py, module routine alone: with HR 1020 = 5, five arc reports set bit 1. 0805195e compares the day (HR 13 low byte). xr_misc2.py: 0x06 answers whatever is in its send buffer"
   - reg: "IR 241"
     at: 0x07
     kind: added
@@ -162,6 +170,62 @@ changes:
     client: false
     proof: emulated
     evidence: "xr_afci.py, module routine alone: with HR 179 b2 on the bit goes off at pass 122 on 0x06 and 272 on 0x07; with it off never in 600 passes"
+  - reg: "IR 62 b0"
+    at: 0x07
+    kind: condition
+    before: "Battery communication warning 60-75 s after the battery went silent or after the start, for the lithium brands run (0, 1, 2, 14, 18)"
+    now: "No longer for brand codes 0, 2, 6, 8 and 18: SOC and limits keep their last values without a sign. Still 60-65 s for 1, 3 and 14"
+    client: true
+    proof: emulated
+    evidence: "Own tasks of both with CAN data and then silence, and without a battery: 0x07 gives nothing in 80 s for 0, 2, 8 and 18. Brand 6 follows the path of 0 (read)"
+  - reg: "IR 62 b7"
+    at: 0x07
+    kind: condition
+    before: "Comes on about 50 s after the start without a display. The XR 60 has none"
+    now: "Never set. The same on App 0x08"
+    client: true
+    proof: emulated
+    evidence: "Own tasks, 60 s without a display: the bit is on in 0x06 only. 08063248 -> 08066380"
+  - reg: "IR 62 b2"
+    at: {dsp: 0x09}
+    kind: effect
+    before: "W002 (arc fault) does not stop the battery"
+    now: "While W002 is on, battery charging and discharging are blocked"
+    client: true
+    proof: static
+    evidence: "940ee -> 9491a; the block was also seen when 9491a was run"
+  - reg: "IR 63 b9"
+    at: {dsp: 0x09}
+    kind: condition
+    before: "W025 (battery voltage high) after 100 mains cycles above 118.1 V; hard limit 150.0 V"
+    now: "After 300 cycles, and charging returns only after 300 cycles below it. Hard limit 125.0 V: above it charging stops and W025 comes at once"
+    client: true
+    proof: emulated
+    evidence: "940ee -> 9491a, 82d2b run on both"
+  - reg: "IR 61 b9"
+    at: {dsp: 0x09}
+    kind: condition
+    before: "E025 (too hot) at 135 °C on heat sink 1, power cut back from 130 °C"
+    now: "At 125 °C, cut back from 120 °C"
+    client: true
+    proof: static
+    evidence: "Limits set in 9cbbe -> 9d630"
+  - reg: "IR 61 b15"
+    at: {dsp: 0x09}
+    kind: condition
+    before: "E031 from the first bad reply of the auxiliary board"
+    now: "Only after 10 good replies, and not during the stop for an update"
+    client: false
+    proof: static
+    evidence: "a095a -> a1499"
+  - reg: "IR 148 b8-15"
+    at: {dsp: 0x09}
+    kind: range
+    before: "Reason why the grid is not accepted, up to 0x0A"
+    now: "0x0B is new: the check of the legs hasn't passed"
+    client: false
+    proof: static
+    evidence: "9858c -> 98f6b"
   - reg: "HR 9"
     at: 0x07
     kind: default
@@ -186,6 +250,14 @@ changes:
     client: true
     proof: emulated
     evidence: "Boot settings check run on the settings of 06"
+  - reg: "HR 23-58, 63, 92-97, 115, 121, 124, 134-136, 179 b4, 181-193"
+    at: 0x07
+    kind: side effect
+    before: "0x06 loads its own settings as they are"
+    now: "Going back from 0x07 or 0x08 to 0x06 sets them to the defaults of the grid rule in HR 203, every time. 0x07 and 0x08 keep each other's settings"
+    client: true
+    proof: emulated
+    evidence: "Settings with random allowed values saved by one App and loaded by the other on an emulated settings memory. 0802134c calls 08020610 when the format number of the record is not its own"
   - reg: "HR 22"
     at: 0x07
     kind: range
@@ -238,10 +310,10 @@ changes:
     at: 0x07
     kind: added
     before: "Not served: reads 0, every write refused"
-    now: "Volt-Watt return voltage, 0.1 V: 2300 up to HR 181. Default 2544. See HR 181. The update from 06 sets it to HR 181's value. Works only with DSP xx09"
+    now: "Volt-Watt return voltage, 0.1 V: 2300 up to HR 181. Default 2544. See HR 181. The update from 06 sets it to HR 181's value. Works only with DSP xx09 or later. ⚠️ App 0x06 with DSP xx09 or xx0B sends 0: in US grid type 1 the power then stays at the lowest point once it got there"
     client: true
     proof: emulated
-    evidence: "Write frames, read-back and the settings frame: block 1, bytes 33-34. The effect is read from the code: 9ba25 and 8ac7a (xx09); xx08 doesn't read these bytes"
+    evidence: "Write frames, read-back and the settings frame: block 1, bytes 33-34, through all three DSP parsers. 8ac7a (xx09) run with 0, 2500 and 2544; xx0B has the same routine; xx08 does not read these bytes"
   - reg: "HR 63"
     at: {dsp: 0x09}
     kind: effect
@@ -257,7 +329,7 @@ changes:
     now: "Power ramp while the unit runs, after the soft start: 1-1000, default 1000, probably 0.1 % of rated power per second. Works with HR 21 b6 and only with DSP xx09"
     client: true
     proof: emulated
-    evidence: "Write frames, read-back and settings frame block 6, bytes 36-37. The effect is read from 8b838 (xx09); the time unit is inferred from HR 63's, 60 times slower. xx08 doesn't read these bytes"
+    evidence: "Write frames, read-back and settings frame block 6, bytes 36-37. exp_xr.py on xx09: see HR 63. The time unit is inferred from HR 63's, 60 times slower. xx08 doesn't read these bytes; on xx09 and xx0B a missing value (App 0x06) counts as 1000"
   - reg: "HR 353"
     at: 0x07
     kind: added
@@ -294,10 +366,18 @@ changes:
     at: 0x07
     kind: added
     before: "Reads 0, writes refused"
-    now: "Arc reports in a row before a fault is flagged: 1-255, default 1. The count is in IR 240's high byte"
+    now: "Arc reports on one day before the arc log is copied and IR 240 b1 comes on: 1-255, default 1. The count isn't served"
     client: true
     proof: emulated
-    evidence: "Write frames at each edge, read-back, defaults"
+    evidence: "Write frames at each edge, read-back, defaults. 0805195e run with 1, 3 and 5, and with the day changed in between: a new day starts the count again"
+  - reg: "HR 40000-41194, 50000-51124"
+    at: 0x07
+    kind: moved
+    before: "A SunSpec map of samples at 40000"
+    now: "The SunSpec map is at 50000, shows live data, and writes there change the normal settings. Nothing at 40000"
+    client: true
+    proof: emulated
+    evidence: "Model chain walked on both images over two ports: models 1 and 701-715 on 0x06, 1 and 701-714 on 0x07. Writes to 50279, 50281, 50287, 50298 and 50311 change HR 23-26, 59, 60 and 63; the curve writes were read"
   - reg: "HR 1004-1017"
     at: 0x07
     kind: default
@@ -330,6 +410,22 @@ changes:
     client: true
     proof: emulated
     evidence: "xr_rating.py: limit setup alone, then writes: HR 66, 74, 82 end at 14.5 and 15.5 kW on 0x06 for codes 10, 11, at 14.0 and 15.0 on 0x07 (HR 66 still 15.5 for code 11); codes 0, 9, 12 the same"
+  - reg: "HR 0 b8-14"
+    at: 0x07
+    kind: side effect
+    before: "Every accepted write of HR 0 restarts the App"
+    now: "A change of battery type or brand no longer does; a change of bits 0-7 or 15 still does"
+    client: true
+    proof: emulated
+    evidence: "Writes run on both and the restart mark read"
+  - reg: "HR 1 b1-2"
+    at: 0x07
+    kind: effect
+    before: "Meter type 2 is asked at 9600 baud for one block of whole-number powers (register 0x000E)"
+    now: "Meter type 2 is another protocol: 19200 baud, floating-point values at 0x2002, 0x201A, 0x2046 and 0x204E, with energy totals in IR 56-59"
+    client: true
+    proof: static
+    evidence: "08027800 -> 0803a1d8, 08026742 -> 08038f18, 08027920 -> 0803a2c0"
   - reg: "HR 65"
     at: {dsp: 0x09}
     kind: effect
@@ -358,7 +454,7 @@ changes:
     at: 0x08
     kind: meaning
     before: "Low byte: fan duty. High byte: flags of fan 5"
-    now: "Low byte: fan duty. High byte: bits 0-4 = fans 1-5 run when they shouldn't"
+    now: "Low byte: fan duty. High byte: bits 0-3 = fans 1-4 run when they shouldn't. Fan 5 is left out"
     client: false
     proof: emulated
     evidence: "xr_08.py fans; the meanings are read from the fan code"
@@ -402,14 +498,30 @@ changes:
     client: false
     proof: emulated
     evidence: "xr_08.py fans; the formula (120000 divided by two pulse times) is read in the fan code, and the unit isn't confirmed"
+  - reg: "IR 62 b0"
+    at: 0x08
+    kind: condition
+    before: "No battery communication warning for brand codes 0, 2, 6, 8 and 18"
+    now: "60-65 s after the battery went silent or after the start, and SOC goes to 0"
+    client: true
+    proof: emulated
+    evidence: "Own tasks with CAN data and then silence, and without a battery: brands 0, 1, 2, 3, 8, 14 and 18. Brand 5 still gives none"
+  - reg: "IR 62 b3"
+    at: 0x08
+    kind: condition
+    before: "Meter communication warning about 10 s after the start without an answer"
+    now: "Cleared again in every pass, so it never stays on"
+    client: true
+    proof: emulated
+    evidence: "Own tasks of both, ten values of HR 1: five of them set it on 0x07, none on 0x08 (08028bc6)"
   - reg: "IR 147 b8-15"
-    at: {dsp: 0x0B}
+    at: 0x08
     kind: default
-    before: "0x16 with DSP xx09"
-    now: "0xEC with DSP xx0B: a build number"
+    before: "Always 0x16"
+    now: "Always 0xEC, a build number of the App. The DSP sends a build number too (0 from xx09, 0xEC from xx0B), but it isn't shown here"
     client: false
     proof: emulated
-    evidence: "xr_08.py frames carries the byte through the parser; the value is read in the DSP's record builder (9d0dc)"
+    evidence: "Read on both Apps without a DSP: 0x1600 and 0xEC00. No byte of the App's RAM that was changed one by one moves it. Record 7 of both DSPs built (9c7ff, 9d0dc)"
   - reg: "IR 5026, 5056, 5086, 5116"
     at: 0x08
     kind: meaning
@@ -423,10 +535,10 @@ changes:
     kind: side effect
     aside: "the same for nearly every setting"
     before: "A write is stored to flash at once"
-    now: "For nearly all of them: a write acts at once but is stored 15 minutes later, or 30 minutes later when there were 20 writes or more in that time. A restart through HR 11 bit 7 stores first. A power cut before that loses the change. HR 0, 122, 323 and 336 are still stored at once"
+    now: "For nearly all of them: a write acts at once but is stored 15 minutes later, or 30 minutes later when there were 20 writes or more in that time. A power cut before that brings the old value back. To store at once, write HR 122 and HR 336 again with their own values, or restart through HR 11 bit 7. HR 0, 122, 203, 323 and 336 are still stored at once"
     client: true
     proof: emulated
-    evidence: "xr_08.py save: one write is stored after 899.8 s, 25 writes after 1799.8 s, and 0x07 at once. restart: 0.02 s. flags: which registers wait. That a power cut loses the change follows from this and wasn't run"
+    evidence: "xr_08.py save: one write is stored after 899.8 s, 25 writes after 1799.8 s, and 0x07 at once. Power cut run with HR 64, 222 and 1020 changed: all lost after 10 s and 890 s, all kept after 905 s, after HR 11 = 128, and after HR 122 and 336. HR 122 stores HR 15-102, 105, 110-115, 121, 123-125, 134-144, 179-193, 204, 226 and 236, HR 336 the others"
   - reg: "HR 65"
     at: 0x08
     kind: effect
@@ -439,10 +551,34 @@ changes:
     at: 0x08
     kind: effect
     before: "Sent to the DSP only during forced discharge; at other times the byte holds HR 65"
-    now: "Always in that byte. DSP xx0B uses it only during forced discharge. ⚠️ With App 0x08 and DSP xx09 together it would limit every discharge"
+    now: "Always in that byte. DSP xx0B uses it only during forced discharge. ⚠️ With App 0x08 and DSP xx08 or xx09 it limits every discharge: about 30 % of an 18 kW unit at the default of 5.0 kW"
     client: true
     proof: emulated
-    evidence: "The same frames, with HR 82 = 30. The mix of versions is inferred from the two DSPs' parsers"
+    evidence: "Settings frames of App 0x08 run through all three DSP parsers as an 18 kW unit: HR 82 = 50 and 20 give 30 and 12 % on xx08 and xx09, 100 % on xx0B"
+  - reg: "HR 67, 160"
+    at: 0x08
+    kind: effect
+    before: "AC charging by SOC stops when SOC reaches the limit"
+    now: "It goes on while SOC equals the limit and stops one percent above"
+    client: true
+    proof: static
+    evidence: "08069714 -> 0806ac3c"
+  - reg: "HR 137"
+    at: 0x08
+    kind: range
+    before: "A write takes 0-100, a fan test. Reads 0"
+    now: "0-612: a low byte of 0-100 is the fan speed in percent, else the high byte sets a test mark. Reads 0"
+    client: false
+    proof: emulated
+    evidence: "Writes of 0 to 613 on both: 0x07 refuses from 101, 0x08 from 613"
+  - reg: "HR 11 b7, 21 b9"
+    at: 0x08
+    kind: side effect
+    before: "A restart command leaves HR 21 as it is"
+    now: "HR 21 b9 (standby) reads 0 from the command until the restart; the start sets it again"
+    client: true
+    proof: emulated
+    evidence: "Command run on both: HR 21 goes from 0xF255 to 0xF055 on 0x08 and is 0xF255 after the start"
   - reg: "HR 65"
     at: {dsp: 0x0B}
     kind: effect
@@ -450,7 +586,7 @@ changes:
     now: "The byte counts only during forced discharge; at other times the limit is 100 %"
     client: true
     proof: emulated
-    evidence: "xr_side.py active: HR 65 = 100, 60, 30 gives a limit of 100, 60, 30 % on xx09 and 100 % on xx0B; the condition is read in the parser (9c28b)"
+    evidence: "xr_side.py active: HR 65 = 100, 60, 30 gives a limit of 100, 60, 30 % on xx09 and 100 % on xx0B; the condition is read in the parser (9c28b). The same with the frames of Apps 0x06 and 0x07"
   - reg: "HR 90"
     at: {dsp: 0x0B}
     kind: effect
@@ -459,6 +595,70 @@ changes:
     client: true
     proof: emulated
     evidence: "xr_overload.py on both DSPs"
+  - reg: "HR 22"
+    at: {dsp: 0x0B}
+    kind: effect
+    before: "The PV inputs are judged together: one between this voltage and 25.0 V below it can keep the others from starting"
+    now: "Each PV input starts at this voltage by itself and stops 25.0 V below it"
+    client: true
+    proof: emulated
+    evidence: "94df5 -> 95362 run on both with 300, 130 and 10 V"
+  - reg: "HR 252"
+    at: {dsp: 0x0B}
+    kind: effect
+    before: "With a GridBOSS the main meter current counts 100 times too small, so the limit cannot act"
+    now: "The current is scaled right"
+    client: true
+    proof: static
+    evidence: "8e10a -> 8e2cc"
+  - reg: "HR 336"
+    at: {dsp: 0x0B}
+    kind: effect
+    before: "The ramp can be used up before power flows"
+    now: "It starts when the connection steps are finished"
+    client: true
+    proof: static
+    evidence: "8b90a -> 8ba45"
+  - reg: "IR 63 b12"
+    at: {dsp: 0x0B}
+    kind: condition
+    before: "W028 (off-grid overload) only from the output power; backup power returns after as long as the overload took (5, 10 or 60 s)"
+    now: "Also from the battery current: above 235 A for 5 s down to 168 A for 45 min, with a wait of about 50 minutes. After a power overload the wait is 60 s, 60 s or 5 minutes"
+    client: true
+    proof: emulated
+    evidence: "95bf5 -> 960e8 run on both at each stage"
+  - reg: "IR 61 b7"
+    at: {dsp: 0x0B}
+    kind: condition
+    before: "E023 (neutral fault) clears after 100 good passes"
+    now: "After the third one it stays for about 60 minutes. Generator voltage is checked too"
+    client: true
+    proof: emulated
+    evidence: "8d330 -> 8d4c9: the third trip run; the 60 minute timer read (a2418)"
+  - reg: "IR 61 b12, 62 b15"
+    at: {dsp: 0x0B}
+    kind: moved
+    before: "Parallel units on different AC sources (grid and generator): fault E028"
+    now: "Warning W015, and the units go on"
+    client: true
+    proof: static
+    evidence: "97c75 -> 9847c"
+  - reg: "IR 61 b9"
+    at: {dsp: 0x0B}
+    kind: condition
+    before: "E025 (too hot) at 125 °C on heat sink 1 and 93 °C on the others"
+    now: "At 120 and 90 °C"
+    client: true
+    proof: static
+    evidence: "9d630 -> 9df1f"
+  - reg: "IR 148 b8-15"
+    at: {dsp: 0x0B}
+    kind: meaning
+    before: "Code 1 for any trip, 2-0x0B for the other reasons"
+    now: "Codes 1-3 for trips; the old 2-0x0B are 4-0x0D"
+    client: true
+    proof: static
+    evidence: "98f6b -> 99772"
   - reg: "HR 116"
     at: 0x08
     kind: range
@@ -466,7 +666,7 @@ changes:
     now: "0-32767"
     client: true
     proof: emulated
-    evidence: "Write frames at each edge"
+    evidence: "Write frames at each edge. The update keeps a stored 40000 (settings saved by 0x07 and loaded by 0x08)"
   - reg: "HR 222"
     at: 0x08
     kind: range
@@ -479,18 +679,18 @@ changes:
     at: 0x08
     kind: default
     before: "1180"
-    now: "1130. ⚠️ The update from 0x07 sets it to 1130 whatever the user had"
+    now: "1130, after a reset to defaults. The update from 0x07 keeps a stored value"
     client: true
     proof: emulated
-    evidence: "xr_08.py upgrade: the settings check of 0x08 run on settings of 0x07, also with 1000 stored. The range still ends at 1180"
+    evidence: "Defaults of both. Settings saved by 0x07 (HR 223 = 1000) loaded by 0x08 on an emulated settings memory: 1000 stays. An earlier run said the update resets it: there the marks for unreadable settings were still set. The range still ends at 1180"
   - reg: "HR 242"
     at: 0x08
     kind: default
     before: "100"
-    now: "70. The update from 0x07 sets it to 70 whatever the user had"
-    client: false
+    now: "70, after a reset to defaults. The update from 0x07 keeps a stored value"
+    client: true
     proof: emulated
-    evidence: "xr_08.py upgrade, also with 50 stored"
+    evidence: "As HR 223, with 50 stored"
   - reg: "HR 252"
     at: 0x08
     kind: range
@@ -498,7 +698,7 @@ changes:
     now: "50-5000"
     client: false
     proof: emulated
-    evidence: "Write frames at each edge; the update sets a larger value to 240 (xr_08.py upgrade)"
+    evidence: "Write frames at each edge. The update keeps a larger stored value: 9000 saved by 0x07 and loaded by 0x08 stays; only values under 50 are repaired"
   - reg: "HR 200"
     at: 0x08
     kind: default
@@ -515,34 +715,42 @@ changes:
     client: false
     proof: emulated
     evidence: "xr_08.py date: the stamp, and writes are refused. That it is the date of the first start is inferred"
-  - reg: "HR 25-53, 63, 256-260, 336"
+  - reg: "HR 25-53, 63, 336"
     at: 0x08
     kind: side effect
     before: "A write stays on the unit that got it"
-    now: "In a parallel system a write is copied to the other units: grid protection limits, generator windows and ramp rate"
+    now: "In a parallel system a write is copied to the other units: grid protection limits and ramp rate. Units on App 0x06 and 0x07 ignore it. HR 256-260 are not copied"
     client: true
-    proof: static
-    evidence: "The sending routine has new blocks 0x25-0x2F (080206f0 against 0801c910), and the receiving one (08022204) stores them. Not run with two units"
+    proof: emulated
+    evidence: "Each setting changed on one App and its message (080206f0, 0801c910) given to the receiver of each App: 0x08 takes them, 0x06 and 0x07 do not. No run with two units"
+  - reg: "HR 203, 205"
+    at: 0x08
+    kind: side effect
+    before: "In a parallel system the App copies a write to the other units"
+    now: "The App no longer copies it. Whether the DSPs pass the grid type on is not checked"
+    client: true
+    proof: emulated
+    evidence: "As HR 25-53"
 same:
-  - {reg: "IR 0-5, 6 b7, 7-12, 13 b0-7, 14-49, 54-61, 62 b0, 62 b3-15, 63-76, 77 b0, 77 b2-15, 78-79", from: 0x06, to: 0x07, how: "06 and 07 give the same registers from the same RAM and from 300 random DSP frames per record; the fillers are unchanged instructions or were read"}
+  - {reg: "IR 0-5, 6 b7, 7-12, 13 b0-7, 14-49, 54-61, 62 b3-6, 62 b8-15, 63-76, 77 b0, 77 b2-15, 78-79", from: 0x06, to: 0x07, how: "06 and 07 give the same registers from the same RAM and from 300 random DSP frames per record; the fillers are unchanged instructions or were read"}
   - {reg: "IR 108-122, 124-146, 147 b0-7, 148-149, 153-154, 161-162, 170-173, 185-232", from: 0x06, to: 0x07, how: "As above"}
   - {reg: "IR 155-160, 163-169", from: 0x06, to: 0x07, how: "Same position. Words of the daily energy block that nothing counts up on either"}
   - {reg: "IR 174-184", from: 0x06, to: 0x07, how: "Two sources on both: self-calibration values, or debug words after HR 7 = 1 is written. The calibration handler is identical (08026bf4 in 06, 0803954c in 07)"}
   - {reg: "IR 5000-5126", from: 0x06, to: 0x07, how: "Identical read paths and windows; parsers differ only in the brands listed under IR 80-107"}
   - {reg: "HR 5000-5017, 5100-5104", from: 0x06, to: 0x07, how: "Identical read paths and windows; parsers differ only in the brands listed under IR 80-107"}
-  - {reg: "HR 0-8, 11-21, 23-26, 28-180, 183-199, 201-221, 224-261", from: 0x06, to: 0x07, how: "22,320 random write frames on 613 registers and a ladder of values on every register: same answers, limits and read-back. 2,487 accepted writes give byte-identical settings frames to the DSP"}
+  - {reg: "HR 0 b0-7, 0 b15, 1 b0, 1 b3-15, 2-8, 11-21, 23-26, 28-180, 183-199, 201-221, 224-261", from: 0x06, to: 0x07, how: "22,320 random write frames on 613 registers and a ladder of values on every register: same answers, limits and read-back. 2,487 accepted writes give byte-identical settings frames to the DSP"}
   - {reg: "HR 500-723", from: 0x06, to: 0x07, how: "Read-only, unchanged code. A read always returns data from the start of its block, 500 or 612, whatever the start address, on both"}
   - {reg: "HR 1001-1018", from: 0x06, to: 0x07, how: "Same position, writes refused on both"}
-  - {reg: "IR 0-76, 77 b0, 77 b2-15, 78-104, 105 b0-7, 106-112, 114-146, 147 b0-7, 148-150, 152-184, 186-232, 240-241", from: 0x07, to: 0x08, how: "regver.py regs, and 60 random DSP frames for each of the records 0-13 through both parsers with the same answers (xr_08.py frames)"}
+  - {reg: "IR 0-61, 62 b1-2, 62 b4-15, 63-76, 77 b0, 77 b2-15, 78-104, 105 b0-7, 106-112, 114-146, 147 b0-7, 148-150, 152-184, 186-232, 240-241", from: 0x07, to: 0x08, how: "regver.py regs, and 60 random DSP frames for each of the records 0-13 through both parsers with the same answers (xr_08.py frames)"}
   - {reg: "IR 5, 50-53, 80-107", from: 0x07, to: 0x08, how: "xr_bat.py: a CAN battery for all 32 brand codes gives the same values, apart from the fan flags in IR 105"}
-  - {reg: "IR 62, 150, 152, 240", from: 0x07, to: 0x08, how: "Arc-fault module routines alone (xr_afci.py), with HR 179 bit 2 and HR 1020: same counts, delays and flags"}
+  - {reg: "IR 62 b1-2, 150, 152, 240", from: 0x07, to: 0x08, how: "Arc-fault module routines alone (xr_afci.py), with HR 179 bit 2 and HR 1020: same counts, delays and flags"}
   - {reg: "IR 5000-5025, 5030-5055, 5060-5085, 5090-5115", from: 0x07, to: 0x08, how: "xr_08.py pack: the same frames give the same words"}
-  - {reg: "HR 1-14, 16-24, 54-62, 64, 66-81, 83-89, 91-115, 117-199, 201-221, 224-241, 243-251, 253-255, 261-263, 267-399, 500-723, 1000-1018", from: 0x07, to: 0x08, how: "Default, accepted values and read-back compared for HR 0-399; linked limits with hr_dependencies.py, and the limits for each power rating with xr_rating.py. HR 500-723 by the code only. How a write is stored differs, see the changes"}
-  - {reg: "HR 20, 22-28, 54, 59-60, 92-97, 110, 115-116, 121, 124, 134-135, 186-192", from: {dsp: 0x09}, to: {dsp: 0x0B}, how: "xr_side.py: grid limits, reactive and active power, frequency response, under-voltage, PV start and temperature give the same numbers on both DSPs, apart from HR 65 and the overload limits"}
+  - {reg: "HR 1-10, 12-14, 16-20, 21 b0-8, 21 b10-15, 22-24, 54-62, 64, 66, 68-81, 83-89, 91-115, 117-136, 138-159, 161-199, 201-202, 204, 206-221, 224-241, 243-251, 253-255, 261-263, 267-399, 500-723, 1000-1018", from: 0x07, to: 0x08, how: "Default, accepted values and read-back compared for HR 0-399; linked limits with hr_dependencies.py, and the limits for each power rating with xr_rating.py. HR 500-723 by the code only. How a write is stored differs, see the changes"}
+  - {reg: "HR 20, 23-28, 54, 59-60, 92-97, 110, 115-116, 121, 124, 134-135, 186-192", from: {dsp: 0x09}, to: {dsp: 0x0B}, how: "xr_side.py: grid limits, reactive and active power, frequency response, under-voltage and the PV start voltage give the same numbers on both DSPs, apart from HR 65, HR 22 (each input by itself) and the overload and temperature limits"}
 open:
   - {reg: "IR 1-49, 54-79, 108-175", why: "The DSP images xx08 and xx09 fill these from the same variables in the same records (324 frames, only IR 123 and the version differ). 475 of 556 functions are unchanged. Of the changed ones that produce readings, eight were run side by side on 6-30 random states without a difference outside the generator gate and IR 144; the rest (among them 84ff3, 8c796, 8b852, a0640) were read only"}
   - {reg: "IR 6 b2-4", why: "Whether these trips ever show in normal running"}
-  - {reg: "IR 80-107", why: "Run with a CAN battery for all 32 brand codes and a Modbus battery on RS485. Open: brand code 22 on 0x06 and 28 on 0x07 with their own protocol."}
+  - {reg: "IR 80-107", why: "Run with a CAN battery for all 32 brand codes and a Modbus battery on RS485. Open: what brand codes 2, 8 and 22 decode on 0x06, only their questions were seen."}
   - {reg: "HR 353", why: "What the brand 3 battery does with the command, and whether the duration is in seconds or minutes."}
   - {reg: "HR 23-67, 91-97, 121-136, 176-193", why: "Their control routines were run alone on both DSPs and act the same, apart from the listed changes and 0.6 % in the frequency curve. Not run on xx08: HR 116, 176 and 177. DSP xx09 also changed controller gains and one limit constant (1300 to 1200) that no register shows"}
   - {reg: "HR 9", why: "That App 06 always ships with DSP xx08 and App 07 with xx09 is assumed from the file dates. The DSP changes (IR 6, 13, 123, 151, HR 63, 181, 323, 336) follow HR 10, not HR 9"}

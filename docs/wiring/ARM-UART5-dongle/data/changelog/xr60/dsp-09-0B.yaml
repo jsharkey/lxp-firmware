@@ -1,0 +1,374 @@
+# eg40267_FCAA-xx09_DSP_260715 -> eg40278_FCAA-xx0B_DSP_20261104: 263 differences judged. Fields: docs/82.
+- at: 0x0B
+  cpu: dsp
+  area: battery
+  what: 'The general limit of discharge power is gone: the DSP uses the limit from the App only while forced discharge is on, and 100 % otherwise.
+    With App 0x06 and 0x07 this ends the effect of HR 65. App 0x08 sends HR 82 in its place and needs this DSP: with 0x09 it would hold the battery
+    to HR 82 all day.'
+  before: The limit from the App acted on every discharge on grid.
+  who: 'Owners who hold back the battery with HR 65: the limit is gone, whichever App is installed.'
+  registers:
+  - HR 65
+  - HR 82
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '9ba25 -> 9c28b. Settings frames of all three Apps run through both parsers: HR 65 = 30 gives 30 % on 0x09 and 100 % on 0x0B with
+    App 0x07; App 0x08 gives 30 % on 0x09 with HR 82 = 5.0 kW and 100 % on 0x0B. The part for forced discharge was read.'
+- at: 0x0B
+  cpu: dsp
+  area: protection
+  what: New off-grid protection on battery current. Backup power stops with the overload warning (W028) when the battery current stays above 235
+    A for 5 s, 220 A for 10 min, 205 A for 15 min, 195 A for 20 min, 180 A for 30 min or 168 A for 45 min. It then stays off for about 50 minutes.
+  before: Only the output power was watched.
+  who: Off-grid owners with high load for a long time or a low battery voltage.
+  registers:
+  - IR 63 b12
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 95bf5 -> 960e8; run at each stage and just below the lowest
+  open: The battery amperes rest on a ratio of 3 between the internal bus and the battery.
+- at: 0x0B
+  cpu: dsp
+  area: off-grid
+  what: The off-grid overload limits (24.0 kVA for 5 s, 20.0 for 10 s, 16.2 for 60 s) scale with the off-grid voltage setting, relative to 240
+    V. At 208 V they are 13 % lower.
+  before: Fixed limits, whatever the voltage setting.
+  who: Off-grid owners, mainly with 208 V service.
+  registers:
+  - HR 90
+  - IR 63 b12
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 95bf5 -> 960e8; run at 240 V and 208 V, just above and below the 5 s limit
+- at: 0x0B
+  cpu: dsp
+  area: off-grid
+  what: 'After an off-grid overload trip (W028) the unit waits longer before it gives backup power again: 60 s after a 5 or 10 s overload, 5 minutes
+    after a 60 s overload.'
+  before: 'The wait was as long as the overload: 5, 10 or 60 s.'
+  who: Off-grid owners who overload the unit.
+  registers:
+  - IR 63 b12
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '95bf5 -> 960e8; run: warning released after 300, 600 and 3600 cycles -> 3600, 3600 and 18000 cycles'
+- at: 0x0B
+  cpu: dsp
+  area: protection
+  what: When App 0x08 reports that the fifth fan turns too slowly, the DSP limits output to about 45 A rms (10.7 kW at 240 V) and AC charging
+    to about 45 A rms. Off-grid load above 10.8 kVA (at 240 V) is allowed for 60 s only. Older Apps do not send this sign.
+  before: A fan fault did not limit power in the DSP.
+  who: 'Owners with a broken fan: less power instead of overheating.'
+  registers:
+  - IR 105 b12
+  - IR 63 b12
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 8b90a -> 8ba45, 8c40b -> 8c5a3 (read); 95bf5 -> 960e8 (run with and without the fan bit); App 0x08 0801ef18, 0806f15e
+  open: The two current limits were read, not run.
+- at: 0x0B
+  cpu: dsp
+  area: protection
+  what: After three neutral faults (E023) the fault cannot clear for about 60 minutes. The check also works on generator voltage, the fault clears
+    only while the neutral relay is off, and with E023 on, a generator is refused after three tries.
+  before: The fault cleared after 100 good passes every time, and only grid voltage was looked at.
+  who: 'Owners with a wiring or ground problem: the unit no longer goes on and off again and again.'
+  registers:
+  - HR 21 b5
+  - HR 242
+  - IR 61 b7
+  notes: none
+  proof: static
+  confidence: high
+  evidence: '8d330 -> 8d4c9 (run: third trip locks the fault), a1b24 -> a2418 (60 minute timer, read), 89527 -> 89585'
+  open: A fault that lasts more than about 8 minutes resets the count of three.
+- at: 0x0B
+  cpu: dsp
+  area: pv
+  what: Each PV input starts by itself when it reaches the start voltage (HR 22) and stops only 25.0 V below it.
+  before: 'The inputs were judged together: an input inside that 25 V window could keep a good one from starting.'
+  who: Owners with strings of different length, at dawn and dusk.
+  registers:
+  - HR 22
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '94df5 -> 95362; run with inputs at 300, 130 and 10 V and a start voltage of 140 V: off -> input 1 on'
+- at: 0x0B
+  cpu: dsp
+  area: protection
+  what: The XR 60 cuts back power from 115 °C at heat sink 1 and from 85 °C at the other sensors. Fault E025 comes at 120 °C and 90 °C.
+  before: Cut-back from 120 °C and 88 °C, fault at 125 °C and 93 °C.
+  who: Owners in hot places.
+  registers:
+  - IR 61 b9
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 9d630 -> 9df1f (0x4B0 -> 0x47E, 0x370 -> 0x352)
+- at: 0x0B
+  cpu: dsp
+  area: battery
+  what: When all four temperatures are at 70.0 °C or more and the battery is below 95.0 V, battery discharge is limited to about 135 A.
+  before: No such limit.
+  who: Owners with high load in heat.
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 95610 -> 95ade, 95b05; run at 69.9 and 70.0 °C, 90.0 and 95.0 V
+- at: 0x0B
+  cpu: dsp
+  area: parallel
+  what: Rapid shutdown (W006) can stay locked in a parallel group. If any unit reports it while the group has no grid and this unit measures under
+    25 V for 51 passes, the state is held and passed on to the other units, and the battery stays blocked after W006 has gone.
+  before: The state ended with W006.
+  who: Owners of parallel systems who use rapid shutdown.
+  registers:
+  - IR 62 b6
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: '976ff -> 97ee2 (run: still held with W006 gone and grid back), 968d8 -> 970b7, 9d41b -> 9dcf9'
+  open: No code that clears the lock was found; probably a restart of the DSP does.
+- at: 0x0B
+  cpu: dsp
+  area: generator
+  what: On 240 V split models (and grid rule 11) a generator is accepted only if each leg is in range, with 10 V of margin. A bad leg drops the
+    generator after 11 passes.
+  before: Only the total generator voltage counted, and a bad generator was dropped after 101 passes.
+  who: Owners with a generator that has an unbalanced or broken neutral.
+  notes: none
+  proof: emulated
+  confidence: medium
+  evidence: 89527 -> 89585; run with legs at 120/120 V and 70/170 V
+  open: The leg check only works while one input line of the DSP is high; what that line is was not found.
+- at: 0x0B
+  cpu: dsp
+  area: parallel
+  what: When units of a group do not agree on grid or generator as the AC source, the group shows warning W015 and goes on. A unit on generator
+    with no good grid refuses its source after 2 passes.
+  before: Fault E028 stopped the units after 50 passes.
+  who: Owners of parallel systems with a generator. W015 is named "battery reverse connection" elsewhere, so the text can mislead.
+  registers:
+  - IR 61 b12
+  - IR 62 b15
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 97c75 -> 9847c, 9b792 -> 9bfe3 (read); 98f6b -> 99772 (run)
+  open: What the app and website call this warning on the XR 60 was not seen.
+- at: 0x0B
+  cpu: dsp
+  area: grid
+  what: With a GridBOSS, the current of the main service meter is scaled correctly.
+  before: 100 times too small, so the service current limit could not work properly.
+  who: GridBOSS owners who limit the service current (HR 252).
+  registers:
+  - HR 252
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8e10a -> 8e2cc
+- at: 0x0B
+  cpu: dsp
+  area: parallel
+  what: With a GridBOSS, the inverters now treat the grid as not accepted while the GridBOSS says that it is still holding the grid off. GridBOSS
+    versions send this sign only from 0x14 on.
+  before: Another sign of the GridBOSS was used for this.
+  who: GridBOSS owners, after an outage.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: '97731 -> 97f38: bit 3 of the last status byte in place of bit 6 of the first word. The new bit is the one that GridBOSS 0x14 and
+    0x16 set while they hold the source off.'
+  open: What the older sign means, and whether anything takes its place with GridBOSS 0x11 or 0x13, was not found. Not run with both devices.
+- at: 0x0B
+  cpu: dsp
+  area: grid
+  what: The power ramp (HR 336) starts only when the connection steps are finished, and its restart now works. The fine trim of the output current
+    is held to ±1.0 A peak.
+  before: The ramp could be used up before power flowed; trim up to ±8.0 A peak.
+  who: Installers who test the ramp rate after a reconnection.
+  registers:
+  - HR 336
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8b90a -> 8ba45
+- at: 0x0B
+  cpu: dsp
+  area: modbus
+  what: The codes for "why is the grid not accepted" (IR 148 high byte) are renumbered. Voltage, frequency and similar trips have three codes
+    (1-3), and the old codes 2 to 0x0B moved up by two, to 4-0x0D. With a generator as the source only the generator codes are given.
+  before: 1 for any trip, then 2-0x0B.
+  who: 'Integrators: a program must check the DSP version (HR 10) first.'
+  registers:
+  - IR 148
+  notes: none
+  proof: static
+  confidence: high
+  evidence: 98f6b -> 99772
+  open: The codes 0x0B and 0x0C are also still used with their old meaning in two cases.
+- at: 0x0B
+  cpu: dsp
+  area: off-grid
+  what: Both checks for legs that are 180° apart are gone (the one before accepting grid and the one before off-grid that 0x09 added).
+  before: A phase of 165-195° for 51 samples blocked the connection or off-grid output.
+  who: 'Installers: wrong refusals are gone, but crossed legs are not caught here.'
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 82f13, a0be3 -> 82f13, a18e8
+- at: 0x0B
+  cpu: dsp
+  area: battery
+  what: The largest battery current is about 171 A.
+  before: About 174 A.
+  who: 'Owners: slightly less peak battery power.'
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9d630 -> 9df1f (0x16A8 -> 0x1644)
+  open: The battery amperes rest on a ratio of 3 between the internal bus and the battery.
+- at: 0x0B
+  cpu: dsp
+  area: modbus
+  what: Battery power sent to the App is battery current times measured battery voltage (at a fixed ratio of 3).
+  before: Current times the measured bus-side voltage, which differs a little from 3 times the battery voltage.
+  who: 'Everyone who reads battery power or energy: figures shift a little.'
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 952e4 -> 9575c, 9c7ff -> 9d0dc
+- at: 0x0B
+  cpu: dsp
+  area: protection
+  what: An over-current mark for a PV input is set after 25 cycles, and also when total PV power is above 26.0 kW. While it is set the DSP moves
+    that input to a higher voltage, which lowers its current.
+  before: 100 cycles, current only.
+  who: Owners with a large PV array.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 94d60 -> 9529c, used in 937d2, 93b83, 93ebe
+  open: A third trigger is an internal value whose source was not found.
+- at: 0x0B
+  cpu: dsp
+  area: battery
+  what: With AC-coupled PV active and no forced charge or discharge, AC charging ends when more than 100 W comes from the grid and the charge
+    power is under 300 W.
+  before: Under 150 W.
+  who: Owners with AC-coupled PV.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8c796 -> 8c92d
+- at: 0x0B
+  cpu: dsp
+  area: grid
+  what: Once power reduction at high grid frequency has started, it stays until the frequency is back in range. It can start while the unit is
+    charging as well.
+  before: It ended when power fell below 500 W, which could make power jump.
+  who: Installers who run grid tests; not visible to most owners.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8a809, 8d382, 8d3d9, 8d4b3 -> 8a93a, 8d52d, 8d582, 8d66c
+- at: 0x0B
+  cpu: dsp
+  area: battery
+  what: AC charging has a smaller fine trim (±1.0 A peak) and always keeps the 0.4 A peak minimum, not only on generator.
+  before: Trim from −8.0 to +5.5 A peak; minimum only on generator, below 2.0 A.
+  who: 'Owners who charge from the grid: slightly steadier current.'
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 8c40b -> 8c5a3
+- at: 0x0B
+  cpu: dsp
+  area: grid
+  what: On grid, each kind of voltage or frequency trip has its own mark and its own counter. For 208 V service the fast check uses a wider limit,
+    and it is released after 200 passes.
+  before: One mark for all; released after 100 passes.
+  who: Installers who look at grid trips.
+  notes: none
+  proof: static
+  confidence: low
+  evidence: 88b97 (both versions)
+  open: Which of the marks is voltage and which is frequency.
+- at: 0x0B
+  cpu: dsp
+  area: parallel
+  what: With an active GridBOSS off-grid path, the sync hand-over, the leg-swap check and the neutral relay are left alone. With 208 V service
+    one relay order flag is no longer set.
+  before: These steps were always done.
+  who: Owners of parallel systems with a GridBOSS or 208 V service.
+  notes: none
+  proof: static
+  confidence: low
+  evidence: 9f441, 9f607, a0640 -> 9fd33, 9fefd, a0f75
+  open: Effect not run.
+- at: 0x0B
+  cpu: dsp
+  area: other
+  what: 'Starting the battery converter: the last step ends a little earlier (346, was 351 counts) and the allowed difference between battery
+    and bus is ±10 V.'
+  before: ±5 V.
+  who: Not visible; probably fewer failed starts.
+  notes: none
+  proof: static
+  confidence: low
+  evidence: 838bf, 93e0a, 9f227 -> 8386d, 9436b, 9fb19
+  open: Effect on the start was not run.
+- at: 0x0B
+  cpu: dsp
+  area: grid
+  what: After start the grid counts as bad until it has been checked. Two internal waits also differ (60000 to 30000 and 6 to 30).
+  before: The grid counted as good at first.
+  who: Not visible to most owners; safer first connection.
+  notes: none
+  proof: static
+  confidence: low
+  evidence: 9e414 -> 9ed05
+  open: What the two waits belong to.
+- at: 0x0B
+  cpu: dsp
+  area: grid
+  what: Reactive power by voltage is held to 100 %.
+  before: A setting above 100 % could pass.
+  who: Installers who use volt-var.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 89e11, 8a007, 8a1b8 -> 89f03, 8a10e, 8a2d5
+- at: 0x0B
+  cpu: dsp
+  area: modbus
+  what: The state trace code (IR 6 high byte) can now be 0x42 while the unit waits to leave this state.
+  before: No code in that case.
+  who: Integrators and support.
+  registers:
+  - IR 6
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 9adaa -> 9b5f5
+- at: 0x0B
+  cpu: dsp
+  area: modbus
+  what: 'The DSP version is reported as 0x0B. The DSP also sends a build number 0xEC to the App, which does not show it: the high byte of IR 147
+    is a fixed number of the App.'
+  before: 0x09, and the build number was 0.
+  who: Anyone who reads the firmware version.
+  registers:
+  - HR 10
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 9c7ff -> 9d0dc; records 0 and 7 built in both images; console text 918fc -> 91e3d. IR 147 high byte reads 0x16 on App 0x07 and 0xEC
+    on App 0x08 without a DSP.

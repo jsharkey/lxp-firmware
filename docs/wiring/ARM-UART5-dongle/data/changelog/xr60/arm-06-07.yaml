@@ -1,0 +1,337 @@
+# eg40259_FCAA-06xx_M3_20260320_App -> eg40266_FCAA-07xx_M3_App_20260713: 167 differences judged. Fields: docs/82.
+- at: 0x07
+  cpu: arm
+  area: battery
+  what: 'The inverter no longer talks to a lithium battery over RS-485. Every lithium brand now works over CAN only, and a battery that is wired
+    to RS-485 alone gives no data: SOC, limits and cell values read 0. App 0x08 is the same.'
+  before: '0x06 polled the battery over RS-485 when no CAN frame came: Modbus at 9600 baud (brands 0, 6, 11, 18), ASCII frames starting with "~"
+    (brands 2 and 8) and a third protocol for brand 22. SOC, limits and cell data from those answers reached the registers. Until a battery answered,
+    IR 81-84 already read 66.0 A, 66.0 A, 53.5 V and 40.0 V and these values went to the DSP; now they read 0 until CAN data arrives.'
+  who: 'Anyone whose battery is connected by RS-485 only: rewire it to CAN before the update. On 0x07 brands 0, 2, 6, 8 and 18 do not even show
+    a warning.'
+  registers:
+  - HR 0 b10-14
+  - IR 5
+  - IR 80-107
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Battery task 08024fe8 (0x06) -> 0802532e (0x07); the RS-485 protocol routines 08023de8, 08024004, 080259e0, 08026150 and others are
+    gone. Ran the own tasks of both images 16 s without CAN for brands 0, 2, 3, 6, 8, 11, 18 and 22, once silent and once with a Modbus answer:
+    0x06 polls and decodes brands 0, 6, 11 and 18, 0x07 sends nothing on that port. 0x08 run the same way for brands 0, 2, 22 and 28: no poll,
+    and answers are ignored.'
+  open: Only a Modbus answer was simulated, so the decoding of brands 2, 8 and 22 on 0x06 is read, not run.
+- at: 0x07
+  cpu: arm
+  area: battery
+  what: Loss of the battery connection is no longer reported for lithium brands 0, 2, 6, 8 and 18. When CAN data stops, or never came, IR 62 bit
+    0 (battery communication failure) stays off, and the inverter goes on using the last SOC and limits.
+  before: 0x06 raised the warning 60 to 75 s after the data stopped or after the start, and set SOC to 0.
+  who: 'Owners of a lithium battery of these brands: a pulled battery cable is invisible. App 0x08 corrects this.'
+  registers:
+  - HR 0 b10-14
+  - IR 5
+  - IR 62 b0
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'CAN dispatcher 08035394 -> 08034cf8: after 60 s it hands over to the RS-485 battery search, which 0x07 no longer has, and only that
+    search set the warning. Ran the own tasks of both, CAN data stopped or never there: 0x06 warns for brands 0, 2 and 18 after 70 to 75 s; 0x07
+    gives no warning in 80 s for 0, 2, 8 and 18, and warns after 60 to 65 s for 1, 3 and 14.'
+  open: Brand 8 was run on 0x07 only. Brand 6 follows the same path as brand 0.
+- at: 0x07
+  cpu: arm
+  area: battery
+  what: Lithium brand 3 now works on CAN. Its frames set SOC, limits and cell values like those of brands 0, 1 and 6, and IR 50-53 show the lifetime
+    charge and discharge energy that the battery itself reports. HR 353 can start or stop two functions of the battery for a chosen time, and
+    IR 241 shows its answer. Bit 1 of HR 353 goes off by itself after the answer, bit 0 stays.
+  before: With brand 3 selected, 0x06 ignored every battery frame, so SOC stayed 0. HR 353 and IR 241 did not exist.
+  who: Owners of a brand 3 battery, and Modbus clients that read IR 50-53, IR 241 or write HR 353.
+  registers:
+  - HR 0 b10-14
+  - HR 353
+  - IR 50-53
+  - IR 241
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'CAN dispatcher 08035394 -> 08034cf8, new decoder 08032844 and sender 08032de4. Ran both images with the same CAN frames for all 32
+    brand codes: only brand 3 changed. Ran 07 with HR 353 = 1, 2, 5, 9: frame 0x35A goes out with the start bits and a duration of 15, 30 or 60
+    until the battery confirms; HR 353 bit 1 clears itself when the answer comes.'
+  open: What the two battery functions are (bits 0 and 1 of HR 353) and whether the duration is in minutes is not said in the code.
+- at: 0x07
+  cpu: arm
+  area: grid
+  what: 'The three-phase or external meter type 2 is a different protocol now: the inverter asks at 19200 baud for four blocks of floating-point
+    values (registers 0x2002, 0x201A, 0x2046, 0x204E) and gets currents, power per phase and the import and export energy totals.'
+  before: 9600 baud and one short poll at register 0x000E that gave only integer power values.
+  who: 'Installers with meter type 2 in HR 1 b1-2: the meter that worked with 0x06 has to be exchanged or set up differently.'
+  registers:
+  - HR 1 b1-2
+  - IR 56-59
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: Poll 08027800 -> 0803a1d8 and 080274bc -> 08039e24, answer parser 08026742 -> 08038f18, port set-up 08027920 -> 0803a2c0. Read only.
+  open: The register numbers fit a Chint three-phase meter; the brand is a guess.
+- at: 0x07
+  cpu: arm
+  area: grid
+  what: 'Two grid rules start differently: with HR 203 = 1 the power reduction at high frequency (HR 21 b1) is on, and with HR 203 = 5 Volt-Watt,
+    the power reduction at high voltage (HR 179 b4), is on. This happens when the rule is chosen; the update alone changes neither.'
+  before: Both were off after choosing the rule.
+  who: 'US owners and installers who pick that grid regulation: the power now falls at high grid frequency or voltage.'
+  registers:
+  - HR 203
+  - HR 21 b1
+  - HR 179 b4
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '08020610 -> 08020ce4. Wrote HR 203 = 1 and = 5 on both images and read back HR 21 and HR 179; ran the profile routine for grid codes
+    0-20 at both frequencies and four voltages: only these two differ. Settings saved by one version were also loaded by the next on an emulated
+    settings memory: both bits kept.'
+- at: 0x07
+  cpu: arm
+  area: battery
+  what: AC coupling by battery voltage has a new default start of 75.0 V, and a stored 118.0 V becomes 75.0 V at the update. The end voltage HR
+    223 can now be written (80.0-118.0 V).
+  before: The default start was 118.0 V, which every battery voltage is below, and every write of HR 223 was refused.
+  who: Owners who switch AC coupling by voltage, after the update or a factory reset.
+  registers:
+  - HR 222
+  - HR 223
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Defaults 080200e0 -> 080207a8, settings check 0802134c -> 08021a38, write handler 0805583c -> 08057758. Wrote about 100 values to
+    HR 0-419 on both images and searched the edges. Settings saved by one version were also loaded by the next on an emulated settings memory:
+    1180 in HR 222 became 750, other settings stayed.'
+- at: 0x07
+  cpu: arm
+  area: protection
+  what: Arc-fault detection (AFCI) was rewritten. The unit now recognises two kinds of detector board, asks for its threshold, shows its state
+    in IR 240, and keeps the algorithm settings HR 1004-1017 when it loses power. A missing board is reported sooner, after about 16 s. HR 1000
+    (type of detector, 1 or 2) now takes effect at once, and HR 180 then shows a threshold of 40 or 10.
+  before: One kind of board, and HR 1004-1017 were lost without power. A missing board was reported after 30 s. IR 150 counted arc events up to
+    255; IR 152 now counts them as a full word and IR 150 shows error flags of a firmware update. HR 1000 kept reading 0 until a board was found.
+  who: Owners who see an arc-fault alarm, and installers who tune or replace the detector.
+  registers:
+  - HR 180
+  - HR 179 b2
+  - HR 1000
+  - HR 1004-1017
+  - IR 62 b1-2
+  - IR 150-152
+  - IR 240
+  notes: none
+  proof: emulated
+  confidence: medium
+  evidence: 'Supervisor 080656ec -> 08051a5e and 08051aee; state machines 08064110, 08064414 -> 08051ee6, 08052298. Ran the own tasks of both
+    with arc detection on: the supervisor runs 4.0 times a second on 0x06 and 8.3 times on 0x07; IR 62 b1 after 30.0 s and 16.5 s; a latched alarm
+    clears itself after 30.5 s and 33.0 s, on both only with HR 179 b2 = 1. The board types were read only. HR 1000 = 1 and 2 written on both
+    and read back with HR 180.'
+- at: 0x07
+  cpu: arm
+  area: modbus
+  what: 'The register map for SunSpec programs (a common standard for solar equipment) moved from 40000 to 50000 and now shows live data and takes
+    writes: connect limits, power limit, volt-var, volt-watt, frequency-watt, trip points and more change the normal settings. The maker reads
+    "Luxpower".'
+  before: 'The map at 40000 was a stub: maker "SunSpecTest", device "TestDevice1", serial "SN1234567", with models 1 and 701-715, smaller curve
+    models and nothing behind most of it.'
+  who: 'Anyone who points a SunSpec program at the inverter: with base address 40000 it finds nothing on 0x07.'
+  registers:
+  - HR 40000-41194
+  - HR 50000-51124
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Read handler 08053a84 -> 080559a8, register source 0800f6b8 -> 0800f760. Ran both on two ports and walked the model chain: 0x06 at
+    40000 (models 1, 701-715), 0x07 at 50000 (models 1, 701-714, end marker at 51119). Some writes run on 0x07: 50279 sets HR 26, 50281 HR 25,
+    50287 HR 23 and 24, 50298 HR 59 and 63, 50311 HR 60 and 63. The curve writes were read only.'
+  open: Some fields still hold placeholder text ("opt_a_b_c", "V001"). The scale of the reactive power setting is 60 at start and 600 in the refresh,
+    which looks like a mistake.
+- at: 0x07
+  cpu: arm
+  area: grid
+  what: Two new settings. HR 323 is the grid voltage at which full power comes back after a reduction by Volt-Watt (230.0 V up to HR 181; it starts
+    at the value of HR 181). HR 336 sets how fast the power may rise while the inverter runs (1-1000, probably 0.1 % of rated power per second,
+    default 1000). Both need DSP 0x09 or later; with DSP 0x08 they can be written but do nothing.
+  before: Neither setting existed. App 0x06 with DSP 0x09 or 0x0B sends 0 V for HR 323, and with grid rule HR 203 = 1 the power then stays reduced
+    after a high voltage; HR 336 counts as 1000.
+  who: Installers who tune the behavior at high grid voltage or the power ramp.
+  registers:
+  - HR 323
+  - HR 336
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Settings frames 0801a3bc -> 0801b154 of both Apps run through all three DSPs: block 1 bytes 33-34 and block 6 bytes 36-37 are new,
+    DSP 0x09 (9ba25) and 0x0B (9c28b) take them, 0x08 does not. Write limits run. Volt-Watt routine 8ac7a of DSP 0x09 run with HR 323 = 0, 250.0
+    and 254.4 V.'
+  open: The time unit of HR 336 is inferred from HR 63.
+- at: 0x07
+  cpu: arm
+  area: modbus
+  what: The former RS-485 battery port is now one more Modbus port with the same registers as the others, at 19200 baud. A firmware update can
+    come in on any of three ports, and requests with the serial number can also use function 0x14 (read stored records) and 0x16.
+  before: The dongle port and the meter port each had a server of their own, without functions 0x14 and 0x16. The battery port could not be used
+    to read registers or to update.
+  who: 'Installers and home-automation users who connect by wire: a program that asks on the former battery port now gets answers.'
+  registers:
+  - HR 15
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: '08051b28 (0x06) -> 080535f0 (0x07), called for three ports (tasks 0802532e, 0803a2c0 and the dongle task); request handling 080554b8,
+    080555f4, 08057758. Ran both: the port answers functions 3 and 4 on 0x07 and not on 0x06. Baud rate, functions 0x14 and 0x16 and the update
+    over three ports were read, not run.'
+  open: The exact terminal of each port is not known from the code.
+- at: 0x07
+  cpu: arm
+  area: pv
+  what: 'The settings for the PV start voltage and the lower grid-connect frequency take a smaller range: HR 22 up to 370.0 V and HR 27 up to
+    49.99 Hz.'
+  before: HR 22 up to 450.0 V, HR 27 up to 59.99 Hz.
+  who: Installers who write these settings. On a 60 Hz grid HR 27 can no longer be written to a normal value such as 59.50 Hz.
+  registers:
+  - HR 22
+  - HR 27
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: Write handler 0805583c -> 08057758, all edges found by running both; panel handler 08060f58 -> 08064060 read.
+- at: 0x07
+  cpu: arm
+  area: other
+  what: Two power ratings were lowered. The model with rating code 10 (HR 0 bits 5-7 and HR 1 bit 8) now has 14.0 kW as its limit for AC power
+    (HR 66) and for HR 74 and HR 82, and rating code 11 has 15.0 kW for HR 74 and HR 82. A higher value that is already stored stays.
+  before: 14.5 kW and 15.5 kW.
+  who: 'Owners of a unit with one of these rating codes: a value above the new limit is refused.'
+  registers:
+  - HR 66
+  - HR 74
+  - HR 82
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Limit set-up 0802134c -> 08021a38, percent conversion 0805ef64 -> 08061f10, name table 0801fc70 -> 0802031c. Ran the limit set-up
+    and the write handler of both for codes 8-12: highest accepted value 145 -> 140 (HR 66, 74, 82, code 10) and 155 -> 150 (HR 74, 82, code 11).'
+- at: 0x07
+  cpu: arm
+  area: battery
+  what: Changing the battery type or the lithium brand in HR 0 no longer restarts the inverter App. It uses the new brand at once.
+  before: Every accepted write of HR 0 restarted it. Now only a change of bits 0-7 or bit 15 does.
+  who: Installers during set-up.
+  registers:
+  - HR 0 b8-14
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'HR 0 write in 0805583c -> 08057758: ran both and read the restart request flag for each group of bits.'
+- at: 0x07
+  cpu: arm
+  area: other
+  what: IR 77 bit 1, which shows that power flows from an AC-coupled inverter, no longer turns on.
+  before: It came on with AC coupling active and power above the limit.
+  who: Monitoring that uses this bit.
+  registers:
+  - IR 77 b1
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: '0806900c -> 0806a87c takes another flag, which 0x07 never fills from the DSP data. Ran 0x07 with the DSP flag, HR 179 b11 and up
+    to 2000 W: always 0.'
+- at: 0x07
+  cpu: arm
+  area: modbus
+  what: Some input registers changed. IR 151 shows why the DSP last refused backup output (codes 1-13). IR 6 bit 6 is 1 when a current sensor
+    was found off zero at the start. Both read 0 with DSP 0x08. IR 236, 238 and 239 no longer spell the model letters, IR 237 shows that the App
+    corrected the grid voltage type HR 205, and the high byte of IR 147 and HR 200 now reads 22.
+  before: IR 151 read 0, IR 6 bit 6 was never set by the DSP, IR 236-239 read the four letters of the firmware code (FCAA), and the high byte
+    read 0.
+  who: Programs that read diagnostic registers.
+  registers:
+  - IR 6 b6
+  - IR 147
+  - IR 151
+  - IR 236-239
+  - HR 200
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Frame parser 08018a3c -> 080197b0 and read code 0800d004: the same 168 random DSP frames through both images, IR 0-259 compared.
+    The meaning of the two new values comes from DSP 0x09 (98e95, 9f140).'
+- at: 0x07
+  cpu: arm
+  area: other
+  what: The warning about a missing display (IR 62 bit 7, display communication failure) no longer comes.
+  before: 0x06 turned the warning on about 50 s after the start when no display answered. The XR 60 has no screen, so it was probably always on.
+  who: 'Owners and monitoring programs that saw this warning: it was harmless, and it goes away with the update.'
+  registers:
+  - IR 62 b7
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Display task 08063248 -> 08066380. Ran the own tasks of 0x06, 0x07 and 0x08 for 60 s without a display: the bit is on in 0x06 only.'
+  open: Not checked on a real unit.
+- at: 0x07
+  cpu: arm
+  area: protection
+  what: When a restart is requested, the App now waits until the inverter has stopped running before it resets itself.
+  before: It reset after the second pass, even when the inverter was running.
+  who: Users who restart from the app or change a setting that restarts.
+  registers:
+  - HR 11 b7
+  - IR 0
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 'DSP link task 0801b0e4 -> 0801bebc: extra condition on the operating state (below 4).'
+  open: How long the stop takes, and what happens when the unit never stops, was not run.
+- at: 0x07
+  cpu: arm
+  area: other
+  what: 'The first start after the update writes a fixed brand code into HR 19: bits 9-12 become 4 and bit 13 is set, whatever was there.'
+  before: 0x06 kept the stored code over a restart.
+  who: Modbus clients that use HR 19 to recognise the model.
+  registers:
+  - HR 19 b9-13
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Settings check 0802134c -> 08021a38. Started 0x07 with valid stored settings of 0x06: HR 19 goes from 0x010C to 0x290C.'
+- at: 0x07
+  cpu: arm
+  area: other
+  what: 'Arc-fault records can be read out over Modbus: the inverter copies the waveform log of the second board type from its flash, and serves
+    up to 200 records of 768 bytes with function 0x14. HR 1020 sets how many arc reports on one day start a copy (1-255, default 1).'
+  before: No such log.
+  who: Service staff who investigate an arc alarm.
+  registers:
+  - HR 1020
+  - IR 240 b1
+  - IR 240 b5
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: '08051c20, 08051bc0, 0805195e, 08052f00 (all new). Ran the count with HR 1020 = 1, 3 and 5: the copy request and IR 240 b1 come at
+    every, every third and every fifth arc report, and a new day starts the count again. The copy itself and function 0x14 were read only.'
+  open: The record layout is not worked out.
+- at: 0x07
+  cpu: arm
+  area: other
+  what: 'The link to a display was extended: longer live-data frames, the lifetime energy of a brand 3 battery, new save results and a clearer
+    update progress. A battery charge voltage sent by a display can go to 123.0 V.'
+  before: Up to 105.0 V from a display.
+  who: Nobody with the XR 60 as it is sold, which has no screen.
+  registers:
+  - HR 99
+  - HR 100
+  - HR 144
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 0805c7e0 -> 0805f6d6, 0805cb88 -> 0805fab8, 0805f16c -> 0806211c, 0805ff84 -> 08062f38, 08060f58 -> 08064060, 08063248 -> 08066380.
+    Read only.
+  open: The three voltage registers are inferred from the values that the check compares.

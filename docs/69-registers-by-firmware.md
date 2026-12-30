@@ -40,7 +40,7 @@ Marks: ✅ ran in an emulator or was compared by running both images' code, 📖
 | XR 60 | IR 150-152 | App `0x07` | the arc-fault count moves from IR 150 to IR 152, and 150 and 151 become something else (📖 for 150 and 152) |
 | XR 60 | IR 5026, 5056, 5086, 5116 | App `0x08` | the high byte is a letter of the pack's name, no longer the pack number ✅. A client that sorts packs by it mixes them up |
 | XR 60 | HR 65 | App `0x08`, DSP `0x0B` | the discharge power limit in % no longer does anything ✅ |
-| XR 60 | HR 223, 242 | App `0x08` | the update resets them to new defaults, 113.0 V and 70 ✅ |
+| XR 60 | HR 223, 242 | App `0x08` | new defaults, 113.0 V and 7.0 V, after a reset only. The update keeps stored values ✅ (an earlier version of this line said the opposite, [docs/31](31-factory-quirks.md) Q127) |
 | GridBOSS | IR 567-599 | App `0x13`, `0x14` | at IR 132-166 on `0x11` 📖, one number higher on `0x13` ✅, and at their final numbers from `0x14` ✅ |
 | GridBOSS | HR 321, 2099 | App `0x14` | the busbar limit goes from 0.1 A to 1 A ✅ |
 

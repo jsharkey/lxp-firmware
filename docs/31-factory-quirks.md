@@ -1734,7 +1734,9 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 - **What:** a write acts at once, but goes to flash after 15 minutes, or after 30 when there were 20 writes or more in that time. `0x07` stores at once. HR 0, 122, 323 and 336 still do.
 - **Expected:** saving flash wear is fine, but nothing tells the user that a power cut loses the change.
-- **Evidence:** emulated, `xr_08.py save, restart, flags`. A restart through HR 11 bit 7 stores first. The loss at a power cut is inferred.
+- **Evidence:** emulated, `xr_08.py save, restart, flags`. A power cut was run with three changed settings: after 10 s and after 890 s the old values are back, after 905 s the new
+  ones stay.
+- **How to store at once:** write HR 122 and HR 336 again with the values they already have (each stores its half of the settings), or restart through HR 11 bit 7. Both were run.
 - **Verdict:** by design, with a risk.
 - **Status:** confirmed in emulation; no real-unit check.
 
@@ -1747,13 +1749,16 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** breaks clients that sort packs by the number. Up to four packs are still told apart by their slot.
 - **Status:** confirmed in emulation; no real-unit check.
 
-## Q127 — XR 60 App `0x08`: the update throws away two user settings
+## Q127 — corrected: the XR 60 update to App `0x08` keeps the user's settings
 
-- **What:** the first start after `0x07` sets HR 223 (AC couple end voltage) to 113.0 V and HR 242 to 70, whatever was stored.
-- **Expected:** only values outside the new range are changed, as for HR 116 and 252.
-- **Evidence:** emulated, `xr_08.py upgrade`.
-- **Verdict:** check HR 223 after the update.
-- **Status:** confirmed in emulation; no real-unit check.
+- **What:** HR 223 (AC couple end voltage) and HR 242 (neutral fault limit) have lower defaults on `0x08`, 113.0 V and 7.0 V. They come only with a reset to defaults.
+- **Correction (2026-12):** this entry said that the first start after `0x07` sets both to the new defaults. That was wrong. The settings check had been run with the marks for
+  unreadable settings still set, and then it loads all defaults.
+- **Evidence:** emulated. Settings saved by `0x07` on an emulated settings memory and loaded by `0x08`: HR 223 = 1000, 242 = 50, 252 = 9000 and 116 = 40000 all stay, and so does
+  everything else up to HR 399.
+- **What does lose settings:** going back to `0x06` sets the grid protection to the defaults of the grid rule ([data](wiring/ARM-UART5-dongle/data/changelog/xr60/jumps.yaml)).
+- **Verdict:** not a bug.
+- **Status:** withdrawn; no real-unit check.
 
 ## Q128 — XR 60 App `0x07` and `0x08`: IR 113 bits 6-7 are leftovers
 

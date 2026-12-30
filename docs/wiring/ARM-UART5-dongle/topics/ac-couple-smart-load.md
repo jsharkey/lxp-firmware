@@ -41,7 +41,7 @@
 | HR 220 | ACCoupleStartSOC | AC couple start SOC | AC coupling goes on at or below this SOC, when it goes by SOC. **12000XP:** Works only in Battery off-grid, unless HR 21 bit 15 (export) is on. The 99 % is the manual's advice; its portal picture shows a range that ends at 80 %. **18kPV:** The factory default is above the manual's range. The 99 % is the newest manual's advice for frequency shifting; an older portal picture ends at 80 %. Before App 0x17: 0-89, default 50. | HMI trace |
 | HR 221 | ACCoupleEndSOC | AC couple end SOC | AC coupling goes off at or above this SOC, when it goes by SOC. **12000XP:** 101 means never. **18kPV:** Above 100 the AC coupling never goes off by SOC, so the default 255 means never. Before App 0x17: up to 100, default 90. **6000XP:** 101 means never. | HMI trace |
 | HR 222 | ACCoupleStartVolt | AC couple start voltage | AC coupling goes on at or below this battery voltage, when it goes by voltage. **18kPV:** The factory default is 59.5 V. Before App 0x17: default 50.0 V. | HMI trace |
-| HR 223 | ACCoupleEndVolt | AC couple end voltage | AC coupling goes off at or above this battery voltage, when it goes by voltage. **18kPV:** A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. **XR 60:** The default is 1130 from App 0x08, and updating to it resets this setting. | HMI trace |
+| HR 223 | ACCoupleEndVolt | AC couple end voltage | AC coupling goes off at or above this battery voltage, when it goes by voltage. **18kPV:** A 48 V battery never reaches the default 80.0 V, so it means never. Before App 0x17: default 54.0 V. **XR 60:** The default is 1130 from App 0x08; the update keeps a stored value. | HMI trace |
 
 <!-- End of the generated part. -->
 

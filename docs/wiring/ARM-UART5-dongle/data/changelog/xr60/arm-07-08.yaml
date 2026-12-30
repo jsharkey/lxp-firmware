@@ -1,0 +1,318 @@
+# eg40266_FCAA-07xx_M3_App_20260713 -> eg40277_FCAA-08xx_M3_App_20261118: 94 differences judged. Fields: docs/82.
+- at: 0x08
+  cpu: arm
+  area: battery
+  what: 'HR 65 no longer limits the discharge of the battery; it can still be read and written, without effect. The App now always sends HR 82
+    (forced discharge power, in kW) in its place. DSP 0x0B, released with it, uses that only during forced discharge, so at other times no setting
+    limits the discharge power. With the older DSP 0x08 or 0x09 the limit of HR 82 acts all day: at its default of 5.0 kW an 18 kW unit gives
+    only about 30 % from the battery.'
+  before: The App sent HR 65 (percent), and HR 82 only during forced discharge. DSP 0x08 and 0x09 applied the value to every discharge.
+  who: 'Anyone who limits discharge with HR 65: the limit is gone after the update. Anyone who updates only the App: update the DSP to 0x0B too,
+    or raise HR 82.'
+  registers:
+  - HR 65
+  - HR 82
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Settings frame 0801b154 -> 0801ef18, block 0 byte 24. Settings frames of both Apps, with HR 65 = 100 and 30 and HR 82 = 5.0 and 2.0
+    kW, run through the parsers of DSP 0x08, 0x09 and 0x0B as an 18 kW unit: App 0x07 gives 100 and 30 % on 0x08 and 0x09; App 0x08 gives 30 and
+    12 % there, whatever HR 65 says; DSP 0x0B gives 100 % with both Apps. That 0x0B takes the value during forced discharge was read (9c28b).'
+- at: 0x08
+  cpu: arm
+  area: modbus
+  what: Most settings written over Modbus are now stored about 15 minutes after the write instead of at once. They work immediately, but a power
+    cut within that time loses them, and the old value comes back. With 20 or more writes in each of two such periods the wait grows to about
+    30 minutes. HR 0, 122, 203, 323 and 336 are still stored at once.
+  before: Every accepted write was stored right away, together with a second copy. The second copy is now written only before a restart.
+  who: 'Anyone who switches the inverter off soon after changing a setting. To store at once without a restart, write HR 122 and HR 336 again
+    with the values they already have: the first stores the waiting settings HR 15-102, 105, 110-115, 121, 123-125, 134-144, 179-193, 204, 226
+    and 236, the second all others (HR 103, 106-109, 116-120, 126-131, 158-177, 194-223, 225-260 and 1020). A restart by HR 11 = 128 stores all
+    of them too. Home automation that writes often wears the memory less.'
+  registers:
+  - HR 15-136
+  - HR 144
+  - HR 158-260
+  - HR 1020
+  - HR 122
+  - HR 336
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'New timer 0806b940; the saving task 08033468 now works from two words, "now" 2000ea98 and "later" 2000ea9a. Ran the own tasks of
+    both images: one write is stored after 0.0 s on 0x07 and after 899.8 s on 0x08; 25 writes 40 s apart after 1799.8 s. Power cut run on 0x08
+    with three changed settings (HR 64, 222, 1020): all lost after 10 s and after 890 s, all kept after 905 s, after HR 11 = 128, and 10 s after
+    writing HR 122 and HR 336 again. HR 0-261, 323, 336, 353 and 1000-1020 each changed to see which word is set.'
+- at: 0x08
+  cpu: arm
+  area: battery
+  what: Loss of the battery connection is reported again. When CAN data stops for 60 s, or never came, IR 62 bit 0 (battery communication failure)
+    turns on and SOC drops to 0.
+  before: 'For lithium brands 0, 2, 6, 8 and 18 the App 0x07 never raised the warning: it went on showing and using the last SOC and limits.'
+  who: 'Owners of a lithium battery of these brands: a pulled battery cable shows again.'
+  registers:
+  - HR 0 b10-14
+  - IR 5
+  - IR 62 b0
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'CAN dispatcher 08034cf8 -> 080384f0. Ran the own tasks of both with CAN data and then silence, and without any battery: on 0x07 brands
+    0, 2, 8 and 18 stay without a warning for 80 s, on 0x08 brands 0, 1, 2, 3, 8, 14 and 18 warn after 60 to 65 s and SOC reads 0.'
+  open: Brand 5 raises no warning in either version. IR 81 keeps the last limit in both.
+- at: 0x08
+  cpu: arm
+  area: grid
+  what: A lost external meter is no longer reported. The App clears the warning in IR 62 bit 3 (meter communication failure) again and again,
+    so it never stays on.
+  before: On 0x07 the bit came on about 10 s after the start without a meter answer, and stayed on.
+  who: 'Systems with an external meter: a broken meter cable is not shown as a warning any more.'
+  registers:
+  - IR 62 b3
+  - HR 1
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Meter task 0803a2c0 -> 08028a84: a new step at the end of each pass clears the bit without a condition. Ran the own tasks of both
+    without a meter for ten values of HR 1: on 0x07 the bit comes on for the five settings that use a meter in that state, on 0x08 it is never
+    seen on.'
+- at: 0x08
+  cpu: arm
+  area: grid
+  what: 'External meter type 2: the scale of the three phase values and of the total power that go to the DSP was corrected (phase values without
+    the factor 100, total without the factor 10). The total shown in IR 26 and 27 stays the same.'
+  before: The App sent the phase values 100 times and the total 10 times larger.
+  who: 'Systems with this meter type: power control with the meter was probably wrong on 0x07.'
+  registers:
+  - HR 1 b1-2
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: Meter answer parser 08038f18 -> 080276d8. Read only.
+  open: That the three values are currents, and the unit the DSP expects, are inferred.
+- at: 0x08
+  cpu: arm
+  area: parallel
+  what: 'Parallel units now also share the grid protection settings: grid voltage and frequency limits and their times (HR 25-53), HR 63 and HR
+    336. Units on App 0x06 or 0x07 ignore these. The App no longer passes on HR 203 (grid rule) and HR 205. Sharing pauses while a restart is
+    pending.'
+  before: The grid protection settings had to be set on every unit by hand.
+  who: Installers of parallel systems.
+  registers:
+  - HR 25-53
+  - HR 63
+  - HR 203
+  - HR 205
+  - HR 336
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Sender 0801c910 -> 080206f0 and receiver 0801ded0 -> 08022204. Each setting changed on one App and its message given to the receiver
+    of each App: 0x08 takes them, 0x06 and 0x07 leave them. The pause was read.'
+  open: Not run with two complete units.
+- at: 0x08
+  cpu: arm
+  area: other
+  what: 'Fan control was adjusted. On grid, the load at which the fans start now falls with the grid voltage, and the fans go to full speed while
+    the DSP reports an off-grid overload (W028, IR 63 bit 12). The App also tells the DSP when the fifth fan turns too slowly; DSP 0x0B then lowers
+    the power, older ones do nothing. IR 244-248 show for five fans whether they turn (5000) or stand still (0). The fault flags moved: the high
+    byte of IR 105 now shows which of fans 1-5 stand still, the high byte of IR 185 which of fans 1-4 run when they should not.'
+  before: A fixed start at 50 % load, and the warning bit did not affect the fans. The high byte of IR 105 held both kinds of flags for fans 1-4
+    (bits 0-3 stands still, bits 4-7 runs), and the high byte of IR 185 the flags of fan 5. The speed rule for load and temperature is the same.
+  who: Users who hear the fans; monitoring programs can find the failed fan.
+  registers:
+  - IR 63 b12
+  - IR 105
+  - IR 185
+  - IR 244-248
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 0806d2a4 -> 0806e918, 0806d888 -> 0806f15e, new 0806e88a and 0806f004. The control rules of both were read. Ran the read-out on both
+    by setting each flag byte; on 0x08 the speeds show only 0 and 5000, because the fan type is always 0, so the real speed measurement is not
+    used.
+- at: 0x08
+  cpu: arm
+  area: protection
+  what: 'The arc-fault check is stricter: the App checks type and version of the detector board and its algorithm, and reports "AFCI communication
+    failure" (IR 62 bit 1) also for a board with wrong firmware or parameters or after 20 failed tries. Copying the arc log stops after 10 failed
+    tries.'
+  before: A wrong board was not noticed, and copying the log could wait forever.
+  who: Owners of a model with arc-fault detection, installers who replace the board.
+  registers:
+  - IR 62 b1
+  - IR 240
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: '08051a5e, 08051e30, 08051ee6, 08052298, 080528a8, 08052a54, 08052d94 -> 08051a64, 08051e66, 08051f44, 08052344, 080529c4, 08052bfc,
+    08052f64. Read only: type 7 must have version 0x81, 20 tries without identification give the warning, the copy gives up after more than 10
+    tries.'
+  open: The board type numbers are not named in the code.
+- at: 0x08
+  cpu: arm
+  area: battery
+  what: Charging from the grid by SOC now goes on while SOC equals the limit and stops one percent above it.
+  before: It stopped as soon as SOC reached the limit.
+  who: Users of AC charging by SOC, a difference of one percent.
+  registers:
+  - HR 67
+  - HR 160
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: '08069714 -> 0806ac3c: the comparison at equal SOC changed sides. Read only.'
+- at: 0x08
+  cpu: arm
+  area: battery
+  what: 'AC coupling by battery voltage has lower values: the end voltage HR 223 now starts at 113.0 V after a reset to defaults, and HR 222 takes
+    at most 108.0 V. The update itself keeps a stored HR 223.'
+  before: HR 223 started at 118.0 V and HR 222 went up to 113.0 V.
+  who: Users of AC coupling who set it by battery voltage.
+  registers:
+  - HR 222
+  - HR 223
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Defaults 08022488 -> 08026ca4, settings check 08021a38 -> 080261c0, write handler 08057758 -> 0805799c. Ran the writes on both. Settings
+    saved by one version were also loaded by the next on an emulated settings memory: HR 223 = 100.0 V and HR 222 = 113.0 V stayed.'
+- at: 0x08
+  cpu: arm
+  area: protection
+  what: The factory value of the neutral fault limit HR 242 is lowered from 10.0 V to 7.0 V. The DSP raises fault E023 above this voltage between
+    neutral and ground, if the check is on (HR 21 bit 5). The update keeps a stored value.
+  before: Factory value 10.0 V.
+  who: 'US systems with a neutral connection, after a reset to defaults: the protection reacts to a smaller voltage.'
+  registers:
+  - HR 242
+  notes: none
+  proof: emulated
+  confidence: medium
+  evidence: 'Defaults 08026ca4 and settings check 080261c0. Read the defaults of both; the value was followed into the DSP with the settings frames.
+    Settings saved by one version were also loaded by the next on an emulated settings memory: 5.0 V stayed.'
+- at: 0x08
+  cpu: arm
+  area: update
+  what: A firmware update that stops halfway now times out, so the inverter leaves the update state by itself. After 2400 quiet rounds the App
+    also sets up the right serial port again (it reset the other port before).
+  before: On 0x07 the counter for this time limit was never advanced.
+  who: Anyone whose update breaks off.
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: Shared Modbus server 080535f0 -> 080537cc. Read only.
+  open: The limit was not timed. On 0x07 another path may still end the update.
+- at: 0x08
+  cpu: arm
+  area: modbus
+  what: A restart by HR 11 bit 7 now first switches the inverter to standby (HR 21 bit 9 reads 0 until the restart), stores all waiting settings
+    and restarts a moment later. The start switches normal operation on again.
+  before: HR 21 stayed as it was, and the restart came right after storing.
+  who: Programs that read HR 21 see the bit change for a short time.
+  registers:
+  - HR 11 b7
+  - HR 21 b9
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Write handler 0805799c, 0806873e and settings check 080261c0. Ran the command on both: HR 21 0xF255 becomes 0xF055 on 08 and is stored
+    so; the 08 settings check at start turns it back to 0xF255.'
+- at: 0x08
+  cpu: arm
+  area: off-grid
+  what: The relay that the App closes for the generator or the neutral connection stays closed while the DSP reports it as closed (IR 233 bit
+    0).
+  before: The App opened it when its own conditions ended.
+  who: Off-grid users with this relay.
+  registers:
+  - IR 233
+  notes: none
+  proof: static
+  confidence: low
+  evidence: 080670d6 -> 080685b2 with the new DSP bit from 0801c130 -> 0801ff00. Read only.
+  open: Which relay it is (generator or neutral) could not be settled from the App alone.
+- at: 0x08
+  cpu: arm
+  area: battery
+  what: The serial number of each battery pack (IR 5019-5026 and the same place for the other packs) is complete. The number of the pack is no
+    longer in the last register.
+  before: The last character was overwritten by the number of the pack.
+  who: 'Monitoring that shows pack serial numbers, or sorts packs by the number: use the place in the list instead.'
+  registers:
+  - IR 5019-5026
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: Pack routine 080344dc -> 08037cd0. Ran both with the same frames and a 16-character serial number.
+- at: 0x08
+  cpu: arm
+  area: other
+  what: IR 77 bit 1, which shows that power flows from an AC-coupled inverter, works again.
+  before: On 0x07 this bit was always 0.
+  who: Monitoring that uses this bit.
+  registers:
+  - IR 77 b1
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'The DSP frame parser 080197b0 -> 0801d5a0 fills the flag again. Ran 08 with the DSP flag and power above 135 W: the bit turns on.'
+- at: 0x08
+  cpu: arm
+  area: modbus
+  what: 'Some writes are checked differently: HR 116 takes at most 32767, HR 252 at most 5000. Higher values that are already stored stay.'
+  before: HR 116 and HR 252 took up to 65535.
+  who: Installers who want to write such values.
+  registers:
+  - HR 116
+  - HR 252
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: 'Write handler 08057758 -> 0805799c. Wrote about 100 values each to HR 0-419 and 990-1039 on both images. Settings saved by one version
+    were also loaded by the next on an emulated settings memory: 40000 in HR 116 and 9000 in HR 252 stayed.'
+- at: 0x08
+  cpu: arm
+  area: modbus
+  what: 'New diagnostic input registers: IR 233 bit 0 shows a relay state that the DSP reports, IR 234-239 and IR 242-253 hold fan data, IR 254-256
+    the result of the meter calibration. The high byte of IR 147 and HR 200 now reads 236.'
+  before: IR 233-256 were empty or had other content, and the high byte read 22.
+  who: Programs that read diagnostic registers.
+  registers:
+  - IR 147
+  - IR 233-239
+  - IR 242-256
+  - HR 200
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: Read code 0800d004 -> 08015470 and meter calibration 0803954c -> 08027cf4. Ran both on the same memory and the same random DSP frames,
+    all IR 0-259 compared.
+  open: The names of the single fan values are guesses, so they are not listed.
+- at: 0x08
+  cpu: arm
+  area: other
+  what: HR 264-266 are new and read-only. They hold the date and time when the inverter first started with a valid clock, in the format of HR
+    12-14.
+  before: The registers did not exist.
+  who: 'Installers and support: shows the start of use.'
+  registers:
+  - HR 264-266
+  notes: none
+  proof: emulated
+  confidence: high
+  evidence: Settings check 080261c0 fills them when the stored bytes are erased; ran it, and tried writes (refused).
+- at: 0x08
+  cpu: arm
+  area: other
+  what: 'HR 137, the test register for the fan speed, takes 0 to 612 now: a low byte of 0 to 100 sets a fan speed in percent. With a larger low
+    byte its high byte sets a test flag, and the value 1 there stops the update of the power registers. It always reads 0.'
+  before: The same fan test, but only 0 to 100 and without the test flag.
+  who: Service staff; not for normal use.
+  registers:
+  - HR 137
+  notes: none
+  proof: emulated
+  confidence: medium
+  evidence: 'Ran writes of 1 to 1124 on both images and compared the memory: 07 fills 2000ea1c, which its fan control 0806d2a4 reads, 08 fills
+    2000e525, read in 0806e918. The flag 2000ec23 is read in 0806cad0.'

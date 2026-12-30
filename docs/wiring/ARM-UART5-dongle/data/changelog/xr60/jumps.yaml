@@ -1,0 +1,51 @@
+# What to expect when XR 60 versions are skipped, mixed or taken back. App and DSP have their own version numbers. Fields: docs/82.
+- when: "App 0x08 with DSP 0x08 or 0x09"
+  what: "The battery gives only as much power as HR 82 (forced discharge power) says, all day, not just during forced discharge. HR 82 starts at 5.0 kW, so an 18 kW unit then discharges with about 30 % of its power. HR 65 changes nothing."
+  who: "Anyone who updated only the App and sees more grid use than before. Update the DSP to 0x0B, or raise HR 82 until then."
+  proof: emulated
+  evidence: "Settings frames of App 0x08 run through both DSPs: the limit is 30 % with HR 82 = 5.0 kW and 12 % with 2.0 kW, the same with HR 65 = 100 and 30. That the DSP applies this limit whenever the battery discharges on grid was read."
+- when: "App 0x06 with DSP 0x09 or 0x0B, grid rule HR 203 = 1 and Volt-Watt on (HR 179 bit 4)"
+  what: "This grid rule turns Volt-Watt (less power at high grid voltage) on by itself. Once a high voltage has pushed the power down to the lowest point of the curve, it stays there, also when the voltage is normal again. These DSP versions wait until the voltage is down at HR 323, and App 0x06 has no such setting and sends 0 V."
+  who: "US owners who updated only the DSP, or took only the App back. Update the App to 0x07 or later, or switch Volt-Watt off."
+  proof: emulated
+  evidence: "The setting arrives as 0 in the frames of App 0x06 run through both DSPs. The Volt-Watt routine of DSP 0x09, run with 0: 20 % of the power after 266 V, and still 20 % at 248 V; with HR 323 = 250.0 V it returns to 100 %. DSP 0x0B has the same routine. Only a restart of the DSP was found to end it (read)."
+- when: "Which versions belong together"
+  what: "By their dates App 0x06 with DSP 0x08, App 0x07 with DSP 0x09, and App 0x08 with DSP 0x0B. All nine mixes exchange their settings completely, with the right battery type, brand and model, so none stays in standby for that reason. Besides the two cases above, App 0x07 with DSP 0x08 has no effect of HR 323 and HR 336, and App 0x06 or 0x07 with DSP 0x0B no longer limits normal discharge by HR 65."
+  who: "Anyone who updates App and DSP separately. HR 9 and HR 10 show the two versions."
+  proof: emulated
+  evidence: "Settings frames of all three Apps run into the parsers of all three DSPs as an 18 kW US unit, with lead-acid and lithium brands 2 and 3: all blocks received, battery type, brand and model code right. Only the exchange of settings was run, not a whole inverter. That these versions were released together is assumed from the dates."
+- when: "Order of an update to App 0x08 and DSP 0x0B"
+  what: "From App 0x07: DSP first, then the App. In between only the limit of HR 65 is missing. The other way round, the battery is held to HR 82 until the DSP follows. From App 0x06 install both in one go; if the App has to be first, raise HR 82 for the time in between."
+  who: "Anyone who installs the two files one by one."
+  proof: emulated
+  evidence: "Follows from the pairs above."
+- when: "App 0x06 to 0x07 or 0x08, with a battery on RS-485 only"
+  what: "The inverter gets no battery data any more: SOC reads 0, and so do the limits and cell values. App 0x06 asked the brands 0, 2, 6, 8, 11, 18 and 22 (HR 0 bits 10-14) over RS-485 when nothing came over CAN; 0x07 and 0x08 only listen on CAN. On 0x07 there isn't even a warning for brands 0, 2, 6, 8 and 18; 0x08 shows IR 62 bit 0 after about a minute."
+  who: "Owners with such a battery: rewire it to CAN before the update, or stay on 0x06."
+  proof: emulated
+  evidence: "The battery tasks run without CAN: 0x06 sends its questions and takes answers for brands 0, 6, 11 and 18 (2, 8 and 22: only the question was seen). 0x07 and 0x08 send none, and 0x08 ignores an answer (run for brands 0, 2, 22 and 28)."
+- when: "App 0x07 or 0x08 back to 0x06"
+  what: "Grid protection goes back to the factory values of the grid rule in HR 203: voltage and frequency limits and times (HR 23-58, 63), reactive power and frequency curves (HR 92-97, 115, 121, 124, 134-136), Volt-Watt (HR 179 bit 4, HR 181-184) and the other curves up to HR 193. Units outside the US can also get another off-grid voltage (240 became 230 V in HR 90). HR 323, 336, 353 and 1020 are lost. Battery type and brand, power and charge settings are kept."
+  who: "Everyone who takes the App back, above all with values agreed with the grid operator: write them down first. The same loss comes every time 0x06 loads settings of a newer version."
+  proof: emulated
+  evidence: "Settings with random allowed values saved by one version were loaded by the other on an emulated settings memory, and all settings compared. The saved settings carry a format number; 0x06 loads the grid rule again when it finds another one than its own."
+- when: "Any App up to 0x07 or 0x08, and between 0x07 and 0x08 in both directions"
+  what: "Your settings are kept, also when 0x07 is skipped. From 0x06 only two things change: a start voltage for AC coupling of 118.0 V in HR 222 becomes 75.0 V, and HR 19 gets a fixed brand code. HR 323 starts at the value of HR 181 and HR 336 at 1000. The lower factory values of 0x08 (HR 223, HR 242) come only with a reset."
+  who: "Everyone who updates. Check HR 222 if AC coupling goes by battery voltage."
+  proof: emulated
+  evidence: "Settings saved by one version were loaded by the other on an emulated settings memory, and HR 0-399 and 1000-1024 compared, with factory, random and US 18 kW settings, on 0x06 to 0x07, 0x06 to 0x08, 0x07 to 0x08 and 0x08 to 0x07, also one after the other."
+- when: "App 0x07 to 0x08, or DSP 0x09 to 0x0B, with a discharge limit in HR 65"
+  what: "The limit is gone: either half of the update ends it. HR 65 can still be read and written. Together, App 0x08 and DSP 0x0B limit only forced discharge, by HR 82."
+  who: "Owners and home-automation users who hold back the battery with HR 65. No other setting that does the same all day was found."
+  proof: emulated
+  evidence: "All nine pairs run with HR 65 = 100 and 30, and HR 82 = 5.0 and 2.0 kW."
+- when: "Parallel units on different versions"
+  what: "Ordinary settings, such as charge and discharge limits, are still copied between units of all versions. App 0x08 also sends its grid protection settings (HR 25-53, HR 63) and HR 336; 0x06 and 0x07 ignore these and never send them, so in a mixed group they have to be set on each unit. App 0x08 doesn't pass on HR 203 and HR 205, which 0x06 and 0x07 do."
+  who: "Owners who update parallel units one after the other: compare the grid settings of all units afterwards. Settings are copied only with HR 226 bit 7 on, which is the default."
+  proof: emulated
+  evidence: "Each setting changed on one App, the message it makes given to the receiver of every App: all nine pairs. The messages between the DSPs have the same form in 0x08, 0x09 and 0x0B, except for the shutdown lock of 0x0B (read). No run with two complete units."
+- when: "XR 60 on DSP 0x08 or later with a GridBOSS (any version)"
+  what: "They work together in every mix, as far as the messages show. With GridBOSS 0x14 or later the inverter goes on the grid about 3 s after the GridBOSS has finished its own wait; with 0x11 or 0x13 it waits its own HR 23 or HR 24. DSP 0x0B also looks at the sign that the GridBOSS is still holding off the grid, which only 0x14 and later send. A limit of the house connection in HR 252 can only work from DSP 0x0B on."
+  who: "Owners who update only one of the two devices, or who limit the service current."
+  proof: static
+  evidence: "Senders and receivers compared in the four GridBOSS images and the three DSP images. No run with both devices."

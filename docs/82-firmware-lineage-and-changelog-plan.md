@@ -2,7 +2,7 @@
 
 Two questions. Do the archived versions of a model form one line, or did LuxPower's and EG4's firmware fork? And how would we write a change log that
 leaves nothing out? Both parts are done: the comparison with [`tools/lineage.py`](../tools/lineage.py), and [the change log](changelog/README.md)
-for the 12000XP, 6000XP, GridBOSS and 18kPV. The XR 60 is in its last pass. What came out is under [Results](#results).
+for all five models. What came out is under [Results](#results).
 
 Marks: ✅ measured or run, 📖 read or taken from file names and release notes, 🟡 a judgment, ⚠️ open.
 
@@ -174,6 +174,7 @@ A lane is a run of steps on one processor, so that its reader learns the code on
 | 6000XP | 16 | 233 | 145 |
 | 18kPV | 48 | 768 | 500 |
 | GridBOSS | 3 | 44 | 31 |
+| XR 60 | 4 | 103 | no notes exist |
 
 - **Two thirds of what we found was never mentioned** in the vendor's notes. The other way round, most of the vendor's lines were found in the code. A few weren't, and a handful are
   contradicted by it, such as the leg protection of the 18kPV's DSP `1B`, which doesn't act before `2B`.
