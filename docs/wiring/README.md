@@ -117,7 +117,6 @@ table cell even where a correction note follows.
 ## Still open
 
 - USART1's peer (and whether USART1 is ever brought up), and the make of UART4's meter.
-- CAN1 bit-rate on the BMS side (HC32 `SBT`). The ARM side is 500 kbit/s.
 - The literal copper pin-pairing ARM-USART3 ↔ DSP-SCI-B (schematic-level).
 - The safety CPU's part number, and whether its SCI-C peer and the USART2 peer
   are physically the same MCU (role-level inferred, not firmware-provable).

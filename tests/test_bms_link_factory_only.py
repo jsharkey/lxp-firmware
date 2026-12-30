@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""An EG4 battery's own firmware (BATT_IN280-Z03T13) on the CAN bus of the factory 12000XP, whose ARM and DSP run too.
+
+    make test-bms-link
+
+The battery alone needs only its image (tools/bms_sim.py). The rest starts on grid with a lithium battery, each scenario in its own process
+on a copy of one booted set (tools/dsp_link.py: on_grid_bms), and also needs the two inverter images and Unicorn with the C28x core
+(tools/dsp_unicorn/README.md). Skips what is missing. About two minutes: a silent battery is noticed after 60 s.
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
+from arm_sim_runner import Skip, run_tests                                              # noqa: E402
+import bms_sim as B                                                                     # noqa: E402
+import dsp_link as L                                                                    # noqa: E402
+
+CELLS = [3330 + i for i in range(16)]           # mV, 53.40 V together
+POLL_COUNTER = 0x2000DA26                       # the ARM's 100 ms passes since its last 0x405
+_scenarios, _results = {}, {}
+
+
+def scenario(f):
+    _scenarios[f.__name__] = f
+
+    def test():
+        if L.available() or B.available():
+            raise Skip(L.available() or B.available())
+        if not _results:
+            slow_first = sorted(_scenarios, key=lambda n: "unplugged" not in n)
+            _results.update(L.forked(L.prebooted(L.on_grid_bms), {n: _scenarios[n] for n in slow_first}))
+        _, _, err = _results[f.__name__]
+        assert err is None, err
+    test.__name__ = f.__name__
+    return test
+
+
+def reg(k, *numbers):
+    """Input registers, each read over Modbus."""
+    lo = min(numbers)
+    v = k.read(4, lo, max(numbers) - lo + 1)
+    return [v[n - lo] for n in numbers]
+
+
+def last(b):
+    return {i: d for _, i, d in b.sent}
+
+
+# ---- the battery alone
+
+def alone(ms, setup=None):
+    if B.available():
+        raise Skip(B.available())
+    b = B.Bms()
+    if setup:
+        setup(b)
+    b.run(ms)
+    return b
+
+
+def test_battery_sends_what_its_board_measures():
+    """0x351 limits, 0x355 SOC / SOH / cells, 0x356 V / A / C, 0x35C permits, 0x35E name, and the usual second between two sets."""
+    b = alone(4500, lambda b: b.board.set(cells=CELLS, amps=-12.3, soc=55, soh=98, temps=(24, 25, 26, 27)))
+    f = last(b)
+    assert b.resets == 1, b.resets
+    assert b.bitrate == 500000, b.bitrate
+    want = {0x351: "30027805d007c201", 0x355: "37006200110d020d", 0x356: "dc1485ff0e01f000", 0x359: "0000000001180100", 0x35C: "c0004d0000000000",
+            0x35E: "4547342d4c4c0000"}
+    assert {i: d.hex() for i, d in f.items()} == want, {hex(i): d.hex() for i, d in f.items()}
+    t = [ms for ms, i, _ in b.sent if i == 0x355]
+    assert all(980 <= y - x <= 1050 for x, y in zip(t, t[1:])), t
+
+
+def test_battery_answers_one_poll_with_one_set():
+    b = alone(3000)
+    b.sent.clear()
+    b.send(0x405, bytes(8))
+    b.run(3000)
+    got = [i for _, i, _ in b.sent if 0x400 <= i < 0x500]
+    assert got == [0x400 | n << 5 for n in range(7)], [hex(i) for i in got]
+
+
+def test_battery_without_a_listener_sends_nothing():
+    """Control for the bus: nobody acknowledges, so no frame counts as sent."""
+    b = alone(3000, lambda b: setattr(b.state, "connected", 0))
+    assert not b.sent, b.sent
+    b.state.connected = 1
+    b.run(1500)
+    assert b.sent
+
+
+def test_saved_battery_goes_on_the_same():
+    b = alone(2500)
+    c = B.Bms()
+    c.load(b.save())
+    b.run(1500)
+    c.run(1500)
+    assert c.sent == b.sent and c.state.insns == b.state.insns
+
+
+# ---- on the inverter's CAN bus
+
+@scenario
+def test_same_bit_rate_and_keep_alive(k):
+    assert k.arm.can.bitrate == k.bms.bitrate == 500000
+    assert {i for _, i, _ in k.inverter} == {0x305} and {d for *_, d in k.inverter} == {bytes(8)}, k.inverter
+    assert k.arm.can.lost == 0
+
+
+@scenario
+def test_readings_reach_modbus(k):
+    k.bms.board.set(cells=CELLS, amps=-12.3, soc=42, soh=97, temps=(-5, 25, 26, 27), cycles=123)
+    first = reg(k, 81, 82)
+    k.run(5000)
+    v = reg(k, 4, 5, 83, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 106)
+    assert v == [534, 97 << 8 | 42, 560, 3, 1, 280, -123 & 0xFFFF, 0, 0, 3345, 3330, 270, -50 & 0xFFFF, 123], v
+    now = reg(k, 81, 82)
+    assert all(x < y <= limit for x, y, limit in zip(first, now, (1400, 2000))), (first, now)      # they rise slowly to the battery's limits
+
+
+@scenario
+def test_dsp_and_battery_agree_on_the_voltage(k):
+    k.dsp.battery = 50.4
+    k.run(3000)
+    assert reg(k, 4) == [504] and abs(k.dsp.reading()["battery"] - 50.4) < 0.1, (reg(k, 4), k.dsp.reading())
+
+
+@scenario
+def test_board_faults_take_the_permits_away(k):
+    """Bits of the board's protection word: 1 stops charging, 3 discharging, 7 both. IR 87 high byte is 0x35C as sent."""
+    for bit, permits, fault in ((1, 0x40, 0), (3, 0x80, 0), (7, 0x00, 8)):
+        k.bms.board.set(protection=1 << bit)
+        k.run(3000)
+        a, b = reg(k, 87, 99)
+        assert (a >> 8, b) == (permits, fault), (bit, hex(a), b)
+        assert k.dsp.mode == "on grid"
+
+
+@scenario
+def test_pack_registers_after_a_poll(k):
+    """The inverter polls with 0x405 every 600 passes of 100 ms. We set its counter near the end; without that it came after 61 s."""
+    k.bms.board.set(cells=CELLS, amps=-12.3)
+    k.run(3000)
+    assert reg(k, 5008) == [0]
+    k.arm.sim.uc.mem_write(POLL_COUNTER, (595).to_bytes(2, "little"))
+    assert k.until(lambda: any(i == 0x405 for _, i, _ in k.inverter), 4000, 10) is not None
+    k.run(2500)
+    v = k.read(4, 5000, 27)
+    assert v[:18] == [0, 0, 0xC001, 280, 560, 1400, 2000, 450, 5340, -123 & 0xFFFF, 98 << 8 | 55, 77, 270, 240, 3345, 3330, 0x0104, 0x0110], v
+    assert b"".join(x.to_bytes(2, "little") for x in v[19:27]).rstrip(b"\0") == b"Battery_ID_01", v
+
+
+def outage(k):
+    k.dsp.grid = 0
+    assert k.until(lambda: k.dsp.mode == "off grid", 2000) is not None, k.dsp.mode
+    k.run(1000)
+    assert k.dsp.mode == "off grid" and k.dsp.reading()["output"] > 200, k.dsp.reading()
+
+
+@scenario
+def test_off_grid_output_follows_the_discharge_permit(k):
+    """The DSP hears of 0x35C bit 6 from the ARM and turns the output off, and on again by itself when the battery allows it."""
+    outage(k)
+    k.bms.board.set(protection=1 << 3)
+    assert k.until(lambda: k.bms.sent[-1][1] == 0x35C and not k.bms.sent[-1][2][0] & 0x40, 4000, 2) is not None
+    off = k.until(lambda: k.dsp.mode == "standby", 3000, 2)
+    assert off is not None
+    k.run(500)
+    assert k.dsp.reading()["output"] < 5, k.dsp.reading()
+    k.bms.board.set(protection=0)
+    assert k.until(lambda: k.bms.sent[-1][1] == 0x35C and k.bms.sent[-1][2][0] & 0x40, 4000, 2) is not None
+    on = k.until(lambda: k.dsp.mode == "off grid", 5000, 2)
+    assert on is not None
+    return off, on
+
+
+def unplugged(k, before, after):
+    """`before` and `after` are the DSP's modes: up to 57 s and from 65 s of silence."""
+    k.run(1000)
+    k.can = False
+    k.run(56000)
+    soc = reg(k, 5)
+    assert reg(k, 62)[0] & 1 == 0 and reg(k, 95) == [3] and k.dsp.mode == before, (reg(k, 62), reg(k, 95), k.dsp.mode)
+    k.run(8000)
+    assert reg(k, 62)[0] & 1 == 1 and reg(k, 95) == [0] and k.dsp.mode == after, (reg(k, 62), reg(k, 95), k.dsp.mode)
+    assert reg(k, 5) == soc                                                             # the last value stays
+    k.can = True
+    assert k.until(lambda: reg(k, 62)[0] & 1 == 0 and k.dsp.mode == before, 8000, 200) is not None, (reg(k, 62), k.dsp.mode)
+
+
+@scenario
+def test_unplugged_battery_on_grid(k):
+    unplugged(k, "on grid", "on grid")
+
+
+@scenario
+def test_unplugged_battery_off_grid_turns_the_output_off(k):
+    outage(k)
+    unplugged(k, "off grid", "standby")
+
+
+if __name__ == "__main__":
+    rc = run_tests("EG4 battery on the 12000XP's CAN bus", os.path.basename(B.BMS_IMAGE), globals())
+    for n, (s, got, _) in sorted(_results.items(), key=lambda x: -x[1][0]):
+        print("  %5.1f s  %s %s" % (s, n, got or ""))
+    sys.exit(rc)

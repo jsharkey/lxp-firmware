@@ -25,7 +25,8 @@ transfer relay on PA12. Both ends proven (`BATT_IN280-Z03T13.bin` analyzed).
 - **Bit-rate: 500 kbit/s** ✔ on the ARM side: `CAN1_BTR` is `0x120013` on the 12000XP,
   `0x120007` on the 6000XP, and `0x12000b` on the 18kPV up to App 0x1C (`0x120013` from 0x1E). Each is 500 kbit/s at
   that model's clock ([`docs/01`](../01-firmware-analysis.md), "Chip and clock per model"),
-  sampled at 4 of 6 quanta. The BMS's own HC32 `SBT` bit-timing is not yet decoded.
+  sampled at 4 of 6 quanta. The battery's is 500 kbit/s too (`SBT` = `0x20508`, 16 quanta from 8 MHz), and the two images
+  talk to each other in the emulator ([`docs/86`](../86-live-battery-firmware.md)).
 
 ## Framing
 
@@ -37,7 +38,7 @@ P08-SMA`); our inverter pairs with `P07-LUX` / `P01-EG4`.
 | direction | IDs | payload |
 |---|---|---|
 | BMS → inverter | `0x351` | charge/discharge V & I limits |
-| | `0x355` | SOC / SOH |
+| | `0x355` | SOC / SOH, highest and lowest cell |
 | | `0x356` | battery V / I / T |
 | | `0x359` / `0x35A` | alarms / protection bitfields |
 | | `0x35B/0x35C/0x35E/0x35F` | ext status / request flags / mfr name / fw+cap |
@@ -46,6 +47,7 @@ P08-SMA`); our inverter pairs with `P07-LUX` / `P01-EG4`.
 | | `0x301` | config / handshake |
 | | `0x305` | keep-alive |
 | | `0x400` | command |
+| | `0x405` | poll for the per-pack frames, once a minute |
 
 ## Direction & roles
 
@@ -82,7 +84,8 @@ has received pack telemetry, periodically (~1 Hz class), and the payload does **
 vary with battery state (nominal vs faulted/low: identical). Captured black-box off
 the bxCAN TX mailbox on `ceaa-07xx` with the TX task running under the RTOS (T02;
 `tests/arm_sim_can.py` `capture_tx`). No `0x300`/`0x301`/`0x400` are emitted in steady
-state. **Our firmware already matches byte-for-byte** (`src/main.c` ~1 Hz, `can_port.c`),
+state. Once a minute `0x405` goes out too ([`docs/86`](../86-live-battery-firmware.md)); ours doesn't send that one.
+**Our `0x305` already matches byte-for-byte** (`src/main.c` ~1 Hz, `can_port.c`),
 so the earlier "payload provisional" note is settled. Oracle test:
 [`test_can_tx.py`](../../tests/test_can_tx.py) / [`can_tx_contract.py`](../../tests/can_tx_contract.py).
 
@@ -92,9 +95,9 @@ Once a recognised pack frame has been seen, our firmware raises **W000** (Warnin
 bit 0, "Battery communication failure") if no pack frame arrives within
 `BMS_LINK_TIMEOUT_MS` (5 s, conservative) and clears it on the next good frame
 (`src/main.c`: `on_can_frame` stamps the last-rx tick; `inv_classify` composes
-`INV_LOCAL_WARN_W000`). The factory's exact threshold is not observable in the bare
-harness (the same unscheduled-periodic-task limit as the USART2 leg, docs/39 T08), so
-the value is a documented default; the bit and behaviour follow the spec. Oracle test:
+`INV_LOCAL_WARN_W000`). The factory waits about 60 s with lithium brand 1, and off grid
+it then turns the output off ([`docs/86`](../86-live-battery-firmware.md#what-happens)). Ours keeps the shorter
+default; the bit and behaviour follow the spec. Oracle test:
 [`test_arm_sim_self_only.py`](../../tests/test_arm_sim_self_only.py)
 `test_bms_link_loss_raises_w000`.
 
@@ -114,14 +117,13 @@ the value is a documented default; the bit and behaviour follow the spec. Oracle
 
 ## Open / unreconciled
 
-- **RX polled vs interrupt-driven — contradiction.**
+- **RX is interrupt-driven** (settled: in the three-processor harness frames arrive only through that interrupt). Older text:
   [`docs/16`](../16-arm-io-map.md) says the bus is **polled** (IRQ vectors 19-22
   → default handler). [`docs/20`](../20-battery-bms-firmware.md) (and
   [`docs/19`](../19-gpio-test-harness.md)) **correct** this: the factory arms
   `CAN1->IER = 0x2` (FMPIE0) and receives in the `CAN1_RX0` ISR. docs/20 is the
   later finding; not yet reconciled into docs/16. (Our reimplementation polls
   FIFO0 each loop regardless.)
-- CAN bit-rate (decode HC32 `SBT`).
 - Which `Pnn` preset / endianness the attached pack is configured for.
 
 ## Factory RX buffering (ceaa-07xx)
