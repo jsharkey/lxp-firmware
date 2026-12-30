@@ -15,10 +15,12 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
-from arm_sim_runner import Skip, run_tests                                              # noqa: E402
+from arm_sim_runner import Skip                                                         # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
 import lxp_pcap                                                                         # noqa: E402
+import scenarios                                                                        # noqa: E402
 
+SUITE = "12000XP pair against a field unit's captures", os.path.basename(L.DSP_IMAGE)
 DIR = os.environ.get("LXP_CAPTURES") or os.path.join(HERE, "..", "..", "lxp-factory", "dongle-packet-dumps")
 # What we feed in comes back out of these: it checks the whole path volts -> ADC -> DSP -> frame -> ARM -> Modbus, but not our ADC scale.
 FED = {12: ("grid V", 5), 15: ("grid Hz", 2), 38: ("bus V", 5)}
@@ -101,4 +103,4 @@ def test_answers_match_the_field_unit():
 
 
 if __name__ == "__main__":
-    sys.exit(run_tests("12000XP pair against a field unit's captures", os.path.basename(L.DSP_IMAGE), globals()))
+    scenarios.main(__name__)

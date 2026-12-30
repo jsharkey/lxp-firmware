@@ -535,6 +535,8 @@ lithium brand 1 ([docs/86](86-live-battery-firmware.md)).  All emulated, factory
 - Unplugging the second battery takes both units to 280 Ah.
 - **With CAN cut from the parallel cable the slave keeps the old SOC and permits**; E008 is the only sign.  With HR 110 bit 3 switched off on
   the slave (the master follows), the slave's values freeze as well.
+- **With the battery's CAN cable pulled from the master**, off grid: after a minute the master shows W000, 0 % and 0 Ah and stops.  The slave carries on alone
+  for 2 to 3 s, then does the same.  On grid both stay on grid with the warning.  Back in, both recover within 7 s.
 - The master went on grid 16 s after the slave, 25 s after power-up.  Not explained; with lead-acid both take under 14 s.
 
 **Rapid shutdown, live** (`make test-benches BENCH=parallel`): the button on either unit stops both.  The one pressed is off after about 0.4 s, the

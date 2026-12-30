@@ -11,7 +11,7 @@ Images and Unicorn: as dsp_link.py. The units run in turn, one PWM period (52 us
     c.unit[1].write(112, 1)             # Modbus at the second unit's dongle port, while all units keep running
     c.cut(1)                            # pull its cable; c.cut(1, SYNC) breaks one wire
     c.frames                            # what was on the bus: (ms, unit, id, words)
-    c = L.prebooted(on_grid_shared, Cable)          # on grid with a shared battery bank, from build/ if possible (dsp_link.py: prebooted)
+    c = L.prebooted(on_grid, Cable, bms=2, limit=25000)     # on grid with a shared battery bank, from build/ if possible (dsp_link.py: prebooted)
     c.bank(50)                          # the bank's voltage, which both units measure
 
 Each unit has its own output: they aren't tied together, and no current flows. So this tests who is master, what is said, and when the units switch,
@@ -129,6 +129,11 @@ class Cable:
                 u.dsp._check(0)                 # collects what its serial port sent
             self._log()
 
+    def skip(self, seconds):
+        """Link.skip() for every unit."""
+        for u in self.unit:
+            u.skip(seconds)
+
     def _log(self):
         s = self.state
         for i in range(len(self.frames), s.frames):
@@ -176,7 +181,8 @@ class Cable:
 
 def on_grid(bms=0, limit=14000, n=2, protocol=0, brand=1):
     """`n` units, booted, joined and on grid. bms: with that many EG4 batteries on the first, set to that CAN protocol, and none on the others;
-    brand: the lithium brand set on every unit."""
+    brand: the lithium brand set on every unit. limit: ms to get on grid. With batteries the master takes about 25 s, 16 s longer than the slave;
+    why isn't known. See Cable.bank for the voltage that both measure."""
     c = Cable(n, bms=bms, protocol=protocol)
     c.run(300)
     c.parallel(battery=0x82C0 | brand << 10 if bms else 0x99C0)
@@ -186,17 +192,6 @@ def on_grid(bms=0, limit=14000, n=2, protocol=0, brand=1):
         raise RuntimeError("not on grid after %d ms: %s" % (c.ms, [u.dsp.mode for u in c.unit]))
     c.run(1000)
     return c
-
-
-def on_grid_two():
-    """on_grid() under a name of its own, as prebooted() names its files after the function and dsp_link has an on_grid too."""
-    return on_grid()
-
-
-def on_grid_shared():
-    """One bank for both units: two EG4 batteries, their CAN cable in the first, which becomes the master. The master takes about 25 s to go on
-    grid, 16 s longer than the slave; why isn't known. See Cable.bank for the voltage that both measure."""
-    return on_grid(2, 25000)
 
 
 def main(a):

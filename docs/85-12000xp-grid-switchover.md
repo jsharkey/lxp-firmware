@@ -81,6 +81,11 @@ Seen once each with `dsp_link.off_grid()` as the start, not yet tests:
 - Battery, lead-acid: warning IR 63 bit 10 at 42 V, output off some seconds later, sooner at 40 V.  Back at 52 V it restarts by itself.  Over 62 V, at 64 V, it faults with IR 63 bit 9.
 - DC bus: runs at 450 V, faults at 500 V, with no code in IR 60-63 after 0.5 s.
 
+## By the clock
+
+`make test-clock` ✅, with a good grid throughout and AC First window 1 (HR 152/153) at 06:00-08:00: the unit goes to the battery at 08:00:00 and back to the
+grid at 06:00:00, by its own clock.  A window from 23:00 to 01:00 holds over midnight.
+
 ## What it needs to run
 
 On grid with the output on ✅: ARM inputs PC13 (output switch) and PD8 (RSD button, high = not pressed) high, HR 21 = 0x201, a battery (HR 0 = 0x99C0 for lead-acid; the default lithium

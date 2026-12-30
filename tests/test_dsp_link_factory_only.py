@@ -10,9 +10,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
-from arm_sim_runner import Skip, run_tests                                              # noqa: E402
+from arm_sim_runner import Skip                                                         # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
+import scenarios                                                                        # noqa: E402
 
+SUITE = "ARM + DSP link", os.path.basename(L.DSP_IMAGE)
 _linked = []
 
 
@@ -73,4 +75,4 @@ def test_console_answers_on_the_text_port():
 
 
 if __name__ == "__main__":
-    sys.exit(run_tests("ARM + DSP link", os.path.basename(L.DSP_IMAGE), globals()))
+    scenarios.main(__name__)

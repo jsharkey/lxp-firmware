@@ -32,6 +32,7 @@ Getting on grid takes 11 simulated seconds. prebooted() does it once (on_grid, o
 like the images: never commit it); forked() runs each scenario in its own process on a copy of that state, several at once.
 """
 import ctypes
+import datetime
 import fcntl
 import glob
 import hashlib
@@ -96,6 +97,15 @@ class _State(ctypes.Structure):                 # dsp_t in dsp_link_native.c
 
 
 _lib = None
+
+
+# For Link.clock() and Link.skip(): RAM addresses in one ARM image. New ones: count_words() finds what counts while something is wrong.
+CLOCK = 0x2000D850, 0x2000DBA7                  # second, minute, hour, day, month, year - 2000, weekday (0 = Sunday); half seconds
+TIMERS = {                                      # 16-bit words that go up by 1 every 100 ms: (address, where they act, the most they reach in health)
+    "battery poll": (0x2000DA26, 600, 0),       # since the last 0x405
+    "battery silent": (0x2000DA2A, 600, 15),    # since the last CAN frame of the battery: W000, no permits. For lithium brand 1
+}
+TIMED_IMAGE = "7a521ccf0d9d39fe5a99"            # ceaa-07xx_vE_260214, the start of its SHA-256
 
 
 def _native():
@@ -294,6 +304,34 @@ class Link:
             self.run(step)
         return self.dsp.ms - start
 
+    def _timed(self):
+        with open(ARM_IMAGE, "rb") as f:
+            if not hashlib.sha256(f.read()).hexdigest().startswith(TIMED_IMAGE):
+                raise RuntimeError("the clock's and timers' addresses are not known for this ARM image: %s" % ARM_IMAGE)
+        return self.arm.sim
+
+    def clock(self, when=None):
+        """The inverter's date and time (HR 12-14), set to `when` first if given: a datetime, or "HH:MM[:SS]" today. It runs on from there."""
+        s = self._timed()
+        if isinstance(when, str):
+            when = datetime.datetime.combine(self.clock(), datetime.time.fromisoformat(when))
+        if when:
+            s.wbytes(CLOCK[0], (when.second, when.minute, when.hour, when.day, when.month, when.year - 2000, when.isoweekday() % 7))
+            s.wbytes(CLOCK[1], b"\0")
+        second, minute, hour, day, month, year = s.rbytes(CLOCK[0], 6)
+        return datetime.datetime(2000 + year, month, day, hour, minute, second)
+
+    def skip(self, seconds):
+        """Let `seconds` pass for the ARM's clock and TIMERS, and for nothing else: the DSP, the batteries, and filters, averages and energy
+        counts stay as they are. A timer that would run out stops half a second short, so what it does can be watched with run(). One that
+        something keeps resetting stays where it is: to age the battery's silence, unplug it and run 2 s first."""
+        s = self._timed()
+        self.clock(self.clock() + datetime.timedelta(seconds=seconds))
+        for address, limit, health in TIMERS.values():
+            n = int.from_bytes(s.rbytes(address, 2), "little")
+            if n > health or not health:
+                s.wbytes(address, max(n, min(n + round(seconds * 10), limit - 5)).to_bytes(2, "little"))
+
     @staticmethod
     def _arm_registers():
         import unicorn.arm_const as c
@@ -428,7 +466,7 @@ def prebooted(make=on_grid, cls=Link, **options):
 def forked(link, scenarios, jobs=None):
     """Run each {name: f(link)} in a child process on its own copy of `link`. Returns {name: (seconds, result, error or None)}."""
     todo, running, out = list(scenarios.items()), {}, {}
-    jobs = jobs or os.cpu_count() or 1
+    jobs = jobs or int(os.environ.get("JOBS") or os.cpu_count() or 1)
     sys.stdout.flush()
     while todo or running:
         while todo and len(running) < jobs:
@@ -453,6 +491,23 @@ def forked(link, scenarios, jobs=None):
                 data = h.read()
             os.waitpid(pid, 0)
             out[name] = pickle.loads(data) if data else (0, None, "the child died")
+    return out
+
+
+def count_words(link, samples=10, step=500):
+    """The ARM's 16-bit RAM words that count steadily up or down: {address: (per second, value now)}. For TIMERS, compare a healthy link with one
+    where the thing that gets timed is happening."""
+    seen, at = [], []
+    for _ in range(samples):
+        link.run(step)
+        seen.append(struct.unpack("<32768H", link.arm.sim.rbytes(0x20000000, 0x10000)))
+        at.append(link.arm.ticks)
+    out = {}
+    for i, v in enumerate(zip(*seen)):
+        rate = [(b - a) / (t - s) for a, b, s, t in zip(v, v[1:], at, at[1:])]
+        mean = (v[-1] - v[0]) / (at[-1] - at[0])
+        if (min(rate) > 0 or max(rate) < 0) and max(abs(r - mean) for r in rate) < abs(mean) / 4:
+            out[0x20000000 + 2 * i] = round(mean * 1000, 1), v[-1]
     return out
 
 

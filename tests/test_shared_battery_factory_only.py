@@ -5,41 +5,27 @@
 
 Six processors run together: two ARMs (ceaa-07xx), two DSPs (CEAA-xx09) and two batteries (BATT_IN280-Z03T13), joined by the parallel cable, the
 CAN cable of the first inverter and the batteries' own RS485. The slave has no battery cable, so everything it shows about the battery came
-over the parallel cable. The set is booted once, in about 90 seconds, and kept in build/ (tools/parallel_link.py: on_grid_shared); then each
+over the parallel cable. The set is booted once, in about 90 seconds, and kept in build/ (tools/bench.py: parallel); then each
 scenario runs on its own copy. No current flows, so this tests what each unit is told and does, not how they share a load.
 
 Needs what `make test-parallel` and `make test-bms-packs` need; skips without it.
 """
 import os
 import sys
-import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
-from arm_sim_runner import Skip, run_tests                                              # noqa: E402
-import bms_sim as B                                                                     # noqa: E402
+from bench import BENCHES                                                               # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
 import parallel_link as P                                                               # noqa: E402
+import scenarios                                                                        # noqa: E402
+from scenarios import scenario                                                          # noqa: E402
 
+SUITE = "Two 12000XPs on one battery bank", os.path.basename(L.DSP_IMAGE)
 CHARGE, DISCHARGE = 1, 2                        # permits in IR 95
-_scenarios, _results = {}, {}
 
 
-def scenario(f):
-    _scenarios[f.__name__] = f
-
-    def test():
-        if not _results:
-            if L.available() or B.available():
-                raise Skip(L.available() or B.available())
-            t = time.time()
-            c = L.prebooted(P.on_grid_shared, P.Cable)
-            print("  booted or loaded in %.0f s" % (time.time() - t))
-            _results.update(L.forked(c, _scenarios))
-        _, _, err = _results[f.__name__]
-        assert err is None, err
-    test.__name__ = f.__name__
-    return test
+shared = scenario(BENCHES["parallel"])
 
 
 def boards(c, **what):
@@ -56,7 +42,7 @@ def permits(u):
     return u.read(4, 95)[0]
 
 
-@scenario
+@shared
 def test_the_slave_shows_the_masters_battery(c):
     m, s = c.master, c.slave
     assert m.bms and not s.bms, "the batteries are on the wrong unit"
@@ -70,7 +56,7 @@ def test_the_slave_shows_the_masters_battery(c):
     assert [u.read(4, 96, 2) for u in (m, s)] == [[2, 560], [0, 560]], [u.read(4, 96, 2) for u in (m, s)]
 
 
-@scenario
+@shared
 def test_no_discharge_permit_stops_both_on_battery(c):
     """Both inverters run from the bank. When it forbids discharging, the slave must stop as well, and both start again by themselves."""
     for u in c.unit:
@@ -94,14 +80,14 @@ def test_no_discharge_permit_stops_both_on_battery(c):
     assert c.until(lambda: all(u.dsp.mode == "off grid" for u in c.unit), 8000, 50), [u.dsp.mode for u in c.unit]
 
 
-@scenario
+@shared
 def test_no_charge_permit_reaches_the_slave(c):
     boards(c, protection=1)
     assert c.until(lambda: permits(c.slave) == DISCHARGE, 6000, 100), [permits(u) for u in c.unit]
     assert permits(c.master) == DISCHARGE and all(u.dsp.mode == "on grid" for u in c.unit)
 
 
-@scenario
+@shared
 def test_losing_the_second_battery_reaches_the_slave(c):
     """The cable between the batteries is unplugged: the bank is one battery smaller for both inverters."""
     c.master.stack.cable = False
@@ -109,7 +95,7 @@ def test_losing_the_second_battery_reaches_the_slave(c):
     assert c.master.read(4, 96, 2) == [1, 280]
 
 
-@scenario
+@shared
 def test_without_the_parallel_cable_the_slave_keeps_old_readings(c):
     """Only E008 tells: SOC and permits stay as they were, whatever the battery does."""
     s = c.slave
@@ -121,7 +107,7 @@ def test_without_the_parallel_cable_the_slave_keeps_old_readings(c):
     assert (soc(s), permits(s), s.faults) == (55, 3, {8}), (soc(s), permits(s), s.faults)
 
 
-@scenario
+@shared
 def test_sharing_switched_off_stops_the_updates(c):
     """HR 110 bit 3 = 0 on the slave goes to the master too. From then on the slave no longer follows the battery."""
     s = c.slave
@@ -133,8 +119,29 @@ def test_sharing_switched_off_stops_the_updates(c):
     assert soc(s) == 55, soc(s)
 
 
+@shared
+def test_the_masters_battery_cable_unplugged_stops_both(c):
+    """Off grid. The master notices after a minute, and the slave goes on alone for up to 3 s. Both show 0 % and 0 Ah, where a lone inverter
+    keeps the last charge level (test_bms_link). Plugged in again, both come back. Waited for without a skip: 61.0 s, 63.8 s, the same."""
+    m, s = c.master, c.slave
+    for u in c.unit:
+        u.dsp.grid = 0
+    c.run(1500)
+    m.can, start = False, c.ms
+    c.run(4000)
+    c.skip(50)
+    c.run(1000)
+    assert [u.dsp.mode for u in (m, s)] == ["off grid"] * 2 and soc(s) == soc(m) > 0, [(u.dsp.mode, soc(u)) for u in (m, s)]
+    first = c.until(lambda: m.dsp.mode == "standby", 9000)
+    assert first is not None and 59500 < c.ms - start + 50000 < 63000, c.ms - start
+    then = c.until(lambda: s.dsp.mode == "standby", 4000)
+    assert then, then                                                                   # not at the same time
+    c.run(500)
+    assert [(u.read(4, 62)[0] & 1, soc(u), u.read(4, 97)) for u in (m, s)] == [(1, 0, [0])] * 2, [u.read(4, 62) for u in (m, s)]
+    m.can = True
+    assert c.until(lambda: all(u.dsp.mode == "off grid" for u in c.unit), 12000, 50) is not None, [u.dsp.mode for u in (m, s)]
+    return then
+
+
 if __name__ == "__main__":
-    rc = run_tests("Two 12000XPs on one battery bank", os.path.basename(L.DSP_IMAGE), globals())
-    for n, (s, _, _) in sorted(_results.items(), key=lambda x: -x[1][0]):
-        print("  %5.1f s  %s" % (s, n))
-    sys.exit(rc)
+    scenarios.main(__name__)

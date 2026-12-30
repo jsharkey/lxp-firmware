@@ -16,7 +16,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 import bench                                                                            # noqa: E402
 from bench_runner import Suite                                                          # noqa: E402
 
-suite = Suite(globals(), bench.chosen())
+suite = Suite(globals(), bench.chosen(), "every bench: " + ", ".join(map(str, bench.chosen())))
 W006 = 1 << 6
 
 
@@ -142,4 +142,4 @@ def test_low_lead_acid_battery_warns_and_stops_the_output(k):
 
 
 if __name__ == "__main__":
-    sys.exit(suite.main("every bench: " + ", ".join(map(str, suite.benches))))
+    suite.main()

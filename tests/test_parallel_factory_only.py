@@ -11,32 +11,19 @@ Needs both proprietary images and Unicorn with the C28x core (tools/dsp_unicorn/
 """
 import os
 import sys
-import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
-from arm_sim_runner import Skip, run_tests                                              # noqa: E402
+from arm_sim_runner import Skip                                                         # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
 import parallel_link as P                                                               # noqa: E402
+import scenarios                                                                        # noqa: E402
+from scenarios import scenario                                                          # noqa: E402
 
-_scenarios, _results = {}, {}
+SUITE = "Two 12000XPs in parallel", os.path.basename(L.DSP_IMAGE)
 
 
-def scenario(f):
-    _scenarios[f.__name__] = f
-
-    def test():
-        if not _results:
-            if L.available():
-                raise Skip(L.available())
-            t = time.time()
-            cable = L.prebooted(P.on_grid_two, P.Cable)
-            print("  booted or loaded in %.0f s" % (time.time() - t))
-            _results.update(L.forked(cable, _scenarios))
-        _, _, err = _results[f.__name__]
-        assert err is None, err
-    test.__name__ = f.__name__
-    return test
+two = scenario(P.on_grid, cls=P.Cable)
 
 
 def follows(c, a, b, reg, value, limit=4000):
@@ -55,7 +42,7 @@ def state(c):
     return [(u.role, u.number, u.count, u.dsp.mode, sorted(u.faults)) for u in c.unit]
 
 
-@scenario
+@two
 def test_one_master_one_slave(c):
     start, at = [u.dsp.r(0xAE9F) for u in c.unit], c.ms                                 # edges on the sync wire
     c.run(1000)
@@ -68,19 +55,19 @@ def test_one_master_one_slave(c):
     assert not any(u.dsp.can_lost for u in c.unit)
 
 
-@scenario
+@two
 def test_a_setting_follows_from_master_to_slave(c):
     t = follows(c, c.master, c.slave, 105, 25)
     assert t, "HR 105 stayed at %s" % c.slave.read(3, 105)
 
 
-@scenario
+@two
 def test_a_setting_follows_from_slave_to_master(c):
     t = follows(c, c.slave, c.master, 105, 25)
     assert t, "HR 105 stayed at %s" % c.master.read(3, 105)
 
 
-@scenario
+@two
 def test_both_leave_the_grid_when_the_slave_loses_it(c):
     c.slave.dsp.grid = 0
     left = {}
@@ -97,7 +84,7 @@ def test_both_leave_the_grid_when_the_slave_loses_it(c):
     assert [u.dsp.mode for u in c.unit] == ["off grid"] * 2 and not any(u.faults for u in c.unit), state(c)
 
 
-@scenario
+@two
 def test_short_steps_lose_nothing(c):
     """Of the harness: however finely a scenario steps, each ARM gets all that its DSP sent."""
     for _ in range(100):
@@ -107,7 +94,7 @@ def test_short_steps_lose_nothing(c):
 
 # ---- controls: without the cable, or one wire of it
 
-@scenario
+@two
 def test_without_can_no_setting_follows_and_the_slave_reports_E008(c):
     master, slave = c.master, c.slave
     c.cut(c.unit.index(slave), P.CAN)
@@ -115,14 +102,14 @@ def test_without_can_no_setting_follows_and_the_slave_reports_E008(c):
     assert c.until(lambda: 8 in slave.faults, 8000, 200), state(c)
 
 
-@scenario
+@two
 def test_without_sync_the_slave_reports_E028(c):
     slave = c.slave
     c.cut(c.unit.index(slave), P.SYNC)
     assert c.until(lambda: 28 in slave.faults, 3000, 100), state(c)
 
 
-@scenario
+@two
 def test_without_the_switch_wire_the_slave_reports_E029(c):
     slave = c.slave
     c.cut(c.unit.index(slave), P.SWITCH)
@@ -132,7 +119,7 @@ def test_without_the_switch_wire_the_slave_reports_E029(c):
     assert c.until(lambda: 29 in slave.faults, 3000, 100), state(c)
 
 
-@scenario
+@two
 def test_cable_pulled_makes_two_masters_and_replugged_one(c):
     slave = c.slave
     c.cut(c.unit.index(slave))
@@ -168,4 +155,4 @@ def test_factory_quirk_finding_60Hz_undoes_battery_shared():
 
 
 if __name__ == "__main__":
-    sys.exit(run_tests("Two 12000XPs in parallel", os.path.basename(L.DSP_IMAGE), globals()))
+    scenarios.main(__name__)

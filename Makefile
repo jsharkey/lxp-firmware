@@ -334,7 +334,7 @@ test-dsp-grid:
 test-parallel:
 	python3 tests/test_parallel_factory_only.py
 
-# Two paralleled 12000XPs on one bank of two EG4 batteries, wired to the first (tools/parallel_link.py: on_grid_shared). The first run boots it,
+# Two paralleled 12000XPs on one bank of two EG4 batteries, wired to the first (tools/bench.py: parallel). The first run boots it,
 # about 90 s.
 test-shared-battery:
 	python3 tests/test_shared_battery_factory_only.py
@@ -357,6 +357,15 @@ test-bms-packs:
 test-benches:
 	python3 tests/test_benches_factory_only.py
 
+# The pair at a chosen time of day, and its AC First window. Link.clock() and Link.skip() in tools/dsp_link.py.
+test-clock:
+	python3 tests/test_clock_factory_only.py
+
+# All of the linked emulators' tests above, test-dsp-link to test-clock, from one queue that keeps every core busy (tests/scenarios.py).
+# ONLY="rsd unplugged" runs those with one of the words in their name; JOBS=2 limits the processes.
+test-linked:
+	python3 tests/run_linked.py $(ONLY)
+
 # Flashing helpers (uncomment the one matching your tooling). FLASH_ADDR follows
 # the selected VARIANT: 0x08000000 for the 12000XP, 0x0800C800 for the 18kPV App
 # (the 18kPV bootloader below that address is NOT part of this image).
@@ -366,4 +375,4 @@ test-benches:
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-clock test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

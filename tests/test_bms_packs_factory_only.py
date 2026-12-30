@@ -20,12 +20,11 @@ import bms_sim as B                                                             
 from bench import Bench                                                                 # noqa: E402
 from bench_runner import Suite                                                          # noqa: E402
 
-POLL_COUNTER = 0x2000DA26                       # the ARM's 100 ms passes since its last 0x405
 RSD = 0x300, bytes([1, 0, 0, 0, 0, 0, 0, 0])    # inverter to battery
 BROADCAST = bytes.fromhex("ff06ffff55aa231f")   # first battery to the others
 BENCH = Bench.from_env().but(inverters=1)
 EG4, LUX = BENCH.but(protocol="eg4"), BENCH.but(protocol="lux")
-suite = Suite(globals(), [EG4, LUX])
+suite = Suite(globals(), [EG4, LUX], "batteries and rapid shutdown: %d on the inverter, EG4 and LUX" % BENCH.batteries)
 ALL = list(range(1, BENCH.batteries + 1))       # the addresses
 
 
@@ -88,7 +87,7 @@ def test_packs_reach_modbus(k):
     k.until(lambda: k.read(4, 98) == [total], 15000, 200)                                # a search round makes the master slow to ask
     v = k.read(4, 95, 4)
     assert v == [3, n, 280 * n, total], v                                                     # permits, packs, Ah, 0.1 A
-    k.arm.sim.uc.mem_write(POLL_COUNTER, (595).to_bytes(2, "little"))
+    k.skip(60)                                                                          # to the next poll
     assert k.until(lambda: any(i == 0x405 for _, i, _ in k.inverter), 4000, 10) is not None
     k.run(3000)
     for i in range(min(n, 4)):                                                          # four packs fit
@@ -230,4 +229,4 @@ def test_brand_10_shuts_down_without_telling_the_batteries(k):
 
 
 if __name__ == "__main__":
-    sys.exit(suite.main("batteries and rapid shutdown: %d on the inverter, EG4 and LUX" % BENCH.batteries))
+    suite.main()

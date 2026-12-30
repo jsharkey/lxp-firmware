@@ -28,7 +28,7 @@ The fields are `INVERTERS` (1-4), `BATTERIES` (0-16, 0 = lead-acid) and `PROTOCO
 There are two kinds, and both are one function that gets the booted bench:
 
 ```python
-suite = Suite(globals(), bench.chosen())        # runs across benches: tests/test_benches_factory_only.py
+suite = Suite(globals(), bench.chosen(), "title")   # runs across benches: tests/test_benches_factory_only.py
 
 @suite.scenario()                               # on every bench
 def test_outage_and_return(k): ...
@@ -43,6 +43,23 @@ def test_only_on_that(k): ...
 `k.unit` lists the inverters, `k.master` is the one in charge, `k.unit[0].stack` holds the batteries.  This works the same with one inverter or several.
 Each test and bench has its own line in the result, `test_outage_and_return [parallel]`.  The runner is
 [`tests/bench_runner.py`](../tests/bench_runner.py).
+
+### Running them all
+
+`make test-linked` runs every suite of the linked emulators from one queue ([`tests/scenarios.py`](../tests/scenarios.py)): booted sets first, then the
+slowest tests first, on every core until the last one.  `make test-linked ONLY="rsd unplugged"` runs those with one of the words in their name, and
+each suite still has its own target.  A new file goes into the list in [`tests/run_linked.py`](../tests/run_linked.py).
+
+### Not waiting
+
+- `k.clock("05:59:58")` sets the inverter's time of day (or a `datetime`), and it runs on from there.  For time windows, midnight, month ends.
+- `k.skip(50)` lets 50 s pass for the ARM's clock and the timers in `TIMERS` ([`tools/dsp_link.py`](../tools/dsp_link.py)), and for nothing else: not for
+  the DSP, the batteries, averages or energy counts.  A timer that would run out stops half a second short, so the test sees what it does.
+- Today `TIMERS` has the battery's silence and the poll of its packs, both 60 s.  `count_words(k)` lists the RAM words that count steadily; compare a healthy
+  link with one where the thing being timed is happening.
+- **A new timer needs a control**: one test that waits for real and gives the same answer.  For the battery's silence that is
+  `test_unplugged_battery_off_grid_without_skipping`: 60.11 s, and 60.06 s with a skip of 50.
+- The addresses are for `ceaa-07xx_vE_260214`; with another ARM image both calls stop with an error.
 
 ## Three things to keep apart
 

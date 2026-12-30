@@ -15,38 +15,12 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
-from arm_sim_runner import Skip, run_tests                                              # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
+import scenarios                                                                        # noqa: E402
+from scenarios import scenario                                                          # noqa: E402
 
+SUITE = "12000XP on a simulated grid", os.path.basename(L.DSP_IMAGE)
 SLOW_TRIP = range(195, 260)                     # ms from the change to open relays, for a limit that is passed but not by much
-_scenarios, _results = {}, {}
-
-
-def _run_all():
-    if L.available():
-        raise Skip(L.available())
-    boots = list(_scenarios)
-    t = time.time()
-    for name, (_, _, err) in L.forked(None, {b.__name__: lambda _, b=b: L.prebooted(b) and None for b in boots}).items():
-        if err:
-            raise RuntimeError("%s: %s" % (name, err))
-    print("  booted or loaded in %.0f s" % (time.time() - t))
-    for b in boots:
-        _results.update(L.forked(L.prebooted(b), _scenarios[b]))
-
-
-def scenario(boot=L.on_grid):
-    def add(f):
-        _scenarios.setdefault(boot, {})[f.__name__] = f
-
-        def test():
-            if not _results:
-                _run_all()
-            _, _, err = _results[f.__name__]
-            assert err is None, err
-        test.__name__ = f.__name__
-        return test
-    return add
 
 
 def leaves(k, limit):
@@ -186,7 +160,6 @@ def test_300V_trips_at_once(k):
     k.dsp.grid = 300
     t = leaves(k, 100)
     assert t is not None and t <= 17, t
-
 
 
 @scenario()
@@ -375,7 +348,4 @@ def test_link_to_arm_lost_on_battery(k):
 
 
 if __name__ == "__main__":
-    rc = run_tests("12000XP on a simulated grid", os.path.basename(L.DSP_IMAGE), globals())
-    for n, (s, _, _) in sorted(_results.items(), key=lambda x: -x[1][0]):
-        print("  %5.1f s  %s" % (s, n))
-    sys.exit(rc)
+    scenarios.main(__name__)

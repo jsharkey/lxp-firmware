@@ -1,0 +1,176 @@
+"""One queue for all tests of the linked emulators: a pool of processes, the slowest first, whichever file they are in.
+
+    SUITE = "title for the report", "image it is about"
+
+    @scenario()                             # from L.on_grid
+    @scenario(L.off_grid)
+    @scenario(P.on_grid, cls=P.Cable)       # cls: what it returns
+    @scenario(Bench(batteries=1))           # tools/bench.py. For tests that run on many benches: bench_runner.py
+    def test_something(k): ...              # may return something worth printing
+
+    if __name__ == "__main__":
+        scenarios.main(__name__)
+
+Each scenario gets its own forked copy of a booted link (tools/dsp_link.py: prebooted), so none can disturb another. Tests without @scenario
+run in a process of their own too. main() with several modules, as run_linked.py does, keeps every core busy until the last one.
+JOBS=n sets the number of processes. Words on the command line select tests: those with any of them in "file.test". build/test_times.json
+remembers how long each took, which only decides the order.
+"""
+import dataclasses
+import json
+import os
+import pickle
+import select
+import sys
+import time
+import traceback
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
+import bms_sim                                                                          # noqa: E402
+import dsp_link as L                                                                    # noqa: E402
+from arm_sim_runner import Skip, run_tests                                              # noqa: E402
+
+TIMES = os.path.join(HERE, "..", "build", "test_times.json")
+
+
+@dataclasses.dataclass(frozen=True)
+class Boot:
+    """A function that boots a link, with the interface of bench.Bench."""
+    make: object
+    cls: type
+    batteries = 0
+
+    def on_grid(self):
+        return L.prebooted(self.make, self.cls)
+
+    def __str__(self):
+        return self.make.__name__
+
+
+def scenario(boot=L.on_grid, cls=L.Link):
+    def wrap(f):
+        f.boot = boot if hasattr(boot, "on_grid") else Boot(boot, cls)
+        return f
+    return wrap
+
+
+def missing(boot):
+    """Why this can't be booted here, or None."""
+    return L.available() or (bms_sim.available() if boot.batteries else None)
+
+
+def _child(f):
+    """Run f() in a forked process. Returns (pid, pipe with the pickled (seconds, kind, result or message))."""
+    r, w = os.pipe()
+    sys.stdout.flush()
+    pid = os.fork()
+    if pid:
+        os.close(w)
+        return pid, r
+    os.close(r)
+    t = time.time()
+    os.environ["JOBS"] = "1"                    # for L.forked() inside a test
+    try:
+        got = "pass", f()
+    except Skip as e:
+        got = "skip", str(e)
+    except AssertionError as e:
+        got = "fail", str(e) or traceback.format_exc()
+    except BaseException as e:                                                          # noqa: BLE001 -- reported
+        got = "error", "%s: %s\n%s" % (type(e).__name__, e, traceback.format_exc())
+    try:
+        data = pickle.dumps((time.time() - t, *got))
+    except Exception as e:                                                              # noqa: BLE001
+        data = pickle.dumps((time.time() - t, "error", "its result can't be passed on: %s" % e))
+    with os.fdopen(w, "wb") as h:
+        h.write(data)
+    os._exit(0)
+
+
+def _run(tests):
+    """tests: {key: function}. Returns {key: (seconds, kind, result or message)}."""
+    try:
+        with open(TIMES) as h:
+            times = json.load(h)
+    except (OSError, ValueError):
+        times = {}
+    jobs = int(os.environ.get("JOBS") or os.cpu_count() or 1)
+    todo = sorted(tests, key=lambda k: -times.get(k, 1e9))
+    boot = {k: getattr(f, "boot", None) for k, f in tests.items()}
+    unmade, ready = list(dict.fromkeys(b for k in todo if (b := boot[k]))), {None}
+    links, running, out, failed = {}, {}, {}, {}
+    while todo or running:
+        while len(running) < jobs:
+            if unmade:                          # first, each made or found in build/ by a process of its own
+                b = unmade.pop(0)
+                pid, r = _child(lambda: b.on_grid() and None)
+                running[r] = pid, b
+                continue
+            key = next((k for k in todo if boot[k] in ready), None)
+            if key is None:
+                break
+            todo.remove(key)
+            f, b = tests[key], boot[key]
+            if b in failed:
+                out[key] = 0, "error", "%s: %s" % (b, failed[b])
+                continue
+            if b and b not in links:
+                links[b] = b.on_grid()
+            pid, r = _child((lambda: f(links[b])) if b else f)
+            running[r] = pid, key
+            if b not in map(boot.get, todo):
+                links.pop(b, None)
+        for r in select.select(list(running), [], [])[0] if running else ():
+            pid, key = running.pop(r)
+            with os.fdopen(r, "rb") as h:
+                data = h.read()
+            os.waitpid(pid, 0)
+            took, kind, got = pickle.loads(data) if data else (0, "error", "the process died")
+            if key in tests:
+                out[key] = took, kind, got
+                times[key] = round(took, 2)
+            else:
+                ready.add(key)
+                if kind != "pass":
+                    failed[key] = got
+    os.makedirs(os.path.dirname(TIMES), exist_ok=True)
+    with open(TIMES + ".%d" % os.getpid(), "w") as h:
+        json.dump(times, h, indent=0, sort_keys=True)
+    os.replace(h.name, TIMES)
+    return out
+
+
+def main(*modules):
+    """Run the tests of these modules (by name, already imported), report them file by file, and exit."""
+    start, words, tests, suites = time.time(), sys.argv[1:], {}, []
+    for m in modules:
+        space = vars(sys.modules[m])
+        file = os.path.splitext(os.path.basename(space["__file__"]))[0].replace("test_", "", 1).replace("_factory_only", "")
+        found = {n: ("%s.%s" % (file, n), f) for n, f in sorted(space.items()) if n.startswith("test_") and callable(f)}
+        found = {n: (k, f) for n, (k, f) in found.items() if not words or any(w in k for w in words)}
+        if found:
+            suites.append((space["SUITE"], {n: k for n, (k, _) in found.items()}))
+            tests.update(found.values())
+    if not tests:
+        sys.exit("no test has %s in its name" % " or ".join(words))
+    skip = {k: why for k, f in tests.items() if (why := getattr(f, "skip", None) or hasattr(f, "boot") and missing(f.boot))}
+    out, rc = _run({k: f for k, f in tests.items() if k not in skip}), 0
+
+    def report(name, key):
+        def test():
+            if key in skip:
+                raise Skip(skip[key])
+            _, kind, got = out[key]
+            if kind == "skip":
+                raise Skip(got)
+            assert kind == "pass", got
+        test.__name__ = name
+        return test
+    for suite, names in suites:
+        rc |= run_tests(*suite, {n: report(n, k) for n, k in names.items()})
+    slow = sorted(out.items(), key=lambda x: -x[1][0])
+    for k, (took, kind, got) in slow if len(modules) == 1 or words else slow[:10]:
+        print("  %5.1f s  %s %s" % (took, k, got if kind == "pass" and got is not None else ""))
+    print("  %d run, %.0f s of work in %.0f s" % (len(out), sum(x[0] for x in out.values()), time.time() - start))
+    sys.exit(rc)
