@@ -26,7 +26,7 @@ enum { INT2 = 1 << 1, INT3 = 1 << 2, INT8 = 1 << 7, INT9 = 1 << 8, INT14 = 1 << 
 
 /* Mirrored field for field by _State in dsp18k_link.py. */
 typedef struct {
-    double grid, lean, hz, battery, bus, bus2, pv1, pv2, pv3, load, temp1, temp2, temp3, temp4, angle, out1, out2, amps1, amps2, watts;
+    double grid, lean, hz, battery, bus, bus2, pv1, pv2, pv3, load, temp1, temp2, temp3, temp4, angle, out1, out2, amps1, amps2, watts, own1, own2, sensed, coil;
     int64_t ms, ticks, passes, missed, cycles, budget, cla_runs, cla_steps;
     int32_t tick, power, sending, wait, have, byte, tx_irq, rx_irq;
     int32_t rx_first, rx_n, tx_n;
@@ -448,25 +448,32 @@ static double leg(dsp_t *s, uint32_t outer, uint32_t inner)
 
 /* The mux on GPIO30 and 31 chooses between four sets of inputs. [way][converter * 8 + result] */
 static int bypass(dsp_t *s) { return s->mem[GPIO + 0x11] >> 7 & 1; }
+/* GPIO64 and 90: two relays, one after the other, between the inverter and the grid. Off grid both are open. The DSP measures the voltage across both on
+ * each leg: its test wants some while one is open and none with both closed. */
+static int relays(dsp_t *s) { return (s->mem[GPIO + 0x10] & 1) && s->mem[GPIO + 0x11] >> 10 & 1; }
+static double leg_load(dsp_t *s) { return s->load / 2 / (120 * 120) + 1e-4; }           /* siemens */
+static const double SENSE = 200e-6;                          /* s, the filter of the grid measurement. A guess: the relay test needs more than 0.1 ms */
+enum { GFCI_TEST = 127 };                                   /* ADC counts: the middle of what the self-test accepts */
 
-/* Half a PWM period of the output side: each leg has an inductor to its half of the output, L1 or L2 to neutral, which has a filter capacitor and
- * half of the load. While the relay is closed the grid holds the output. The values of the parts are guesses that give a calm output. */
+/* Half a PWM period of the output side: each leg of the inverter has an inductor to its filter capacitor, own1 or own2, from L1 or L2 to neutral. The
+ * grid holds that while relays() is true. The output, out1 and out2, has half of the load each. GPIO87 puts it on the grid, or on the inverter. The values of the parts are guesses that give a calm output. */
 static void output(dsp_t *s)
 {
     enum { STEPS = 5 };
     static const double HENRY = 0.5e-3, FARAD = 20e-6, OHM = 0.05;
     double dt = (double)PERIOD / 2 / CLOCK / STEPS, wave = sqrt(2) * sin(2 * M_PI * s->angle);
-    double *v[2] = {&s->out1, &s->out2}, *a[2] = {&s->amps1, &s->amps2}, siemens = s->load / 2 / (120 * 120) + 1e-4, power = 0;
+    double *v[2] = {&s->out1, &s->out2}, *own[2] = {&s->own1, &s->own2}, *a[2] = {&s->amps1, &s->amps2}, siemens = leg_load(s), power = 0;
 
     for (int i = 0; i < 2; i++) {
         uint32_t outer = i ? 0x4100 : 0x4000, inner = i ? 0x4200 : 0x4300;
         int off = leg_off(s, outer, inner);
+        double mains = (i ? s->lean - s->grid / 2 : s->grid / 2 + s->lean) * wave;
         double drive = off ? 0 : leg(s, outer, inner);
 
         for (int n = 0; n < STEPS; n++) {
-            *a[i] = off ? 0 : *a[i] + (drive - *v[i] - OHM * *a[i]) / HENRY * dt;
-            if (bypass(s)) *v[i] = i ? (s->lean - s->grid / 2) * wave : (s->grid / 2 + s->lean) * wave;
-            else *v[i] += (*a[i] - siemens * *v[i]) / FARAD * dt;
+            *a[i] = off ? 0 : *a[i] + (drive - *own[i] - OHM * *a[i]) / HENRY * dt;
+            *own[i] = relays(s) ? mains : *own[i] + (*a[i] - (bypass(s) ? 1e-3 : siemens) * *own[i]) / FARAD * dt;
+            *v[i] = bypass(s) ? mains : *own[i];
         }
         power += drive * *a[i];
     }
@@ -476,12 +483,14 @@ static void output(dsp_t *s)
 
 static void adc(dsp_t *s)
 {
+    static const double CLAMP = 15.87;                                                  /* counts per A */
     int way = s->mem[GPIO + 1] >> 14 & 3;                                               /* pins 30 and 31 switch most inputs between four sources */
     double wave = sqrt(2) * sin(2 * M_PI * s->angle), grid = s->grid * wave, noise, in[32];
 
     for (int i = 0; i < 32; i++) in[i] = 2048;                                          /* zero, for everything that can be negative */
     in[B + 3] = in[D + 3] = in[A + 5] = 0;                                              /* PV currents; DSP 2B insists on 0 at its start */
-    in[A + 3] += 4.545 * grid;
+    s->sensed += (grid - s->sensed) * PERIOD / 2 / CLOCK / SENSE;
+    in[A + 3] += 4.545 * hypot(1, 2 * M_PI * s->hz * SENSE) * s->sensed;                 /* the scale includes what the filter takes */
     in[A] += BATTERY_AMP * s->watts / s->battery;
     in[D + 4] += 4.555 * (s->out1 - s->out2);
     noise = s->cycles / PERIOD / 8 & 1 ? 1 : -1;                                        /* the CLA's gain of a leg stays 0 until its current isn't (0x82a4) */
@@ -496,6 +505,15 @@ static void adc(dsp_t *s)
     if (way == 1 || way == 3) in[B] += 4.555 * (way == 3 ? grid / 2 + s->lean * wave : s->lean * wave - grid / 2);     /* L1, L2 */
     if (way == 1) in[D + 5] = s->battery / 0.01592;
     if (way == 3) in[B + 1] = (s->bus2 ? s->bus2 : 6 * s->battery) / 0.133;                    /* the battery's side of the transformer */
+    if (!relays(s)) {                                                                   /* the voltage across them; 0 once both are closed */
+        if (way == 0) in[A + 1] += 4.555 * (s->grid / 2 * wave + s->lean * wave - s->own1);
+        if (way == 2) in[A + 1] += 4.555 * (s->lean * wave - s->grid / 2 * wave - s->own2);
+    }
+    if (way == 2 && s->mem[GPIO + 0x11] >> 11 & 1) in[B + 1] -= GFCI_TEST * s->coil;              /* GPIO91 sends a test current through the residual current sensor */
+    if (way == 2) {                                                                     /* the clamps on the grid line, L1 and L2; from the grid is positive */
+        in[A + 2] += CLAMP * ((bypass(s) ? leg_load(s) * s->out1 : 0) - (relays(s) ? s->amps1 : 0));
+        in[B + 2] += CLAMP * ((bypass(s) ? leg_load(s) * s->out2 : 0) - (relays(s) ? s->amps2 : 0));
+    }
     if (way >= 2) {
         in[D + 1] += 4.555 * s->out1;
         in[D + 2] += 4.555 * s->out2;

@@ -23,6 +23,8 @@ make test-18kpv-link                    # what is particular to the 18kPV
 | Outage before the soft start is done | the output is dead for about 5.6 s |
 | Grid back, HR 23 = 5 s | relay closed after 5.9 s, IR 0 says on grid 3.6 s later |
 | Rapid shutdown, pin PD3 high | everything stops after 8 s, on grid and off, and both batteries get the order.  Released, it restarts by itself |
+| Discharge to the grid ordered | in the runs so far 20-26 s until power flows, 12-14 of it the wait of HR 23 and the residual current test, 8.5 the relay test.  Then about 140 W more each second |
+| Export limit HR 103 = 2 kW, 1000 W load | IR 26 = 1981 W, steady |
 | Off grid, 1000 / 3000 / 6000 W load | IR 24 = 997 / 3012 / 6039 W, IR 11 (from the battery) = 1070 / 3206 / 6440 W |
 
 For the last row the efficiency is our assumption (94 %), so it shows that the registers mean what we think, not how efficient the unit is.
@@ -42,6 +44,12 @@ The 8 s of rapid shutdown are 400 passes of an ARM routine (`0x800d37c`).  The p
 - **A low battery stops the discharge only after 100 s** (W026, IR 63 bit 10): 6000 mains cycles below the limit, counted at DSP word `0x1142a`.  Up to DSP
   `17` it was 1.7 s ([change log](changelog/18kpv.md#dsp-18-from-17)).  Seen with 39.5 V off grid, with discharge by voltage and by charge level: 100.3 s.  It counts back as slowly before the unit
   restarts.
+- **Before it feeds in, the DSP tests its residual current sensor and two relays** between the inverter and the grid (GPIO90 and 64).  A test current (GPIO91) must move the
+  sensor's reading by 20 to 80 of its units.  Then the inverter follows the grid with first one, then the other relay closed: at least 15.0 V must be left across the two, and less than
+  that once both are closed (`0x8e527`, `0x8e341`).  Off grid both stay open; GPIO87 puts the load on the grid or on the inverter.
+- **Residual current isn't watched for the first 3000 mains cycles**, 50 s, that the inverter runs (`0x8c0e1`).  If the sensor's test fails it isn't watched at all, and the unit feeds in all the
+  same: only IR 6 bit 0 is set ([Q56](31-factory-quirks.md)).
+- **HR 103, the export limit, is refused while export is off** (HR 21 bit 15).
 - **W016 just means no grid.**  It is there whenever the unit is off grid.
 - **E017, a silent safety CPU**, stops the inverter in under 2 s.  The grid relay stays closed.
 - The Modbus port is read only every 500 ms.
@@ -57,11 +65,13 @@ The 8 s of rapid shutdown are 400 passes of an ARM routine (`0x800d37c`).  The p
 | Safety CPU | sends four temperatures and the grid voltage every 200 ms.  **That interval is a guess** |
 | Display | a memory that can be written and read ([docs/wiring](wiring/ARM-LCD-panel.md)); nobody touches it |
 | Batteries | the same live EG4 firmware as on the 12000XP bench |
-| Missing | PV power, generator, units in parallel, the bus and battery reacting to power |
+| Grid line | clamps on L1 and L2, ADC A2 and B2 in the third set of inputs, 15.9 counts per A with the ratio in HR 110 bits 5-6 = 0.  App `2A` starts with 1 there and reads 2.9 times as much |
+| Grid measurement | goes through a filter of 0.2 ms, **a guess**: the voltage that the relay test looks for comes from that delay, and 0.06 and 0.1 ms were too little |
+| Missing | PV power, generator, units in parallel, the bus and battery reacting to power.  **The DC bus has a fixed voltage**, so the power doesn't settle at a target (charging, HR 82, or the house load): it rises until a limit such as HR 103 |
 
 ## Open
 
 - Compare with the Monitor Center history, and with a bus trace when there is one.
 - Other versions run, and which pairs fit is in [docs/87](87-test-benches.md#another-inverter-firmware).  Beyond getting on grid and the regressions there, only this pair is tested.
 - DSP `2B` wants the three PV current inputs at 0 when it starts.  Which PV input is which is concluded from their order.
-- The residual current test before feeding in has no answer here, so there is no discharge to the grid yet.
+- A DC bus that charges and discharges, with the battery's converter feeding it.  Without it the power targets above can't be tested.

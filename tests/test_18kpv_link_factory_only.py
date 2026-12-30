@@ -70,6 +70,72 @@ def test_charges_from_the_grid(k):
     return charge
 
 
+def feed_in(k, **more):
+    """Forced discharge and export on, AC charge off, and wait until 900 W come out. HR 103, the export limit, is 0 and stays so until export is on."""
+    switches = k.read(3, 21)[0] & ~0x80 | 0x8400
+    for reg, v in {21: switches, 103: 100, 82: 80, 83: 20, 84: 0, 85: 23 | 59 << 8}.items():
+        assert k.write(reg, v), reg
+    assert k.until(lambda: k.dsp.watts > 900, 40000, 100) is not None, (k.mode, k.read(4, 6), k.read(4, 21, 2))
+
+
+@on_grid
+def test_discharges_to_the_grid(k):
+    """First the DSP tests its residual current sensor, then its two relays one by one. Then the power rises by about 140 W a second."""
+    d, seen = k.dsp, set()
+    assert k.write(21, k.read(3, 21)[0] & ~0x80)
+    assert k.until(lambda: not d.switching, 5000, 20) is not None
+    for reg, v in {21: k.read(3, 21)[0] | 0x8400, 103: 100, 82: 80, 83: 20, 84: 0, 85: 23 | 59 << 8}.items():
+        assert k.write(reg, v), reg
+    while d.watts < 900:
+        k.run(100)
+        seen.add((d.r(0x7F11) >> 10 & 1, d.r(0x7F10) & 1))                              # GPIO90 and 64
+        assert d.ms < 200000, (k.mode, k.read(4, 6), k.read(4, 21, 2))
+    assert seen == {(0, 0), (1, 0), (0, 1), (1, 1)}, seen
+    k.run(8000)
+    charge, discharge = k.read(4, 10, 2)
+    assert k.read(4, 0)[0] == 0x10 and charge == 0 and discharge > 1800, (k.read(4, 0), charge, discharge)
+    assert faults(k) == (0, 0), faults(k)
+    return discharge
+
+
+@on_grid
+def test_export_limit(k):
+    """HR 103 = 2 kW, seen by the clamps on the grid line, with a house load that comes on top."""
+    k.dsp.load = 1000
+    feed_in(k)
+    assert k.write(103, 20)
+    k.run(18000)
+    out, taken = k.read(4, 26, 2)
+    last, battery = k.dsp.watts, k.read(4, 11)[0]
+    assert near(out, 2000, 4) and taken == 0 and near(last * 0.94, 3000, 4) and near(battery, last, 5), (out, taken, battery, last)
+    k.run(3000)
+    assert near(k.dsp.watts, last, 2), (last, k.dsp.watts)
+    return out
+
+
+def leak(k, coil):
+    """A residual current far over the limit, once the DSP looks for one: 3000 mains cycles after the start. True if the inverter stops."""
+    k.dsp.coil = coil
+    assert k.write(21, k.read(3, 21)[0] | 0x2000)                                       # bit 13: watch for residual current
+    feed_in(k)
+    module = k.read(4, 6)[0] & 1                                                        # W024
+    k.run(52000)
+    assert k.dsp.switching and faults(k) == (0, 0), faults(k)
+    k.dsp.state.add[2][9] = 800                                                         # ADC B1 in the third set of inputs: about 310 of the DSP's units
+    return module, k.until(lambda: not k.dsp.switching, 5000, 20) is not None
+
+
+@on_grid
+def test_residual_current_stops_it(k):
+    assert leak(k, 1) == (0, True)
+
+
+@on_grid
+def test_a_broken_residual_current_sensor_is_only_a_bit(k):
+    """Quirk Q56, as the factory does it: after a failed self-test the unit connects all the same and no longer stops for residual current."""
+    assert leak(k, 0) == (1, False)
+
+
 @on_grid
 def test_outage_leaves_a_short_gap(k):
     d = k.dsp

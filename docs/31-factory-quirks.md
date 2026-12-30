@@ -1119,7 +1119,8 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Versions:** 18kPV DSP `0x1C` and `0x2B`, XR 60 DSP `0x08` and `0x09`; probably 18kPV `0x26`. Other 18kPV versions weren't checked.
 - **Expected:** a fault that keeps the inverter from connecting.
 - **Evidence:** emulated on 18kPV `0x2B` (`FUN_0008ce36`) and XR 60 `0x09` (`0x8caab`). With the same large leakage, the `0x2B` trips on the first check after a passed test and never in 200 checks after a
-  failed one. 18kPV `0x1C` (`FUN_0008c0d8`) and XR 60 `0x08` are static. Nothing in DSP `0x2B` clears the bit until a restart.
+  failed one. 18kPV `0x1C` (`FUN_0008c0d8`) is emulated too, ARM and DSP together: with a broken test coil the unit feeds in,
+  IR 6 bit 0 is set, and a residual current that stops it otherwise doesn't (`test_a_broken_residual_current_sensor_is_only_a_bit`). XR 60 `0x08` is static. Nothing in DSP `0x2B` clears the bit until a restart.
 - **Verdict:** a bug, unless separate hardware or the safety CPU covers it, which can't be seen from here.
 - **Status:** confirmed in emulation; no real-unit check.
 

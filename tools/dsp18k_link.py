@@ -34,7 +34,7 @@ TIMED_DSP = "86c8b1c0264e4691f900"              # fAAB-xx1C_Para375_20240619, th
 
 
 class _State(ctypes.Structure):                 # dsp_t in dsp18k_link_native.c
-    _fields_ = ([(n, ctypes.c_double) for n in "grid lean hz battery bus bus2 pv1 pv2 pv3 load temp1 temp2 temp3 temp4 angle out1 out2 amps1 amps2 watts".split()]
+    _fields_ = ([(n, ctypes.c_double) for n in "grid lean hz battery bus bus2 pv1 pv2 pv3 load temp1 temp2 temp3 temp4 angle out1 out2 amps1 amps2 watts own1 own2 sensed coil".split()]
                 + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles budget cla_runs cla_steps".split()]
                 + [(n, ctypes.c_int32) for n in "tick power sending wait have byte tx_irq rx_irq rx_first rx_n tx_n".split()]
                 + [(n, ctypes.c_int32) for n in "peer peer_sent peer_wait peer_have peer_rx_irq peer_sending peer_tx_irq".split()]
@@ -45,11 +45,12 @@ class _State(ctypes.Structure):                 # dsp_t in dsp18k_link_native.c
 
 class Dsp18k(dsp_link.Dsp):
     """Inputs: grid (V rms, L1 to L2), lean (V that L1 has more and L2 less than half of it), hz, battery (V), bus (V), bus2 (V; 0 = the battery's 6-fold, which the DSP insists on), pv1 to pv3 (V),
-    load (W on the output, half on each leg), temp1 to temp4 (C, from the safety CPU), peer (ms between its frames).
+    load (W on the output, half on each leg), temp1 to temp4 (C, from the safety CPU), peer (ms between its frames),
+    coil (0 = the test coil of the residual current sensor is broken).
     `watts` is what the battery gives, negative = charging; out1 and out2 are the output's two halves at this moment, in V."""
     NATIVE, STATE, MARKS = "dsp18k_link_native", _State, ()
     FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
-    INPUTS = dict(grid=240, hz=60, battery=52, bus=400, bus2=0, load=500, temp1=30, temp2=31, temp3=32, temp4=33, peer=200, tick=90000)
+    INPUTS = dict(grid=240, hz=60, battery=52, bus=400, bus2=0, load=500, temp1=30, temp2=31, temp3=32, temp4=33, coil=1, peer=200, tick=90000)
 
     def __init__(self, image=KNOWN_DSP, **k):
         super().__init__(image, **k)
