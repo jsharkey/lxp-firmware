@@ -452,6 +452,9 @@ python3 tools/dsp_hex2bin.py CCAA-xxxx12_dsp_251010_3.hex xx12.bin --byte-addres
   "uninitialized word in unique space"; it is out of the patch now. Check a setup with `python3 tools/dsp_emu.py`. The published 18kPV and XR 60 tools were
   run again without it: no published number changed, and where the change matters the tools had stopped with an error, not with a wrong number. The XR 60 runs of [docs/61](61-xr60-dsp-emulator.md), 63 and 64 were repeated with both fixes (all ten
   groups of `tools/xr60_behave.py`), and every result published there still holds.
+- **One more in that patch (2026-12):** `MOV loc16,*(0:addr)` changed N and Z whatever it loaded; now only for `AL` and `AH`. The compiler puts
+  it between a compare and the branch that uses it, so C that reads fixed addresses went wrong in the emulator. The 12000XP image has none of these loads itself, so its
+  published results stand; the other images were not checked.
 - **Earlier DSP results rechecked (2026-12):** each image was decompiled with and without the fixes, and every function that changed was
   compared with what these docs say about it. Changed functions: 12000XP `CEAA-xx09` 36 of 625, 6000XP `CCAA-xxxx12` 30 of 420 and
   `CCAA-xxxx15` 30 of 421, 18kPV `Para375` 37 of 562 and `Para075` 38 of 555, XR 60 `FCAA-xx09` 45 of 971.
