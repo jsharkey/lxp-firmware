@@ -163,8 +163,8 @@ changes:
   - reg: "IR 122 b5"
     at: 0x14
     kind: condition
-    before: "Busbar protection always works, also with HR 2101 bit 0 off. Then it adds up backup, generator and smart-load currents, and sheds smart-load ports first"
-    now: "Works only with HR 2101 bit 0 on. Its state word (IR 599) uses only bits 1 and 2"
+    before: "Busbar protection always works, also with HR 2101 bit 0 off. Then it adds up backup, smart-load and, while the grid relay is closed, non-backup currents, and sheds smart-load ports first"
+    now: "Works only with HR 2101 bit 0 on. Its state word (IR 599) uses only bits 1 and 2. When bit 0 is cleared during a trip, the trip stays until the bit is set again or the unit restarts"
     client: true
     proof: emulated
     evidence: "function 080396c4 (14) and its matches in 11 and 13, with HR 2101 bit 0 on and off. Trips after 1000 passes at 50 Hz, 1250 at 60 Hz; releases after 1500 / 1875. 16 = 14"
@@ -179,8 +179,8 @@ changes:
   - reg: "IR 124 b6"
     at: 0x16
     kind: condition
-    before: "Goes off when the inverter's bit goes off"
-    now: "Is held: the latch is checked every 120 s, so it stays on for up to 120 s after the inverter's bit has gone"
+    before: "Goes off when the inverter's bit goes off, and the relays may close again at once"
+    now: "Is held: the latch is checked every 120 s, so it stays on for up to 120 s after the inverter's bit has gone. For that time the grid and generator relays and the AC-couple ports stay open too (reason 5 in IR 514-519)"
     client: true
     proof: emulated
     evidence: "gb_warn.py w006: bit 10 for 2 s, then clear: bit 6 goes off at once on 0x11-0x14 and 120.0 s after it came on, on 0x16. Bit on for 125 s: off 115 s after the inverter's bit went"
@@ -211,11 +211,11 @@ changes:
   - reg: "IR 583"
     at: 0x14
     kind: condition
-    before: "(IR 584 on 0x13, IR 148 on 0x11) On 0x13 with HR 2102 bit 0 on, a port counts as on-grid only if it is enabled"
-    now: "With HR 2102 bit 0 on, every port's on-grid bit is set, enabled or not, and bits 0-3 are cleared"
+    before: "(IR 584 on 0x13, IR 148 on 0x11) On 0x13 with HR 2102 bit 0 on, one enabled AC-couple port sets the on-grid bits of all four"
+    now: "With HR 2102 bit 0 on, only the ports set to AC couple in HR 20 get their on-grid bit, enabled in HR 229 or not. The bits of the other ports and bits 0-3 are cleared. Without that bit, too, a port loses its bits when HR 20 takes it out of AC couple (read only)"
     client: false
     proof: emulated
-    evidence: "080348ec (13) and 08034a74 (14) on the same random RAM"
+    evidence: "080348ec (13) and 08034a74 (14) with four port layouts and the enable bits at 0 and 1; the clearing by HR 20 was read in 0803a400"
   - reg: "IR 589"
     at: 0x14
     kind: meaning
@@ -292,10 +292,10 @@ changes:
     at: 0x16
     kind: default
     before: "8000"
-    now: "240. An upgrade from an older App also resets it to 240"
+    now: "240. An upgrade from any older App also sets it to 240, once; a value set afterwards stays"
     client: true
     proof: emulated
-    evidence: "Boot check of 16: settings version below 7"
+    evidence: "Settings saved by 11, 13 and 14 loaded by 16 on an emulated settings memory, then started again"
   - reg: "HR 2101 b0"
     at: 0x13
     kind: side effect
@@ -307,7 +307,7 @@ changes:
   - reg: "HR 2101 b0"
     at: 0x14
     kind: effect
-    before: "Chooses what the busbar protection measures (off: loads and generator, on: grid plus hybrid)"
+    before: "Chooses what the busbar protection measures (off: backup, smart loads and non-backup, on: inverters and grid)"
     now: "Turns the busbar protection on"
     client: true
     proof: emulated
@@ -379,11 +379,11 @@ changes:
   - reg: "HR 225, 2004"
     at: 0x14
     kind: condition
-    before: "Refused while the generator start output is on"
-    now: "Always accepted, and a remote start overrides the stop conditions"
+    before: "Refused while the grid relay is closed. The start also needs a lost grid and valid data from the inverter"
+    now: "Always accepted, also on grid and without data from the inverter, and a remote start overrides the stop conditions"
     client: true
     proof: emulated
-    evidence: "Write frames with the output set; 080335d4 in 13 and 14"
+    evidence: "Write frames with each relay output set in turn, only the grid relay blocks it on 13; 080335d4 in 13 and 14 with and without grid and inverter data"
   - reg: "HR 4106, 4107"
     at: 0x14
     kind: source
@@ -408,6 +408,38 @@ changes:
     client: true
     proof: emulated
     evidence: "gb_w015.py: check, selector and interrupt alone. Grid on, generator at 0 or 300 V: 1 on 0x11, 0 on 0x13-0x16. Generator failing while it is the source: 1 on all four"
+  - reg: "IR 122 b5"
+    at: 0x13
+    kind: condition
+    before: "After the smart loads, the AC-couple ports are cut and then the inverters told (IR 578 bit 8). Later steps take about 10 s, and 0.1 A below 80 % of the limit is enough to release"
+    now: "The inverters are told first and the AC-couple ports cut second. Every step takes about 20 s, and the release needs 1.0 A less than 80 % of the limit"
+    client: true
+    proof: emulated
+    evidence: "08038ad4 (11) and 080390ec (13) run at 60 Hz with the current stepped over and under the limit"
+  - reg: "HR 2101, 2102"
+    at: 0x13
+    kind: side effect
+    before: "Restore defaults leaves HR 2101 as it is"
+    now: "Restore defaults sets HR 2101 and 2102 to 0"
+    client: true
+    proof: static
+    evidence: "0801af3c (11), 0801b254 (13)"
+  - reg: "IR 506-509"
+    at: 0x14
+    kind: meaning
+    before: "Count only the over-current trips of smart ports 1-4"
+    now: "Load shedding (HR 2103, 2104) adds 1 for each port it cuts, too"
+    client: false
+    proof: emulated
+    evidence: "08039130 run with four ports above the limit"
+  - reg: "IR 518, 519"
+    at: 0x16
+    kind: condition
+    before: "Reason 0x0404 (all inverters report off-grid) can open the relay about 10 ms after the inverter's fast hand-over signal"
+    now: "Only after about 22 ms"
+    client: false
+    proof: emulated
+    evidence: "Sampling interrupt 08026870 (14) and 0802802c (16): opened after 200 and 420 passes at 19200 a second"
 same:
   - {reg: "IR 0-120, 126-131", from: 0x11, to: 0x16, how: "Same place in the serializers, on matched variables; every function that fills them is instruction for instruction the same or was read and changes nothing for them"}
   - {reg: "IR 121", from: 0x11, to: 0x16, how: "Same position. The high byte of 11 comes from a byte that nothing writes, so it reads 0"}

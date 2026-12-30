@@ -1,0 +1,224 @@
+# lux0997_IAAB-11xx_MIDBOX_M3_20241113_App -> eg40168_IAAB-13xx_MIDBOX_M3_20250306_App: 51 differences judged. Fields: docs/82.
+- at: 0x13
+  cpu: arm
+  area: protection
+  what: Over-current protection now waits about five minutes before it opens a relay. The limits are 220 A for grid, non-backup and backup, 137.5
+    A for the generator and smart port 1, 80 A for port 2 and 66 A for ports 3 and 4. There is no longer a separate, fast check of the peak current.
+  before: The same limits acted after three measurements of about 20 ms, even when these were far apart. A second check opened the relay after
+    21 samples in a row above a peak of 311, 200, 124.4 or 93.3 A, by channel.
+  who: 'Everyone: short peaks no longer cut the power, but a real overload lasts longer before the GridBOSS acts. The breakers must cover that.'
+  registers:
+  - IR 122
+  - IR 123
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: '0802d094 (peak) and 08038448 (RMS) -> 0803848c. Run at 60 Hz: 0x11 trips on the third pass over the limit, also with 50 passes between
+    them; 0x13 does nothing after 18749 passes and trips after 18750, on all eight channels.'
+- at: 0x13
+  cpu: arm
+  area: protection
+  what: An over-current fault now clears by itself, about one minute after the current is back under the limit.
+  before: The trip was remembered until a restart, so the relay or port stayed off.
+  who: Everyone who had an over-current trip.
+  registers:
+  - IR 122
+  - IR 123
+  - IR 151
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0802d094, 08038448 -> 0803848c. Run at 60 Hz: 0x13 clears after 3750 passes of 20 ms, 0x11 still holds the trip after 3000.'
+- at: 0x13
+  cpu: arm
+  area: protection
+  what: When the current on the busbar goes above 80 % of the limit HR 321, the steps come in another order. With HR 2101 bit 0 off, smart loads
+    are still cut first. Then the inverters are told to reduce their power, and the AC-couple ports are cut only if that is not enough. Every
+    step takes about 20 s, and the current must fall 1.0 A below the 80 % before anything returns.
+  before: The AC-couple ports were cut first and the inverters told last. Later steps took about 10 s, and 0.1 A below the limit was enough.
+  who: Systems with smart loads or AC-coupled solar on the ports. The check always runs on this version; the default limit is 800 A.
+  registers:
+  - HR 321
+  - HR 2101
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '08038ad4 -> 080390ec, both run at 60 Hz with 195 A against a limit of 192 A: steps after 1251, 1877 and 2503 passes of 20 ms on 0x11,
+    after 1251 and 2502 on 0x13. At 0.5 A under the limit only 0x11 released.'
+- at: 0x13
+  cpu: arm
+  area: off-grid
+  what: New setting HR 2102 bit 0 lets the GridBOSS work without battery data from the inverter. The generator starts whenever there is no other
+    source, whatever the battery level and even if its normal start (HR 224) is off. A smart load follows its time window alone, and AC-couple
+    ports are on with grid and off without it.
+  before: Not available. Without inverter data these functions did not work.
+  who: Systems where the inverter sends no battery data. Do not set it for another reason.
+  registers:
+  - HR 2102
+  - IR 584
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 080335d4 (generator), 08033d04 -> 08033d48 (smart load), 08034894 -> 080348ec (AC couple). Each was run with the bit at 0 and 1, with
+    and without battery data.
+  open: On this version one enabled AC-couple port requests all four ports. Version 0x14 corrects that.
+- at: 0x13
+  cpu: arm
+  area: modbus
+  what: Setting HR 2102 bit 0 also switches off the busbar option in HR 2101 bit 0, and the two cannot be on together. A write that tries it is
+    answered as a success but dropped. Restore defaults sets both registers to 0.
+  before: HR 2102 did not exist (a write was answered but not stored), and restore defaults left HR 2101 as it was.
+  who: Users of the busbar limit.
+  registers:
+  - HR 2101
+  - HR 2102
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0800ee2c -> 0800effc, run on both. Restore defaults (0801af3c -> 0801b254) was only read.
+- at: 0x13
+  cpu: arm
+  area: generator
+  what: Warning W015 (generator voltage or frequency out of range) now appears only when the generator was the source in use and failed. It stays
+    until the generator is good again.
+  before: It appeared whenever the generator input was out of range, so also with the generator simply off.
+  who: Owners with a generator.
+  registers:
+  - IR 124
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 08035df4 -> 08035e68, run with the grid on and the generator at 0, 240 and 300 V, and with a change of source; the flag is set in
+    08026eb8 -> 08025ce4.
+- at: 0x13
+  cpu: arm
+  area: screen
+  what: 'With HR 2102 bit 0 set, the lost inverter communication is no longer shown: warning W000 is left out of IR 124 and the LED does not blink
+    for it.'
+  before: The warning was always shown.
+  who: Users who run without the inverter link.
+  registers:
+  - IR 124
+  - HR 2102
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801ff10 -> 080201bc, IR 124 read with the link lost and the bit at 0 and 1. The LED part (08037758 -> 0803779c) was only read.
+- at: 0x13
+  cpu: arm
+  area: update
+  what: A firmware update that waits for the inverter now goes ahead when the link to the inverter is lost.
+  before: It waited for a message that could never be sent.
+  who: Anyone who updates a GridBOSS without a working inverter link.
+  registers:
+  - IR 598
+  - IR 599
+  notes: announced
+  proof: emulated
+  confidence: medium
+  evidence: '08023ff4 -> 0802e4f4, run with the link lost and no message going out: the ready mark stays 0 on 0x11 and becomes 1 on 0x13. A whole
+    update was not run.'
+- at: 0x13
+  cpu: arm
+  area: protection
+  what: After smart loads were cut for the busbar limit, they return one at a time. A port that had used up its return attempts can now return
+    after it was switched off or given another mode, and the attempts of port 4 are counted from zero again too. If the current goes too high
+    again, one returned port is cut at a time.
+  before: Such a port stayed off, and the attempts of port 4 were never reset. Ports already came back one at a time.
+  who: Systems with several smart loads and the busbar limit.
+  registers:
+  - HR 321
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: '08038878 -> 08038d1c and 08038ad4 -> 080390ec. The normal return was run on both and is the same: first port after about 5 minutes,
+    then one every 30 s.'
+- at: 0x13
+  cpu: arm
+  area: modbus
+  what: Voltages for smart loads, AC couple and shedding must now be 40.0 to 59.0 V; other values are refused.
+  before: Only the order of the on and off values was checked.
+  who: Anyone who sets smart-port voltages.
+  registers:
+  - HR 234-241
+  - HR 246-253
+  - HR 262-269
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0800ee2c -> 0800effc, every register written with values around the limits.
+- at: 0x13
+  cpu: arm
+  area: modbus
+  what: The internal state values moved from IR 132-166 to the new block IR 500-599. On this version the values from IR 555 on sit one register
+    higher than on 0x14, and the busbar state cannot be read. IR 558-567 are new, among them the highest voltages of the legs.
+  before: They were at IR 132-166, and nothing was served from IR 500.
+  who: Clients that read the GridBOSS state registers.
+  registers:
+  - IR 132-166
+  - IR 500-599
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0801ff10 -> 080201bc, register by register; several were also checked by setting the variable and reading the register.
+- at: 0x13
+  cpu: arm
+  area: modbus
+  what: 'The unit counts how often each relay closes (IR 500-505: ports 1 to 4, grid, generator) and how often each over-current protection trips
+    (IR 506-513). IR 514-519 keep the reason of the last relay openings.'
+  before: None of this was recorded.
+  who: Installers and clients that look for the cause of a relay opening.
+  registers:
+  - IR 500-519
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: Counted in 08027708 -> 080265ac and in 0803848c, reasons stored by the new 08025c74. Run on 0x13; 0x11 has nothing at these numbers.
+  open: Not every reason number has a name yet.
+- at: 0x13
+  cpu: arm
+  area: modbus
+  what: A read of input registers that goes past IR 599 is now refused.
+  before: Reads up to 4999 were answered, and above IR 499 the answer held leftover bytes.
+  who: Clients that scan input registers.
+  registers:
+  - IR 500-4999
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0800ec34 -> 0800ed6c and 0800ed1c -> 0800eeb0, run with ten different ranges on both.
+- at: 0x13
+  cpu: arm
+  area: modbus
+  what: A normal Modbus function 0x10 write without serial numbers is now recognised and answered as a success, but it still writes nothing.
+  before: Only 8-byte frames were taken as that form, so a real one was read as the longer dongle form, with its fields in the wrong places.
+  who: 'Clients that send function 0x10 over the RS485 port: read the value back after the write.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0800e734 -> 0800e840.
+  open: Not run.
+- at: 0x13
+  cpu: arm
+  area: off-grid
+  what: The main relay may close without waiting for matching waves only under certain conditions. This permission is now withdrawn when the conditions
+    are lost for 8 checks in a row.
+  before: Once given, it stayed until the relay had closed.
+  who: Off-grid systems whose source changes just before the relay closes.
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 0803659c -> 0803663c.
+  open: What a user would see was not tested.
+- at: 0x13
+  cpu: arm
+  area: modbus
+  what: 'HR 9 reads 0x1300: the version in the high byte and zero in the low byte.'
+  before: It read 0x1100.
+  who: Clients that show the version.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801ce8c -> 0801d128, HR 9 read on both.

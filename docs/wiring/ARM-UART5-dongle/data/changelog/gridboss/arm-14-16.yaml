@@ -1,0 +1,144 @@
+# na0269_IAAB-14xx_0E_20250804_APP -> eg40195_IAAB-16xx_20250925_APP_preENC: 106 differences judged. Fields: docs/82.
+- at: 0x16
+  cpu: arm
+  area: protection
+  what: The update sets the busbar limit HR 321 to 240 A once, whatever was set before, and 240 A is the new default. If the busbar check is on
+    (HR 2101 bit 0, off by default), it acts above 192 A on a leg, 80 % of the limit, for about 20 s. It counts the current of the inverters,
+    adds what is fed to the grid and takes off what is drawn from it. The inverters are then told to reduce their power (error E005), and about
+    20 s later the AC-couple ports are cut. A value you set after the update stays, also over a restart.
+  before: The default was 8000, which has meant 8000 A since 0x14, so with the default the check never acted. A limit set by hand was kept.
+  who: Everyone who uses the busbar check. With a smaller busbar or breaker the new limit is too high to protect it; with a larger one it can
+    reduce power and cut AC-coupled solar without need. Set the limit that fits your panel right after the update.
+  registers:
+  - HR 321
+  - HR 2099
+  - HR 2101 b0
+  - IR 589
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 'Settings saved by 0x11, 0x13 and 0x14 were loaded by 0x16 on an emulated settings memory, with the limit left alone and set to another
+    value: always 240, and settings version (IR 589) 7. A second start changes nothing, and 200 set on 0x16 was still there after a start. Settings
+    upgrade 0801a67c -> 0801ba64, factory defaults 0801b3c8 -> 0801c7c8. Busbar check 080396c4 (same code in both), run at 60 Hz with 195 A: first
+    step after 20.9 s, second after 41.7 s; at 190 A everything returns, about 30 s per step.'
+- at: 0x16
+  cpu: arm
+  area: protection
+  what: A rapid shutdown reported by the inverter is now held for two minutes from its start, even if the signal ends earlier. For that time the
+    grid and generator relays stay open, AC-couple ports stay off and warning W006 stays on. If the signal is still there after the two minutes,
+    the next two minutes start.
+  before: All of it ended as soon as the inverter no longer reported the shutdown.
+  who: 'Systems with rapid shutdown: after a short press or a disturbance the power stays off longer.'
+  registers:
+  - IR 124 b6
+  - IR 514-519
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0802ec58 -> 080303e8 (CAN receiver) and 0803a400 -> 0803a404 (20 ms control loop, 240 steps of 25 passes). Ran both with CAN frames,
+    relays closed before: both open the grid relay and all four AC-couple ports at once. When the signal ends, 0x14 closes them again with the
+    next frame, 0x16 after about 6000 passes, which is 120 s. The loop asks for a wait of 20 ticks and the tick timer is set to 1 ms.'
+- at: 0x16
+  cpu: arm
+  area: grid
+  what: After the fast hand-over signal from the inverter, the GridBOSS allows about 22 ms for the change instead of 10 ms. In this time it may
+    close the grid or generator relay at once, without waiting for the right point of the wave, and it ignores the report that all inverters are
+    off-grid, which otherwise opens the relay.
+  before: The time was about 10 ms, less than one mains cycle.
+  who: 'Return to grid or generator after an outage: the relay should open less often right after closing.'
+  registers:
+  - IR 518
+  - IR 519
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: 'Sampling interrupt 08026870 -> 0802802c, 19200 passes a second. Ran it on both with the hand-over input falling while the inverters
+    report off-grid: an open grid relay closes at the first pass, and an open or closed relay is opened again (reason 0x0404) after 200 passes
+    on 0x14 and 420 on 0x16. Same for the generator relay when it was closed.'
+  open: What the input pin (PC6) is wired to, and how often 10 ms was too short, are conclusions. No complete transfer with an inverter was run.
+- at: 0x16
+  cpu: arm
+  area: update
+  what: 'Firmware updates in a new, signed form are accepted: functions 0x31, 0x32 and 0x33. The file arrives compressed, is unpacked by the GridBOSS,
+    and is installed only if its SHA-256 checksum and its ECDSA P-256 signature are right.'
+  before: These functions were ignored. An update was checked only for a few marks at fixed places.
+  who: Anyone who updates a GridBOSS, and tools that send updates.
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '0800da98 -> 0800dc5c (update routine), 0800d362 -> 0800d4b2 (receiver); new 0801ead4 with 0802519c (unpacking), 0800d026 (hash and
+    signature), 08018396 (signature check). Run with the external flash stubbed: a complete packed image, signed with a test key that was put
+    in place of the built-in one, was unpacked, accepted and released for installation. A changed signature, a changed image, a missing "signed"
+    mark and the test signature against the original key were each refused. 0x14 gives no answer to 0x31.'
+  open: What the external programs and dongles send was not looked at.
+- at: 0x16
+  cpu: arm
+  area: update
+  what: Unsigned updates still work over the old functions 0x21 to 0x23, so the signature is not a must. A block may now also be placed by its
+    number alone; blocks with an address work as before.
+  before: Blocks without an address were refused.
+  who: People who install older versions, and tools that send updates.
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800da98 -> 0800dc5c. Run with the external flash stubbed: 0x16 accepts a complete unsigned 0x14 image over 0x21 to 0x23 and releases
+    it for installation. A block without an address is refused on 0x14 and written on 0x16; a block with an address goes to the same place on
+    both.'
+  open: The step after acceptance (restart into the bootloader) was not run.
+- at: 0x16
+  cpu: arm
+  area: update
+  what: A repeated update block is refused now. For any block that is not the next one, the answer names the block that is expected. Answers also
+    tell a failed write (2) and a failed read-back (4) apart from other errors, and in the signed form a failed erase (0x40).
+  before: 'A block that skipped ahead was refused as well, but the last block could be sent again: it was written once more and answered with
+    success. Every error was answered with 0 and the number of the block sent.'
+  who: 'Tools that send updates, above all those that repeat a block when an answer is lost: they must go by the block number in the answer.'
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0800da98 -> 0800dc5c, 0801c3f8 -> 0801db90. Run on both with a repeated, a skipped and an unaddressed block and with forced write,
+    read-back and erase failures.
+  open: The error marks are not cleared before a restart, so a later write or read-back error can show an earlier one too.
+- at: 0x16
+  cpu: arm
+  area: update
+  what: The GridBOSS no longer takes update files that are meant for other devices. The start gets no answer and the blocks after it are refused.
+  before: 'Four other kinds of file were taken with success, erased the external flash and were stored there, but nothing on the GridBOSS used
+    them afterwards. After such an upload the unit stayed in its update state until a restart: AC-couple and smart-load ports stayed off, and
+    one of the four kinds also blocked further updates.'
+  who: 'Rare: someone who sent a file for another device to the GridBOSS.'
+  registers:
+  - IR 514-517
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800da98 -> 0800dc5c; helpers 0801c500, 0801c56c, 0801c61c are gone. Sent start, blocks and end of three of the kinds to both versions:
+    success on 0x14; on 0x16 no answer to the start, then errors. The update state ends by itself only for the unit''s own files: 700 passes of
+    the receiver 0800d362 cleared that one and not the other. In that state the interrupt 08026870 opens all four ports (reason 0x0A02).'
+  open: That nothing used the stored data on 0x14, and the fourth kind of file, were only read.
+- at: 0x16
+  cpu: arm
+  area: modbus
+  what: HR 321 accepts 50 to 5000. Its second address HR 2099 has the same limits.
+  before: Any value from 50 up was accepted.
+  who: Anyone who sets the busbar limit.
+  registers:
+  - HR 321
+  - HR 2099
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0800effc -> 0800edc0. Write frames to both addresses on both versions: 49 refused and 50 stored on both; 5000 stored on both; 5001,
+    8000 and 65535 stored on 0x14 and refused on 0x16.'
+- at: 0x16
+  cpu: arm
+  area: modbus
+  what: 'HR 9 reads 0x1600: the version in the high byte and zero in the low byte.'
+  before: It read 0x140E.
+  who: Clients that show or test the version.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801d38c -> 0801ebd0. Read by frame on both. HR 7, 8 and 10 are the same.

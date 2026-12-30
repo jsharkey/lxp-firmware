@@ -43,7 +43,7 @@ to another model.
 
 **The two versions mostly agree.** Both serve the same 285 RAM-backed holding registers below 500 and the same 93 input registers below 500.
 All 269 holding registers that live in the settings struct have the same offset in both. ⚠️ **IR 555-599 are shifted:**
-each value is one register higher on IAAB-13, because it writes one more zero register before them ([Q43](31-factory-quirks.md#q43--gridboss-ir-555-and-up-move-by-one-between-versions)). HR 2103-2107 work on IAAB-16 only.
+each value is one register higher on IAAB-13, because it writes one more zero register before them ([Q43](31-factory-quirks.md#q43--gridboss-ir-555-and-up-move-by-one-between-versions)). HR 2103-2107 work on IAAB-14 and IAAB-16.
 
 ## 2. Method
 

@@ -1,0 +1,71 @@
+# What to expect when GridBOSS versions are skipped, taken back, or used with other inverter firmware. Fields: docs/82.
+- when: "Any older App to 0x16"
+  what: "The busbar limit HR 321 goes to 240 A, once, whatever was set before. The check itself (HR 2101 bit 0) stays as it was: if it is on, it now acts above 192 A per leg. A value set on 0x16 stays over restarts."
+  who: "Everyone who uses the busbar check: write down your limit before the update and set it again afterwards, in whole amperes."
+  proof: emulated
+  evidence: "Settings saved by one version were loaded by the other on an emulated settings memory, and all settings compared. From 0x11, 0x13 and 0x14, each with a second start on 0x16."
+- when: "App 0x14 or 0x16 back to 0x13 or 0x11"
+  what: "The number in HR 321 stays but means a tenth of the current, because the old versions count in 0.1 A: 240 is then 24 A. They also run the busbar check all the time, whether HR 2101 bit 0 is on or not. Above 19.2 A they cut smart loads after about 20 s, tell the inverters to reduce their power and cut the AC-couple ports."
+  who: "Everyone who goes back. Multiply HR 321 by ten at once, for example 2400 for 240 A. Only a limit of 8000, the default of 0x14, is harmless."
+  proof: emulated
+  evidence: "Settings saved by one version were loaded by the other on an emulated settings memory, and all settings compared. With HR 321 = 240 and 20 A of backup current, the check of 0x11 and 0x13 takes its first step after 21 s and the others within a minute; with 2400 it does nothing at 100 A."
+- when: "App 0x11 or 0x13 to 0x14"
+  what: "The number in HR 321 stays but means ten times the current: 2400 was 240 A and is now 2400 A. The check also runs only with HR 2101 bit 0 on. So a limit set earlier no longer protects anything."
+  who: "Everyone who relies on the busbar limit. Set it in whole amperes and switch the check on."
+  proof: emulated
+  evidence: "Settings saved by one version were loaded by the other on an emulated settings memory, and all settings compared. The check was run on both."
+- when: "App 0x11 or 0x13 to 0x14 or 0x16"
+  what: "After an outage the GridBOSS now waits the time in HR 24, 300 s by default, before it goes back to the grid. On the old versions this setting did nothing, so its value may never have been looked at."
+  who: "Everyone with a battery backup: check HR 24 after the update."
+  proof: emulated
+  evidence: "HR 24 is kept by the update. The wait was run on all four versions with HR 24 = 2, 5 and 7."
+- when: "App 0x11 or 0x13 to 0x14 or 0x16, with a smart load on a schedule"
+  what: "A port that runs by time alone stays on through its whole window while grid or generator is connected, even with a low battery. The setting itself does not change."
+  who: "Owners who counted on the battery level to switch the load off: set HR 2101 bits 5 to 8 (time together with battery level) for these ports."
+  proof: emulated
+  evidence: "Smart-load control run on 0x13, 0x14 and 0x16 in every mode."
+- when: "App 0x16 back to 0x14, and later to 0x16 again"
+  what: "Going back changes no setting, and HR 321 keeps its meaning. But 0x14 marks the settings as its own, so the next update to 0x16 sets the busbar limit to 240 A again."
+  who: "Anyone who tries versions one after the other: set HR 321 after every update to 0x16."
+  proof: emulated
+  evidence: "Settings saved by one version were loaded by the other on an emulated settings memory, and all settings compared."
+- when: "App 0x14 or 0x16 back to 0x13 or 0x11, and later forward again"
+  what: "Load shedding does not exist on the old versions, and its settings are lost: HR 2103 comes back as 0x3210 (port 4 goes first) and HR 2104 as 80.0 kW. The other settings are kept."
+  who: "Users of load shedding: note HR 2103 and HR 2104 before going back."
+  proof: emulated
+  evidence: "Settings saved by one version were loaded by the other on an emulated settings memory, and all settings compared."
+- when: "Any other step between 0x11, 0x13, 0x14 and 0x16, forward or back"
+  what: "All other settings are kept: ports, voltages, times, generator and grid settings, and the switches in HR 2101. No version resets everything."
+  who: "Everyone who updates."
+  proof: emulated
+  evidence: "More than 340 settings were given random allowed values twice for each pair of versions and compared after the change of version, on an emulated settings memory."
+- when: "GridBOSS (any version) with an 18kPV on DSP 0x1C or older"
+  what: "The two do not work together. The inverter knows nothing of a GridBOSS and never says that it does, so the GridBOSS shows error E004."
+  who: "Owners who add a GridBOSS to an older inverter: update the inverter first, and switch on HR 226 bit 10 there."
+  proof: static
+  evidence: "The messages of the GridBOSS have no receiver in 18kPV DSP images up to 0x1C, and the sign that sets or clears E004 is not in their messages. DSP 0x1D was not available."
+- when: "GridBOSS (any version) with an 18kPV on DSP 0x1E or later, or an XR 60 on DSP 0x08 or later"
+  what: "They work together in every mix, as far as the messages show. All four GridBOSS versions send and read the same messages; 0x14 and later only add two signs, which older inverters ignore."
+  who: "Owners who update only one of the two devices."
+  proof: static
+  evidence: "Senders and receivers compared in the four GridBOSS images and in 18kPV DSP 0x1E to 0x2B and XR 60 DSP 0x08 to 0x0B. No run with both devices."
+- when: "GridBOSS 0x14 or 0x16 with 18kPV DSP 0x23 or later"
+  what: "After an outage only the GridBOSS waits (HR 24 on the GridBOSS). It then tells the inverter, which goes on the grid after about 3 s. With DSP 0x1E to 0x22 the inverter waits its own HR 23 or HR 24 as well, one after the other, and with GridBOSS 0x11 or 0x13 only the inverter waits."
+  who: "Owners who want a quick return to grid, or who wonder why it takes ten minutes: this pair is the only one with a single wait at the GridBOSS."
+  proof: static
+  evidence: "The sign was seen in a run of all four GridBOSS versions (only 0x14 and 0x16 send it). Its use was read in the inverter images: from DSP 0x23 on. 18kPV DSP 0x2B looks at one more sign that no GridBOSS version up to 0x16 sends."
+- when: "GridBOSS with a 12000XP"
+  what: "No link was found: none of the 12000XP DSP versions 0x03 to 0x09 reads the messages of a GridBOSS."
+  who: "Owners of a 12000XP who think of adding a GridBOSS."
+  proof: static
+  evidence: "The receiver that 18kPV and XR 60 have for these messages is missing in the 12000XP images. A link by other means was not looked for."
+- when: "Update files for 0x16 and later"
+  what: "The new signed and compressed form is understood only by 0x16. Older versions give no answer to it and need a file in the old form. 0x16 still takes the old form too, so it also accepts older firmware."
+  who: "Anyone who updates from 0x14 or older, or wants to go back."
+  proof: emulated
+  evidence: "0x16 took a complete unsigned 0x14 image and released it for installation; 0x14 gave no answer to the new form. The restart into the bootloader was not run."
+- when: "Programs that read the state registers"
+  what: "The same values are at IR 132-166 on 0x11, at IR 556-600 on 0x13 and at IR 555-599 on 0x14 and 0x16. Read HR 9 first: its high byte is the version."
+  who: "Users of home-automation or logging programs that know only one version."
+  proof: emulated
+  evidence: "Registers compared one by one on all four versions."

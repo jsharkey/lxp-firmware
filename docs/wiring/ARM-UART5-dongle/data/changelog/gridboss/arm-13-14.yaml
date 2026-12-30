@@ -1,0 +1,277 @@
+# eg40168_IAAB-13xx_MIDBOX_M3_20250306_App -> na0269_IAAB-14xx_0E_20250804_APP: 41 differences judged. Fields: docs/82.
+- at: 0x14
+  cpu: arm
+  area: protection
+  what: The unit of the busbar limit HR 321 is now 1 A, so the same number means ten times the current. A unit that keeps the old default 8000
+    has a limit of 8000 A, which never acts. Set the number again by hand after the update.
+  before: One count was 0.1 A, so 8000 meant 800 A.
+  who: Everyone who uses the busbar limit and updates from an older version.
+  registers:
+  - HR 321
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '080390ec -> 080396c4: the same currents trip at HR 321 = 2400 on 0x13 and at 240 on 0x14. The settings saved by 0x11 and 0x13 were
+    loaded by 0x14 on an emulated settings memory: the number stays.'
+- at: 0x14
+  cpu: arm
+  area: protection
+  what: The busbar check now works only when HR 2101 bit 0 is set, which is not the default. It no longer cuts smart loads. As before with that
+    bit set, the inverters are told to reduce their power first, and the AC-couple ports are cut as a second step.
+  before: It always ran. With the bit clear it added up the backup current, the smart loads and, on grid, the non-backup current, and cut the
+    smart loads.
+  who: 'Systems with AC-couple or smart-load ports: with bit 0 clear, the GridBOSS no longer watches the busbar current at all.'
+  registers:
+  - HR 321
+  - HR 2101
+  - IR 599
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 080390ec, 08038d1c -> 080396c4, run with six load cases and the bit at 0 and 1. IR 599 goes 0, 4, 6.
+- at: 0x14
+  cpu: arm
+  area: protection
+  what: 'If HR 2101 bit 0 is switched off (or HR 2102 bit 0 on) while the busbar limit has tripped, the trip stays: error E005 remains and the
+    AC-couple ports stay off.'
+  before: The check went on and released the trip when the current fell.
+  who: Users who turn the busbar limit off to get rid of an error. Turn it on again and wait until the current has been low for up to a minute,
+    or restart the unit.
+  registers:
+  - HR 2101
+  - HR 2102
+  - IR 122
+  - IR 599
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '080390ec -> 080396c4: tripped, then the bit cleared and 8000 passes (160 s) without current. 0x13 releases, 0x14 does not until the
+    bit is set again, both run. The trip is kept only in working memory that a start clears (start-up table read).'
+  open: A whole restart was not run.
+- at: 0x14
+  cpu: arm
+  area: grid
+  what: After a loss of the grid, the GridBOSS now waits the reconnect time HR 24 (300 s by default) with good grid before it uses the grid again.
+    The wait applies when the backup side stayed powered during the outage; after a full blackout there is no extra wait.
+  before: The grid was used again as soon as it passed the normal checks. HR 24 could be set but did nothing.
+  who: 'Everyone with a battery backup: the return to grid after an outage takes longer.'
+  registers:
+  - HR 24
+  - IR 578
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: '08025e7e -> 08025ff6 and new 08036160, run with HR 24 = 2, 5 and 7: 200, 500 and 700 passes of 10 ms more on 0x14 with 240 V on the
+    backup side, none with 0 V. 0x13 never waited. IR 578 bit 6 is on during the wait.'
+  open: Some grid codes set another default.
+- at: 0x14
+  cpu: arm
+  area: parallel
+  what: 'The GridBOSS now tells the inverters when it is still holding off the grid or generator, and when the reconnect wait HR 24 is over. An
+    18kPV with DSP 0x23 or later uses this: once the wait is over, it goes on the grid after about 3 s.'
+  before: These two signs were never sent, so the inverter always waited its own full time (HR 23, or HR 24 after a grid fault).
+  who: Owners of an 18kPV with a GridBOSS. With an older DSP both waits follow one another, so the return to grid after an outage takes about
+    twice as long.
+  registers:
+  - HR 24
+  - IR 578
+  notes: silent
+  proof: emulated
+  confidence: medium
+  evidence: '08025fb0 -> 08026204: byte 3 of the status message to the inverters, bits 3 and 4. An outage with HR 24 = 3 was run on all four images:
+    bit 3 is on while the source is held off and bit 4 when the wait is over on 0x14 and 0x16; both stay 0 on 0x11 and 0x13. The use in the DSP
+    was read in 18kPV DSP 0x1E to 0x2B.'
+  open: No run with GridBOSS and inverter together.
+- at: 0x14
+  cpu: arm
+  area: off-grid
+  what: A smart load that runs by time alone now stays on through its whole window while the grid or the generator is connected, whatever the
+    battery level. Without them it still needs the battery above the end value.
+  before: The battery level always counted, so a low battery switched the load off. The mode "time and battery level" (HR 2101 bits 5 to 8) had
+    no effect of its own.
+  who: 'Systems with smart loads on a schedule: choose HR 2101 bits 5 to 8 to keep the old behaviour.'
+  registers:
+  - HR 2101
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 08033d48 -> 08033d60, run in each mode with and without the grid or generator relay closed, inside and outside the window, with the
+    charge from 30 to 85 % and back.
+  open: Run with the battery level as charge in percent; the voltage branch was only read.
+- at: 0x14
+  cpu: arm
+  area: off-grid
+  what: 'New load shedding: when the smart loads together draw more than HR 2104 (default 80.0 kW) for about five minutes, one port is cut, then
+    the next. HR 2103 holds the order of the ports; by default port 4 goes first and port 1 last. Ports return one at a time, each after about
+    five minutes below the limit.'
+  before: Smart loads had no common power limit.
+  who: Systems with several smart-load ports. A port can go on and off again and again, because cutting it brings the total below the limit.
+  registers:
+  - HR 2103
+  - HR 2104
+  - IR 506-509
+  - IR 124
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 'New 080396b4 and 08039130, run at 60 Hz with four ports of 3 kW and a limit of 5 kW: cuts after 18751, 37502 and 56253 passes of
+    20 ms, returns in the opposite order. A cut sets warning W003 and adds one to the trip count of the port. HR 2103 takes only four different
+    ranks, and its third bit per port puts that port behind the unmarked ones.'
+- at: 0x14
+  cpu: arm
+  area: generator
+  what: The remote generator start (HR 225) now also works while the grid is connected and without battery data from the inverter, and it goes
+    before the automatic start.
+  before: The write was refused while the grid relay was closed, and the start did nothing without a lost grid and valid inverter data.
+  who: Owners who test or start the generator by hand or from an app.
+  registers:
+  - HR 225
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: Write routine 0800effc (run with each relay output on in turn; only the grid relay blocked it on 0x13) and generator control 080335d4,
+    run on both with and without grid and inverter data.
+- at: 0x14
+  cpu: arm
+  area: generator
+  what: A remote generator start with a run time (HR 228) of more than 21 minutes now stops after that time.
+  before: The counter was too small for such a time, so the generator never stopped by itself.
+  who: Owners who start the generator remotely with a longer time.
+  registers:
+  - HR 228
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '080335d4 run with HR 228 = 30: 0x14 stops after 30 minutes, 0x13 still ran after 50. With 20 both stop.'
+- at: 0x14
+  cpu: arm
+  area: screen
+  what: The LED of a relay or port now blinks slowly when its current is over the limit but it has not tripped yet, and when the port is next
+    to be cut by load shedding. After such a cut the main LED blinks fast (warning W003).
+  before: The LED showed only the finished trip, with fast blinking.
+  who: 'Everyone who looks at the unit: a slow blink means less than five minutes to act.'
+  notes: partly
+  proof: emulated
+  confidence: high
+  evidence: 0803779c -> 080379ec, outputs recorded on both before and after a trip, and on 0x14 before and after a load-shedding cut.
+- at: 0x14
+  cpu: arm
+  area: protection
+  what: The over-current protection no longer needs more than 10 V on both legs. The load shedding above waits while a smart-load port is over
+    its own current limit.
+  before: With one leg without voltage an over-current was not counted.
+  who: 'Rare: over-current with a dead leg.'
+  registers:
+  - IR 122
+  - IR 123
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: '0803848c -> 080387a8, run with 300 A on the grid and 5 V on one leg: only 0x14 trips. Limits and times are the same.'
+- at: 0x14
+  cpu: arm
+  area: modbus
+  what: HR 321 accepts any value from 50 up.
+  before: Values up to 8000 were accepted, also very small ones.
+  who: Anyone who sets the busbar limit.
+  registers:
+  - HR 321
+  - HR 2099
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0800effc in both, writes of 1 to 20000.
+- at: 0x14
+  cpu: arm
+  area: screen
+  what: New setting HR 2102 bit 1 hides the grid warnings W016, W017 and W018. The checks behind them still work.
+  before: These warnings could not be hidden.
+  who: Installers of systems where these warnings are expected.
+  registers:
+  - HR 2102
+  - IR 125
+  notes: announced
+  proof: emulated
+  confidence: high
+  evidence: 0802bf18 -> 0802c184, 080350c8 -> 08035268, 08035894 -> 08035a68, run with bad signal, voltage and frequency and the bit at 0 and
+    1.
+- at: 0x14
+  cpu: arm
+  area: pv
+  what: With HR 2102 bit 0 set, AC couple is now requested only for the ports that are set to AC couple (HR 20), without looking at the enable
+    bits in HR 229.
+  before: One enabled AC-couple port requested all four ports.
+  who: Systems that use HR 2102 bit 0.
+  registers:
+  - HR 2102
+  - HR 229
+  - IR 583
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 080348ec -> 08034a74, run with four port layouts and the enable bits at 0 and 1.
+- at: 0x14
+  cpu: arm
+  area: pv
+  what: A port that is changed from AC couple to smart load or unused no longer keeps its old AC-couple request.
+  before: The request bits stayed as they were.
+  who: Installers who change the port mode.
+  registers:
+  - HR 20
+  - IR 583
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0803a184 -> 0803a400.
+- at: 0x14
+  cpu: arm
+  area: modbus
+  what: The state registers from IR 555 on moved down by one, and the busbar state is now readable at IR 599. The constant at IR 589 (IR 590 before)
+    went from 5 to 6.
+  before: They were one register higher, and the busbar state was outside the readable range.
+  who: 'Clients that read IR 555-599: check the version first.'
+  registers:
+  - IR 555-599
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 080201bc -> 0802049c, compared register by register; several checked by setting the variable and reading the register.
+- at: 0x14
+  cpu: arm
+  area: other
+  what: 'New registers HR 2105 to 2107 hold a date and time: year and month, day and hour, minute and second. The unit stores its clock there
+    at the first start after all three were empty (0xFFFF), for example after the update or after restore defaults.'
+  before: Not available.
+  who: Service.
+  registers:
+  - HR 2105-2107
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Store in 0801ca24 -> 0801cc00, clear in 08016caa -> 08016d32 and in restore defaults, read in 0801d128 -> 0801d38c.
+  open: What the date is for is not known. Clearing it by Modbus works only in factory mode 2.
+- at: 0x14
+  cpu: arm
+  area: modbus
+  what: HR 4106 and 4107 now give the calibration gains of the channels of IR 10 and 11.
+  before: They gave the gains of two other channels, now at HR 4110 and 4111.
+  who: Service tools.
+  registers:
+  - HR 4106
+  - HR 4107
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 0801d128 -> 0801d38c.
+- at: 0x14
+  cpu: arm
+  area: modbus
+  what: HR 9 reads 0x140E.
+  before: It read 0x1300.
+  who: Clients that show the version.
+  registers:
+  - HR 9
+  notes: silent
+  proof: emulated
+  confidence: high
+  evidence: 0801d128 -> 0801d38c, HR 9 read on both.

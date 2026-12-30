@@ -117,7 +117,7 @@
   |---|---|---|---|---|
   | 0 | W000 | no parallel CAN traffic from the inverter | proven | high |
   | 3 | W003 | from IAAB-14: a smart load is held off by the [total power limit](gridboss-smart-ports.md). Older versions never set it | proven on IAAB-16, read on the others | high |
-  | 6 | W006 | rapid shutdown (RSD) is active on an inverter. IAAB-11 never sets it. On IAAB-16 it stays on until a restart | read, on both ends | high |
+  | 6 | W006 | rapid shutdown (RSD) is active on an inverter. On IAAB-16 it is held for steps of 120 s and then clears | read, on both ends | high |
   | 15 | W015 | generator voltage or frequency out of range | proven | high |
   | 16 (IR 125 bit 0) | W016 | no AC on the grid port | proven | high |
   | 17 (IR 125 bit 1) | W017 | grid voltage out of range | proven | high |
@@ -127,7 +127,7 @@
 - **To tell whether the grid is there, use IR 129 or IR 1,** not IR 126 or IR 128. IR 126 falls back to 1 when neither source is usable, and IR 128 keeps
   running without any source.
 - ⚠️ **W016 needs the grid to go away.** The bit is set when the grid is lost. A unit that starts with no grid doesn't set it.
-- ⚠️ **W015 only shows after a switch from generator to grid.** A generator that is out of range from the start is refused without a
+- ⚠️ **W015 only shows after a switch from generator to grid** (from App 0x13; 0x11 differs). A generator that is out of range from the start is refused without a
   warning. Its limits also differ from the manual's ([docs/31 Q41](../../../31-factory-quirks.md#q41--gridboss-generator-limits-differ-from-the-manual)).
 - **HR 2102 can hide warnings.** Bit 0 hides W000 from IR 124. From IAAB-14 on, bit 1 hides W016, W017 and W018; IAAB-13 ignores it.
 
@@ -180,7 +180,7 @@ HR 9's high byte is the version. We have these four images:
   | 2-3 | frequency of the selected source: 1 for 50 Hz, 2 for 60 Hz | read |
   | 4 | locked to the selected source | inferred |
   | 5, 9 | not decoded | — |
-  | 6 | no usable source, or the generator is still warming up | inferred |
+  | 6 | no usable source, the generator is still warming up, or (from 0x14) the HR 24 wait after an outage | inferred |
   | 7 | firmware update running | inferred |
   | 8 | busbar over its limit, first stage or later | read |
   | 12 | status received from the inverter | read |

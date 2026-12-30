@@ -1533,7 +1533,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q101 — GridBOSS App `0x16`: W006 outlives its cause by up to 120 s
 
-- **What:** IR 124 bit 6 is only checked every 120 s. `0x11` to `0x14` clear it at once.
+- **What:** IR 124 bit 6 is only checked every 120 s. `0x11` to `0x14` clear it at once. The grid and generator relays and the AC-couple ports stay open for that time too.
 - **Expected:** the same as on the versions around it.
 - **Evidence:** emulated, `gb_warn.py w006`, through CAN handler and tasks.
 - **Verdict:** harmless delay, but looks like a stuck warning.
