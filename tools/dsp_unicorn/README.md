@@ -1,0 +1,131 @@
+# A TI C28x core for Unicorn
+
+`unicorn-c28x.patch` adds the inverters' DSP as a new CPU to
+[Unicorn](https://github.com/unicorn-engine/unicorn), so DSP code runs at near-native speed, in the
+same process as the ARM simulator if wanted.  It was written from TI's manuals (SPRU430F, SPRUHS1C).
+There is no vendor code in this folder.  The patch is under the licences of Unicorn and QEMU (GPL-2.0;
+the new files LGPL-2.1-or-later), not this repo's GPL-3.0.
+
+It is a CPU only: no PIE, timers, ADC, PWM, serial or CAN.  Those are hooks for the host to fill in.
+
+## Build and use
+
+    git clone https://github.com/unicorn-engine/unicorn && cd unicorn
+    git checkout 7c5db94191defc1e04a4f66f4eb1220903cba837
+    git apply --whitespace=nowarn .../tools/dsp_unicorn/unicorn-c28x.patch
+    mkdir build && cd build
+    cmake .. -G Ninja -DCMAKE_BUILD_TYPE=Release -DUNICORN_ARCH="c28x;arm" -DUNICORN_BUILD_TESTS=OFF && ninja
+    PYTHONPATH=../bindings/python LIBUNICORN_PATH=$PWD python3 .../tools/dsp_unicorn/example.py
+
+`example.py` shows a peripheral register and an interrupt; `selftest.c` covers more.
+
+## Words and bytes: the rule
+
+**Every address passed to or from a Unicorn call is a byte address: the C28x word address times 2.
+Every value in a C28x register is a word address.**
+
+| Byte address (word x 2) | Word address |
+|---|---|
+| `uc_mem_map/read/write`, `uc_mmio_map` base | `PC`, `RPC`, `SP`, `XAR0`-`XAR7` |
+| `uc_emu_start` begin and until, `uc_ctl_set_exits` | `DP` (word address / 64) |
+| addresses and sizes in every hook; the offset an MMIO callback gets | `VECBASE`, `PIEVECT` |
+
+Words are little endian and a 32-bit value has its low word first.  A 32-bit access ignores bit 0 of
+the word address, as the chip does.  Nothing accesses a single byte of memory: `MOVB` forms read or
+read-modify-write the whole word.
+
+## Interrupts
+
+- Raise a maskable one by setting its bit in `IFR` (bit 0 = INT1 ... bit 13 = INT14, 14 = DLOGINT,
+  15 = RTOSINT).  It works from inside a hook too.
+- It is taken at the start of the next block of code once `IER` has the bit and `ST1.INTM` is 0, also
+  straight after `CLRC INTM`, `IRET`, `POP ST1` or a write to `IER`.  So it can arrive a few
+  instructions late, never in the middle of a block.  For exact placement, stop with `count` or an
+  exit address, set `IFR` and start again.
+- Entry saves the 14 words of SPRU430F 3.4, clears the `IFR` and `IER` bits, sets `INTM` and `DBGM`
+  and loads the vector from `VECBASE + 2 * n`.  `VECBASE` is 0xD00 unless changed.
+- `IRET` restores it.  `TRAP #n` is the same entry without touching `IFR` and `IER`.
+- PIE: the host models it.  Set `PIEVECT` to the address of the vector to fetch along with `IFR`; it
+  is used once, for INT1 to INT12.  0 means the plain CPU vector.
+- `IDLE` returns from `uc_emu_start` with PC after it.  Set `IFR` and start again to wake.
+- Not there: NMI, reset, the illegal-instruction trap (it returns `UC_ERR_INSN_INVALID` instead).
+
+## Peripheral registers
+
+Use `uc_mmio_map` for the peripheral frames; the callbacks get the byte offset and size (2 or 4).  An
+instruction such as `INC @x` or `AND @x,#m` makes one read and one write.  `PC` read inside a hook is
+the instruction that made the access.  `UC_HOOK_MEM_READ/WRITE` works on RAM as well.  Add code or
+memory hooks before the code first runs, or call `uc_ctl_flush_tb` after adding them: blocks already
+translated do not get them.
+
+## What is in it
+
+All integer instructions in the 12000XP, 18kPV and XR60 images we listed, and the FPU and TMU ones:
+moves, conversions, compares, `MPYF32`/`ADDF32`/`SUBF32` with registers, an immediate or a parallel
+load, `ABSF32`, `NEGF32`, `SETFLG`, `MOVST0`, `DIVF32` and `SQRTF32`.
+
+**Anything else stops with `UC_ERR_INSN_INVALID`; nothing is guessed.**  Not there because no image
+uses it: the other TMU functions (sine, cosine, arctangent), `MACF32`, `RPTB`, `SAVE`/`RESTORE`,
+64-bit floats, VCU, and the C2xLP addressing modes (the 18kPV and XR60 listings have 24 `INC`/`CMPL`
+of that kind in a row of consecutive codes, which looks like data).  To add one: a line in `insn.decode`, regenerate
+`decode-insn.inc.c` with QEMU's `scripts/decodetree.py --insnwidth 16 --decode decode_insn`, and a
+`trans_` function in `translate.c`.
+
+## How far to trust it
+
+| Check | Result |
+|---|---|
+| Single instructions, 12000XP, 18kPV and XR60 images, random states, against Ghidra (`cases.py insns`) | 145,849 agree, 621 differ |
+| Whole 12000XP functions, random inputs, against Ghidra (`funcs`) | 2,470 agree, 8 differ |
+| The big 12000XP interrupt handler, against Ghidra (`isr`) | 53 of 53 finished runs agree |
+| FPU and TMU against exact arithmetic (`fpu_check.py`) | all 58,756 documented results agree |
+| Interrupts, `TRAP`, `IDLE`, peripheral hooks (`selftest.c`) | pass |
+
+The differences, looked at by group, not one by one:
+
+- FPU: Ghidra has no underflow/overflow flags, no truncating mode and no denormal handling, and
+  converts unsigned numbers as signed.  The exact model sides with the core.
+- `MAXL`/`MINL` carry, `MOV @AH,AL,COND` and `MOV32 @ACC,RaH` flags, `MOVP T,@AL`, `TRAP`: the manual
+  sides with the core.
+- 32-bit accesses to an odd address (`CMPL`, and it fits the 8 functions): Ghidra does not align.
+- One `PREAD` case: the reference repeated the instruction, probably a repeat count left over.
+
+Runs where the reference did not finish or random inputs led to wild pointers are not counted: 1,254
+of 3,732 function runs and 7 of 60 handler runs.
+
+The reference is Ghidra with the public C28x module, **patched** with `../ghidra/c28x-module-fixes.patch` and
+then `ghidra-c28x.patch`: several of
+its instructions disagreed with the manual.  So for those, and for `PUSH`/`POP`/`IRET`, this is two
+readings of the manual by the same author, not independent evidence.  Nothing here has been compared
+with a real chip.  Worth trying on one:
+
+- `ADD loc16,#16` clears V when there is no overflow (the manual's text; most others leave it set).
+- Infinity minus infinity and 0 x infinity: the manual is silent.  The core gives +infinity and LVF.
+- How integer to float conversions round: to nearest here.
+- `F32TOI32`, `F32TOUI32` and `F32TOI16` out of range: saturate here; only `F32TOUI16` documents it.
+
+Not modelled: cycle counts, wait states, and the pipeline.  An FPU result is visible to the next
+instruction, so code that wrongly omits a delay slot works here and fails on the chip.  The 6000XP
+image has not been tried.
+
+## Speed
+
+On the 4-core cloud machine this was written on, one core: 50 million instructions a second in the
+interrupt handler (1,775 instructions, 35 us a run, against about 16 ms in the Ghidra emulator), 500
+million in a two-instruction loop.  Starting and stopping costs 4 us and resetting 64K words of RAM
+another 4 us.  A C hook on every instruction costs 2.5 times, on every memory access 7 times.
+
+## Running the checks
+
+    gcc -O2 -I$U/include c28run.c -o c28run $U/build/libunicorn.a -lpthread -lm
+    python3 cases.py insns IMAGE.bin LISTING i.cas          # also funcs, isr
+    # run GhidraRef.java on i.cas in a Ghidra project of the image -> i.ref
+    ./c28run i.cas i.new i.ref && python3 cases.py diff i.cas i.ref i.new LISTING
+    python3 fpu_check.py ./c28run /tmp                      # needs no image
+    gcc -O1 -I$U/include selftest.c -o selftest $U/build/libunicorn.a -lpthread -lm && ./selftest
+
+The images are proprietary and not in this repo (see `AGENTS.md`); `selftest.c`, `example.py` and
+`fpu_check.py` need none.  Case, reference and output files contain image data: keep them out too.
+
+`cases.py` takes a flat image that starts at word 0x80000; the RAM code copy in `funcs` and `isr` is
+the 12000XP's.

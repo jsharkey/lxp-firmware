@@ -1,0 +1,152 @@
+--- a/data/languages/tms320c28x_flow.sinc
++++ b/data/languages/tms320c28x_flow.sinc
+@@ -237,9 +237,4 @@
+ }
+ 
+ # IRET                0111 0110 0000 0010   (interrupt return)
+-:IRET   is rpt_phase=1 & op16=0x7602 {
+-    SP = SP - 2;
+-    local addr:4 = SP;
+-    local t:4 = *[ram]:4 addr;
+-    return [t];
+-}
++# IRET is in tms320c28x_more.sinc, it needs unpackst0 and unpackst1
+--- a/data/languages/tms320c28x_mac.sinc
++++ b/data/languages/tms320c28x_mac.sinc
+@@ -30,7 +30,7 @@
+ # MPYS P,T,loc16    0001 0011 LLLL LLLL   -- ACC -= P<<PM (PM=0 modeled); then P = T*loc16
+ # SPRU430F: N,Z,C(inverted borrow),V from the ACC -= P step.
+ :MPYS Preg, Treg, loc16  is rpt_phase=1 & op_hi8=0x13 & Preg & Treg & loc16  {
+-    local b:4 = P;
++    local b:4; pshift(b);
+     $(C) = !(ACC < b);
+     local ovf:1 = sborrow(ACC, b);
+     $(V) = $(V) | ovf;
+@@ -59,7 +59,7 @@
+ # SPRU430F: N/Z/C/V + OVC on the ACC += P step. Add-form sibling of MPYS above;
+ # encoding dis2000-confirmed in tests/mac_ext56.bin.
+ :MPYA Preg, Treg, loc16  is rpt_phase=1 & op_hi8=0x17 & Preg & Treg & loc16  {
+-    local b:4 = P;
++    local b:4; pshift(b);
+     $(C) = carry(ACC, b);
+     local ovf:1 = scarry(ACC, b);
+     $(V) = $(V) | ovf;
+@@ -77,7 +77,7 @@
+ # The T load is a documented side effect (unlike the plain MPY P,#16bit form).
+ # SPRU430F: N/Z/C/V + OVC on the ACC += P step; encoding dis2000-confirmed.
+ :MPYA Preg, loc16, "#"imm16  is rpt_phase=1 & op_hi8=0x15 & Preg & loc16 ; imm16  {
+-    local b:4 = P;
++    local b:4; pshift(b);
+     $(C) = carry(ACC, b);
+     local ovf:1 = scarry(ACC, b);
+     $(V) = $(V) | ovf;
+@@ -108,7 +108,7 @@
+ # loc!=0xAC: that one encoding is SUBL ACC,P << PM (see the P<<PM block at the end).
+ # SPRU430F: N/Z/C/V + OVC on the ACC -= P step.
+ :MOVS Treg, loc16  is rpt_phase=1 & op_hi8=0x11 & loc_full8!=0xAC & Treg & loc16  {
+-    local b:4 = P;
++    local b:4; pshift(b);
+     $(C) = !(ACC < b);
+     local ovf:1 = sborrow(ACC, b);
+     $(V) = $(V) | ovf;
+@@ -168,7 +168,7 @@
+ # loc!=0xAC: that one encoding is ADDL ACC,P << PM (see the P<<PM block below).
+ # SPRU430F: N/Z/C/V + OVC on the ACC += P step.
+ :MOVA Treg, loc16  is rpt_phase=1 & op_hi8=0x10 & loc_full8!=0xAC & Treg & loc16  {
+-    local b:4 = P;
++    local b:4; pshift(b);
+     $(C) = carry(ACC, b);
+     local ovf:1 = scarry(ACC, b);
+     $(V) = $(V) | ovf;
+--- a/data/languages/tms320c28x_more.sinc
++++ b/data/languages/tms320c28x_more.sinc
+@@ -139,6 +139,13 @@
+ # --- 16-bit / 32-bit moves ---------------------------------------------------
+ # MOVDL XT,loc32    1010 0110 LLLL LLLL  -- store XT to loc32, then load XT from it
+ :MOVDL "XT", loc32  is rpt_phase=1 & op_hi8=0xA6 & loc32  { loc32 = XT; XT = loc32; }
++:MOVDL "XT", "@"loc_off6  is rpt_phase=1 & op_hi8=0xA6 & ctx_AMODE=0 & loc_b76=0b00 & loc_off6 {
++    local a:4 = (zext(DP) << 6) | zext(loc_off6:4);
++    local old:4 = XT;
++    XT = *[ram]:4 a;
++    a = a + 2;
++    *[ram]:4 a = old;
++}
+ # MOVAD T,loc16     1010 0111 LLLL LLLL  -- T=loc16; ACC+=P (like MOVA, addr variant)
+ # SPRU430F: N/Z/C/V + OVC on the ACC += P step. Also does [loc16+1]=T as a side effect
+ # (data-move variant of MOVA); we model the register write, not the memory move.
+@@ -178,6 +185,7 @@
+ # with a 16-bit zero-extended store, which is fine for decompilation.)
+ # NB: the AR0/AR1-indexed byte forms are BYTE-ADDRESSED (see below) and are excluded here.
+ :MOVB loc16, AX^".LSB"  is rpt_phase=1 & op_hi7=0x1E & AX & loc_mode5!=0b10010 & loc_mode5!=0b10011 & loc16  { loc16 = (loc16 & 0xFF00) | (AX & 0xFF); }
++:MOVB "@AH", AX^".LSB"  is rpt_phase=1 & op_hi7=0x1E & AX & ctx_AMODE=0 & loc_full8=0xA8  { AH = (AH & 0xFF00) | (AX & 0xFF); setNZ16(AH); }
+ # Byte-addressed store counterparts of the MOVB AX.LSB,*+XARn[ARm] loads above: effective byte
+ # addr = (XARn<<1)+ARm, byte lane = ARm&1. A whole-word store would clobber the adjacent packed
+ # byte, so read-modify-write only the target lane (fatal otherwise for a byte-packed array such
+@@ -595,12 +603,9 @@
+ macro unpackst1(in) {
+     ARP      = in[13,3];
+     XF       = in[12,1];
+-    M0M1MAP  = in[11,1];
+     OBJMODE  = in[9,1];
+     AMODE    = in[8,1];
+-    IDLESTAT = in[7,1];
+     EALLOW   = in[6,1];
+-    LOOP     = in[5,1];
+     SPA      = in[4,1];
+     VMAP     = in[3,1];
+     PAGE0    = in[2,1];
+@@ -608,14 +613,30 @@
+     INTM     = in[0,1];
+ }
+ 
++:IRET   is rpt_phase=1 & op16=0x7602 {
++    local a:4 = (SP - 14) & 0xfffffffe;
++    local t:2 = *[ram]:2 a; unpackst0(t);
++    a = a + 1; T = *[ram]:2 a;
++    a = a + 1; ACC = *[ram]:4 a;
++    a = a + 2; P = *[ram]:4 a;
++    a = a + 2; AR0 = *[ram]:2 a;
++    a = a + 1; AR1 = *[ram]:2 a;
++    a = a + 1; t = *[ram]:2 a; unpackst1(t);
++    a = a + 1; DP = *[ram]:2 a;
++    a = a + 1; IER = *[ram]:2 a;
++    a = a + 2; local r:4 = *[ram]:4 a; r = r & 0x3fffff;
++    SP = SP - 15;
++    return [r];
++}
++
+ :POP "IFR"       is rpt_phase=1 & op16=0x0002 { pop16(IFR); }
+-:POP "AR1H:AR0H" is rpt_phase=1 & op16=0x0003 { SP = SP - 2; }               # decode-only (pair pop)
++:POP "AR1H:AR0H" is rpt_phase=1 & op16=0x0003 { SP = SP - 2; local a:4 = SP; AR0H = *[ram]:2 a; a = a + 1; AR1H = *[ram]:2 a; }
+ :POP "RPC"       is rpt_phase=1 & op16=0x0007 { SP = SP - 2; local a:4 = SP; RPC = *[ram]:4 a; }
+ :PUSH "RPC"      is rpt_phase=1 & op16=0x0004 { local a:4 = SP; *[ram]:4 a = RPC; SP = SP + 2; }
+ # PUSH/POP P (32-bit product reg). 0x761d / 0x7611. dis2000-confirmed (PCS411 0x9167c).
+ :PUSH "P"        is rpt_phase=1 & op16=0x761D { local a:4 = SP; *[ram]:4 a = P; SP = SP + 2; }
+ :POP "P"         is rpt_phase=1 & op16=0x7611 { SP = SP - 2; local a:4 = SP; P = *[ram]:4 a; }
+-:PUSH "AR1H:AR0H" is rpt_phase=1 & op16=0x0005 { SP = SP + 2; }              # decode-only (pair push)
++:PUSH "AR1H:AR0H" is rpt_phase=1 & op16=0x0005 { local a:4 = SP; *[ram]:2 a = AR0H; a = a + 1; *[ram]:2 a = AR1H; SP = SP + 2; }
+ # POP DP reloads DP from an unknown stack value; invalidate ctx_DP at inst_next so
+ # resolved @6bit dispatch falls back to the runtime expression. (MOVW/MOVZ DP,#imm
+ # are the only writers we can snapshot at disassembly time.)
+--- a/data/languages/tms320c28x_mov.sinc
++++ b/data/languages/tms320c28x_mov.sinc
+@@ -36,6 +36,9 @@
+     loc16 = imm16:2;
+ }
+ 
++:MOV "@AL", "#"imm16  is rpt_phase=1 & op_hi8=0x28 & ctx_AMODE=0 & loc_full8=0xA9 ; imm16  { AL = imm16:2; setNZ16(AL); }
++:MOV "@AH", "#"imm16  is rpt_phase=1 & op_hi8=0x28 & ctx_AMODE=0 & loc_full8=0xA8 ; imm16  { AH = imm16:2; setNZ16(AH); }
++
+ # MOV loc16, #0     0010 1011 LLLL LLLL   -- clear 16-bit location
+ :MOV loc16, "#0"   is rpt_phase=1 & op_hi8=0x2B & loc16  {
+     loc16 = 0:2;
+@@ -141,8 +144,7 @@
+     setNZ32(ACC);
+ }
+ :MOVL "@ACC", Preg  is rpt_phase=1 & pm_shift=1 & op_hi8=0xA9 & ctx_AMODE=0 & loc_full8=0b10101001 & Preg  {
+-    local v:4; pshift(v);
+-    ACC = v;
++    ACC = P;
+     setNZ32(ACC);
+ }
+ :MOVL loc32, Preg   is rpt_phase=1 & op_hi8=0xA9 & loc32 & Preg  {
