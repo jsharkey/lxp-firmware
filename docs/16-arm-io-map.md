@@ -88,8 +88,8 @@ pin-init functions (main / comms / CAN groups).
 |---|---|---|---|---|
 | PA8, PA11, PC8, PC9 | IN-PU | `sub_08016af0` (debounced) | **front-panel keys** (UP/DOWN/ENTER/ESC) | high |
 | PA1, PB0, PE12 | IN-FLOAT | `sub_08012848` | digital detect / config straps | med |
-| PC13 | IN-FLOAT | `sub_0801ae14` | detect input, 10 calls debounce → `0x2000d890` bit 18; the buzzer sounds when it changes (static). Meaning open | med |
-| PD8 | IN-FLOAT | `sub_0801ac2c` | **rapid shutdown**, active low, 10 calls debounce → warning bit 6. Ignored with the RSD-disable setting (emulated ¹) | high |
+| PC13 | IN-FLOAT | `sub_0801ae14` | **output switch** ([docs/85](85-12000xp-grid-switchover.md)), 10 calls debounce → `0x2000d890` bit 18; the buzzer sounds when it changes (static) | med |
+| PD8 | IN-FLOAT | `sub_0801ac2c` | **rapid-shutdown (RSD) button** ([docs/85](85-12000xp-grid-switchover.md#rapid-shutdown-rsd)), active low, 10 calls debounce → warning bit 6. Ignored with the RSD-disable setting (emulated ¹) | high |
 | PB14 | IN (shared) | `sub_0802e49a` | sampled once at start → `0x2000d890` bit 4, a board or display kind (static) | low |
 | PC0, PC1, PE10, PE15 | IN | `sub_08018474` | **fan rotation signals** of fans 1, 2, 4 and 5. From 10 % speed on, 200 readings that hardly change mean blocked: warning bit 9. Skipped with HR 1 bit 15 (emulated ¹; the skip is static). Corrects "no reader hit" | high |
 | PB5, PE8 | IN | — (no reader hit) | inputs / straps / unused | low |
@@ -197,6 +197,6 @@ configured for (a battery-side setting, see `docs/20`).
   (Supersedes an earlier `0x2000d0e4+0xa0` note, which was a phantom address.)
   `0x2000da6c` = AutoTest/manual relay-override. Remaining: fix each relay's
   silkscreen identity (grid vs EPS vs gen vs dry).
-- Pin the dry contact (method above), PC13, and what PD10 is wired to.
+- Pin the dry contact (method above) and what PD10 is wired to.
 - Map the EXTI inputs (external-interrupt lines) — the scan shows EXTI/AFIO use
   but this pass covered polled IO, not the interrupt pin config.

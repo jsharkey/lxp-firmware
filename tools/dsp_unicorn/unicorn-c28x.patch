@@ -1748,7 +1748,7 @@ new file mode 100644
 index 0000000..5508593
 --- /dev/null
 +++ b/qemu/target/c28x/cpu.c
-@@ -0,0 +1,124 @@
+@@ -0,0 +1,133 @@
 +/*
 + * TI TMS320C28x CPU
 + *
@@ -1818,9 +1818,18 @@ index 0000000..5508593
 +static bool c28x_tlb_fill(CPUState *cs, vaddr addr, int size, MMUAccessType rw,
 +                          int mmu_idx, bool probe, uintptr_t retaddr)
 +{
++    int prot = PAGE_READ | PAGE_WRITE | PAGE_EXEC;
++
 +    addr &= TARGET_PAGE_MASK;
-+    tlb_set_page(cs, addr, addr, PAGE_READ | PAGE_WRITE | PAGE_EXEC, mmu_idx,
-+                 TARGET_PAGE_SIZE);
++    if (rw != MMU_INST_FETCH) {
++        /* Every store to a page marked executable takes the slow path. */
++        MemoryRegion *mr = cs->uc->memory_mapping(cs->uc, addr);
++
++        if (mr && !(mr->perms & UC_PROT_EXEC)) {
++            prot &= ~PAGE_EXEC;
++        }
++    }
++    tlb_set_page(cs, addr, addr, prot, mmu_idx, TARGET_PAGE_SIZE);
 +    return true;
 +}
 +
