@@ -46,7 +46,7 @@ public class EmuServer extends GhidraScript {
     @Override protected void processWrite(AddressSpace s, long off, int size, byte[] v) {
       if (!watch || s != sp) return;
       watch = false;           // written already: only its address matters, the old value comes from "now"
-      for (long w = off / 2; w <= (off + size - 1) / 2; w++) if (!stack(w)) old.putIfAbsent(w, now.getOrDefault(w, 0));
+      for (long w = off / 2; w <= (off + size - 1) / 2; w++) if (!stack(w)) old.putIfAbsent(w, w < RAM ? now.getOrDefault(w, 0) : image(w));
       watch = true;
     }
   }
@@ -54,6 +54,10 @@ public class EmuServer extends GhidraScript {
   void put(long w, int v) { emu.writeMemory(at(w), new byte[] {(byte) v, (byte) (v >> 8)}); }
   int get(long w) { byte[] b = emu.readMemory(at(w), 2); return (b[0] & 255) | (b[1] & 255) << 8; }
 
+  /** What the image has at W, for writes through a bad pointer. */
+  int image(long w) { try { return currentProgram.getMemory().getShort(at(w)) & 0xffff; } catch (Exception e) { return 0; } }
+
+  long span = 0x400;       // how much of the function counts for the path
   boolean blank;
   String trial(long fn, long max, String[] a) throws Exception {
     if (!blank) { emu.writeMemory(at(0), new byte[(int) RAM * 2]); blank = true; }
@@ -73,7 +77,7 @@ public class EmuServer extends GhidraScript {
         if (pairs.add(prev << 24 | pc)) fresh.append(String.format("%x>%x ", prev, pc));
         if (pc == STOP) break;
         prev = pc;
-        if (pc >= fn && pc < fn + 0x400) path = path * 1000003 + pc - fn;
+        if (pc >= fn && pc < fn + span) path = path * 1000003 + pc - fn;
         Long to = redir.get(pc);
         if (to != null && pc != fn) { emu.writeRegister("PC", to); continue; }
         if (!emu.step(monitor)) { err = String.format("! step failed at %x: %s", pc, emu.getLastError()); break; }
@@ -142,6 +146,7 @@ public class EmuServer extends GhidraScript {
       case "taps": { String r = log.length() == 0 ? "none" : log.toString(); log.setLength(0); return r; }
       case "redir": redir.put(x, Long.parseLong(a[2], 16)); return "ok";
       case "unredir": redir.clear(); return "ok";
+      case "span": span = x; return "ok";
       case "trial": return trial(x, Long.parseLong(a[2], 16), a);
       case "hook": hooks.put(x, 0); return "ok";
       case "hooks": return hooks + " " + others;
