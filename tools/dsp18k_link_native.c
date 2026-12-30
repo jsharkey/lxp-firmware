@@ -455,14 +455,19 @@ static double leg_load(dsp_t *s) { return s->load / 2 / (120 * 120) + 1e-4; }   
 static const double SENSE = 200e-6;                          /* s, the filter of the grid measurement. A guess: the relay test needs more than 0.1 ms */
 enum { GFCI_TEST = 127 };                                   /* ADC counts: the middle of what the self-test accepts */
 
-/* The battery's side, once per step of output(). A transformer stage (PWM 7 to 9, fixed timing) makes a lower bus of 6 times the battery voltage. From
+/* Three values as a real FAAB-1B1C reported them over a day and a half: the lower bus is 6.05 times the battery without current, 0.064 V less for each A
+ * out of the battery (here per A of `stage`), and the inverter gives 0.96 to 0.98 of what the battery does. */
+static const double RATIO = 6.05, SAG = 0.064 * 6.05, LOSS = 0.985;                     /* LOSS: in each of the two stages */
+static double lower_bus(dsp_t *s) { return s->bus2 ? s->bus2 : RATIO * s->battery - SAG * s->stage; }
+
+/* The battery's side, once per step of output(). A transformer stage (PWM 7 to 9, fixed timing) makes a lower bus from the battery. From
  * there an inductor goes to the DC bus, with two switches on PWM 6: A lifts the lower bus to the bus, to discharge; B brings the bus down to it, to
  * charge. `stage` is the inductor's current, positive out of the battery. Averages over a period. Returns the current into the bus. */
 static double stage(dsp_t *s, double dt)
 {
-    static const double HENRY = 1e-3, OHM = 0.05, PULSE = PERIOD / CLOCK / 2e-3;      /* guesses */
+    static const double HENRY = 1e-3, OHM = SAG, PULSE = PERIOD / CLOCK / 2e-3;      /* guesses */
     uint16_t *p = s->mem + 0x4500;
-    double low = 6 * s->battery, up, down, least;
+    double low = RATIO * s->battery, up, down, least;
 
     if (!s->mem[0x4600 + CMPA] || p[TZFLG] & OST) return s->stage = 0;
     up = (p[AQCSFRC] & 3) == 1 ? 0 : p[CMPA] / 1500.0;
@@ -487,7 +492,7 @@ static double stage(dsp_t *s, double dt)
 static void output(dsp_t *s)
 {
     enum { STEPS = 5 };
-    static const double HENRY = 0.5e-3, FARAD = 20e-6, OHM = 0.05, BUS = 3e-3, LOSS = 0.97;    /* LOSS: in each of the two stages */
+    static const double HENRY = 0.5e-3, FARAD = 20e-6, OHM = 0.05, BUS = 3e-3;
     double dt = (double)PERIOD / 2 / CLOCK / STEPS, wave = sqrt(2) * sin(2 * M_PI * s->angle);
     double *v[2] = {&s->out1, &s->out2}, *own[2] = {&s->own1, &s->own2}, *a[2] = {&s->amps1, &s->amps2}, siemens = leg_load(s), power = 0;
 
@@ -507,7 +512,7 @@ static void output(dsp_t *s)
     power *= power > 0 ? 1 / LOSS : LOSS;
     for (int n = 0; n < STEPS; n++) s->bus += (stage(s, dt) - (s->bus > 1 ? power / s->bus : 0) - 1e-5 * s->bus) / BUS * dt;
     if (s->bus < 0) s->bus = 0;
-    power = 6 * s->battery * s->stage * (s->stage > 0 ? 1 / LOSS : LOSS);
+    power = RATIO * s->battery * s->stage * (s->stage > 0 ? 1 / LOSS : LOSS);
     s->watts += (power - s->watts) * PERIOD / 2 / CLOCK / 0.05;
 }
 
@@ -521,7 +526,7 @@ static void adc(dsp_t *s)
     in[B + 3] = in[D + 3] = in[A + 5] = 0;                                              /* PV currents; DSP 2B insists on 0 at its start */
     s->sensed += (grid - s->sensed) * PERIOD / 2 / CLOCK / SENSE;
     in[A + 3] += 4.545 * hypot(1, 2 * M_PI * s->hz * SENSE) * s->sensed;                 /* the scale includes what the filter takes */
-    in[A] += BATTERY_AMP * 6 * s->stage * (s->stage > 0 ? 1 / 0.97 : 0.97);
+    in[A] += BATTERY_AMP * RATIO * s->stage * (s->stage > 0 ? 1 / LOSS : LOSS);
     in[D + 4] += 4.555 * (s->out1 - s->out2);
     noise = s->cycles / PERIOD / 8 & 1 ? 1 : -1;                                        /* the CLA's gain of a leg stays 0 until its current isn't (0x82a4) */
     in[A + 4] += AMP * s->amps1 + noise;
@@ -534,7 +539,7 @@ static void adc(dsp_t *s)
     if (way == 0 || way == 2) in[B] = s->bus / 2 / 0.08325;                             /* the two halves */
     if (way == 1 || way == 3) in[B] += 4.555 * (way == 3 ? grid / 2 + s->lean * wave : s->lean * wave - grid / 2);     /* L1, L2 */
     if (way == 1) in[D + 5] = s->battery / 0.01592;
-    if (way == 3) in[B + 1] = (s->bus2 ? s->bus2 : 6 * s->battery) / 0.133;                    /* the battery's side of the transformer */
+    if (way == 3) in[B + 1] = lower_bus(s) / 0.133;                    /* the battery's side of the transformer */
     if (!relays(s)) {                                                                   /* the voltage across them; 0 once both are closed */
         if (way == 0) in[A + 1] += 4.555 * (s->grid / 2 * wave + s->lean * wave - s->own1);
         if (way == 2) in[A + 1] += 4.555 * (s->lean * wave - s->grid / 2 * wave - s->own2);

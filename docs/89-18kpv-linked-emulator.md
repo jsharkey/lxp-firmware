@@ -24,13 +24,13 @@ make test-18kpv-link                    # what is particular to the 18kPV
 | Grid back, HR 23 = 5 s | relay closed after 5.9 s, IR 0 says on grid 3.6 s later |
 | Rapid shutdown, pin PD3 high | everything stops after 8 s, on grid and off, and both batteries get the order.  Released, it restarts by itself |
 | Discharge to the grid ordered | in the runs so far 20-26 s until power flows, 12-14 of it the wait of HR 23 and the residual current test, 8.5 the relay test.  Then about 140 W more each second, up to HR 82 |
-| HR 82 = 2 kW, no load | the battery gives 2.0 kW, 1.9 kW of it leaves the inverter |
-| Charging, HR 66 = 2 kW | IR 17 = 2006 W from the grid, 1.87 kW into the battery, on top of the house load |
+| HR 82 = 2 kW, no load | the battery gives 2.0 kW, 97 % of it leaves the inverter |
+| Charging, HR 66 = 2 kW | IR 17 = 2006 W from the grid, 1.94 kW into the battery, on top of the house load |
 | AC charge and forced discharge off, 500 / 2000 W load | the battery covers it: 0 W in and out at the grid line, after about 5 / 15 s of rising |
 | Export limit HR 103 = 2 kW, 1000 W load | IR 26 = 1981 W, steady |
-| Off grid, 1000 / 3000 / 6000 W load | IR 24 = 997 / 3012 / 6036 W, IR 11 (from the battery) = 1070 / 3209 / 6454 W |
+| Off grid, 1000 / 3000 / 6000 W load | IR 24 = 997 / 3012 / 6036 W, IR 11 (from the battery) = 1048 / 3134 / 6291 W |
 
-The efficiency in all of these is our assumption (97 % in each of two stages), so they show that the registers mean what we think, not how efficient the unit is.
+The efficiency is put into the model, from what the real unit reports ([below](#next-to-a-real-unit)), so these rows show that the registers mean what we think.
 The 8 s of rapid shutdown are 400 passes of an ARM routine (`0x800d37c`).  The pace of that routine comes from the emulator's timing; the 12000XP needs 0.2 s.
 
 ## Worth knowing
@@ -70,12 +70,29 @@ The 8 s of rapid shutdown are 400 passes of an ARM routine (`0x800d37c`).  The p
 | Batteries | the same live EG4 firmware as on the 12000XP bench |
 | Grid line | clamps on L1 and L2, ADC A2 and B2 in the third set of inputs, 15.9 counts per A with the ratio in HR 110 bits 5-6 = 0.  App `2A` starts with 1 there and reads 2.9 times as much |
 | Grid measurement | goes through a filter of 0.2 ms, **a guess**: the voltage that the relay test looks for comes from that delay, and 0.06 and 0.1 ms were too little |
-| DC bus and battery stage | a capacitor, and an inductor between it and the lower bus (6 times the battery voltage), driven by PWM 6: compare A discharges, B charges.  **Part values are guesses**: with half and with double the capacitor, and 0.6 and 2 mH, the same targets are reached, except that one of the two let a 2 kW discharge sag to 1.9 kW |
+| DC bus and battery stage | a capacitor, and an inductor between it and the lower bus (6.05 times the battery, less with current: from a real unit), driven by PWM 6: compare A discharges, B charges.  **Part values are guesses**: with half and with double the capacitor, and 0.6 and 2 mH, the same targets are reached, except that 1.5 mF with 2 mH let a 2 kW discharge sag to 1.9 kW |
 | Missing | PV power, generator, units in parallel.  The battery voltage doesn't move with the current |
+
+## Next to a real unit
+
+The Monitor Center history of a unit with this same App and DSP: 523 samples, one every 4 minutes, over a day and a half.
+
+| | real | here |
+|---|---|---|
+| Bus (IR 38), standby | 399.4-400.3 V | 400 V |
+| Bus, the battery giving 0.7-7.6 kW | 394.5-395.9 V in nearly every sample | 394.7 V |
+| Lower bus (IR 39) / battery, standby | 6.05-6.06 | 6.05, *put in* |
+| Lower bus / battery, giving 7.6 kW | 5.85 | 5.87, *0.064 V per A put in* |
+| Inverter output / battery power, no PV | 0.96-0.98 | 0.97, *put in* |
+
+- The bus voltages aren't fitted: the DSP itself lets the bus go about 5 V below its 400 V when the battery feeds it.
+- **IR 11 reads about 4 % less than the battery's own current and voltage say** on the real unit (median of 48 samples).
+- That unit never charged from the grid, was never off grid and had no fault, so charging and outages can't be compared.  It has PV most of the time, which the model lacks.
+- One evening it went from discharging to standby at 78 % charge and stayed there all night, with the house load, 0.4 kW in the middle and up to 5.6 kW, taken from the grid.  Its settings aren't in the history, so a schedule may be the reason.
 
 ## Open
 
-- Compare with the Monitor Center history, and with a bus trace when there is one.
+- Compare with a Modbus bus trace when there is one, and with a history that has grid charging or an outage in it.
 - Other versions run, and which pairs fit is in [docs/87](87-test-benches.md#another-inverter-firmware).  Beyond getting on grid and the regressions there, only this pair is tested.
 - DSP `2B` wants the three PV current inputs at 0 when it starts.  Which PV input is which is concluded from their order.
 - **A forced discharge that reached its stop doesn't start again** in the model, though the stop was moved back below the battery's level: not in 160 s, by voltage or by charge level, with `1B`/`1C`; by

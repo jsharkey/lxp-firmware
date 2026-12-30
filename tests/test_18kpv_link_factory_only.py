@@ -81,9 +81,26 @@ def test_self_use_covers_the_house(k):
         assert k.until(lambda: k.dsp.watts > load * 0.95, 60000, 100) is not None, (load, k.dsp.watts)
         k.run(6000)
         export, taken = k.read(4, 26, 2)
-        assert export < 60 and taken < 60 and near(k.dsp.watts, load / 0.94, 6), (load, export, taken, k.dsp.watts)
+        assert export < 60 and taken < 60 and near(k.dsp.watts, load / 0.97, 6), (load, export, taken, k.dsp.watts)
         got[load] = round(k.dsp.watts)
     return got
+
+
+@on_grid
+def test_buses_as_on_a_real_unit(k):
+    """The two DC buses (IR 38 and 39) as a real FAAB-1B1C reports them: 399.8 V and 6.05 times the battery in standby, 394.6 to 395.1 V while the battery
+    gives 0.7 to 3.5 kW. The bus isn't fitted to that, it is what the DSP does. The lower bus is, so it only shows that the model does what it should."""
+    assert k.write(21, k.read(3, 21)[0] & ~0x8480)
+    k.dsp.load = 20
+    k.run(30000)
+    bus, lower = k.read(4, 38, 2)
+    assert k.read(4, 0)[0] == 0 and 3985 < bus < 4010 and near(lower, 60.5 * k.dsp.battery, 1), (k.read(4, 0), bus, lower)
+    k.dsp.load = 3000
+    assert k.until(lambda: k.dsp.watts > 2950, 60000, 100) is not None, k.dsp.watts
+    k.run(6000)
+    loaded, sagged = k.read(4, 38, 2)
+    assert 3930 < loaded < 3965 and near(sagged, 59.8 * k.dsp.battery, 1), (loaded, sagged)
+    return bus, lower, loaded, sagged
 
 
 def feed_in(k, **more):
@@ -111,7 +128,7 @@ def test_discharges_to_the_grid(k):
     k.run(14000)
     (charge, discharge), (out, _) = k.read(4, 10, 2), k.read(4, 16, 2)
     assert k.read(4, 0)[0] == 0x10 and charge == 0 and near(discharge, d.watts, 3), (k.read(4, 0), charge, discharge, d.watts)
-    assert near(discharge, 2000, 4) and near(out, discharge * 0.94, 4), (discharge, out)     # HR 82 is what the battery gives
+    assert near(discharge, 2000, 4) and near(out, discharge * 0.97, 4), (discharge, out)     # HR 82 is what the battery gives
     assert faults(k) == (0, 0), faults(k)
     return discharge
 
@@ -125,7 +142,7 @@ def test_export_limit(k):
     k.run(18000)
     out, taken = k.read(4, 26, 2)
     last, battery = k.dsp.watts, k.read(4, 11)[0]
-    assert near(out, 2000, 4) and taken == 0 and near(last * 0.94, 3000, 4) and near(battery, last, 5), (out, taken, battery, last)
+    assert near(out, 2000, 4) and taken == 0 and near(last * 0.97, 3000, 4) and near(battery, last, 5), (out, taken, battery, last)
     k.run(3000)
     assert near(k.dsp.watts, last, 2), (last, k.dsp.watts)
     return out
