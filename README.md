@@ -128,6 +128,8 @@ work in two phases:
    What changed in each factory version, also where the vendor's notes don't say so, and what happens when versions are skipped or mixed, is in
    [`docs/changelog/`](docs/changelog/README.md). How the versions descend from each other, and how that log was made, is in
    [`docs/82-firmware-lineage-and-changelog-plan.md`](docs/82-firmware-lineage-and-changelog-plan.md).
+   The worst bugs that came in with updates, and what the log says about the vendor's releases and testing, are in
+   [`docs/84-firmware-release-quality.md`](docs/84-firmware-release-quality.md).
    What changed in the 18kPV's fan logic at App 26, and why that didn't change IR 67, is in
    [`docs/83-18kpv-fan-logic.md`](docs/83-18kpv-fan-logic.md).
 
