@@ -1,0 +1,108 @@
+{
+ "b032661deb37ed91cc801ae84185540d21dc1a75e454d438ceabeaff07b55b23": {
+  "file": "lux0998_ceaa-03xx_CommApp_vE_241104.hex",
+  "chip": "arm",
+  "version": "03",
+  "from": "lux1110_ceaa-04xx_vE_app_241219.hex",
+  "bootloader": "lux1185_ceaa-05xx_vE_250325.hex",
+  "date": "2026-12-30",
+  "test": "b8105ae0c30fd871"
+ },
+ "6e7bdfb48d1cbf9b0db84d8568c9334ce28e4797c57be7fc005ee9b5fe5e0069": {
+  "file": "lux1110_ceaa-04xx_vE_app_241219.hex",
+  "chip": "arm",
+  "version": "04",
+  "from": "lux0998_ceaa-03xx_CommApp_vE_241104.hex",
+  "bootloader": "lux1185_ceaa-05xx_vE_250325.hex",
+  "date": "2026-12-30",
+  "test": "b8105ae0c30fd871"
+ },
+ "bde330edcb33788e7073bfeadf727c2098a3fa91f65fabd87bb6949e5eb99bd2": {
+  "file": "lux1185_ceaa-05xx_vE_250325.hex",
+  "chip": "arm",
+  "version": "05",
+  "from": "lux1110_ceaa-04xx_vE_app_241219.hex",
+  "bootloader": "lux1185_ceaa-05xx_vE_250325.hex",
+  "date": "2026-12-30",
+  "test": "b8105ae0c30fd871"
+ },
+ "1fbbf40fdf171d7a998b709be30f86ba212e5f79f7422bd6f004689067deccca": {
+  "file": "lux1375_ceaa-06xx_vE_260117.hex",
+  "chip": "arm",
+  "version": "06",
+  "from": "lux1185_ceaa-05xx_vE_250325.hex",
+  "bootloader": "lux1185_ceaa-05xx_vE_250325.hex",
+  "date": "2026-12-30",
+  "test": "b8105ae0c30fd871"
+ },
+ "c48a5b46af3dd7da5509f27eddb5d6725b9755564b62f7eb44f0c6b3127361fc": {
+  "file": "ceaa-07xx_vE_260214_Br7k5_2.hex",
+  "chip": "arm",
+  "version": "07",
+  "from": "lux1375_ceaa-06xx_vE_260117.hex",
+  "date": "2026-12-30",
+  "test": "0e7fae7b1f92f51a"
+ },
+ "a7c89f5fd6175eb0f305e6ced23bff4084522b0169a8ae562a0a8e9409b07078": {
+  "file": "lux0999_CEAA-xx03_DSP_vE_241106.hex",
+  "chip": "dsp",
+  "version": "03",
+  "from": "CEAA-xx04_vE_241204.hex",
+  "bootloader": "CEAA-xx04_vE_241204.hex",
+  "date": "2026-12-30",
+  "test": "b8105ae0c30fd871"
+ },
+ "9c936c57ef6114ecf3bfc00bea7992a4b7f1129828f0916ca167bf8b599f1e46": {
+  "file": "CEAA-xx04_vE_241204.hex",
+  "chip": "dsp",
+  "version": "04",
+  "from": "lux0999_CEAA-xx03_DSP_vE_241106.hex",
+  "bootloader": "lux0999_CEAA-xx03_DSP_vE_241106.hex",
+  "date": "2026-12-30",
+  "test": "b8105ae0c30fd871"
+ },
+ "8d9a266e4da8653f9bf551aab6b6da9719e14d375912ab3eefe4f923660479ed": {
+  "file": "lux1111_CEAA-xx05_vE_241219.hex",
+  "chip": "dsp",
+  "version": "05",
+  "from": "CEAA-xx04_vE_241204.hex",
+  "bootloader": "CEAA-xx04_vE_241204.hex",
+  "date": "2026-12-30",
+  "test": "b8105ae0c30fd871"
+ },
+ "299be7841195e8bf51e65073302df1a93725434e36fb2afb085354624a9b3d78": {
+  "file": "lux1148_CEAA-xx06_vE_250221.hex",
+  "chip": "dsp",
+  "version": "06",
+  "from": "lux1111_CEAA-xx05_vE_241219.hex",
+  "bootloader": "lux1111_CEAA-xx05_vE_241219.hex",
+  "date": "2026-12-30",
+  "test": "b8105ae0c30fd871"
+ },
+ "900bd636e5a9ab37984b381a412a5f55be55be71a5008c455b4af358f3b51064": {
+  "file": "lux1186_CEAA-xx07_vE_250325.hex",
+  "chip": "dsp",
+  "version": "07",
+  "from": "lux1148_CEAA-xx06_vE_250221.hex",
+  "bootloader": "lux1148_CEAA-xx06_vE_250221.hex",
+  "date": "2026-12-30",
+  "test": "b8105ae0c30fd871"
+ },
+ "1015d5b21c09d98a3df4f45f62052d558f051aea2b9215f9466b9c05866e4d6a": {
+  "file": "lux1376_CEAA-xx08_vE_260128.hex",
+  "chip": "dsp",
+  "version": "08",
+  "from": "lux1186_CEAA-xx07_vE_250325.hex",
+  "bootloader": "lux1186_CEAA-xx07_vE_250325.hex",
+  "date": "2026-12-30",
+  "test": "b8105ae0c30fd871"
+ },
+ "0dc0b956ac817e6198c088664bd83fbfa7c51e3af79807f65fdb3febb4862a9b": {
+  "file": "CEAA-xx09_vE_260113.hex",
+  "chip": "dsp",
+  "version": "09",
+  "from": "lux1376_CEAA-xx08_vE_260128.hex",
+  "date": "2026-12-30",
+  "test": "0e7fae7b1f92f51a"
+ }
+}

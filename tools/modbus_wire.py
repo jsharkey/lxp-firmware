@@ -273,23 +273,29 @@ class Can:
 
 
 class Wire:
-    def __init__(self, model, ticks=None, path=None, can=False, settings=None):
+    def __init__(self, model, ticks=None, path=None, can=False, settings=None, spi=None, prepare=None):
+        """settings: what the settings chip holds, spi_flash.mem of an earlier one. spi: an arm_sim.SpiNorFlash in place of a new one with default
+        settings. prepare(sim): called before the reset, and before anything is read from the image."""
         path, self.vt = (path, IMAGES[model][1]) if path else image(model)
         if model == "18kpv":
             self.vt = app_start(path, self.vt)
         self.model, self.ticks, self.ms, self.baud, self.hclk = model, 0, 1.0, 19200, 72e6
         s = self.sim = ArmSim.from_image(path)
-        if model in BLANK:
+        if spi:
+            s.attach_spi_flash(*BLANK.get(model, ("PA4", 0x40013000)), flash=spi)
+        elif model in BLANK:
             s.attach_spi_flash(*BLANK[model])
         else:
             s.attach_config_flash(cs_pin="PA4", spi_base=0x40013000)
-        if settings:                                                                    # what the chip holds: sim.spi_flash.mem of an earlier one
+        if settings:
             s.spi_flash.mem[:] = settings
         u = s.uc
         if not can:                                                                     # an idle CAN bus
             u.hook_add(UC_HOOK_MEM_READ, lambda uc, a, ad, *_: uc.mem_write(ad & ~3, b"\0" * 4 if ad & ~3 in (CAN[0] + 12, CAN[0] + 16) else b"\xff" * 4) or True,
                        begin=CAN[0], end=CAN[1])
         u.hook_add(UC_HOOK_MEM_READ, lambda uc, *_: uc.mem_write(FLASH_SR, b"\x20\0\0\0") or True, begin=FLASH_SR, end=FLASH_SR + 3)
+        if prepare:
+            prepare(s)
         for pin in ("PC0", "PC1", "PC2", "PC3"):
             s.set_input(pin, 1)
         s.enable_rtos(interval=TICK)

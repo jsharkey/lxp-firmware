@@ -1,0 +1,867 @@
+#!/usr/bin/env python3
+"""Acceptance of a vendor's firmware file: a dongle sends it to a running unit over Modbus, and the unit does the rest. By hand, once per file.
+
+    make test-upgrade                           # what is accepted, and what still has to run
+    make test-upgrade ARM=07 DSP=09             # run these 12000XP files, by version or path, unless they are accepted already
+    make test-upgrade DSP=08,09                 # several; "all" for every version we have
+    make test-upgrade DSP=09 FORCE=1            # run it anyway
+
+A file that passes goes into accepted_upgrades.json, by its SHA-256. It has to run again only if this script changes; comments and layout don't
+count. A change to the emulators (tools/) doesn't either: use FORCE=1 after a big one. Needs the vendor's files in ../lxp-factory and Unicorn with
+the C28x core (tools/dsp_unicorn/README.md). Unlike the other tests it fails, not skips, without them. docs/43 has the background.
+
+ARM and DSP run together, each from its factory bootloader, with the version before the new one in flash. All we do is what a dongle does: send
+0x21, 0x22 and 0x23 to the ARM's port (USART3), and read registers there. The rest is the factory's code: the old App takes the file and keeps it
+in the SPI flash, then the ARM resets itself into its bootloader, or puts the DSP into its own and passes the file on.
+
+What makes a pass mean something:
+  - the unit says the old version in HR 9 or 10 before, and the new one after. The other chip's version stays;
+  - the flash models refuse what the chips refuse and count every erase and write. Every part of the App must be erased once in the update, so
+    nothing can be left of the old version;
+  - the vendor's file is the only source of the expected contents;
+  - a flash that ignores the erase, and so keeps the old version, must be noticed;
+  - the new version must take updates too. An older file has shown that by the next one's run. The newest has no next one, so the same unit then gets
+    a made-up one, all the way: the same image, saying a version one higher. Only that constant is changed, and nothing of it is ever stored.
+There is one transfer per file. What can go wrong afterwards is tried on copies of the unit as it is after 0x23.
+
+Our assumptions: the DSP's bootloader ends an update by setting GPIO20 and waiting, and we take that as its reset. The ARM's bootloader is the one in
+version 05, the only 12000XP file with one. The line runs at 4 times the real 19200 baud, to save time (BAUD=19200 for the real one). Voltage, timing
+and wear of the flash aren't modelled, nor is the unlocking of the DSP's. Not covered: the packed and signed way, 0x31 to 0x33.
+"""
+import collections
+import concurrent.futures
+import ctypes
+import hashlib
+import io
+import json
+import multiprocessing
+import os
+import re
+import struct
+import sys
+import time
+import tokenize
+import traceback
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+import arm_sim                                                                          # noqa: E402
+import bench                                                                            # noqa: E402
+import dsp_link                                                                         # noqa: E402
+import modbus_wire                                                                      # noqa: E402
+from modbus_wire import crc                                                             # noqa: E402
+
+RECORD = os.path.join(HERE, "accepted_upgrades.json")
+RELEASES = ("03", "04"), ("04", "05"), ("05", "07"), ("06", "08"), ("07", "09")         # ARM and DSP versions that belong together
+ARM_BOOT = "05"                                 # the only 12000XP file with the ARM's bootloader
+
+
+class Failed(AssertionError):
+    pass
+
+
+def must(right, what):
+    if not right:
+        raise Failed(what)
+
+
+class Journal:
+    """What happened to a flash: erases of each page or bank, writes of each smallest unit (by address), and what the chip would have refused."""
+
+    def __init__(self):
+        self.erased, self.written, self.refused = collections.Counter(), collections.Counter(), []
+        self.repeated = collections.Counter()   # the same contents written once more, without an erase
+
+    def check(self, app, page):
+        """`app`: the range of addresses that may change, `page`: the size of what one erase clears."""
+        must(not self.refused, "refused by the flash: %s" % self.refused[:3])
+        outside = [hex(a) for a in [*self.erased, *self.written] if a not in app]
+        must(not outside, "changed outside the App: %s" % outside[:3])
+        odd = [hex(a) for a in range(app.start, app.stop, page) if self.erased[a] != 1]
+        must(not odd, "not erased exactly once: %s" % odd[:3])
+        twice = [hex(a) for a, n in self.written.items() if n > 1]
+        must(not twice, "written more than once: %s" % twice[:3])
+
+
+def same(got, want, base, unit):
+    """Every address is right. unit: bytes per address."""
+    wrong = [base + i // unit for i in range(len(want)) if got[i] != want[i]] if got != want else []
+    must(len(got) == len(want) and not wrong, "%d wrong bytes, first at %#x" % (len(wrong), wrong[0] if wrong else 0))
+
+
+def versions(chip):
+    return [v for v in ("%02X" % n for n in range(1, 0x100)) if os.path.exists(bench.firmware(chip, v))]
+
+
+def previous(chip, path):
+    """The file of the version before this one. The oldest has none: it gets the next one, so that is a downgrade."""
+    v, known = version(chip, path), versions(chip)
+    older = [k for k in known if int(k, 16) < int(v, 16)]
+    return bench.firmware(chip, older[-1] if older else [k for k in known if k != v][0])
+
+
+def after(v):
+    return "%02X" % (int(v, 16) + 1)
+
+
+def is_newest(chip, path):
+    return all(int(k, 16) <= int(version(chip, path), 16) for k in versions(chip))
+
+
+# ---- the ARM: STM32F103-class, 2 KB pages, written 16 bits at a time
+
+ARM_BASE, ARM_SIZE, ARM_PAGE, ARM_APP = 0x08000000, 0x80000, 0x800, range(0x08005000, 0x0807F800)
+SETTINGS_PAGE = 0x0807F800                      # the App keeps a copy of its settings there
+MARKER, STAGED = 0x08031800, 0x700000           # "LOCB": the image is ready in the SPI flash, at this offset
+TAGS = {0x08005800: b"SNEC", 0x0807F7FC: b"SNEC", MARKER: b"NOTB"}                      # the bootloader starts no App without them
+GAPS = "03", "04"                               # these ARM versions don't notice a missing packet: docs/31, Q138
+FPEC = 0x40022000
+IDLE = 0x080008BC                               # the top of the bootloader's main loop. In between it needs no timer interrupt
+
+
+class Spi(arm_sim.SpiNorFlash):
+    """The 8 MB SPI flash with default settings. The place for updates is full of zeros: nothing can be written there without an erase."""
+
+    def __init__(self):
+        super().__init__(0x800000, (0xEF, 0x40, 0x17))
+        self.mem[STAGED:] = bytes(self.size - STAGED)
+        for slot in range(arm_sim.CONFIG_SLOTS):
+            at = (slot + 1) * arm_sim.CONFIG_REGION - arm_sim.CONFIG_RECORD
+            self.mem[at:at + arm_sim.CONFIG_RECORD] = arm_sim.make_config_record()
+
+    def cs_change(self, asserted):
+        if self.cmd[:1] == b"\2":
+            self.wel = 0
+        super().cs_change(asserted)
+
+    def xfer(self, mosi):
+        n = len(self.cmd) - 4
+        if n < 0 or self.cmd[0] != 2:
+            return super().xfer(mosi)
+        self.cmd.append(mosi)
+        if self.wel:                                                                    # programs clear bits only, and wrap within 256 bytes
+            at = self._addr()
+            self.mem[at & ~0xFF | at + n & 0xFF] &= mosi
+        return 0xFF
+
+
+class ArmFlash:
+    """The ARM's flash, for one simulated ARM after the other. deaf: ignore erases. cut: pull the plug after so many more erases and writes."""
+
+    def __init__(self, data):
+        self.bytes, self.log, self.deaf, self.cut, self.end = (ctypes.c_uint8 * ARM_SIZE).from_buffer_copy(data), Journal(), False, 0, None
+
+    def attach(self, sim):
+        import unicorn as U
+        u = self.u = sim.uc
+        u.mem_unmap(ARM_BASE, ARM_SIZE)
+        u.mem_map_ptr(ARM_BASE, ARM_SIZE, U.UC_PROT_READ | U.UC_PROT_EXEC, ctypes.addressof(self.bytes))
+        self.keys, self.locked, self.cr, self.sr, self.ar, self.end = [], True, 0, 0, 0, None
+        u.hook_add(U.UC_HOOK_MEM_WRITE, self._register, begin=FPEC, end=FPEC + 0xFF)
+        u.hook_add(U.UC_HOOK_MEM_READ, self._status, begin=FPEC, end=FPEC + 0xFF)
+        u.hook_add(U.UC_HOOK_MEM_WRITE_PROT, self._store, begin=ARM_BASE, end=ARM_BASE + ARM_SIZE - 1)
+        u.hook_add(U.UC_HOOK_MEM_WRITE, self._reset, begin=0xE000ED0C, end=0xE000ED0F)
+
+    def _status(self, u, _t, addr, *_):
+        u.mem_write(FPEC, struct.pack("<7I", 0, 0, 0, self.sr, self.cr | 0x80 * self.locked, self.ar, 0))
+
+    def _register(self, u, _t, addr, _n, v, _):
+        r = addr - FPEC
+        if r == 4:
+            self.keys = (self.keys + [v])[-2:]
+            self.locked = self.locked and self.keys != [0x45670123, 0xCDEF89AB]
+        elif r == 0xC:
+            self.sr &= ~v
+        elif r == 0x14:
+            self.ar = v
+        elif r == 0x10:
+            if self.locked:
+                self.log.refused.append("control register while locked")
+                return
+            self.locked, self.cr = bool(v & 0x80), v & ~0xC0                            # START ends by itself: an erase takes no time here
+            if v & 0x44 == 0x44:
+                self.log.refused.append("erase of the whole chip")
+            elif v & 0x42 == 0x42:
+                page = self.ar & -ARM_PAGE
+                self.log.erased[page] += 1
+                if not self.deaf and page in range(ARM_BASE, ARM_BASE + ARM_SIZE):
+                    ctypes.memset(ctypes.addressof(self.bytes) + page - ARM_BASE, 0xFF, ARM_PAGE)
+                self._count()
+            if v & 0x40:
+                self.sr |= 0x20
+
+    def _store(self, u, _t, addr, n, v, _):
+        at = addr - ARM_BASE
+        if self.locked or not self.cr & 1 or n != 2 or addr & 1:
+            self.log.refused.append("store of %d bytes to %#x" % (n, addr))
+        elif self.bytes[at] & self.bytes[at + 1] != 0xFF and v & 0xFFFF:
+            self.sr |= 4
+            self.log.refused.append("write to %#x, which isn't erased" % addr)
+            if self.deaf:
+                self.stop("refused")                                                   # it would try again for ever
+        else:
+            self.bytes[at], self.bytes[at + 1] = v & 0xFF, v >> 8 & 0xFF
+            self.log.written[addr] += 1
+            self.sr |= 0x20
+            self._count()
+        return True                                                                     # the page is read-only: Unicorn drops the store
+
+    def _count(self):
+        self.cut -= 1
+        if self.cut == 0:
+            self.stop("power cut")
+
+    def _reset(self, u, _t, _a, _n, v, _):
+        if v >> 16 == 0x5FA and v & 4:
+            self.stop("reset")
+
+    def stop(self, why):
+        self.end = why
+        self.u.emu_stop()
+
+
+def arm_boot(flash, spi, seconds=60):
+    """The ARM's bootloader, from reset. How it ends: "reset", "power cut", "App" (it gets to the App's first instruction), or "nothing"."""
+    import unicorn as U
+    from unicorn import arm_const as R
+    sim = arm_sim.ArmSim(bytes(flash.bytes))
+    u = sim.uc
+    u.mem_map(0x1FFFF000, 0x1000)                                                       # option bytes: plain memory
+    u.mem_write(0x1FFFF000, b"\xff" * 0x1000)
+    spi.cmd = bytearray()
+    sim.attach_spi_flash(flash=spi)
+    flash.attach(sim)
+    sp, pc = struct.unpack_from("<2I", flash.bytes)
+    app = struct.unpack_from("<I", flash.bytes, ARM_APP.start + 4 - ARM_BASE)[0] & ~1
+    if app in ARM_APP:
+        u.hook_add(U.UC_HOOK_CODE, lambda *_: flash.stop("App"), begin=app, end=app)
+    u.reg_write(R.UC_ARM_REG_SP, sp)
+    # One timer interrupt per pass of the main loop. Stopping anywhere else, by Unicorn's timeout, can repeat a store; its count is slow.
+    idle, late = [False], time.time() + seconds
+
+    def loop(*_):
+        idle[0] = not idle[0]                                                           # every other time: it comes here again when it goes on
+        if idle[0]:
+            u.emu_stop()
+    u.hook_add(U.UC_HOOK_CODE, loop, begin=IDLE, end=IDLE)
+    while not flash.end and time.time() < late:
+        u.emu_start(pc | 1, 0xFFFFFFF0, timeout=int(seconds * 1e6))
+        if flash.end or not idle[0]:
+            break
+        sim._fire_systick()
+        pc = IDLE
+    return flash.end or "nothing"
+
+
+def arm_file(path):
+    flash = arm_sim.load_flat(path)
+    return flash + b"\xff" * (ARM_SIZE - len(flash))
+
+
+def arm_app(flash):
+    return bytes(flash[ARM_APP.start - ARM_BASE:ARM_APP.stop - ARM_BASE])
+
+
+def arm_bumped(app, v):
+    """The App with the next version number. The answer for HR 9 is a constant: MOV.W R0, #v << 8, and a branch to the end."""
+    def code(v):                                                                        # the number as 8 bits with the top one set, rotated right
+        n = int(v, 16) << 8
+        rot = next(r for r in range(8, 32) if 0x80 <= (n << r | n >> 32 - r) & 0xFFFFFFFF < 0x100)
+        return struct.pack("<2H", 0xF04F | (rot >> 4) << 10, (rot >> 1 & 7) << 12 | (rot & 1) << 7 | (n << rot | n >> 32 - rot) & 0x7F)
+    at = [i for i in range(0, len(app) - 6, 2) if app[i:i + 4] == code(v) and app[i + 5] & 0xF8 == 0xE0]
+    must(len(at) == 1, "where it keeps its version isn't clear: %s" % [hex(ARM_APP.start + i) for i in at])
+    return app[:at[0]] + code(after(v)) + app[at[0] + 4:]
+
+
+def arm_unit(app):
+    """The flash of a unit with this App."""
+    flash = bytearray(arm_file(bench.firmware("arm", ARM_BOOT)))
+    flash[ARM_APP.start - ARM_BASE:ARM_APP.stop - ARM_BASE] = app
+    return bytes(flash)
+
+
+# ---- the DSP: F28003x-class. Addresses count 16-bit words; written 8 words at a time, and the bootloader erases the App's bank at once
+
+DSP_APP, BOOT, WRITE = range(0x90000, 0xA0000), range(0x80000, 0x90000), 8
+APP_MARK = 0x9FFF8                              # 0xAA: the App is complete
+BLOCK = 0x180                                   # words per 0x22 frame
+FMC_RUN, FMC_COMMAND, FMC_ADDRESS, FMC_DATA, FMC_STATUS, FMC_WIDTH = 0x5F95A, 0x5F906, 0x5F888, 0x5F890, 0x5F82A, 0x5FA00
+FMC = 0x5F800, 0x5FC00
+
+
+GPIO_A_HIGH, GPIO20 = 0x7F01, 0x10
+DSP_RAM_CODE = range(0xC000, 0xD000)            # the bootloader's, not the App's
+
+
+class DspFlash:
+    """The DSP's flash (words from 0x80000), for one simulated DSP after the other. deaf: ignore erases."""
+
+    def __init__(self, words):
+        self.words, self.log, self.deaf, self.d = words, Journal(), False, None
+
+    def attach(self, d):
+        import unicorn as U
+        self.d = d
+        d.w(BOOT.start, *self.words)                                                    # in full: Dsp() sets the App's marks
+        d.w(FMC_WIDTH, 0x900)                   # bank width 144 bits. Assumed: the flash code refuses every write if this reads 0
+        d.uc.mem_protect(2 * 0xC000, 2 * 0x1000, U.UC_PROT_ALL)                         # the flash code runs from RAM
+        d.uc.hook_add(U.UC_HOOK_MEM_WRITE, self._register, begin=2 * FMC[0], end=2 * FMC[1] - 1)
+        d.uc.hook_add(U.UC_HOOK_MEM_WRITE, self._store, begin=2 * BOOT.start, end=2 * DSP_APP.stop - 1)
+        d.uc.ctl_flush_tb()
+
+    def now(self):
+        self.words = self.d.r(BOOT.start, len(BOOT) + len(DSP_APP))
+        return self.words
+
+    def _store(self, _u, _t, addr, *_):
+        self.log.refused.append("store to %#x" % (addr // 2))
+
+    def _register(self, _u, _t, addr, _n, v, _):
+        if addr // 2 != FMC_RUN or v & 0xFFFF != 0x15:
+            return
+        d, command = self.d, self.d.r(FMC_COMMAND)
+        at = (d.r(FMC_ADDRESS) | d.r(FMC_ADDRESS + 1) << 16) // 2
+        if command == 0x10:                                                             # clear status
+            d.w(FMC_STATUS, 0)
+        elif command == 8 and at in (BOOT.start, DSP_APP.start):                        # erase a bank
+            self.log.erased[at] += 1
+            if not self.deaf:
+                d.w(at, *[0xFFFF] * len(DSP_APP))
+        elif command == 2 and at % WRITE == 0 and BOOT.start <= at < DSP_APP.stop:
+            if self.log.written[at] and d.r(at, WRITE) == d.r(FMC_DATA, WRITE):
+                self.log.repeated[at] += 1
+                d.w(FMC_STATUS, 0x30)                                                   # one write per erase is TI's rule: the worst case
+            elif any(w != 0xFFFF for w in d.r(at, WRITE)):
+                self.log.refused.append("write to %#x, which isn't erased" % at)
+                d.w(FMC_STATUS, 0x30)                                                   # failed, invalid data
+            else:
+                d.w(at, *d.r(FMC_DATA, WRITE))
+                self.log.written[at] += 1
+        else:
+            self.log.refused.append("command %#x at %#x" % (command, at))
+            d.w(FMC_STATUS, 0x10)
+
+def blocks(flash):
+    """[(address, data)] of the 0x22 frames, without blank ones. The bootloader's part goes too, but never in one block with the App's."""
+    out = []
+    for half in (BOOT, DSP_APP):
+        for at in range(half.start, half.stop, BLOCK):
+            words = flash[at - BOOT.start:min(at + BLOCK, half.stop) - BOOT.start]
+            if any(w != 0xFFFF for w in words):
+                out.append((at, struct.pack(">%dH" % len(words), *words)))
+    return out
+
+
+def dsp_file(path):
+    data = dsp_link.dsp_flash(path)
+    words = struct.unpack("<%dH" % (len(data) // 2), data)
+    size = len(BOOT) + len(DSP_APP)
+    must(len(words) <= size, "longer than the flash")
+    return words + (0xFFFF,) * (size - len(words))
+
+
+def dsp_bumped(words, v, older, older_v):
+    """The image with the next version number: MOVB loc16, #v. There are more of those, but only one has a twin in the older version, with its
+    number."""
+    def places(words, v):
+        return {(*words[i - 4:i], words[i + 1] & 0xFF): i + 1 for i in range(len(BOOT) + 4, len(words) - 1)
+                if words[i] == 0x56BF and words[i + 1] >> 8 == int(v, 16)}
+    new, old = places(words, v), places(older, older_v)
+    at = [new[k] for k in new if k in old]
+    must(len(at) == 1, "where it keeps its version isn't clear: %s" % [hex(BOOT.start + i) for i in at])
+    return words[:at[0]] + (words[at[0]] + 0x100,) + words[at[0] + 1:]
+
+
+def packed(words):
+    return struct.pack("<%dH" % len(words), *words)
+
+
+# ---- a unit, and the dongle at its port
+
+BAUD = int(os.environ.get("BAUD", 4 * 19200))
+
+
+class Unit:
+    """ARM and DSP with these flash contents, powered up. `flash` and `spi` are the ARM's, `dsp` is the DSP's."""
+
+    def __init__(self, arm, dsp, spi=None):
+        self.flash, self.dsp, self.spi, self.resets = ArmFlash(arm), DspFlash(dsp), spi or Spi(), 0
+        end = arm_boot(self.flash, self.spi)
+        must(end == "App", "the ARM's bootloader doesn't start the App: " + end)
+        any_file = bench.firmware("arm", ARM_BOOT), bench.firmware("dsp", RELEASES[-1][1])                  # attach() puts ours in their place
+        self.k = dsp_link.Link(arm=any_file[0], dsp=any_file[1], spi=self.spi, prepare=self.flash.attach)
+        self.dsp.attach(self.k.dsp)
+        self.run(3000)
+
+    def power_cycle(self):
+        return Unit(bytes(self.flash.bytes), self.dsp.now(), self.spi)
+
+    def run(self, ms):
+        """Goes on for so long, or until the ARM resets itself."""
+        end = self.k.ms + ms
+        while self.k.ms < end and not self.flash.end:
+            try:
+                self.k.run(min(50, end - self.k.ms))
+            except RuntimeError:                                                        # "the App has stopped"
+                if not self.flash.end:
+                    raise
+            # Code per ms. In an update the bootloader mostly waits for bytes, so it gets less, to save time. At 6000 it still works, at 2500 not.
+            updating = self.dsp.log.erased and self.k.dsp.reg("PC") in DSP_RAM_CODE
+            self.k.dsp.tick = 8000 if updating else 75000
+            if updating and self.k.dsp.r(GPIO_A_HIGH) & GPIO20:
+                self.dsp_restart()
+
+    def dsp_restart(self):
+        old = self.k.dsp
+        self.dsp.now()
+        new = dsp_link.Dsp(bench.firmware("dsp", RELEASES[-1][1]))
+        new.ms, new.cycles = old.ms, old.cycles                                         # one clock for the unit; they belong together
+        self.k.dsp, self.k.seen = new, 0
+        self.dsp.attach(new)
+        self.resets += 1
+
+    def arm_restart(self):
+        """After the ARM's reset: its bootloader until it starts an App. The DSP waits meanwhile."""
+        ends = []
+        while not ends or ends[-1] == "reset" and len(ends) < 3:
+            ends.append(arm_boot(self.flash, self.spi))
+        must(ends[-1] == "App", "the ARM's bootloader doesn't get to an App: %s, %s" % (ends, self.flash.log.refused[:3]))
+        self.k.arm = modbus_wire.Wire("12000xp", ticks=500, path=bench.firmware("arm", ARM_BOOT), spi=self.spi, prepare=self.flash.attach)
+        self.k.port = self.k.arm.ports["usart2"]
+        self.run(3000)
+        return ends
+
+    # ---- what a dongle does
+    def ask(self, body, wait=3000, spoil=False):
+        """Send a frame. The answer to it, or None."""
+        frame = bytearray(body + crc(body))
+        if spoil:
+            frame[len(frame) // 2] ^= 1
+        port, end = self.k.arm.ports["usart3"], self.k.ms + wait
+        port.tx.clear()
+        self.k.arm.send(frame, "usart3")
+        while self.k.ms < end and not self.flash.end:
+            self.run(6)
+            if port.tx and not port.rx and self.k.arm.ticks - port.tx[-1][0] > 12:
+                break
+        r = bytes(b for _, b in port.tx)
+        must(not r or crc(r[:-2]) == r[-2:] and r[1] == body[1], "odd answer " + r.hex())
+        return r or None
+
+    def read(self, func, reg, n=1):
+        r = modbus_wire.parse(self.ask(modbus_wire.req(func, reg, n)[:-2]))
+        return r and r.get("words")
+
+    def versions(self):
+        """What it says of the ARM and the DSP: HR 9 and 10."""
+        r = self.read(3, 9, 2)
+        return r and ("%02X" % (r[0] >> 8), "%02X" % (r[1] & 0xFF))
+
+    def says(self, arm, dsp, wait=15000):
+        end = self.k.ms + wait
+        while self.versions() != (arm, dsp):
+            must(self.k.ms < end, "it says versions %s, not %s" % (self.versions(), (arm, dsp)))
+            self.run(500)
+
+    def update(self, function, body, **k):
+        """An update frame. The answer: (1 for good or 0 for bad, packet number), or None."""
+        r = self.ask(bytes([0, function]) + bytes(10) + body, **k)
+        return r and (r[12], r[13] | r[14] << 8)
+
+    def begin(self, tag, parts):
+        # How the real checksum is made isn't known, and nobody checks it against the data. But the same number of packets with the same checksum
+        # means "go on where we stopped" to the ARM, so it has to be different for another file.
+        self.total = struct.pack("<HI", len(parts), sum(sum(data) for _, (_, data) in parts))
+        self.k.arm.baud = BAUD
+        must(self.update(0x21, tag + self.total, wait=20000) == (1, 1), "0x21 refused")
+
+    def packet(self, n, at, data, **k):
+        return self.update(0x22, struct.pack("<HBHI", n, 2, len(data) + 4, at) + data, **k)
+
+    def packets(self, parts):
+        for n, (at, data) in parts:
+            r = self.packet(n, at, data)
+            must(r == (1, n), "packet %d (%#x) refused: %s" % (n, at, r))
+
+    def commit(self):
+        self.k.arm.baud = 19200                                                         # the baud rate is the same for the wire to the DSP
+        return self.update(0x23, b"\2" + self.total)
+
+    def progress(self):
+        """IR 213: (chip, stage, percent), or None if there is no update."""
+        w = self.read(4, 213)[0]
+        return (w & 15, w >> 4 & 15, w >> 8 & 127) if w else None
+
+
+def arm_parts(app):
+    return [(ARM_APP.start + i, app[i:i + 768]) for i in range(0, len(app), 768)]
+
+
+# ---- the runs. Each yields (what, remark) as it goes
+
+def arm_done(u, before, new):
+    u.flash.log.check(ARM_APP, ARM_PAGE)
+    same(arm_app(u.flash.bytes), new, ARM_APP.start, 1)
+    a, b = ARM_APP.start - ARM_BASE, ARM_APP.stop - ARM_BASE
+    must((bytes(u.flash.bytes[:a]), bytes(u.flash.bytes[b:])) == (before[:a], before[b:]), "something outside the App changed")
+
+
+def arm_transfer(u, new):
+    """The running App takes the file and resets itself. Returns the flash as it was before."""
+    before, u.flash.log = bytes(u.flash.bytes), Journal()
+    parts = list(enumerate(arm_parts(new), 1))
+    u.begin(b"SNEC", parts)
+    u.packets(parts)
+    same(bytes(u.spi.mem[STAGED:STAGED + len(new)]), new, STAGED, 1)
+    must(not u.flash.log.erased, "the ARM's flash changed before 0x23")
+    must(u.commit()[0] == 1, "0x23 refused")
+    u.run(20000)
+    must(u.flash.end == "reset", "the App didn't go to the bootloader")
+    log, u.flash.log = u.flash.log, Journal()
+    must(not log.refused and set(log.erased) == {MARKER} and set(log.written) == {MARKER, MARKER + 2}
+         and bytes(u.flash.bytes[MARKER - ARM_BASE:][:4]) == b"LOCB", "the App did more than set the marker: %s" % log.erased)
+    return before
+
+
+def arm_install(u, before, new, v, dsp_v):
+    """The bootloader's part, and then the new version."""
+    must(u.arm_restart() == ["reset", "App"], "not one update and one start")
+    u.flash.log.erased.pop(SETTINGS_PAGE, None)                                         # by the new App, already running
+    for a in range(SETTINGS_PAGE, ARM_BASE + ARM_SIZE):
+        u.flash.log.written.pop(a, None)
+    arm_done(u, before[:SETTINGS_PAGE - ARM_BASE] + bytes(u.flash.bytes[SETTINGS_PAGE - ARM_BASE:]), new)
+    u.says(v, dsp_v)
+
+
+def arm_runs(path):
+    old_v, v, dsp_v = version("arm", previous("arm", path)), version("arm", path), version("dsp", partner("arm", path))
+    new, whole = arm_app(arm_file(path)), arm_file(path)
+    for at, tag in TAGS.items():
+        must(whole[at - ARM_BASE:at - ARM_BASE + 4] == tag, "not a 12000XP App: no %s at %#x" % (tag.decode(), at))
+    parts = list(enumerate(arm_parts(new), 1))
+    u = Unit(arm_unit(arm_app(arm_file(previous("arm", path)))), dsp_file(partner("arm", path)))
+    u.says(old_v, dsp_v)
+
+    def untouched(what):
+        log = u.flash.log
+        must(not log.refused and set(log.erased) <= {SETTINGS_PAGE} and all(a >= SETTINGS_PAGE for a in log.written), "the ARM's flash changed")
+        u.says(old_v, dsp_v)
+        return what, "still says " + old_v
+
+    u.begin(b"SNEC", parts)
+    u.packets(parts[:10])
+    u = u.power_cycle()
+    yield untouched("power cut in the transfer")
+
+    tagged = [(at, data) for _, (at, data) in parts if any(at <= t < at + len(data) for t in TAGS)]
+    at, data = tagged[0]
+    wrong = list(enumerate([(at, data.replace(b"SNEC", b"SNEX"))] + tagged[1:], 1))
+    u.begin(b"SNEC", wrong)
+    u.packets(wrong)
+    must(u.commit()[0] == 0, "a file for another inverter wasn't refused")
+    u.run(3000)
+    must(not u.flash.end, "it went to the bootloader all the same")
+    yield untouched("another inverter's file")
+
+    before = arm_transfer(u, new)
+    ready, staged = bytes(u.flash.bytes), bytes(u.spi.mem)
+
+    def copy():
+        c, c.flash, c.spi = object.__new__(Unit), ArmFlash(ready), Spi()
+        c.spi.mem[:] = staged
+        return c
+
+    for what, cut in ("power cut after one page", 1), ("power cut half-way", len(ARM_APP) // 4):
+        c = copy()
+        c.flash.cut = cut
+        must(arm_boot(c.flash, c.spi) == "power cut", "it ended before the cut")
+        must(arm_app(c.flash.bytes) != new, "nothing was left to do")
+        c.flash.log = Journal()
+        must((arm_boot(c.flash, c.spi), arm_boot(c.flash, c.spi)) == ("reset", "App"), "it didn't start over")
+        arm_done(c, before, new)
+        yield what, "it starts over by itself"
+    c = copy()
+    c.flash.deaf = True
+    arm_boot(c.flash, c.spi, 15)
+    must(c.flash.log.erased, "it never came to the erase")
+    yield "ignored erase", noticed(lambda: same(arm_app(c.flash.bytes), new, ARM_APP.start, 1))
+
+    arm_install(u, before, new, v, dsp_v)
+    yield "upgrade", "%d packets; it said %s, then %s" % (len(parts), old_v, v)
+
+    # Until here the old App took the packets. Now the new one, so that it isn't the last version that can be installed.
+    u.begin(b"SNEC", parts)
+    u.packets(parts[:5])
+    must(u.packet(6, *parts[5][1], spoil=True, wait=1000) is None, "a damaged packet was answered")
+    gap = u.packet(7, *parts[6][1])
+    must(gap == ((1, 7) if v in GAPS else (0, 5)), "a packet out of order: %s" % (gap,))
+    u.packets(parts[5:10])
+    must(u.packet(10, *parts[9][1]) == (1, 10), "a repeated packet wasn't taken as had")
+    must(u.commit()[0] == 0, "0x23 wasn't refused with packets missing")
+    yield "bad packets", "refused" if v not in GAPS else "refused, but one may go missing unnoticed (Q138)"
+    if is_newest("arm", path):
+        new = arm_bumped(new, v)
+        before = arm_transfer(u, new)
+        arm_install(u, before, new, after(v), dsp_v)
+        yield "made-up next version", "it said %s, then %s" % (v, after(v))
+        return
+    u.begin(b"SNEC", list(enumerate(tagged, 1)))
+    u.packets(enumerate(tagged, 1))                                                     # enough for the App
+    must(u.commit()[0] == 1, "0x23 refused")
+    u.run(20000)
+    must(u.flash.end == "reset" and bytes(u.flash.bytes[MARKER - ARM_BASE:][:4]) == b"LOCB", "it didn't go to the bootloader")
+    yield "the next update", "it can start"
+
+
+def noticed(check):
+    try:
+        check()
+    except Failed as e:
+        return "noticed: %s" % e
+    raise Failed("a flash that ignores the erase passed")
+
+
+def dsp_done(u, before, new):
+    words = u.dsp.now()
+    u.dsp.log.check(DSP_APP, len(DSP_APP))
+    same(packed(words[len(BOOT):]), packed(new[len(BOOT):]), DSP_APP.start, 2)
+    must(words[:len(BOOT)] == before[:len(BOOT)], "the bootloader changed")
+
+
+def dsp_runs(path):
+    old_v, v, arm_v = version("dsp", previous("dsp", path)), version("dsp", path), version("arm", partner("dsp", path))
+    before, new = dsp_file(previous("dsp", path)), dsp_file(path)
+    for at, words in ((0x90000, (0xAA,)), (APP_MARK, (0xAA,)), (0x9FFFC, (0x4544, 0x534E))):
+        must(new[at - BOOT.start:at - BOOT.start + len(words)] == words, "not a 12000XP DSP image: no mark at %#x" % at)
+    parts = list(enumerate(blocks(new), 1))
+    u = Unit(arm_unit(arm_app(arm_file(partner("dsp", path)))), before)
+    u.says(arm_v, old_v)
+
+    def send(u, parts=parts):
+        u.begin(b"EDSN", parts)
+        u.packets(parts)
+        must(not u.dsp.log.erased, "the DSP's flash changed before 0x23")
+        must(u.commit()[0] == 1, "0x23 refused")
+
+    def finish(u, repeats=False, new=new, v=v):
+        """The ARM passes it on, the DSP restarts, and the unit is as it was, with the new version."""
+        end = u.k.ms + 600000
+        while not u.resets:
+            must(u.k.ms < end and (u.progress() or (2,))[0] == 2, "the ARM gave up: %s, %s" % (u.progress(), u.dsp.log.refused[:3]))
+            must(not u.flash.end, "the ARM restarted")
+            u.run(1000)
+        u.says(arm_v, v)
+        dsp_done(u, before, new)
+        must(repeats or not u.dsp.log.repeated, "something was written twice: %s" % list(map(hex, u.dsp.log.repeated))[:3])
+        must(u.resets == 1 and u.progress() is None, "it isn't finished: %d resets, IR 213 %s" % (u.resets, u.progress()))
+
+    def clean():
+        finish(u)
+        said = "%d packets; it said %s, then %s" % (len(parts), old_v, v)
+        u.dsp.log, u.resets = Journal(), 0
+        if is_newest("dsp", path):
+            made_up = dsp_bumped(new, v, before, old_v)
+            send(u, list(enumerate(blocks(made_up), 1)))
+            finish(u, new=made_up, v=after(v))
+            return said + ", then the made-up " + after(v)
+        send(u, list(enumerate((p for _, p in parts[-3:]), 1)))
+        end = u.k.ms + 30000
+        while not u.dsp.log.written:
+            must(u.k.ms < end, "the new App doesn't let the next update start")
+            u.run(200)
+        return said + ". The next update can start"
+
+    def noise(u):
+        """Between ARM and DSP: block 20 damaged, a byte of block 40 missing, and nothing back for 3 s from block 60 on. Returns its log."""
+        to_dsp, seen, starts = u.k.dsp.send, bytearray(), []
+
+        def send(data):
+            for b in data:
+                seen.append(b)
+                if seen.endswith(b"\0\x22" + bytes(10)):
+                    starts.append(len(seen))
+                    if len(starts) == 60:
+                        u.k.to_arm, u.quiet_until = False, u.k.ms + 3000
+                at = len(seen) - (starts or [0])[-1]
+                if at == 200 and len(starts) == 20:
+                    b ^= 4
+                if not (at == 300 and len(starts) == 40):
+                    to_dsp([b])
+            if u.k.ms > u.quiet_until:
+                u.k.to_arm = True
+        u.quiet_until, u.k.dsp.send = 0, send
+        return starts
+
+    def power_cut():
+        while sum(u.dsp.log.written.values()) * WRITE < len(DSP_APP) // 4:
+            u.run(200)
+        w = u.power_cycle()
+        half = w.dsp.words
+        w.run(3000)
+        must(w.k.dsp.reg("PC") not in DSP_APP and dsp_link.DSP_SOF not in bytes(b for _, b in w.k.dsp.tx), "it starts a part of an App")
+        must(w.versions()[0] == arm_v, "the ARM isn't there any more")
+        must(w.dsp.now() == half, "the flash changed by itself")
+        send(w)
+        blocks_sent = noise(w)
+        finish(w, True)
+        must(len(blocks_sent) >= len(parts) + 3, "nothing was sent again")
+        return ("the DSP waits, and takes the file sent again. With noise: %d blocks sent again, %d words written twice, the same"
+                % (len(blocks_sent) - len(parts), WRITE * sum(w.dsp.log.repeated.values())))
+
+    def ignored_erase():
+        u.dsp.deaf = True
+        while len(u.dsp.log.erased) == 0:
+            u.run(200)
+        u.run(5000)
+        text = noticed(lambda: same(packed(u.dsp.now()[len(BOOT):]), packed(new[len(BOOT):]), DSP_APP.start, 2))
+        return text + (", by the ARM too" if not u.resets else "")
+
+    send(u)
+    yield "transfer", "the ARM has it, the DSP still runs " + old_v
+    yield from on_copies({"upgrade": clean, "power cut, then noise": power_cut, "ignored erase": ignored_erase})
+
+
+CORES = multiprocessing.BoundedSemaphore(os.cpu_count() or 1)
+
+
+def on_copies(runs):
+    """Each run in a process of its own, with a copy of everything as it is now."""
+    pipes = []
+    for what, f in runs.items():
+        back, there = os.pipe()
+        if not os.fork():
+            with CORES:
+                os.write(there, json.dumps(attempt(f)).encode())
+            os._exit(0)
+        os.close(there)
+        pipes.append((what, back))
+    CORES.release()
+    for what, back in pipes:
+        with os.fdopen(back) as h:
+            text = h.read()
+        os.wait()
+        ok, remark = json.loads(text) if text else (False, "the process died")
+        yield what, remark if ok else Failed(remark)
+    CORES.acquire()
+
+
+def attempt(f):
+    try:
+        return True, f() or ""
+    except Exception as e:                                                              # also a crash of the emulated chip
+        at = traceback.extract_tb(e.__traceback__)
+        return False, "%s: %s (line %d)" % (type(e).__name__, e, [t.lineno for t in at if t.filename == __file__][-1])
+
+
+# ---- both
+
+def version(chip, path):
+    m = re.search({"arm": r"ceaa-(\w\w)xx", "dsp": r"CEAA-xx(\w\w)"}[chip], os.path.basename(path))
+    must(m, "no 12000XP %s version in the name %s" % (chip.upper(), os.path.basename(path)))
+    return m[1]
+
+
+def partner(chip, path):
+    """The other chip's file from the same release, or else the nearest one."""
+    me = "arm dsp".split().index(chip)
+    v = int(version(chip, path), 16)
+    release = min(RELEASES, key=lambda r: (abs(int(r[me], 16) - v), r))
+    return bench.firmware("dsp" if chip == "arm" else "arm", release[1 - me])
+
+
+def one(job):
+    """All runs of a file: [(what, passed, remark, seconds)]"""
+    chip, path = job
+    out, t, runs = [], time.time(), {"arm": arm_runs, "dsp": dsp_runs}[chip](path)
+    with CORES:
+        while True:
+            ok, r = attempt(lambda: next(runs, "end"))
+            if r == "end":
+                return out
+            if not ok:
+                return out + [("stopped", False, r, time.time() - t)]
+            what, remark = r
+            out.append((what, not isinstance(remark, Failed), str(remark), time.time() - t))
+
+
+def fingerprint(path=os.path.abspath(__file__)):
+    """This script without comments, docstrings and layout."""
+    with open(path, "rb") as h:
+        source, out, start = h.read(), [], True
+    quiet = tokenize.COMMENT, tokenize.NL, tokenize.ENCODING, tokenize.INDENT, tokenize.DEDENT, tokenize.NEWLINE
+    for t in tokenize.tokenize(io.BytesIO(source).readline):
+        if t.type not in quiet and not (start and t.type == tokenize.STRING):
+            out.append(t.string)
+        if t.type not in (tokenize.COMMENT, tokenize.NL):
+            start = t.type in (tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT, tokenize.ENCODING)
+    return hashlib.sha256("\0".join(out).encode()).hexdigest()[:16]
+
+
+def sha(path):
+    with open(path, "rb") as h:
+        return hashlib.sha256(h.read()).hexdigest()
+
+
+def record():
+    if not os.path.exists(RECORD):
+        return {}
+    with open(RECORD, encoding="utf-8") as h:
+        return json.load(h)
+
+
+def state(path, known, test):
+    e = known.get(sha(path))
+    return "not run" if not e else "accepted %s" % e["date"] if e["test"] == test else "accepted by an older test: run it again"
+
+
+def main():
+    wanted = []
+    for c in "arm", "dsp":
+        asked = os.environ.get(c.upper(), "")
+        for v in versions(c) if asked == "all" else filter(None, asked.split(",")):
+            wanted.append((c, v if os.path.exists(v) else bench.firmware(c, v)))
+    known, test = record(), fingerprint()
+    if not wanted:
+        for c in ("arm", "dsp"):
+            for v in versions(c):
+                path = bench.firmware(c, v)
+                print("%s %s  %-45s %s" % (c.upper(), v, os.path.basename(path), state(path, known, test)))
+        print("\nRun one with  make test-upgrade ARM=07  or  DSP=09")
+        return 0
+    todo = []
+    for c, path in wanted:
+        if not os.path.exists(path):
+            sys.exit("no file " + path)
+        s = state(path, known, test)
+        if s.startswith("accepted 2") and not os.environ.get("FORCE"):
+            print("%s: %s. FORCE=1 runs it again" % (os.path.basename(path), s))
+        else:
+            todo.append((c, path))
+    if not todo:
+        return 0
+    why = dsp_link.available(bench.firmware("arm", ARM_BOOT), bench.firmware("dsp", RELEASES[-1][1]))
+    if why:
+        sys.exit("can't run: " + why)
+    dsp_link._native()                                                                  # compile it once, before the processes start
+    good = {}
+    with concurrent.futures.ProcessPoolExecutor(min(len(todo), os.cpu_count()), multiprocessing.get_context("fork")) as pool:
+        for (c, path), runs in zip(todo, pool.map(one, todo)):
+            name, key = os.path.basename(path), sha(path)
+            print("%s %s  %s" % (c.upper(), version(c, path), name))
+            for what, ok, remark, t in runs:
+                print("  %-4s %-26s %4.0f s  %s" % ("ok" if ok else "FAIL", what, t, remark))
+            good[path] = all(r[1] for r in runs) and runs[-1][0] != "stopped"
+            if good[path]:
+                known[key] = {"file": name, "chip": c, "version": version(c, path), "from": os.path.basename(previous(c, path)),
+                              "date": time.strftime("%Y-%m-%d", time.gmtime()), "test": test}
+            elif known.pop(key, None):
+                print("  no longer accepted")
+            print("  accepted" if good[path] else "  NOT ACCEPTED", flush=True)
+    with open(RECORD, "w", encoding="utf-8") as h:
+        json.dump(dict(sorted(known.items(), key=lambda e: (e[1]["chip"], e[1]["version"]))), h, indent=1)
+        h.write("\n")
+    return 0 if all(good.values()) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

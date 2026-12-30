@@ -58,8 +58,8 @@ DSP_IMAGE = os.environ.get("DSP_IMAGE", KNOWN_DSP)
 ARM_IMAGE = os.environ.get("ARM_IMAGE", KNOWN_ARM)
 from bms_sim import BMS_IMAGE                                                           # noqa: E402
 FLASH, STACK, WORDS = 0x80000, 0x400, 0xC0000
-# The bootloader starts the App at 0x90008 only if both words are 0xAA. The image has the first; the second is blank in it,
-# presumably written when an update finishes, so a unit in use must have it.
+# The bootloader starts the App at 0x90008 only if both words are 0xAA. The vendor's files have both. We set them as well, because flat files
+# made by dsp_hex2bin.py before 2026-12-30 have the second one in the wrong place.
 APP_MARKS = 0x90000, 0x9FFF8
 RELAYS = 0x600                                  # in 0x7F09: the two bypass relays, grid to output
 MODES = {0: "standby", 1: "fault", 0x10: "on grid", 0x11: "fault, on grid", 0x40: "off grid"}     # IR 0
@@ -267,7 +267,7 @@ class Link:
     so that is still the one place to set the voltage; use bms.board.set() for everything else, and for single cells of the first pack, which
     sets dsp.battery too.
 
-    arm, dsp: the firmware files."""
+    arm, dsp: the firmware files. wire: more for modbus_wire.Wire."""
     can = True
     WAIT = 400                                  # ms that ask() gives it to answer
     MODEL, IMAGES, DSP = "12000xp", (ARM_IMAGE, DSP_IMAGE), Dsp                         # another model: dsp18k_link.py
@@ -276,10 +276,10 @@ class Link:
     BUTTON = "PD8", 0                           # rapid shutdown: the ARM's pin and its level while pressed
     HOLD, RETURN = 2000, 20000                  # within these ms a pressed button has stopped everything; the unit is back after an outage
 
-    def __init__(self, to_dsp=True, to_arm=True, power=True, boot=None, bms=0, protocol=0, arm=None, dsp=None, settings=None):
+    def __init__(self, to_dsp=True, to_arm=True, power=True, boot=None, bms=0, protocol=0, arm=None, dsp=None, settings=None, **wire):
         import modbus_wire
         self.mw, self.images = modbus_wire, (arm or self.IMAGES[0], dsp or self.IMAGES[1])
-        self.arm = modbus_wire.Wire(self.MODEL, ticks=boot or self.BOOT, path=self.images[0], can=bool(bms), settings=settings)
+        self.arm = modbus_wire.Wire(self.MODEL, ticks=boot or self.BOOT, path=self.images[0], can=bool(bms), settings=settings, **wire)
         self.dsp, self.to_dsp, self.to_arm = self.DSP(self.images[1], power=power), to_dsp, to_arm
         self.port, self.sent, self.seen = self.arm.ports["usart2"], [], 0
         self.port.tx.clear()                                                            # what the ARM sent before the DSP had power
