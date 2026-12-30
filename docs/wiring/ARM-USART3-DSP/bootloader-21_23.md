@@ -24,7 +24,7 @@ sector-0 **bootloader** `FUN_00080aa8` (not the application comms task):
 - **Endianness note:** the bootloader path uses *little*-endian readers
   (`FUN_000810E6`/`FUN_000810D7`) — unlike the big-endian config path on the same
   wire. Don't mix the readers.
-- **An update, frame by frame** ✅ emulated, `xx08`'s bootloader taking `xx09`
+- **An update, frame by frame** ✅ emulated, the bootloaders in `xx03` to `xx08`, each taking the next version
   ([`accept_upgrade_factory_only.py`](../../../tests/accept_upgrade_factory_only.py)). Every frame starts `00 func`, 10 bytes of serial number, and ends with
   the CRC. Numbers have the low byte first, flash words the high byte first.
 

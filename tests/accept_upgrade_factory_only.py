@@ -3,6 +3,7 @@
 
     make test-upgrade                           # what is accepted, and what still has to run
     make test-upgrade ARM=07 DSP=09             # run these 12000XP files, by version or path, unless they are accepted already
+    make test-upgrade DSP=08,09                 # several; "all" for every version we have
     make test-upgrade DSP=09 FORCE=1            # run it anyway
 
 A file that passes goes into accepted_upgrades.json, by its SHA-256. It has to run again only if this script changes; comments and layout don't
@@ -10,10 +11,12 @@ count. A change to the emulators (tools/) doesn't either: use FORCE=1 after a bi
 the C28x core (tools/dsp_unicorn/README.md). Unlike the other tests it fails, not skips, without them. docs/43 has the background.
 
 What makes a pass mean something:
-  - the App area starts as the inverse of the new image, so that every bit is wrong until the bootloader erases and writes it;
+  - one run starts from the version before it, whole and working: the unit says the old version over Modbus, is updated, and says the new one;
+  - another starts from the inverse of the new image, so that every bit is wrong until the bootloader erases and writes it. What two versions have
+    in common would prove nothing in the first run;
   - the flash models refuse what the chips refuse, and count every erase and write, also those outside the App;
   - the vendor's file is the only source of the expected contents;
-  - each run ends with a flash that ignores the erase, which must be noticed.
+  - a flash that ignores the erase, and so keeps the old version, must be noticed.
 
 Not covered: how the running App receives a file and hands over. We put the ARM's image into the SPI flash and set its marker, as the App would,
 and speak to the DSP's bootloader in the ARM's place. Voltage, timing and wear aren't modelled, nor is the unlocking of the DSP's flash.
@@ -40,8 +43,8 @@ import dsp_link                                                                 
 from modbus_wire import crc                                                             # noqa: E402
 
 RECORD = os.path.join(HERE, "accepted_upgrades.json")
-PARTNER = {"arm": {"07": "09"}, "dsp": {"09": "07"}}                                    # the other chip's version in the same release
-BEFORE = {"arm": "05", "dsp": "08"}         # where the bootloader comes from. ARM: 05 is the only 12000XP file that has one
+RELEASES = ("03", "04"), ("04", "05"), ("05", "07"), ("06", "08"), ("07", "09")         # ARM and DSP versions that belong together
+ARM_BOOT = "05"                                 # the only 12000XP file with the ARM's bootloader
 
 
 class Failed(AssertionError):
@@ -76,6 +79,17 @@ def same(got, want, base, unit):
     must(len(got) == len(want) and not wrong, "%d wrong bytes, first at %#x" % (len(wrong), wrong[0] if wrong else 0))
 
 
+def versions(chip):
+    return [v for v in ("%02X" % n for n in range(1, 0x100)) if os.path.exists(bench.firmware(chip, v))]
+
+
+def previous(chip, path):
+    """The file of the version before this one. The oldest has none: it gets the next one, so that is a downgrade."""
+    v, known = version(chip, path), versions(chip)
+    older = [k for k in known if int(k, 16) < int(v, 16)]
+    return bench.firmware(chip, older[-1] if older else [k for k in known if k != v][0])
+
+
 def inverse(data):
     return bytes(b ^ 0xFF for b in data)
 
@@ -91,7 +105,7 @@ IDLE = 0x080008BC                               # the top of the bootloader's ma
 
 class Arm:
     """The ARM with `flash` in it, running from reset. staged: what the SPI flash holds for the bootloader.
-    cut: pull the plug after so many writes. deaf: ignore erases."""
+    cut: pull the plug after so many erases and writes. deaf: ignore erases."""
 
     def __init__(self, flash, staged=b"", cut=None, deaf=False):
         import unicorn as U
@@ -137,6 +151,7 @@ class Arm:
                 self.log.erased[page] += 1
                 if not self.deaf and page in range(ARM_BASE, ARM_BASE + ARM_SIZE):
                     ctypes.memset(ctypes.addressof(self.flash) + page - ARM_BASE, 0xFF, ARM_PAGE)
+                self._count()
             if v & 0x40:
                 self.sr |= 0x20
 
@@ -153,10 +168,13 @@ class Arm:
             self.flash[at], self.flash[at + 1] = v & 0xFF, v >> 8 & 0xFF
             self.log.written[addr] += 1
             self.sr |= 0x20
-            self.n += 1
-            if self.n == self.cut:
-                self._stop("power cut")
+            self._count()
         return True                                                                     # the page is read-only: Unicorn drops the store
+
+    def _count(self):
+        self.n += 1
+        if self.n == self.cut:
+            self._stop("power cut")
 
     def _reset(self, u, _t, _a, _n, v, _):
         if v >> 16 == 0x5FA and v & 4:
@@ -185,7 +203,7 @@ class Arm:
         return self.end or "nothing"
 
     def _loop(self, u, *_):
-        self.idle = not self.idle                                                       # stop every other time: the first one after a stop is its rest
+        self.idle = not self.idle                                                       # every other time: it comes here again when it goes on
         if self.idle:
             u.emu_stop()
 
@@ -199,12 +217,23 @@ def arm_app(flash):
     return flash[ARM_APP.start - ARM_BASE:ARM_APP.stop - ARM_BASE]
 
 
-def arm_before(new):
-    """The bootloader, and an App area where every bit is wrong, but for the marker."""
-    flash = bytearray(arm_flash(bench.firmware("arm", BEFORE["arm"])))
-    flash[ARM_APP.start - ARM_BASE:ARM_APP.stop - ARM_BASE] = inverse(arm_app(new))
+def arm_before(app):
+    """The bootloader and this App, as it leaves them for an update: the marker says that an image is ready."""
+    flash = bytearray(arm_flash(bench.firmware("arm", ARM_BOOT)))
+    flash[ARM_APP.start - ARM_BASE:ARM_APP.stop - ARM_BASE] = app
     flash[MARKER - ARM_BASE:MARKER - ARM_BASE + 4] = b"LOCB"
     return bytes(flash)
+
+
+def arm_old(path):
+    """The version before it, installed: does it run? Returns the flash, ready for the update."""
+    old = arm_app(arm_flash(previous("arm", path)))
+    before = arm_before(old)
+    at = ARM_APP.start - ARM_BASE
+    working = before[:at] + old + before[at + len(old):]
+    must(Arm(working).run() == "App", "the bootloader doesn't start the old App")
+    reports("arm", version("arm", previous("arm", path)), working, partner("arm", path))
+    return before
 
 
 def arm_done(chip, before, new):
@@ -214,38 +243,50 @@ def arm_done(chip, before, new):
     must((bytes(chip.flash)[:a], bytes(chip.flash)[b:]) == (before[:a], before[b:]), "something outside the App changed")
 
 
-def arm_upgrade(path):
+def arm_new(path):
     new = arm_flash(path)
     for at, tag in TAGS.items():
         must(new[at - ARM_BASE:at - ARM_BASE + 4] == tag, "not a 12000XP App: no %s at %#x" % (tag.decode(), at))
-    before = arm_before(new)
+    return new
+
+
+def arm_flashed(before, new):
+    """The whole update, and then the bootloader starting it."""
     chip = Arm(before, arm_app(new))
     end = chip.run()
     must(end == "reset", "the bootloader didn't finish: %s, %s" % (end, chip.log.refused[:3]))
     arm_done(chip, before, new)
     end = Arm(bytes(chip.flash)).run()
     must(end == "App", "the bootloader doesn't start the new App: " + end)
-    starts("arm", path, bytes(chip.flash))
+    return chip
+
+
+def arm_upgrade(path):
+    before, new = arm_old(path), arm_new(path)
+    chip = arm_flashed(before, new)
+    reports("arm", version("arm", path), bytes(chip.flash), partner("arm", path))
+    return moved("arm", path)
+
+
+def arm_every_bit(path):
+    new = arm_new(path)
+    chip = arm_flashed(arm_before(inverse(arm_app(new))), new)
     return "%d pages erased, %d bytes written" % (sum(chip.log.erased.values()), 2 * sum(chip.log.written.values()))
 
 
 def arm_power_cut(path):
-    """Half-way through. At the next power-up the bootloader starts over by itself."""
-    new = arm_flash(path)
-    before = arm_before(new)
-    chip = Arm(before, arm_app(new), cut=len(ARM_APP) // 4)
-    must(chip.run() == "power cut", "it ended before the cut")
-    broken = bytes(chip.flash)
-    must(arm_app(broken) != arm_app(new), "nothing was left to do")
-    chip = Arm(broken, arm_app(new))
-    end = chip.run()
-    must(end == "reset", "after a power cut: %s, %s" % (end, chip.log.refused[:3]))
-    arm_done(chip, before, new)
+    """After the first page, with most of the old App still there, and half-way through. At the next power-up the bootloader starts over by itself."""
+    new, before = arm_new(path), arm_before(arm_app(arm_flash(previous("arm", path))))
+    for cut in 1, len(ARM_APP) // 4:
+        chip = Arm(before, arm_app(new), cut=cut)
+        must(chip.run() == "power cut", "it ended before the cut")
+        must(arm_app(bytes(chip.flash)) != arm_app(new), "nothing was left to do")
+        arm_flashed(bytes(chip.flash), new)
 
 
 def arm_ignored_erase(path):
-    new = arm_flash(path)
-    chip = Arm(arm_before(new), arm_app(new), deaf=True)
+    new = arm_new(path)
+    chip = Arm(arm_before(arm_app(arm_flash(previous("arm", path)))), arm_app(new), deaf=True)
     chip.run(15)
     must(chip.log.erased, "it never came to the erase")
     try:
@@ -258,6 +299,7 @@ def arm_ignored_erase(path):
 # ---- the DSP: F28003x-class. Addresses count 16-bit words; written 8 words at a time, and the bootloader erases the App's bank at once
 
 DSP_APP, BOOT, WRITE = range(0x90000, 0xA0000), range(0x80000, 0x90000), 8
+APP_MARK = 0x9FFF8                              # 0xAA: the App is complete
 BLOCK = 0x180                                   # words per 0x22 frame, as in the vendor's files
 FMC_RUN, FMC_COMMAND, FMC_ADDRESS, FMC_DATA, FMC_STATUS, FMC_WIDTH = 0x5F95A, 0x5F906, 0x5F888, 0x5F890, 0x5F82A, 0x5FA00
 FMC = 0x5F800, 0x5FC00
@@ -269,15 +311,17 @@ class DspChip:
     def __init__(self, flash, deaf=False):
         import unicorn as U
         self.log, self.deaf = Journal(), deaf
-        d = self.d = dsp_link.Dsp(bench.firmware("dsp", BEFORE["dsp"]), power=False)
+        d = self.d = dsp_link.Dsp(bench.firmware("dsp", RELEASES[-1][1]), power=False)
         d.w(BOOT.start, *flash)                                                         # in full: Dsp() sets the App's marks
         d.w(FMC_WIDTH, 0x900)                   # bank width 144 bits. Assumed: the flash code refuses every write if this reads 0
         d.uc.mem_protect(2 * 0xC000, 2 * 0x1000, U.UC_PROT_ALL)                         # the flash code runs from RAM
-        d.state.tick = 15000                                                            # the bootloader only waits for bytes
+        d.state.tick = 8000                     # code per ms: the bootloader mostly waits for bytes. At 6000 it still works, at 2500 it loses them
         d.uc.hook_add(U.UC_HOOK_MEM_WRITE, self._register, begin=2 * FMC[0], end=2 * FMC[1] - 1)
         d.uc.hook_add(U.UC_HOOK_MEM_WRITE, self._store, begin=2 * BOOT.start, end=2 * DSP_APP.stop - 1)
         d.uc.ctl_flush_tb()
+        d.w(APP_MARK, 0xFFFF)                   # stay in the bootloader. How the App gets there isn't known; the first erase takes the mark anyway
         d.run(100)
+        d.w(APP_MARK, flash[APP_MARK - BOOT.start])
 
     def _store(self, _u, _t, addr, *_):
         self.log.refused.append("store to %#x" % (addr // 2))
@@ -365,21 +409,15 @@ def dsp_flash(path):
     return words + (0xFFFF,) * (size - len(words))
 
 
-def dsp_before(new):
-    old = dsp_flash(bench.firmware("dsp", BEFORE["dsp"]))
-    return old[:len(BOOT)] + tuple(w ^ 0xFFFF for w in new[len(BOOT):])
-
-
 def dsp_done(chip, before, new):
     chip.log.check(DSP_APP, len(DSP_APP))
-    pack = lambda w: struct.pack("<%dH" % len(w), *w)                                   # noqa: E731
-    same(pack(chip.flash[len(BOOT):]), pack(new[len(BOOT):]), DSP_APP.start, 2)
+    same(packed(chip.flash[len(BOOT):]), packed(new[len(BOOT):]), DSP_APP.start, 2)
     must(chip.flash[:len(BOOT)] == before[:len(BOOT)], "the bootloader changed")
 
 
 def in_app(flash):
     """Power up. Does the bootloader start the App? It then sends telemetry; the bootloader is silent."""
-    d = dsp_link.Dsp(bench.firmware("dsp", BEFORE["dsp"]))
+    d = dsp_link.Dsp(bench.firmware("dsp", RELEASES[-1][1]))
     d.w(BOOT.start, *flash)
     d.uc.mem_protect(2 * 0xC000, 2 * 0x1000, 7)
     d.uc.ctl_flush_tb()
@@ -387,23 +425,45 @@ def in_app(flash):
     return dsp_link.DSP_SOF in bytes(b for _, b in d.tx)
 
 
-def dsp_upgrade(path):
+def dsp_new(path):
     new = dsp_flash(path)
-    for at, words in ((0x90000, (0xAA,)), (0x9FFF8, (0xAA,)), (0x9FFFC, (0x4544, 0x534E))):
+    for at, words in ((0x90000, (0xAA,)), (APP_MARK, (0xAA,)), (0x9FFFC, (0x4544, 0x534E))):
         must(new[at - BOOT.start:at - BOOT.start + len(words)] == words, "not a 12000XP DSP image: no mark at %#x" % at)
-    before = dsp_before(new)
+    return new
+
+
+def packed(words):
+    return struct.pack("<%dH" % len(words), *words)
+
+
+def dsp_flashed(before, new):
+    """The whole update, and then the bootloader starting it. `before` may be running its App: we put it into the bootloader."""
     chip = DspChip(before)
     must(chip.session(new) == 1, "0x23 refused")
     dsp_done(chip, before, new)
     must(in_app(chip.flash), "the bootloader doesn't start the new App")
-    starts("dsp", path, struct.pack("<%dH" % len(chip.flash), *chip.flash))
+    return chip
+
+
+def dsp_upgrade(path):
+    old, new = dsp_flash(previous("dsp", path)), dsp_new(path)
+    must(in_app(old), "the bootloader doesn't start the old App")
+    reports("dsp", version("dsp", previous("dsp", path)), packed(old), partner("dsp", path))
+    chip = dsp_flashed(old, new)
+    reports("dsp", version("dsp", path), packed(chip.flash), partner("dsp", path))
+    return moved("dsp", path)
+
+
+def dsp_every_bit(path):
+    old, new = dsp_flash(previous("dsp", path)), dsp_new(path)
+    chip = dsp_flashed(old[:len(BOOT)] + tuple(w ^ 0xFFFF for w in new[len(BOOT):]), new)
     return "%d blocks, %d words written" % (len(blocks(new)), WRITE * sum(chip.log.written.values()))
 
 
 def dsp_power_cut(path):
     """Half-way through, with a damaged frame before that. The unit stays in the bootloader and takes the update from the start."""
-    new = dsp_flash(path)
-    before, parts = dsp_before(new), blocks(new)
+    before, new = dsp_flash(previous("dsp", path)), dsp_new(path)
+    parts = blocks(new)
     chip = DspChip(before)
     must(chip.begin(struct.pack("<HI", len(parts), 1)) == 1, "0x21 refused")
     for n, (at, words) in enumerate(parts[:len(parts) // 2], 1):
@@ -415,20 +475,18 @@ def dsp_power_cut(path):
         must(chip.block(n, at, words) == 1, "block %d refused" % n)
     broken = chip.flash
     must(not in_app(broken), "it starts half an App")
-    chip = DspChip(broken)
-    must(chip.session(new) == 1, "0x23 refused")
-    dsp_done(chip, before, new)
+    dsp_flashed(broken, new)
 
 
 def dsp_ignored_erase(path):
-    new = dsp_flash(path)
-    chip = DspChip(dsp_before(new), deaf=True)
+    before, new = dsp_flash(previous("dsp", path)), dsp_new(path)
+    chip = DspChip(before, deaf=True)
     must(chip.begin(struct.pack("<HI", len(blocks(new)), 1)) != 1, "the bootloader didn't notice")
     must(chip.log.erased, "it never came to the erase")
     for n, (at, words) in list(enumerate(blocks(new), 1))[::20]:
         chip.block(n, at, words)
     try:
-        dsp_done(chip, dsp_before(new), new)
+        dsp_done(chip, before, new)
     except Failed as e:
         return "noticed, by the bootloader too: %s" % e
     raise Failed("a flash that ignores the erase passed")
@@ -442,22 +500,33 @@ def version(chip, path):
     return m[1]
 
 
-def starts(chip, path, flash):
-    """What the bootloader left in the flash runs together with the other processor, and says the right version over Modbus."""
-    v = version(chip, path)
-    other = "dsp" if chip == "arm" else "arm"
+def partner(chip, path):
+    """The other chip's file from the same release, or else the nearest one."""
+    me = "arm dsp".split().index(chip)
+    v = int(version(chip, path), 16)
+    release = min(RELEASES, key=lambda r: (abs(int(r[me], 16) - v), r))
+    return bench.firmware("dsp" if chip == "arm" else "arm", release[1 - me])
+
+
+def moved(chip, path):
+    return "said version %s, then %s" % (version(chip, previous(chip, path)), version(chip, path))
+
+
+def reports(chip, v, flash, other):
+    """This flash, powered up together with the other chip, says version v over Modbus."""
     with tempfile.TemporaryDirectory() as d:
         image = os.path.join(d, "flash.bin")
         with open(image, "wb") as h:
             h.write(flash)
-        k = dsp_link.Link(**{chip: image, other: bench.firmware(other, PARTNER[chip].get(v, PARTNER[chip][min(PARTNER[chip])]))})
+        k = dsp_link.Link(**{chip: image, "dsp" if chip == "arm" else "arm": other})
         read = lambda: k.read(3, 9, 2)                                                  # noqa: E731
         right = (lambda r: r[0] >> 8 == int(v, 16)) if chip == "arm" else (lambda r: r[1] & 0xFF == int(v, 16))
         if k.until(lambda: right(read()), 10000, 500) is None:
             raise Failed("HR 9 and 10 are %s, not version %s" % ([hex(x) for x in read()], v))
 
 
-CHECKS = {"arm": (arm_upgrade, arm_power_cut, arm_ignored_erase), "dsp": (dsp_upgrade, dsp_power_cut, dsp_ignored_erase)}
+CHECKS = {"arm": (arm_upgrade, arm_every_bit, arm_power_cut, arm_ignored_erase),
+          "dsp": (dsp_upgrade, dsp_every_bit, dsp_power_cut, dsp_ignored_erase)}
 
 
 def one(job):
@@ -500,14 +569,17 @@ def state(path, known, test):
 
 
 def main():
-    wanted = [(c, v if os.path.exists(v) else bench.firmware(c, v)) for c in ("arm", "dsp") if (v := os.environ.get(c.upper()))]
+    wanted = []
+    for c in "arm", "dsp":
+        asked = os.environ.get(c.upper(), "")
+        for v in versions(c) if asked == "all" else filter(None, asked.split(",")):
+            wanted.append((c, v if os.path.exists(v) else bench.firmware(c, v)))
     known, test = record(), fingerprint()
     if not wanted:
         for c in ("arm", "dsp"):
-            for v in range(1, 0x100):
-                path = bench.firmware(c, "%02X" % v)
-                if os.path.exists(path):
-                    print("%s %02X  %-45s %s" % (c.upper(), v, os.path.basename(path), state(path, known, test)))
+            for v in versions(c):
+                path = bench.firmware(c, v)
+                print("%s %s  %-45s %s" % (c.upper(), v, os.path.basename(path), state(path, known, test)))
         print("\nRun one with  make test-upgrade ARM=07  or  DSP=09")
         return 0
     todo = []
@@ -521,7 +593,7 @@ def main():
             todo.append((c, path))
     if not todo:
         return 0
-    why = dsp_link.available(*[bench.firmware(c, BEFORE[c]) for c in ("arm", "dsp")])
+    why = dsp_link.available(bench.firmware("arm", ARM_BOOT), bench.firmware("dsp", RELEASES[-1][1]))
     if why:
         sys.exit("can't run: " + why)
     dsp_link._native()                                                                  # compile it once, before the processes start
@@ -529,11 +601,13 @@ def main():
     with concurrent.futures.ProcessPoolExecutor(min(len(jobs), os.cpu_count())) as pool:
         for job, (name, ok, text, t) in zip(jobs, pool.map(one, jobs)):
             good[job[2]].append(ok)
-            print("%-4s %-20s %5.1f s  %s" % ("ok" if ok else "FAIL", name, t, text), flush=True)
+            print("%-4s %s %-18s %5.1f s  %s" % ("ok" if ok else "FAIL", version(job[0], job[2]), name, t, text), flush=True)
     for c, path in todo:
         name, key = os.path.basename(path), sha(path)
         if all(good[path]):
-            known[key] = {"file": name, "chip": c, "version": version(c, path), "bootloader_from": os.path.basename(bench.firmware(c, BEFORE[c])),
+            old = previous(c, path)
+            known[key] = {"file": name, "chip": c, "version": version(c, path), "from": os.path.basename(old),
+                          "bootloader": os.path.basename(bench.firmware(c, ARM_BOOT) if c == "arm" else old),
                           "date": time.strftime("%Y-%m-%d", time.gmtime()), "test": test}
         elif known.pop(key, None):
             print("no longer accepted: " + name)

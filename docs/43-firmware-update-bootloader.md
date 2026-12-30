@@ -81,19 +81,22 @@ The file comes over Modbus in blocks and is staged in the SPI flash ([docs/48](4
 
 ```
 make test-upgrade                   # what is accepted, and what still has to run
-make test-upgrade ARM=07 DSP=09     # about half a minute
+make test-upgrade ARM=07 DSP=09     # about half a minute; ARM=all DSP=all under two
 ```
 
 | run | must hold |
 |---|---|
-| upgrade | every part of the App area is erased once and written at most once, nothing else changes, the contents equal the vendor's file. Then the bootloader starts the App, and ARM and DSP together report its version in HR 9 or 10 |
-| power cut | half an App doesn't start, and a second attempt ends the same way as an undisturbed one. DSP: a damaged frame isn't written |
-| ignored erase | the test notices a flash that doesn't erase |
+| upgrade | The unit starts with the version before this one, whole, and says so in HR 9 or 10. After the update it says the new version. ARM and DSP run together both times |
+| every bit | The same update, but the App area starts as the **inverse** of the new image. Two versions have much in common, and this shows that those parts were written too |
+| both | Every part of the App area is erased once and written at most once, nothing else changes, the contents equal the vendor's file, and the bootloader starts the App |
+| power cut | A mix of old and new doesn't start, and a second attempt ends as an undisturbed one. ARM: after the first erased page, and half-way. DSP: half-way, and a damaged frame isn't written |
+| ignored erase | The test notices a flash that doesn't erase, and so keeps the old version |
 
-- The App area starts as the **inverse** of the new image, not blank: a blank one would hide a missing erase.
+- "The version before" is the nearest older file we have. The oldest one, `03`, is tested as a downgrade from `04`.
+- The ARM's bootloader is always the one from `05`. The DSP's is the one in the older file.
 - A pass is recorded in [`accepted_upgrades.json`](../tests/accepted_upgrades.json), by the file's SHA-256. The file runs again only if the test changes (other than
   comments). `FORCE=1` runs it anyway, for example after a big change to the emulators.
-- **Accepted so far:** `ceaa-07xx` and `CEAA-xx09`. Only 12000XP files work.
+- **Accepted so far:** all twelve 12000XP files we have, ARM `03` to `07` and DSP `03` to `09`. Other models don't work yet.
 
 ## What we can and cannot drive in the harness
 
