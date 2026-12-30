@@ -8,19 +8,23 @@ Marks: ✅ seen in the emulator, 📖 read in the DSP's code only, 🟡 inferred
 
 ## Limits
 
-| Check | Leaves the grid | Takes it back 📖 | How fast |
+| Check | Leaves the grid | Takes it back, after a trip of this kind | How fast |
 |---|---|---|---|
-| Voltage high | over 280 V ✅ | under 270 V | about 0.2 s ✅ |
-| Voltage low, HR 146 = 0 (APL, wide) | under 90 V ✅ | over 100 V | about 0.2 s ✅ |
-| Voltage low, HR 146 = 1 (UPS, narrow) | under 170 V ✅ | over 180 V | about 0.2 s ✅ |
-| Frequency, HR 91 = 60 | outside 55-65 Hz ✅ | 57-63 Hz | about 0.2 s ✅ |
-| Frequency, HR 91 = 50 | outside 40-55 Hz (55 ✅, 40 📖) | 42-53 Hz | about 0.2 s ✅ |
+| Voltage high | over 280 V ✅ | under 270 V ✅ | about 0.2 s ✅ |
+| Voltage low, HR 146 = 0 (APL, wide) | under 90 V ✅ | over 100 V ✅ | about 0.2 s ✅ |
+| Voltage low, HR 146 = 1 (UPS, narrow) | under 170 V ✅ | over 180 V 📖 | about 0.2 s ✅ |
+| Frequency, HR 91 = 60 | outside 55-65 Hz ✅ | 57-63 Hz ✅ | about 0.2 s ✅ |
+| Frequency, HR 91 = 50 | outside 40-55 Hz (55 ✅, 40 📖) | 42-53 Hz 📖 | about 0.2 s ✅ |
 | Waveform: sum of a quarter cycle | 0 V, 300 V ✅ | | within one cycle ✅ |
 
 - The tests bracket each ✅ limit from both sides: 85/95, 165/175, 278/284 V and 54.7/55.3, 64.7/65.3 Hz.  An 85 V dip of 0.1 s is ridden through.
 - **HR 25-53 have no part in this.**  The ARM never sends them to the DSP ([grid protection](wiring/ARM-UART5-dongle/topics/grid-protection.md)).
   HR 146 and HR 91 are the only limits here that can be set.
-- After an outage of 0.06 to 0.5 s, the relays close again 0.45 to 0.6 s after the grid returns ✅.  One earlier boot, made with a slower DSP
+- **After a full outage the tighter band to come back doesn't apply** ✅: any grid inside the trip limits is taken, seen at 92 V, 275 V, 56 Hz and 64.5 Hz.
+  88 V is not.  After a voltage trip (85 or 284 V) it stays off at 98 and 272 V and returns at 102 and 268 V; after a frequency trip it stays off at 56 and
+  64 Hz and returns at 58 and 62 Hz.
+- Coming back to a grid that isn't at 60 Hz takes longer, 1.4 to 7 s for 56-64.5 Hz ✅, probably because the inverter has to get in phase first 🟡.
+- After an outage of 0.06 to 0.5 s, the relays close again 0.45 to 0.6 s after the grid returns ✅; the same after 3 s.  One earlier boot, made with a slower DSP
   clock, took 4.1 s; not explained, not seen since ⚠️.
 - **Changing HR 91 from 50 to 60 can lower the high-voltage limit until the next trip** ✅.  The waveform check adds up |V| (not RMS) over a ring of 24
   samples in 50 Hz mode, 20 in 60 Hz mode.  The change clears the ring at once, but the new length only applies at the next zero crossing.  More than
@@ -51,6 +55,15 @@ and compares its Modbus answers.  In all six polls tried, 18 registers agree:
 - **Fed in, so only the path is checked:** grid V and Hz (12, 15) and bus V (38).
 - **Not compared:** BMS values, power and energy (no BMS or load here), and temperatures (fixed here).
 - **Differ, not explained by us:** IR 14, 22, 124-126 and 174.  The unit runs an older firmware we have no image of, with a BMS and a different history.
+
+## Off grid
+
+Seen once each with `dsp_link.off_grid()` as the start, not yet tests:
+
+- The output is HR 90 volts and follows a change of it (208, 230, 240 V) within 2.5 s.
+- Battery, lead-acid: warning IR 63 bit 10 at 42 V, output off some seconds later, sooner at 40 V.  Back at 52 V it restarts by itself.  Over 62 V, at 64 V, it faults with IR 63 bit 9.
+- DC bus: runs at 450 V, faults at 500 V, with no code in IR 60-63 after 0.5 s.
+- ARM silent for 0.37 s: the DSP faults and turns the output off.  DSP silent for 9.5 s: the ARM sets fault bit 0 (E000, internal communication).
 
 ## What it needs to run
 

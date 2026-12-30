@@ -21,10 +21,11 @@ A DSP millisecond is `tick` words of code, not cycles: the chip has 120,000 cycl
 on harmless steps; `missed` counts them.
 
 Speed: both sides' peripherals are in C (dsp_link_native.c, arm_sim_native.c, compiled on first use into build/), about 0.75 s of real time
-per simulated second. Map memory that holds no code without UC_PROT_EXEC: stores to an executable page are slow in Unicorn. Getting on grid takes 11 simulated seconds. prebooted() does it once and keeps the state in build/ (private,
+per simulated second. Map memory that holds no code without UC_PROT_EXEC: stores to an executable page are slow in Unicorn. Getting on grid takes 11 simulated seconds. prebooted() does it once (on_grid, on_grid_50, off_grid) and keeps the state in build/ (private,
 like the images: never commit it); forked() runs each scenario in its own process on a copy of that state, several at once.
 """
 import ctypes
+import fcntl
 import glob
 import hashlib
 import os
@@ -304,6 +305,16 @@ def on_grid_50():
     return on_grid(50)
 
 
+def off_grid():
+    """on_grid(), then 3 s without a grid: running from the battery, with the Modbus registers caught up."""
+    k = prebooted(on_grid)
+    k.dsp.grid = 0
+    k.run(3000)
+    if k.dsp.mode != "off grid" or k.dsp.bypass:
+        raise RuntimeError("not off grid but %s" % k.dsp.mode)
+    return k
+
+
 def prebooted(make=on_grid):
     """make(), from build/ if it was done before with the same images, tools and Unicorn."""
     import unicorn
@@ -316,11 +327,14 @@ def prebooted(make=on_grid):
             with open(p, "rb") as f:
                 h.update(f.read())
     path = os.path.join(ROOT, "build", "dsp_link", "%s-%s.state" % (make.__name__, h.hexdigest()[:16]))
-    if not os.path.exists(path):
-        make().save(path)
-        for old in glob.glob(os.path.join(os.path.dirname(path), make.__name__ + "-*.state")):
-            if old != path:
-                os.remove(old)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(os.path.join(os.path.dirname(path), make.__name__ + ".lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)                                                # one process makes it, others wait for it
+        if not os.path.exists(path):
+            make().save(path)
+            for old in glob.glob(os.path.join(os.path.dirname(path), make.__name__ + "-*.state")):
+                if old != path:
+                    os.remove(old)
     return Link.load(path)
 
 
