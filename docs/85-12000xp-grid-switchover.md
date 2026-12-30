@@ -28,6 +28,19 @@ Marks: ✅ seen in the emulator, 📖 read in the DSP's code only, 🟡 inferred
   278 V, and twice not at all up to 278 V.  Any trip clears it.  Writing HR 91 = 50, then 60 with the grid connected left the old samples too; four
   normal power-ups at different grid phases did not.  [Q130](31-factory-quirks.md).
 
+## Rapid shutdown (RSD)
+
+The button is ARM input PD8: high = not pressed.  All ✅ in the emulator:
+
+- Pressed for 0.2 s or more, the ARM sets warning W006 (IR 62 bit 6) and the DSP goes to standby.  0.15 s or less is ignored.
+- 0.3 s after the press on grid, 0.35 s on battery, the bypass relays are open, the bridge is off, and DSP output pins `0x7F01` bits 9-11 and 14 and
+  `0x7F08` bit 8 are low.  What those pins drive isn't traced.  The ARM raises PD10.
+- It stays off while pressed, also when the grid goes and returns.  About 1.1 s after release the unit is back on by itself.
+- HR 179 bit 14 = 1 turns all of it off, W006 too.
+- On battery, IR 20 (output V) still reads the old 220 V for about 2.5 s after the output is off, while the DSP's own reading is 0 at once.  Use IR 0 and
+  W006 to see a shutdown, not IR 20.
+- Not tested: that the unit drains its DC bus (a fixed voltage here), PV, and the battery's own disconnect.
+
 ## Against a field unit
 
 `make test-dsp-capture` gives the pair the settings, grid, battery and bus voltage that a real 12000XP reported in two captures of its dongle's traffic (private),
@@ -41,7 +54,7 @@ and compares its Modbus answers.  In all six polls tried, 18 registers agree:
 
 ## What it needs to run
 
-On grid with the output on ✅: ARM inputs PC13 (output switch) and PD8 (detect) high, HR 21 = 0x201, a battery (HR 0 = 0x99C0 for lead-acid; the default lithium
+On grid with the output on ✅: ARM inputs PC13 (output switch) and PD8 (RSD button, high = not pressed) high, HR 21 = 0x201, a battery (HR 0 = 0x99C0 for lead-acid; the default lithium
 setting waits for a BMS), and an AC First window (HR 152/153).  Without AC First it runs from the battery although the grid is good.
 
 ## What the DSP measures

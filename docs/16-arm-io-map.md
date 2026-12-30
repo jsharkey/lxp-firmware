@@ -86,7 +86,7 @@ pin-init functions (main / comms / CAN groups).
 | PA8, PA11, PC8, PC9 | IN-PU | `sub_08016af0` (debounced) | **front-panel keys** (UP/DOWN/ENTER/ESC) | high |
 | PA1, PB0, PE12 | IN-FLOAT | `sub_08012848` | digital detect / config straps | med |
 | PC13 | IN-FLOAT | `sub_0801ae14` | detect input | low |
-| PD8 | IN-FLOAT | `sub_0801ac2c` | detect input | low |
+| PD8 | IN-FLOAT | `sub_0801ac2c` | rapid-shutdown (RSD) button, low = pressed ([docs/85](85-12000xp-grid-switchover.md#rapid-shutdown-rsd)) | low |
 | PB14 | IN (shared) | `sub_0802e49a` | status/feedback (also in the PB output bank) | low |
 | PB5, PC0, PC1, PE8, PE10, PE15 | IN | — (no reader hit) | inputs / straps / unused | low |
 

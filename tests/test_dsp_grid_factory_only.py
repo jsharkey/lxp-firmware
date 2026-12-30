@@ -177,6 +177,75 @@ def test_factory_quirk_50_to_60Hz_lowers_the_voltage_limit(k):
     d.grid = 258
     assert leaves(k, 400) is None, "still trips at 258 V after the first trip"
 
+
+# Rapid shutdown (RSD): the button opens the contact at the ARM's PD8, high = not pressed.  The ARM waits about 0.2 s, warns W006 and tells
+# the DSP.  The model's DC bus is a fixed voltage, so that the unit also drains the bus isn't tested.
+def press(k, down=True):
+    k.arm.sim.set_input("PD8", 0 if down else 1)
+
+
+def is_off(k):
+    """Nothing reaches the output: relays open, bridge off, its output pins low, no voltage."""
+    d = k.dsp
+    return not d.bypass and not d.r(0xB22A) & 1 and not d.r(0x7F01) & 0x4E00 and not d.r(0x7F08) & 0x100 and abs(d.out1) + abs(d.out2) < 1
+
+
+def rsd_disconnects(k):
+    assert not is_off(k)
+    press(k)
+    t = k.until(lambda: is_off(k), 600, 2)
+    assert t is not None, "still on after 600 ms: %s" % k.dsp.mode
+    for _ in range(140):
+        k.run(20)
+        assert is_off(k), "on again with the button still pressed"
+    assert k.dsp.mode == "standby", k.dsp.mode
+    assert k.read(4, 62)[0] & 1 << 6, "no W006"
+    # state standby, output 0 V: on battery IR 20 keeps the old voltage for about 2.5 s
+    assert (k.read(4, 0)[0], k.read(4, 20)[0]) == (0, 0), (k.read(4, 0), k.read(4, 20))
+
+
+@scenario()
+def test_rsd_on_grid_disconnects(k):
+    rsd_disconnects(k)
+    press(k, False)
+    assert k.until(lambda: k.dsp.mode == "on grid" and k.dsp.bypass, 4000, 10) is not None, "doesn't come back after release"
+    assert not k.read(4, 62)[0] & 1 << 6, "W006 stays"
+
+
+@scenario()
+def test_rsd_on_battery_disconnects(k):
+    k.dsp.grid = 0
+    k.run(1200)
+    assert k.dsp.mode == "off grid", k.dsp.mode
+    rsd_disconnects(k)
+
+
+@scenario()
+def test_rsd_holds_when_the_grid_returns(k):
+    press(k)
+    k.run(800)
+    k.dsp.grid = 0
+    k.run(500)
+    assert is_off(k)
+    k.dsp.grid = 240
+    assert k.until(lambda: not is_off(k), 3000, 5) is None, "reconnected with the button still pressed"
+
+
+@scenario()
+def test_rsd_ignores_a_100ms_press(k):
+    press(k)
+    k.run(100)
+    press(k, False)
+    assert k.until(lambda: k.dsp.mode != "on grid", 1000, 2) is None
+
+
+@scenario()
+def test_rsd_disabled_by_hr179_bit_14(k):
+    assert k.write(179, k.read(3, 179)[0] | 1 << 14)
+    press(k)
+    assert k.until(lambda: k.dsp.mode != "on grid" or not k.dsp.bypass, 2500, 5) is None
+    assert not k.read(4, 62)[0] & 1 << 6
+
 if __name__ == "__main__":
     rc = run_tests("12000XP on a simulated grid", os.path.basename(L.DSP_IMAGE), globals())
     for n, (s, _, _) in sorted(_results.items(), key=lambda x: -x[1][0]):
