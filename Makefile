@@ -316,7 +316,7 @@ test-sim: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(F
 test-window: $(BUILD)/$(TARGET).bin $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(FACTORY_BIN))
 	python3 tests/test_timewindow.py --ours-bin $(BUILD)/$(TARGET).bin --ours-elf $(BUILD)/$(TARGET).elf $(if $(HAVE_FACTORY),$(FACTORY_BIN),)
 
-# The factory 12000XP ARM and DSP, booted and joined over their serial link (tools/dsp_link.py). About a minute. Needs both images
+# The factory 12000XP ARM and DSP, booted and joined over their serial link (tools/dsp_link.py). About 20 s. Needs both images
 # (DSP_IMAGE, ARM_IMAGE) and Unicorn with the C28x core (tools/dsp_unicorn), which pip doesn't have, so it isn't part of test-sim.
 test-dsp-link:
 	python3 tests/test_dsp_link_factory_only.py
@@ -324,6 +324,10 @@ test-dsp-link:
 # The same pair on a simulated grid: outages, voltage and frequency limits, return to grid.
 test-dsp-grid:
 	python3 tests/test_dsp_grid_factory_only.py
+
+# The same pair against a real unit's Modbus answers. Needs the private captures in ../lxp-factory/dongle-packet-dumps (LXP_CAPTURES).
+test-dsp-capture:
+	python3 tests/test_dsp_capture_factory_only.py
 
 # Flashing helpers (uncomment the one matching your tooling). FLASH_ADDR follows
 # the selected VARIANT: 0x08000000 for the 12000XP, 0x0800C800 for the 18kPV App
@@ -334,4 +338,4 @@ test-dsp-grid:
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-dsp-capture coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

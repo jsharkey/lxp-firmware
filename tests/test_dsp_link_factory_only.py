@@ -33,8 +33,7 @@ def test_dsp_boots_and_sends_telemetry():
     if L.available():
         raise Skip(L.available())
     d = L.Dsp(power=False)
-    while d.ms < 2500:
-        d.step()
+    d.run(2500)
     f = L.frames([b for _, b in d.tx], L.DSP_SOF)
     assert d.ticks > 2000, d.ticks
     assert len(f) >= 16 and {x[0x14] for x in f} == set(range(16)), [x[0x14] for x in f]

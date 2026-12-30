@@ -1367,6 +1367,11 @@ so the reuse is consistent.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+### HR 91, HR 146 — the 12000XP DSP's own limits
+
+- [`test_dsp_grid_factory_only.py`](../../../../tests/test_dsp_grid_factory_only.py) trips and holds the factory pair on both sides of each limit;
+  [`test_dsp_capture_factory_only.py`](../../../../tests/test_dsp_capture_factory_only.py) compares its measurements with a field unit's.
+
 ### HR 23-24 — ConnectTime / ReconnectTime
 
 - **Flash persistence (T03):** HR 23 (ConnectTime) is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../../tests/test_arm_sim.py)). HR 24 (ReconnectTime) is not pinned — no persistence test yet.

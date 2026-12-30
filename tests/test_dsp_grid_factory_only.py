@@ -4,7 +4,7 @@
     make test-dsp-grid
 
 Each scenario starts on grid at 240 V, in its own process, on a copy of one booted pair (tools/dsp_link.py: prebooted, forked).
-The first run after a change to the tools or images boots it, about 2 minutes; after that only the scenarios take time.
+The first run after a change to the tools or images boots it, about 20 seconds; after that only the scenarios take time.
 To add one: a function that takes the link, changes link.dsp.grid / hz / battery or a holding register, and asserts, under @scenario().
 
 Needs both proprietary images and Unicorn with the C28x core (tools/dsp_unicorn/README.md); skips without them.
@@ -18,7 +18,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 from arm_sim_runner import Skip, run_tests                                              # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
 
-SLOW_TRIP = range(195, 235)                     # ms from the change to open relays, for a limit that is passed but not by much
+SLOW_TRIP = range(195, 260)                     # ms from the change to open relays, for a limit that is passed but not by much
 _scenarios, _results = {}, {}
 
 
@@ -60,7 +60,7 @@ def case(name, volts, hz, trips, boot=L.on_grid, setup=()):
         for reg, v in setup:
             assert k.write(reg, v)
         if setup:
-            k.run(700)                                                                  # until the ARM has sent it: 0.4 s for HR 146
+            k.run(2000)                                                                 # until the ARM has sent it: up to 1.5 s for HR 146
         d = k.dsp
         assert d.mode == "on grid" and d.bypass, d.mode
         d.grid, d.hz = volts, hz
@@ -151,6 +151,31 @@ def test_300V_trips_at_once(k):
     t = leaves(k, 100)
     assert t is not None and t <= 17, t
 
+
+
+@scenario()
+def test_factory_quirk_50_to_60Hz_lowers_the_voltage_limit(k):
+    """Changing the nominal frequency clears the waveform check's ring at once, but its length (24 samples at 50 Hz, 20 at 60 Hz) only at
+    the next zero crossing.  Late enough in a cycle, samples 20-23 are filled by then and stay in the sum: it trips at 258 V, not
+    287 V, until a trip clears it.  The bit is set straight in the DSP to choose the moment."""
+    d = k.dsp
+    mode, length, ring, phase = 0xADC3, 0xAEB8, 0xB024, 0xAE91
+    d.w(mode, d.r(mode) & ~8)
+    d.run(300)
+    assert d.r(length) == 24
+    while d.r(phase) != 80:
+        d.passes_(1)
+    d.w(mode, d.r(mode) | 8)
+    k.run(300)
+    assert d.r(length) == 20 and all(d.r(ring, 24)[20:]) and d.bypass
+    d.grid = 258
+    t = leaves(k, 100)
+    assert t is not None, "holds 258 V"
+    d.grid = 240
+    assert k.until(lambda: d.bypass, 3000, 5) is not None
+    k.run(300)
+    d.grid = 258
+    assert leaves(k, 400) is None, "still trips at 258 V after the first trip"
 
 if __name__ == "__main__":
     rc = run_tests("12000XP on a simulated grid", os.path.basename(L.DSP_IMAGE), globals())

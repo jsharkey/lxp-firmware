@@ -1775,3 +1775,11 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated on seven App images, `tools/fan18k.py`: 90 % load, then 30 % at 60 °C, leaves App `0x26` at 82 %. See [docs/83](83-18kpv-fan-logic.md).
 - **Verdict:** harmless, it only costs noise and a little power. On an 18kPV build of our firmware, work the speed out again on every pass.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q130 — 12000XP: changing HR 91 from 50 to 60 can lower the high-voltage limit
+
+- **What:** the DSP (`CEAA-xx09`) adds up |grid V| over a ring at `0xB024`, 24 samples at 50 Hz, 20 at 60 Hz. The change clears the ring at once, but the length (`0xAEB8`) follows at the next zero crossing. If samples 20-23 are filled by then, they are never taken out of the sum again, and the unit leaves the grid at 250 V or more instead of 280 V, until a trip clears it.
+- **Expected:** clear the ring when the length changes.
+- **Evidence:** emulated: `test_factory_quirk_50_to_60Hz_lowers_the_voltage_limit` trips at 258 V, and holds it after the first trip. Writing HR 91 = 50, then 60 over Modbus with the grid connected left the old samples too. See [docs/85](85-12000xp-grid-switchover.md).
+- **Verdict:** a needless trip, no danger. Four normal power-ups in the emulator were not affected.
+- **Status:** confirmed in emulation; no real-unit check.

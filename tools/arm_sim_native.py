@@ -47,24 +47,37 @@ class _TftState(ctypes.Structure):        # tft_t
                    ("gram", ctypes.c_uint8 * (W * H))])
 
 
-def _build_lib():
+def _include(pkg):
+    """Unicorn's C headers: in the installed package, or in the checkout that the binding is used from."""
+    for d in (os.path.join(pkg, "include"), os.path.join(pkg, "..", "..", "..", "include")):
+        if os.path.exists(os.path.join(d, "unicorn", "unicorn.h")):
+            return d
+    raise RuntimeError("no unicorn.h near %s" % pkg)
+
+
+def compile_and_load(name):
+    """tools/NAME.c as a library that uses the Unicorn this process has loaded, compiled once into build/."""
     pkg = os.path.dirname(unicorn.__file__)
     # The library Unicorn's own binding has loaded, so both share one copy.
-    ucso = sorted(glob.glob(os.path.join(pkg, "lib", "libunicorn.so*")))
+    ucso = sorted(glob.glob(os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(pkg, "lib"), "libunicorn.so*")))
     if not ucso:
         raise RuntimeError("no libunicorn.so in %s" % pkg)
-    src = os.path.join(_HERE, "arm_sim_native.c")
+    src = os.path.join(_HERE, name + ".c")
     key = hashlib.sha256(open(src, "rb").read() + ucso[0].encode()
                          + unicorn.__version__.encode()).hexdigest()[:12]
-    out = os.path.join(os.path.dirname(_HERE), "build", "arm_sim_native-%s.so" % key)
+    out = os.path.join(os.path.dirname(_HERE), "build", "%s-%s.so" % (name, key))
     if not os.path.exists(out):
         os.makedirs(os.path.dirname(out), exist_ok=True)
         tmp = "%s.tmp%d" % (out, os.getpid())
         subprocess.run([os.environ.get("HOSTCC", "cc"), "-O2", "-shared", "-fPIC",
-                        "-I", os.path.join(pkg, "include"), src, ucso[0],
-                        "-Wl,-rpath," + os.path.dirname(ucso[0]), "-o", tmp], check=True)
+                        "-I", _include(pkg), src, ucso[0],
+                        "-Wl,-rpath," + os.path.dirname(ucso[0]), "-lm", "-o", tmp], check=True)
         os.replace(tmp, out)
-    lib = ctypes.CDLL(out)
+    return ctypes.CDLL(out)
+
+
+def _build_lib():
+    lib = compile_and_load("arm_sim_native")
     vp, st, tf = ctypes.c_void_p, ctypes.POINTER(_State), ctypes.POINTER(_TftState)
     lib.hook_gpio.argtypes = lib.hook_engine.argtypes = [vp, st]
     lib.free_log.argtypes, lib.free_log.restype = [st], None

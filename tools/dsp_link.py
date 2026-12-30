@@ -17,16 +17,16 @@ DSP reads: clock status, CAN RAM init, its 1 ms timer, SCI-B, the ADC results th
 units that time the grid's zero crossings, and GPIO. Set `grid`, `hz`, `battery`, `bus` and so on at any time.
 The electrical side is minimal on purpose: the output follows the PWM or, with the bypass relays closed, the grid. The DC bus is a
 fixed voltage and nothing draws current, so this tests decisions and timing, not power. No CLA, PV, generator or CAN traffic.
-A DSP millisecond is `tick` instructions, under half the chip's 120,000 cycles. At 40,000 the fast loop misses passes on grid and trips on
-harmless steps; `missed` counts them.
+A DSP millisecond is `tick` words of code, not cycles: the chip has 120,000 cycles. At 55,000 the fast loop misses passes on grid and trips
+on harmless steps; `missed` counts them.
 
-Speed: getting on grid takes 11 simulated seconds, minutes of real time. prebooted() does it once and keeps the state in build/ (private,
+Speed: both sides' peripherals are in C (dsp_link_native.c, arm_sim_native.c, compiled on first use into build/), about 1.7 s of real time
+per simulated second. Getting on grid takes 11 simulated seconds. prebooted() does it once and keeps the state in build/ (private,
 like the images: never commit it); forked() runs each scenario in its own process on a copy of that state, several at once.
 """
-import collections
+import ctypes
 import glob
 import hashlib
-import math
 import os
 import pickle
 import select
@@ -37,25 +37,18 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
+os.environ.setdefault("LXP_SIM_NATIVE", "1")      # the ARM's C engine (arm_sim_native.py)
 try:
-    from unicorn import Uc, UcError, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE
+    from unicorn import Uc, UcError
 except ImportError:                             # available() says so
     pass
 
 DSP_IMAGE = os.environ.get("DSP_IMAGE", os.path.join(ROOT, "reference", "CEAA-xx09_vE_260113.bin"))
 ARM_IMAGE = os.environ.get("ARM_IMAGE", os.path.join(ROOT, "reference", "ceaa-07xx_vE_260214.bin"))
-FLASH, STACK, NOWHERE = 0x80000, 0x400, 0x3FFFFE
+FLASH, STACK, WORDS = 0x80000, 0x400, 0xC0000
 # The bootloader starts the App at 0x90008 only if both words are 0xAA. The image has the first; the second is blank in it,
 # presumably written when an update finishes, so a unit in use must have it.
 APP_MARKS = 0x90000, 0x9FFF8
-SCIB, PIEIER9, INT9_VECTORS = 0x7210, 0xCF2, 0xDC0
-TCR2, INT14, INT9 = 0xC14, 1 << 13, 1 << 8
-INT4, INT7, PIEIER4, PIEIER7 = 1 << 3, 1 << 6, 0xCE8, 0xCEE
-GRID_EDGE, ADC_DONE = 0xD72, 0xDA4              # vectors: eCAP2 (PIE 4.2) and DMA channel 3 (PIE 7.3), which runs the fast loop
-TBPRD, ETSEL = 0x4063, 0x40A4                   # PWM 1's half period; bit 11 of ETSEL starts the ADC conversions
-CLOCK = 120e6
-BYTE = 10                                       # fast-loop passes per serial byte (0.52 ms)
-GPIO_DATA = 0x7F00, 0x7F08                      # each with SET, CLEAR and TOGGLE pairs after it
 RELAYS = 0x600                                  # in 0x7F09: the two bypass relays, grid to output
 MODES = {0: "standby", 0x0101: "fault", 0x1010: "on grid", 0x4040: "off grid"}
 ARM_SOF, DSP_SOF = b"\x41\x01\x00\x36", b"\x49\x01\x00\x36"
@@ -75,64 +68,92 @@ def available():
     return None
 
 
-class Dsp:
-    """One DSP. step() runs 1 ms; bytes put in `rx` arrive on SCI-B, sent ones are in `tx` as (ms, byte).
+_QUEUE = 8192
 
-    Inputs, free to change while it runs: grid (V rms, L1 to L2), hz, battery (V), bus (V), ntc (ADC counts of the two heatsink
-    sensors, 1500 = 66.7 C, 2500 = 34.0 C). `power=False` leaves the ADC and captures out: faster, and the fast loop never runs."""
-    STATE = ("grid hz battery bus ntc ms ticks passes missed xtal sending wait have byte tx_irq rx_irq edge cycles angle out1 out2 "
-             "rx tx").split()
+
+class _State(ctypes.Structure):                 # dsp_t in dsp_link_native.c
+    _fields_ = ([(n, ctypes.c_double) for n in "grid hz battery bus ntc1 ntc2 angle out1 out2".split()]
+                + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles budget".split()]
+                + [(n, ctypes.c_int32) for n in "tick power xtal sending wait have byte tx_irq rx_irq edge rx_first rx_n tx_n".split()]
+                + [("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE), ("mem", ctypes.c_void_p)])
+
+
+_lib = None
+
+
+def _native():
+    global _lib
+    if _lib is None:
+        from arm_sim_native import compile_and_load
+        _lib = compile_and_load("dsp_link_native")
+        if _lib.state_size() != ctypes.sizeof(_State):
+            raise RuntimeError("dsp_link_native.c and _State differ")
+        for f in (_lib.dsp_run, _lib.dsp_passes):
+            f.argtypes = [ctypes.c_void_p, ctypes.POINTER(_State), ctypes.c_int]
+        _lib.dsp_attach.argtypes = [ctypes.c_void_p, ctypes.POINTER(_State)]
+    return _lib
+
+
+class Dsp:
+    """One DSP; its peripherals and the electrical side are in dsp_link_native.c. run(ms) goes on; bytes given to send() arrive on SCI-B,
+    the ones it sent are in `tx` as (ms, byte).
+
+    Inputs, free to change while it runs: grid (V rms, L1 to L2), hz, battery (V), bus (V), ntc1 and ntc2 (ADC counts of the heatsink
+    sensors, 1500 = 66.7 C, 2500 = 34.0 C). `power=False` leaves the ADC and captures out: the fast loop never runs."""
     REGS = ("ST0 ST1 ACC P XT XAR0 XAR1 XAR2 XAR3 XAR4 XAR5 XAR6 XAR7 SP DP PC RPC IER RB STF R0H R1H R2H R3H R4H R5H R6H R7H VECBASE "
             "PIEVECT IFR").split()
+    FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
 
-    def __init__(self, image=DSP_IMAGE, tick=50000, power=True):
+    def __init__(self, image=DSP_IMAGE, tick=75000, power=True):
         from unicorn import UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN
         import unicorn.c28x_const as c
-        self.c, self.tick, self.power = c, tick, power
-        self.grid, self.hz, self.battery, self.bus, self.ntc = 240.0, 60.0, 52.0, 400.0, (1500, 1500)
-        self.ms, self.ticks, self.rx, self.tx = 0, 0, collections.deque(), []
-        self.passes, self.missed = 0, 0                                                 # fast-loop passes started, and ones it was too slow for
-        self.xtal, self.sending, self.wait, self.have, self.byte = 0, 0, 0, False, 0
-        self.tx_irq = self.rx_irq = self.edge = False
-        self.cycles, self.angle, self.out1, self.out2 = 0, 0.0, 0.0, 0.0                # time in CPU cycles, grid phase (0-1), output legs (V)
+        self.c, self.tx = c, []
+        self.mem = (ctypes.c_uint16 * WORDS)()
+        self.state = _State(grid=240, hz=60, battery=52, bus=400, ntc1=1500, ntc2=1500, tick=tick, power=power, mem=ctypes.addressof(self.mem))
         u = self.uc = Uc(UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN)
-        u.mem_map(0, 2 * 0xC0000)
         with open(image, "rb") as h:
-            u.mem_write(2 * FLASH, h.read())
+            flash = h.read()
+        ctypes.memmove(ctypes.addressof(self.mem) + 2 * FLASH, flash, min(len(flash), 2 * (WORDS - FLASH)))
         for a in APP_MARKS:
             self.w(a, 0xAA)
         u.reg_write(c.UC_C28X_REG_SP, STACK)
         u.reg_write(c.UC_C28X_REG_PC, FLASH)
-        self.on_read(0x5D230, self._xtal)                                               # X1CNT: cleared, then counts to 0x7FF
-        self.on_write(0x5D231, lambda v: setattr(self, "xtal", -0x100) if v & 1 else None)
-        self.on_read(0x5D216, lambda: self.w(0x5D216, 1))                               # PLL locked
-        self.on_read(0x5E714, lambda: self.w(0x5E714, 2))                               # clock comparator: done, no error
-        self.on_read(0x48040, lambda: self.w(0x48040, 0x25, 0))                         # CAN-A RAM init done
-        self.on_read(SCIB + 4, lambda: self.w(SCIB + 4, self.r(SCIB + 4) & 3 | (0 if self.sending else 0xC0)))
-        self.on_read(SCIB + 5, lambda: self.w(SCIB + 5, 0x40 if self.have else 0))
-        self.on_read(SCIB + 7, self._take)
-        self.on_write(SCIB + 9, self._send)
-        for base in (0x7F00, 0x7F08, 0x7F10, 0x7F38):
-            for half in (0, 1):
-                self.on_write(base + 2 + half, lambda v, a=base + half: self._pins(a, v, True))
-                self.on_write(base + 4 + half, lambda v, a=base + half: self._pins(a, v, False))
-            for a in range(base + 2, base + 8):                                         # SET, CLEAR and TOGGLE read as 0: the code ORs into them
-                self.on_read(a, lambda a=a: self.w(a, 0))
-        for cap in (0x5200, 0x5240, 0x5280):                                            # eCAP 1-3: output, grid, generator
-            self.on_read(cap, lambda a=cap: self.w(a, self.cycles & 0xFFFF, self.cycles >> 16 & 0xFFFF))
-            self.on_write(cap + 0x18, lambda v, a=cap + 0x17: self.w(a, self.r(a) & ~v & 0xFFFF))
+        self._check(_native().dsp_attach(u._uch, self.state))
+
+    def __getattr__(self, name):                                                        # the C model's fields are attributes here
+        if name in Dsp.FIELDS:
+            return getattr(self.state, name)
+        raise AttributeError(name)
+
+    def __setattr__(self, name, value):
+        if name in Dsp.FIELDS and name != "tx":
+            setattr(self.state, name, value)
+        else:
+            super().__setattr__(name, value)
 
     def save(self):
-        return {n: self.reg(n) for n in self.REGS}, bytes(self.uc.mem_read(0, 2 * 0xC0000)), {n: getattr(self, n) for n in self.STATE}
+        return {n: self.reg(n) for n in self.REGS}, bytes(self.mem), bytes(self.state), self.tx
 
-    def load(self, state):
-        regs, mem, attrs = state
-        self.uc.mem_write(0, mem)
+    def load(self, saved):
+        regs, mem, state, self.tx = saved
+        ctypes.memmove(self.mem, mem, len(mem))
+        self.uc.ctl_flush_tb()
+        ctypes.memmove(ctypes.addressof(self.state), state, len(state))
+        self.state.mem = ctypes.addressof(self.mem)
         for n, v in regs.items():
             self.uc.reg_write(getattr(self.c, "UC_C28X_REG_" + n), v)
-        for n, v in attrs.items():
-            setattr(self, n, v)
 
+    # ---- memory, by word address
+    def w(self, addr, *words):
+        self.mem[addr:addr + len(words)] = words
+
+    def r(self, addr, n=None):
+        return tuple(self.mem[addr:addr + n]) if n else self.mem[addr]
+
+    def reg(self, name):
+        return self.uc.reg_read(getattr(self.c, "UC_C28X_REG_" + name))
+
+    # ---- what it is doing
     @property
     def mode(self):
         """What the DSP's state machine is doing: a name from MODES, or the number."""
@@ -142,154 +163,37 @@ class Dsp:
     @property
     def bypass(self):
         """The bypass relays are closed: the grid feeds the output."""
-        return bool(self.r(GPIO_DATA[1] + 1) & RELAYS)
+        return bool(self.r(0x7F09) & RELAYS)
 
     def reading(self):
         """The DSP's own measurements, in V and Hz."""
         g, l1, l2, out, bat, f = (self.r(a) for a in (0xABD0, 0xABDF, 0xABE0, 0xABD5, 0xABC6, 0xABF8))
         return dict(grid=g / 10, l1=l1 / 10, l2=l2 / 10, output=out / 10, battery=bat / 100, hz=f / 100)
 
-    # ---- memory, by word address
-    def w(self, addr, *words):
-        self.uc.mem_write(2 * addr, struct.pack("<%dH" % len(words), *words))
+    # ---- running
+    def send(self, data):
+        s = self.state
+        if s.rx_n + len(data) > _QUEUE:
+            raise OverflowError("the DSP isn't reading its serial port")
+        for b in data:
+            s.rx[(s.rx_first + s.rx_n) % _QUEUE] = b
+            s.rx_n += 1
 
-    def r(self, addr, n=None):
-        v = struct.unpack("<%dH" % (n or 1), self.uc.mem_read(2 * addr, 2 * (n or 1)))
-        return v if n else v[0]
+    def _check(self, err):
+        if err:
+            raise RuntimeError("DSP stopped at %#x (called from %#x): %s" % (self.reg("PC"), self.reg("RPC"), UcError(err)))
+        s = self.state
+        self.tx += zip(s.tx_ms[:s.tx_n], s.tx[:s.tx_n])
+        s.tx_n = 0
 
-    def reg(self, name):
-        return self.uc.reg_read(getattr(self.c, "UC_C28X_REG_" + name))
+    def run(self, ms):
+        while ms > 0:                                                                   # in steps, so that `tx` can't overflow
+            self._check(_native().dsp_run(self.uc._uch, self.state, min(ms, 1000)))
+            ms -= 1000
 
-    def on_read(self, addr, f):
-        self.uc.hook_add(UC_HOOK_MEM_READ, lambda *_: f(), begin=2 * addr, end=2 * addr + 1)
-
-    def on_write(self, addr, f):
-        self.uc.hook_add(UC_HOOK_MEM_WRITE, lambda _u, _t, _a, _s, v, _d: f(v), begin=2 * addr, end=2 * addr + 1)
-
-    # ---- peripherals
-    def _xtal(self):
-        self.xtal = min(0x7FF, self.xtal + 0x100)
-        self.w(0x5D230, self.xtal, 0)
-
-    def _take(self):
-        self.w(SCIB + 7, self.byte)
-        self.have = False
-
-    def _send(self, v):
-        self.tx.append((self.ms, v & 0xFF))
-        self.sending = BYTE
-
-    def _raise(self, bits):
-        self.uc.reg_write(self.c.UC_C28X_REG_IFR, self.reg("IFR") | bits)
-
-    def _int9(self, channel):
-        """Raise SCI-B's receive (3) or transmit (4) interrupt, if it is enabled and the last one was taken."""
-        if not self.r(PIEIER9) >> (channel - 1) & 1 or self.reg("IFR") & INT9:
-            return False
-        self.uc.reg_write(self.c.UC_C28X_REG_PIEVECT, INT9_VECTORS + 2 * (channel - 1))
-        self._raise(INT9)
-        return True
-
-    def _pins(self, a, v, on):
-        """A write to a GPIO SET or CLEAR register, 16 or 32 bits."""
-        for i in range(2 if v >> 16 else 1):
-            bits, old = v >> 16 * i & 0xFFFF, self.r(a + i)
-            self.w(a + i, old | bits if on else old & ~bits)
-
-    def _output(self, period):
-        """The two output legs: the grid through the relays, or the inverter's average voltage through its filter."""
-        if self.bypass:
-            v = self.grid * math.sqrt(0.5) * math.sin(2 * math.pi * self.angle)
-            self.out1, self.out2 = -v, v
-            return
-        run = self.r(0xB22A) & 1
-        leg = [(2 * self.r(p + 0x6B) / period - 1) * self.bus / 2 if run and not self.r(p + 0x49) & 15 else 0 for p in (0x4000, 0x4100)]
-        self.out1 += 0.4 * (leg[0] - self.out1)
-        self.out2 += 0.4 * (leg[1] - self.out2)
-
-    def _adc(self):
-        """Eight results each of ADC A, B and C, twice, as the DMA leaves them. Eight inputs go through a 4-way switch on two pins."""
-        x = self.r(GPIO_DATA[1] + 1)
-        way = (x >> 11 & 1) * 2 + (x >> 13 & 1)
-        k, bus = 10240 / 0x8D2, self.bus * 10240 / 0x538                                # counts per V, AC and DC bus
-        line = self.grid * math.sqrt(2) * k * math.sin(2 * math.pi * self.angle)
-        o1, o2 = self.out1 * k, self.out2 * k
-        a, b, c = [2048] * 8, [2048] * 8, [2048] * 8                                    # the current sensors: no current
-        a[1], a[2], a[4] = 2040 + o2 - o1, bus / 2, self.battery * 102400 / 0x6C4
-        b[0], b[2], b[3] = 2040 + o2, bus / 2, bus
-        c[1], c[6] = 2040 + o1, 2040 + line
-        a[6] = (self.ntc[1], 2048 - line / 2, 2048 + o1, 2048)[way]
-        b[6] = (2048, 2040 + line / 2, 2048 + o2, 2048)[way]
-        b[1] = (2040 + o2 - o1, 2048, self.battery * 6.013 * 10240 / 0x538, 0)[way]     # way 2: the bus seen from the battery's converter
-        if way == 2:
-            a[5], b[7], c[5] = 0, self.ntc[0], 0
-        got = [min(4095, max(0, int(v + 0.5))) for v in a + a + b + b + c + c]
-        self.w(0xC000, *got)
-
-    def _go(self, n):
-        try:
-            self.uc.emu_start(2 * self.reg("PC"), 2 * NOWHERE, count=n)
-        except UcError as e:
-            raise RuntimeError("DSP stopped at %#x (called from %#x): %s" % (self.reg("PC"), self.reg("RPC"), e)) from e
-
-    def _pass(self):
-        """One PWM period: the fast loop's ADC interrupt, then whichever other interrupt is due. PIE takes one at a time."""
-        period = self.r(TBPRD)
-        if not 2000 < period < 5000:
-            period = 3125
-        self.cycles += 2 * period
-        if int(self.cycles / CLOCK * 1000) != self.ms:
-            self.ms += 1
-            for a, pin in zip(GPIO_DATA, (0x400, 4)):                                   # two hardware fault inputs, high = no fault
-                self.w(a, self.r(a) | pin)
-            if self.r(TCR2) & 0x4000:                                                   # timer 2's interrupt is on
-                self._raise(INT14)
-                self.ticks += 1
-        sampling = self.power and self.r(ETSEL) & 0x800
-        old, self.angle = self.angle, self.angle + self.hz * 2 * period / CLOCK
-        for at, reg, flag in ((0.5, 6, 5), (1.0, 4, 3)):                                # falling and rising zero crossing: CAP2, CAP1
-            if old < at <= self.angle and sampling and self.grid > 40:
-                t = self.cycles - int((self.angle - at) / self.hz * CLOCK)
-                self.w(0x5240 + reg, t & 0xFFFF, t >> 16 & 0xFFFF)
-                self.w(0x5257, flag)
-                self.edge = True
-        self.angle %= 1
-        if self.sending:
-            self.sending -= 1
-            self.tx_irq = not self.sending
-        if self.wait:
-            self.wait -= 1
-        if self.rx and not self.have and not self.wait:
-            self.byte, self.have, self.wait, self.rx_irq = self.rx.popleft(), True, BYTE, True
-        if sampling:
-            self._output(period)
-            if self.r(PIEIER7) & 4:
-                self._adc()
-                if self.reg("IFR") & 0xFFF:
-                    self.missed += 1
-                else:
-                    self.uc.reg_write(self.c.UC_C28X_REG_PIEVECT, ADC_DONE)
-                    self._raise(INT7)
-                    self.passes += 1
-        n = int(self.tick * 2 * period * 1000 / CLOCK)
-        if self.edge or self.rx_irq or self.tx_irq:
-            self._go(n // 2)
-            n -= n // 2
-            if not self.reg("IFR") & 0xFFF:
-                if self.edge and self.r(PIEIER4) & 2:
-                    self.uc.reg_write(self.c.UC_C28X_REG_PIEVECT, GRID_EDGE)
-                    self._raise(INT4)
-                    self.edge = False
-                elif self.rx_irq and self._int9(3):
-                    self.rx_irq = False
-                elif self.tx_irq and self.r(SCIB + 4) & 1 and self._int9(4):
-                    self.tx_irq = False
-        self._go(n)
-
-    def step(self):
-        ms = self.ms
-        while self.ms == ms:
-            self._pass()
+    def passes_(self, n=1):
+        """n PWM periods, of about 52 us."""
+        self._check(_native().dsp_passes(self.uc._uch, self.state, n))
 
 
 class Link:
@@ -307,14 +211,13 @@ class Link:
         while self.dsp.ms < end:
             t = self.arm.ticks
             self.arm.run(2)
-            self.arm.sim.drive_log.clear()                                              # grows by 500 entries a ms
+            self.arm.sim.drive_log = []                                              # grows by 500 entries a ms
             new = [b for _, b in self.port.tx]
             self.port.tx.clear()
             self.sent += new
             if self.to_dsp:
-                self.dsp.rx.extend(new)
-            for _ in range(self.arm.ticks - t):
-                self.dsp.step()
+                self.dsp.send(new)
+            self.dsp.run(self.arm.ticks - t)
             if self.to_arm:
                 self.port.rx += [b for _, b in self.dsp.tx[self.seen:]]
             self.seen = len(self.dsp.tx)
@@ -406,7 +309,9 @@ def prebooted(make=on_grid):
     import unicorn
     lib = os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(os.path.dirname(unicorn.__file__), "lib"), "libunicorn.so.2")
     h = hashlib.sha256()
-    for p in (DSP_IMAGE, ARM_IMAGE, __file__, os.path.join(HERE, "modbus_wire.py"), os.path.join(HERE, "arm_sim.py"), lib):
+    for p in (DSP_IMAGE, ARM_IMAGE, __file__, make.__code__.co_filename, os.path.join(HERE, "modbus_wire.py"), os.path.join(HERE, "arm_sim.py"), os.path.join(HERE, "arm_sim_native.c"),
+              os.path.join(HERE, "arm_sim_native.py"),
+              os.path.join(HERE, "dsp_link_native.c"), lib):
         if os.path.exists(p):
             with open(p, "rb") as f:
                 h.update(f.read())
@@ -501,8 +406,7 @@ def main(a):
     t = time.time()
     if a == ["boot"]:
         d = Dsp()
-        while d.ms < 2500:
-            d.step()
+        d.run(2500)
         f = frames([b for _, b in d.tx], DSP_SOF)
         print("%d ms, %d ticks, %d good frames, tags %s" % (d.ms, d.ticks, len(f), sorted({x[0x14] for x in f})))
     elif a == ["link"]:

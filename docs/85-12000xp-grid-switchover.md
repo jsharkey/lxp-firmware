@@ -1,7 +1,8 @@
 # 12000XP: when it leaves the grid, and how the DSP measures it
 
 From running the factory ARM (`ceaa-07xx_vE_260214`) and DSP (`CEAA-xx09_vE_260113`) together on a simulated grid
-([`tools/dsp_link.py`](../tools/dsp_link.py), tests: `make test-dsp-grid`).  Nothing here was checked on a real unit.
+([`tools/dsp_link.py`](../tools/dsp_link.py), tests: `make test-dsp-grid`).  Nothing here was checked on a real unit, except as
+in [Against a field unit](#against-a-field-unit).
 
 Marks: ✅ seen in the emulator, 📖 read in the DSP's code only, 🟡 inferred.
 
@@ -20,9 +21,23 @@ Marks: ✅ seen in the emulator, 📖 read in the DSP's code only, 🟡 inferred
 - **HR 25-53 have no part in this.**  The ARM never sends them to the DSP ([grid protection](wiring/ARM-UART5-dongle/topics/grid-protection.md)).
   HR 146 and HR 91 are the only limits here that can be set.
 - After an outage of 0.06 to 0.5 s, the relays close again 0.45 to 0.6 s after the grid returns ✅.  One earlier boot, made with a slower DSP
-  clock, took 4.1 s; not explained ⚠️.
-- The waveform sum runs over 24 samples in 50 Hz mode and 20 in 60 Hz mode.  In that same earlier boot the change of mode left four old samples in it, so it
-  tripped at 258 V until the first trip cleared it.  In normal boots of the emulator this doesn't happen, so whether a real unit can do it is open ⚠️.
+  clock, took 4.1 s; not explained, not seen since ⚠️.
+- **Changing HR 91 from 50 to 60 can lower the high-voltage limit until the next trip** ✅.  The waveform check adds up |V| (not RMS) over a ring of 24
+  samples in 50 Hz mode, 20 in 60 Hz mode.  The change clears the ring at once, but the new length only applies at the next zero crossing.  More than
+  about 6 ms later, samples 20-23 are filled and stay in the sum for good.  Forced at five moments of the cycle, it then tripped at 250 V, 258 V and
+  278 V, and twice not at all up to 278 V.  Any trip clears it.  Writing HR 91 = 50, then 60 with the grid connected left the old samples too; four
+  normal power-ups at different grid phases did not.  [Q130](31-factory-quirks.md).
+
+## Against a field unit
+
+`make test-dsp-capture` gives the pair the settings, grid, battery and bus voltage that a real 12000XP reported in two captures of its dongle's traffic (private),
+and compares its Modbus answers.  In all six polls tried, 18 registers agree:
+
+- **Worked out by the pair:** state (IR 0), output V and Hz (20, 23), output and grid legs (127, 128, 193, 194), bus 2 and half bus (39, 120), run trace (21),
+  parallel role (113) and four of the DSP's own state words (90-93, exact).
+- **Fed in, so only the path is checked:** grid V and Hz (12, 15) and bus V (38).
+- **Not compared:** BMS values, power and energy (no BMS or load here), and temperatures (fixed here).
+- **Differ, not explained by us:** IR 14, 22, 124-126 and 174.  The unit runs an older firmware we have no image of, with a BMS and a different history.
 
 ## What it needs to run
 

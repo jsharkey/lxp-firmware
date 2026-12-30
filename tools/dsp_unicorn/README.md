@@ -80,6 +80,7 @@ of that kind in a row of consecutive codes, which looks like data).  To add one:
 | Whole 12000XP functions, random inputs, against Ghidra (`funcs`) | 2,470 agree, 8 differ |
 | The big 12000XP interrupt handler, against Ghidra (`isr`) | 53 of 53 finished runs agree |
 | FPU and TMU against exact arithmetic (`fpu_check.py`) | all 58,756 documented results agree |
+| **Random C built with TI's own compiler 22.6.1, against the same C built for the PC** (`compiler_check.py`) | 124,184 calls, 0 differ |
 | Interrupts, `TRAP`, `IDLE`, peripheral hooks (`selftest.c`) | pass |
 
 The differences, looked at by group, not one by one:
@@ -105,6 +106,11 @@ numbers are from before.  Nothing here has been compared with a real chip.  Wort
 - Infinity minus infinity and 0 x infinity: the manual is silent.  The core gives +infinity and LVF.
 - How integer to float conversions round: to nearest here.
 - `F32TOI32`, `F32TOUI32` and `F32TOI16` out of range: saturate here; only `F32TOUI16` documents it.
+
+`compiler_check.py` is the independent one: neither compiler knows our core or Ghidra.  800 functions of 16- and 32-bit integers and floats at five
+optimisation levels; 920 of the 4,000 builds were skipped at an opcode the core doesn't have (no factory image uses them).  It needs TI's free
+compiler, and reaches only the instructions the compiler picks: no `MOVDL`, few saturating or DSP ones.  Two of TI's own bugs came up, wrong
+signed compares of widened unsigned values, and the generator avoids them.
 
 Not modelled: cycle counts, wait states, and the pipeline.  An FPU result is visible to the next
 instruction, so code that wrongly omits a delay slot works here and fails on the chip.  The 6000XP
