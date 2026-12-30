@@ -129,7 +129,7 @@ static void can_time(bms_t *s)
 
 /* ---- registers */
 
-static bms_t *owner;                                    /* one battery at a time runs in a process: set by bms_run */
+static bms_t *owner;                                    /* the battery that is running: set by bms_run */
 
 static uint64_t io_read(uc_engine *uc, uint64_t off, unsigned size, void *ud)
 {

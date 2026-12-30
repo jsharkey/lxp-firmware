@@ -43,7 +43,7 @@ P08-SMA`); our inverter pairs with `P07-LUX` / `P01-EG4`.
 | | `0x359` / `0x35A` | alarms / protection bitfields |
 | | `0x35B/0x35C/0x35E/0x35F` | ext status / request flags / mfr name / fw+cap |
 | | `0x311-0x321`, `0x370-0x381` | extended |
-| inverter → BMS | `0x300` | request |
+| inverter → BMS | `0x300` | rapid shutdown: `01` and seven zeros ([`docs/86`](../86-live-battery-firmware.md#rapid-shutdown-reaches-the-batteries)) |
 | | `0x301` | config / handshake |
 | | `0x305` | keep-alive |
 | | `0x400` | command |
@@ -85,6 +85,7 @@ vary with battery state (nominal vs faulted/low: identical). Captured black-box 
 the bxCAN TX mailbox on `ceaa-07xx` with the TX task running under the RTOS (T02;
 `tests/arm_sim_can.py` `capture_tx`). No `0x300`/`0x301`/`0x400` are emitted in steady
 state. Once a minute `0x405` goes out too ([`docs/86`](../86-live-battery-firmware.md)); ours doesn't send that one.
+`0x300` takes the place of a `0x305` while the RSD button is pressed.
 **Our `0x305` already matches byte-for-byte** (`src/main.c` ~1 Hz, `can_port.c`),
 so the earlier "payload provisional" note is settled. Oracle test:
 [`test_can_tx.py`](../../tests/test_can_tx.py) / [`can_tx_contract.py`](../../tests/can_tx_contract.py).

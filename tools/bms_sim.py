@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """An EG4 battery's BMS firmware booted from reset, with the cell-monitor board and the CAN bus it expects around it.
 
-    python3 tools/bms_sim.py [SECONDS]          # boot it alone on a CAN bus and list the frames it sends
+    python3 tools/bms_sim.py [SECONDS [PACKS]]  # boot it on a CAN bus and list the frames it sends; PACKS of them joined by RS485
 
 Image: BATT_IN280-Z03T13 (built 2026-02-10), proprietary. BMS_IMAGE names it; the default is in ../lxp-factory. Other images of the
 same family (AW280, LL100, LP100) should run too but weren't tried. The WM314 / LA100 / EC100 family is laid out differently and won't.
@@ -9,7 +9,8 @@ same family (AW280, LL100, LP100) should run too but weren't tried. The WM314 / 
 Nothing is called directly: the firmware runs its own start-up, main loop, timers, interrupt handlers and drivers. Class Bms models what
 the chip (HDSC HC32F460) provides: clocks, flash programming, interrupt selection, SysTick, GPIO, four UARTs and the CAN controller.
 Class CellBoard is the other end of USART3: the board that measures the cells. Its firmware isn't in the archive, so it is ours: it answers
-Modbus reads from `regs`, whose meanings are in docs/86. The front panel, the host RS485 port and other packs aren't connected.
+Modbus reads from `regs`, whose meanings are in docs/86. Class Stack joins several packs by the RS485 cable between them; their DIP switches
+set who is who. Nothing is on the front panel's port, except when set_protocol() presses its keys, or on the host's port.
 A millisecond is `tick` instructions; the chip has 200,000 cycles. Interrupts don't nest.
 """
 import ctypes
@@ -25,7 +26,9 @@ BMS_IMAGE = os.environ.get("BMS_IMAGE", os.path.join(os.environ.get("LXP_FACTORY
 APP, FLASH_SIZE, RAM, RAM_SIZE = 0x20000, 0x80000, 0x1FFF8000, 0x30000
 RETENTION = 0x200F0000                         # RAM that a reset keeps
 CAN_FRAMES, QUEUE = 1024, 4096
-PACK_LINK, HOST, CELLS, PANEL = 0, 1, 2, 3                                              # USART1-4; CELLS is the only one connected
+HOST, PACK_LINK, CELLS, PANEL = 0, 1, 2, 3                                              # USART1-4
+EG4, LUX = 0, 6                                 # CAN protocols, by the panel's list: "EG4/LUX" (the default) and "P07-LUX"
+SHUTDOWN = 6, 0xFFFF, 0x55AA                    # what CellBoard.asked shows when the BMS orders its board to shut down
 
 
 def available():
@@ -84,7 +87,8 @@ def crc(data):
 class CellBoard:
     """Modbus slave 1: function 3 reads `regs`, function 6 is echoed. Set `silent` to unplug it.
 
-    set() writes what a board would measure, and only the keywords given. It starts as a healthy 16-cell 280 Ah pack at rest."""
+    `asked` lists the requests, as (function, register, count or value). A shutdown order is only recorded: what the board does with it is
+    in firmware we don't have. set() writes what a board would measure, and only the keywords given. It starts as a healthy 16-cell 280 Ah pack at rest."""
 
     def __init__(self):
         self.regs, self.silent, self.asked, self.buf = [0] * 256, False, [], b""
@@ -128,9 +132,11 @@ class CellBoard:
 
 
 class Bms:
+    """One battery. address: its DIP switches, 1-63. 1 is the master, which talks to the inverter and polls the others; they are 2 and up.
+    protocol: EG4 or LUX, chosen on the front panel."""
     REGS = ["PRIMASK", "FPSCR", "SP", "LR", "XPSR"] + ["R%d" % i for i in range(13)] + ["S%d" % i for i in range(32)]
 
-    def __init__(self, image=None, address=1, tick=20000):
+    def __init__(self, image=None, address=1, tick=20000, protocol=EG4):
         from unicorn import UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB, Uc
         import unicorn.arm_const as c
         self.c, self.board, self.sent, self.address, self.resets = c, CellBoard(), [], address, 0
@@ -147,6 +153,8 @@ class Bms:
         u.mem_map(RETENTION, 0x1000)
         self._check(_native().bms_attach(u._uch, s))
         self._reset()
+        if protocol != EG4:
+            self.set_protocol(protocol)
 
     def _reset(self):
         """Power-up or a software reset: registers go back, flash and RAM stay. The bootloader isn't in the archive; we go straight to
@@ -161,7 +169,7 @@ class Bms:
         for i in range(144):                                                            # no interrupt source selected
             struct.pack_into("<I", self.periph, 0x5105C + 4 * i, 0x1FF)
         self.periph[0x704A0] = 0x80                                                     # CAN in reset
-        # Address switches: PA7 is bit 0 ... PA2 bit 5. 1 is the master, the pack that talks to the inverter. PB1 high: powered on.
+        # DIP switches: PA7 is bit 0 ... PA2 bit 5, read at start-up. PB1 high: powered on.
         struct.pack_into("<H", self.periph, 0x53800, sum((self.address >> i & 1) << (7 - i) for i in range(6)))
         struct.pack_into("<H", self.periph, 0x53810, 2)
         for r, v in (("PRIMASK", 0), ("XPSR", 1 << 24)):
@@ -219,27 +227,88 @@ class Bms:
         f.id, f.ctrl, f.data[:] = can_id, len(data), bytes(data).ljust(8, b"\0")
         s.can_n += 1
 
-    def run(self, ms):
+    def set_protocol(self, n):
+        """What the front panel does when somebody picks a CAN protocol there, and the power cycle after which it counts."""
+        self.run(1500)                                                                  # past the restart of a first boot
+        f = bytes([0x10, 6, 1, n])
+        self.hear(PANEL, f + crc(f))
+        self.run(200)
+        self._reset()
+        self.sent.clear()
+        self.board.asked.clear()
+        self.state.ms = 0
+
+    def hear(self, port, data):
+        """Bytes that arrive at one of its UARTs."""
+        u = self.state.uart[port]
+        if u.rx_n + len(data) > QUEUE:
+            raise OverflowError("the BMS isn't reading USART%d" % (port + 1))
+        for b in data:
+            u.rx[(u.rx_first + u.rx_n) % QUEUE] = b
+            u.rx_n += 1
+
+    def step(self):
+        """One ms. Returns what it said to the other packs."""
         s, u = self.state, self.state.uart[CELLS]
+        self._check(_native().bms_run(self.uc._uch, s, 1))
+        if u.tx_n:
+            self.hear(CELLS, self.board.answer(bytes(u.tx[:u.tx_n])))
+        said = bytes(s.uart[PACK_LINK].tx[:s.uart[PACK_LINK].tx_n])
+        for x in s.uart:
+            x.tx_n = 0
+        for f in s.sent[:s.sent_n]:
+            self.sent.append((f.ms, f.id, bytes(f.data[:min(f.ctrl & 15, 8)])))
+        s.sent_n = 0
+        return said
+
+    def run(self, ms):
         for _ in range(ms):
-            self._check(_native().bms_run(self.uc._uch, s, 1))
-            if u.tx_n:
-                for b in self.board.answer(bytes(u.tx[:u.tx_n])):
-                    u.rx[(u.rx_first + u.rx_n) % QUEUE] = b
-                    u.rx_n += 1
-            for x in s.uart:
-                x.tx_n = 0
-            for f in s.sent[:s.sent_n]:
-                self.sent.append((f.ms, f.id, bytes(f.data[:min(f.ctrl & 15, 8)])))
-            s.sent_n = 0
+            self.step()
+
+
+class Stack:
+    """Batteries side by side, joined by the RS485 cable between packs, with the given DIP switch settings. `cable` = False unplugs it.
+    `heard` lists the messages that went over it, as [ms, address of the sender, bytes]. Two that talk at once don't disturb each other here."""
+
+    def __init__(self, addresses=(1, 2), protocol=EG4):
+        self.packs = [Bms(address=a, protocol=protocol) for a in addresses]
+        self.heard, self.cable, self.quiet = [], True, 0
+
+    @property
+    def shut_down(self):
+        """The packs that have ordered their board to shut down, by address."""
+        return [p.address for p in self.packs if SHUTDOWN in p.board.asked]
+
+    def run(self, ms):
+        for _ in range(ms):
+            for p in self.packs:
+                said = p.step()
+                if said and self.cable:
+                    if self.heard and self.heard[-1][1] == p.address and p.ms - self.quiet < 5:
+                        self.heard[-1][2] += said
+                    else:
+                        self.heard.append([p.ms, p.address, said])
+                    self.quiet = p.ms                                                   # when the last byte passed
+                    for other in self.packs:
+                        if other is not p:
+                            other.hear(PACK_LINK, said)
+
+    def save(self):
+        return [p.save() for p in self.packs], self.heard, self.cable, self.quiet
+
+    def load(self, saved):
+        packs, self.heard, self.cable, self.quiet = saved
+        for p, x in zip(self.packs, packs, strict=True):
+            p.load(x)
 
 
 def main(a):
     why = available()
     if why:
         sys.exit(why)
-    b = Bms()
-    b.run(int(float(a[0] if a else 3) * 1000))
+    stack = Stack(range(1, int(a[1] if len(a) > 1 else 1) + 1))
+    stack.run(int(float(a[0] if a else 3) * 1000))
+    b = stack.packs[0]
     seen = {}
     for ms, i, d in b.sent:
         seen.setdefault(i, []).append((ms, d))

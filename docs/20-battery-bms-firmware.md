@@ -243,7 +243,8 @@ These three match the industry-standard "CAN bus battery" layout exactly.
 ### Inverter → battery (RX), `FUN_0002314c`
 
 The RX dispatcher walks a matching 16-byte-record receive table and decodes
-inverter→battery IDs **`0x300`** (request), **`0x301`** (config/handshake, 8-byte
+inverter→battery IDs **`0x300`** (rapid
+shutdown, [docs/86](86-live-battery-firmware.md#rapid-shutdown-reaches-the-batteries)), **`0x301`** (config/handshake, 8-byte
 copy), **`0x305`** (keep-alive), and **`0x400`** (command — `data[0]==1` drives a
 state action via `FUN_00030af0`). RX parsing is also gated by the active-preset
 byte (`==1` / `==5` / `==6` branches).

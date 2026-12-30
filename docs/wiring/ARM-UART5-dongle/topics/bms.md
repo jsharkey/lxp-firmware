@@ -760,6 +760,8 @@ Battery CAN → Modbus, end-to-end in [`test_arm_sim.py`](../../../../tests/test
 - **IR 103 (MaxCellTemp_BMS):** 0x356 signed temperature.
 - **IR 4, 5, 62 bit 0, 81-83, 87, 95-104, 106 with a battery's own firmware on the bus:** [`test_bms_link_factory_only.py`](../../../../tests/test_bms_link_factory_only.py)
   (**factory images only**): readings, permits, protection bits, and the cable unplugged on and off grid.
+- **IR 95-98 with two batteries' own firmware:** [`test_bms_packs_factory_only.py`](../../../../tests/test_bms_packs_factory_only.py)
+  (**factory images only**): pack count, sums, and the cable between them unplugged.
 - **IR 97 / 101 — quirk coverage (docs/31 Q2 / Q1, T11c):** the factory *misfiles*
   into these — `0x359` "PN" marker → IR 97 = `0x4E50`, `0x355` high-res SOC →
   IR 101 = `7700` — asserted in [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py)
