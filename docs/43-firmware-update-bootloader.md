@@ -73,7 +73,8 @@ The file comes over Modbus in blocks and is staged in the SPI flash ([docs/48](4
 2. **ARM file:** the App writes `LOCB` and resets itself, 1.3 s after `0x23` with version `06`, about 7 s with `03` to `05`. The bootloader erases the 245 pages
    `0x08005000`-`0x0807F7FF`, copies the image and resets again. The new App starts.
 3. **DSP file:** the ARM asks the DSP for update mode (IR 0 becomes 2). After about a second the DSP's App jumps into its bootloader. The ARM passes the file on, each
-   block until it is answered. IR 213 shows the progress. Then the DSP restarts, and the ARM, which wasn't restarted, says the new version.
+   block until it is answered. IR 213 shows the progress (not with ARM `03` and `04`: always 0). Then the DSP restarts, and the ARM says the new version. ARM `03` to
+   `05` restart as well, about 5 s after the DSP; `06` and `07` run on.
 
 What happens when something goes wrong:
 

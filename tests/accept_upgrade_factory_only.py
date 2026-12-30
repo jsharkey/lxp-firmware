@@ -457,10 +457,17 @@ class Unit:
         r = self.read(3, 9, 2)
         return r and ("%02X" % (r[0] >> 8), "%02X" % (r[1] & 0xFF))
 
+    def until(self, f, ms, what):
+        end = self.k.ms + ms
+        while not f():
+            must(self.k.ms < end and not self.flash.end, "%s. ARM: %s, the DSP's flash refused: %s"
+                 % (what, self.flash.end or "runs", self.dsp.log.refused[:3]))
+            self.run(200)
+
     def says(self, arm, dsp, wait=15000):
         end = self.k.ms + wait
         while self.versions() != (arm, dsp):
-            must(self.k.ms < end, "it says versions %s, not %s" % (self.versions(), (arm, dsp)))
+            must(self.k.ms < end and not self.flash.end, "it says versions %s, not %s" % (self.versions(), (arm, dsp)))
             self.run(500)
 
     def update(self, function, body, **k):
@@ -650,6 +657,11 @@ def dsp_runs(path):
             must(u.k.ms < end and (u.progress() or (2,))[0] == 2, "the ARM gave up: %s, %s" % (u.progress(), u.dsp.log.refused[:3]))
             must(not u.flash.end, "the ARM restarted")
             u.run(1000)
+        arm = arm_app(u.flash.bytes)
+        u.run(10000)
+        if u.flash.end == "reset":                                                      # ARM versions 03 to 05 restart when the DSP is done
+            must(u.arm_restart() == ["App"] and arm_app(u.flash.bytes) == arm, "the ARM didn't just restart")
+        must(not u.flash.end, "the ARM stopped: %s" % u.flash.end)
         u.says(arm_v, v)
         dsp_done(u, before, new)
         must(repeats or not u.dsp.log.repeated, "something was written twice: %s" % list(map(hex, u.dsp.log.repeated))[:3])
@@ -665,10 +677,7 @@ def dsp_runs(path):
             finish(u, new=made_up, v=after(v))
             return said + ", then the made-up " + after(v)
         send(u, list(enumerate((p for _, p in parts[-3:]), 1)))
-        end = u.k.ms + 30000
-        while not u.dsp.log.written:
-            must(u.k.ms < end, "the new App doesn't let the next update start")
-            u.run(200)
+        u.until(lambda: u.dsp.log.written, 30000, "the new App doesn't let the next update start")
         return said + ". The next update can start"
 
     def noise(u):
@@ -693,8 +702,7 @@ def dsp_runs(path):
         return starts
 
     def power_cut():
-        while sum(u.dsp.log.written.values()) * WRITE < len(DSP_APP) // 4:
-            u.run(200)
+        u.until(lambda: sum(u.dsp.log.written.values()) * WRITE >= len(DSP_APP) // 4, 120000, "a quarter isn't written in 2 minutes")
         w = u.power_cycle()
         half = w.dsp.words
         w.run(3000)
@@ -710,8 +718,7 @@ def dsp_runs(path):
 
     def ignored_erase():
         u.dsp.deaf = True
-        while len(u.dsp.log.erased) == 0:
-            u.run(200)
+        u.until(lambda: u.dsp.log.erased, 30000, "the erase never comes")
         u.run(5000)
         text = noticed(lambda: same(packed(u.dsp.now()[len(BOOT):]), packed(new[len(BOOT):]), DSP_APP.start, 2))
         return text + (", by the ARM too" if not u.resets else "")
