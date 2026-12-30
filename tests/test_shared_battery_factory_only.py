@@ -82,8 +82,8 @@ def test_no_discharge_permit_stops_both_on_battery(c):
 
 @shared
 def test_no_charge_permit_reaches_the_slave(c):
-    boards(c, protection=1)
-    assert c.until(lambda: permits(c.slave) == DISCHARGE, 6000, 100), [permits(u) for u in c.unit]
+    boards(c, protection=1)                     # 2 to 5 s to the master, 1 s more to the slave
+    assert c.until(lambda: permits(c.slave) == DISCHARGE, 9000, 100), [permits(u) for u in c.unit]
     assert permits(c.master) == DISCHARGE and all(u.mode == "on grid" for u in c.unit)
 
 

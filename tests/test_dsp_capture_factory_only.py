@@ -89,7 +89,7 @@ def test_answers_match_the_field_unit():
     def poll(i):
         def run(k):
             feed(k.dsp, s[i])
-            k.run(1500)
+            k.run(2500)                                 # the DSP's telemetry comes round every 800 ms, its averages take some more
             got = dict(enumerate(k.read(4, 0, 127) + k.read(4, 127, 127)))
             return ["%s (IR %d): unit %d, emulator %d" % (what, r, s[i][r], got[r]) for r, (what, tol) in {**FED, **OWN}.items()
                     if abs(got[r] - s[i][r]) > tol]

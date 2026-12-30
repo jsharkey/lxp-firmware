@@ -37,6 +37,10 @@ IMAGES = {"12000xp": ("ceaa-07xx", 0x08005000, "ceaa-07xx_vE_260214.bin"),
           "xr60": ("FCAA-07xx", 0x0800C800, "FCAA-07xx_M3_App_20260713.bin"),
           "gridboss": ("IAAB-16xx", 0x0800C800, None)}
 UARTS = {"usart1": (0x40013800, 37), "usart2": (0x40004400, 38), "usart3": (0x40004800, 39), "uart4": (0x40004C00, 52), "uart5": (0x40005000, 53)}
+# These start with a blank settings chip, on (chip select, SPI base), and write their defaults to it. The others get blank records of the 12000XP's kind;
+# the 18kPV has 14 of them, not 6, and looks for the rest forever.
+BLANK = {"gridboss": ("PB12", 0x40003800), "18kpv": ("PA4", 0x40013000)}
+BOOT = {"18kpv": 9500}                          # ms until it answers, where that isn't within 1500
 REGISTER_PORT = "usart3"
 TICK = 4000                                     # instructions per SysTick
 CAN, FLASH_SR = (0x40006400, 0x40006BFF), 0x4002200C
@@ -85,6 +89,8 @@ TIMER = {"18kpv": 28, "18kpv-2a": 28, "xr60": 28, "gridboss": 30}      # the 5 k
 
 
 class Port:
+    late = False                                # the last byte leaves in this same tick: TC comes again, even if the App clears it after writing the byte
+
     def __init__(self, wire, name):
         self.w, self.name = wire, name
         self.base, irq = UARTS[name]
@@ -98,10 +104,10 @@ class Port:
         u.hook_add(UC_HOOK_MEM_WRITE, self._cr1, begin=self.base + 12, end=self.base + 15)
 
     def state(self):
-        return list(self.rx), list(self.tx), self.credit, self.room, self.ready, self.tc
+        return list(self.rx), list(self.tx), self.credit, self.room, self.ready, self.tc, self.late
 
     def load(self, s):
-        self.rx, self.tx, self.credit, self.room, self.ready, self.tc = list(s[0]), list(s[1]), *s[2:]
+        self.rx, self.tx, self.credit, self.room, self.ready, self.tc, self.late = list(s[0]), list(s[1]), *s[2:]
 
     @property
     def baud(self):
@@ -113,11 +119,14 @@ class Port:
         return self.w.sim.r32(self.base + 12)
 
     def _sr(self, uc, *_):
+        if self.late and not self.tc:
+            self.tc, self.late = True, False
         uc.mem_write(self.base, struct.pack("<I", (TXE if self.room >= 1 else 0) | (TC if self.tc else 0) | (RXNE if self.ready else 0)))
 
     def _clear(self, uc, _a, _ad, _s, value, _u):
         if not value & TC:
             self.tc = False
+            self.pend()
 
     def _dr(self, uc, *_):
         if self.ready:
@@ -128,7 +137,10 @@ class Port:
     def _out(self, uc, _a, _ad, _s, value, _u):
         self.tx.append((self.w.ticks, value & 0xFF))
         self.room -= 1
+        if self.cr1() & 0xC0 == 0x40 and not self.w.sim._exc_depth:
+            self.room = 0                       # the first byte, from a task: the App counts it after writing it, so TC must not come before
         self.tc = self.room >= 1
+        self.late = self.room >= 1
         self.pend()
 
     def _cr1(self, uc, _a, _ad, _s, value, _u):
@@ -139,7 +151,7 @@ class Port:
         c = self.cr1()
         if self.vec - 16 not in self.w.irqs:
             return
-        if self.ready and c & 0x20 or c & 0x80 and self.room >= 1 or c & 0x40 and self.tc:
+        if self.ready and c & 0x20 or c & 0x80 and self.room >= 1 or c & 0x40 and (self.tc or self.late):
             self.w.sim.pend_irq(self.vec)
 
     def tick(self):
@@ -147,7 +159,7 @@ class Port:
         per = self.w.ms * self.w.baud / 10000
         if self.room < 1 <= self.room + per:
             self.tc = True
-        self.room = min(self.room + per, max(per, 1))
+        self.room = min(self.room + per, per + 1)                                       # the fraction of a byte that is left counts for the next tick
         if len(self.rx) > self.ready:
             self.credit += per
             while self.credit >= 1 and self.ready < len(self.rx):
@@ -254,14 +266,16 @@ class Can:
 
 
 class Wire:
-    def __init__(self, model, ticks=1500, path=None, can=False):
+    def __init__(self, model, ticks=None, path=None, can=False, settings=None):
         path, self.vt = (path, IMAGES[model][1]) if path else image(model)
         self.model, self.ticks, self.ms, self.baud, self.hclk = model, 0, 1.0, 19200, 72e6
         s = self.sim = ArmSim.from_image(path)
-        if model == "gridboss":
-            s.attach_spi_flash(cs_pin="PB12", spi_base=0x40003800)                      # its settings flash is on SPI2, still blank
+        if model in BLANK:
+            s.attach_spi_flash(*BLANK[model])
         else:
             s.attach_config_flash(cs_pin="PA4", spi_base=0x40013000)
+        if settings:                                                                    # what the chip holds: sim.spi_flash.mem of an earlier one
+            s.spi_flash.mem[:] = settings
         u = s.uc
         if not can:                                                                     # an idle CAN bus
             u.hook_add(UC_HOOK_MEM_READ, lambda uc, a, ad, *_: uc.mem_write(ad & ~3, b"\0" * 4 if ad & ~3 in (CAN[0] + 12, CAN[0] + 16) else b"\xff" * 4) or True,
@@ -285,7 +299,7 @@ class Wire:
         u.hook_add(UC_HOOK_CODE, self._tick, begin=st, end=st)
         s.run_reset(max_insn=2_000_000, vector_base=self.vt)
         self.hclk = (s.r32(0xE000E014) + 1) * 1000
-        self.run(ticks)
+        self.run(ticks or BOOT.get(model, 1500))
 
     def _iser(self, uc, _a, addr, size, value, _u):
         self.irqs |= {(addr - 0xE000E100) * 8 + i for i in range(8 * size) if value >> i & 1}

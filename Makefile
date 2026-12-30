@@ -362,7 +362,11 @@ test-bms-link:
 test-bms-packs:
 	python3 tests/test_bms_packs_factory_only.py
 
-# What must hold on every bench: 1 inverter with 2 batteries, 1 with lead-acid, 2 inverters on one bank of 2. BENCH=parallel, BATTERIES=3 and so on
+# The 18kPV's App 1B and DSP 1C, linked: what isn't the same as on the 12000XP. Needs both images in reference/.
+test-18kpv-link:
+	python3 tests/test_18kpv_link_factory_only.py
+
+# What must hold on every bench: 1 inverter with 2 batteries, 1 with lead-acid, 2 inverters on one bank of 2, an 18kPV. BENCH=parallel, BATTERIES=3 and so on
 # choose others (tools/bench.py, docs/87). Needs the same.
 test-benches:
 	python3 tests/test_benches_factory_only.py
@@ -390,4 +394,4 @@ test-linked:
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-regressions test-clock test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-18kpv-link test-regressions test-clock test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

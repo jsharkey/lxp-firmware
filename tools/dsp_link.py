@@ -112,7 +112,7 @@ class _State(ctypes.Structure):                 # dsp_t in dsp_link_native.c
                 + [("text_rx", ctypes.c_uint8 * 80), ("text_tx", ctypes.c_uint8 * _QUEUE), ("mem", ctypes.c_void_p)])
 
 
-_lib = None
+_libs = {}
 
 
 class UnknownImage(RuntimeError):
@@ -128,17 +128,17 @@ TIMERS = {                                      # 16-bit words that go up by 1 e
 TIMED_IMAGE = "7a521ccf0d9d39fe5a99"            # ceaa-07xx_vE_260214, the start of its SHA-256
 
 
-def _native():
-    global _lib
-    if _lib is None:
+def _native(name="dsp_link_native", state=_State):
+    """tools/NAME.c, whose dsp_t is `state`."""
+    if name not in _libs:
         from arm_sim_native import compile_and_load
-        _lib = compile_and_load("dsp_link_native")
-        if _lib.state_size() != ctypes.sizeof(_State):
-            raise RuntimeError("dsp_link_native.c and _State differ")
-        for f in (_lib.dsp_run, _lib.dsp_passes):
-            f.argtypes = [ctypes.c_void_p, ctypes.POINTER(_State), ctypes.c_int]
-        _lib.dsp_attach.argtypes = [ctypes.c_void_p, ctypes.POINTER(_State)]
-    return _lib
+        lib = _libs[name] = compile_and_load(name)
+        if lib.state_size() != ctypes.sizeof(state):
+            raise RuntimeError("%s.c and its Python structure differ" % name)
+        for f in (lib.dsp_run, lib.dsp_passes):
+            f.argtypes = [ctypes.c_void_p, ctypes.POINTER(state), ctypes.c_int]
+        lib.dsp_attach.argtypes = [ctypes.c_void_p, ctypes.POINTER(state)]
+    return _libs[name]
 
 
 class Dsp:
@@ -150,31 +150,34 @@ class Dsp:
     it). `power=False` leaves the ADC and captures out: the fast loop never runs."""
     REGS = ("ST0 ST1 ACC P XT XAR0 XAR1 XAR2 XAR3 XAR4 XAR5 XAR6 XAR7 SP DP PC RPC IER RB STF R0H R1H R2H R3H R4H R5H R6H R7H VECBASE "
             "PIEVECT IFR").split()
+    NATIVE, STATE, MARKS = "dsp_link_native", _State, APP_MARKS
     FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
+    INPUTS = dict(grid=240, hz=60, battery=52, bus=400, ntc1=1500, ntc2=1500, tick=75000)
 
-    def __init__(self, image=DSP_IMAGE, tick=75000, power=True):
+    def __init__(self, image=DSP_IMAGE, power=True, **inputs):
         from unicorn import UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN
         import unicorn.c28x_const as c
         self.c, self.tx = c, []
         self.mem = (ctypes.c_uint16 * WORDS)()
-        self.state = _State(grid=240, hz=60, battery=52, bus=400, ntc1=1500, ntc2=1500, tick=tick, power=power, mem=ctypes.addressof(self.mem))
+        self.lib = _native(self.NATIVE, self.STATE)
+        self.state = self.STATE(power=power, mem=ctypes.addressof(self.mem), **{**self.INPUTS, **inputs})
         u = self.uc = Uc(UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN)
         u.ctl_set_tcg_buffer_size(64 << 20)                                             # twice as fast (arm_sim.py: _build)
         flash = dsp_flash(image)
         ctypes.memmove(ctypes.addressof(self.mem) + 2 * FLASH, flash, min(len(flash), 2 * (WORDS - FLASH)))
-        for a in APP_MARKS:
+        for a in self.MARKS:
             self.w(a, 0xAA)
         u.reg_write(c.UC_C28X_REG_SP, STACK)
         u.reg_write(c.UC_C28X_REG_PC, FLASH)
-        self._check(_native().dsp_attach(u._uch, self.state))
+        self._check(self.lib.dsp_attach(u._uch, self.state))
 
     def __getattr__(self, name):                                                        # the C model's fields are attributes here
-        if name in Dsp.FIELDS:
+        if name in type(self).FIELDS:
             return getattr(self.state, name)
         raise AttributeError(name)
 
     def __setattr__(self, name, value):
-        if name in Dsp.FIELDS and name != "tx":
+        if name in type(self).FIELDS and name != "tx":
             setattr(self.state, name, value)
         else:
             super().__setattr__(name, value)
@@ -248,12 +251,12 @@ class Dsp:
 
     def run(self, ms):
         while ms > 0:                                                                   # in steps, so that `tx` can't overflow
-            self._check(_native().dsp_run(self.uc._uch, self.state, min(ms, 1000)))
+            self._check(self.lib.dsp_run(self.uc._uch, self.state, min(ms, 1000)))
             ms -= 1000
 
     def passes_(self, n=1):
         """n PWM periods, of about 52 us."""
-        self._check(_native().dsp_passes(self.uc._uch, self.state, n))
+        self._check(self.lib.dsp_passes(self.uc._uch, self.state, n))
 
 
 class Link:
@@ -266,13 +269,20 @@ class Link:
 
     arm, dsp: the firmware files."""
     can = True
+    WAIT = 400                                  # ms that ask() gives it to answer
+    MODEL, IMAGES, DSP = "12000xp", (ARM_IMAGE, DSP_IMAGE), Dsp                         # another model: dsp18k_link.py
+    BOOT = 500                                  # ms that the ARM is ahead of the DSP
+    MODES = MODES
+    BUTTON = "PD8", 0                           # rapid shutdown: the ARM's pin and its level while pressed
+    HOLD, RETURN = 2000, 20000                  # within these ms a pressed button has stopped everything; the unit is back after an outage
 
-    def __init__(self, to_dsp=True, to_arm=True, power=True, boot=500, bms=0, protocol=0, arm=ARM_IMAGE, dsp=DSP_IMAGE):
+    def __init__(self, to_dsp=True, to_arm=True, power=True, boot=None, bms=0, protocol=0, arm=None, dsp=None, settings=None):
         import modbus_wire
-        self.mw, self.images = modbus_wire, (arm, dsp)
-        self.arm = modbus_wire.Wire("12000xp", ticks=boot, path=arm, can=bool(bms))
-        self.dsp, self.to_dsp, self.to_arm = Dsp(dsp, power=power), to_dsp, to_arm
+        self.mw, self.images = modbus_wire, (arm or self.IMAGES[0], dsp or self.IMAGES[1])
+        self.arm = modbus_wire.Wire(self.MODEL, ticks=boot or self.BOOT, path=self.images[0], can=bool(bms), settings=settings)
+        self.dsp, self.to_dsp, self.to_arm = self.DSP(self.images[1], power=power), to_dsp, to_arm
         self.port, self.sent, self.seen = self.arm.ports["usart2"], [], 0
+        self.port.tx.clear()                                                            # what the ARM sent before the DSP had power
         self.stack, self.bms, self.volts, self.inverter = None, None, None, []     # inverter: (ms, id, data) the ARM sent on CAN
         if bms:
             import bms_sim
@@ -380,6 +390,11 @@ class Link:
     def bank(self, volts):
         self.dsp.battery = volts
 
+    def press(self, down=True):
+        """The rapid shutdown button."""
+        pin, level = self.BUTTON
+        self.arm.sim.set_input(pin, level if down else 1 - level)
+
     def saved(self):
         """Everything needed to go on from here."""
         a = self.arm
@@ -407,14 +422,24 @@ class Link:
             k.volts, k.inverter, k.can = battery[1:]
         return k
 
-    def ask(self, request, wait=400):
-        """A Modbus request at the dongle's port, while both keep running."""
+    def restarted(self):
+        """A new one, off and on again, with the settings of this one. The batteries stay on and are the same ones."""
+        k = type(self)(arm=self.images[0], dsp=self.images[1], settings=bytes(self.arm.sim.spi_flash.mem), bms=len(self.stack.packs) if self.bms else 0)
+        k.stack, k.bms = self.stack, self.bms
+        return k
+
+    def ask(self, request, wait=None):
+        """A Modbus request at the dongle's port, while both keep running. Asks again once if nothing comes back, as a dongle does: the App misses
+        about one in a thousand, when the first byte meets the regular clearing of its idle receive buffer (seen with ceaa-07xx, 0x80274d6)."""
         p = self.arm.ports["usart3"]
         p.tx.clear()
-        self.arm.send(request, "usart3")
-        for _ in range(wait // 6):
-            self.run(6)
-            if p.tx and self.arm.ticks - p.tx[-1][0] > 12:
+        for _ in range(2):
+            self.arm.send(request, "usart3")
+            for _ in range((wait or self.WAIT) // 6):
+                self.run(6)
+                if p.tx and self.arm.ticks - p.tx[-1][0] > 12:
+                    break
+            if p.tx:
                 break
         return self.mw.parse(self.arm.heard("usart3"))
 
@@ -432,7 +457,7 @@ class Link:
     def mode(self):
         """IR 0: a name from MODES, or the number."""
         m = self.read(4, 0)[0]
-        return MODES.get(m, m)
+        return self.MODES.get(m, m)
 
     def reading(self):
         """Its measurements, in V and Hz. After the output stops, `output` keeps the old voltage for up to 2.5 s."""
@@ -479,12 +504,13 @@ def prebooted(make=on_grid, cls=Link, **options):
     import unicorn
     name = os.path.splitext(os.path.basename(make.__code__.co_filename))[0]
     name = ".".join([name, make.__name__] + ["%s=%s" % (n, os.path.basename(str(v))) for n, v in sorted(options.items())])
-    images = options.get("dsp", DSP_IMAGE), options.get("arm", ARM_IMAGE)
+    known, native = getattr(cls, "IMAGES", Link.IMAGES), getattr(cls, "DSP", Dsp).NATIVE + ".c"
+    images = options.get("dsp", known[1]), options.get("arm", known[0])
     lib = os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(os.path.dirname(unicorn.__file__), "lib"), "libunicorn.so.2")
     h = hashlib.sha256(repr(images).encode())                                           # the state has their paths
     for p in (*images, __file__, make.__code__.co_filename, os.path.join(HERE, "modbus_wire.py"), os.path.join(HERE, "arm_sim.py"), os.path.join(HERE, "arm_sim_native.c"),
               os.path.join(HERE, "arm_sim_native.py"),
-              os.path.join(HERE, "dsp_link_native.c"), os.path.join(HERE, "bms_sim.py"), os.path.join(HERE, "bms_sim_native.c"), BMS_IMAGE, lib):
+              os.path.join(HERE, native), os.path.join(HERE, "bms_sim.py"), os.path.join(HERE, "bms_sim_native.c"), BMS_IMAGE, lib):
         if os.path.exists(p):
             with open(p, "rb") as f:
                 h.update(f.read())

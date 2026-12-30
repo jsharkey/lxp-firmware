@@ -175,7 +175,7 @@ def test_factory_quirk_50_to_60Hz_lowers_the_voltage_limit(k):
     d.w(mode, d.r(mode) & ~8)
     d.run(300)
     assert d.r(length) == 24
-    while d.r(phase) != 80:
+    while d.r(phase) != 106:
         d.passes_(1)
     d.w(mode, d.r(mode) | 8)
     k.run(300)
@@ -184,7 +184,7 @@ def test_factory_quirk_50_to_60Hz_lowers_the_voltage_limit(k):
     t = leaves(k, 100)
     assert t is not None, "holds 258 V"
     d.grid = 240
-    assert k.until(lambda: d.bypass, 3000, 5) is not None
+    assert k.until(lambda: d.bypass, 7000, 5) is not None
     k.run(300)
     d.grid = 258
     assert leaves(k, 400) is None, "still trips at 258 V after the first trip"

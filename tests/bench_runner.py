@@ -24,7 +24,6 @@ With ARM= or DSP= set, it runs on that firmware instead, as a good one.
 import os
 
 import bench
-import dsp_link
 import scenarios
 
 
@@ -50,7 +49,7 @@ def _caught(f):
 class Suite:
     def __init__(self, namespace, benches, title, image=None):
         self.namespace, self.benches = namespace, list(dict.fromkeys(benches))
-        namespace["SUITE"] = title, image or os.path.basename(dsp_link.ARM_IMAGE)
+        namespace["SUITE"] = title, image or ", ".join(dict.fromkeys(os.path.basename(b.images.get("arm", b.reference[0])) for b in self.benches))
 
     def scenario(self, inverters=1, batteries=0, lead_acid=False, benches=None):
         def add(f):

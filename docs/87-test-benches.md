@@ -1,7 +1,7 @@
 # Choosing what a simulated test runs on
 
-Three named benches work ([`tools/bench.py`](../tools/bench.py)).  Everything under "Proposed" is a plan, open to change.  The harness itself is
-described in [docs/85](85-12000xp-grid-switchover.md) (inverter), [docs/86](86-live-battery-firmware.md) (batteries) and
+Four named benches work ([`tools/bench.py`](../tools/bench.py)).  Everything under "Proposed" is a plan, open to change.  The harness itself is
+described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18kpv-linked-emulator.md) (18kPV), [docs/86](86-live-battery-firmware.md) (batteries) and
 [docs/52 §10](52-parallel-operation.md) (parallel).
 
 ## Works now
@@ -11,16 +11,18 @@ described in [docs/85](85-12000xp-grid-switchover.md) (inverter), [docs/86](86-l
 | `classic` | 1 | 2 EG4 batteries with their own firmware |
 | `lead-acid` | 1 | lead-acid, no BMS |
 | `parallel` | 2, master and slave | one bank of 2 EG4 batteries, wired to the first inverter |
+| `18kpv` | 1 18kPV, App `1B` and DSP `1C` | 2 EG4 batteries with their own firmware |
 
 ```
-make test-benches                           # all three
+make test-benches                           # all of them
 make test-benches BENCH=parallel            # one, or several with commas
 make test-benches BATTERIES=3               # classic with one change
+make test-benches MODEL=18kpv BATTERIES=0   # an 18kPV on lead-acid
 make test-benches BENCH=parallel BATTERIES=1 PROTOCOL=lux
 make test-bms-packs BATTERIES=3             # a suite about one bench, with one change
 ```
 
-The fields are `INVERTERS` (1-4), `BATTERIES` (0-16, 0 = lead-acid), `PROTOCOL` (`eg4`, `lux`), and `ARM` and `DSP` ([below](#another-inverter-firmware)).  Each bench is booted once, up to 90 s, and kept in
+The fields are `MODEL` (`12000xp`, `18kpv`), `INVERTERS` (1-4; the 18kPV only 1), `BATTERIES` (0-16, 0 = lead-acid), `PROTOCOL` (`eg4`, `lux`), and `ARM` and `DSP` ([below](#another-inverter-firmware)).  Each bench is booted once, up to 90 s, and kept in
 `build/dsp_link`.
 
 ### Another inverter firmware
@@ -127,7 +129,6 @@ each suite still has its own target.  A new file goes into the list in [`tests/r
 | field | default | notes |
 |---|---|---|
 | `bank` | `shared` | today's only choice: the batteries' CAN goes to the first inverter.  `own`: each inverter has its own set |
-| `model` | `12000xp` | |
 | `bms` | the reference image | a file; today's `BMS_IMAGE`.  `arm` and `dsp` are there |
 
 ### Firmware files
@@ -152,8 +153,11 @@ Images stay private.
 
 ### Models
 
-`modbus_wire.py` already runs the ARM of six models.  ARM and DSP together exist for the 12000XP only.  Another model needs its DSP's peripherals, pins and
-measuring inputs, so `model` should pick a class, not a set of ifs.  Until then a bench with another model is refused.
+`model` picks a class from `MODELS` in [`tools/bench.py`](../tools/bench.py): `Link` (12000XP) or `Link18k` ([docs/89](89-18kpv-linked-emulator.md)).  A third one needs
+its DSP's peripherals, pins and measuring inputs, and its own `on_grid()`.  `modbus_wire.py` already runs the ARM of six models.
+
+A test asks the unit, not the model: `u.press()` pushes the rapid shutdown button, and `u.HOLD` and `u.RETURN` are how long that and the way back may take.
+What only the 12000XP suites cover for now: grid limits, capture, clock and `skip()`, parallel, the battery's cable, regressions between versions.
 
 ### More benches
 
@@ -165,4 +169,4 @@ scenarios against benches, so that a new firmware shows up as a column to compar
 1. ✅ `arm` and `dsp` as bench fields that take the vendor's files.
 2. `BMS` as a bench field, with the start address read from the image.
 3. A smoke scenario, then a bench per firmware.
-4. A second model.
+4. Versions of the 18kPV by number, as for the 12000XP, then its regressions.

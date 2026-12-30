@@ -34,6 +34,9 @@ samples + a status byte** (into `DAT_000111C8…D2`), and **transmits** a short
 **`'D'` (0x44)** command/mode frame back. So the DSP is the master of a
 bidirectional sample/command exchange with this peer.
 
+> **2026-12:** four of those values are temperatures (IR 64, 65, 66 and 108), shown by running ARM and DSP together ([docs/89](89-18kpv-linked-emulator.md)).
+> The voting below concerns the others.
+
 **The cross-check (the decisive evidence):**
 
 - **Voting primitives.** `FUN_0009DFFD` / `FUN_0009DFE6` are **median / middle-of-

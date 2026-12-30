@@ -1848,3 +1848,13 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Effect:** the generator can be tried again as soon as the check starts over (inferred).
 - **Verdict:** probably a bug.
 - **Status:** read from the code, not run; no real-unit check.
+
+## Q137 — 18kPV: after a new HR 0 the unit stays in standby until it is switched off and on, without saying so
+
+- **What:** HR 0 (battery type and brand among others) is only accepted while the unit isn't running. After it is stored, the ARM tells the DSP not to run, until the next start. IR 0 is 0 (standby) and IR 60-63 show nothing.
+  Within a second or so HR 0 also puts HR 23 and 24 (connect and reconnect time) back to 300 s, over values written in between.
+- **Versions:** App `0x1B` with DSP `0x1C`. Others not tried.
+- **Expected:** a message, or a restart by itself.
+- **Evidence:** emulated, ARM and DSP linked: `test_new_battery_type_needs_a_restart` in [`test_18kpv_link_factory_only.py`](../tests/test_18kpv_link_factory_only.py).
+- **Effect:** software that sets the battery type has to say that a restart is needed, and write HR 23 and 24 afterwards.
+- **Status:** emulated only; no real-unit check.
