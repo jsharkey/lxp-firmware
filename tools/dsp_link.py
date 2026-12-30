@@ -58,8 +58,8 @@ DSP_IMAGE = os.environ.get("DSP_IMAGE", KNOWN_DSP)
 ARM_IMAGE = os.environ.get("ARM_IMAGE", KNOWN_ARM)
 from bms_sim import BMS_IMAGE                                                           # noqa: E402
 FLASH, STACK, WORDS = 0x80000, 0x400, 0xC0000
-# The bootloader starts the App at 0x90008 only if both words are 0xAA. The image has the first; the second is blank in it,
-# presumably written when an update finishes, so a unit in use must have it.
+# The bootloader starts the App at 0x90008 only if both words are 0xAA. The vendor's files have both. We set them as well, because flat files
+# made by dsp_hex2bin.py before 2026-12-30 have the second one in the wrong place.
 APP_MARKS = 0x90000, 0x9FFF8
 RELAYS = 0x600                                  # in 0x7F09: the two bypass relays, grid to output
 MODES = {0: "standby", 1: "fault", 0x10: "on grid", 0x11: "fault, on grid", 0x40: "off grid"}     # IR 0

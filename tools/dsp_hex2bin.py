@@ -9,8 +9,8 @@ Layout this handles (seen in CEAA-xx09_vE_260113.hex):
   * data records come in runs of at most 24 records of 0x20 bytes. Inside a run
     the record address advances by 0x20 per record, but each record holds only
     0x10 words, so the word address is  run_start + (addr - run_start) / 2;
-  * a new run starts on an ELA record, on an address that is not last + 0x20,
-    or after 24 records (a run can continue "contiguously" into the next one);
+  * a new run starts on an address that is not last + 0x20, or after 24 records (a run can continue "contiguously" into the next one). An ELA
+    record alone doesn't start one: the last run goes from 0x9FF00 over 0xA0000, and holds the words up to 0x9FFFE;
   * each 16-bit word is stored high byte first.
 
 The older CEAA-xx07 recipe in docs/07 (hex2bin --base) does NOT fit this layout:
@@ -51,7 +51,6 @@ def convert(path, base=0x80000, byte_addressed=False):
             data = bytes.fromhex(line[9:9 + 2 * n])
             if rtype == 4:
                 ela = int(line[9:13], 16)
-                run_start = None
                 continue
             if rtype != 0:
                 continue
