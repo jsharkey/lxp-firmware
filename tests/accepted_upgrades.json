@@ -1,98 +1,371 @@
 {
  "b032661deb37ed91cc801ae84185540d21dc1a75e454d438ceabeaff07b55b23": {
   "file": "lux0998_ceaa-03xx_CommApp_vE_241104.hex",
+  "model": "12000xp",
   "chip": "arm",
   "version": "03",
   "from": "lux1110_ceaa-04xx_vE_app_241219.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "6e7bdfb48d1cbf9b0db84d8568c9334ce28e4797c57be7fc005ee9b5fe5e0069": {
   "file": "lux1110_ceaa-04xx_vE_app_241219.hex",
+  "model": "12000xp",
   "chip": "arm",
   "version": "04",
   "from": "lux0998_ceaa-03xx_CommApp_vE_241104.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "bde330edcb33788e7073bfeadf727c2098a3fa91f65fabd87bb6949e5eb99bd2": {
   "file": "lux1185_ceaa-05xx_vE_250325.hex",
+  "model": "12000xp",
   "chip": "arm",
   "version": "05",
   "from": "lux1110_ceaa-04xx_vE_app_241219.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "1fbbf40fdf171d7a998b709be30f86ba212e5f79f7422bd6f004689067deccca": {
   "file": "lux1375_ceaa-06xx_vE_260117.hex",
+  "model": "12000xp",
   "chip": "arm",
   "version": "06",
   "from": "lux1185_ceaa-05xx_vE_250325.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "c48a5b46af3dd7da5509f27eddb5d6725b9755564b62f7eb44f0c6b3127361fc": {
   "file": "ceaa-07xx_vE_260214_Br7k5_2.hex",
+  "model": "12000xp",
   "chip": "arm",
   "version": "07",
   "from": "lux1375_ceaa-06xx_vE_260117.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "a7c89f5fd6175eb0f305e6ced23bff4084522b0169a8ae562a0a8e9409b07078": {
   "file": "lux0999_CEAA-xx03_DSP_vE_241106.hex",
+  "model": "12000xp",
   "chip": "dsp",
   "version": "03",
   "from": "CEAA-xx04_vE_241204.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "9c936c57ef6114ecf3bfc00bea7992a4b7f1129828f0916ca167bf8b599f1e46": {
   "file": "CEAA-xx04_vE_241204.hex",
+  "model": "12000xp",
   "chip": "dsp",
   "version": "04",
   "from": "lux0999_CEAA-xx03_DSP_vE_241106.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "8d9a266e4da8653f9bf551aab6b6da9719e14d375912ab3eefe4f923660479ed": {
   "file": "lux1111_CEAA-xx05_vE_241219.hex",
+  "model": "12000xp",
   "chip": "dsp",
   "version": "05",
   "from": "CEAA-xx04_vE_241204.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "299be7841195e8bf51e65073302df1a93725434e36fb2afb085354624a9b3d78": {
   "file": "lux1148_CEAA-xx06_vE_250221.hex",
+  "model": "12000xp",
   "chip": "dsp",
   "version": "06",
   "from": "lux1111_CEAA-xx05_vE_241219.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "900bd636e5a9ab37984b381a412a5f55be55be71a5008c455b4af358f3b51064": {
   "file": "lux1186_CEAA-xx07_vE_250325.hex",
+  "model": "12000xp",
   "chip": "dsp",
   "version": "07",
   "from": "lux1148_CEAA-xx06_vE_250221.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "1015d5b21c09d98a3df4f45f62052d558f051aea2b9215f9466b9c05866e4d6a": {
   "file": "lux1376_CEAA-xx08_vE_260128.hex",
+  "model": "12000xp",
   "chip": "dsp",
   "version": "08",
   "from": "lux1186_CEAA-xx07_vE_250325.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  },
  "0dc0b956ac817e6198c088664bd83fbfa7c51e3af79807f65fdb3febb4862a9b": {
   "file": "CEAA-xx09_vE_260113.hex",
+  "model": "12000xp",
   "chip": "dsp",
   "version": "09",
   "from": "lux1376_CEAA-xx08_vE_260128.hex",
-  "date": "2026-12-30",
-  "test": "8c4610d376375b9d"
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "e03d35ddc02b9175f6c8e3c3b5d22a269e92a4f515b572d0732dd571945c0124": {
+  "file": "lux1115_FAAB-1Exx_20241217_V4_App.hex",
+  "model": "18kpv",
+  "chip": "arm",
+  "version": "1E",
+  "from": "lux1113_EXT3-CC01_Bootloader(V01)_20240925.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "379fb1508272e68ac184d3d9c0d4f574f013bb103d6a4318e1750bf05ddc62df": {
+  "file": "lux1124_FAAB-1Fxx_20250113_App.hex",
+  "model": "18kpv",
+  "chip": "arm",
+  "version": "1F",
+  "from": "lux1115_FAAB-1Exx_20241217_V4_App.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "32e0205d18ed17eca7adee71cbf8e6bb930082697edfad18f592adbfc053c74d": {
+  "file": "eg40169_FAAB-20xx_20250402_V0C_App(5950-6010Hz).hex",
+  "model": "18kpv",
+  "chip": "arm",
+  "version": "20",
+  "from": "lux1124_FAAB-1Fxx_20250113_App.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "3e18783668be6caf832841b2cad642887c9874cb90ae02cc29fc960d608d9e99": {
+  "file": "eu0308_FAAB-21xx_20250429_APP.hex",
+  "model": "18kpv",
+  "chip": "arm",
+  "version": "21",
+  "from": "eg40169_FAAB-20xx_20250402_V0C_App(5950-6010Hz).hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "1d1b7507955d980957cde6af798ff12b6325e9ebfebc929cf4997cd7d30942ef": {
+  "file": "lux1313_FAAB-23xx_20250801_App.hex",
+  "model": "18kpv",
+  "chip": "arm",
+  "version": "23",
+  "from": "eu0308_FAAB-21xx_20250429_APP.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "3738eac4ebf1a6e54d1d69388c7ee2b8d370f18b440ebbb287bbae516a16fdab": {
+  "file": "lux1319_FAAB-25xx_20250925_App.hex",
+  "model": "18kpv",
+  "chip": "arm",
+  "version": "25",
+  "from": "lux1313_FAAB-23xx_20250801_App.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "3ca5c0d308f5a041efff487a4709d2ff85ee61c56878a91627c854602190f1a6": {
+  "file": "lux1356_FAAB-26xx_20251229_App.hex",
+  "model": "18kpv",
+  "chip": "arm",
+  "version": "26",
+  "from": "lux1319_FAAB-25xx_20250925_App.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "49159ef895e87cd087bc42839e34f5e4d8f96c4efa50806c286b437230b63b82": {
+  "file": "lux1398_FAAB-27xx_20260330_App.hex",
+  "model": "18kpv",
+  "chip": "arm",
+  "version": "27",
+  "from": "lux1356_FAAB-26xx_20251229_App.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "e92636af329e31573b820abad4f57da48e90113b9d78e1411be3088fffb28d03": {
+  "file": "lux1452_FAAB-2Axx_20261012_App.hex",
+  "model": "18kpv",
+  "chip": "arm",
+  "version": "2A",
+  "from": "lux1398_FAAB-27xx_20260330_App.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "73be2d05cf7b1e74baea5ab7fe5325a087f466806d9905fae2263a548eee0f25": {
+  "file": "lux0662_fAAB-xx0E_375DSP_20230513.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "0E",
+  "from": "lux0698_fAAB-xx10_Para375_20230701.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "dc9a3c42d82d1ace3c588e604899471bea1277c690ec2b30a6b8a06da1640597": {
+  "file": "lux0698_fAAB-xx10_Para375_20230701.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "10",
+  "from": "lux0662_fAAB-xx0E_375DSP_20230513.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "e4e6902f73446d6de9331417b0869e92dd5f5bf40c647e87be93108ecf22e69b": {
+  "file": "lux0713_fAAB-xx12_Para375_20230801.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "12",
+  "from": "lux0698_fAAB-xx10_Para375_20230701.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "f5c1ee70a36b4a3bde2250063af4ec14f0df2b357a6fe7d85eba3b67bf88b3b9": {
+  "file": "eu0155_fAAB-xx16_Para375_20231020.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "16",
+  "from": "lux0713_fAAB-xx12_Para375_20230801.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "078f9a3480bdf0da93126d34692a1db958779e21cce2a1e5ae76b6373da11497": {
+  "file": "eg40048_fAAB-xx17_375DSP_20240112V11.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "17",
+  "from": "eu0155_fAAB-xx16_Para375_20231020.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "c2d6d1b405e25fc738d38106848e78c99d8b7655b08dd3a5e902b53b04eeaa06": {
+  "file": "lux0785_fAAB-xx18_Para375_20240226_V11.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "18",
+  "from": "eg40048_fAAB-xx17_375DSP_20240112V11.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "c466c133852e3d99bf0b860d7d2ff3fb441f1825e4b555a4b44760727ac7d333": {
+  "file": "lux0818_fAAB-xx19_Para375_20240311_V02.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "19",
+  "from": "lux0785_fAAB-xx18_Para375_20240226_V11.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "35bdadc21be292f2e4012d6ee762059c5bde90c427f82ac93db0be0b6754ea87": {
+  "file": "lux0862_fAAB-xx1B_Para375_20240523.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "1B",
+  "from": "lux0818_fAAB-xx19_Para375_20240311_V02.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "065108ba69d4f393cf2c781854fa5eaf770edfcb9850f8bc4850037b42afb3f6": {
+  "file": "lux0953_fAAB-xx1C_Para375_20240619.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "1C",
+  "from": "lux0862_fAAB-xx1B_Para375_20240523.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "629f1b47579ea7e4a345f8185b117edf5fabfbdac74766edac1b661c71c606ee": {
+  "file": "lux1117_fAAB-xx1E_Para375_V0_20241113.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "1E",
+  "from": "lux0953_fAAB-xx1C_Para375_20240619.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "849277a1c18251a4f2378bc4b84f6450fe0538334400832c9d3fb429e454e203": {
+  "file": "lux1126_fAAB-xx1F_Para375_20250110.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "1F",
+  "from": "lux1117_fAAB-xx1E_Para375_V0_20241113.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "a35817ea1dac9ecf8146380b5292b5aed8f5e6120d474c9c3f383c080f46de29": {
+  "file": "lux1167_fAAB-xx20_Para375_20250225_V5.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "20",
+  "from": "lux1126_fAAB-xx1F_Para375_20250110.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "6402ee447097ef6d3188069861db9bc847c20b45cf20a1db8aa0668c6ad3f108": {
+  "file": "lux1170_fAAB-xx21_Para375_V0_20250304.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "21",
+  "from": "lux1167_fAAB-xx20_Para375_20250225_V5.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "f85d71870c1f96f2d877ceaeb7248b102c9b71af6ff258753c6dbb0e2e219f31": {
+  "file": "lux1203_fAAB-xx22_Para375_20250428.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "22",
+  "from": "lux1170_fAAB-xx21_Para375_V0_20250304.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "58f80c40ccff32d54a6ce3ec6ff4001f2abc6e86fd87e1ad6777d2563445a61f": {
+  "file": "lux1315_fAAB-xx23_Para375_20250730.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "23",
+  "from": "lux1203_fAAB-xx22_Para375_20250428.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "d31a38c7491cfdada67df439dd868b72b0ca3e4b751fdf98a06b540ff9135bee": {
+  "file": "lux1321_fAAB-xx25_Para375_20250925.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "25",
+  "from": "lux1315_fAAB-xx23_Para375_20250730.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "5c103048c3dbe7431df5bc25f1b11f4dd5ce5a91bfa7a0b3153a2aacf63c180f": {
+  "file": "lux1349_fAAB-xx26_Para375_20251229.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "26",
+  "from": "lux1321_fAAB-xx25_Para375_20250925.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "bd92b61b88e2902c04772408447b501da3abb2349b3e41e345c0c787fabc5ad9": {
+  "file": "eg40254_fAAB-xx27_Para375_20260330.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "27",
+  "from": "lux1349_fAAB-xx26_Para375_20251229.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "b9280e699d9ee72767d05b722e5fb78efe1cb6e7f38da7247217323731f3311c": {
+  "file": "lux1401_fAAB-xx28_Para375_20260414.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "28",
+  "from": "eg40254_fAAB-xx27_Para375_20260330.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
+ },
+ "341612552a07f1a6908caf2bf0a967b7e730eba0eebea3a2badc7de716f816ec": {
+  "file": "lux1454_fAAB-xx2B_Para375_20260928.hex",
+  "model": "18kpv",
+  "chip": "dsp",
+  "version": "2B",
+  "from": "lux1401_fAAB-xx28_Para375_20260414.hex",
+  "date": "2026-12-31",
+  "test": "0ae8a0ad3da63ef1"
  }
 }
