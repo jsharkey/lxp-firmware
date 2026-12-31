@@ -82,18 +82,18 @@ def available(arm=ARM_IMAGE, dsp=DSP_IMAGE):
     return None
 
 
-def dsp_flash(path):
-    """The DSP's flash from word 0x80000 on, from a flat file or the vendor's .hex."""
+def dsp_flash(path, base=FLASH):
+    """The DSP's flash from word `base` on, from a flat file or the vendor's .hex."""
     from arm_sim import is_intel_hex
     if not is_intel_hex(path):
         with open(path, "rb") as h:
             return h.read()
     from dsp_hex2bin import convert
     for byte_addressed in (False, True):                                                # CEAA-xx09 counts words, older ones bytes
-        words, _ = convert(path, FLASH, byte_addressed)
+        words, _ = convert(path, base, byte_addressed)
         if words and words[0] != 0xFFFF:                                                # the reset code, blank if converted the wrong way
             return struct.pack("<%dH" % len(words), *words)
-    raise ValueError("not a 12000XP DSP image: %s" % path)
+    raise ValueError("not a DSP image with flash at %#x: %s" % (base, path))
 
 
 _QUEUE = 8192
@@ -155,22 +155,23 @@ class Dsp:
     NATIVE, STATE, MARKS = "dsp_link_native", _State, APP_MARKS
     FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
     INPUTS = dict(grid=240, hz=60, battery=52, bus=400, ntc1=1500, ntc2=1500, tick=75000)
+    FLASH, WORDS, RESET = FLASH, WORDS, FLASH   # the flash's first word, the size of the memory, where it starts
 
     def __init__(self, image=DSP_IMAGE, power=True, **inputs):
         from unicorn import UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN
         import unicorn.c28x_const as c
         self.c, self.tx = c, []
-        self.mem = (ctypes.c_uint16 * WORDS)()
+        self.mem = (ctypes.c_uint16 * self.WORDS)()
         self.lib = _native(self.NATIVE, self.STATE)
         self.state = self.STATE(power=power, mem=ctypes.addressof(self.mem), **{**self.INPUTS, **inputs})
         u = self.uc = Uc(UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN)
         u.ctl_set_tcg_buffer_size(64 << 20)                                             # twice as fast (arm_sim.py: _build)
-        flash = dsp_flash(image)
-        ctypes.memmove(ctypes.addressof(self.mem) + 2 * FLASH, flash, min(len(flash), 2 * (WORDS - FLASH)))
+        flash = dsp_flash(image, self.FLASH)
+        ctypes.memmove(ctypes.addressof(self.mem) + 2 * self.FLASH, flash, min(len(flash), 2 * (self.WORDS - self.FLASH)))
         for a in self.MARKS:
             self.w(a, 0xAA)
         u.reg_write(c.UC_C28X_REG_SP, STACK)
-        u.reg_write(c.UC_C28X_REG_PC, FLASH)
+        u.reg_write(c.UC_C28X_REG_PC, self.RESET)
         self._check(self.lib.dsp_attach(u._uch, self.state))
 
     def __getattr__(self, name):                                                        # the C model's fields are attributes here

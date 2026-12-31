@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What must hold on every bench, whatever is on it: factory 12000XPs or an 18kPV with their batteries, all processors running (tools/bench.py).
+"""What must hold on every bench, whatever is on it: factory 12000XPs, an 18kPV or a 6000XP with their batteries, all processors running (tools/bench.py).
 
     make test-benches                   # every bench in bench.BENCHES
     make test-benches BENCH=18kpv
@@ -56,7 +56,7 @@ def grid(k, volts):
 def test_reports_its_firmware_versions(k):
     """HR 9 high byte is the App's, HR 10 low byte the DSP's, which it only knows from the DSP itself. The files' names say the same."""
     for u in k.unit:
-        names = [re.search(p, os.path.basename(f)) for p, f in zip((r"-(\w\w)xx", r"-xx(\w\w)_"), u.images)]
+        names = [re.search(p, os.path.basename(f)) for p, f in zip((r"-(?:xx)?([0-9A-Fa-f]{2})xx", r"-(?:xx){1,2}([0-9A-Fa-f]{2})_"), u.images)]
         if not all(names):
             raise Skip("the images' names don't tell their versions")
         got = u.read(3, 9, 2)

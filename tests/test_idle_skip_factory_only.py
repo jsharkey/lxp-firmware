@@ -20,7 +20,7 @@ import dsp_link as L                                                            
 import scenarios                                                                        # noqa: E402
 from arm_sim_runner import Skip                                                         # noqa: E402
 
-SUITE = "emulator shortcuts change nothing", "factory 12000XP and 18kPV App and DSP, EG4 battery"
+SUITE = "emulator shortcuts change nothing", "factory 12000XP, 18kPV and 6000XP App and DSP, EG4 battery"
 PLAIN = {"LXP_IDLE_SKIP": "0", "LXP_WIRE_NATIVE": "0"}
 
 
@@ -97,6 +97,14 @@ def test_app_06_dsp_08():
 
 def test_18kpv():
     return compare(model="18kpv", batteries=1)
+
+
+def test_6000xp():
+    return compare(model="6000xp", batteries=1)
+
+
+def test_6000xp_app_0a():
+    return compare(model="6000xp", batteries=1, arm="0A", dsp="0A")
 
 
 def test_one_battery_with_the_lux_protocol():
