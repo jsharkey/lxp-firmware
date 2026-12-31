@@ -19,7 +19,7 @@ from scenarios import scenario                                                  
 
 SUITE = "18kPV: ARM + DSP link", os.path.basename(D.KNOWN_ARM)
 on_grid = scenario(D.on_grid, cls=D.Link18k)
-W007, W009, W016, W026, E017 = 1 << 7, 1 << 9, 1 << 16, 1 << 26, 1 << 17
+W007, W009, W016, W020, W026, E017 = 1 << 7, 1 << 9, 1 << 16, 1 << 20, 1 << 26, 1 << 17
 
 
 def faults(k):
@@ -220,6 +220,89 @@ def test_a_fan_that_turns_while_it_should_be_off_warns(k):
     assert k.until(lambda: faults(k) == (0, W009), 12000, 100) is not None, faults(k)
     k.arm.sim.set_input("PD13", 1)
     assert k.until(lambda: faults(k) == (0, 0), 20000, 100) is not None, faults(k)
+
+
+def sun(k, amps, volts=425):
+    """Three equal strings: `volts` open, `amps` shorted. Their curve has its peak at 0.84 of the open voltage."""
+    d = k.dsp
+    d.sun1 = d.sun2 = d.sun3 = amps
+    d.pv1 = d.pv2 = d.pv3 = volts
+
+
+@on_grid
+def test_pv_finds_the_most_power(k):
+    """The DSP's own search ends at the peak of each string's curve, also after a cloud, and IR 1-3 and 7-9 say so."""
+    assert k.write(21, k.read(3, 21)[0] & ~0x8080)
+    got = []
+    sun(k, 6)
+    for amps, wait in (6, 60000), (4, 12000):
+        k.dsp.sun1 = k.dsp.sun2 = k.dsp.sun3 = amps
+        k.run(wait)
+        volts, watts = k.read(4, 1, 3), k.read(4, 7, 3)
+        assert all(near(p, 337 * amps, 4) and 3400 < v < 3750 for v, p in zip(volts, watts)), (amps, volts, watts)
+        got.append(watts)
+    (charge, _), (out, _), (export, taken) = k.read(4, 10, 2), k.read(4, 16, 2), k.read(4, 26, 2)
+    assert near(out, 500, 8) and export < 60 and taken < 60 and near(charge + out, sum(watts) * 0.97, 3), (charge, out, export, taken, watts)
+    assert faults(k) == (0, 0), faults(k)
+    return got
+
+
+@on_grid
+def test_pv_bus_as_on_a_real_unit(k):
+    """Charge first leaves the house to the grid, and the bus (IR 38) stands at 394.8 V, as on a real unit in the morning. With more sun than the battery
+    takes it goes to 404.7 V, as there at full output. Neither is fitted."""
+    for reg, v in {76: 0, 77: 23 | 59 << 8, 75: 100, 21: k.read(3, 21)[0] & ~0x8080 | 0x800}.items():
+        assert k.write(reg, v), reg
+    sun(k, 6)
+    k.run(35000)
+    first, (out, _), (_, taken) = k.read(4, 38)[0], k.read(4, 16, 2), k.read(4, 26, 2)
+    assert 3935 < first < 3960 and out == 0 and near(taken, 500, 10), (first, out, taken)
+    assert k.write(21, k.read(3, 21)[0] & ~0x800)
+    sun(k, 10)
+    k.run(50000)
+    more = k.read(4, 38)[0]
+    assert 4035 < more < 4060 and max(k.read(4, 7, 3)) < 3200, (more, k.read(4, 7, 3))
+    return first, more
+
+
+@on_grid
+def test_pv_and_battery_share_the_load_off_grid(k):
+    assert k.write(21, k.read(3, 21)[0] & ~0x8080)
+    sun(k, 6)
+    k.run(20000)
+    k.dsp.grid, k.dsp.load = 0, 1000
+    k.run(20000)
+    assert k.mode == "off grid" and k.dsp.watts < -3500, (k.mode, k.dsp.watts)
+    k.dsp.load = 8000
+    k.run(8000)
+    pv, (charge, discharge), load = sum(k.read(4, 7, 3)), k.read(4, 10, 2), k.read(4, 24)[0]
+    assert charge == 0 and near(load, 8000, 2) and near(pv + discharge, 8000 / 0.97, 3), (pv, charge, discharge, load)
+    sun(k, 0)
+    k.dsp.load = 6000
+    k.run(6000)
+    assert k.mode == "off grid" and near(k.read(4, 24)[0], 6000, 2) and faults(k) == (0, W016), (k.mode, k.read(4, 24), faults(k))
+    return pv, discharge
+
+
+@on_grid
+def test_pv_insulation_is_tested_first(k):
+    """GPIO93 and 92 tie one side of the PV to earth, then the other. Under 500 in the DSP's unit, five times in a row, is W020, and the PV stays off."""
+    assert k.write(21, k.read(3, 21)[0] & ~0x8080 | 0x1000)                             # bit 12: the test is on
+    k.dsp.insulation = 300
+    sun(k, 6)
+    took = k.until(lambda: faults(k)[1] & W020, 40000, 200)
+    assert took is not None and sum(k.read(4, 7, 3)) == 0, (faults(k), k.read(4, 7, 3))
+    return took
+
+
+@on_grid
+def test_pv_with_just_enough_insulation(k):
+    assert k.write(21, k.read(3, 21)[0] & ~0x8080 | 0x1000)
+    k.dsp.insulation = 700
+    sun(k, 6)
+    took = k.until(lambda: sum(k.read(4, 7, 3)) > 3000, 40000, 200)
+    assert took is not None and faults(k) == (0, 0), (faults(k), k.read(4, 7, 3))
+    return took
 
 
 def low_battery(k, skip):
