@@ -569,6 +569,7 @@ Each register lights its own flow icon (charge or discharge). The LCD shows kW w
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **IR 10, 11 and HR 101 on the 6000XP (factory):** [`test_6000xp_power_factory_only.py`](../../../../tests/test_6000xp_power_factory_only.py) (`make test-6000xp-power`) `test_sun_charges_the_battery`, `test_load_in_an_outage_comes_from_the_battery` and `test_full_battery_takes_nothing`: charge and discharge power, and no charging at the charge voltage.  HR 101 = 20 A with sun: [`test_6000xp_pv_factory_only.py`](../../../../tests/test_6000xp_pv_factory_only.py) `test_bus_voltage_limits_the_power`.
 - **IR 4, 5, 10, 11 and 107 on the XR 60 (factory):** [`test_xr60_link_factory_only.py`](../../../../tests/test_xr60_link_factory_only.py) (`make test-xr60-link`) `test_battery_values_reach_modbus`, `test_charges_with_the_power_set`, `test_off_grid_output_and_load`; [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_a_lost_battery_warns`: charge level 0 after a minute without the battery.
 
 ### IR 4 — Vbat (battery voltage)

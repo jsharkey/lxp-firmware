@@ -4,7 +4,7 @@
     make test-6000xp-pv
 
 Two strings, 350 V and 300 V open and 12 A shorted, on a unit that is on grid with a lead-acid battery, which takes the power. The panels, the coils and
-the DC bus are ours (docs/96, docs/97); when to start, how much to take and when to stop is the firmware's. Skips without the images in ../lxp-factory.
+the DC bus are ours (docs/96, docs/98); when to start, how much to take and when to stop is the firmware's. Skips without the images in ../lxp-factory.
 """
 import math
 import os

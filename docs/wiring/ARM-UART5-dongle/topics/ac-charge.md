@@ -503,6 +503,7 @@ disabled ([Conflicts](#conflicts-hr-126-131)).
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **HR 68-69, 120, 168 on the 6000XP (factory):** [`test_6000xp_power_factory_only.py`](../../../../tests/test_6000xp_power_factory_only.py) (`make test-6000xp-power`) `test_charge_from_the_grid_keeps_to_its_current`: 20 and 60 A.  How fast the current builds up on DSP `0C` and later: [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_charging_builds_up_in_seconds`.
 ### HR 158-161 — AC-charge start/end thresholds (battery voltage / SOC)
 
 - **No test yet.** HR 158-161 are not in `wrsem_expected.py`, `SETTINGS_MAP`/`SETTINGS_DEFAULTS`, or any contract.

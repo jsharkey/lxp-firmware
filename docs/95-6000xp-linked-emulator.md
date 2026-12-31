@@ -1,7 +1,7 @@
 # 6000XP: ARM and DSP running together
 
 [`tools/dsp6k_link.py`](../tools/dsp6k_link.py) boots the factory ARM (`ccaa-xx12xx_comm_250806`) and DSP (`CCAA-xxxx12_dsp_251010_3`) from reset and joins
-them over their serial link, with a grid and a battery around them.  The PV controller runs its own firmware as well: [docs/96](96-6000xp-pv-controller-emulator.md).  It is the 6000XP's version of what
+them over their serial link, with a grid and a battery around them.  The PV controller runs its own firmware as well: [docs/96](96-6000xp-pv-controller-emulator.md).  Load, charging and solar power: [docs/98](98-6000xp-power-stage.md).  It is the 6000XP's version of what
 [docs/85](85-12000xp-grid-switchover.md) describes for the 12000XP and [docs/89](89-18kpv-linked-emulator.md) for the 18kPV, and the `6000xp` benches in
 [docs/87](87-test-benches.md).
 
@@ -20,8 +20,8 @@ App `12` and DSP `12`, 240 V 60 Hz, a 52 V battery:
 
 | | seen |
 |---|---|
-| From switched on to grid relays closed | about 8 s, no fault or warning |
-| Outage | relays open after 2.1-3.8 ms, the inverter starts 4.7 ms later: **6.8-8.5 ms** in all (16 phases of the grid) |
+| From switched on to grid relays closed | about 9.6 s, no fault or warning.  The firmware charges both buses first |
+| Outage | relays open after 1.8-3.9 ms, the inverter starts 4.7 ms later: **6.5-8.6 ms** in all (16 phases of the grid, without load and with 3 kW) |
 | Grid back | relays closed after 0.5 s, with the output in phase with the grid |
 | Rapid shutdown, pin PB4 low | everything stops after about 0.3 s, on grid and off, and both batteries get the order.  Released, the output is back after 1.4 s |
 | Grid voltage, wide range | stays on grid at 95 and 278-280 V.  At 85 and 286 V it leaves after 0.2 s, at 60 V or less and 290 V or more within 10 ms |
@@ -39,7 +39,8 @@ standby without any fault; `bench.py` refuses those pairs.
 - **W008 is about the PV controller too**: its frames carry a model code.  The real one sends `CBAA`.  Of five spellings tried, `CCAA`, `ccaa` and `CBAA`
   pass, `CCAB` and `FAAB` give the warning.  The exact rule wasn't looked up ❓.
 - **The output switch is PC13** (high = on), as on the 12000XP.  Without it the unit never leaves standby and nothing says why.
-- **The DC bus has to be in a window before the unit starts**: at least 10 V under the DSP's own target (414.7 V with a 52 V battery), and not above about 426 V.
+- **The DC bus has to be in a window before the unit starts**: at least 10 V under the DSP's own target (414.7 V with a 52 V battery), and not above about 426 V.  This was found
+  with a bus held by hand; now the firmware brings it there.
 - **The nominal voltage HR 90 is 220 V after a reset**, so off grid a factory-fresh unit makes 2 x 110 V.  `on_grid()` sets 240.
 - **DSP word `0x9BF3` says where the start decision stopped** (DSP `12`): 6 = the bus isn't ready, 20 = on grid.
 - **HR 227 after a factory reset** 🟡: the changelog says a new value is lost at the next restart until an older setting has been changed.  It was kept here in all the
@@ -55,8 +56,8 @@ standby without any fault; `bench.py` refuses those pairs.
 | Fast loop | ePWM1 interrupts at zero and at the top of its count, 19.2 kHz each; ePWM7 once a period.  The first half takes the bus and battery readings, the second the output's voltages |
 | Zero crossings | HRCAP2 for the grid, HRCAP1 for the generator.  The counter has 16 bits, so the overflows are modelled too |
 | Measurements | 16 results, six of them through a 4-way switch on GPIO22 and 26.  Same scales as the 12000XP |
-| Bus, battery | hold their voltage, the bus at least that.  Nothing draws current, so no power, no charging, no overload |
-| PV | the controller with its firmware, strings and converters ([docs/96](96-6000xp-pv-controller-emulator.md)).  They lift the DC bus; the DSP doesn't see their power |
+| Power | battery, two buses, inverter, load and grid: [docs/98](98-6000xp-power-stage.md).  The battery holds its voltage |
+| PV | the controller with its firmware, strings and converters ([docs/96](96-6000xp-pv-controller-emulator.md)).  They charge the same DC bus |
 | Generator | `gen` and `gen_hz` are wired to the inputs, but nothing was tried with them |
 | One-time memory | TI's ADC calibration routine is replaced by a return |
 
@@ -78,5 +79,4 @@ ARM: PB4 is the rapid shutdown input (low = pressed), PC13 the output switch.
 
 ## Left out
 
-Parallel units, a load, charging, the generator, the clock and timer shortcuts (`k.clock()`, `k.skip()` skip the test on this model).  With `current` set, the DSP sees
-a battery current, but nothing reacts to the converter.
+Parallel units, the generator, the clock and timer shortcuts (`k.clock()`, `k.skip()` skip the test on this model).

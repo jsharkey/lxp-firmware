@@ -131,7 +131,7 @@ int dsp_attach(uc_engine *uc, dsp_t *s)
 
 /* ---- the electrical side */
 
-/* Power flows, as in the 18kPV's model (docs/91), whose guesses for the parts these are too (docs/97):
+/* Power flows, as in the 18kPV's model (docs/91), whose guesses for the parts these are too (docs/98):
  *
  *   battery ──[ PWM 3, x7 ]── low ──[ inductor, PWM 7 ]── bus ──[ PWM 1, 2 ]──[ inductors ]── output, load ── relays ── grid
  *

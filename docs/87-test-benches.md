@@ -131,6 +131,8 @@ def test_discharge_limit_holds_on_grid(k):
 | `test_grid_power_limit_survives_a_restart` | App `10`, `14`, `15` | App `12` | HR 176 is 5 kW, and 9 kW after a restart, with the 6000 W rating ([Q71](31-factory-quirks.md)) |
 | `test_charge_limit_by_voltage_is_kept` | App `12`, `15` | App `0D`, `10` | HR 228 = 56.0 V reads back as 4.8 V, and 59.5 V after a restart ([Q48](31-factory-quirks.md)) |
 | `test_battery_pack_permits_reach_modbus` | App `0A`, `0D`, `15` | App `0B`, `0C` | Two live batteries that allow charge and discharge: IR 5002 and 5032 have no permit bits.  Takes a simulated minute, until the App asks for the data |
+| `test_grid_power_limit_holds_while_charging` | DSP `12`, `15` | DSP `11` | HR 176 = 3 kW, 1.5 kW of load and a battery that charges: 5.7 kW from the grid.  Only the DSP differs between `12`/`11` and `12`/`12` ([docs/98](98-6000xp-power-stage.md)) |
+| `test_charging_builds_up_in_seconds` | DSP `0D`, `0E`, `15` | DSP `0C` | Charging from the grid with 80 A allowed: 35 A after 16 s |
 
 XR 60, App and DSP:
 

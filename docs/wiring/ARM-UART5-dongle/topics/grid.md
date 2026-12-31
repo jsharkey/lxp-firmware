@@ -825,6 +825,7 @@ The Modbus PDF is silent on every register here, so no row cites it.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **HR 176, grid power limit while charging, 6000XP (factory):** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_grid_power_limit_holds_while_charging`: 3 kW hold from DSP `12`, not with App `10` and DSP `11`.
 - **Grid limits of the 6000XP (factory):** [`test_6000xp_link_factory_only.py`](../../../../tests/test_6000xp_link_factory_only.py) (`make test-6000xp-link`) `test_grid_limits`: 95-278 V and 64.8 Hz stay, 85 V, 286 V and 65.4 Hz leave.
 
 ### IR 12-14 — VacR / VacS / VacT (grid voltage)

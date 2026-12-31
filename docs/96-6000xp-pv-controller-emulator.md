@@ -4,7 +4,7 @@ The 6000XP has a third processor, for the solar input: an STM32G0 with the `CBAA
 [`tools/pv_sim.py`](../tools/pv_sim.py) boots it from reset, and [`tools/dsp6k_link.py`](../tools/dsp6k_link.py) joins it to the App, so on the `6000xp`
 benches ([docs/87](87-test-benches.md)) **all three processors run their factory code** ([docs/95](95-6000xp-linked-emulator.md) has the other two).
 
-**Everything here is emulated**; nothing was compared with a real unit.  The panels, the coils, the DC bus and what draws from it are our own model.
+**Everything here is emulated**; nothing was compared with a real unit.  The panels, the coils and the DC bus are our own model; where the power goes is in [docs/98](98-6000xp-power-stage.md).
 
 ```
 python3 tools/pv_sim.py 350 300             # alone, two strings of 350 and 300 V: the start and the search for the best point
@@ -21,9 +21,9 @@ App `12`, DSP `12`, controller `1C`, two strings of 350 V and 300 V open, 12 A s
 |---|---|
 | Version and model | HR 9 low byte `1C`; its frames carry `CBAA`, and the App has no warning |
 | Sun comes up on grid | power after about 6.6 s: a wait of 5 s, then a soft start of 0.7 s.  IR 0 goes from `0x10` to `0x14` |
-| Search for the best point | 94 % of what the model's strings can give, about 6 kW together, within 10 s |
-| Load smaller than the sun | the bus rises to 444.6 V and stays there, 10 V above what the App asks for; the strings give what the load takes |
-| Outage | the strings go on.  The App now asks for 414.7 V instead of 434.7 V.  IR 0 = `0xC0` |
+| Search for the best point | 87 % of what the model's strings can give after 25 s, 5.5 kW, and slowly rising: about 6 kW together after 40 s |
+| Less wanted than the sun gives | the bus rises to 10 V above what the App asks for and stays there; the strings give what is taken |
+| Outage | the strings go on.  The App now asks for about 23 V less (386 instead of 409 V).  IR 0 = `0xC0` |
 | Rapid shutdown | the strings stop 0.3 s after the button; back by themselves after its release |
 | Its cable cut | it stops on its own after 5 s, and the App shows E017 |
 | First sensor at 92 °C | strings off after 1.5 s, E025 and W013; it goes on when cool |
@@ -35,8 +35,8 @@ All seven versions from `16` to `1E` boot and answer.  These sets of about the s
 
 ## Worth knowing
 
-- **The PV power on Modbus isn't the controller's** ✅ emulated.  IR 7 + IR 8 stay at the same sum (about 60 W here) whether the strings give 1, 2 or 6 kW; only the
-  split between them follows the controller.  The total comes from the DSP's balance of the other powers, and in our model nothing draws current through the DSP's sensors.
+- **The PV power on Modbus isn't the controller's** ✅ emulated.  The sum of IR 7 and IR 8 comes from the DSP's balance of the other powers; only the split between them follows
+  the controller.  With power flowing through the DSP's sensors ([docs/98](98-6000xp-power-stage.md)) the sum is right within 300 W.
 - **The insulation check goes through all three.**  With HR 21 bit 12 on and PV voltage present, the DSP orders it in standby, the App passes it on, and the controller connects a resistor to
   one side of the bus and then to the other (3 s each).  At 60 kΩ it measured 59 kΩ, tried five times (45 s) and stopped with W020 and IR 523 bit 7.  Its limit is 100 kΩ.
   With good insulation it passes after the first (9 s) and IR 523 bit 6 is set.
@@ -54,9 +54,9 @@ All seven versions from `16` to `1E` boot and answer.  These sets of about the s
 | Readings | PV1 and PV2 volts, bus, PV1 and PV2 amps, two temperatures, insulation.  One count is 1253/1024 of 0.1 V, or 625/1024 of 0.01 A |
 | Strings | current flat up to a knee, best power at 85 % of the open voltage |
 | Converters | coil 1 mH, capacitor, diode; averaged over a period |
-| DC bus | 2 mF.  The rest of the unit doesn't let it fall below 420 V (`dsp.bus`, set as before) and takes `pv.state.takes` watts, 8000 unless set, as long as the bus is near what the App asks for |
+| DC bus | 2 mF, shared with the DSP's converters ([docs/98](98-6000xp-power-stage.md)).  Alone (`pv_sim.py`), `state.takes` watts are taken from it, 8000 unless set |
 
-The DSP measures the bus that the strings lift, but it doesn't see their power.  A second costs about 0.2 s more than with the stand-in.  Where the image is missing, or with
+A second costs about 0.2 s more than with the stand-in.  Where the image is missing, or with
 `PV=stand-in`, class `PvController` answers for the controller as before; a test can use it to send any fault, warning or version.
 
 ### Pins of the controller
@@ -73,4 +73,4 @@ From the code, and by trying them ✅ emulated, except where marked:
 
 ## Left out
 
-The bootloader and an update over the link, the fan, and power through the DSP.
+The bootloader and an update over the link, and the fan.

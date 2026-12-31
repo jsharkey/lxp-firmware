@@ -1032,6 +1032,7 @@ countdown, and the Modbus PDF has no IR 175 row. On the 12000XP IR 175 reads 0.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **IR 24 and overload on the 6000XP (factory):** [`test_6000xp_power_factory_only.py`](../../../../tests/test_6000xp_power_factory_only.py) (`make test-6000xp-power`) `test_load_in_an_outage_comes_from_the_battery` (2 kW) and `test_overload_in_an_outage_stops_the_output` (9 kW: W028, then off).
 - **HR 226 bit 4, neutral bond, 6000XP (factory):** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_neutral_bond_closes_off_grid`: the relay closes off grid on DSP `0C`, `0E` and `15`, never on `0D`.
 
 ### IR 20-25 — EPS (off-grid) output

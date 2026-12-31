@@ -3,7 +3,7 @@
 
     make test-6000xp-power
 
-The power stage around them is a model of ours (docs/97): what flows is decided by the firmware's switches, but coils, capacitors and losses are guesses.
+The power stage around them is a model of ours (docs/98): what flows is decided by the firmware's switches, but coils, capacitors and losses are guesses.
 So the tests compare the firmware's readings with the model's own numbers, and check limits the owner sets. Lead-acid battery, 52 V, AC First all day.
 Skips without the images in ../lxp-factory.
 """

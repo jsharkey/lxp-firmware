@@ -428,6 +428,7 @@ clamped at 0, so the energy only ever counts up.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **IR 170 on the 6000XP (factory):** [`test_6000xp_power_factory_only.py`](../../../../tests/test_6000xp_power_factory_only.py) (`make test-6000xp-power`) `test_load_on_grid_is_read`: 500 and 3000 W on grid.
 - **IR 114 / 170 / 171-173 on the 18kPV (no test yet):** `tools/emu18k_power.py load` (IR 114 = VP `504D` vs IR 170) and `steps` (the Eload integral), probes rather than tests.
 - **IR 170, 211, 212 (and IR 16/17/24/27, Grid-tab `Pload`):** `test_load_power_derivation`
   in [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py)

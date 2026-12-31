@@ -683,6 +683,7 @@ quantities. The Modbus PDF prints Ppv3's range as 0-65536, a typo for 65535.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **IR 7-8 on the 6000XP (factory):** [`test_6000xp_power_factory_only.py`](../../../../tests/test_6000xp_power_factory_only.py) (`make test-6000xp-power`) `test_sun_charges_the_battery`: the strings' power, read by the DSP.
 - **IR 1, 2, 7-9 and HR 22 on the XR 60 (factory):** [`test_xr60_link_factory_only.py`](../../../../tests/test_xr60_link_factory_only.py) (`make test-xr60-link`) `test_pv_feeds_the_house`, `test_pv_insulation_is_tested_first`; [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_one_weak_string_does_not_stop_the_other_xr60`.
 - **IR 1-3 on the 6000XP (factory):** [`test_6000xp_link_factory_only.py`](../../../../tests/test_6000xp_link_factory_only.py) (`make test-6000xp-link`) `test_pv_controller_reports_reach_modbus`: the PV controller's frame to Modbus.  [`test_6000xp_pv_factory_only.py`](../../../../tests/test_6000xp_pv_factory_only.py) (`make test-6000xp-pv`) has the controller's own firmware there, with power from two strings.
 

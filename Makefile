@@ -375,7 +375,7 @@ test-6000xp-link:
 test-6000xp-pv:
 	python3 tests/test_6000xp_pv_factory_only.py
 
-# Load, charging, solar power and an outage on the same bench, with a model of the power stage (docs/97).
+# Load, charging, solar power and an outage on the same bench, with a model of the power stage (docs/98).
 test-6000xp-power:
 	python3 tests/test_6000xp_power_factory_only.py
 
