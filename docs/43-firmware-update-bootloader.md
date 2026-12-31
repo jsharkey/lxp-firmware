@@ -91,6 +91,9 @@ What happens when something goes wrong:
 
 - The ARM's bootloader starts the App only with `SNEC` at `0x08005800` and `0x0807F7FC`, and `NOTB` at `0x08031800`. It checks only such tags, not the contents: one
   wrong bit in the staged image went into flash unnoticed.
+  - 📖 `SNFC` is accepted in place of `SNEC` at both `0x08005800` and `0x0807F7FC` (the gate `sub_08000e44` compares each against the two-constant set; the tag table is at `0x0800299c`). `NOTB` at `0x08031800` has no alternative — a different word there sends the bootloader down the receive/copy path instead of launching (`UARB` → receive over USART3, `LOCB` → copy from SPI flash).
+  - 📖 On top of the tags, the gate also rejects a bad reset vector: the App's initial `SP` at `[0x08005000]` must satisfy `SP & 0x2ffe0000 == 0x20000000`, i.e. point into on-chip RAM. A blank or half-written App page therefore fails to launch even if the tags happened to match. All of (tags + `SP`) must hold, or control stays in the bootloader.
+  - 📖 The bootloader arms **no hardware watchdog** of its own — no `IWDG` (`0x40003000`) or `WWDG` (`0x40002C00`) access anywhere in the boot region. It bounds itself with SysTick timeouts / retry counters and the inlined `NVIC_SystemReset` (`0x05FA0004` → `SCB->AIRCR`). The saturating-counter watchdog reset ([§ above](#the-arms-own-update-it-reboots-itself-into-its-bootloader), `0x080361xx`) lives in the App, not here — so there is no running watchdog to service during a flash write.
 - **Assumed:** the DSP's bootloader ends by setting GPIO20 and waiting in a loop. We take that pin as its reset.
 - The ARM's bootloader is the one in `ceaa-05xx`, the only 12000XP file that has it; the one in newer units may differ.
 - Not emulated: the compressed way, `0x31` to `0x33`.

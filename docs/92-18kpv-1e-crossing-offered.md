@@ -79,8 +79,25 @@ version reads `CC`. It reads HR 244 (version of the bootloader) and HR 245 (flas
 
 ## Units that can't cross
 
-📖 The app refuses a processor with 256 kB of flash, and the new App needs 512 kB. So some boards of this family may have the smaller chip, which would explain EG4's words
-"512K Communication Board" 🟡. ⚠️ We don't know whether any 18kPV was sold with one. **HR 245 tells**, on App `1B` or `1C`: 512 is good, 256 means no crossing.
+The new App needs 512 kB of flash. Some boards of this family may have the smaller chip, which would explain EG4's words "512K Communication Board" 🟡.
+⚠️ We don't know whether any 18kPV was sold with one. **HR 245 tells**, on App `1B` or `1C`: 512 is good, 256 means no crossing.
+
+### Who checks the flash size
+
+📖 Only the phone app stops a 256 kB unit. Nothing we found in the inverter's own code does.
+
+| step | check |
+|---|---|
+| EG4 Monitor 1.6.4 | yes: stops at 256, and sends the bridge only if HR 245 is 512 |
+| `EXT2` (App `1C`) | reports only. It reads the chip's size register (`0x1FFFF7E0`) at `0x0801ACAA`, and only the answer for HR 245 uses it (`0x0802D75E`). Its check of a received file (`0x08028A12`) looks at marker words in the file |
+| `EXT3`, the bridge's App | for a new second bootloader (`BTLD`) it wants exactly 512 (`0x0801BA5C`). For an App file it checks five markers in the file (`0x08022AEC`), one of them the text `512K` |
+| `EXT3`, the second bootloader | no: it doesn't read the size register. It erases and writes `0x08010000`-`0x0807BFFF` (`0x0800DB0A`, `0x0800DBC2`) and stops only if an erase or a write fails. It starts an App by its markers (`0x0800EE38`), of either the 256 kB or the 512 kB kind |
+
+- 🟡 That may be why the chain goes over `1C` first: it still fits 256 kB, and Apps before `1B` can't report the size.
+- **If a 256 kB unit got past the phone app** 🟡: the bridge file ends at `0x0803F800` and fits, but its App uses Cortex-M4 instructions, which `1C` doesn't. A real STM32F103 has a Cortex-M3 and
+  would probably crash there. If the bridge ran, the next file would erase its App before a write reached the missing flash, and the unit would probably stay in its bootloader.
+- So anyone who sends the files over Modbus without the phone app has to read HR 245 first.
+- ⚠️ Not seen: the first bootloader at `0x08000000`, which is in none of the files, and whether EG4's site or current app checks the size.
 
 ## The missing step 4
 
