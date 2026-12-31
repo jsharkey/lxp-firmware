@@ -547,6 +547,10 @@ class Unit:
         r = modbus_wire.parse(self.ask(modbus_wire.req(func, reg, n)[:-2]))
         return r and r.get("words")
 
+    def silent(self):
+        """It doesn't answer Modbus any more: not once in three times."""
+        return not any(self.read(4, 0) for _ in range(3))
+
     def versions(self):
         """What it says of the ARM and the DSP: HR 9 and 10."""
         r = self.read(3, 9, 2)
@@ -786,7 +790,7 @@ def dsp_runs(path):
         must(not u.dsp.log.erased, "the DSP's flash changed before 0x23")
         good, bad = u.shifts() if stalls else ((0, 0), None)
         must(good is not None, "it gets stuck at the first blocks, whatever we do")
-        u.good, u.bad = good, bad
+        u.good, u.bad, u.switched = good, bad, False
 
     def start(u, stuck=False):
         u.shift(u.bad if stuck else u.good)
@@ -806,7 +810,7 @@ def dsp_runs(path):
     def rescue():
         start(u, True)
         end = u.k.ms + 60000
-        while u.read(4, 0):
+        while not u.silent():
             must(u.k.ms < end, "it isn't stuck, or never gives up")
             u.run(1000)
         by_wire(u)
@@ -815,16 +819,22 @@ def dsp_runs(path):
     def finish(u, repeats=False, new=new, v=v):
         """The ARM passes it on, the DSP restarts, and the unit is as it was, with the new version."""
         end = u.k.ms + 600000
+        if stalls:
+            u.run(8000)                                                                 # reading registers would shift its tasks again
         while not u.resets:
             must(u.k.ms < end and (u.progress() or (2,))[0] == 2, "the ARM gave up: %s, %s" % (u.progress(), u.dsp.log.refused[:3]))
             must(not u.flash.end, "the ARM restarted")
-            must(M.progress or u.read(4, 0), "the ARM gave up. %d blocks written" % len(u.dsp.log.written))
+            must(M.progress or not u.silent(), "the ARM gave up. %d blocks written" % len(u.dsp.log.written))
             u.run(1000)
         arm = arm_app(u.flash.bytes)
         u.run(M.linger)
         if u.flash.end == "reset":                                                      # 12000XP 03 to 05 and all 18kPVs restart when the DSP is done
             must(u.arm_restart() == ["App"] and arm_app(u.flash.bytes) == arm, "the ARM didn't just restart")
         must(not u.flash.end, "the ARM stopped: %s" % u.flash.end)
+        if stalls and u.silent():                                                       # seen with 0D: it ends as a wire
+            log, resets, w = u.dsp.log, u.resets, u.power_cycle()
+            u.__dict__.update(w.__dict__)
+            u.dsp.log, u.resets, u.switched = log, resets, True
         u.says(arm_v, v)
         dsp_done(u, before, new)
         must(repeats or not u.dsp.log.repeated, "something was written twice: %s" % list(map(hex, u.dsp.log.repeated))[:3])
@@ -833,7 +843,7 @@ def dsp_runs(path):
     def clean():
         start(u)
         finish(u)
-        said = "%d packets; it said %s, then %s" % (len(parts), old_v, v)
+        said = "%d packets; it said %s, then %s%s" % (len(parts), old_v, v, ", but only after it was switched off and on" if u.switched else "")
         u.dsp.log, u.resets = Journal(), 0
         if is_newest("dsp", path):
             made_up = dsp_bumped(new, v, before, old_v)
