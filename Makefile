@@ -379,7 +379,7 @@ test-6000xp-pv:
 test-xr60-link:
 	python3 tests/test_xr60_link_factory_only.py
 
-# The GridBOSS, alone on a grid and with an 18kPV and two EG4 batteries on its busbar (tools/gridboss_link.py, docs/98). GRIDBOSS=14 for another
+# The GridBOSS, alone on a grid and with an 18kPV and two EG4 batteries on its busbar (tools/gridboss_link.py, docs/99). GRIDBOSS=14 for another
 # version, BATTERIES=1 and so on for the site. Needs the vendor's files in ../lxp-factory.
 test-gridboss:
 	python3 tests/test_gridboss_link_factory_only.py

@@ -371,7 +371,7 @@ def test_end_of_ac_coupling_by_voltage_can_be_set(k):
     expect(took, "an end of 110.0 V was refused, with the factory's start of %.1f V" % (start / 10))
 
 
-# ---- GridBOSS. First alone on a grid, then with an 18kPV and two EG4 batteries on its busbar (docs/98). App 11, 13, 14 and 16 are all we have.
+# ---- GridBOSS. First alone on a grid, then with an 18kPV and two EG4 batteries on its busbar (docs/99). App 11, 13, 14 and 16 are all we have.
 
 def gridboss(*versions, name="gridboss-alone"):
     return [bench.BENCHES[name].but(gridboss=v) for v in versions]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The factory GridBOSS, alone on a grid, and as a site: with an 18kPV on its busbar and two EG4 batteries (tools/gridboss_link.py, docs/98).
+"""The factory GridBOSS, alone on a grid, and as a site: with an 18kPV on its busbar and two EG4 batteries (tools/gridboss_link.py, docs/99).
 
     make test-gridboss
     make test-gridboss GRIDBOSS=14                  # with this GridBOSS firmware
@@ -130,7 +130,7 @@ def test_backup_rides_through_an_outage_on_the_batteries(k):
     assert 5000 < u.dsp.watts < 5800 and faults(k)[:2] == [0, 0] and u.read(4, 60, 2) == [0, 0], (u.dsp.watts, faults(k), u.read(4, 60, 2))
     assert u.read(4, 97)[0] == 280 * len(k.stack.packs), u.read(4, 97)
 
-    # The relay may only close when both waves match: within 20 degrees here, which is 118 V at most. It is 15.6 with App 16 (docs/98, open points).
+    # The relay may only close when both waves match: within 20 degrees here, which is 118 V at most. It is 15.6 with App 16 (docs/99, open points).
     g.grid, apart, start, wire = 240, None, k.ms, None
     while not g.closed["grid"]:
         assert k.ms - start < 20000, "not back on the grid"

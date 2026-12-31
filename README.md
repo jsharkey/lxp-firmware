@@ -151,7 +151,7 @@ work in two phases:
    with its solar controller's own firmware as the third processor in [`docs/96-6000xp-pv-controller-emulator.md`](docs/96-6000xp-pv-controller-emulator.md).
    The XR 60's, on App `06` to `08` and DSP `08` to `0B`, is in [`docs/97-xr60-linked-emulator.md`](docs/97-xr60-linked-emulator.md).
    Which models have a safety CPU, what it sends and which faults it raises is in [`docs/98-safety-cpus.md`](docs/98-safety-cpus.md).
-   The GridBOSS, alone and with an 18kPV and two batteries behind it, is in [`docs/98-gridboss-linked-emulator.md`](docs/98-gridboss-linked-emulator.md).
+   The GridBOSS, alone and with an 18kPV and two batteries behind it, is in [`docs/99-gridboss-linked-emulator.md`](docs/99-gridboss-linked-emulator.md).
    What the 18kPV's one-way move to `1E` gives and costs, and how it was offered, is in [`docs/92-18kpv-1e-crossing-offered.md`](docs/92-18kpv-1e-crossing-offered.md).
    How the 18kPV finds the PV peak, how to see that it holds PV back, and how to estimate the spare PV power is in
    [`docs/94-18kpv-mppt-and-pv-headroom.md`](docs/94-18kpv-mppt-and-pv-headroom.md).

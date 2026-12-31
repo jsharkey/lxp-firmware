@@ -1,7 +1,7 @@
 # Choosing what a simulated test runs on
 
 Eight named benches work ([`tools/bench.py`](../tools/bench.py)).  Everything under "Proposed" is a plan, open to change.  The harness itself is
-described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18kpv-linked-emulator.md) (18kPV), [docs/95](95-6000xp-linked-emulator.md) (6000XP), [docs/97](97-xr60-linked-emulator.md) (XR 60), [docs/98](98-gridboss-linked-emulator.md) (GridBOSS), [docs/86](86-live-battery-firmware.md) (batteries) and
+described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18kpv-linked-emulator.md) (18kPV), [docs/95](95-6000xp-linked-emulator.md) (6000XP), [docs/97](97-xr60-linked-emulator.md) (XR 60), [docs/99](99-gridboss-linked-emulator.md) (GridBOSS), [docs/86](86-live-battery-firmware.md) (batteries) and
 [docs/52 §10](52-parallel-operation.md) (parallel).
 
 ## Works now
@@ -19,7 +19,7 @@ described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18
 | `gridboss` | 1 18kPV, App and DSP `25`, on a GridBOSS, App `16` | 2 EG4 batteries with their own firmware |
 | `gridboss-alone` | none, only the GridBOSS | none |
 
-The last two have their own suite, `make test-gridboss`, as a GridBOSS isn't an inverter ([why](98-gridboss-linked-emulator.md#why-it-has-its-own-tests)).  `make test-benches` leaves them out.
+The last two have their own suite, `make test-gridboss`, as a GridBOSS isn't an inverter ([why](99-gridboss-linked-emulator.md#why-it-has-its-own-tests)).  `make test-benches` leaves them out.
 
 ```
 make test-benches                           # all of them
