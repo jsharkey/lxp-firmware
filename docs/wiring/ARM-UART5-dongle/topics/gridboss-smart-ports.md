@@ -599,15 +599,17 @@ Port 1 with start 80 and end 40 was off at 40-44 after its first stop, though th
 
 ### HR 20 — SmartPortMode
 
-- **None.** The checks above ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
+- [`test_gridboss_link_factory_only.py`](../../../../tests/test_gridboss_link_factory_only.py): all four ports as smart loads, each closing its own relay. On the factory image; we have no GridBOSS firmware of our own.
 
 ### HR 224-322 — smart ports, generator timing, busbar rating
 
-- **None.** The checks above ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
+- [`test_gridboss_link_factory_only.py`](../../../../tests/test_gridboss_link_factory_only.py): a smart load on and off by the batteries' charge (HR 229, 230). On the factory image; we have no GridBOSS firmware of our own.
+- [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py): a scheduled smart load with a low battery (HR 271), the busbar limit HR 321 at its default, on the App versions around each change.
 
 ### HR 2000-2001 and 2101-2107 — smart-load basis, load shedding, options
 
-- **None.** The checks above ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
+- [`test_gridboss_link_factory_only.py`](../../../../tests/test_gridboss_link_factory_only.py): HR 2101 bit 1. On the factory image; we have no GridBOSS firmware of our own.
+- [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py): HR 2101 bit 0 with HR 321, and HR 2102 bit 0 with AC couple on one port.
 
 ## History
 

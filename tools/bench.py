@@ -13,12 +13,14 @@
     make test-benches BENCH=18kpv ARM=2A DSP=2B # App and DSP have to fit, see docs/87
 
     make test-benches BENCH=xr60                # an XR 60 with its battery; xr60-lead-acid without what the battery says
+    make test-gridboss GRIDBOSS=14              # a GridBOSS with an 18kPV and its batteries, and a GridBOSS alone, with this GridBOSS firmware
 
     b = bench.BENCHES["classic"].but(protocol="lux")
     k = b.on_grid()                             # booted, from build/ if possible
 
 on_grid() returns a dsp_link.Link, or a parallel_link.Cable with several inverters. Both have unit (the list of inverters), master, ms, run() and
-until(). The batteries are on unit[0].
+until(). The batteries are on unit[0]. With a GridBOSS it returns a gridboss_link.Site or, without an inverter, a gridboss_link.GridBoss: there the
+grid, the generator and the loads are inputs of k.gridboss, so tests for "every inverter" don't fit, and chosen() leaves these benches out.
 """
 import dataclasses
 import glob
@@ -32,6 +34,7 @@ import dsp18k_link                                                              
 import dsp6k_link                                                                       # noqa: E402
 import dsp_link                                                                         # noqa: E402
 import dspxr_link                                                                       # noqa: E402
+import gridboss_link                                                                    # noqa: E402
 import parallel_link                                                                    # noqa: E402
 
 # name: the protocol chosen on the battery's panel, the inverter's lithium brand (HR 0 bits 10-14)
@@ -40,23 +43,25 @@ PROTOCOLS = {"eg4": (bms_sim.EG4, 1), "lux": (bms_sim.LUX, 6)}
 # name: where on_grid() is, and the class it returns
 MODELS = {"12000xp": (dsp_link, dsp_link.Link), "18kpv": (dsp18k_link, dsp18k_link.Link18k), "6000xp": (dsp6k_link, dsp6k_link.Link6k),
           "xr60": (dspxr_link, dspxr_link.LinkXr)}
+GRIDBOSS = "gridboss"                           # the model of a bench without an inverter
 
 PCS = os.path.join(os.environ.get("LXP_FACTORY_DIR", os.path.join(dsp_link.ROOT, "..", "lxp-factory")), "firmware_archive", "PCS")
 PRIVATE = os.path.join(PCS, "..", "..", "12000xp")              # the pair that EG4 gave out: ARM 07, DSP 04 and 09
 FILES = {"12000xp": {"arm": "CEAA/*_ceaa-%sxx_*.hex", "dsp": "CEAA/*_CEAA-xx%s_*.hex"},
          "18kpv": {"arm": "FAAB/*_FAAB-%sxx_*.hex", "dsp": "FAAB/*_fAAB-xx%s_*.hex"},        # fAAB: for the DSP chip that dsp18k_link.py has
          "6000xp": {"arm": "CCAA/*_ccaa-xx%sxx_*.hex", "dsp": "CCAA/*_CCAA-xxxx%s_*.hex", "pv": "CBAA/*_CBAA-%sxxxx*.hex"},
-         "xr60": {"arm": "FCAA/*_FCAA-%sxx_*.hex", "dsp": "FCAA/*_FCAA-xx%s_*.hex"}}
+         "xr60": {"arm": "FCAA/*_FCAA-%sxx_*.hex", "dsp": "FCAA/*_FCAA-xx%s_*.hex"},
+         GRIDBOSS: {"gridboss": "IAAB/*_IAAB-%sxx*.hex"}}
 
 
 def firmware(chip, version, model="12000xp"):
-    """The vendor's file for chip "arm" or "dsp", or "pv" for the 6000XP's PV controller, and a version such as "06". If there is none, a path that says what is missing. Of several builds
+    """The vendor's file for chip "arm", "dsp" or "gridboss", or "pv" for the 6000XP's PV controller, and a version such as "06". If there is none, a path that says what is missing. Of several builds
     for the 18kPV and the 6000XP the newest, without the LUMA ones, which are for one utility."""
-    name = os.path.join(PCS, FILES[model][chip] % version)
+    name = os.path.join(PCS, FILES[GRIDBOSS if chip == GRIDBOSS else model][chip] % version)
     if model == "18kpv":
         found = [f for f in glob.glob(name) if "LUMA" not in f and "unpacked" not in f]
         found.sort(key=lambda f: re.findall(r"_(20\d{6})", f)[-1:], reverse=True)
-    elif model == "6000xp":
+    elif model == "6000xp" or chip == GRIDBOSS:
         found = sorted(glob.glob(name), reverse=True)                                   # lux..., then eg4..., which has only older builds of the same
     elif model == "xr60":
         found = sorted(glob.glob(name))
@@ -82,6 +87,9 @@ def settings_6000xp(chip, path):
     return n if chip == "arm" else 0x14 if n >= 0x14 else 0x12 if n == 0x12 else 0
 
 
+NEWEST = "16"                                   # the GridBOSS version of gridboss_link.KNOWN
+
+
 @dataclasses.dataclass(frozen=True)
 class Bench:
     model: str = "12000xp"                      # or "18kpv", "6000xp" or "xr60"
@@ -93,8 +101,15 @@ class Bench:
     arm: str = ""                               # the inverters' App and DSP: a version ("06"), looked up in ../lxp-factory, or a file.
     dsp: str = ""                               # "" = the reference image, or $ARM_IMAGE and $DSP_IMAGE. Versions that fit: docs/changelog
     pv: str = ""                                # the 6000XP's PV controller, in the same way; or "stand-in"
+    gridboss: str = ""                          # a GridBOSS's version ("14") or file: the inverter hangs on it. "" = none
 
     def __post_init__(self):                    # our limits: a simulated second costs about 0.25 s for each inverter and 0.03 s for each battery
+        if self.model == GRIDBOSS:
+            if self.inverters or self.batteries or self.arm or self.dsp or self.pv or not self.gridboss:
+                raise ValueError("a GridBOSS alone has GRIDBOSS= and no INVERTERS, BATTERIES, ARM, DSP or PV")
+            return
+        if self.gridboss and self.model != "18kpv":
+            raise ValueError("GRIDBOSS: only with an 18kPV here, or alone. BENCH=gridboss or BENCH=gridboss-alone")
         if self.model not in MODELS:
             raise ValueError("model: %s, not %s" % (" or ".join(MODELS), self.model))
         if self.model != "12000xp" and self.inverters > 1:
@@ -130,21 +145,24 @@ class Bench:
         return dataclasses.replace(self, **fields)
 
     def __str__(self):
-        name = next((n for n, b in BENCHES.items() if b == self.but(arm="", dsp="", pv="")), None)
+        name = next((n for n, b in BENCHES.items() if bool(b.gridboss) == bool(self.gridboss) and b == self.but(arm="", dsp="", pv="", gridboss=b.gridboss)), None)
         what = "%d x %s" % (self.batteries, self.protocol) if self.batteries else "lead-acid"
         what += ", brand %s" % self.brand if self.brand else ""
-        other = ["%s %s" % (chip, os.path.basename(v)) for chip, v in (("App", self.arm), ("DSP", self.dsp), ("PV", self.pv)) if v]
+        other = ["%s %s" % (chip, os.path.basename(v)) for chip, v in (("App", self.arm), ("DSP", self.dsp), ("PV", self.pv), ("GridBOSS", self.gridboss)) if v and not (chip == "GridBOSS" and v == NEWEST)]
         return ", ".join([name or "%d %s%s, %s" % (self.inverters, "inverter" if self.model == "12000xp" else self.model, "s" * (self.inverters > 1), what)] + other)
 
     @property
     def reference(self):
         """The ARM and DSP images it runs without `arm` and `dsp`."""
-        return MODELS[self.model][1].IMAGES
+        if self.model == GRIDBOSS:
+            return gridboss_link.GridBoss.IMAGES
+        return gridboss_link.Site.IMAGES if self.gridboss else MODELS[self.model][1].IMAGES
 
     @property
     def images(self):
-        """{"arm": file, "dsp": file}, without those that are the reference."""
-        return {chip: v if os.path.exists(v) or v == "stand-in" else firmware(chip, v, self.model) for chip, v in (("arm", self.arm), ("dsp", self.dsp), ("pv", self.pv)) if v}
+        """{"arm": file, "dsp": file, "pv": file, "gridboss": file}, without those that are the reference."""
+        chips = ("arm", self.arm), ("dsp", self.dsp), ("pv", self.pv), (GRIDBOSS, "" if self.gridboss == NEWEST else self.gridboss)
+        return {chip: v if os.path.exists(v) or v == "stand-in" else firmware(chip, v, self.model) for chip, v in chips if v}
 
     @property
     def bms(self):
@@ -158,6 +176,10 @@ class Bench:
         options = self.images
         if self.batteries:
             options.update(self.bms)
+        if self.model == GRIDBOSS:
+            return dsp_link.prebooted(gridboss_link.alone, gridboss_link.GridBoss, **options)
+        if self.gridboss:
+            return dsp_link.prebooted(gridboss_link.on_grid, gridboss_link.Site, **{"bms": 0, **options})
         if self.inverters == 1:
             module, cls = MODELS[self.model]
             return dsp_link.prebooted(module.on_grid, cls, **options)
@@ -166,7 +188,8 @@ class Bench:
 
 BENCHES = {"classic": Bench(), "lead-acid": Bench(batteries=0), "parallel": Bench(inverters=2), "18kpv": Bench(model="18kpv"),
            "6000xp": Bench(model="6000xp"), "6000xp-lead-acid": Bench(model="6000xp", batteries=0),
-           "xr60": Bench(model="xr60", batteries=1), "xr60-lead-acid": Bench(model="xr60", batteries=0)}
+           "xr60": Bench(model="xr60", batteries=1), "xr60-lead-acid": Bench(model="xr60", batteries=0),
+           "gridboss": Bench(model="18kpv", gridboss=NEWEST), "gridboss-alone": Bench(model=GRIDBOSS, inverters=0, batteries=0, gridboss=NEWEST)}
 
 
 def _names():
@@ -178,11 +201,13 @@ def _names():
 
 
 def changes():
-    """The fields set in the environment, by their names in capitals: MODEL, BATTERIES, INVERTERS, PROTOCOL, BRAND, ARM, DSP."""
+    """The fields set in the environment, by their names in capitals: MODEL, BATTERIES, INVERTERS, PROTOCOL, BRAND, ARM, DSP, GRIDBOSS."""
     return {f.name: type(f.default)(v) for f in dataclasses.fields(Bench) if (v := os.environ.get(f.name.upper()))}
 
 
 def chosen():
     """The benches for a test that runs on many: $BENCH, all of them, or with only a field set the classic one with that change."""
-    names = _names() or (["classic"] if changes() else list(BENCHES))
+    names = _names() or (["classic"] if changes() else [n for n, b in BENCHES.items() if not b.gridboss])
+    if any(BENCHES[n].gridboss for n in names):
+        raise ValueError("a bench with a GridBOSS has its own tests: make test-gridboss")
     return [BENCHES[n].but(**changes()) for n in names]

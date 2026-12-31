@@ -68,7 +68,7 @@
   cpu: arm
   area: parallel
   what: 'The GridBOSS now tells the inverters when it is still holding off the grid or generator, and when the reconnect wait HR 24 is over. An
-    18kPV with DSP 0x23 or later uses this: once the wait is over, it goes on the grid after about 3 s.'
+    18kPV with DSP 0x23 or later uses this: once the wait is over, it goes on the grid after about 5 s.'
   before: These two signs were never sent, so the inverter always waited its own full time (HR 23, or HR 24 after a grid fault).
   who: Owners of an 18kPV with a GridBOSS. With an older DSP both waits follow one another, so the return to grid after an outage takes about
     twice as long.
@@ -77,11 +77,11 @@
   - IR 578
   notes: silent
   proof: emulated
-  confidence: medium
+  confidence: high
   evidence: '08025fb0 -> 08026204: byte 3 of the status message to the inverters, bits 3 and 4. An outage with HR 24 = 3 was run on all four images:
     bit 3 is on while the source is held off and bit 4 when the wait is over on 0x14 and 0x16; both stay 0 on 0x11 and 0x13. The use in the DSP
-    was read in 18kPV DSP 0x1E to 0x2B.'
-  open: No run with GridBOSS and inverter together.
+    was read in 18kPV DSP 0x1E to 0x2B, and run with an 18kPV (0x25/0x25) behind 0x13, 0x14 and 0x16: it is on the grid 5.5 s after
+    the GridBOSS on 0x14 and 0x16, and waits its own HR 24 behind 0x13 (make test-regressions).'
 - at: 0x14
   cpu: arm
   area: off-grid

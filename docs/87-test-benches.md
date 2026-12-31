@@ -1,7 +1,7 @@
 # Choosing what a simulated test runs on
 
 Eight named benches work ([`tools/bench.py`](../tools/bench.py)).  Everything under "Proposed" is a plan, open to change.  The harness itself is
-described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18kpv-linked-emulator.md) (18kPV), [docs/95](95-6000xp-linked-emulator.md) (6000XP), [docs/97](97-xr60-linked-emulator.md) (XR 60), [docs/86](86-live-battery-firmware.md) (batteries) and
+described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18kpv-linked-emulator.md) (18kPV), [docs/95](95-6000xp-linked-emulator.md) (6000XP), [docs/97](97-xr60-linked-emulator.md) (XR 60), [docs/98](98-gridboss-linked-emulator.md) (GridBOSS), [docs/86](86-live-battery-firmware.md) (batteries) and
 [docs/52 §10](52-parallel-operation.md) (parallel).
 
 ## Works now
@@ -16,6 +16,10 @@ described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18
 | `6000xp-lead-acid` | the same | lead-acid, no BMS |
 | `xr60` | 1 XR 60, App `07` and DSP `09` | its one battery, a stand-in without firmware |
 | `xr60-lead-acid` | the same | lead-acid, no BMS |
+| `gridboss` | 1 18kPV, App and DSP `25`, on a GridBOSS, App `16` | 2 EG4 batteries with their own firmware |
+| `gridboss-alone` | none, only the GridBOSS | none |
+
+The last two have their own suite, `make test-gridboss`, as a GridBOSS isn't an inverter ([why](98-gridboss-linked-emulator.md#why-it-has-its-own-tests)).  `make test-benches` leaves them out.
 
 ```
 make test-benches                           # all of them
@@ -24,9 +28,10 @@ make test-benches BATTERIES=3               # classic with one change
 make test-benches MODEL=18kpv BATTERIES=0   # an 18kPV on lead-acid
 make test-benches BENCH=parallel BATTERIES=1 PROTOCOL=lux
 make test-bms-packs BATTERIES=3             # a suite about one bench, with one change
+make test-gridboss GRIDBOSS=14              # both GridBOSS benches with another GridBOSS firmware
 ```
 
-The fields are `MODEL` (`12000xp`, `18kpv`, `6000xp`, `xr60`), `INVERTERS` (1-4; only 1 except on the 12000XP), `BATTERIES` (0-16, 0 = lead-acid; the XR 60 has at most 1), `PROTOCOL` (`eg4`, `lux`), `BRAND` (HR 0 bits 10-14, if not the usual one), `ARM` and `DSP` ([below](#another-inverter-firmware)), and for the 6000XP `PV`, a version of its PV controller or `stand-in` ([docs/96](96-6000xp-pv-controller-emulator.md)).  Each bench is booted once, up to 90 s, and kept in
+The fields are `MODEL` (`12000xp`, `18kpv`, `6000xp`, `xr60`), `INVERTERS` (1-4; only 1 except on the 12000XP), `BATTERIES` (0-16, 0 = lead-acid; the XR 60 has at most 1), `PROTOCOL` (`eg4`, `lux`), `BRAND` (HR 0 bits 10-14, if not the usual one), `ARM`, `DSP` and `GRIDBOSS` ([below](#another-inverter-firmware)), and for the 6000XP `PV`, a version of its PV controller or `stand-in` ([docs/96](96-6000xp-pv-controller-emulator.md)).  Each bench is booted once, up to 90 s, and kept in
 `build/dsp_link`.
 
 ### Another inverter firmware
@@ -99,7 +104,8 @@ def test_discharge_limit_holds_on_grid(k):
 - **On a bad version `expect()` has to fail, and nothing before it.**  A set-up that breaks isn't taken for the bug.
 - Change only one chip between good and bad, so that it's clear which one has the bug.
   Where the released pairs change both, one of the good ones is a mix that the rules allow.
-- `make test-regressions ARM=07 DSP=09` runs them all as good on one firmware, for a new release.  For the 18kPV: `BENCH=18kpv ARM=2A DSP=2B`, for the 6000XP `BENCH=6000xp ARM=15 DSP=15`, for the XR 60 `BENCH=xr60 ARM=08 DSP=0B`.
+- `make test-regressions ARM=07 DSP=09` runs them all as good on one firmware, for a new release.  For the 18kPV: `BENCH=18kpv ARM=2A DSP=2B`, for the 6000XP `BENCH=6000xp ARM=15 DSP=15`, for the XR 60 `BENCH=xr60 ARM=08 DSP=0B`,
+  for the GridBOSS `BENCH=gridboss GRIDBOSS=16` and `BENCH=gridboss-alone GRIDBOSS=16`.
 
 | test | good | bad | seen in the emulator |
 |---|---|---|---|
@@ -135,6 +141,24 @@ XR 60, App and DSP:
 | `test_power_returns_after_a_high_grid_voltage` | `06`/`08`, `07`/`09` | `06`/`09` | Volt-Watt with the US rule: 261 V lower the power.  Back at 240 V it stays at 1.8 kW on the bad pair |
 | `test_one_weak_string_does_not_stop_the_other_xr60` | `07`/`0B`, `08`/`0B` | `06`/`08`, `07`/`09` | As on the 18kPV: no PV for 60 s from a string of 320 V next to one 10 V under the start voltage |
 | `test_end_of_ac_coupling_by_voltage_can_be_set` | App `07`, `08` | App `06` | HR 223 = 110.0 V is refused with the factory's HR 222 of 118.0 V.  A bad default more than broken code |
+
+GridBOSS, alone:
+
+| test | good | bad | seen in the emulator |
+|---|---|---|---|
+| `test_no_warning_for_a_generator_that_is_off` | `13`, `14`, `16` | `11` | W015 all the time while there is no generator voltage |
+| `test_a_short_peak_does_not_cut_the_power` | `13`, `14`, `16` | `11` | 280 A for 2 s: the grid relay opens and stays open |
+| `test_reads_past_the_last_input_register_are_refused` | `13`, `14`, `16` | `11` | IR 1000 and IR 4000 answer with whatever the last answer left behind |
+| `test_ac_couple_is_asked_only_for_its_own_port` | `14`, `16` | `13` | With HR 2102 bit 0 and AC couple on port 1, IR 584 asks for all four ports |
+| `test_default_busbar_limit_acts` | `16` | `14` | 205 A on the busbar, the limit at its default.  `16` reports E005 after about 18 s.  On `14` the default is 8000 A |
+
+GridBOSS with an 18kPV and two batteries:
+
+| test | good | bad | seen in the emulator |
+|---|---|---|---|
+| `test_waits_the_reconnect_time_after_an_outage` | `14`, `16` | `13` | HR 24 is 8 s: `13` is back on the grid after about 4 s.  `11` too, run once |
+| `test_the_inverter_knows_that_the_wait_is_over` | `14`, `16` | `13` | The inverter follows after about 5.5 s.  Behind `13` it waits its own HR 24 (60 s) as well |
+| `test_scheduled_smart_load_stays_on_with_a_low_battery` | `14`, `16` | `13` | The batteries report 15 %: `13` switches the port off within its time window, with the grid there.  `11` too, run once |
 
 - **The forced discharge is judged by the battery's power**: it goes on at 1.5 kW on the bad versions, and drops to the 200 W of the house load or less on the good ones.
 - **The fan test takes the quick way to the same counter.**  A fan that stands still at full speed needs 120 s more, and wasn't run here.

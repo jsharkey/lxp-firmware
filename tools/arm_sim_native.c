@@ -57,6 +57,9 @@ typedef struct {
     int32_t running, stopped;     /* in run_rtos, so idle loops may be skipped; on_block has stopped Unicorn */
     int64_t run_end;              /* insns at which run_rtos returns */
     int64_t starts, idle_starts;  /* how often Unicorn was started, and that number at the last visit to the anchor */
+    int64_t ev_mark;              /* insns at which ev() is due: hardware events between SysTicks (gridboss_native.h) */
+    void (*ev)(void *);           /* NULL in the other machines */
+    void *ev_ud;
     idle_t *idle;
     io_seen_t io_seen[SEEN];
 } state_t;
@@ -169,7 +172,7 @@ int map_io(uc_engine *uc, state_t *s) {
 static void skip_idle(uc_engine *uc, state_t *s, uint64_t addr) {
     int64_t own[3] = {s->msp, s->thread_on_psp}, round = idle_round(uc, s->idle, addr, s->insns, own, reg_now, s);
     if (round && s->starts != s->idle_starts && round < s->rtos_step && round < s->tick_interval) {
-        int64_t tick = s->tick_mark - 1 - s->insns, end = s->run_end - 2 * round - s->insns;
+        int64_t tick = (s->ev && s->ev_mark < s->tick_mark ? s->ev_mark : s->tick_mark) - 1 - s->insns, end = s->run_end - 2 * round - s->insns;
         s->insns += idle_skip(s->idle, round, tick < end ? tick : end);
     } else if (!round && s->idle->when == s->insns) s->idle_starts = s->starts;
 }
@@ -178,9 +181,10 @@ static void skip_idle(uc_engine *uc, state_t *s, uint64_t addr) {
 static void on_block(uc_engine *uc, uint64_t addr, uint32_t size, void *ud) {
     state_t *s = ud;
     s->insns += size >> 1;
+    if (s->ev && s->insns >= s->ev_mark) s->ev(s->ev_ud);
     if (s->insns >= s->tick_mark) {
         s->systick_due = 1;
-        s->tick_mark = s->insns + s->tick_interval;
+        s->tick_mark = (s->ev ? s->tick_mark : s->insns) + s->tick_interval;
     }
     if (!(s->systick_due || s->pendsv_set || s->n_irq)) {
         if (s->running && !s->exc_depth) skip_idle(uc, s, addr);
@@ -511,3 +515,4 @@ int run_rtos(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err
 }
 
 #include "modbus_wire_native.h"
+#include "gridboss_native.h"

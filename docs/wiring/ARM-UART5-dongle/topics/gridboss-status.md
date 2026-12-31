@@ -516,11 +516,13 @@ Cleared as data arrives: 0 per-inverter SOC, 1 per-inverter voltage, 2 link sett
 
 ### IR 0 and IR 120-130 — faults, warnings, source and frequencies
 
-- **None.** The checks above ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
+- [`test_gridboss_link_factory_only.py`](../../../../tests/test_gridboss_link_factory_only.py): IR 122-125 without a fault and W000 with the cable pulled, and IR 128. On the factory image; we have no GridBOSS firmware of our own.
+- [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py): W015 with the generator off, E005.
 
 ### IR 500-599 — relay states, trip counters, battery and PV data
 
-- **None.** `tools/gridboss_ir_layout.py` reruns the version comparison; the other checks ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
+- [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py): IR 583 (584 on App 13), and reads past IR 599.
+- `tools/gridboss_ir_layout.py` reruns the version comparison; the other checks ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
 
 ## History
 

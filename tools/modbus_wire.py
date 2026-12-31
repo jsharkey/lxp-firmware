@@ -384,6 +384,8 @@ class NativeCan(Can):
 
 
 class Wire:
+    tick = TICK
+
     def __new__(cls, *a, **k):
         native = os.environ.get("LXP_SIM_NATIVE") == "1" and os.environ.get("LXP_WIRE_NATIVE", "1") != "0"
         return super().__new__(NativeWire if cls is Wire and native else cls)
@@ -410,8 +412,8 @@ class Wire:
             prepare(s)
         for pin in ("PC0", "PC1", "PC2", "PC3"):
             s.set_input(pin, 1)
-        s.enable_rtos(interval=TICK)
-        s.enable_systick(interval=TICK)
+        s.enable_rtos(interval=self.tick)
+        s.enable_systick(interval=self.tick)
         s.w32(0xE000ED08, self.vt)
         self._attach(s.uc, can, s.r32(self.vt + 0x3C) & ~1, s.r32(self.vt + 64 + 4 * self.timer) & ~1 if self.timer else 0)
         for name, speed in SPEED.get(model, {}).items():

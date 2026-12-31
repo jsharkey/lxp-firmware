@@ -54,8 +54,9 @@
   confidence: medium
   evidence: 'Sampling interrupt 08026870 -> 0802802c, 19200 passes a second. Ran it on both with the hand-over input falling while the inverters
     report off-grid: an open grid relay closes at the first pass, and an open or closed relay is opened again (reason 0x0404) after 200 passes
-    on 0x14 and 420 on 0x16. Same for the generator relay when it was closed.'
-  open: What the input pin (PC6) is wired to, and how often 10 ms was too short, are conclusions. No complete transfer with an inverter was run.
+    on 0x14 and 420 on 0x16. Same for the generator relay when it was closed. With an 18kPV (0x25/0x25) on the parallel cable, PC6 is its switch-over
+    wire (GPIO60): it falls and the grid relay''s coil follows within 1 ms, on 0x14 and 0x16.'
+  open: How often 10 ms was too short is a conclusion.
 - at: 0x16
   cpu: arm
   area: update

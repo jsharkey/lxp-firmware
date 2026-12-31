@@ -70,13 +70,13 @@ FRAME = 0x3C                                    # bytes, with the CRC (high byte
 DSP_RXBUF = 0xAD00                              # the DSP's copy of the ARM's frame, one byte per word; in KNOWN_DSP
 
 
-def available(arm=ARM_IMAGE, dsp=DSP_IMAGE):
+def available(*images):
     """Why this can't run here, or None."""
     try:
         import unicorn.c28x_const                                                       # noqa: F401
     except ImportError:
         return "needs Unicorn with the C28x core (tools/dsp_unicorn)"
-    for p in (dsp, arm):
+    for p in images or (ARM_IMAGE, DSP_IMAGE):
         if not os.path.exists(p):
             return "no image " + p
     return None
@@ -519,11 +519,12 @@ def prebooted(make=on_grid, cls=Link, **options):
     name = ".".join([name, make.__name__] + ["%s=%s" % (n, os.path.basename(str(v))) for n, v in sorted(options.items())])
     from arm_sim_native import sources
     known, native = getattr(cls, "IMAGES", Link.IMAGES), sources(getattr(cls, "DSP", Dsp).NATIVE)
-    images = options.get("dsp", known[1]), options.get("arm", known[0])
+    images = tuple(options.get(chip, path) for chip, path in zip(getattr(cls, "CHIPS", ("arm", "dsp")), known))
     lib = os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(os.path.dirname(unicorn.__file__), "lib"), "libunicorn.so.2")
     h = hashlib.sha256(repr(images).encode())                                           # the state has their paths
     ours = ["modbus_wire.py", "modbus_wire_native.h", "arm_sim.py", "arm_sim_native.c", "arm_sim_native.py", "bms_sim.py",
-            "bms_sim_native.c", "idle_skip.h", "idle_skip.py", "pv_sim.py", "pv_sim_native.c"]
+            "bms_sim_native.c", "idle_skip.h", "idle_skip.py", "pv_sim.py", "pv_sim_native.c",
+            "dsp_can.h", "dsp_can_object.h", "gridboss_native.h", *getattr(cls, "SOURCES", ())]
     pv = options.get("pv") or getattr(cls, "PV_IMAGE", None) or ""                      # the 6000XP's third processor
     h.update(os.path.basename(pv).encode())
     base = [sys.modules[c.__module__].__file__ for c in cls.__mro__[1:-1]]                # what a model takes from another

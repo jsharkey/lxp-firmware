@@ -16,6 +16,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 import bench                                                                            # noqa: E402
+import gridboss_link                                                                    # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
 import scenarios                                                                        # noqa: E402
 from arm_sim_runner import Skip                                                         # noqa: E402
@@ -124,6 +125,35 @@ def test_one_battery_with_the_lux_protocol():
 
 def test_lead_acid():
     return compare(batteries=0)
+
+
+
+def test_gridboss_16_alone():
+    """Its board is only there in C, so just the idle loops are compared."""
+    b = bench.BENCHES["gridboss-alone"]
+    why = scenarios.missing(b)
+    if why:
+        raise Skip(why)
+
+    def run():
+        k, said = gridboss_link.alone(), []
+        k.backup = 3000
+        k.run(300)
+        said.append((k.read(4, 1, 26), k.write(24, 9), k.closed))
+        k.grid = 0
+        k.run(500)
+        a, s = k.arm, k.arm.sim
+        said.append((k.read(4, 1, 26), k.moves()))
+        return {"RAM": bytes(s.uc.mem_read(0x20000000, 0x10000)), "peripherals": bytes(s.uc.mem_read(0x40000000, 0x30000)),
+                "registers": [s.uc.reg_read(r) for r in L.Link._arm_registers()], "instructions": s._insns, "settings flash": bytes(s.spi_flash.mem),
+                "board": bytes(k.b)[:gridboss_link._Board.w.offset], "CAN": a.can.tx, "answers": said}, s.idle.stats[1] / s._insns
+    os.environ.pop("LXP_IDLE_SKIP", None)
+    fast, skipped = run()
+    os.environ["LXP_IDLE_SKIP"] = "0"
+    plain, none = run()
+    differ = [n for n in plain if plain[n] != fast[n]]
+    assert not differ and not none, "not the same: " + ", ".join(differ)
+    return "%d%% skipped" % (100 * skipped)
 
 
 if __name__ == "__main__":

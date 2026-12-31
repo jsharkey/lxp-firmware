@@ -1374,6 +1374,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### HR 23-24 — ConnectTime / ReconnectTime
 
+- **GridBOSS HR 24:** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py): the wait after an outage, with an 18kPV and two batteries, on App 13, 14 and 16.
 - **Flash persistence (T03):** HR 23 (ConnectTime) is pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../../tests/settings_persist_contract.py)) and round-trips **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../../tests/test_arm_sim.py)). HR 24 (ReconnectTime) is not pinned — no persistence test yet.
 - **Write bounds:** [`test_settings_validate.c`](../../../../tests/test_settings_validate.c) checks HR 23/24 accept 1-255 and reject 0 / 256 / 900 (exception 3); the whole-surface sweep [`test_wrsem_sweep.py`](../../../../tests/test_wrsem_sweep.py) now finds ours equal to the factory on HR 24 (it was an `OURS_DEVIATIONS` entry).
 

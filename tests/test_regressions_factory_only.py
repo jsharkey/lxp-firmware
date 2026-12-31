@@ -5,10 +5,11 @@
     make test-regressions ARM=07 DSP=09     # one firmware, which must have none of them
     make test-regressions BENCH=18kpv ARM=2A DSP=2B
     make test-regressions BENCH=6000xp ARM=15 DSP=15
+    make test-regressions BENCH=gridboss GRIDBOSS=16        # with an 18kPV; BENCH=gridboss-alone: those that need no inverter
     make test-regressions BENCH=xr60 ARM=08 DSP=0B
 
-One 12000XP with two EG4 batteries, or one 18kPV, 6000XP or XR 60 with a lead-acid battery unless the bug is about batteries, all processors
-running their own code; only the XR 60's battery is a stand-in (dspxr_link.py). Needs the vendor's files in ../lxp-factory (LXP_FACTORY_DIR) and
+One 12000XP with two EG4 batteries, or one 18kPV, 6000XP or XR 60 with a lead-acid battery unless the bug is about batteries, or a GridBOSS, all
+processors running their own code; only the XR 60's battery is a stand-in (dspxr_link.py). Needs the vendor's files in ../lxp-factory (LXP_FACTORY_DIR) and
 Unicorn with the C28x core (tools/dsp_unicorn/README.md); skips without them.
 """
 import os
@@ -20,7 +21,7 @@ from arm_sim_runner import Skip                                                 
 import bench                                                                            # noqa: E402
 from bench_runner import Suite, expect                                                  # noqa: E402
 
-suite = Suite(globals(), [], "12000XP, 18kPV, 6000XP and XR 60 regressions", "the versions in brackets")
+suite = Suite(globals(), [], "12000XP, 18kPV, 6000XP, XR 60 and GridBOSS regressions", "the versions in brackets")
 
 
 def on(arm, dsp):
@@ -368,6 +369,126 @@ def test_end_of_ac_coupling_by_voltage_can_be_set(k):
     assert took == (k.read(3, 223) == [1100]), k.read(3, 223)
     assert k.write(222, 800) and k.write(223, 1090) and k.read(3, 222, 2) == [800, 1090], k.read(3, 222, 2)      # with a lower start every App takes it
     expect(took, "an end of 110.0 V was refused, with the factory's start of %.1f V" % (start / 10))
+
+
+# ---- GridBOSS. First alone on a grid, then with an 18kPV and two EG4 batteries on its busbar (docs/98). App 11, 13, 14 and 16 are all we have.
+
+def gridboss(*versions, name="gridboss-alone"):
+    return [bench.BENCHES[name].but(gridboss=v) for v in versions]
+
+
+def site(*versions):
+    return gridboss(*versions, name="gridboss")
+
+
+@suite.regression(good=gridboss("13", "14", "16"), bad=gridboss("11"))
+def test_no_warning_for_a_generator_that_is_off(k):
+    """App 11 shows W015, generator out of range, whenever the generator just isn't running."""
+    k.run(2000)
+    assert k.closed["grid"] and k.read(4, 3) == [0] and k.read(4, 122, 2) == [0, 0], (k.closed, k.read(4, 122, 2))
+    warnings = k.read(4, 124)[0]
+    expect(not warnings & 1 << 15, "W015 with the generator off, IR 124 = %#x" % warnings)
+
+
+@suite.regression(good=gridboss("13", "14", "16"), bad=gridboss("11"))
+def test_a_short_peak_does_not_cut_the_power(k):
+    """280 A for two seconds, over the 220 A of the grid's and the backup side's limits. App 11 opens after three samples and stays open; from 13 on
+    five minutes of it are needed."""
+    amps = 280
+    k.backup = 200 * 240
+    k.run(2000)
+    assert k.closed["grid"], "200 A are too much already"
+    k.backup = amps * 240
+    k.run(2000)
+    k.backup = 1000
+    k.run(3000)
+    expect(k.closed["grid"], "off after a peak of %d A, IR 122 = %#x" % (amps, k.read(4, 122)[0]))
+    assert k.read(4, 122, 2) == [0, 0] and abs(k.read(4, 6)[0] - 1200) < 10, (k.read(4, 122, 2), k.read(4, 6))
+
+
+@suite.regression(good=gridboss("13", "14", "16"), bad=gridboss("11"))
+def test_reads_past_the_last_input_register_are_refused(k):
+    """App 11 answers them with what the last answer left in its buffer."""
+    assert k.read(4, 1, 2) and k.read(4, 499) is not None
+    for reg in 1000, 4000:
+        first = k.read(4, reg, 4)
+        k.read(4, 1, 9)
+        expect(first is None and k.read(4, reg, 4) is None, "IR %d reads %s, then %s" % (reg, first, k.read(4, reg, 4)))
+
+
+@suite.regression(good=gridboss("14", "16"), bad=gridboss("13"))
+def test_ac_couple_is_asked_only_for_its_own_port(k):
+    """HR 2102 bit 0 (no inverter data) with AC couple on port 1 alone. App 13 asks for all four ports."""
+    state = 584 if k.read(3, 9)[0] >> 8 < 0x14 else 583                                 # one register lower from App 14 on
+    assert k.write(20, 2) and k.write(229, 0x100) and k.write(2102, 1)
+    assert k.until(lambda: k.closed["port1"], 5000, 50) is not None, k.closed
+    k.run(1000)
+    asked = k.read(4, state)[0] >> 4 & 15
+    assert asked & 1, asked
+    expect(asked == 1, "asked for the ports %s" % [i + 1 for i in range(4) if asked >> i & 1])
+
+
+@suite.regression(good=gridboss("16"), bad=gridboss("14"))
+def test_default_busbar_limit_acts(k):
+    """HR 321 went from 0.1 A to 1 A with App 14, but the default stayed 8000. With 205 A from the inverter, over 80 % of 240 A, App 16 reports
+    E005 after some 17 s."""
+    assert k.write(2101, 1) and k.read(3, 2101) == [1]
+    k.backup, k.inverter = 0, 205 * 240
+    k.run(2000)
+    assert all(abs(a - 2050) < 25 for a in k.read(4, 10, 2)) and not k.read(4, 122)[0], (k.read(4, 10, 2), k.read(4, 122))
+    trips = k.until(lambda: k.read(4, 122)[0] & 1 << 5, 26000, 1000)
+    expect(trips is not None, "205 A on the busbar for 28 s and no E005, HR 321 = %d" % k.read(3, 321)[0])
+    return trips
+
+
+def outage(k, wait):
+    """Two seconds without the grid, on the batteries. Returns the ms from the grid's return until the GridBOSS closes, or None after wait + 9 s."""
+    g = k.gridboss
+    assert g.write(24, wait) and g.read(3, 24) == [wait]
+    g.grid = 0
+    k.run(2000)
+    assert not g.closed["grid"] and k.inverter.mode == "off grid" and abs(g.read(4, 2)[0] - 2400) < 25, (g.closed, k.inverter.mode, g.read(4, 2))
+    g.grid = 240
+    return k.until(lambda: g.closed["grid"], (wait + 9) * 1000)
+
+
+@suite.regression(good=site("14", "16"), bad=site("13"))
+def test_waits_the_reconnect_time_after_an_outage(k):
+    """HR 24 = 8 s on the GridBOSS, while the inverter's batteries keep the backup side alive. Before App 14 it does nothing."""
+    back = outage(k, 8)
+    assert back is not None, "never back"
+    expect(back > 8000, "back on the grid after %.1f s with HR 24 = 8 s" % (back / 1000))
+    return back
+
+
+@suite.regression(good=site("14", "16"), bad=site("13"))
+def test_the_inverter_knows_that_the_wait_is_over(k):
+    """The inverter's own HR 24 is 60 s. From App 14 on the GridBOSS tells it when its wait is over, and an 18kPV with DSP 23 or later goes on grid
+    soon after. With App 13 it starts its own wait then."""
+    u = k.inverter
+    assert u.write(24, 60) and u.read(3, 24) == [60]
+    assert outage(k, 5) is not None
+    after = k.until(lambda: u.mode == "on grid", 12000, 50)
+    expect(after is not None, "the inverter is not on the grid 12 s after the GridBOSS")
+    return after
+
+
+@suite.regression(good=site("14", "16"), bad=site("13"))
+def test_scheduled_smart_load_stays_on_with_a_low_battery(k):
+    """Port 1 by time alone, 00:00 to 23:59, and the grid is there. Before App 14 a battery under the end value (HR 230, 60 %) switches it off."""
+    g = k.gridboss
+
+    def charge(percent):
+        for p in k.stack.packs:
+            p.board.set(soc=percent)
+        assert k.until(lambda: k.inverter.read(4, 5)[0] & 0xFF == percent, 16000, 100) is not None, k.inverter.read(4, 5)
+        k.run(2500)
+    charge(95)
+    assert g.write(20, 1) and g.write(271, 23 | 59 << 8) and g.write(229, 1)
+    assert k.until(lambda: g.closed["port1"], 8000, 50) is not None, "off at 95 %"
+    charge(15)
+    assert g.closed["grid"], g.closed
+    expect(g.closed["port1"], "off at 15 %")
 
 
 if __name__ == "__main__":

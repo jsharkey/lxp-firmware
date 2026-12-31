@@ -48,12 +48,12 @@
   what: "They work together in every mix, as far as the messages show. All four GridBOSS versions send and read the same messages; 0x14 and later only add two signs, about their own wait before the grid. An inverter that doesn't know them ignores them."
   who: "Owners who update only one of the two devices."
   proof: static
-  evidence: "Senders and receivers compared in the four GridBOSS images and in 18kPV DSP 0x1E to 0x2B and XR 60 DSP 0x08 to 0x0B. No run with both devices."
+  evidence: "Senders and receivers compared in the four GridBOSS images and in 18kPV DSP 0x1E to 0x2B and XR 60 DSP 0x08 to 0x0B. All four GridBOSS versions were also run with an 18kPV (App and DSP 0x25) and got on the grid without a fault."
 - when: "GridBOSS 0x14 or 0x16 with 18kPV DSP 0x23 or later"
-  what: "After an outage only the GridBOSS waits (HR 24 on the GridBOSS). It then tells the inverter, which goes on the grid after about 3 s. With DSP 0x1E to 0x22 the inverter waits its own HR 23 or HR 24 as well, one after the other, and with GridBOSS 0x11 or 0x13 only the inverter waits."
+  what: "After an outage only the GridBOSS waits (HR 24 on the GridBOSS). It then tells the inverter, which goes on the grid after about 5 s. With DSP 0x1E to 0x22 the inverter waits its own HR 23 or HR 24 as well, one after the other, and with GridBOSS 0x11 or 0x13 only the inverter waits."
   who: "Owners who want a quick return to grid, or who wonder why it takes ten minutes: with an 18kPV this pair is the only one with a single wait at the GridBOSS. An XR 60 acts the same from DSP 0x08 on."
   proof: static
-  evidence: "The sign was seen in a run of all four GridBOSS versions (only 0x14 and 0x16 send it). Its use was read in the inverter images: from DSP 0x23 on. 18kPV DSP 0x2B looks at one more sign that no GridBOSS version up to 0x16 sends."
+  evidence: "The sign was seen in a run of all four GridBOSS versions (only 0x14 and 0x16 send it). Its use was read in the inverter images, from DSP 0x23 on, and run with an 18kPV on App and DSP 0x25 behind 0x13, 0x14 and 0x16. 18kPV DSP 0x2B looks at one more sign that no GridBOSS version up to 0x16 sends."
 - when: "GridBOSS with a 12000XP"
   what: "No link was found: none of the 12000XP DSP versions 0x03 to 0x09 reads the messages of a GridBOSS."
   who: "Owners of a 12000XP who think of adding a GridBOSS."

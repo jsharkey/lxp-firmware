@@ -65,11 +65,12 @@ class Suite:
 
     def regression(self, good, bad):
         def add(f):
-            if bench.changes().keys() & {"arm", "dsp", "pv"}:
-                if bench.Bench.from_env().model != good[0].model:                       # nothing to do with the firmware asked for
+            if bench.changes().keys() & {"arm", "dsp", "pv", "gridboss"}:
+                asked = bench.Bench.from_env()
+                if (asked.model, not asked.gridboss) != (good[0].model, not good[0].gridboss):      # nothing to do with the firmware asked for
                     return
-                return self.scenario(benches=[good[0].but(arm="", dsp="", pv="").but(**bench.changes())])(f)
-            self.scenario(benches=good)(f)
+                return self.scenario(inverters=0, benches=[good[0].but(arm="", dsp="", pv="", gridboss=asked.gridboss).but(**bench.changes())])(f)
+            self.scenario(inverters=0, benches=good)(f)                                         # they say exactly what they need
             for b in bad:
                 self.namespace["%s [%s: has the bug]" % (f.__name__, b)] = test = _caught(f)
                 test.boot = b

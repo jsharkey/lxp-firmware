@@ -70,10 +70,9 @@ def disabled(why):
 
 def missing(boot):
     """Why this can't be booted here, or None."""
-    arm, dsp = boot.reference
-    images = {"arm": arm, "dsp": dsp, **getattr(boot, "images", {})}
-    pv = images.pop("pv", "stand-in")
-    return L.available(**images) or (pv_sim.available(pv) if pv != "stand-in" else None) or (bms_sim.available() if boot.batteries else None)
+    files = {**dict(zip(("gridboss",) if len(boot.reference) == 1 else ("arm", "dsp", "gridboss"), boot.reference)), **getattr(boot, "images", {})}
+    pv = files.pop("pv", "stand-in")
+    return L.available(*files.values()) or (pv_sim.available(pv) if pv != "stand-in" else None) or (bms_sim.available() if boot.batteries else None)
 
 
 def _child(f):

@@ -332,11 +332,11 @@ One relay output at a time showed which pin gates what. All are on GPIOE: grid 1
 
 ### IR 1-25 — voltages and currents
 
-- **None.** The checks above ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
+- [`test_gridboss_link_factory_only.py`](../../../../tests/test_gridboss_link_factory_only.py): every terminal with a different load on each leg, and an outage. On the factory image; we have no GridBOSS firmware of our own.
 
 ### IR 26-41 — powers
 
-- **None.** The checks above ran in throwaway scripts on the private images. We have no GridBOSS firmware of our own to test.
+- [`test_gridboss_link_factory_only.py`](../../../../tests/test_gridboss_link_factory_only.py): IR 26, 27 and 34-41. On the factory image; we have no GridBOSS firmware of our own.
 
 ## History
 

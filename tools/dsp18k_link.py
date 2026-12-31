@@ -28,8 +28,16 @@ KNOWN_DSP = os.path.join(dsp_link.ROOT, "reference", "fAAB-xx1C_Para375_20240619
 from modbus_wire import crc                                                             # noqa: E402
 
 OTP_ROUTINES = 0x703AC                          # TI's ADC trim routines, five of them; blank = none, and the App goes without
-_QUEUE = 8192
+_QUEUE, TRACE, FRAMES = 8192, 1024, 256
 HOLD_END = 15000                                # see Link18k.HOLDS
+
+
+class _Trace(ctypes.Structure):                 # trace_t
+    _fields_ = [("v", ctypes.c_double * 2), ("i", ctypes.c_double * 2), ("low", ctypes.c_int64)]
+
+
+class _Frame(ctypes.Structure):                 # frame_t
+    _fields_ = [("at", ctypes.c_int64), ("id", ctypes.c_uint32), ("len", ctypes.c_int32), ("data", ctypes.c_uint8 * 8)]
 
 
 class _State(ctypes.Structure):                 # dsp_t in dsp18k_link_native.c
@@ -39,7 +47,10 @@ class _State(ctypes.Structure):                 # dsp_t in dsp18k_link_native.c
                 + [(n, ctypes.c_int32) for n in "peer peer_sent peer_wait peer_have peer_rx_irq peer_sending peer_tx_irq".split()]
                 + [("peer_frame", ctypes.c_uint8 * 32), ("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE)]
                 + [("add", ctypes.c_int32 * 32 * 4), ("mr", ctypes.c_uint32 * 4), ("mstf", ctypes.c_uint32), ("mar", ctypes.c_uint16 * 2),
-                   ("cla_bad", ctypes.c_uint32), ("mem", ctypes.c_void_p)])
+                   ("cla_bad", ctypes.c_uint32)]
+                + [(n, ctypes.c_double) for n in "term1 term2 siemens1 siemens2 crest".split()] + [("sync_at", ctypes.c_int64), ("can_until", ctypes.c_int64)]
+                + [(n, ctypes.c_int32) for n in "cable island can_flag can_lost can_sender sync_was sync_edge sync_other trace_n sent_n due_n due_first".split()]
+                + [("object", dsp_link._Object * 33), ("trace", _Trace * TRACE), ("sent", _Frame * FRAMES), ("due", _Frame * FRAMES), ("mem", ctypes.c_void_p)])
 
 
 class Dsp18k(dsp_link.Dsp):
@@ -155,21 +166,22 @@ class Link18k(dsp_link.Link):
         return k
 
 
-def on_grid(hz=60, bms=0, protocol=0, brand=1, **images):
+def on_grid(hz=60, bms=0, protocol=0, brand=1, more=(), start=lambda k: k.restarted(), **images):
     """Boot both, let the unit run, and wait until it is on grid: 240 V, a 52 V battery that it charges all day from the grid. Arguments: as in
-    dsp_link.on_grid()."""
+    dsp_link.on_grid(). more: further settings, {register: value}, written after HR 0. start(k): the second start; gridboss_link.py joins the units there."""
     k = Link18k(bms=bms, protocol=protocol, **images)
     k.dsp.hz = float(hz)
     k.run(300)
     # HR 0 lead-acid, or lithium and its brand in bits 10-14. Within a second or so it puts HR 23/24 back to 300 s, so it goes first. HR 21 bit 7:
     # AC charge, HR 68/69: 00:00-23:59, as without PV the unit has no other reason to connect. HR 23/24: seconds until it connects. HR 91 nominal Hz.
-    settings = {0: 0x8240 | brand << 10 if bms else 0x9940, 21: 0x72D5, 23: 5, 24: 5, 68: 0, 69: 23 | 59 << 8, 91: hz}
+    # HR 226 bit 10 (in `more`) puts HR 23/24 back too.
+    settings = {0: 0x8240 | brand << 10 if bms else 0x9940, **dict(more), 21: 0x72D5, 68: 0, 69: 23 | 59 << 8, 91: hz, 23: 5, 24: 5}
     for reg, v in settings.items():
         if not k.write(reg, v):
             raise RuntimeError("HR %d = %#x was refused" % (reg, v))
-        k.run(0 if reg else 3000)
+        k.run(3000 if reg == 0 or reg in dict(more) else 0)
     k.run(3000)                                 # until they are in the settings chip
-    k = k.restarted()
+    k = start(k)
     k.dsp.hz = float(hz)
     lost = {reg: got for reg, v in settings.items() if (got := k.read(3, reg)[0]) != v}
     if lost:

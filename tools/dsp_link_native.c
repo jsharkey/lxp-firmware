@@ -19,10 +19,7 @@ enum { INT1 = 1, INT4 = 1 << 3, INT7 = 1 << 6, INT9 = 1 << 8, INT14 = 1 << 13, P
 #define LOG 4096
 #define UNITS 16
 
-/* One CAN message object: the arbitration, mask and control words as the interface registers hold them, and the data. */
-typedef struct { uint32_t arb, mask, ctl; uint8_t data[8]; } object_t;
-enum { VALID = 1u << 31, TRANSMIT = 1 << 29, ID = 0x1FFFFFFF,                             /* arbitration */
-       NEW = 1 << 15, LOST = 1 << 14, PENDING = 1 << 13, USE_MASK = 1 << 12, TX_INT = 1 << 11, RX_INT = 1 << 10, REQUEST = 1 << 8 };
+#include "dsp_can_object.h"
 
 /* The parallel cable's three wires: any unit pulls one low, all read it.  Bits of 0x7F08-9 as one 32-bit word (GPIO32-63). */
 enum { HOST, SYNC, SWITCH, WIRES };                     /* `plugged` has bit 1 << wire for each, and 1 << WIRES for CAN */
@@ -73,64 +70,7 @@ static const struct { uint32_t base; int kind; } map[] = {
     {0, DATA}, {0x5000, IO}, {0x5800, DATA}, {0x7000, IO}, {0x8000, CODE}, {0xA000, DATA}, {0x48000, IO}, {0x48800, DATA},
     {0x5D000, IO}, {0x5D800, DATA}, {0x5E000, IO}, {0x5E800, DATA}, {0x80000, CODE}, {WORDS, 0} };
 
-/* ---- CAN-A.  Its registers are 32 bits wide at every fourth address; the data bytes have an address each. */
-
-/* The lowest object with an interrupt pending, 0 = none. */
-static int can_pending(dsp_t *s)
-{
-    for (int i = 1; i <= 32; i++) {
-        if (s->object[i].ctl & PENDING) return i;
-    }
-    return 0;
-}
-
-/* Interface 1 or 2 (`at`) copies between its registers and object `v & 0xFF`. */
-static void can_command(dsp_t *s, uint32_t at, uint32_t v)
-{
-    uint16_t *m = s->mem + at;
-    int n = v & 0xFF;
-    object_t *o = s->object + n;
-
-    if (n < 1 || n > 32) return;
-    if (v & 1 << 23) {                                                                  /* registers to object */
-        if (v & 1 << 22) o->mask = m[4] | (uint32_t)m[5] << 16;
-        if (v & 1 << 21) o->arb = m[8] | (uint32_t)m[9] << 16;
-        if (v & 1 << 20) o->ctl = m[12];
-        for (int i = 0; i < 8; i++) {
-            if (v & 1 << (i < 4 ? 17 : 16)) o->data[i] = m[16 + i];
-        }
-        if (v & 1 << 18) o->ctl |= REQUEST | NEW;
-        if (v & 1 << 19) o->ctl &= ~PENDING;
-        return;
-    }
-    if (v & 1 << 22) put32(s, at + 4, o->mask);
-    if (v & 1 << 21) put32(s, at + 8, o->arb);
-    if (v & 1 << 20) put32(s, at + 12, o->ctl);
-    for (int i = 0; i < 8; i++) {
-        if (v & 1 << (i < 4 ? 17 : 16)) m[16 + i] = o->data[i];
-    }
-    if (v & 1 << 19) o->ctl &= ~PENDING;
-    if (v & 1 << 18) o->ctl &= ~NEW;
-}
-
-/* A frame from the bus.  The first object that matches takes it, whether or not the last one was read. */
-static void can_receive(dsp_t *s, const object_t *f)
-{
-    for (int i = 1; i <= 32; i++) {
-        object_t *o = s->object + i;
-        uint32_t mask = o->ctl & USE_MASK ? o->mask & ID : ID;
-
-        if (!(o->arb & VALID) || o->arb & TRANSMIT || (o->arb ^ f->arb) & mask) continue;
-        if (o->ctl & NEW) {
-            o->ctl |= LOST;
-            s->can_lost++;
-        }
-        o->arb = (o->arb & ~ID) | (f->arb & ID);
-        memcpy(o->data, f->data, 8);
-        o->ctl = (o->ctl & ~0xFu) | (f->ctl & 0xF) | NEW | (o->ctl & RX_INT ? PENDING : 0);     /* with the frame's length */
-        return;
-    }
-}
+#include "dsp_can.h"
 
 static int can_on(dsp_t *s) { return s->plugged & 1 << WIRES && s->mem[CAN] && !(s->mem[CAN] & 1); }
 

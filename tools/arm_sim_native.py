@@ -57,6 +57,7 @@ class _State(ctypes.Structure):           # state_t
                    ("n_io", ctypes.c_int32), ("io", _IoHook * _MAX_IO)]
                 + [(n, ctypes.c_int32) for n in ("io_new", "log_off", "running", "stopped")]
                 + [(n, ctypes.c_int64) for n in ("run_end", "starts", "idle_starts")]
+                + [("ev_mark", ctypes.c_int64), ("ev", ctypes.c_void_p), ("ev_ud", ctypes.c_void_p)]
                 + [("idle", ctypes.c_void_p), ("io_seen", _IoSeen * 256)])
 
 

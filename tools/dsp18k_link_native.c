@@ -11,11 +11,12 @@
 #include <unicorn/unicorn.h>
 #include <unicorn/c28x.h>
 
-enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, SCIC = 0x7220, PIEIER2 = 0xCE4, PIEIER3 = 0xCE6, PIEIER8 = 0xCF0, PIEIER9 = 0xCF2, TCR2 = 0xC14,
+enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, SCIC = 0x7220, PIEIER2 = 0xCE4, PIEIER3 = 0xCE6, PIEIER4 = 0xCE8, PIEIER8 = 0xCF0, PIEIER9 = 0xCF2, TCR2 = 0xC14,
        PWM1 = 0x4000, TBPRD = 0x63, AQCSFRC = 0x49, CMPA = 0x6B, CMPB = 0x6D, ETSEL = 0xA4, TZEINT = 0x8D, TZFLG = 0x93, TZCLR = 0x97, TZOSTCLR = 0x99, TZFRC = 0x9B, OST = 4,
        GPIO = 0x7F00, GPIO_END = 0x7F30, ADC_RESULTS = 0xB00, IACK = 0x763F, MVECT = 0x1400, MIER = 0x1425,
-       TIM1 = 0xC08, PLL = 0x5D216, PLLMULT = 0x5D214, SYSCLKDIV = 0x5D222, MSGRAM_INIT = 0x5F474, CANB = 0x4A000, ECAP1 = 0x5000,
+       TIM1 = 0xC08, PLL = 0x5D216, PLLMULT = 0x5D214, SYSCLKDIV = 0x5D222, MSGRAM_INIT = 0x5F474, CAN = 0x4A000, ECAP1 = 0x5000, ECAP3 = 0x5040,
        PWM_TRIPPED = 0xD50, PWM_ZERO = 0xD60, ARM_BYTE_IN = 0xDC4, ARM_BYTE_OUT = 0xDC6, PEER_BYTE_IN = 0xDB8, PEER_BYTE_OUT = 0xDBA,        /* PIE 2.1, 3.1, 9.3, 9.4, 8.5, 8.6 */
+       SYNC_EDGE = 0xD74, CAN_FRAME = 0xDCE,                                           /* PIE 4.3, 9.8 */
        PERIOD = 6000,                                                                   /* cycles per PWM period: 50 us */
 #ifdef XR60
        BYTE = 5,                                                                        /* passes per serial byte: 38400 baud */
@@ -25,7 +26,7 @@ enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, SCIC =
        PEER_BYTE = 21,                                                                  /* 9600 baud */
        PEER_FRAME = 30 };
 enum { A = 0, B = 8, C = 16, D = 24 };                  /* ADC converters */
-enum { INT2 = 1 << 1, INT3 = 1 << 2, INT8 = 1 << 7, INT9 = 1 << 8, INT14 = 1 << 13, PIE_INTS = 0xFFF };
+enum { INT2 = 1 << 1, INT3 = 1 << 2, INT4 = 1 << 3, INT8 = 1 << 7, INT9 = 1 << 8, INT14 = 1 << 13, PIE_INTS = 0xFFF };
 #define CLOCK 120e6
 #ifdef XR60                                              /* V per ADC count, from FCAA-xx09's 0x82b77 and 0x9514c */
 #define PV_VOLT 0.14834
@@ -54,6 +55,14 @@ enum { INT2 = 1 << 1, INT3 = 1 << 2, INT8 = 1 << 7, INT9 = 1 << 8, INT14 = 1 << 
 #endif
 #define PV_AMP 88.3                                      /* counts per A of a PV input */
 #define QUEUE 8192
+#define TRACE 1024
+#define FRAMES 256
+
+#include "dsp_can_object.h"
+
+/* The parallel cable, for tools/gridboss_bench.py: a GridBOSS is at its other end and on the grid terminal. Without `cable` the port has nothing on it. */
+typedef struct { double v[2], i[2]; int64_t low; } trace_t;                             /* the terminal's legs, A out of the inverter, "switch over" is low */
+typedef struct { int64_t at; uint32_t id; int32_t len; uint8_t data[8]; } frame_t;
 
 /* Mirrored field for field by _State in dsp18k_link.py. */
 typedef struct {
@@ -70,6 +79,15 @@ typedef struct {
     uint32_t mr[4], mstf;                               /* the CLA's registers; they last from one task to the next */
     uint16_t mar[2];
     uint32_t cla_bad;                                   /* 1 << 16 | address of a CLA instruction we don't know */
+    double term1, term2, siemens1, siemens2, crest;     /* the grid terminal, what hangs on it besides the grid, and the peak of L1 to L2 there */
+    int64_t sync_at;                                    /* when the GridBOSS last pulled "cycle starts" low, in cycles */
+    int64_t can_until;                                  /* a frame is on its way until then, in cycles; 0 = none */
+    int32_t cable, island;                              /* cable: 0 no such port, 1 plugged, 2 unplugged. island: no grid at the terminal, its voltage is the inverter's own or none */
+    int32_t can_flag, can_lost, can_sender, sync_was, sync_edge, sync_other;            /* sync_other: the GridBOSS does so now */
+    int32_t trace_n, sent_n, due_n, due_first;
+    object_t object[33];
+    trace_t trace[TRACE];                               /* one per pass */
+    frame_t sent[FRAMES], due[FRAMES];                  /* from this DSP, and to it */
     uint16_t *mem;
 } dsp_t;
 
@@ -83,12 +101,20 @@ static uint32_t get32(dsp_t *s, uint32_t a) { return s->mem[a] | (uint32_t)s->me
 static void put32(dsp_t *s, uint32_t a, uint32_t v) { s->mem[a] = v; s->mem[a + 1] = v >> 16; }
 static void cla_run(dsp_t *s, int task);
 
+#include "dsp_can.h"
+
 /* ---- the memory map, in 2K-word pages. The App copies its RAM code to 0xB000 and the CLA's to 0x8800. */
 
 enum { DATA = UC_PROT_READ | UC_PROT_WRITE, CODE = UC_PROT_ALL, IO = -1 };
 static const struct { uint32_t base; int kind; } map[] = {
     {0, DATA}, {0x4000, IO}, {0x5800, DATA}, {0x7000, IO}, {0x8000, DATA}, {0xB000, CODE}, {0xE000, DATA}, {0x4A000, IO},
     {0x4A800, DATA}, {0x5D000, IO}, {0x5D800, DATA}, {0x5F000, IO}, {0x5F800, DATA}, {0x80000, CODE}, {WORDS, 0} };
+
+/* A CAN register has four addresses. As 16 bits its upper half is at the third of them, as 32 bits we keep it at the second. The data bytes have one each. */
+static int can_upper(uint32_t a, int size)
+{
+    return size == 2 && a >= CAN && a < CAN + 0x200 && (a & 3) == 2 && (a & 0x1F8) != 0x110 && (a & 0x1F8) != 0x130;
+}
 
 /* Before the DSP reads `a`: put the register's value in memory. */
 static void on_read(dsp_t *s, uint32_t a, int size)
@@ -98,6 +124,7 @@ static void on_read(dsp_t *s, uint32_t a, int size)
             if ((a + i & 7) >= 2) s->mem[a + i] = 0;
             if (a + i == GPIO + 9) {                    /* the masters' wire to parallel units, high at rest: GPIO56 pulls it low, GPIO55 reads it */
                 s->mem[a + i] = (s->mem[a + i] & ~0x80) | (s->mem[a + i] >> 1 & 0x80);
+                if (s->cable) s->mem[a + i] = (s->mem[a + i] & ~0xA00) | (s->mem[a + i] >> 1 & (s->sync_other ? 0x800 : 0xA00));     /* "cycle starts" and "switch over": GPIO58 and 57, 60 and 59 */
             }
         }
         return;
@@ -106,12 +133,15 @@ static void on_read(dsp_t *s, uint32_t a, int size)
         if ((a & 0xFF) >= TZCLR && (a & 0xFF) <= TZFRC) s->mem[a] = 0;
         return;
     }
+    if (s->cable && can_upper(a, size)) s->mem[a] = s->mem[a - 1];
     switch (a) {
     case PLL: s->mem[a] = 1; break;                     /* locked */
     case MSGRAM_INIT: s->mem[a] = 6; break;             /* both CLA message RAMs cleared */
-    case CANB + 0x40: put32(s, a, 0x25); break;
-    case CANB + 0x101: case CANB + 0x121: s->mem[a] = 0; break;
-    case CANB + 0x100: case CANB + 0x120: s->mem[a + 1] &= 0x7FFF; s->mem[a] &= 0x7FFF; break;      /* the interfaces are never busy */
+    case CAN + 0x10: if (s->cable) put32(s, a, (uint32_t)can_pending(s) << 16); break;
+    case CAN + 0x40: put32(s, a, 0x25); break;
+    case ECAP3: if (s->cable) put32(s, a, s->cycles); break;
+    case CAN + 0x101: case CAN + 0x121: s->mem[a] = 0; break;
+    case CAN + 0x100: case CAN + 0x120: s->mem[a + 1] &= 0x7FFF; s->mem[a] &= 0x7FFF; break;      /* the interfaces are never busy */
     case SCIA + 4: s->mem[a] = (s->mem[a] & 3) | 0xC0; break;                                       /* nothing is connected to it */
     case SCIA + 5: s->mem[a] = 0; break;
     case SCIC + 4: s->mem[a] = (s->mem[a] & 3) | (s->peer_sending ? 0 : 0xC0); break;
@@ -141,6 +171,12 @@ static void on_write(dsp_t *s, uint32_t a, int size, uint32_t v)
         if ((a & 0xFF) == TZCLR) *flag &= ~v;
         if ((a & 0xFF) == TZOSTCLR && v) *flag &= ~OST;
         if ((a & 0xFF) == TZFRC && v & OST) *flag |= OST;
+    } else if (s->cable && can_upper(a, size)) {
+        s->mem[a - 1] = v;
+    } else if ((a == CAN + 0x100 || a == CAN + 0x120) && s->cable) {                    /* in halves: the lower one starts it */
+        can_command(s, a, size == 4 ? v : v | (uint32_t)s->mem[a + 1] << 16);
+    } else if (a == CAN + 0x58) {
+        if (v & 2) s->can_flag = 0;
     } else if (a == SCIB + 9) {
         if (s->tx_n < QUEUE) {
             s->tx_ms[s->tx_n] = s->ms;
@@ -482,6 +518,14 @@ static int bypass(dsp_t *s) { return s->mem[GPIO + 0x11] >> 7 & 1; }
 /* GPIO64 and 90: two relays, one after the other, between the inverter and the grid. Off grid both are open. The DSP measures the voltage across both on
  * each leg: its test wants some while one is open and none with both closed. */
 static int relays(dsp_t *s) { return (s->mem[GPIO + 0x10] & 1) && s->mem[GPIO + 0x11] >> 10 & 1; }
+/* GPIO88 and 89: the inverter on its load terminal, off grid. Alone, the DSP opens the bypass then. With a GridBOSS it keeps it closed, and the inverter
+ * feeds the grid terminal through both. */
+static int feeds(dsp_t *s) { return relays(s) || (bypass(s) && (s->mem[GPIO + 0x11] >> 8 & 3) == 3); }
+/* Volts at the grid terminal, L1 or L2 to neutral. */
+static double terminal(dsp_t *s, int leg, double wave)
+{
+    return s->island ? leg ? s->term2 : s->term1 : (leg ? s->lean - s->grid / 2 : s->grid / 2 + s->lean) * wave;
+}
 static double leg_load(dsp_t *s) { return s->load / 2 / (120 * 120) + 1e-4; }           /* siemens */
 #ifdef XR60
 static const double SENSE = 300e-6;                          /* s, the filter of the grid measurement. A guess: the relay test wants 15 V, 0.2 ms gives 12.5 */
@@ -562,21 +606,28 @@ static double stage(dsp_t *s, double dt)
 static void output(dsp_t *s)
 {
     enum { STEPS = 5 };
-    static const double HENRY = 0.5e-3, FARAD = 20e-6, OHM = 0.05, BUS = 3e-3;
+    static const double HENRY = 0.5e-3, FARAD = 20e-6, OHM = 0.05, BUS = 3e-3, FADE = 1e-3;
     double dt = (double)PERIOD / 2 / CLOCK / STEPS, wave = sqrt(2) * sin(2 * M_PI * s->angle);
-    double *v[2] = {&s->out1, &s->out2}, *own[2] = {&s->own1, &s->own2}, *a[2] = {&s->amps1, &s->amps2}, siemens = leg_load(s), power = 0;
+    double *v[2] = {&s->out1, &s->out2}, *own[2] = {&s->own1, &s->own2}, *a[2] = {&s->amps1, &s->amps2}, siemens = leg_load(s), power = 0, *term[2] = {&s->term1, &s->term2};
 
     for (int i = 0; i < 2; i++) {
         uint32_t outer = i ? 0x4100 : 0x4000, inner = i ? 0x4200 : 0x4300;
         int off = leg_off(s, outer, inner);
-        double mains = (i ? s->lean - s->grid / 2 : s->grid / 2 + s->lean) * wave;
+        double mains = terminal(s, i, wave), hanging = i ? s->siemens2 : s->siemens1;
         double drive = off ? 0 : leg(s, outer, inner);
 
         for (int n = 0; n < STEPS; n++) {
             *a[i] = off ? 0 : *a[i] + (drive - *own[i] - OHM * *a[i]) / HENRY * dt;
-            *own[i] = relays(s) ? mains : *own[i] + (*a[i] - (bypass(s) ? 1e-3 : siemens) * *own[i]) / FARAD * dt;
+            if (s->island && feeds(s)) {
+                *own[i] += (*a[i] - (siemens + hanging) * *own[i]) / FARAD * dt;
+                mains = *own[i];
+            } else {
+                *own[i] = relays(s) ? mains : *own[i] + (*a[i] - (bypass(s) ? 1e-3 : siemens) * *own[i]) / FARAD * dt;
+                if (s->island) mains -= mains * dt / FADE;
+            }
             *v[i] = bypass(s) ? mains : *own[i];
         }
+        *term[i] = mains;
         power += drive * *a[i];
     }
     power *= power > 0 ? 1 / LOSS : LOSS;
@@ -592,7 +643,7 @@ static void output(dsp_t *s)
 static void adc(dsp_t *s)
 {
     int way = s->mem[GPIO + 1] >> 14 & 3;                                               /* pins 30 and 31 switch most inputs between four sources */
-    double wave = sqrt(2) * sin(2 * M_PI * s->angle), grid = s->grid * wave, noise, in[32];
+    double wave = sqrt(2) * sin(2 * M_PI * s->angle), l1 = terminal(s, 0, wave), l2 = terminal(s, 1, wave), grid = l1 - l2, noise, in[32];
 
     for (int i = 0; i < 32; i++) in[i] = 2048;                                          /* zero, for everything that can be negative */
     in[B + 3] = PV_AMP * s->boost1;                                                     /* DSP 2B insists on 0 at its start */
@@ -611,7 +662,7 @@ static void adc(dsp_t *s)
         in[D + 5] = s->string3 / PV_VOLT;
     }
     if (way == 0 || way == 2) in[B] = s->bus / 2 / HALF_VOLT;                             /* the two halves */
-    if (way == 1 || way == 3) in[B] += 4.555 * (way == 3 ? grid / 2 + s->lean * wave : s->lean * wave - grid / 2);     /* L1, L2 */
+    if (way == 1 || way == 3) in[B] += 4.555 * (way == 3 ? l1 : l2);
     if (way == 0) {
         /* The insulation test (0x8e25e): GPIO93 and then GPIO92 ties one side of the PV to earth through a resistor, and this reading moves. The DSP calculates
          * a resistance from the difference; this is its formula the other way round, for a difference centred on zero. */
@@ -622,8 +673,8 @@ static void adc(dsp_t *s)
     if (way == 1) in[D + 5] = s->battery / BATTERY_VOLT;
     if (way == 3) in[B + 1] = lower_bus(s) / LOWER_VOLT;                    /* the battery's side of the transformer */
     if (!relays(s)) {                                                                   /* the voltage across them; 0 once both are closed */
-        if (way == 0) in[A + 1] += 4.555 * (s->grid / 2 * wave + s->lean * wave - s->own1);
-        if (way == 2) in[A + 1] += 4.555 * (s->lean * wave - s->grid / 2 * wave - s->own2);
+        if (way == 0) in[A + 1] += 4.555 * (l1 - s->own1);
+        if (way == 2) in[A + 1] += 4.555 * (l2 - s->own2);
     }
     if (way == 2 && s->mem[GPIO + 0x11] >> 11 & 1) in[B + 1] -= GFCI_TEST * s->coil;              /* GPIO91 sends a test current through the residual current sensor */
     if (way == 2) {                                                                     /* the clamps on the grid line, L1 and L2; from the grid is positive */
@@ -674,7 +725,7 @@ static void peer_frame(dsp_t *s)
     static const int at[] = {2, 4, 12, 14};
     uint8_t *f = s->peer_frame;
     uint16_t crc = 0xFFFF;
-    int v = (int)(s->grid * 10 + 0.5);
+    int v = (int)((s->island ? s->crest / sqrt(2) : s->grid) * 10 + 0.5);
 
     memset(f, 0, PEER_FRAME);
     f[0] = 'T';
@@ -693,11 +744,69 @@ static void peer_frame(dsp_t *s)
     f[PEER_FRAME - 1] = crc;
 }
 
+/* The parallel cable's share of a pass: a frame in each direction at most, about 150 bits at 500 kbit/s each, and this unit's own wires, which it reads too. */
+static void cable(dsp_t *s)
+{
+    enum { FRAME = 36000 };
+    int own = s->mem[GPIO + 9] >> 10 & 1, high = own && !s->sync_other, on = s->cable == 1 && s->mem[CAN] && !(s->mem[CAN] & 1);
+    trace_t *t = &s->trace[s->trace_n % TRACE];
+
+    if (s->sync_was && !high) {
+        put32(s, ECAP3 + 4, own ? s->sync_at : s->cycles);
+        s->sync_edge = 1;
+    }
+    s->sync_was = high;
+    if (s->can_until && s->cycles >= s->can_until) {
+        if (s->can_sender) {
+            object_t *o = s->object + s->can_sender;
+            frame_t *f = &s->sent[s->sent_n];
+            if (s->sent_n < FRAMES) {
+                f->at = s->ms;
+                f->id = o->arb & ID;
+                f->len = o->ctl & 15;
+                memcpy(f->data, o->data, 8);
+                s->sent_n++;
+            }
+            o->ctl &= ~(REQUEST | NEW);
+            if (o->ctl & TX_INT) o->ctl |= PENDING;
+        } else {
+            frame_t *f = &s->due[s->due_first++ % FRAMES];
+            object_t o = {f->id, 0, f->len};
+            memcpy(o.data, f->data, 8);
+            can_receive(s, &o);
+            s->due_n--;
+        }
+        s->can_until = 0;
+    }
+    if (on && !s->can_until) {                                                          /* the lowest identifier goes first */
+        uint32_t best = s->due_n ? s->due[s->due_first % FRAMES].id : ~0u;
+        s->can_sender = 0;
+        for (int n = 1; n <= 32; n++) {
+            object_t *o = s->object + n;
+            if (!(o->arb & VALID && o->arb & TRANSMIT && o->ctl & REQUEST)) continue;
+            if ((o->arb & ID) < best) {
+                best = o->arb & ID;
+                s->can_sender = n;
+            }
+            break;                                                                      /* of one unit the lowest object */
+        }
+        if (best != ~0u) s->can_until = s->cycles + FRAME;
+    }
+    for (int i = 0; i < 2; i++) {
+        double out = i ? s->out2 : s->out1;
+        t->v[i] = i ? s->term2 : s->term1;
+        t->i[i] = (relays(s) ? i ? s->amps2 : s->amps1 : 0) - (bypass(s) ? leg_load(s) * out : 0);
+    }
+    t->low = !(s->mem[GPIO + 9] >> 12 & 1);
+    s->trace_n++;
+}
+
 /* One PWM period: two rounds of ADC and CLA, the fast loop's interrupt at the counter's zero, then whichever other interrupt is due. PIE takes one
  * at a time. */
 static uc_err pass(uc_engine *uc, dsp_t *s)
 {
     uint16_t *m = s->mem;
+    double before = s->term1 - s->term2, now;
     int n = (int)(s->tick * (double)PERIOD * 1000 / CLOCK);
     double old = s->angle;
     uc_err e;
@@ -738,7 +847,14 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
         }
     }
     if (s->cla_bad) return UC_ERR_INSN_INVALID;
-    if (old < 1 && s->angle >= 1 && s->power && s->grid > 40) {
+    if (s->cable) cable(s);
+    now = s->term1 - s->term2;
+    s->crest = fabs(now) > s->crest ? fabs(now) : s->crest * (1 - PERIOD / CLOCK / 0.05);
+    if (s->island && s->power && before < 0 && now >= 0 && s->crest > 56) {
+        put32(s, ECAP1 + 4, s->cycles - (int64_t)(PERIOD * now / (now - before)));
+        m[ECAP1 + 0x17] |= 3;
+    }
+    if (!s->island && old < 1 && s->angle >= 1 && s->power && s->grid > 40) {
         put32(s, ECAP1 + 4, s->cycles - (int64_t)((s->angle - 1) / s->hz * CLOCK));
         m[ECAP1 + 0x17] |= 3;                                                           /* the fast loop polls it. eCAP2: the generator; eCAP3: another unit */
     }
@@ -769,6 +885,19 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
             } else if (s->tx_irq && m[SCIB + 4] & 1 && m[PIEIER9] & 8) {
                 raise(uc, INT9, ARM_BYTE_OUT);
                 s->tx_irq = 0;
+            }
+        }
+    }
+    if (s->sync_edge || (s->cable && !s->can_flag && m[CAN + 1] & 2 && m[CAN + 0x50] & 2 && can_pending(s))) {
+        if ((e = go(uc, s, n / 2))) return e;
+        n -= n / 2;
+        if (!(rd(uc, UC_C28X_REG_IFR) & PIE_INTS)) {
+            if (s->sync_edge && m[PIEIER4] & 4) {
+                raise(uc, INT4, SYNC_EDGE);
+                s->sync_edge = 0;
+            } else if (!s->can_flag && can_pending(s) && m[PIEIER9] & 0x80) {
+                raise(uc, INT9, CAN_FRAME);
+                s->can_flag = 1;
             }
         }
     }
