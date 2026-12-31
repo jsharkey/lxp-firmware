@@ -54,7 +54,7 @@ With a bus that reacts, power settles where the settings say.
   difference the DSP calculates a resistance (`0x8e25e`).  The model gives it a difference that fits its formula, so this tests what the DSP does with the result, not the measurement.  Under 500 in its
   own unit, five times running, is W020 after 40 s.  Then it tries again only after 30000 passes, about 500 s (static).
 
-**The DSP's own search for the most power works on this.**  With 10 A and 425 V open it ends at 3370 W and 355 V in about 45 s, and that is the top of the curve.  When the sun falls to two thirds it is back
+**The DSP's own search for the most power works on this** (how: [docs/94](94-18kpv-mppt-and-pv-headroom.md))**.**  With 10 A and 425 V open it ends at 3370 W and 355 V in about 45 s, and that is the top of the curve.  When the sun falls to two thirds it is back
 at the top in a few seconds.
 
 ## One step

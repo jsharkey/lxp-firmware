@@ -14,6 +14,7 @@ sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 from arm_sim_runner import Skip                                                         # noqa: E402
 import dsp18k_link as D                                                                 # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
+import pv_headroom                                                                       # noqa: E402
 import scenarios                                                                        # noqa: E402
 from scenarios import scenario                                                          # noqa: E402
 
@@ -263,6 +264,32 @@ def test_pv_bus_as_on_a_real_unit(k):
     more = k.read(4, 38)[0]
     assert 4035 < more < 4060 and max(k.read(4, 7, 3)) < 3200, (more, k.read(4, 7, 3))
     return first, more
+
+
+@on_grid
+def test_pv_headroom_from_the_registers(k):
+    """docs/94: the bus says that the PV is held back, and two held points on each string's curve say how much more there is.
+    The strings here can give 3370 W each (measured in test_pv_finds_the_most_power's way), and the shape numbers are those of the bench's own curve."""
+    for reg, v in {66: 0, 101: 0, 21: k.read(3, 21)[0] & ~0x8080}.items():             # no charging and no export: the house is all there is
+        assert k.write(reg, v), reg
+    sun(k, 10)
+    k.run(22000)
+    points = []
+    k.dsp.grid = 0
+    for load, wait in (1000, 20000), (5000, 5000):
+        k.dsp.load = load
+        k.run(wait)
+        volts, watts, bus = [v / 10 for v in k.read(4, 1, 3)], k.read(4, 7, 3), k.read(4, 38)[0] / 10
+        assert pv_headroom.held(bus, volts, watts, pv_headroom.level(0x1C), 357), (load, bus, volts, watts)
+        points.append(list(zip(volts, watts)))
+    r, s = pv_headroom.shape(356.4, 425)
+    got = []
+    for light, heavy in zip(*points):
+        voc = pv_headroom.open_volts(heavy, light, r, s)
+        assert voc and near(voc, 425, 2), (voc, light, heavy)
+        got.append(round(pv_headroom.peak_watts(*heavy, voc, r, s)))
+    assert all(near(w, 3370, 5) for w in got), (got, points)
+    return got, points
 
 
 @on_grid

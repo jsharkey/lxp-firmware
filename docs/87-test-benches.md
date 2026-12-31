@@ -103,6 +103,8 @@ def test_discharge_limit_holds_on_grid(k):
 | `test_main_breaker_limit_survives_a_restart` | App `21`, `2A` | App `23`, `27` | HR 252 is 175 A, and 5000 A after a restart |
 | `test_forced_discharge_stops_at_its_voltage` | App `1B`, `21`, `2A` | App `1E`, `20` | Battery at 52 V, stop (HR 202) moved from 40 to 54 V: the discharge goes on.  By charge level it stops |
 | `test_fan_fault_warns` | App `1B`, `1F`, `2A` | App `1E` | A fan signals turning while it should be off.  W009 after 5.5 s on `1B` and 63 s on `1F` and `2A`, never on `1E` |
+| `test_one_weak_string_does_not_stop_the_other` | `1B`/`1C`, DSP `2B` | DSP `23`, `28` | One string has 320 V, another 10 V less than the start voltage (HR 22).  On the bad versions there is no PV at all for 45 s |
+| `test_long_strings_after_an_update` | `1B`/`1C`, `1F`/`1F` | `20`/`20`, `2A`/`2B` | A string of 570 V open.  E019, because the bus limit went from 595 to 550 V.  It is meant as protection.  HR 260 = 595, set before, prevents it |
 
 - **The forced discharge is judged by the battery's power**: it goes on at 1.5 kW on the bad versions, and drops to the 200 W of the house load or less on the good ones.
 - **The fan test takes the quick way to the same counter.**  A fan that stands still at full speed needs 120 s more, and wasn't run here.
