@@ -8,7 +8,7 @@ is an F28003x**, a smaller chip with fewer peripherals, some of them at other ad
 | 12000XP and its relatives | `CEAA`, `CFAA`, `CHAA`, `CIAA` | **F28003x** | 224 of 224 | ✅ proven |
 | 18kPV | `FAAB` `Para075` | **F2807x** | 224 of 224 | ✅ proven |
 | 18kPV | `fAAB` `Para375` | **F2837x** | 215 of 224 (F2807x: 211) | ⚠️ strong inference |
-| XR 60 | `FCAA` | **F2807x** | 224 of 224 | ✅ proven |
+| XR 60 | `FCAA` | **F2807x** | 224 of 224 | ✅ proven.  Its images run on the 18kPV's model of the registers ([docs/97](97-xr60-linked-emulator.md)) |
 | 6000XP | `CCAA` | F2803x class | not tested, no such table found | see [docs/56](56-6000xp-dsp-ingest-vs-12000xp.md).  Its images run on a model of that chip's registers ([docs/95](95-6000xp-linked-emulator.md)) |
 
 The match names the family. The exact part number is not known. `075` and `375` fit the part names F28075 and F28375, which is a

@@ -9,7 +9,7 @@ with the safety CPU; the safety CPU votes, checks agreement, and **gates whether
 the DSP is allowed to run**. The safety CPU then reports the consolidated result
 to the ARM over [`ARM-USART2.md`](ARM-USART2-safety.md).
 
-> **18kPV only.** This link was read from the 18kPV's DSP. The 12000XP's chip has no SCI-C
+> **18kPV, and the XR 60 with the same frame** ([docs/97](../97-xr60-linked-emulator.md)). This link was read from the 18kPV's DSP. The 12000XP's chip has no SCI-C
 > ([docs/88](../88-dsp-chips.md)); whether that model has a safety CPU on another port is open.
 
 ## Endpoints
@@ -37,6 +37,7 @@ Link driver `FUN_0009EEFA`. Bidirectional:
   **temperatures in 0.1 °C**: they come out as IR 65, 66, 64 and 108 ✅ (emulated, ARM and DSP linked,
   [docs/89](../89-18kpv-linked-emulator.md)). So not all of the "samples" are for voting.
 - **Silence** gives E017 and stops the inverter in under 2 s; the grid relay stays closed ✅ (emulated).
+  The XR 60 has the same frame, but doesn't notice silence: [Q147](../31-factory-quirks.md) ✅ (emulated).
 - **DSP transmits** a short **`'D'` (0x44)** command/mode frame back:
   `[1] = DSP working-state byte (DAT_0001230E)`, `[2] = (DAT_00011205 & 0xC) >> 2`.
   **No grid/PV/frequency is sent over SCI-C** — only a state byte + a 2-bit flag.

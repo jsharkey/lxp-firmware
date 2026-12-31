@@ -1163,6 +1163,8 @@ probed on `06xx`: the emulated image didn't answer.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **HR 222 and 223 on the XR 60 (factory):** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_end_of_ac_coupling_by_voltage_can_be_set`.
+
 ### IR 77 — ACInputType
 
 - **Bits 1-4:** [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py)

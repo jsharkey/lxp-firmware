@@ -569,6 +569,8 @@ Each register lights its own flow icon (charge or discharge). The LCD shows kW w
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **IR 4, 5, 10, 11 and 107 on the XR 60 (factory):** [`test_xr60_link_factory_only.py`](../../../../tests/test_xr60_link_factory_only.py) (`make test-xr60-link`) `test_battery_values_reach_modbus`, `test_charges_with_the_power_set`, `test_off_grid_output_and_load`; [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_a_lost_battery_warns`: charge level 0 after a minute without the battery.
+
 ### IR 4 — Vbat (battery voltage)
 
 - **IR 4 (Vbat):** battery CAN — [`test_arm_sim.py`](../../../../tests/test_arm_sim.py) `test_can_battery_telemetry_reaches_modbus` (0x356 voltage, 0.01 V → 0.1 V); decoder unit test [`test_bms_can.c`](../../../../tests/test_bms_can.c) (0x356 voltage).

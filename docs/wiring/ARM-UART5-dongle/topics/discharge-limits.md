@@ -1082,6 +1082,8 @@ The Modbus PDF names nothing in this block, so it appears once, on the first row
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **HR 82 on the XR 60 (factory):** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_forced_discharge_limit_only_when_forced`: App `08` with an older DSP limits every discharge.
+
 ### HR 105 — EOD (end-of-discharge SOC)
 
 - **HR 105 (EOD):** [`test_dsp_config.c`](../../../../tests/test_dsp_config.c) sets `HR_EOD` and confirms it is carried in the config push.

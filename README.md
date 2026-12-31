@@ -147,6 +147,7 @@ work in two phases:
    how its power stage is modelled in [`docs/91-18kpv-power-stage-model.md`](docs/91-18kpv-power-stage-model.md).
    The same for the 6000XP, on every release from `0A` to `15`, is in [`docs/95-6000xp-linked-emulator.md`](docs/95-6000xp-linked-emulator.md), and
    with its solar controller's own firmware as the third processor in [`docs/96-6000xp-pv-controller-emulator.md`](docs/96-6000xp-pv-controller-emulator.md).
+   The XR 60's, on App `06` to `08` and DSP `08` to `0B`, is in [`docs/97-xr60-linked-emulator.md`](docs/97-xr60-linked-emulator.md).
    What the 18kPV's one-way move to `1E` gives and costs, and how it was offered, is in [`docs/92-18kpv-1e-crossing-offered.md`](docs/92-18kpv-1e-crossing-offered.md).
    How the 18kPV finds the PV peak, how to see that it holds PV back, and how to estimate the spare PV power is in
    [`docs/94-18kpv-mppt-and-pv-headroom.md`](docs/94-18kpv-mppt-and-pv-headroom.md).

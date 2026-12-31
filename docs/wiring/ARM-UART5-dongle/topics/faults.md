@@ -746,6 +746,7 @@ The Monitor Center is silent on: IR 6 InternalFault.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **IR 60-63 on the XR 60 (factory):** [`test_xr60_link_factory_only.py`](../../../../tests/test_xr60_link_factory_only.py) (`make test-xr60-link`): W000, W016, W020, W026, and `test_factory_quirk_a_silent_safety_cpu_goes_unnoticed`; [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_a_lost_battery_warns`.
 - **E017, and faults and warnings relayed from the PV controller, on the 6000XP (factory):** [`test_6000xp_link_factory_only.py`](../../../../tests/test_6000xp_link_factory_only.py) (`make test-6000xp-link`): `test_silent_pv_controller_is_e017`, `test_pv_controller_reports_reach_modbus`.
 
 ### IR 60-63 — FaultCode / WarningCode (32-bit bitfields)
