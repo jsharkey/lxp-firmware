@@ -4,8 +4,10 @@
     make test-regressions                   # every bug on its good and its bad versions
     make test-regressions ARM=07 DSP=09     # one firmware, which must have none of them
     make test-regressions BENCH=18kpv ARM=2A DSP=2B
+    make test-regressions BENCH=6000xp ARM=15 DSP=15
 
-One 12000XP with two EG4 batteries, or one 18kPV with a lead-acid battery, all processors running their own code. Needs the vendor's files in ../lxp-factory (LXP_FACTORY_DIR) and
+One 12000XP with two EG4 batteries, or one 18kPV or 6000XP with a lead-acid battery unless the bug is about batteries, all processors running
+their own code. Needs the vendor's files in ../lxp-factory (LXP_FACTORY_DIR) and
 Unicorn with the C28x core (tools/dsp_unicorn/README.md); skips without them.
 """
 import os
@@ -17,7 +19,7 @@ from arm_sim_runner import Skip                                                 
 import bench                                                                            # noqa: E402
 from bench_runner import Suite, expect                                                  # noqa: E402
 
-suite = Suite(globals(), [], "12000XP and 18kPV regressions", "the versions in brackets")
+suite = Suite(globals(), [], "12000XP, 18kPV and 6000XP regressions", "the versions in brackets")
 
 
 def on(arm, dsp):
@@ -193,6 +195,83 @@ def test_fan_fault_warns(k):
     took = k.until(lambda: k.read(4, 62)[0] & 1 << 9, 70000, 500)                       # App 1B: 5 s, 1F: 60 s
     expect(took is not None, "no W009 in 70 s")
     return took
+
+
+# ---- 6000XP. App and DSP: bench.py refuses the pairs that don't start.
+
+def xp6(arm, dsp, batteries=0):
+    return bench.BENCHES["6000xp"].but(batteries=batteries, arm=arm, dsp=dsp)
+
+
+NEWEST_6K = xp6("15", "15")
+
+
+@suite.regression(good=[xp6("0C", "0C"), xp6("0D", "0E"), NEWEST_6K], bad=[xp6("0C", "0D")])
+def test_neutral_bond_closes_off_grid(k):
+    """DSP 0D never closes the relay that bonds neutral to earth off grid (HR 226 bit 4), while IR 532 bit 6 says that it is closed. Only the DSP
+    changes between 0C/0C and 0C/0D. The relay is GPIO12 of the DSP."""
+    d = k.dsp
+
+    def bonded():
+        return bool(d.r(0x6FC0) & 0x1000)
+
+    assert k.read(4, 22)[0] & 15 >= 2, "a board without the relay: %s" % k.read(4, 22)
+    others = k.read(3, 226)[0] & ~0x10
+    for wanted in 0, 0x10:
+        assert k.write(226, others | wanted)
+        k.run(2500)
+        assert k.mode == "on grid" and not bonded(), "bonded on grid, where the utility does that"
+        d.grid = 0
+        k.run(4000)
+        assert k.mode == "off grid" and d.switching, k.mode
+        if not wanted:
+            assert not bonded(), "bonded although it is switched off"
+            d.grid = 240
+            assert k.until(lambda: k.mode == "on grid", 10000, 20) is not None, k.mode
+    expect(bonded(), "the neutral isn't bonded off grid, and IR 532 bit 6 is %d" % (k.read(4, 532)[0] >> 6 & 1))
+    d.grid = 240
+    assert k.until(lambda: d.bypass, 5000, 2) is not None and not bonded(), "still bonded with the grid's neutral connected"
+
+
+@suite.regression(good=[xp6("10", "11"), xp6("14", "12"), NEWEST_6K], bad=[xp6("12", "12")])
+def test_grid_power_limit_survives_a_restart(k):
+    """App 12 puts HR 176 and 177, the most power from the grid and the generator, back to their maximum at every start with a 6000 or 6500 W
+    rating. Only the App changes between 12/12 and 14/12. HR 176 counts in W up to App 10, then in 0.1 kW."""
+    unit = 1 if k.read(3, 9)[0] >> 8 < 0x12 else 100
+    assert k.read(3, 0)[0] >> 5 & 7 == 6, k.read(3, 0)                                  # rated for 6000 W
+    assert k.write(176, 5000 // unit) and k.write(105, 17)                              # and another setting, which stays
+    k.run(3000)
+    assert k.read(3, 176) == [5000 // unit], k.read(3, 176)
+    k = k.restarted()
+    k.run(2500)
+    assert k.read(3, 105) == [17], k.read(3, 105)
+    watts = k.read(3, 176)[0] * unit
+    expect(watts == 5000, "%d W from the grid after a restart, not 5000" % watts)
+
+
+@suite.regression(good=[xp6("12", "12"), NEWEST_6K], bad=[xp6("0D", "0E"), xp6("10", "11")])
+def test_charge_limit_by_voltage_is_kept(k):
+    """App 0D and 10 take a write to HR 228, the voltage where charging stops, and keep its low 8 bits: 56.0 V becomes 4.8 V. After a restart it
+    is at its default of 59.5 V."""
+    assert k.write(227, 80) and k.write(228, 560)                                       # HR 227: the same by charge level, which works
+    k.run(3000)
+    now = k.read(3, 228)[0]
+    k = k.restarted()
+    k.run(2500)
+    assert k.read(3, 227) == [80], k.read(3, 227)
+    expect([now, k.read(3, 228)[0]] == [560, 560], "56.0 V was set; HR 228 is %.1f V, and %.1f V after a restart" % (now / 10, k.read(3, 228)[0] / 10))
+
+
+@suite.regression(good=[xp6("0A", "0A", 2), xp6("0D", "0E", 2), xp6("15", "15", 2)], bad=[xp6("0B", "0B", 2), xp6("0C", "0C", 2)])
+def test_battery_pack_permits_reach_modbus(k):
+    """App 0B and 0C store two bytes of each battery's data in the wrong place: IR 5002 loses the high byte with the permits to charge and to
+    discharge. The batteries' own firmware sends them, when the App asks, once a minute."""
+    first = 5000, 5030
+    assert k.until(lambda: all(k.read(4, at + 2)[0] for at in first), 75000, 1000) is not None, [k.read(4, at, 8) for at in first]
+    assert [k.read(4, at + 3)[0] for at in first] == [280, 280], "the packs' capacity in Ah: %s" % [k.read(4, at, 8) for at in first]
+    words = [k.read(4, at + 2)[0] for at in first]
+    assert [w & 0xFF for w in words] == [2, 2], words                                   # the low byte is right in every version
+    expect(all(w >> 14 == 3 for w in words), "permits %s of two batteries that allow both" % [w >> 14 for w in words])
 
 
 if __name__ == "__main__":
