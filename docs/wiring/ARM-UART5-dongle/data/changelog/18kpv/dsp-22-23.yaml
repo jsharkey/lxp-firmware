@@ -97,17 +97,19 @@
 - at: 0x23
   cpu: dsp
   area: pv
-  what: A PV input counts as absent only when it is more than 25.0 V below the PV start voltage. Between these two levels the last choice of active
-    inputs stays.
+  what: A PV input counts as absent only when it is more than 25.0 V below the PV start voltage. Between these two levels the last choice of active inputs
+    stays.
   before: An input was dropped as soon as it fell to the start voltage, so the set of active inputs could change back and forth.
-  who: Owners at dawn, at dusk and with one weak string.
+  who: 'Owners at dawn, at dusk and with one weak string. A drawback until DSP 0x2B: if one input is above the start voltage and another one in the 25 V
+    just below it, PV that is not running yet does not start. DSP 0x22 did start it.'
   registers:
   - HR 22
   notes: announced
   proof: emulated
   confidence: high
-  evidence: '0x90326 -> 0x90326. Run in both versions with a start voltage of 140.0 V: a second input falling from 141.0 to 139.0 V is dropped
-    by the old version and kept by the new one until it is below 115.0 V.'
+  evidence: '0x90326 -> 0x90326. Run in both versions with a start voltage of 140.0 V: a second input falling from 141.0 to 139.0 V is dropped by the old
+    version and kept by the new one until it is below 115.0 V. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images,
+    which compiles to the same code.'
 - at: 0x23
   cpu: dsp
   area: other
@@ -151,18 +153,19 @@
   open: The effect in a real outage is not known.
 - at: 0x23
   cpu: dsp
-  area: grid
-  what: With a GridBOSS and HR 226 bit 11 on, orders to the relays of the generator port are only cancelled while no unit of the group is off-grid,
-    and a low battery cancels both of them.
-  before: They were cancelled whatever the group did, and one of the two could stay set.
-  who: Owners of such GridBOSS systems in an outage.
+  area: off-grid
+  what: In the low-battery mode (HR 226 bit 8) without a GridBOSS, a returning grid now ends the mode only when no unit of the group is off-grid any more.
+    The order that stops the off-grid output is also cleared once the loads have been taken off.
+  before: The mode ended at once when the grid returned, and that order could stay set.
+  who: Units without a GridBOSS that use this mode.
   registers:
-  - HR 226 b11
+  - HR 226 b8
   notes: partly
   proof: static
-  confidence: low
-  evidence: 0x8dca3 -> 0x8dc8e. Read, not run.
-  open: Read, not run. What each order does to which relay is not settled.
+  confidence: medium
+  evidence: '0x8dca3 -> 0x8dc8e. Read, not run. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles
+    to the same code.'
+  open: Read, not run.
 - at: 0x23
   cpu: dsp
   area: other
@@ -179,14 +182,15 @@
   open: The value shown in the register was not run.
 - at: 0x23
   cpu: dsp
-  area: battery
-  what: In the state where PV only charges the battery, the first two start steps now set the battery converter to an explicit mode.
-  before: These steps left the battery converter in whatever mode it had before.
+  area: pv
+  what: In the state where PV only charges the battery, the first two start steps now set the mode of the PV converters.
+  before: The PV converters kept whatever mode they had.
   who: Possibly an owner whose unit failed to start charging from PV. No visible sign is known.
   notes: silent
   proof: static
   confidence: low
-  evidence: 0x8393c -> 0x8394f, the part for the state where PV only charges. Read, not run.
+  evidence: '0x8393c -> 0x8394f, the part for the state where PV only charges. Read, not run. Corrected in December 2026: both versions read again in source
+    rebuilt for the Para375 images, which compiles to the same code.'
   open: What went wrong before is not known.
 - at: 0x23
   cpu: dsp

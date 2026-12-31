@@ -17,17 +17,18 @@
 - at: 0x22
   cpu: dsp
   area: battery
-  what: While PV charges the battery and exports at the same time, the battery now gets only what is left of the unit's rated power after the
-    inverter output, corrected with the meter reading. A charge request or charge first keeps the old rule.
-  before: With surplus PV the battery was allowed its full rated power and the output got the rest.
-  who: 'Owners with much PV who charge and export at the same time, probably most of all with Charge Last (HR 110 bit 4): the battery should no
-    longer take more than its turn. The build of 2025-04-28 changes the meter correction.'
+  what: While PV charges the battery and exports at the same time, the battery now gets only what is left of the unit's rated power after the inverter output,
+    corrected with the meter reading. A charge request or charge first keeps the old rule.
+  before: When the battery asked for charge it was allowed its full rated power and the output got the rest. Otherwise the battery already got only what
+    the output left, but without the meter reading.
+  who: 'Owners with much PV who charge and export at the same time: the battery should no longer take more than its turn. The build of 2025-04-28 changes
+    the meter correction.'
   notes: announced
   proof: emulated
   confidence: high
-  evidence: 8b012 -> 8afe9, branch for state 0C, entered at 8af1e. Run in both images with all six power-balance values, export setting on and
-    off, charge first on and off.
-  open: Powers in a running system were not simulated. That Charge Last leads to this state is a conclusion.
+  evidence: '8b012 -> 8afe9, branch for state 0C, entered at 8af1e. Run in both images with all six power-balance values, export setting on and off, charge
+    first on and off. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
+  open: Powers in a running system were not simulated.
 - at: 0x22
   cpu: dsp
   area: grid
@@ -79,15 +80,17 @@
 - at: 0x22
   cpu: dsp
   area: generator
-  what: With a GridBOSS, the relay orders of the inverter now depend on whether the generator is the chosen source. For AC coupling, an older
-    condition for the orders (the group refuses the grid, or the grid relay is closing) is dropped.
-  before: The choice did not look at whether the generator was chosen.
-  who: Owners with a GridBOSS and a generator, above all with AC-coupled PV.
+  what: With a GridBOSS and HR 226 bit 11 on, the inverter no longer switches on the relay for AC-coupled PV while the generator is the source.
+  before: It did not look at the source.
+  who: Owners with a GridBOSS, a generator, and AC-coupled PV on the inverter.
+  registers:
+  - HR 226 b11
   notes: silent
   proof: static
   confidence: medium
-  evidence: 9db76 -> 9daa3, order word 1158b. Read in both versions.
-  open: Which relay each order drives was not traced, so the visible effect is open.
+  evidence: '9db76 -> 9daa3, order word 1158b. Read in both versions. Corrected in December 2026: both versions read again in source rebuilt for the Para375
+    images, which compiles to the same code.'
+  open: Read, not run.
 - at: 0x22
   cpu: dsp
   area: modbus

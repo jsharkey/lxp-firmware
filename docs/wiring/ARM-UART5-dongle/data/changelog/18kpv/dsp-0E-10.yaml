@@ -15,15 +15,14 @@
 - at: 0x10
   cpu: dsp
   area: battery
-  what: Grid peak shaving and generator boost are retuned. The battery starts to help 100 W below the set import power (before 50 W) and after about 3 s;
-    with the external meter on, after 0.1 s. Charging starts only when the import is more than 300 W below the set power (before 50 W) and stops 200 W below
-    it. The inverter goes straight from AC charging to discharging.
-  before: It waited about 8 s, or 0.8 s with the meter on, ramped its limits, and went from AC charging to standby first.
-  who: 'Owners who use grid peak shaving (HR 179 bit 7) or generator boost (HR 179 bit 8): import peaks are cut sooner. The change from charging to discharging
-    also helps with AC-coupled PV.'
+  what: Grid peak shaving is retuned. The battery starts to help 100 W below the set import power (before 50 W) and after about 3 s; with the external meter
+    on, after 0.1 s. Charging starts only when the import is more than 300 W below the set power (before 100 W), and the battery then holds the import 200
+    W below it (before at it). Normal self-use reacts to a load after about 3 s instead of 8 s. The inverter goes straight from AC charging to discharging.
+  before: Peak shaving waited about 3 s too, or 0.8 s with the meter on. The limits were ramped, and AC charging went to standby first.
+  who: 'Owners who use grid peak shaving (HR 179 bit 7): import peaks are cut sooner with the external meter. Owners with self-use. The change from charging
+    to discharging also helps with AC-coupled PV.'
   registers:
   - HR 179 b7
-  - HR 179 b8
   - HR 206
   notes: announced
   proof: emulated
@@ -31,7 +30,8 @@
   evidence: '0x8b16e -> 0x8b1b3, 0x8b576 -> 0x8b5d8, 0x8a0ee -> 0x8a127, 0x8a561 -> 0x8a59c, 0x8e2e5 -> 0x8e373, 0x90723 -> 0x90801. Powers are in 0.1 W.
     Offsets 3000, 1000 and 2000 at 0x8b256, 0x8b274 and 0x8b69c The direction routine 0x8b576 / 0x8b5d8 run with a limit of 2000 W: 1960 W starts it in
     both, 1920 W only in the new one; 200 and 50 passes in the old, 200 and 5 in the new. Charging is asked for at 1720 W in the old, only at 1650 W in
-    the new. The ramps and the direct change were read.'
+    the new. The ramps and the direct change were read. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which
+    compiles to the same code.'
   open: The times rest on one pass for each mains cycle, which was not measured.
 - at: 0x10
   cpu: dsp
@@ -48,8 +48,8 @@
 - at: 0x10
   cpu: dsp
   area: protection
-  what: Fault E026 (a PV input or the half bus more than 50 V above the bus) now also needs a PV voltage of at least the start voltage (HR 22) less 25 V,
-    or a half bus of 100 V. It clears by itself when the condition is gone.
+  what: Fault E026 (a PV input or the battery-side DC bus more than 50 V above the main bus) now also needs a PV voltage of at least the start voltage (HR
+    22) less 25 V, or 100 V on the battery-side bus. It clears by itself when the condition is gone.
   before: A difference of 50 V raised it at any voltage, and this part of the program never cleared it.
   who: Owners who saw E026 at dawn, dusk or start-up.
   registers:
@@ -59,7 +59,8 @@
   proof: static
   confidence: high
   evidence: '0x8e9b6 -> 0x8ea4a. The half-bus part was run in both: 90 V raised E026 only in the old version, 110 V in both, and only the new one cleared
-    it. The PV part was read, not run'
+    it. The PV part was read, not run Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the
+    same code.'
 - at: 0x10
   cpu: dsp
   area: grid
@@ -105,8 +106,8 @@
 - at: 0x10
   cpu: dsp
   area: protection
-  what: Fault E027 (the two readings of the bus voltage are more than 50 V apart) is not checked while the inverter is not synchronised to the grid, nor
-    while it waits as a parallel slave.
+  what: Fault E027 (the grid voltages read by the two processors are more than 50 V apart) is not checked while the inverter is not synchronised to the
+    grid, nor while it waits as a parallel slave.
   before: It was always checked, unless a setting switched it off.
   who: Fewer E027 faults at start or as a waiting parallel slave.
   registers:
@@ -114,7 +115,8 @@
   notes: silent
   proof: emulated
   confidence: high
-  evidence: '0x988ae -> 0x98a5d, both run: without the synchronised flag, or as a waiting slave, only the old version raises E027'
+  evidence: '0x988ae -> 0x98a5d, both run: without the synchronised flag, or as a waiting slave, only the old version raises E027 Corrected in December
+    2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x10
   cpu: dsp
   area: modbus
@@ -128,17 +130,6 @@
   confidence: high
   evidence: '0x940b8 -> 0x941da, settings block parser run in both: 201 gave 201 % before and 1000 % now, 200 and below are unchanged. In the factory no-battery
     test the discharge percentage is also 75 instead of 85 (read)'
-- at: 0x10
-  cpu: dsp
-  area: grid
-  what: One bad mains cycle no longer ends the synchronisation. Good cycles count up to 100 (10 on a generator), each bad one takes one off, and it ends
-    only at zero.
-  before: The first cycle outside the limits ended it.
-  who: 'Users on a distorted grid or a generator with an uneven speed: fewer losses of synchronisation.'
-  notes: silent
-  proof: static
-  confidence: medium
-  evidence: phase lock 0x845b8 -> 0x86cdf, at 0x86d98
 - at: 0x10
   cpu: dsp
   area: off-grid
@@ -243,18 +234,20 @@
   notes: silent
   proof: static
   confidence: medium
-  evidence: 0x82888 -> 0x84f98 (mask 0x1F -> 0x3F), stop test 0xF80 -> 0x1F80 in 0x83840 -> 0x85f67; control-loop code at flash 0x8413e
-  open: That the sixth bit is PV input 3 follows from the order of the current sensors.
+  evidence: '0x82888 -> 0x84f98 (mask 0x1F -> 0x3F), stop test 0xF80 -> 0x1F80 in 0x83840 -> 0x85f67; control-loop code at flash 0x8413e Corrected in December
+    2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x10
   cpu: dsp
-  area: protection
-  what: The fast DC over-voltage trip acts about 9 V earlier on the full bus and on each half bus.
-  before: It acted at the set limit; for a half bus at 294.7 V.
-  who: Not visible in normal use.
+  area: off-grid
+  what: Off-grid with AC-coupled PV, the relay of the coupled PV now opens about 9 V before the DC bus, or one of its halves, reaches its limit. It then
+    stays open for at least 7.5 s.
+  before: It opened at the limit; for a half bus at 294.7 V.
+  who: 'Owners with AC-coupled PV off-grid: the coupled PV drops out a little earlier, before the over-voltage trip. The trip itself is unchanged.'
   notes: silent
   proof: static
   confidence: medium
-  evidence: '0x97be6 -> 0x97912/0x9796a: limits lowered by 102 counts of 0.0879 V (half bus 3356 -> 3254 counts)'
+  evidence: '0x97be6 -> 0x97912/0x9796a: limits lowered by 102 counts of 0.0879 V (half bus 3356 -> 3254 counts) Corrected in December 2026: both versions
+    read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: The scale is taken from a later version.
 - at: 0x10
   cpu: dsp

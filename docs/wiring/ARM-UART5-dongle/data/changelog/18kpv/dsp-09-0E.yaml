@@ -2,8 +2,8 @@
 - at: 0x0E
   cpu: dsp
   area: protection
-  what: While rapid shutdown (RSD, warning W006) is active, the output relay now opens.
-  before: The relay to the loads could stay closed during a rapid shutdown.
+  what: While rapid shutdown (RSD, warning W006) is active, the relay that feeds the loads from the grid now opens.
+  before: It could stay closed, so the loads stayed on the grid during a rapid shutdown.
   who: 'Installers and owners with a rapid-shutdown switch: the loads lose power when it is used.'
   registers:
   - IR 62
@@ -11,13 +11,14 @@
   proof: emulated
   confidence: high
   evidence: '9847a -> 9871c run with an order to close: relay output on -> off when W006 is set. 90daa -> 90f12 run: GPIO 79 off -> on. W006 comes from
-    the ARM (951d5)'
+    the ARM (951d5) Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: One more output (GPIO 79) is held on at the same time; what it drives is not known.
 - at: 0x0E
   cpu: dsp
   area: battery
-  what: While charging from AC, the charge power is now cut back when the power drawn from the grid exceeds the allowed AC input. The allowance is 90 A
-    times the voltage, and at most the grid or generator input limit. With AC couple on, the import limit now also applies when the ARM asks for AC charge.
+  what: While charging from AC, the charge power is now cut back when the power drawn from the grid exceeds the allowed AC input. The allowance is 200 A
+    (12 kW class) or 90 A (smaller ratings) times the voltage, and at most the grid or generator input limit. With AC couple on, the import limit now also
+    applies when the ARM asks for AC charge.
   before: Without peak shaving or AC couple, the draw from the grid didn't reduce the charge power.
   who: Owners who charge from the grid while the house takes much power.
   registers:
@@ -26,8 +27,8 @@
   notes: announced
   proof: emulated
   confidence: medium
-  evidence: '8a09a -> 8a0ee run with 6 kW charge, 10 kW import and 8.64 kW allowed: limit 12 kW -> 4.64 kW'
-  open: 90 A is the value for the ratings that were read here.
+  evidence: '8a09a -> 8a0ee run with 6 kW charge, 10 kW import and 8.64 kW allowed: limit 12 kW -> 4.64 kW Corrected in December 2026: both versions read
+    again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x0E
   cpu: dsp
   area: generator
@@ -58,16 +59,16 @@
   open: The seconds assume one step for each mains cycle.
 - at: 0x0E
   cpu: dsp
-  area: off-grid
-  what: The inverter now switches on only while the momentary AC voltage is close to zero, so it starts near a zero crossing. Charging from AC waits in
-    the same way; with micro-grid on, it goes by a second AC reading.
+  area: grid
+  what: The inverter now begins to feed in only while the momentary AC voltage is close to zero (within about 22 V), so it starts near a zero crossing.
+    Charging from AC waits in the same way; with a generator as the source it goes by the voltage of the generator input.
   before: Both stages were switched on at once, at any point of the sine wave.
   who: Everyone, when inverting or charging from AC starts. The likely purpose is a softer start.
   notes: silent
   proof: static
   confidence: medium
-  evidence: 85efb -> 83840 (runs from RAM); limit 400 raw on 10840 and 10843. Read, not run
-  open: The limit in volts, and which terminals the two readings belong to.
+  evidence: '85efb -> 83840 (runs from RAM); limit 400 raw on 10840 and 10843. Read, not run Corrected in December 2026: both versions read again in source
+    rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x0E
   cpu: dsp
   area: parallel
@@ -136,7 +137,8 @@
 - at: 0x0E
   cpu: dsp
   area: protection
-  what: Bit 11 of HR 110 can switch off fault E027 (the bus voltages of the two processors differ by more than 50.0 V). Setting it also clears the fault.
+  what: Bit 11 of HR 110 can switch off fault E027 (the grid voltages read by the two processors differ by more than 50.0 V). Setting it also clears the
+    fault.
   before: The check always ran.
   who: Service only.
   registers:
@@ -144,7 +146,8 @@
   notes: silent
   proof: emulated
   confidence: medium
-  evidence: 98605 -> 988ae run 200 times with 60.0 V difference, with and without the bit
+  evidence: '98605 -> 988ae run 200 times with 60.0 V difference, with and without the bit Corrected in December 2026: both versions read again in source
+    rebuilt for the Para375 images, which compiles to the same code.'
   open: Whether the App lets this bit through.
 - at: 0x0E
   cpu: dsp

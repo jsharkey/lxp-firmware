@@ -32,19 +32,21 @@
 - at: 0x20
   cpu: dsp
   area: generator
-  what: With a GridBOSS, a generator or AC-coupled PV can now stay on the port of the inverter itself, when HR 226 bit 11 is on. The inverter
-    then works its own port relays, uses its own measured port power and synchronises to that port.
+  what: With a GridBOSS, AC-coupled PV can now stay on the port of the inverter itself, when HR 226 bit 11 is on. The inverter then works its own port relays,
+    uses its own measured port power and synchronises to that port. The mode for a nearly empty battery (HR 226 bit 8) then works with a GridBOSS too. A
+    generator still belongs on the GridBOSS.
   before: With a GridBOSS the inverter always left the generator and AC-couple port to the GridBOSS.
-  who: Systems with a GridBOSS where HR 226 bit 11 is set. App and DSP must both be 0x20 or later; the App keeps the bit only if bit 10 is on
-    too. With the bit off the old way stays.
+  who: Systems with a GridBOSS where HR 226 bit 11 is set. App and DSP must both be 0x20 or later; the App keeps the bit only if bit 10 is on too. With
+    the bit off the old way stays.
   registers:
   - HR 226 b10
   - HR 226 b11
   notes: announced
   proof: static
   confidence: medium
-  evidence: '1F: 8468e, 84b26, 84ce2, 850a6, 8805d, 8d83b, 8db71, 8e0d5, 9421f, 91360, 9315e, 981df, 9d358, 9d4b9 -> 20: 846e6, 84b88, 84e02,
-    851f9, 8805d, 8d8d0, 8dc14, 8e26a, 91b69, 94098, 95e76, 99291, 9db51, 9ddde, co-processor code 865c8-86b20. Read in both versions, not run.'
+  evidence: '1F: 8468e, 84b26, 84ce2, 850a6, 8805d, 8d83b, 8db71, 8e0d5, 9421f, 91360, 9315e, 981df, 9d358, 9d4b9 -> 20: 846e6, 84b88, 84e02, 851f9, 8805d,
+    8d8d0, 8dc14, 8e26a, 91b69, 94098, 95e76, 99291, 9db51, 9ddde, co-processor code 865c8-86b20. Read in both versions, not run. Corrected in December
+    2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: Read, not run. How the wiring must look was not seen.
 - at: 0x20
   cpu: dsp
@@ -81,10 +83,9 @@
 - at: 0x20
   cpu: dsp
   area: modbus
-  what: 'IR 148 now tells why the grid relay is open (low byte: 1 to 6) and why the grid is refused (high byte: 1 to 12). IR 146 counts how often
-    the sensed relay state changed. The DSP reports version 0x20 and build number 5 (low byte of IR 147).'
-  before: IR 146 and IR 148 carried an internal control word and numbers of start steps that were stuck. The version was 0x1F with build number
-    4.
+  what: 'IR 148 now tells why the grid relay last opened (low byte: 1 to 6) and why the grid is refused (high byte: 1 to 12). IR 146 counts how often the
+    order to the grid relay changed. The DSP reports version 0x20 and build number 5 (low byte of IR 147).'
+  before: IR 146 and IR 148 carried an internal control word and numbers of start steps that were stuck. The version was 0x1F with build number 4.
   who: Anyone who looks for the cause of "no grid connection". App 0x20 or later is needed to read IR 148.
   registers:
   - IR 148
@@ -93,8 +94,10 @@
   notes: silent
   proof: static
   confidence: high
-  evidence: '1F: 98df5, 93bb2, 9d358 -> 20: 99f46, 914c6, 9db51. Read in both versions, not run.'
-  open: 'Reasons 1 to 4 of the relay byte are: operating state, grid refused, GridBOSS, parallel fault. 5 and 6 were not named.'
+  evidence: '1F: 98df5, 93bb2, 9d358 -> 20: 99f46, 914c6, 9db51. Read in both versions, not run. Corrected in December 2026: both versions read again in
+    source rebuilt for the Para375 images, which compiles to the same code.'
+  open: 'Reasons of the relay byte: 1 operating state, 2 grid refused, 3 just started or fast grid loss, 4 rapid shutdown in this or another unit, 5 the
+    generator input is used, 6 other. It stays after the relay has closed; with a GridBOSS it is not updated.'
 - at: 0x20
   cpu: dsp
   area: battery
@@ -191,16 +194,17 @@
 - at: 0x20
   cpu: dsp
   area: generator
-  what: On power boards up to revision 1 the App can now order the relay of the generator port in the low-battery load mode (HR 233 bits 4-7 =
-    2).
-  before: The DSP always worked the flag out itself.
-  who: Units with an older power board in that mode, with HR 226 bit 11 off.
+  what: The DSP now works out the relay flag of the generator port itself. Only on power boards up to revision 1 in the low-battery load mode (HR 233 bits
+    4-7 = 2), with HR 226 bit 11 off, does it still come from the App.
+  before: It always came from the App.
+  who: Owners who use the low-battery load mode.
   registers:
   - HR 233 b4-7
   notes: silent
   proof: static
-  confidence: low
-  evidence: '1F: 981df, 8db71 -> 20: 99291, 8dc14. Read in both versions, not run.'
+  confidence: high
+  evidence: '1F: 981df, 8db71 -> 20: 99291, 8dc14. Read in both versions, not run. Corrected in December 2026: both versions read again in source rebuilt
+    for the Para375 images, which compiles to the same code.'
   open: Read, not run; the relay itself was not traced.
 - at: 0x20
   cpu: dsp
@@ -218,14 +222,15 @@
 - at: 0x20
   cpu: dsp
   area: grid
-  what: The start on the grid has more checks. The step that connects the unit now also waits for one more hardware input, and that relay output
-    is released only after the DC relay sequence has finished.
+  what: The start on the grid has more checks. The step that connects the unit now also waits until the DSP has switched on one more output of its own (GPIO79),
+    and in the PV modes this output comes on only after the relay test has finished.
   before: The step ended as soon as the DC relays were done, and the output did not wait for them.
   who: All units when they connect to the grid or a generator. It should not be noticeable in normal use.
   notes: silent
   proof: static
   confidence: low
-  evidence: '1F: 8f4e6, 961cd -> 20: 8f695, 93b9b (GPIO79). Read in both versions, not run.'
+  evidence: '1F: 8f4e6, 961cd -> 20: 8f695, 93b9b (GPIO79). Read in both versions, not run. Corrected in December 2026: both versions read again in source
+    rebuilt for the Para375 images, which compiles to the same code.'
   open: What GPIO79 switches was not traced.
 - at: 0x20
   cpu: dsp

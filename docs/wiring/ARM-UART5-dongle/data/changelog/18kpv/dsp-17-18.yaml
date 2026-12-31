@@ -45,10 +45,11 @@
 - at: 0x18
   cpu: dsp
   area: protection
-  what: With a generator as the AC source, or with the micro-grid setting on (HR 110 bit 2), the inverter no longer watches for residual current (HR 21
-    bit 13) and for neutral voltage (E023, HR 21 bit 5).
-  before: Both were watched in these cases too.
-  who: 'Owners with a generator or a micro-grid: fewer false faults, but these two protections are missing there. The installation needs its own.'
+  what: With a generator as the AC source, or with the micro-grid setting on (HR 110 bit 2), the inverter does not watch for residual current (HR 21 bit
+    13) and for neutral voltage (E023, HR 21 bit 5), also when it now feeds in beside the generator (generator boost).
+  before: E023 was watched with the micro-grid setting; behind a generator it was already off once the grid had failed. Residual current is watched only
+    while the inverter feeds in, which it hardly ever did there.
+  who: 'Owners with a generator or a micro-grid: these two protections are missing there. The installation needs its own.'
   registers:
   - HR 21 b5
   - HR 21 b13
@@ -58,7 +59,8 @@
   proof: emulated
   confidence: high
   evidence: '17: 8be14, 8c5c3 -> 18: 8bf6c, 8c784; new test of bit 5 of 10be7. Read in both versions. E023 run with 40 V on the neutral: 0x17 trips after
-    100 passes in all cases, 0x18 only without a generator or micro-grid. The residual current part was read.'
+    100 passes in all cases, 0x18 only without a generator or micro-grid. The residual current part was read. Corrected in December 2026: both versions
+    read again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x18
   cpu: dsp
   area: generator
@@ -91,8 +93,8 @@
   cpu: dsp
   area: grid
   what: 'With a generator as the AC source, or with the micro-grid setting on (HR 110 bit 2), the functions meant for the public grid are off: reactive
-    power, power by frequency and voltage, less AC charging at low voltage, and the search for islanding. Export is held at 0.'
-  before: These functions worked there too, and the export limit of HR 103 was used.
+    power, power by frequency and voltage, and the search for islanding. Export is held at 0.'
+  before: These functions worked there too, and the export limit of HR 103 was used. Only the lower AC charging at low voltage was already off there.
   who: Owners with a generator, or who use the unit on a micro-grid, for example on another off-grid source.
   registers:
   - HR 110 b2
@@ -102,7 +104,8 @@
   proof: static
   confidence: high
   evidence: '8cd46 -> 8cf0f sets the flag (run: set after two passes with a generator and with HR 110 b2); tested in 82f52, 88ecb, 8905d, 89e8e, 8a36c,
-    8a798, 8b472, 8b654, 95c6e -> 82f4c, 88ec7, 8907e, 89ed1, 8a3b3, 8a7e3, 8b55b, 8b741, 96403. Read in both versions.'
+    8a798, 8b472, 8b654, 95c6e -> 82f4c, 88ec7, 8907e, 89ed1, 8a3b3, 8a7e3, 8b55b, 8b741, 96403. Read in both versions. Corrected in December 2026: both
+    versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x18
   cpu: dsp
   area: grid
@@ -161,28 +164,29 @@
 - at: 0x18
   cpu: dsp
   area: generator
-  what: The power at the generator and AC-couple port can now count as negative inside the control, and with a generator as source the power that the inverter
-    feeds itself is taken off. The shown value stays at 0 or more.
+  what: The power of a generator can now count as negative inside the control, and the power that the inverter feeds itself is taken off. The shown value
+    stays at 0 or more. The power of AC-coupled PV is still cut at 0.
   before: Negative values were cut to 0 before use, and the inverter power was not subtracted.
-  who: 'Owners with a generator or AC-coupled PV: better balance, and other port readings while the unit supports the generator.'
+  who: 'Owners with a generator: better balance, and other port readings while the unit supports the generator.'
   notes: silent
   proof: static
-  confidence: medium
-  evidence: 8805d (same address), 966aa, 8bc42 -> 8805d, 96e88, 8bd3e. Read in both versions.
+  confidence: high
+  evidence: '8805d (same address), 966aa, 8bc42 -> 8805d, 96e88, 8bd3e. Read in both versions. Corrected in December 2026: both versions read again in source
+    rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x18
   cpu: dsp
   area: off-grid
-  what: The DSP reports the seconds until the off-grid output comes back after an overload, or how near it is to such a stop. App 0x18 shows the value in
-    IR 175.
+  what: The DSP reports the seconds until the off-grid output may come back after an overload stop. While the output runs, the value is 0. App 0x18 shows
+    it in IR 175.
   before: IR 175 was 0.
   who: Users of Modbus or the app; it needs App 0x18 too.
   registers:
   - IR 175
   notes: announced
   proof: static
-  confidence: medium
+  confidence: high
   evidence: '18: 8fbfa with the new helper 9abf3 (largest value), sent by 96e88. 17: 966aa has no such field. The DSP version byte is now 0x18. Read in
-    both versions.'
+    both versions. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x18
   cpu: dsp
   area: generator
@@ -213,13 +217,15 @@
 - at: 0x18
   cpu: dsp
   area: grid
-  what: 'Very small power limits are kept better: below 50 W the fine correction can no longer add power, and the soft start begins at 0.'
-  before: The correction could still raise the power when the limit was near 0.
-  who: Users with zero export or a very low charge limit. DSP 0x19 takes most of it back.
+  what: Below 50 W the fine correction of a power limit can no longer add power. The slow rise of power begins only once the inverter has connected; with
+    the soft start on (HR 21 bit 6) it begins at 200 W.
+  before: The correction could still raise the power when the limit was near 0, and the rise already ran during the start steps.
+  who: Users with zero export or a very low charge limit; the rise concerns everyone who feeds in. DSP 0x19 takes most of the first part back.
   notes: silent
   proof: static
   confidence: medium
-  evidence: '17: 8b044, 8b508, 8b950 -> 18: 8b0ec, 8b5f5, 8ba3a. Read in both versions.'
+  evidence: '17: 8b044, 8b508, 8b950 -> 18: 8b0ec, 8b5f5, 8ba3a. Read in both versions. Corrected in December 2026: both versions read again in source rebuilt
+    for the Para375 images, which compiles to the same code.'
 - at: 0x18
   cpu: dsp
   area: other
@@ -237,10 +243,11 @@
   cpu: dsp
   area: parallel
   what: Parallel units exchange more data, among it the generator power and counters of grid changes.
-  before: These fields were 0 or missing, and AC power was always reported as grid power.
+  before: These fields were 0 or missing.
   who: Owners of parallel systems. All units should have the same DSP version.
   notes: silent
   proof: static
   confidence: medium
-  evidence: 92ba9, 92c4b, 92c88, 92f55, 93766, 937cd, 93d4c -> 932d2, 9337a, 933ba, 9369f, 93ea6, 93f15, 94497. Read in both versions.
+  evidence: '92ba9, 92c4b, 92c88, 92f55, 93766, 937cd, 93d4c -> 932d2, 9337a, 933ba, 9369f, 93ea6, 93f15, 94497. Read in both versions. Corrected in December
+    2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: The effect with mixed versions was not examined.

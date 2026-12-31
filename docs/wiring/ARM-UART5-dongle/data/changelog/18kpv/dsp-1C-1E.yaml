@@ -51,12 +51,12 @@
 - at: 0x1E
   cpu: dsp
   area: protection
-  what: New limit for the main breaker of the house, on US split-phase units only (HR 252, 240 A by default). When a phase at the house connection carries
-    more than 80 % of it for 20 s, the inverter lowers its power, from full to zero within 10 s. The power comes back after 30 s about 2 A below. So the
-    default acts above 192 A.
+  what: New limit for the main breaker or busbar of the house, on US split-phase units only (HR 252, 240 A by default). When the loads of the house on one
+    phase take more than 80 % of it for 20 s, from the grid and the inverter together, the inverter lowers its output, from full to zero within 10 s. The
+    power comes back after 30 s about 2 A below. So the default acts above 192 A. Below 100 W of output the relay for AC-coupled PV opens too.
   before: No such limit.
-  who: US owners who export or charge with high power. Set HR 252 to the real breaker. With an App older than 0x1E the DSP takes 50 A and cuts the power
-    above 40 A. App 0x23 and later set 5000 A, which switches the limit off.
+  who: US owners with large house loads while the inverter feeds in. Exporting or charging alone does not trigger it. Set HR 252 to the real rating. With
+    an App older than 0x1E the DSP takes 50 A and cuts the power above 40 A. App 0x23 and later set 5000 A, which switches the limit off.
   registers:
   - HR 252
   - IR 144
@@ -65,7 +65,7 @@
   confidence: high
   evidence: 'New function 0x8db56 (0x1E), run with HR 252 at 100 A: 80 A nothing, 81 A acts after 1200 passes at 60 Hz or 1000 at 50 Hz, one pass per mains
     cycle; full power to zero in 600 passes; 79 A does not end it, 78 A does after 1800. Other models: nothing. Phase currents 0x93840 and connect sequence
-    0x8962b were read.'
+    0x8962b were read. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: With a GridBOSS the limit is left to it (read only).
 - at: 0x1E
   cpu: dsp
@@ -74,8 +74,8 @@
     lets the inverter run off-grid although the battery is too low to discharge, so that AC-coupled PV or a generator can charge it. It works only above
     40.0 V, and not with a GridBOSS.
   before: 'No such mode: these settings did nothing in the DSP.'
-  who: Off-grid owners with AC-coupled PV. Needs App 0x1E, HR 226 bit 8 on, and on newer boards the contact in mode 2 (HR 233 bits 4-7) with a relay for
-    the loads.
+  who: Off-grid owners with AC-coupled PV. Needs App 0x1E, HR 226 bit 8 on, and on older boards (power board up to revision 1) the contact in mode 2 (HR
+    233 bits 4-7) with a relay for the loads. Newer boards have an output of their own for it.
   registers:
   - HR 226 b8
   - HR 233 b4-7
@@ -84,7 +84,8 @@
   proof: emulated
   confidence: medium
   evidence: 'New function 8da9d with the discharge permission 939aa (902e9 in 0x1C), run in 0x1E: with the bit on and the request of the App, discharge
-    is allowed at 40.1 and 45.0 V, not at 40.0 V, not with a GridBOSS and not with the bit off. The contact is GPIO 78.'
+    is allowed at 40.1 and 45.0 V, not at 40.0 V, not with a GridBOSS and not with the bit off. The contact is GPIO 78. Corrected in December 2026: both
+    versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: The contact and the loads were not run together with an App. In the same place the test "cannot discharge" now looks at the battery type (HR 0 bits
     8-9) instead of the shared battery setting.
 - at: 0x1E
@@ -109,18 +110,18 @@
 - at: 0x1E
   cpu: dsp
   area: protection
-  what: 'With a GridBOSS the inverter widens its own grid limits by 10.0 V and 0.10 Hz on both sides, so the GridBOSS acts first. On US units with 208 V
-    service the fixed inner voltages for riding through a grid sag now fit that voltage: 104.0, 183.0 and 228.8 V.'
-  before: The limits were used as set, and the inner voltages were 120, 211.2 and 264 V on every service.
-  who: Owners of a GridBOSS, and US owners on a 208 V service during short grid sags.
+  what: With a GridBOSS the inverter widens its own grid limits by 10.0 V and 0.10 Hz on both sides, so the GridBOSS acts first.
+  before: The limits were used as set.
+  who: Owners of a GridBOSS.
   registers:
   - HR 226 b10
   notes: partly
   proof: emulated
   confidence: medium
   evidence: 'Voltage trips 0x88af9 -> 0x88c34, run on 0x1E: with limits of 264.0 and 211.0 V it trips at 265.0 V without a GridBOSS, and with one not at
-    273.0 V but at 274.5 V; low side not at 202.0 V but at 200.5 V. Frequency 0x8916a -> 0x89348 and the 208 V limits were read.'
-  open: The frequency limits and the 208 V values were read only.
+    273.0 V but at 274.5 V; low side not at 202.0 V but at 200.5 V. Frequency 0x8916a -> 0x89348 and the 208 V limits were read. Corrected in December 2026:
+    both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
+  open: The frequency limits were read only.
 - at: 0x1E
   cpu: dsp
   area: grid
@@ -243,15 +244,15 @@
 - at: 0x1E
   cpu: dsp
   area: grid
-  what: The inverter can go straight between exporting and charging from AC while its power stage keeps running.
-  before: A change of direction was a stop and a new start.
+  what: While PV runs on the grid, the battery can go straight from charging to discharging and back while the power stage keeps running.
+  before: This change went through start steps again. Only the change between AC charging and battery discharge was direct.
   who: Owners with zero export, AC coupling or peak shaving when power swings around zero.
   notes: silent
   proof: static
   confidence: medium
-  evidence: Two more values of the mode word 0x11209, set in 0x8c9b6 and read in 0x93b63, 0x940ba and 0x94cde; the start and stop sequence 0x8391e keeps
-    running on the two new hand-over bits of 0x11549. Read only.
-  open: When exactly each of the two new modes is chosen.
+  evidence: 'Two more values of the mode word 0x11209, set in 0x8c9b6 and read in 0x93b63, 0x940ba and 0x94cde; the start and stop sequence 0x8391e keeps
+    running on the two new hand-over bits of 0x11549. Read only. Corrected in December 2026: both versions read again in source rebuilt for the Para375
+    images, which compiles to the same code.'
 - at: 0x1E
   cpu: dsp
   area: parallel
@@ -340,8 +341,9 @@
   notes: silent
   proof: static
   confidence: medium
-  evidence: Phase lock 0x84637 (0x1C) and 0x846aa (0x1E), helper 0x8489d; phase source bits of 0x11688.
-  open: The raw limits (+0.279 and -0.099, before +0.27 and -0.09) are probably Hz.
+  evidence: 'Phase lock 0x84637 (0x1C) and 0x846aa (0x1E), helper 0x8489d; phase source bits of 0x11688. Corrected in December 2026: both versions read
+    again in source rebuilt for the Para375 images, which compiles to the same code.'
+  open: The range is now about 15.5 Hz up and 5.5 Hz down from 50 Hz, before 15 and 5 Hz (calculated from the phase step).
 - at: 0x1E
   cpu: dsp
   area: other
@@ -365,3 +367,56 @@
   proof: static
   confidence: high
   evidence: Telemetry builder 0x97164 (0x1C) and 0x98c74 (0x1E).
+- at: 0x1E
+  cpu: dsp
+  area: grid
+  what: 'Zero export and self-consumption correct less often with an external grid meter: every 200 mains cycles, about 3.3 s at 60 Hz. With current clamps
+    they correct more often, every 20 cycles (0.35 s).'
+  before: Every 50 cycles (0.85 s) with both.
+  who: 'Owners with an external meter: slower control. DSP 0x22 brings it to 90 cycles (1.5 s).'
+  registers:
+  - HR 1 b0
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code.
+- at: 0x1E
+  cpu: dsp
+  area: grid
+  what: After a very short voltage spike on the grid the inverter only pauses, for about 10 mains cycles.
+  before: With seamless switching on (HR 21 bit 8), and in every parallel group, it treated the grid as lost.
+  who: Owners on a grid with voltage spikes.
+  registers:
+  - HR 21 b8
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code.
+  open: What an owner sees was not tried.
+- at: 0x1E
+  cpu: dsp
+  area: grid
+  what: The micro-grid setting (HR 110 bit 2) now also works with AC couple on (HR 179 bit 11), and counts only while the AC input is good.
+  before: AC couple switched it off.
+  who: Owners who use both settings.
+  registers:
+  - HR 110 b2
+  - HR 179 b11
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code.
+- at: 0x1E
+  cpu: dsp
+  area: protection
+  what: On US units the inverter no longer closes its relay between neutral and earth, whatever the neutral bond setting (HR 226 bit 0) says.
+  before: With the setting on, a US unit on a newer board that is single or master closed it as well.
+  who: 'US owners who relied on this bond off-grid: the neutral must be bonded to earth somewhere else. Ask your installer.'
+  registers:
+  - HR 226 b0
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code: the condition now also asks
+    that the unit is not a US one.'
+  open: That the bit in the DSP is HR 226 bit 0 follows from the settings message; it was not tried on a unit.

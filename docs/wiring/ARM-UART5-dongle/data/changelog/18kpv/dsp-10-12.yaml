@@ -22,7 +22,7 @@
     the AC output, in total and for each leg against half the rating.'
   before: 125 % for 50 s and 110 % for 4 minutes, measured by the battery discharge power. 200 % for 0.4 s and 150 % for 0.8 s stay.
   who: All off-grid users. One overloaded leg alone now also stops the output (warning W028).
-  registers: &id001
+  registers:
   - IR 62-63 b28
   notes: partly
   proof: emulated
@@ -39,7 +39,8 @@
   before: 0.4 s below 80 %, 4 minutes below 87.5 % and 8 minutes below 95 %.
   who: 'Off-grid users: motors can start without a stop of the output, but the loads see a low voltage for longer. DSP 0x16 adds a fast stop for a collapsed
     output.'
-  registers: *id001
+  registers:
+  - IR 62-63 b28
   notes: announced
   proof: emulated
   confidence: high
@@ -66,15 +67,15 @@
   cpu: dsp
   area: off-grid
   what: When off-grid operation ends because of a stop command, an update, an empty battery, or most faults, the inverter first checks whether the grid
-    is usable, and if so hands the load over to the grid.
+    is usable, and if so hands the load over to the grid. The fault bits 4-11, 15-18, 22, 24 and 25 are left out.
   before: It stopped straight away; the hand-over existed only for the normal return to the grid.
   who: 'Single units with backup loads: the load stays powered when the battery runs empty with the grid present.'
   notes: silent
   proof: static
   confidence: medium
   evidence: 'states 40, C0, 88, 80, 60: 0x90a60 -> 0x8e2f9, 0x90b68 -> 0x8e4b1, 0x90c89 -> 0x8e682, 0x90de2 -> 0x8e888, 0x90ed0 -> 0x8ea22. The hand-over
-    flag keeps the output relay closed (0x86047 -> 0x8604c)'
-  open: Which faults are left out was not named one by one.
+    flag keeps the output relay closed (0x86047 -> 0x8604c) Corrected in December 2026: both versions read again in source rebuilt for the Para375 images,
+    which compiles to the same code.'
 - at: 0x12
   cpu: dsp
   area: grid
@@ -123,7 +124,8 @@
   what: After an overload stop off-grid the counters run down slowly, and the output comes back only when all of them are at zero.
   before: All counters were cleared at once, so the full overload was allowed again right after the restart.
   who: 'Off-grid users with a lasting overload: longer pauses between restarts.'
-  registers: *id001
+  registers:
+  - IR 62-63 b28
   notes: silent
   proof: emulated
   confidence: high
@@ -167,16 +169,16 @@
 - at: 0x12
   cpu: dsp
   area: battery
-  what: With peak shaving, generator boost or AC coupling, a low discharge limit no longer keeps charging from starting, nor the other way round.
+  what: With peak shaving or AC coupling, a low discharge limit no longer keeps charging from starting, nor the other way round.
   before: Charging was held back while the last limit was above 100 W, even when that limit was not in use.
-  who: Users of grid peak shaving, generator boost or AC coupling.
+  who: Users of grid peak shaving or AC coupling.
   registers:
   - HR 179 b7
-  - HR 179 b8
   notes: silent
   proof: static
   confidence: medium
-  evidence: 0x8b1b3 -> 0x8b21a
+  evidence: '0x8b1b3 -> 0x8b21a Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same
+    code.'
 - at: 0x12
   cpu: dsp
   area: battery
