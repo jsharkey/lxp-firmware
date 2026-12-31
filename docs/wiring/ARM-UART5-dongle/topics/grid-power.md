@@ -841,6 +841,8 @@ The Modbus PDF names nothing in this block, so it appears once, on the first row
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **HR 176 on the 6000XP (factory):** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_grid_power_limit_survives_a_restart`: lost on App `12`, kept on `10`, `14` and `15`.
+
 ### IR 26-27 — Ptogrid / Ptouser
 
 - **Load-power derivation (factory oracle):** `test_load_power_derivation` in [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) seeds the signed safety-CPU bank words and checks IR 27 (positive grid word) and IR 26 (0 for a negative one) on-grid and off-grid.

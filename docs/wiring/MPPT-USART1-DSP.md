@@ -63,6 +63,26 @@ DSP link (G0 FLASH unlock keys `0x45670123` / `0xCDEF89AB`). The ARM acts as a
 On the **6000XP** the PV controller's frames start `4D 01` and go to the App's USART1, not to the DSP. The frame builder and the App's parser match field by field (read in the code)
 ([docs/76](../76-raising-confidence.md)).
 
+The App polls ten times a second at 9600 baud with `42 01 00 2C` … and three blocks in turn.  The answer is as long, 50 bytes: `4D 01 00 2C`, 44 bytes, CRC-16 high byte first.  Numbers
+are big-endian.  ✅ emulated, App `12`: each byte was changed in turn and the input registers compared.
+
+| offset | field | follows in |
+|---|---|---|
+| 5-8 | fault bits, 32 | IR 60/61, OR-ed in |
+| 9-12 | warning bits, 32 | IR 62/63, OR-ed in |
+| 20 | block number, 0 to 3 | |
+
+| block | offset in the frame | field | follows in |
+|---|---|---|---|
+| 0 | 21-24 | model code, `CCAA` | wrong = warning W008 |
+| 0 | 25 | version | HR 9 low byte |
+| 0 | 29-30, 31-32 | two temperatures, 0.1 °C | IR 64, IR 67 |
+| 1 | 21-22 | its bus voltage, 0.1 V | IR 3 |
+| 1 | 23-24, 25-26 | string voltages, 0.1 V | IR 1, IR 2 |
+| 2, 3 | | calibration values and others; no input register followed | |
+
+A fault bit sent from the first answer on shows in IR 60 only 5.5 s after the App's start; later, within 0.5 s.  Without answers the App raises E017 after about 5 s ([docs/95](../95-6000xp-linked-emulator.md)).
+
 ## Open
 
 - **The `0x42` MPPT→DSP leg is not positively evidenced in the DSP images on

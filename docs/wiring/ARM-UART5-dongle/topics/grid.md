@@ -825,6 +825,8 @@ The Modbus PDF is silent on every register here, so no row cites it.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **Grid limits of the 6000XP (factory):** [`test_6000xp_link_factory_only.py`](../../../../tests/test_6000xp_link_factory_only.py) (`make test-6000xp-link`) `test_grid_limits`: 95-278 V and 64.8 Hz stay, 85 V, 286 V and 65.4 Hz leave.
+
 ### IR 12-14 — VacR / VacS / VacT (grid voltage)
 
 - **IR 12 / 13 / 14 (VacR/S/T):** safety-CPU telemetry — [`arm_sim_contract.py`](../../../../tests/arm_sim_contract.py) `SAFETY_TELEMETRY` (`grid_r`/`grid_s`/`grid_t`), asserted by `test_safety_cpu_telemetry_reaches_modbus`. Engine read path (regs 12-15 in one read) in [`test_modbus.c`](../../../../tests/test_modbus.c).

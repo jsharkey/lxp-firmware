@@ -1085,6 +1085,8 @@ in `tools/arm_sim.py`; every run now yields `1B`, and the static code agrees.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **HR 9 and 10 on the 6000XP (factory):** [`test_6000xp_link_factory_only.py`](../../../../tests/test_6000xp_link_factory_only.py) (`make test-6000xp-link`): `test_dsp_version_reaches_modbus_only_over_the_link`, and HR 9's low byte in `test_pv_controller_reports_reach_modbus`.
+
 ### HR 0-1 — model code (battery type, power rating, AFCI poll) — not in the Modbus PDF
 
 - **HR 0 / HR 1 write validation (factory oracle):** [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) `test_hr0_hr1_write_validation` pins the HR 0 bit-field windows, the power-rating code → HR 101/102 currents, bits 0-4 = 8 → grid default set A (HR 27/28), and HR 1 accepting any value.

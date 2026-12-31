@@ -1032,6 +1032,8 @@ countdown, and the Modbus PDF has no IR 175 row. On the 12000XP IR 175 reads 0.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **HR 226 bit 4, neutral bond, 6000XP (factory):** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_neutral_bond_closes_off_grid`: the relay closes off grid on DSP `0C`, `0E` and `15`, never on `0D`.
+
 ### IR 20-25 — EPS (off-grid) output
 
 - **Load-power derivation (factory oracle):** `test_load_power_derivation` in [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) seeds the signed safety-CPU bank words and checks IR 24 (Peps = 0 on-grid; follows the EPS-port word off-grid) on-grid and off-grid.

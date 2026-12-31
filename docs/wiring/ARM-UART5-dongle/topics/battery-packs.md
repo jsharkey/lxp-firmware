@@ -527,6 +527,7 @@ writes one character at a time, so a string search never finds it. **Not observe
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **IR 5002 and 5032 on the 6000XP (factory):** [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py) (`make test-regressions`) `test_battery_pack_permits_reach_modbus`: live batteries; App `0B` and `0C` lose the permits.
 - **IR 5000-5007, 5030-5037:** [`test_arm_sim_factory_only.py`](../../../../tests/test_arm_sim_factory_only.py) `test_per_pack_telemetry_reaches_modbus` (**factory image only**: our firmware doesn't serve this bank).
 - **IR 5000-5017, 5019-5026:** [`test_bms_link_factory_only.py`](../../../../tests/test_bms_link_factory_only.py) `test_pack_registers_after_a_poll`: a battery's own firmware answers the poll (**factory images only**).
 - **IR 5002, 5009-5010, 5019-5026 and 5032, 5039-5040, 5049-5056:** [`test_bms_packs_factory_only.py`](../../../../tests/test_bms_packs_factory_only.py) `test_packs_reach_modbus`: two or more batteries' own firmware (**factory images only**).

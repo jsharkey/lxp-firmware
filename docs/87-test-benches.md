@@ -1,7 +1,7 @@
 # Choosing what a simulated test runs on
 
-Four named benches work ([`tools/bench.py`](../tools/bench.py)).  Everything under "Proposed" is a plan, open to change.  The harness itself is
-described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18kpv-linked-emulator.md) (18kPV), [docs/86](86-live-battery-firmware.md) (batteries) and
+Six named benches work ([`tools/bench.py`](../tools/bench.py)).  Everything under "Proposed" is a plan, open to change.  The harness itself is
+described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18kpv-linked-emulator.md) (18kPV), [docs/95](95-6000xp-linked-emulator.md) (6000XP), [docs/86](86-live-battery-firmware.md) (batteries) and
 [docs/52 §10](52-parallel-operation.md) (parallel).
 
 ## Works now
@@ -12,6 +12,8 @@ described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18
 | `lead-acid` | 1 | lead-acid, no BMS |
 | `parallel` | 2, master and slave | one bank of 2 EG4 batteries, wired to the first inverter |
 | `18kpv` | 1 18kPV, App `1B` and DSP `1C` | 2 EG4 batteries with their own firmware |
+| `6000xp` | 1 6000XP, App `12` and DSP `12` | 2 EG4 batteries with their own firmware |
+| `6000xp-lead-acid` | the same | lead-acid, no BMS |
 
 ```
 make test-benches                           # all of them
@@ -22,7 +24,7 @@ make test-benches BENCH=parallel BATTERIES=1 PROTOCOL=lux
 make test-bms-packs BATTERIES=3             # a suite about one bench, with one change
 ```
 
-The fields are `MODEL` (`12000xp`, `18kpv`), `INVERTERS` (1-4; the 18kPV only 1), `BATTERIES` (0-16, 0 = lead-acid), `PROTOCOL` (`eg4`, `lux`), and `ARM` and `DSP` ([below](#another-inverter-firmware)).  Each bench is booted once, up to 90 s, and kept in
+The fields are `MODEL` (`12000xp`, `18kpv`, `6000xp`), `INVERTERS` (1-4; the 18kPV and the 6000XP only 1), `BATTERIES` (0-16, 0 = lead-acid), `PROTOCOL` (`eg4`, `lux`), and `ARM` and `DSP` ([below](#another-inverter-firmware)).  Each bench is booted once, up to 90 s, and kept in
 `build/dsp_link`.
 
 ### Another inverter firmware
@@ -30,6 +32,7 @@ The fields are `MODEL` (`12000xp`, `18kpv`), `INVERTERS` (1-4; the 18kPV only 1)
 ```
 make test-benches ARM=06 DSP=08                 # versions, found in ../lxp-factory (LXP_FACTORY_DIR)
 make test-benches BENCH=18kpv ARM=2A DSP=2B     # the 18kPV's, for the DSP chip Para375 (fAAB)
+make test-benches BENCH=6000xp ARM=15 DSP=15    # the 6000XP's
 make test-benches ARM=some.hex DSP=other.hex    # or files, the vendor's .hex or flat.  Images are private: never commit them
 ARM_IMAGE=some.hex DSP_IMAGE=other.hex make test-linked     # every suite, not only those that take a bench
 ```
@@ -42,6 +45,9 @@ older App the DSP takes a main breaker of 50 A.  From `1E` on any App starts wit
 together, as a few settings need both halves ([rules](changelog/18kpv.md#skipping-mixing-and-going-back)): `17`/`17`, `18`/`18`, `19`/`19`, `1B`/`1B`, `1B`/`1C`, `1E`/`1E`,
 `1F`/`1F`, `20`/`20`, `20`/`21`, `21`/`22`, `23`/`23`, `25`/`25`, `26`/`26`, `27`/`27`, `2A`/`2B`, and from LuxPower's servers `27`/`28` and `27`/`2B`.  All of
 these get on grid without a fault here.  App `1C` is only there in a build for one utility (LUMA), which isn't looked up.
+
+**On the 6000XP DSP `12` needs App `12` or newer, and DSP `14` and `15` need App `14` or newer**; the bench refuses the others, which stay in standby.  All releases from `0A`/`0A` to
+`15`/`15` get on grid here ([docs/95](95-6000xp-linked-emulator.md)).
 
 Nothing has to be known about the build.  The harness judges a unit from outside: Modbus for its state, readings, faults and parallel role, and the
 DSP's pins and PWM registers for the moment that something switches (`dsp.bypass`, `dsp.switching`, `dsp.feeding`).  Modbus is up to 0.5 s behind,
@@ -76,7 +82,7 @@ Each test and bench has its own line in the result, `test_outage_and_return [par
 ### Regressions
 
 `make test-regressions` ([`tests/test_regressions_factory_only.py`](../tests/test_regressions_factory_only.py)): bugs that one factory version brought and
-a later one repaired.  Each test runs on the versions around the bug, on the classic bench or an 18kPV with a lead-acid battery:
+a later one repaired.  Each test runs on the versions around the bug, on the classic bench, or an 18kPV or 6000XP with a lead-acid battery:
 
 ```python
 @suite.regression(good=[on("04", "04"), on("04", "06"), NEWEST], bad=[on("04", "05")])
@@ -88,7 +94,7 @@ def test_discharge_limit_holds_on_grid(k):
 - **On a bad version `expect()` has to fail, and nothing before it.**  A set-up that breaks isn't taken for the bug.
 - Change only one chip between good and bad, so that it's clear which one has the bug.
   Where the released pairs change both, one of the good ones is a mix that the rules allow.
-- `make test-regressions ARM=07 DSP=09` runs them all as good on one firmware, for a new release.  For the 18kPV: `BENCH=18kpv ARM=2A DSP=2B`.
+- `make test-regressions ARM=07 DSP=09` runs them all as good on one firmware, for a new release.  For the 18kPV: `BENCH=18kpv ARM=2A DSP=2B`, for the 6000XP `BENCH=6000xp ARM=15 DSP=15`.
 
 | test | good | bad | seen in the emulator |
 |---|---|---|---|
@@ -105,6 +111,15 @@ def test_discharge_limit_holds_on_grid(k):
 | `test_fan_fault_warns` | App `1B`, `1F`, `2A` | App `1E` | A fan signals turning while it should be off.  W009 after 5.5 s on `1B` and 63 s on `1F` and `2A`, never on `1E` |
 | `test_one_weak_string_does_not_stop_the_other` | `1B`/`1C`, DSP `2B` | DSP `23`, `28` | One string has 320 V, another 10 V less than the start voltage (HR 22).  On the bad versions there is no PV at all for 45 s |
 | `test_long_strings_after_an_update` | `1B`/`1C`, `1F`/`1F` | `20`/`20`, `2A`/`2B` | A string of 570 V open.  E019, because the bus limit went from 595 to 550 V.  It is meant as protection.  HR 260 = 595, set before, prevents it |
+
+6000XP, App and DSP:
+
+| test | good | bad | seen in the emulator |
+|---|---|---|---|
+| `test_neutral_bond_closes_off_grid` | DSP `0C`, `0E`, `15` | DSP `0D` | HR 226 bit 4 is on and the unit off grid: the relay (GPIO12) stays open, while IR 532 bit 6 says it is closed.  Only the DSP differs between `0C`/`0C` and `0C`/`0D` |
+| `test_grid_power_limit_survives_a_restart` | App `10`, `14`, `15` | App `12` | HR 176 is 5 kW, and 9 kW after a restart, with the 6000 W rating ([Q71](31-factory-quirks.md)) |
+| `test_charge_limit_by_voltage_is_kept` | App `12`, `15` | App `0D`, `10` | HR 228 = 56.0 V reads back as 4.8 V, and 59.5 V after a restart ([Q48](31-factory-quirks.md)) |
+| `test_battery_pack_permits_reach_modbus` | App `0A`, `0D`, `15` | App `0B`, `0C` | Two live batteries that allow charge and discharge: IR 5002 and 5032 have no permit bits.  Takes a simulated minute, until the App asks for the data |
 
 - **The forced discharge is judged by the battery's power**: it goes on at 1.5 kW on the bad versions, and drops to the 200 W of the house load or less on the good ones.
 - **The fan test takes the quick way to the same counter.**  A fan that stands still at full speed needs 120 s more, and wasn't run here.
@@ -126,7 +141,7 @@ The emulators don't execute the idle loops of the ARM and the batteries: they no
 clock to the next event ([`tools/idle_skip.h`](../tools/idle_skip.h)).  Memory, registers, instruction counts and frames stay the same bit for bit.
 It finds the loops by itself, so a new firmware version needs no work.
 
-- **`make test-idle-skip` proves it** for the reference firmware and Apps `04` to `06`, by running each with and without.  It is part of
+- **`make test-idle-skip` proves it** for the reference firmware, Apps `04` to `06` and the 6000XP's `0A`, by running each with and without.  It is part of
   `test-linked`.  Add a line there for each new version.
 - A test that sees a difference with `LXP_IDLE_SKIP=0` or `LXP_WIRE_NATIVE=0` has found a bug in the emulator.
 - A code, block or RAM hook added from Python switches the skipping off for that processor.
@@ -189,11 +204,11 @@ Images stay private.
 
 ### Models
 
-`model` picks a class from `MODELS` in [`tools/bench.py`](../tools/bench.py): `Link` (12000XP) or `Link18k` ([docs/89](89-18kpv-linked-emulator.md)).  A third one needs
+`model` picks a class from `MODELS` in [`tools/bench.py`](../tools/bench.py): `Link` (12000XP), `Link18k` ([docs/89](89-18kpv-linked-emulator.md)) or `Link6k` ([docs/95](95-6000xp-linked-emulator.md)).  A fourth one needs
 its DSP's peripherals, pins and measuring inputs, and its own `on_grid()`.  `modbus_wire.py` already runs the ARM of six models.
 
 A test asks the unit, not the model: `u.press()` pushes the rapid shutdown button, and `u.HOLD` and `u.RETURN` are how long that and the way back may take.
-What only the 12000XP suites cover for now: grid limits, capture, clock, parallel, the battery's cable.
+What only the 12000XP suites cover for now: capture, clock, parallel, the battery's cable.
 
 ### More benches
 
@@ -205,4 +220,4 @@ scenarios against benches, so that a new firmware shows up as a column to compar
 1. ✅ `arm` and `dsp` as bench fields that take the vendor's files.
 2. `BMS` as a bench field, with the start address read from the image.
 3. A smoke scenario, then a bench per firmware.
-4. ✅ Versions of the 18kPV by number, as for the 12000XP, then its regressions.
+4. ✅ Versions of the 18kPV and the 6000XP by number, as for the 12000XP, then their regressions.
