@@ -74,12 +74,29 @@ are big-endian.  ✅ emulated, App `12`: each byte was changed in turn and the i
 
 | block | offset in the frame | field | follows in |
 |---|---|---|---|
-| 0 | 21-24 | model code, `CCAA` | wrong = warning W008 |
+| 0 | 21-24 | model code; the controller sends `CBAA` | wrong = warning W008 |
 | 0 | 25 | version | HR 9 low byte |
 | 0 | 29-30, 31-32 | two temperatures, 0.1 °C | IR 64, IR 67 |
 | 1 | 21-22 | its bus voltage, 0.1 V | IR 3 |
 | 1 | 23-24, 25-26 | string voltages, 0.1 V | IR 1, IR 2 |
-| 2, 3 | | calibration values and others; no input register followed | |
+| 1 | 27-28, 29-30 | string currents, 0.01 A | |
+| 1 | 31-34, 35-38 | string powers, 0.1 W | only the split between IR 7 and IR 8 |
+| 2, 3 | | bus power limit, calibration, target voltages, duty and others | IR 521 to 524, IR 577/578 |
+
+The question, `42 01 00 2C`, from the App ✅ seen with both firmwares running ([docs/96](../96-6000xp-pv-controller-emulator.md)):
+
+| offset | block | field |
+|---|---|---|
+| 13 | | 5 = PV may run; 4 = it may not |
+| 14 | | 1 = check the insulation |
+| 15-16 | | the DC bus that is wanted, 0.1 V: 434.7 V on grid, 414.7 V off grid with a 52 V battery.  The controller holds 10 V more |
+| 20 | | block number, 0 to 2 |
+| 21-22 | 0 | a version number, `0B`, not followed |
+| 23-24 | 0 | HR 0 |
+| 30 | 0 | functions: 1 = HR 21 bit 5, 2 = HR 21 bit 12, the insulation check |
+| 21-30 | 2 | five gains, 1024 = 1; out of range counts as 1024 |
+
+Without questions the controller stops the strings after 5 s.
 
 A fault bit sent from the first answer on shows in IR 60 only 5.5 s after the App's start; later, within 0.5 s.  Without answers the App raises E017 after about 5 s ([docs/95](../95-6000xp-linked-emulator.md)).
 

@@ -683,7 +683,7 @@ quantities. The Modbus PDF prints Ppv3's range as 0-65536, a typo for 65535.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
-- **IR 1-3 on the 6000XP (factory):** [`test_6000xp_link_factory_only.py`](../../../../tests/test_6000xp_link_factory_only.py) (`make test-6000xp-link`) `test_pv_controller_reports_reach_modbus`: the PV controller's frame to Modbus.
+- **IR 1-3 on the 6000XP (factory):** [`test_6000xp_link_factory_only.py`](../../../../tests/test_6000xp_link_factory_only.py) (`make test-6000xp-link`) `test_pv_controller_reports_reach_modbus`: the PV controller's frame to Modbus.  [`test_6000xp_pv_factory_only.py`](../../../../tests/test_6000xp_pv_factory_only.py) (`make test-6000xp-pv`) has the controller's own firmware there, with power from two strings.
 
 ### IR 1-3 — Vpv1 / Vpv2 / Vpv3 (PV string voltages)
 

@@ -26,6 +26,7 @@ inference from the filename role-tag plus the peripheral mix — strong, but not
 in-band string.
 
 > **On the 6000XP** the PV controller talks straight to the App, not to the DSP ([docs/76](76-raising-confidence.md)).
+> **It runs in an emulator now**, joined to the App and the DSP: [docs/96](96-6000xp-pv-controller-emulator.md).
 
 ## Why it is clearly not the com MCU
 

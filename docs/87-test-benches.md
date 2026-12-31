@@ -12,7 +12,7 @@ described in [docs/85](85-12000xp-grid-switchover.md) (12000XP), [docs/89](89-18
 | `lead-acid` | 1 | lead-acid, no BMS |
 | `parallel` | 2, master and slave | one bank of 2 EG4 batteries, wired to the first inverter |
 | `18kpv` | 1 18kPV, App `1B` and DSP `1C` | 2 EG4 batteries with their own firmware |
-| `6000xp` | 1 6000XP, App `12` and DSP `12` | 2 EG4 batteries with their own firmware |
+| `6000xp` | 1 6000XP, App `12`, DSP `12` and PV controller `1C` | 2 EG4 batteries with their own firmware |
 | `6000xp-lead-acid` | the same | lead-acid, no BMS |
 
 ```
@@ -24,7 +24,7 @@ make test-benches BENCH=parallel BATTERIES=1 PROTOCOL=lux
 make test-bms-packs BATTERIES=3             # a suite about one bench, with one change
 ```
 
-The fields are `MODEL` (`12000xp`, `18kpv`, `6000xp`), `INVERTERS` (1-4; the 18kPV and the 6000XP only 1), `BATTERIES` (0-16, 0 = lead-acid), `PROTOCOL` (`eg4`, `lux`), and `ARM` and `DSP` ([below](#another-inverter-firmware)).  Each bench is booted once, up to 90 s, and kept in
+The fields are `MODEL` (`12000xp`, `18kpv`, `6000xp`), `INVERTERS` (1-4; the 18kPV and the 6000XP only 1), `BATTERIES` (0-16, 0 = lead-acid), `PROTOCOL` (`eg4`, `lux`), `ARM` and `DSP` ([below](#another-inverter-firmware)), and for the 6000XP `PV`, a version of its PV controller or `stand-in` ([docs/96](96-6000xp-pv-controller-emulator.md)).  Each bench is booted once, up to 90 s, and kept in
 `build/dsp_link`.
 
 ### Another inverter firmware

@@ -1,7 +1,7 @@
 # 6000XP: ARM and DSP running together
 
 [`tools/dsp6k_link.py`](../tools/dsp6k_link.py) boots the factory ARM (`ccaa-xx12xx_comm_250806`) and DSP (`CCAA-xxxx12_dsp_251010_3`) from reset and joins
-them over their serial link, with a grid, a battery and a stand-in for the PV controller around them.  It is the 6000XP's version of what
+them over their serial link, with a grid and a battery around them.  The PV controller runs its own firmware as well: [docs/96](96-6000xp-pv-controller-emulator.md).  It is the 6000XP's version of what
 [docs/85](85-12000xp-grid-switchover.md) describes for the 12000XP and [docs/89](89-18kpv-linked-emulator.md) for the 18kPV, and the `6000xp` benches in
 [docs/87](87-test-benches.md).
 
@@ -36,7 +36,7 @@ standby without any fault; `bench.py` refuses those pairs.
 
 - **Without the PV controller there is E017** after about 5 s (IR 61 bit 1).  The grid still feeds the output, the inverter stops.  The fault goes
   when its frames come back.
-- **W008 is about the PV controller too**: its frames carry a model code, and it has to be `CCAA`.  Of five spellings tried, `CCAA`, `ccaa` and `CBAA`
+- **W008 is about the PV controller too**: its frames carry a model code.  The real one sends `CBAA`.  Of five spellings tried, `CCAA`, `ccaa` and `CBAA`
   pass, `CCAB` and `FAAB` give the warning.  The exact rule wasn't looked up ❓.
 - **The output switch is PC13** (high = on), as on the 12000XP.  Without it the unit never leaves standby and nothing says why.
 - **The DC bus has to be in a window before the unit starts**: at least 10 V under the DSP's own target (414.7 V with a 52 V battery), and not above about 426 V.
@@ -55,8 +55,8 @@ standby without any fault; `bench.py` refuses those pairs.
 | Fast loop | ePWM1 interrupts at zero and at the top of its count, 19.2 kHz each; ePWM7 once a period.  The first half takes the bus and battery readings, the second the output's voltages |
 | Zero crossings | HRCAP2 for the grid, HRCAP1 for the generator.  The counter has 16 bits, so the overflows are modelled too |
 | Measurements | 16 results, six of them through a 4-way switch on GPIO22 and 26.  Same scales as the 12000XP |
-| Bus, battery | hold their voltage.  Nothing draws current, so no power, no charging, no overload |
-| PV | the controller's frames only ([wiring](wiring/MPPT-USART1-DSP.md#6000xp-straight-to-the-app)): string voltages, faults and warnings can be set, no power comes |
+| Bus, battery | hold their voltage, the bus at least that.  Nothing draws current, so no power, no charging, no overload |
+| PV | the controller with its firmware, strings and converters ([docs/96](96-6000xp-pv-controller-emulator.md)).  They lift the DC bus; the DSP doesn't see their power |
 | Generator | `gen` and `gen_hz` are wired to the inputs, but nothing was tried with them |
 | One-time memory | TI's ADC calibration routine is replaced by a return |
 
@@ -78,5 +78,5 @@ ARM: PB4 is the rapid shutdown input (low = pressed), PC13 the output switch.
 
 ## Left out
 
-Parallel units, a load, charging, power from PV, the generator, the clock and timer shortcuts (`k.clock()`, `k.skip()` skip the test on this model).  With `current` set, the DSP sees
+Parallel units, a load, charging, the generator, the clock and timer shortcuts (`k.clock()`, `k.skip()` skip the test on this model).  With `current` set, the DSP sees
 a battery current, but nothing reacts to the converter.
