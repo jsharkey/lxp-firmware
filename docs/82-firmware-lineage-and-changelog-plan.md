@@ -88,6 +88,7 @@ Nobody publishes which versions are in use, so the ratings are 🟡 judgments fr
 **The 18kPV has a one-way door at `1E`.** The App moves from `0x0800C800` to `0x08010000` and may fill 512 KB instead of 256 ✅. The archive holds a bridge, `EXT3-CC01`: a new bootloader
 at the old App's address, and a complete App at the new one ✅. App `1C` takes the bridge and refuses a plain `1E` file ✅, so the way up is old App, bridge, new App. A unit stopped halfway shows `CC` as its App
 version, which would explain [an owner stuck on `fAAB-CC1C`](https://forum.eg4electronics.com/community/inverters/eg4-18kpv-stuck-on-firmware-faab-cc1c) 🟡. Every jump across `1E` needs its own entry in the change log.
+Corrected later: EG4's app has two more steps, `EXT2` before the bridge and `EXT4` after it ([docs/92](92-18kpv-1e-crossing-offered.md)).
 
 ## The plan
 
