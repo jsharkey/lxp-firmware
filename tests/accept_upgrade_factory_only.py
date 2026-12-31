@@ -809,6 +809,7 @@ def dsp_runs(path):
 
     def rescue():
         start(u, True)
+        u.run(8000)                                                                     # reading registers could free it
         end = u.k.ms + 60000
         while not u.silent():
             must(u.k.ms < end, "it isn't stuck, or never gives up")
@@ -837,13 +838,15 @@ def dsp_runs(path):
             u.dsp.log, u.resets, u.switched = log, resets, True
         u.says(arm_v, v)
         dsp_done(u, before, new)
-        must(repeats or not u.dsp.log.repeated, "something was written twice: %s" % list(map(hex, u.dsp.log.repeated))[:3])
+        must(repeats or stalls or not u.dsp.log.repeated, "something was written twice: %s" % list(map(hex, u.dsp.log.repeated))[:3])
         must(u.resets == 1 and u.progress() is None, "it isn't finished: %d resets, IR 213 %s" % (u.resets, u.progress()))
 
     def clean():
         start(u)
         finish(u)
+        again = WRITE * sum(u.dsp.log.repeated.values())                                # Q146 can also cost a single answer later on
         said = "%d packets; it said %s, then %s%s" % (len(parts), old_v, v, ", but only after it was switched off and on" if u.switched else "")
+        said += ", %d words written twice, the same" % again if again else ""
         u.dsp.log, u.resets = Journal(), 0
         if is_newest("dsp", path):
             made_up = dsp_bumped(new, v, before, old_v)
