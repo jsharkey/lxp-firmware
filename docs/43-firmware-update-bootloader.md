@@ -111,11 +111,11 @@ What happens when something goes wrong:
 - **DSP file:** staged at `0x700000`, by ARM `25` and later at `0x800000`-`0x9FFFFF`. So the SPI flash must have 16 MB or more 🟡. The Apps don't ask for its size.
 - **The DSP** erases 13 sectors, `0x82000`-`0xBFFFF`, and ends by setting GPIO83. We take that as its reset. Its bootloader, `0x80000`-`0x81FFF`, stays.
 - **After a DSP update** the ARM repeats `0x23` for about 30 s and then restarts itself. Until then it says the old DSP version. IR 213 isn't served.
-  ARM `0D` doesn't restart: it ends as a wire (see below), and has to be switched off and on.
+  ARM `0D` and `10` don't restart: they end as a wire (see below), and the unit has to be switched off and on.
 - **Power cut while the DSP's bootloader writes:** the DSP sends `DSPBOOTFLASH`, and after three of them the ARM sends the staged file again by itself. No dongle is needed.
   Meanwhile `0x21` isn't answered.
 - **When it doesn't get through** (one block 11 times, or 5 starts without an answer) the ARM becomes a wire between dongle and DSP until it is switched off.
-  A dongle can then send the file to the DSP's bootloader itself. ARM `1E` to `23` need this at times: [Q146](31-factory-quirks.md).
+  A dongle can then send the file to the DSP's bootloader itself. ARMs up to `23` need this at times: [Q146](31-factory-quirks.md).
 
 Limits: the first bootloader's part is assumed (it starts the second one), so an ARM file older than `1E` can't be accepted. DSP files are the `Para375` ones.
 

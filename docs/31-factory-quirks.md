@@ -1957,12 +1957,12 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** deliberate, but badly shown. Keep a pause, and end it when a setting changes.
 - **Status:** confirmed in emulation; no real-unit check.
 
-## Q146 — 18kPV: ARM `1E` to `23` can get stuck passing an update on to the DSP
+## Q146 — 18kPV: ARMs up to `23` can get stuck passing an update on to the DSP
 
 - **What:** the ARM sends the first block to the DSP's bootloader again and again, though the DSP answers "good" every time. After 11 tries it gives up. The DSP's old App is erased by then.
 - **Why:** in update mode the ARM looks for the DSP's bytes every 30 ms. Each look that finds the end of the data counts up, only a complete answer clears that count, and from 4 on a part of a frame is thrown away.
   So an answer (about 9 ms long) is lost if a look falls into it. The block is sent again after 510 ms, which is exactly 17 looks, so the next answer is lost the same way.
-- **Versions:** seen with ARM `17`, `19`, `1B`, `1E`, `20`, `21` and `23`, not with `25` to `2A`. The cause was read in `1E` only; `1B` got stuck more often than the others.
+- **Versions:** every ARM we ran from `0D` to `23` (`0D`, `10`, `13`, `16` to `19`, `1B`, `1E` to `21`, `23`), none from `25` to `2A`. The cause was read in `1E` only; `1B` got stuck more often than the others.
 - **How often:** it depends on how the ARM's sending and reading tasks happen to run against each other. Of 10 starts 50 ms apart, 4 got stuck with `1E` and `23`, 6 with `20` (two of them at block 2) and 9 with `1B`.
   With `1E` and later the moment of `0x23` decides. With `19` and `1B` it doesn't: there only what the ARM did before counts, such as the last packet sent twice more. A real unit's timing varies more than ours, so expect other numbers there.
 - **The way out:** after giving up, the ARM becomes a wire: it passes every byte on between the dongle's port and the DSP, and doesn't answer Modbus itself. The DSP's bootloader takes the whole file that way (`0x21`, `0x22`, `0x23`, 19200 baud).
