@@ -4,7 +4,7 @@
 them over their serial link, with a grid, a battery, a load, a display and the safety CPU around them.  It is the 18kPV's version of what
 [docs/85](85-12000xp-grid-switchover.md) describes for the 12000XP, and the `18kpv` bench in [docs/87](87-test-benches.md).
 
-**Everything here is emulated.  Nothing was compared with a real unit yet.**  This pair was chosen because we have Monitor Center history from a unit
+**Everything here is emulated.**  Bus voltages and efficiency were compared with [a real unit's history](#next-to-a-real-unit), nothing else yet.  This pair was chosen because we have Monitor Center history from a unit
 that ran it, though no Modbus trace of the bus itself.  Addresses are from these two images.
 
 ```
@@ -60,6 +60,8 @@ The 8 s of rapid shutdown are 400 passes of an ARM routine (`0x800d37c`).  The p
 
 ## The model
 
+The parts between battery and grid, and how far to trust them: [docs/91](91-18kpv-power-stage-model.md).
+
 | part | how |
 |---|---|
 | DSP | C28x core in Unicorn, and the CLA (its second processor, for the control loops) in [`dsp18k_link_native.c`](../tools/dsp18k_link_native.c).  The CLA's flags follow TI's SPRUHM8 |
@@ -85,7 +87,7 @@ The Monitor Center history of a unit with this same App and DSP: 523 samples, on
 | Lower bus / battery, giving 7.6 kW | 5.85 | 5.87, *0.064 V per A put in* |
 | Inverter output / battery power, no PV | 0.96-0.98 | 0.97, *put in* |
 
-- The bus voltages aren't fitted: the DSP itself lets the bus go about 5 V below its 400 V when the battery feeds it.
+- The bus voltages aren't fitted: the DSP itself lets the bus go about 5 V below its 400 V when the battery feeds it ([why](91-18kpv-power-stage-model.md#what-it-showed-who-holds-the-bus)).
 - **IR 11 reads about 4 % less than the battery's own current and voltage say** on the real unit (median of 48 samples).
 - That unit never charged from the grid, was never off grid and had no fault, so charging and outages can't be compared.  It has PV most of the time, which the model lacks.
 - One evening it went from discharging to standby at 78 % charge and stayed there all night, with the house load, 0.4 kW in the middle and up to 5.6 kW, taken from the grid.  Its settings aren't in the history, so a schedule may be the reason.

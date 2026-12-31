@@ -143,7 +143,8 @@ work in two phases:
    and which firmware, tests of factory bugs on the versions around them, and the plan for models are in [`docs/87-test-benches.md`](docs/87-test-benches.md).
    Which TI chip each model's DSP is, and which register names that changes, is in
    [`docs/88-dsp-chips.md`](docs/88-dsp-chips.md).
-   The 18kPV's ARM and DSP running together, and what that showed, is in [`docs/89-18kpv-linked-emulator.md`](docs/89-18kpv-linked-emulator.md).
+   The 18kPV's ARM and DSP running together, and what that showed, is in [`docs/89-18kpv-linked-emulator.md`](docs/89-18kpv-linked-emulator.md), and
+   how its power stage is modelled in [`docs/91-18kpv-power-stage-model.md`](docs/91-18kpv-power-stage-model.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log
