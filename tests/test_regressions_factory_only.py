@@ -5,9 +5,10 @@
     make test-regressions ARM=07 DSP=09     # one firmware, which must have none of them
     make test-regressions BENCH=18kpv ARM=2A DSP=2B
     make test-regressions BENCH=6000xp ARM=15 DSP=15
+    make test-regressions BENCH=xr60 ARM=08 DSP=0B
 
-One 12000XP with two EG4 batteries, or one 18kPV or 6000XP with a lead-acid battery unless the bug is about batteries, all processors running
-their own code. Needs the vendor's files in ../lxp-factory (LXP_FACTORY_DIR) and
+One 12000XP with two EG4 batteries, or one 18kPV, 6000XP or XR 60 with a lead-acid battery unless the bug is about batteries, all processors
+running their own code; only the XR 60's battery is a stand-in (dspxr_link.py). Needs the vendor's files in ../lxp-factory (LXP_FACTORY_DIR) and
 Unicorn with the C28x core (tools/dsp_unicorn/README.md); skips without them.
 """
 import os
@@ -19,7 +20,7 @@ from arm_sim_runner import Skip                                                 
 import bench                                                                            # noqa: E402
 from bench_runner import Suite, expect                                                  # noqa: E402
 
-suite = Suite(globals(), [], "12000XP, 18kPV and 6000XP regressions", "the versions in brackets")
+suite = Suite(globals(), [], "12000XP, 18kPV, 6000XP and XR 60 regressions", "the versions in brackets")
 
 
 def on(arm, dsp):
@@ -272,6 +273,101 @@ def test_battery_pack_permits_reach_modbus(k):
     words = [k.read(4, at + 2)[0] for at in first]
     assert [w & 0xFF for w in words] == [2, 2], words                                   # the low byte is right in every version
     expect(all(w >> 14 == 3 for w in words), "permits %s of two batteries that allow both" % [w >> 14 for w in words])
+
+
+# ---- XR 60. By date 06/08, 07/09 and 08/0B belong together; all nine mixes run.
+
+def xr(arm, dsp, brand=None):
+    """brand: a lithium battery of that brand (HR 0), else lead-acid."""
+    return bench.BENCHES["xr60"].but(batteries=brand is not None, brand=brand or "", arm=arm, dsp=dsp)
+
+
+NEWEST_XR = xr("08", "0B")
+
+
+@suite.regression(good=[xr("06", "08", "0"), xr("07", "09", "3"), xr("08", "0B", "0")], bad=[xr("07", "09", "0")])
+def test_a_lost_battery_warns(k):
+    """App 07 doesn't notice when a battery of brand 0, 2, 6, 8 or 18 stops talking: no warning, and it goes on with the last charge level. With
+    brand 3 it does."""
+    soc = k.read(4, 5)[0] & 0xFF
+    assert soc and k.read(4, 62)[0] == 0, (soc, k.read(4, 62))
+    k.can = False
+    took = k.until(lambda: k.read(4, 62)[0] & 1, 80000, 1000)
+    k.run(1000)
+    now = k.read(4, 5)[0] & 0xFF
+    k.can = True
+    k.run(3000)
+    assert k.read(4, 5)[0] & 0xFF == soc and k.read(4, 62)[0] & 1 == 0, (k.read(4, 5), k.read(4, 62))
+    expect(took is not None and now == 0, "80 s after the cable was pulled no warning, and a charge level of %d %%" % now)
+    return took
+
+
+@suite.regression(good=[xr("07", "09"), NEWEST_XR], bad=[xr("08", "09"), xr("08", "08")])
+def test_forced_discharge_limit_only_when_forced(k):
+    """App 08 always sends HR 82, the limit of the forced discharge, and DSP 08 and 09 hold every discharge to it: who updates only the App gets
+    much less out of the battery. 1 kW is set here, the house wants 3, and forced discharge is off."""
+    assert k.write(82, 10) and k.write(21, k.read(3, 21)[0] & ~0x8480)
+    k.dsp.load = 3000
+    assert k.until(lambda: k.dsp.watts > 900, 40000, 100) is not None, (k.mode, k.dsp.watts)
+    k.run(9000)
+    given = k.dsp.watts
+    assert k.mode == "on grid" and k.read(4, 60, 4) == [0] * 4, (k.mode, k.read(4, 60, 4))
+    expect(given > 2800, "%d W from the battery for a house that takes 3000" % given)
+    return round(given)
+
+
+@suite.regression(good=[xr("06", "08"), xr("07", "09")], bad=[xr("06", "09")])
+def test_power_returns_after_a_high_grid_voltage(k):
+    """DSP 09 and later hold the reduced power of Volt-Watt until the voltage is down at HR 323. App 06 has no such setting and sends 0 V, so
+    with the US rule, HR 203 = 1, the power never comes back. Only the DSP changes between 06/08 and 06/09, only the App to 07/09."""
+    normal = k.dsp.grid
+    k.write(203, 1)                                                                     # the App restarts itself
+    k.run(3000)
+    k = k.restarted()
+    k.run(3000)
+    curve = {182: 2580, 184: 10}                                                        # 10 % from 258 V on, in place of 264 V and 20 %
+    for reg, v in {21: k.read(3, 21)[0] & ~0x8480 | 0x200, 23: 5, 24: 5, **curve, 179: k.read(3, 179)[0] | 0x10}.items():
+        assert k.write(reg, v), reg
+    assert k.read(3, 203) == [1], k.read(3, 203)
+    k.dsp.load = 3000
+    assert k.until(lambda: k.dsp.watts > 2900, 60000, 100) is not None, (k.mode, k.dsp.watts)
+    k.dsp.grid = 261
+    k.run(6000)
+    high = k.dsp.watts
+    assert k.mode == "on grid" and high < 2700, (k.mode, high)                          # 1.8 kW, and what the DSP makes of it at that voltage
+    k.dsp.grid = normal
+    k.run(9000)
+    assert k.mode == "on grid" and abs(k.read(4, 12)[0] / 10 - normal) < 2, (k.mode, k.read(4, 12))
+    expect(k.dsp.watts > 2900, "still %d W of 3000 at %d V again" % (k.dsp.watts, normal))
+    return round(high), round(k.dsp.watts)
+
+
+@suite.regression(good=[NEWEST_XR, xr("07", "0B")], bad=[xr("07", "09"), xr("06", "08")])
+def test_one_weak_string_does_not_stop_the_other_xr60(k):
+    """The 18kPV's bug of the same name, repaired in DSP 0B here: PV stays off while another input is in the 25 V under the start voltage."""
+    assert k.write(21, k.read(3, 21)[0] & ~0x8080)
+    start = k.read(3, 22)[0] / 10
+    k.dsp.load = 2000
+    k.dsp.sun1, k.dsp.pv1 = 8, 320
+    k.dsp.sun2, k.dsp.pv2 = 0.3, start - 10
+    k.run(15000)
+    assert [round(v / 10) for v in k.read(4, 1, 2)][1] == start - 10, k.read(4, 1, 2)
+    took = k.until(lambda: k.read(4, 7)[0] > 500, 45000, 500)
+    e0, e1, w0, w1 = k.read(4, 60, 4)
+    assert [e0, e1, w0 & ~0x80, w1] == [0] * 4, (e0, e1, w0, w1)                        # W007: App 06 misses the display that the XR 60 hasn't
+    expect(took is not None, "no PV from a string of 320 V next to one of %d V" % (start - 10))
+    return took
+
+
+@suite.regression(good=[xr("07", "09"), NEWEST_XR], bad=[xr("06", "08")])
+def test_end_of_ac_coupling_by_voltage_can_be_set(k):
+    """App 06 comes with 118.0 V in both HR 222 and 223, the battery voltages where AC coupling starts and ends, and refuses an end below the
+    start: a new end alone can't be set, and every battery is below that start. From App 07 on it starts at 75.0 V."""
+    start = k.read(3, 222)[0]
+    took = k.write(223, 1100)
+    assert took == (k.read(3, 223) == [1100]), k.read(3, 223)
+    assert k.write(222, 800) and k.write(223, 1090) and k.read(3, 222, 2) == [800, 1090], k.read(3, 222, 2)      # with a lower start every App takes it
+    expect(took, "an end of 110.0 V was refused, with the factory's start of %.1f V" % (start / 10))
 
 
 if __name__ == "__main__":
