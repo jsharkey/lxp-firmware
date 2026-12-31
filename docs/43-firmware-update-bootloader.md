@@ -95,13 +95,34 @@ What happens when something goes wrong:
 - The ARM's bootloader is the one in `ceaa-05xx`, the only 12000XP file that has it; the one in newer units may differ.
 - Not emulated: the compressed way, `0x31` to `0x33`.
 
+## The same on the 18kPV (2026-12)
+
+✅ Emulated the same way, unless marked. Requests and answers are as above. What differs:
+
+- **Two bootloaders in the ARM.** 📖 The first one, below `0x0800C800`, is in no file we have. The second one, `0x0800C800`-`0x0800FFFF`, comes with the bridge file
+  `EXT3-CC01` ([docs/92](92-18kpv-1e-crossing-offered.md)). From `1E` on the App lies at `0x08010000`-`0x0807BFFF`, and only the second one is needed to replace it.
+- **ARM file:** staged at `0x703800` in the SPI flash. The marker `LOCB` is at `0x08031804`. The tags are `EAA1` at `0x0807BFFC` and `512K` at `0x0803F7F8`.
+- ✅ **An App older than `1E` doesn't take a plain `1E` file.** `1B` refuses the packets from `0x0803F800` on. It takes the bridge file whole, and marks it for the first bootloader.
+- ✅ **The bridge takes a plain App.** It is slow: one packet every 500 ms.
+  Before it restarts, it also erases the page with its own tag (`INFM` at `0x0803F7F8`), so there is no way back to it.
+- **DSP file:** staged at `0x700000`, by ARM `25` and later at `0x800000`-`0x9FFFFF`. So the SPI flash must have 16 MB or more 🟡. The Apps don't ask for its size.
+- **The DSP** erases 13 sectors, `0x82000`-`0xBFFFF`, and ends by setting GPIO83. We take that as its reset. Its bootloader, `0x80000`-`0x81FFF`, stays.
+- **After a DSP update** the ARM repeats `0x23` for about 30 s and then restarts itself. Until then it says the old DSP version. IR 213 isn't served.
+- **Power cut while the DSP's bootloader writes:** the DSP sends `DSPBOOTFLASH`, and after three of them the ARM sends the staged file again by itself. No dongle is needed.
+  Meanwhile `0x21` isn't answered.
+- **When it doesn't get through** (one block 11 times, or 5 starts without an answer) the ARM becomes a wire between dongle and DSP until it is switched off.
+  A dongle can then send the file to the DSP's bootloader itself. ARM `1E` to `23` need this at times: [Q145](31-factory-quirks.md).
+
+Limits: the first bootloader's part is assumed (it starts the second one), so an ARM file older than `1E` can't be accepted. DSP files are the `Para375` ones.
+
 ### Accepting a new firmware file
 
 [`tests/accept_upgrade_factory_only.py`](../tests/accept_upgrade_factory_only.py), by hand, once for every file:
 
 ```
 make test-upgrade                   # what is accepted, and what still has to run
-make test-upgrade ARM=07 DSP=09     # about 6 minutes; ARM=all DSP=all takes much longer
+make test-upgrade ARM=07 DSP=09     # about 5 minutes; ARM=all DSP=all takes longer
+make test-upgrade MODEL=18kpv ARM=2A DSP=2B
 ```
 
 The unit starts with the version before the new one, and gets the file over Modbus, as above. A file is accepted if:
@@ -117,7 +138,7 @@ The unit starts with the version before the new one, and gets the file over Modb
 "The version before" is the nearest older file we have. The oldest one, `03`, is tested as a downgrade from `04`. A pass is recorded in
 [`accepted_upgrades.json`](../tests/accepted_upgrades.json), by the file's SHA-256. The file runs again only if the test changes (other than comments).
 `FORCE=1` runs it anyway, for example after a big change to the emulators. To save time, the line to the dongle runs at 4 times its real speed
-(`BAUD=19200` for the real one). Only 12000XP files work.
+(`BAUD=19200` for the real one), for the 18kPV at 16 times. 18kPV files need `MODEL=18kpv`.
 
 When a real next version comes, run it: it is then tested from the version that is the newest now, and takes the place of the made-up one.
 

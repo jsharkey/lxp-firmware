@@ -106,6 +106,9 @@ class Link18k(dsp_link.Link):
     def __init__(self, *args, **options):
         super().__init__(*args, **options)
         self.panel = Panel()
+        self.inputs()
+
+    def inputs(self):
         self.press(False)
         for pin in ("PD12", "PD13", "PD14", "PD15"):                                    # the fans turn (0x8014030); low for long = W009
             self.arm.sim.set_input(pin, 1)

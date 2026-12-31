@@ -377,7 +377,7 @@ test-regressions:
 	python3 tests/test_regressions_factory_only.py
 
 # Acceptance of a vendor's firmware file, by hand and once per file: a dongle sends it over Modbus, the unit installs it. Not in test-linked.
-# Alone it lists what is accepted (tests/accepted_upgrades.json); ARM=07 DSP=09 runs those, FORCE=1 again. Needs the vendor's files too. docs/43.
+# Alone it lists what is accepted (tests/accepted_upgrades.json); ARM=07 DSP=09 runs those, FORCE=1 again, MODEL=18kpv the 18kPV's. Needs the vendor's files too. docs/43.
 test-upgrade:
 	python3 tests/accept_upgrade_factory_only.py
 

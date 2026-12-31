@@ -292,6 +292,9 @@ class Link:
             self.stack = bms_sim.Stack(range(1, bms + 1), protocol)
             self.bms = self.stack.packs[0]
 
+    def inputs(self):
+        """What the ARM's pins are wired to, for a model that has more than Wire sets. Once more after a new `arm`."""
+
     def run(self, ms):
         for n in self.steps(ms):
             self.dsp.run(n)

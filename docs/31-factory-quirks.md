@@ -1868,7 +1868,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 - **What:** the running App takes update packets (`0x22`) in any order, and `0x23` only needs the last one. With packet 3 of 4 never sent, `0x23` is answered with "good", and the App marks the
   image as ready for the bootloader. That checks only a few tags, so the gap would go into flash as it is.
-- **Versions:** ARM `03` and `04`. From `05` on a packet out of order is refused, with the number of the last good one.
+- **Versions:** ARM `03` and `04`. From `05` on a packet out of order is refused, with the number of the last good one. **The 18kPV has the same bug** in ARM `1E` to `23`; from `25` on it refuses, with the number of the packet it wants next.
 - **Expected:** what `05` does.
 - **Evidence:** emulated over the Modbus port, up to the marker `LOCB`. The part after that is known from other runs.
 - **Effect:** only with a sender that goes on after a packet without an answer.
@@ -1943,3 +1943,17 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Effect:** the output can go off (W028, 5 minutes) up to 10 s earlier than meant.
 - **Verdict:** a bug.
 - **Status:** confirmed in emulation, by direct calls only (`dsp_match/quirk_calls.py` in the private lxp-factory repo); no real-unit check.
+
+## Q145 — 18kPV: ARM `1E` to `23` can get stuck passing an update on to the DSP
+
+- **What:** the ARM sends the first block to the DSP's bootloader again and again, though the DSP answers "good" every time. After 11 tries it gives up. The DSP's old App is erased by then.
+- **Why:** in update mode the ARM looks for the DSP's bytes every 30 ms. Each look that finds the end of the data counts up, only a complete answer clears that count, and from 4 on a part of a frame is thrown away.
+  So an answer (about 9 ms long) is lost if a look falls into it. The block is sent again after 510 ms, which is exactly 17 looks, so the next answer is lost the same way.
+- **Versions:** seen with ARM `19`, `1B`, `1E`, `20`, `21` and `23`, not with `25` to `2A`. The cause was read in `1E` only; `1B` got stuck more often than the others.
+- **How often:** it depends on how the ARM's sending and reading tasks happen to run against each other. Of 10 starts 50 ms apart, 4 got stuck with `1E` and `23`, 6 with `20` (two of them at block 2) and 9 with `1B`.
+  With `1E` and later the moment of `0x23` decides. With `19` and `1B` it doesn't: there only what the ARM did before counts, such as the last packet sent twice more. A real unit's timing varies more than ours, so expect other numbers there.
+- **The way out:** after giving up, the ARM becomes a wire: it passes every byte on between the dongle's port and the DSP, and doesn't answer Modbus itself. The DSP's bootloader takes the whole file that way (`0x21`, `0x22`, `0x23`, 19200 baud).
+  Then the unit has to be switched off and on. Without the file it repeats all this at each start, with a new chance to get through.
+- **Evidence:** [`accept_upgrade_factory_only.py`](../tests/accept_upgrade_factory_only.py), run "stuck start", emulated with the factory's ARM and DSP code, over the Modbus port.
+- **Verdict:** a bug, gone in `25`. **Update the ARM to `25` or later first, then the DSP.**
+- **Status:** `fixed-upstream` in `25`; no real-unit check.

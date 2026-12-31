@@ -46,7 +46,8 @@ version reads `CC`. It reads HR 244 (version of the bootloader) and HR 245 (flas
   So `CC` is the bridge, and the missing file was most likely the cause 🟡. EG4 didn't say.
 - 🟡 An `EXT4` for the first `1E` probably existed and was deleted: on four servers one or two record numbers are empty right after `EXT3`. No archive we have holds it.
 - ⚠️ We don't know whether EG4's site or current app needs the file, or gets it another way. The list we see may not be complete.
-- ⚠️ The change log said to install a plain App `1E` or later after the bridge. The app installs `EXT4` instead. Whether the bridge also takes a plain App wasn't run.
+- ⚠️ The change log said to install a plain App `1E` or later after the bridge. The app installs `EXT4` instead. ✅ In emulation the bridge takes the plain App `1E` over Modbus and
+  starts it (2026-12-31, [docs/43](43-firmware-update-bootloader.md#the-same-on-the-18kpv-2026-12)). So a unit that is stuck on `CC` could go on without `EXT4`. Not tried on a real unit.
 
 ## Before crossing
 
