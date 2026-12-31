@@ -276,6 +276,7 @@ class Link:
     MODEL, IMAGES, DSP = "12000xp", (ARM_IMAGE, DSP_IMAGE), Dsp                         # another model: dsp18k_link.py
     BOOT = 500                                  # ms that the ARM is ahead of the DSP
     MODES = MODES
+    CELLS = 16                                  # in series in its battery
     BUTTON = "PD8", 0                           # rapid shutdown: the ARM's pin and its level while pressed
     HOLD, RETURN = 2000, 20000                  # within these ms a pressed button has stopped everything; the unit is back after an outage
 
@@ -289,9 +290,13 @@ class Link:
         self.port.tx.clear()                                                            # what the ARM sent before the DSP had power
         self.stack, self.bms, self.volts, self.inverter = None, None, None, []     # inverter: (ms, id, data) the ARM sent on CAN
         if bms:
-            import bms_sim
-            self.stack = bms_sim.Stack(range(1, bms + 1), protocol)
+            self.stack = self.batteries(bms, protocol)
             self.bms = self.stack.packs[0]
+
+    @staticmethod
+    def batteries(n, protocol):
+        import bms_sim
+        return bms_sim.Stack(range(1, n + 1), protocol)
 
     def inputs(self):
         """What the ARM's pins are wired to, for a model that has more than Wire sets. Once more after a new `arm`."""
@@ -512,15 +517,17 @@ def prebooted(make=on_grid, cls=Link, **options):
     import unicorn
     name = os.path.splitext(os.path.basename(make.__code__.co_filename))[0]
     name = ".".join([name, make.__name__] + ["%s=%s" % (n, os.path.basename(str(v))) for n, v in sorted(options.items())])
-    known, native = getattr(cls, "IMAGES", Link.IMAGES), getattr(cls, "DSP", Dsp).NATIVE + ".c"
+    from arm_sim_native import sources
+    known, native = getattr(cls, "IMAGES", Link.IMAGES), sources(getattr(cls, "DSP", Dsp).NATIVE)
     images = options.get("dsp", known[1]), options.get("arm", known[0])
     lib = os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(os.path.dirname(unicorn.__file__), "lib"), "libunicorn.so.2")
     h = hashlib.sha256(repr(images).encode())                                           # the state has their paths
-    ours = ["modbus_wire.py", "modbus_wire_native.h", "arm_sim.py", "arm_sim_native.c", "arm_sim_native.py", native, "bms_sim.py",
+    ours = ["modbus_wire.py", "modbus_wire_native.h", "arm_sim.py", "arm_sim_native.c", "arm_sim_native.py", "bms_sim.py",
             "bms_sim_native.c", "idle_skip.h", "idle_skip.py", "pv_sim.py", "pv_sim_native.c"]
     pv = options.get("pv") or getattr(cls, "PV_IMAGE", None) or ""                      # the 6000XP's third processor
     h.update(os.path.basename(pv).encode())
-    for p in (*images, __file__, make.__code__.co_filename, *(os.path.join(HERE, n) for n in ours), BMS_IMAGE, pv, lib):
+    base = [sys.modules[c.__module__].__file__ for c in cls.__mro__[1:-1]]                # what a model takes from another
+    for p in (*images, __file__, make.__code__.co_filename, *base, *native, *(os.path.join(HERE, n) for n in ours), BMS_IMAGE, pv, lib):
         if os.path.exists(p):
             with open(p, "rb") as f:
                 h.update(f.read())

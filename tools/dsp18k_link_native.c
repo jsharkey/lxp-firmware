@@ -2,7 +2,9 @@
  * The 12000XP's is dsp_link_native.c, which explains how this kind of model works. Addresses here are the chip's own, except where noted.
  *
  * Unicorn runs the C28x on `mem`, one uint16_t per word address. It has no CLA, so the second half of this file is one: the App's
- * CLA program does all the ADC reading and the inner control loops, and writes the PWMs. */
+ * CLA program does all the ADC reading and the inner control loops, and writes the PWMs.
+ *
+ * The XR 60's board is the same but for what follows from its 100 V battery; dspxr_link_native.c defines XR60 and includes this file. */
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -15,15 +17,42 @@ enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, SCIC =
        TIM1 = 0xC08, PLL = 0x5D216, PLLMULT = 0x5D214, SYSCLKDIV = 0x5D222, MSGRAM_INIT = 0x5F474, CANB = 0x4A000, ECAP1 = 0x5000,
        PWM_TRIPPED = 0xD50, PWM_ZERO = 0xD60, ARM_BYTE_IN = 0xDC4, ARM_BYTE_OUT = 0xDC6, PEER_BYTE_IN = 0xDB8, PEER_BYTE_OUT = 0xDBA,        /* PIE 2.1, 3.1, 9.3, 9.4, 8.5, 8.6 */
        PERIOD = 6000,                                                                   /* cycles per PWM period: 50 us */
-       BYTE = 10, PEER_BYTE = 21,                                                       /* passes per serial byte: 19200 baud, 9600 */
+#ifdef XR60
+       BYTE = 5,                                                                        /* passes per serial byte: 38400 baud */
+#else
+       BYTE = 10,                                                                       /* 19200 baud */
+#endif
+       PEER_BYTE = 21,                                                                  /* 9600 baud */
        PEER_FRAME = 30 };
 enum { A = 0, B = 8, C = 16, D = 24 };                  /* ADC converters */
 enum { INT2 = 1 << 1, INT3 = 1 << 2, INT8 = 1 << 7, INT9 = 1 << 8, INT14 = 1 << 13, PIE_INTS = 0xFFF };
 #define CLOCK 120e6
-#define BATTERY_AMP 4.5                                  /* counts per A out of the battery */
+#ifdef XR60                                              /* V per ADC count, from FCAA-xx09's 0x82b77 and 0x9514c */
+#define PV_VOLT 0.14834
+#define HALF_VOLT 0.14985
+#define BATTERY_VOLT 0.03355
+#define LOWER_VOLT 0.2232
+#define BATTERY_AMP 5.33                                 /* counts per A out of the battery */
+#define AMP 12.66                                        /* counts per A of a leg's current: the sensor factor at 0x1528 is 1.236 times the 18kPV's */
+#define CLAMP 12.69                                      /* counts per A of a clamp on the grid line, from 0x12b11 */
+#else
+#define PV_VOLT 0.14985
+#define HALF_VOLT 0.08325
+#define BATTERY_VOLT 0.01592
+#define LOWER_VOLT 0.133
+#define BATTERY_AMP 4.5
+#define AMP 15.65
+#define CLAMP 15.87
+#endif
 #define INSULATION_COUNT 1.525                         /* what the DSP makes of one ADC count in its insulation test */
+#ifdef XR60                                              /* the constants of its formula: XR 60 0x93b1c */
+#define INSULATION_BUS 180.0
+#define INSULATION_OWN 294.0
+#else
+#define INSULATION_BUS 50.0
+#define INSULATION_OWN 201.0
+#endif
 #define PV_AMP 88.3                                      /* counts per A of a PV input */
-#define AMP 15.65                                        /* counts per A of a leg's current */
 #define QUEUE 8192
 
 /* Mirrored field for field by _State in dsp18k_link.py. */
@@ -454,12 +483,20 @@ static int bypass(dsp_t *s) { return s->mem[GPIO + 0x11] >> 7 & 1; }
  * each leg: its test wants some while one is open and none with both closed. */
 static int relays(dsp_t *s) { return (s->mem[GPIO + 0x10] & 1) && s->mem[GPIO + 0x11] >> 10 & 1; }
 static double leg_load(dsp_t *s) { return s->load / 2 / (120 * 120) + 1e-4; }           /* siemens */
+#ifdef XR60
+static const double SENSE = 300e-6;                          /* s, the filter of the grid measurement. A guess: the relay test wants 15 V, 0.2 ms gives 12.5 */
+#else
 static const double SENSE = 200e-6;                          /* s, the filter of the grid measurement. A guess: the relay test needs more than 0.1 ms */
+#endif
 enum { GFCI_TEST = 127 };                                   /* ADC counts: the middle of what the self-test accepts */
 
 /* Three values as a real FAAB-1B1C reported them over a day and a half: the lower bus is 6.05 times the battery without current, 0.064 V less for each A
  * out of the battery (here per A of `stage`), and the inverter gives 0.96 to 0.98 of what the battery does. */
+#ifdef XR60
+static const double RATIO = 3.025, SAG = 0.064 * 3.025, LOSS = 0.985;                   /* half the 18kPV's, as the DSP wants 3 (0x9f227) */
+#else
 static const double RATIO = 6.05, SAG = 0.064 * 6.05, LOSS = 0.985;                     /* LOSS: in each of the two stages */
+#endif
 static double lower_bus(dsp_t *s) { return s->bus2 ? s->bus2 : RATIO * s->battery - SAG * s->stage; }
 
 /* One step of an inductor from a lower voltage to the bus, with a switch that is on for `duty` of the period, and a diode. Returns the current into the
@@ -545,13 +582,15 @@ static void output(dsp_t *s)
     power *= power > 0 ? 1 / LOSS : LOSS;
     for (int n = 0; n < STEPS; n++) s->bus += (stage(s, dt) + panels(s, dt) - (s->bus > 1 ? power / s->bus : 0) - 1e-5 * s->bus) / BUS * dt;
     if (s->bus < 0) s->bus = 0;
+#ifdef XR60
+    if (s->bus < lower_bus(s) - 2) s->bus = lower_bus(s) - 2;                           /* the diode between them. Without it a unit that waits long drains its bus: E026 */
+#endif
     power = RATIO * s->battery * s->stage * (s->stage > 0 ? 1 / LOSS : LOSS);
     s->watts += (power - s->watts) * PERIOD / 2 / CLOCK / 0.05;
 }
 
 static void adc(dsp_t *s)
 {
-    static const double CLAMP = 15.87;                                                  /* counts per A */
     int way = s->mem[GPIO + 1] >> 14 & 3;                                               /* pins 30 and 31 switch most inputs between four sources */
     double wave = sqrt(2) * sin(2 * M_PI * s->angle), grid = s->grid * wave, noise, in[32];
 
@@ -567,21 +606,21 @@ static void adc(dsp_t *s)
     in[A + 4] += AMP * s->amps1 + noise;
     in[B + 4] -= AMP * s->amps2 + noise;
     if (way == 0) {
-        in[A + 2] = s->string1 / 0.14985;
-        in[B + 2] = s->string2 / 0.14985;
-        in[D + 5] = s->string3 / 0.14985;
+        in[A + 2] = s->string1 / PV_VOLT;
+        in[B + 2] = s->string2 / PV_VOLT;
+        in[D + 5] = s->string3 / PV_VOLT;
     }
-    if (way == 0 || way == 2) in[B] = s->bus / 2 / 0.08325;                             /* the two halves */
+    if (way == 0 || way == 2) in[B] = s->bus / 2 / HALF_VOLT;                             /* the two halves */
     if (way == 1 || way == 3) in[B] += 4.555 * (way == 3 ? grid / 2 + s->lean * wave : s->lean * wave - grid / 2);     /* L1, L2 */
     if (way == 0) {
         /* The insulation test (0x8e25e): GPIO93 and then GPIO92 ties one side of the PV to earth through a resistor, and this reading moves. The DSP calculates
          * a resistance from the difference; this is its formula the other way round, for a difference centred on zero. */
-        double step = 50 * s->bus * s->insulation / (40000 + 201 * s->insulation) / INSULATION_COUNT;
+        double step = INSULATION_BUS * s->bus * s->insulation / (40000 + INSULATION_OWN * s->insulation) / INSULATION_COUNT;
 
         in[B + 1] += ((s->mem[GPIO + 0x11] >> 12 & 1) - (s->mem[GPIO + 0x11] >> 13 & 1)) * step / 2;
     }
-    if (way == 1) in[D + 5] = s->battery / 0.01592;
-    if (way == 3) in[B + 1] = lower_bus(s) / 0.133;                    /* the battery's side of the transformer */
+    if (way == 1) in[D + 5] = s->battery / BATTERY_VOLT;
+    if (way == 3) in[B + 1] = lower_bus(s) / LOWER_VOLT;                    /* the battery's side of the transformer */
     if (!relays(s)) {                                                                   /* the voltage across them; 0 once both are closed */
         if (way == 0) in[A + 1] += 4.555 * (s->grid / 2 * wave + s->lean * wave - s->own1);
         if (way == 2) in[A + 1] += 4.555 * (s->lean * wave - s->grid / 2 * wave - s->own2);

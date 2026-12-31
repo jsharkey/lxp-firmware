@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What must hold on every bench, whatever is on it: factory 12000XPs, an 18kPV or a 6000XP with their batteries, all processors running (tools/bench.py).
+"""What must hold on every bench, whatever is on it: factory 12000XPs, an 18kPV, a 6000XP or an XR 60 with their batteries, all processors running (tools/bench.py).
 
     make test-benches                   # every bench in bench.BENCHES
     make test-benches BENCH=18kpv
@@ -71,10 +71,12 @@ def test_on_grid_without_faults(k):
 
 @suite.scenario()
 def test_battery_voltage_reaches_every_inverter(k):
-    k.bank(50.5)
+    volts = 50.5 * k.master.CELLS / 16
+    k.bank(volts)
     k.run(4000)
     v = [u.read(4, 4)[0] for u in k.unit]
-    assert all(abs(x - 505) <= 1 for x in v), v
+    more = 5 if k.master.MODEL == "xr60" and k.master.stack else 0                      # dspxr_link.VOLTS_MORE
+    assert all(abs(x - 10 * volts - more) <= 1 for x in v), v
 
 
 @suite.scenario()
@@ -145,19 +147,22 @@ def test_charge_state_reaches_every_inverter(k):
 
 @suite.scenario(lead_acid=True)
 def test_low_lead_acid_battery_warns_and_stops_the_output(k):
-    """Off grid at 39.5 V: warning IR 63 bit 10, then no output. Back at 52 V it restarts by itself. The 18kPV takes 100 s for each (docs/89)."""
-    slow = k.master.MODEL == "18kpv"
+    """Off grid, 0.5 V under the cut-off of HR 100 (40 V): warning IR 63 bit 10, then no output. Back at 52 V it restarts by itself. The 18kPV and the XR 60
+    take 100 s for each (docs/89); the XR 60 has twice the voltage, and 75 V in HR 100."""
+    slow, high = k.master.MODEL in ("18kpv", "xr60"), k.master.CELLS / 16
     grid(k, 0)
     k.run(2000)
     fine(k, "off grid")
-    for tenths in range(517, 394, -3):                                                  # at once would be a short circuit for the 18kPV
-        k.bank(tenths / 10)
+    volts, low = 52 * high, k.master.read(3, 100)[0] / 10 - 0.5
+    while volts > low:                                                                  # at once would be a short circuit for the 18kPV
+        volts = max(volts - 0.3 * high, low)
+        k.bank(volts)
         k.run(100)
     if slow:
         k.skip(95)
     assert k.until(lambda: all(u.read(4, 63)[0] & 1 << 10 for u in k.unit), 10000, 100) is not None, [u.read(4, 63) for u in k.unit]
     assert k.until(lambda: not any(fed(k)), 15000, 50) is not None, modes(k)
-    k.bank(52)
+    k.bank(52 * high)
     if slow:
         k.run(1000)
         k.skip(95)

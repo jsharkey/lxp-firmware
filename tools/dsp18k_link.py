@@ -29,10 +29,7 @@ from modbus_wire import crc                                                     
 
 OTP_ROUTINES = 0x703AC                          # TI's ADC trim routines, five of them; blank = none, and the App goes without
 _QUEUE = 8192
-LOW_BATTERY = 0x1142A, 6000                     # for Link18k.skip(): mains cycles with a low battery, and how many give W026 and stop the discharge
-HOLDS, HOLD_END = (0x20009996, 0x2000999A), 15000   # and the App's, 50 a second: after a stop level ended a forced discharge (0x800f5fc) or an AC charge (0x80102aa)
-TIMED_ARM = "f6d1aa363875fd32fc2f"              # FAAB-1Bxx_20240528_App, the start of its SHA-256
-TIMED_DSP = "86c8b1c0264e4691f900"              # fAAB-xx1C_Para375_20240619, the start of its flash's SHA-256
+HOLD_END = 15000                                # see Link18k.HOLDS
 
 
 class _State(ctypes.Structure):                 # dsp_t in dsp18k_link_native.c
@@ -104,6 +101,10 @@ class Link18k(dsp_link.Link):
              **{m: "on grid" for m in (0x04, 0x08, 0x0C, 0x10, 0x14, 0x20, 0x28)}, **{m: "off grid" for m in (0x40, 0x60, 0x80, 0x88, 0xC0)}}
     BUTTON = "PD3", 1                           # counted at 0x800d3f4: 400 times in a row
     HOLD, RETURN = 12000, 25000
+    # For skip(): the images its addresses are from, FAAB-1Bxx_20240528_App and fAAB-xx1C_Para375_20240619, by the start of their flash's SHA-256
+    TIMED = "f6d1aa363875fd32fc2f", "86c8b1c0264e4691f900"
+    LOW_BATTERY = 0x1142A, 6000                 # mains cycles with a low battery, and how many give W026 and stop the discharge
+    HOLDS = 0x20009996, 0x2000999A              # the App's, 50 a second: after a stop level ended a forced discharge (0x800f5fc) or an AC charge (0x80102aa)
 
     def __init__(self, *args, **options):
         super().__init__(*args, **options)
@@ -124,13 +125,13 @@ class Link18k(dsp_link.Link):
 
     def skip(self, seconds):
         """Let `seconds` pass for the DSP's low battery count, whichever way it is going, and for the App's 300 s after a stop level, and for nothing
-        else. They stop half a second short of the end, so that run() shows what happens there. Takes 0.1 s itself. App 1B and DSP 1C only."""
+        else. They stop half a second short of the end, so that run() shows what happens there. Takes 0.1 s itself. Only for the images in TIMED."""
         from arm_sim import load_flat
-        if not hashlib.sha256(load_flat(self.images[0])).hexdigest().startswith(TIMED_ARM):
+        if not hashlib.sha256(load_flat(self.images[0])).hexdigest().startswith(self.TIMED[0]):
             raise dsp_link.UnknownImage("the timers' addresses are not known for this ARM image: %s" % self.images[0])
-        if not hashlib.sha256(dsp_link.dsp_flash(self.images[1]).rstrip(b"\xff")).hexdigest().startswith(TIMED_DSP):
+        if not hashlib.sha256(dsp_link.dsp_flash(self.images[1]).rstrip(b"\xff")).hexdigest().startswith(self.TIMED[1]):
             raise dsp_link.UnknownImage("the timers' addresses are not known for this DSP image: %s" % self.images[1])
-        address, limit = LOW_BATTERY
+        address, limit = self.LOW_BATTERY
         before = self.dsp.r(address)
         self.run(100)
         now, cycles, short = self.dsp.r(address), round(seconds * self.dsp.hz), round(self.dsp.hz / 2)
@@ -138,7 +139,7 @@ class Link18k(dsp_link.Link):
             self.dsp.w(address, max(now, min(now + cycles, limit - short)))
         elif now < before:
             self.dsp.w(address, min(now, max(now - cycles, short)))
-        for address in HOLDS:
+        for address in self.HOLDS:
             count = int.from_bytes(self.arm.sim.rbytes(address, 2), "little")
             if count:                                                                   # 0 = not waiting
                 self.arm.sim.wbytes(address, max(count, min(count + round(seconds * 50), HOLD_END - 25)).to_bytes(2, "little"))
@@ -182,11 +183,11 @@ def on_grid(hz=60, bms=0, protocol=0, brand=1, **images):
     return k
 
 
-def main():
-    why = dsp_link.available(*Link18k.IMAGES)
+def main(make=on_grid, cls=Link18k):
+    why = dsp_link.available(*cls.IMAGES)
     if why:
         sys.exit(why)
-    k = dsp_link.prebooted(on_grid, Link18k)
+    k = dsp_link.prebooted(make, cls)
     print("%s, %s" % (k.mode, k.reading()))
     for volts in 0, 240:
         k.dsp.grid, start, last = volts, k.ms, None

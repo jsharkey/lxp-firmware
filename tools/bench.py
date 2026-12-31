@@ -12,6 +12,8 @@
 
     make test-benches BENCH=18kpv ARM=2A DSP=2B # App and DSP have to fit, see docs/87
 
+    make test-benches BENCH=xr60                # an XR 60 with its battery; xr60-lead-acid without what the battery says
+
     b = bench.BENCHES["classic"].but(protocol="lux")
     k = b.on_grid()                             # booted, from build/ if possible
 
@@ -29,19 +31,22 @@ import bms_sim                                                                  
 import dsp18k_link                                                                      # noqa: E402
 import dsp6k_link                                                                       # noqa: E402
 import dsp_link                                                                         # noqa: E402
+import dspxr_link                                                                       # noqa: E402
 import parallel_link                                                                    # noqa: E402
 
 # name: the protocol chosen on the battery's panel, the inverter's lithium brand (HR 0 bits 10-14)
 PROTOCOLS = {"eg4": (bms_sim.EG4, 1), "lux": (bms_sim.LUX, 6)}
 
 # name: where on_grid() is, and the class it returns
-MODELS = {"12000xp": (dsp_link, dsp_link.Link), "18kpv": (dsp18k_link, dsp18k_link.Link18k), "6000xp": (dsp6k_link, dsp6k_link.Link6k)}
+MODELS = {"12000xp": (dsp_link, dsp_link.Link), "18kpv": (dsp18k_link, dsp18k_link.Link18k), "6000xp": (dsp6k_link, dsp6k_link.Link6k),
+          "xr60": (dspxr_link, dspxr_link.LinkXr)}
 
 PCS = os.path.join(os.environ.get("LXP_FACTORY_DIR", os.path.join(dsp_link.ROOT, "..", "lxp-factory")), "firmware_archive", "PCS")
 PRIVATE = os.path.join(PCS, "..", "..", "12000xp")              # the pair that EG4 gave out: ARM 07, DSP 04 and 09
 FILES = {"12000xp": {"arm": "CEAA/*_ceaa-%sxx_*.hex", "dsp": "CEAA/*_CEAA-xx%s_*.hex"},
          "18kpv": {"arm": "FAAB/*_FAAB-%sxx_*.hex", "dsp": "FAAB/*_fAAB-xx%s_*.hex"},        # fAAB: for the DSP chip that dsp18k_link.py has
-         "6000xp": {"arm": "CCAA/*_ccaa-xx%sxx_*.hex", "dsp": "CCAA/*_CCAA-xxxx%s_*.hex", "pv": "CBAA/*_CBAA-%sxxxx*.hex"}}
+         "6000xp": {"arm": "CCAA/*_ccaa-xx%sxx_*.hex", "dsp": "CCAA/*_CCAA-xxxx%s_*.hex", "pv": "CBAA/*_CBAA-%sxxxx*.hex"},
+         "xr60": {"arm": "FCAA/*_FCAA-%sxx_*.hex", "dsp": "FCAA/*_FCAA-xx%s_*.hex"}}
 
 
 def firmware(chip, version, model="12000xp"):
@@ -53,6 +58,8 @@ def firmware(chip, version, model="12000xp"):
         found.sort(key=lambda f: re.findall(r"_(20\d{6})", f)[-1:], reverse=True)
     elif model == "6000xp":
         found = sorted(glob.glob(name), reverse=True)                                   # lux..., then eg4..., which has only older builds of the same
+    elif model == "xr60":
+        found = sorted(glob.glob(name))
     else:
         found = sorted(glob.glob(name) + glob.glob(os.path.join(PRIVATE, chip + "-firmware", os.path.basename(name)[2:])))
     return os.path.normpath((found or [name])[0])
@@ -77,10 +84,12 @@ def settings_6000xp(chip, path):
 
 @dataclasses.dataclass(frozen=True)
 class Bench:
-    model: str = "12000xp"                      # or "18kpv" or "6000xp"
+    model: str = "12000xp"                      # or "18kpv", "6000xp" or "xr60"
     inverters: int = 1                          # 2 or more: joined by the parallel cable
     batteries: int = 2                          # one bank for all inverters, own firmware, DIP switches 1, 2 ...; 0 = lead-acid, no BMS
+                                                # the XR 60 has one, and what says its lines there is ours (dspxr_link.py)
     protocol: str = "eg4"
+    brand: str = ""                             # what the inverter calls it, HR 0 bits 10-14. "" = what fits the protocol, or the XR 60's own
     arm: str = ""                               # the inverters' App and DSP: a version ("06"), looked up in ../lxp-factory, or a file.
     dsp: str = ""                               # "" = the reference image, or $ARM_IMAGE and $DSP_IMAGE. Versions that fit: docs/changelog
     pv: str = ""                                # the 6000XP's PV controller, in the same way; or "stand-in"
@@ -90,6 +99,8 @@ class Bench:
             raise ValueError("model: %s, not %s" % (" or ".join(MODELS), self.model))
         if self.model != "12000xp" and self.inverters > 1:
             raise ValueError("INVERTERS: only the 12000XP can be in parallel here")
+        if self.model == "xr60" and self.batteries > 1:
+            raise ValueError("BATTERIES: an XR 60 has one, not %d" % self.batteries)
         if self.model == "18kpv":
             sides = [after_1c(self.images.get(chip, image)) for chip, image in zip(("arm", "dsp"), self.reference)]
             if None not in sides and sides[0] != sides[1]:
@@ -121,6 +132,7 @@ class Bench:
     def __str__(self):
         name = next((n for n, b in BENCHES.items() if b == self.but(arm="", dsp="", pv="")), None)
         what = "%d x %s" % (self.batteries, self.protocol) if self.batteries else "lead-acid"
+        what += ", brand %s" % self.brand if self.brand else ""
         other = ["%s %s" % (chip, os.path.basename(v)) for chip, v in (("App", self.arm), ("DSP", self.dsp), ("PV", self.pv)) if v]
         return ", ".join([name or "%d %s%s, %s" % (self.inverters, "inverter" if self.model == "12000xp" else self.model, "s" * (self.inverters > 1), what)] + other)
 
@@ -134,11 +146,18 @@ class Bench:
         """{"arm": file, "dsp": file}, without those that are the reference."""
         return {chip: v if os.path.exists(v) or v == "stand-in" else firmware(chip, v, self.model) for chip, v in (("arm", self.arm), ("dsp", self.dsp), ("pv", self.pv)) if v}
 
+    @property
+    def bms(self):
+        """What on_grid() has to know of the batteries."""
+        protocol, brand = PROTOCOLS[self.protocol]
+        if self.model == "xr60":
+            brand = dspxr_link.BRAND
+        return dict(bms=self.batteries, protocol=protocol, brand=int(self.brand or brand))
+
     def on_grid(self):
         options = self.images
         if self.batteries:
-            protocol, brand = PROTOCOLS[self.protocol]
-            options.update(bms=self.batteries, protocol=protocol, brand=brand)
+            options.update(self.bms)
         if self.inverters == 1:
             module, cls = MODELS[self.model]
             return dsp_link.prebooted(module.on_grid, cls, **options)
@@ -146,7 +165,8 @@ class Bench:
 
 
 BENCHES = {"classic": Bench(), "lead-acid": Bench(batteries=0), "parallel": Bench(inverters=2), "18kpv": Bench(model="18kpv"),
-           "6000xp": Bench(model="6000xp"), "6000xp-lead-acid": Bench(model="6000xp", batteries=0)}
+           "6000xp": Bench(model="6000xp"), "6000xp-lead-acid": Bench(model="6000xp", batteries=0),
+           "xr60": Bench(model="xr60", batteries=1), "xr60-lead-acid": Bench(model="xr60", batteries=0)}
 
 
 def _names():
@@ -158,7 +178,7 @@ def _names():
 
 
 def changes():
-    """The fields set in the environment, by their names in capitals: MODEL, BATTERIES, INVERTERS, PROTOCOL, ARM, DSP."""
+    """The fields set in the environment, by their names in capitals: MODEL, BATTERIES, INVERTERS, PROTOCOL, BRAND, ARM, DSP."""
     return {f.name: type(f.default)(v) for f in dataclasses.fields(Bench) if (v := os.environ.get(f.name.upper()))}
 
 

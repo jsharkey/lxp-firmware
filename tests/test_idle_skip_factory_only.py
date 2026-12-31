@@ -20,7 +20,7 @@ import dsp_link as L                                                            
 import scenarios                                                                        # noqa: E402
 from arm_sim_runner import Skip                                                         # noqa: E402
 
-SUITE = "emulator shortcuts change nothing", "factory 12000XP, 18kPV and 6000XP App and DSP, EG4 battery"
+SUITE = "emulator shortcuts change nothing", "factory 12000XP, 18kPV, 6000XP and XR 60 App and DSP, EG4 battery"
 PLAIN = {"LXP_IDLE_SKIP": "0", "LXP_WIRE_NATIVE": "0"}
 
 
@@ -33,6 +33,9 @@ def everything(k):
            "ARM interrupts": sorted(k.arm.irqs), "frames": k.sent, "CAN": k.inverter,
            "DSP registers": sorted(d.save()[0].items()), "DSP memory": bytes(d.mem)}
     for p in k.stack.packs if k.stack else ():
+        if not hasattr(p, "idle"):                                                      # the XR 60's stand-in, without firmware
+            out.update({"battery": (p.ms, p.heard, p.board.regs), "battery frames": p.sent})
+            continue
         regs, *memory = p.save()[:6]
         out.update({"battery %d %s" % (p.address, n): v for n, v in
                     [("registers", sorted(regs.items())), ("memory", memory), ("instructions", p.state.insns), ("frames", p.sent)]})
@@ -51,7 +54,8 @@ def story(options, model="12000xp"):
     said.append((k.mode, k.reading()))
     skipped = {"ARM": k.arm.sim.idle.stats[1] / (k.arm.ticks * k.arm.sim._tick_interval)}
     for p in k.stack.packs if k.stack else ():
-        skipped["battery %d" % p.address] = p.idle.stats[1] / p.state.insns
+        if hasattr(p, "idle"):
+            skipped["battery %d" % p.address] = p.idle.stats[1] / p.state.insns
     return {**everything(k), "answers": said}, skipped
 
 
@@ -62,8 +66,7 @@ def compare(**fields):
         raise Skip(why)
     options = b.images
     if b.batteries:
-        protocol, brand = bench.PROTOCOLS[b.protocol]
-        options.update(bms=b.batteries, protocol=protocol, brand=brand)
+        options.update(b.bms)
     for name in PLAIN:
         os.environ.pop(name, None)
     fast, skipped = story(options, b.model)
@@ -72,11 +75,11 @@ def compare(**fields):
     differ = [n for n in plain if plain[n] != fast[n]]
     assert not differ, "not the same: " + ", ".join(differ)
     assert not any(none.values()), none
-    if b.model == "18kpv":
-        assert skipped["ARM"] == 0, "the 18kPV's ARM can be skipped now, so expect it here"      # no loop of App 1B comes back to the same state
+    if b.model in ("18kpv", "xr60"):
+        assert skipped["ARM"] == 0, "this ARM can be skipped now, so expect it here"             # no loop of these Apps comes back to the same state
         del skipped["ARM"]
     assert all(x > (0.3 if n == "ARM" else 0.8) for n, x in skipped.items()), "hardly anything was skipped: %s" % skipped
-    return ", ".join("%s %d%% skipped" % (n, 100 * x) for n, x in skipped.items())
+    return ", ".join("%s %d%% skipped" % (n, 100 * x) for n, x in skipped.items()) or "the same, nothing skipped"
 
 
 def test_reference_firmware():
@@ -105,6 +108,14 @@ def test_6000xp():
 
 def test_6000xp_app_0a():
     return compare(model="6000xp", batteries=1, arm="0A", dsp="0A")
+
+
+def test_xr60():
+    return compare(model="xr60", batteries=1)
+
+
+def test_xr60_app_08_dsp_0b():
+    return compare(model="xr60", batteries=0, arm="08", dsp="0B")
 
 
 def test_one_battery_with_the_lux_protocol():

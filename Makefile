@@ -375,7 +375,11 @@ test-6000xp-link:
 test-6000xp-pv:
 	python3 tests/test_6000xp_pv_factory_only.py
 
-# What must hold on every bench: 1 inverter with 2 batteries, 1 with lead-acid, 2 inverters on one bank of 2, an 18kPV, a 6000XP with 2 and with lead-acid. BENCH=parallel, BATTERIES=3 and so on
+# The XR 60's App 07 and DSP 09, linked: what isn't the same as on the 12000XP. Needs both images in reference/.
+test-xr60-link:
+	python3 tests/test_xr60_link_factory_only.py
+
+# What must hold on every bench: 1 inverter with 2 batteries, 1 with lead-acid, 2 inverters on one bank of 2, an 18kPV, a 6000XP with 2 and with lead-acid, an XR 60 with its battery and with lead-acid. BENCH=parallel, BATTERIES=3 and so on
 # choose others (tools/bench.py, docs/87). Needs the same.
 test-benches:
 	python3 tests/test_benches_factory_only.py
@@ -412,4 +416,4 @@ test-linked:
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-18kpv-link test-6000xp-link test-6000xp-pv test-regressions test-idle-skip test-clock test-upgrade test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-18kpv-link test-6000xp-link test-6000xp-pv test-xr60-link test-regressions test-idle-skip test-clock test-upgrade test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

@@ -7,7 +7,7 @@ enum { UART_RXNE = 0x20, UART_TC = 0x40, UART_TXE = 0x80 };
 
 /* Mirrored by _Port, _Frame, _Can and _Wire in modbus_wire.py. Its lists rx and tx are copied in and out around each run. */
 typedef struct {
-    double credit, room;
+    double credit, room, speed;
     int32_t ready, tc, late, irq, rx_n, rx_used, tx_n;
     uint32_t base;
     uint8_t rx[WIRE_QUEUE], tx[WIRE_QUEUE];
@@ -112,7 +112,7 @@ static void port_cr1(uc_engine *uc, uc_mem_type t, uint64_t a, int size, int64_t
 
 static void port_tick(port_t *p)
 {
-    double per = p->w->ms * p->w->baud / 10000;
+    double per = p->w->ms * p->w->baud * p->speed / 10000;
 
     if (p->room < 1 && 1 <= p->room + per) p->tc = 1;
     p->room = p->room + per < per + 1 ? p->room + per : per + 1;

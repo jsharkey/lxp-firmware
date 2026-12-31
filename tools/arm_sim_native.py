@@ -14,7 +14,7 @@ block), "io" (the peripheral and core registers as I/O pages, so that hooks on t
 don't slow down every RAM access). With "io" a hook on a register can't read PC: it
 raises; leave "io" out for such a trace. Needs a C compiler; the library is built once into build/.
 """
-import collections.abc, ctypes, glob, hashlib, os, subprocess
+import collections.abc, ctypes, glob, hashlib, os, re, subprocess
 import numpy as np
 import unicorn
 from unicorn import UcError, UC_HOOK_MEM_FETCH_PROT, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_PROT_ALL, UC_PROT_READ, UC_PROT_WRITE
@@ -76,6 +76,13 @@ def _include(pkg):
     raise RuntimeError("no unicorn.h near %s" % pkg)
 
 
+def sources(name):
+    """tools/NAME.c and the other .c files it includes: a board that differs from another in little."""
+    src = os.path.join(_HERE, name + ".c")
+    with open(src) as f:
+        return [src] + [os.path.join(_HERE, n) for n in re.findall(r'^#include "(\w+\.c)"', f.read(), re.M)]
+
+
 def compile_and_load(name):
     """tools/NAME.c as a library that uses the Unicorn this process has loaded, compiled once into build/."""
     pkg = os.path.dirname(unicorn.__file__)
@@ -84,7 +91,7 @@ def compile_and_load(name):
     if not ucso:
         raise RuntimeError("no libunicorn.so in %s" % pkg)
     src = os.path.join(_HERE, name + ".c")
-    key = hashlib.sha256(b"".join(open(f, "rb").read() for f in [src, *sorted(glob.glob(os.path.join(_HERE, "*.h")))]) + ucso[0].encode()
+    key = hashlib.sha256(b"".join(open(f, "rb").read() for f in [*sources(name), *sorted(glob.glob(os.path.join(_HERE, "*.h")))]) + ucso[0].encode()
                          + unicorn.__version__.encode()).hexdigest()[:12]
     out = os.path.join(os.path.dirname(_HERE), "build", "%s-%s.so" % (name, key))
     if not os.path.exists(out):

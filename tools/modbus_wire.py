@@ -39,9 +39,9 @@ IMAGES = {"12000xp": ("ceaa-07xx", 0x08005000, "ceaa-07xx_vE_260214.bin"),
           "gridboss": ("IAAB-16xx", 0x0800C800, None)}
 UARTS = {"usart1": (0x40013800, 37), "usart2": (0x40004400, 38), "usart3": (0x40004800, 39), "uart4": (0x40004C00, 52), "uart5": (0x40005000, 53)}
 # These start with a blank settings chip, on (chip select, SPI base), and write their defaults to it. The others get blank records of the 12000XP's kind;
-# the 18kPV has 14 of them, not 6, and looks for the rest forever.
-BLANK = {"gridboss": ("PB12", 0x40003800), "18kpv": ("PA4", 0x40013000)}
-BOOT = {"18kpv": 9500}                          # ms until it answers, where that isn't within 1500
+# the 18kPV has 14 of them, not 6, and looks for the rest forever. The XR 60 doesn't answer with those either.
+BLANK = {"gridboss": ("PB12", 0x40003800), "18kpv": ("PA4", 0x40013000), "xr60": ("PA4", 0x40013000)}
+BOOT = {"18kpv": 9500, "xr60": 11500}           # ms until it answers, where that isn't within 1500
 REGISTER_PORT = "usart3"
 TICK = 4000                                     # instructions per SysTick
 CAN, FLASH_SR = (0x40006400, 0x40006BFF), 0x4002200C
@@ -93,10 +93,14 @@ def plain(func, reg, n_or_val, addr=1):
     return f + crc(f)
 
 
+# How much faster than Wire.baud, 19200, a port runs: here the DSP's at 38400 and the display's at 115200. At 19200 the App puts a new frame in the
+# buffer before the CRC of the last one has left. The other models' ports are all taken as 19200.
+SPEED = {"xr60": {"usart2": 2, "usart1": 6}}
 TIMER = {"18kpv": 28, "18kpv-2a": 28, "xr60": 28, "gridboss": 30}      # the 5 kHz timer that starts a reply 7 ms after it is ready (RS-485 direction)
 
 
 class Port:
+    speed = 1
     late = False                                # the last byte leaves in this same tick: TC comes again, even if the App clears it after writing the byte
 
     def __init__(self, wire, name):
@@ -164,7 +168,7 @@ class Port:
 
     def tick(self):
         """as many bytes as fit into one SysTick have arrived, and as many have left"""
-        per = self.w.ms * self.w.baud / 10000
+        per = self.w.ms * self.w.baud * self.speed / 10000
         if self.room < 1 <= self.room + per:
             self.tc = True
         self.room = min(self.room + per, per + 1)                                       # the fraction of a byte that is left counts for the next tick
@@ -278,7 +282,7 @@ _QUEUE, _CAN_QUEUE = 4096, 1024
 
 
 class _Port(ctypes.Structure):                  # port_t
-    _fields_ = ([(n, ctypes.c_double) for n in ("credit", "room")] + [(n, ctypes.c_int32) for n in "ready tc late irq rx_n rx_used tx_n".split()]
+    _fields_ = ([(n, ctypes.c_double) for n in ("credit", "room", "speed")] + [(n, ctypes.c_int32) for n in "ready tc late irq rx_n rx_used tx_n".split()]
                 + [("base", ctypes.c_uint32), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE), ("tx_at", ctypes.c_int64 * _QUEUE),
                    ("w", ctypes.c_void_p)])
 
@@ -309,14 +313,14 @@ def _in(name, conv):
 
 
 class NativePort(Port):
-    credit, room, ready, tc = _in("credit", float), _in("room", float), _in("ready", int), _in("tc", bool)
+    credit, room, ready, tc, speed = _in("credit", float), _in("room", float), _in("ready", int), _in("tc", bool), _in("speed", float)
     late = _in("late", bool)
 
     def __init__(self, wire, name, c):
         self.w, self.name, self.c = wire, name, c
         self.base, c.irq = UARTS[name]
         self.vec, c.base = 16 + c.irq, self.base
-        self.rx, self.tx, self.credit, self.room, self.ready, self.tc, self.late = [], [], 0.0, 0.0, 0, True, False
+        self.rx, self.tx, self.credit, self.room, self.ready, self.tc, self.late, self.speed = [], [], 0.0, 0.0, 0, True, False, 1
 
     def into(self):
         n = self.c.rx_n = min(len(self.rx), _QUEUE)
@@ -410,6 +414,8 @@ class Wire:
         s.enable_systick(interval=TICK)
         s.w32(0xE000ED08, self.vt)
         self._attach(s.uc, can, s.r32(self.vt + 0x3C) & ~1, s.r32(self.vt + 64 + 4 * self.timer) & ~1 if self.timer else 0)
+        for name, speed in SPEED.get(model, {}).items():
+            self.ports[name].speed = speed
         self._go(s.run_reset, max_insn=2_000_000, vector_base=self.vt)
         self.hclk = (s.r32(0xE000E014) + 1) * 1000
         self.run(ticks or BOOT.get(model, 1500))
