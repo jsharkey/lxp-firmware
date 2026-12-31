@@ -22,6 +22,7 @@ enum { GRID_RELAYS = 0x30, WAY_1 = 1 << 10, WAY_2 = 1 << 6 };                   
 /* Mirrored field for field by _State in dsp6k_link.py. */
 typedef struct {
     double grid, hz, battery, bus, bus2, gen, gen_hz, ntc1, ntc2, angle, gen_angle, out1, out2, current;
+    double load, watts, solar, low, stage, amps, amps1, amps2;
     int64_t ms, ticks, passes, missed, cycles, budget;
     int64_t edge[2];                                    /* when each HRCAP saw its last edge or overflow: 1 the generator, 2 the grid */
     int32_t tick, power, sending, wait, have, byte, tx_irq, rx_irq;
@@ -130,23 +131,88 @@ int dsp_attach(uc_engine *uc, dsp_t *s)
 
 /* ---- the electrical side */
 
-/* The two output legs: the grid through its relays, or the inverter's average voltage through its filter.  Leg 1 is on PWM 2, leg 2 on PWM 1. */
+/* Power flows, as in the 18kPV's model (docs/91), whose guesses for the parts these are too (docs/97):
+ *
+ *   battery ──[ PWM 3, x7 ]── low ──[ inductor, PWM 7 ]── bus ──[ PWM 1, 2 ]──[ inductors ]── output, load ── relays ── grid
+ *
+ * The x7 is the firmware's own factor from battery to lower bus (0x3f0b83), and so are all scales in adc(). */
+static const double RATIO = 7, LOSS = 0.985;                                            /* LOSS: in each of the two stages */
+enum { PWM3 = 0x6880, PWM7 = 0x6980, CMPA = 9, CMPB = 10, OFF = 14, DEADBAND = 15, FULL = 311, PERIOD7 = 0x61A };
+
+/* The battery's side, one step.  PWM 3 charges the lower bus, a capacitor, from the battery, or the other way round: with short pulses to the same voltage, only
+ * weakly.  `stage` is the inductor's current between the buses, positive out of the battery.  Compare A of PWM 7 brings the bus down to the lower one, to
+ * charge; B lifts the lower one to the bus.  Returns the mean current into the bus. */
+static double battery_side(dsp_t *s, double dt)
+{
+    static const double HENRY = 1e-3, OHM = 0.4, FARAD = 0.5e-3;
+    const uint16_t *t = s->mem + PWM3, *p = s->mem + PWM7;
+    double wide = t[OFF] & 15 ? 0 : t[CMPA] / (double)FULL, low = s->low, into = 0, least, pulse = PERIOD7 / CLOCK / HENRY;
+    double down = p[OFF] & 15 ? 0 : p[CMPA] / (double)PERIOD7, up = p[OFF] & 15 ? 0 : p[CMPB] / (double)PERIOD7;
+
+    if (down > 1) down = 1;
+    least = down > 0 && s->bus > low + 1 && low > 1 ? down * down * pulse * (s->bus - low) * s->bus / low : 0;    /* with little current it comes in pulses, one per period */
+    if (p[DEADBAND] & 3 && !(p[OFF] & 15)) {                                            /* up to DSP 0D: the two switches take turns, A is the upper one */
+        s->stage += (low - down * s->bus) / HENRY * dt;
+        into = s->stage * down;
+    } else if (down > 0 && (s->stage < 0 || least > 0)) {
+        s->stage += (low - down * s->bus) / HENRY * dt;
+        if (s->stage > -least) {
+            s->stage = -least;
+            into = least ? s->stage * low / s->bus : 0;
+        } else {
+            into = s->stage * down;
+        }
+    } else {
+        if (s->stage < 0) s->stage = 0;
+        least = s->bus > low + 1 ? up * up * pulse * low * s->bus / (s->bus - low) : 0;
+        s->stage += (low - (1 - up) * s->bus) / HENRY * dt;
+        if (s->stage < least) {
+            s->stage = least;
+            into = least ? least * low / s->bus : 0;
+        } else {
+            into = s->stage * (1 - up);
+        }
+    }
+    s->amps = wide * (RATIO * s->battery - low) / OHM;                                  /* on the higher side; seven times that in the battery */
+    s->low += (s->amps - s->stage - 1e-5 * low) / FARAD * dt;
+    if (s->low < 0) s->low = 0;
+    return into;
+}
+
+/* Half a PWM period: each leg has an inductor to the output, which has the load and a capacitor, and the grid while the relays are closed. */
 static void output(dsp_t *s, int period)
 {
-    double v, *out[2] = {&s->out1, &s->out2};
+    enum { STEPS = 5 };
+    static const double HENRY = 0.5e-3, FARAD = 20e-6, OHM = 0.05, BUS = 2e-3;
+    double dt = period / CLOCK / STEPS, wave = s->grid * sqrt(0.5) * sin(2 * M_PI * s->angle), siemens = s->load / 2 / (120 * 120) + 1e-4;
+    double *v[2] = {&s->out1, &s->out2}, *amps[2] = {&s->amps1, &s->amps2};
+    int grid = s->mem[GPIO_A + 1] & GRID_RELAYS;
 
-    if (s->mem[GPIO_A + 1] & GRID_RELAYS) {
-        v = s->grid * sqrt(0.5) * sin(2 * M_PI * s->angle);
-        s->out1 = -v;
-        s->out2 = v;
-        return;
-    }
-    for (int i = 0; i < 2; i++) {
-        uint16_t *p = s->mem + PWM + (i ? 0 : 0x40);
+    for (int n = 0; n < STEPS; n++) {
+        double watts = 0;
+        for (int i = 0; i < 2; i++) {
+            uint16_t *p = s->mem + PWM + (i ? 0 : 0x40);
+            double drive, half = s->bus / 2;
 
-        v = !(p[0xE] & 15) ? (2.0 * p[9] / period - 1) * s->bus / 2 : 0;
-        *out[i] += 0.4 * (v - *out[i]);
+            if (!(p[OFF] & 15)) {
+                drive = (2.0 * p[CMPA] / period - 1) * half;
+                *amps[i] += (drive - *v[i] - OHM * *amps[i]) / HENRY * dt;
+            } else {                                                                    /* its diodes, once the output is above the bus */
+                double was = *amps[i];
+
+                drive = was < 0 || (was == 0 && *v[i] > half) ? half : -half;
+                *amps[i] += (drive - *v[i]) / HENRY * dt;
+                if (was == 0 ? fabs(*v[i]) <= half : *amps[i] * was < 0) *amps[i] = 0;
+            }
+            *v[i] = grid ? (i ? wave : -wave) : *v[i] + (*amps[i] - siemens * *v[i]) / FARAD * dt;
+            watts += drive * *amps[i];
+        }
+        watts *= watts > 0 ? 1 / LOSS : LOSS;
+        s->bus += (battery_side(s, dt) + s->solar - (s->bus > 1 ? watts / s->bus : 0) - 1e-5 * s->bus) / BUS * dt;
+        if (s->bus < 0) s->bus = 0;
     }
+    s->bus2 = s->low;
+    s->watts += (RATIO * s->battery * s->amps - s->watts) * dt * STEPS / 0.05;
 }
 
 /* The sixteen results.  Six inputs go through a 4-way switch on two pins. */
@@ -158,7 +224,22 @@ static void adc(dsp_t *s)
     double o1 = s->out1 * k, o2 = s->out2 * k, in[16];
 
     for (int i = 0; i < 16; i++) in[i] = 2048;                                          /* the current sensors: no current */
-    in[1] += s->current;
+    in[1] += s->current + s->stage * 102400 / 0xC35;
+    {                                                                                   /* counts per A, from the firmware's scales */
+        double house = (s->load / 2 / (120 * 120) + 1e-4), clamp = 10 * 256.0 / 0xA5, meter = 10 * 512.0 / 0x19D;
+        int grid = s->mem[GPIO_A + 1] & GRID_RELAYS;
+
+        in[0] += s->amps1 * 10 * 1024 / 0x22B;
+        in[8] += s->amps2 * 10 * 1024 / 0x22B;
+        if (way == 0) {
+            in[4] += house * s->out1 * clamp;
+            in[11] -= house * s->out2 * clamp;
+        }
+        if (way == 3 && grid) {                                                         /* from the grid is positive */
+            in[4] += (house * s->out1 - s->amps1) * meter;
+            in[11] += (house * s->out2 - s->amps2) * meter;
+        }
+    }
     in[2] = s->bus * dc;
     in[3] += line;
     in[5] += o1;

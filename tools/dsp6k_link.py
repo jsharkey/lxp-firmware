@@ -3,7 +3,7 @@
 how it works; here is only what differs.
 
     python3 tools/dsp6k_link.py [WATTS]         # on grid, an outage, off grid, the grid's return: what the unit does and measures.
-                                                # WATTS: two strings in the sun as well, and a load that takes that much
+                                                # WATTS: two strings in the sun as well, and a load of so many watts
 
 Images, in reference/ and private: ARM ccaa-xx12xx_comm_250806.bin, DSP CCAA-xxxx12_dsp_251010_3.bin; PV controller: pv_sim.py. The addresses in here and in
 dsp6k_link_native.c are the chip's own, or the same in every version (docs/95), so other pairs run too; which fit together: bench.py.
@@ -12,9 +12,9 @@ Three processors, all running their firmware:
   - the App (ARM), USART2 at 19200 baud to the DSP;
   - the DSP, a 60 MHz F2803x without a CLA. Its frames are 50 bytes, not 60;
   - the PV controller, on the App's USART1 at 9600 baud: class PvFirmware, or PvController, a stand-in, where the image is missing. Without
-    either there is fault E017. The strings lift the DC bus, which the DSP measures, and `pv.state.takes` watts of it are used up.
-The electrical side is the 12000XP's: the bus and the battery hold their voltage, the output follows the bridge or the grid, and nothing draws
-current, so the DSP doesn't see the power of the strings. The unit starts only with `bus` in a window: from 10 V under what the DSP asks of it, 415 V with a 52 V battery, to 426 V.
+    either there is fault E017. The DC bus is shared: the strings charge it, and the DSP's converters take from it.
+Power flows, between the strings, the battery, the grid and `dsp.load`, as the firmware's switches let it: the model is in dsp6k_link_native.c, and
+docs/97 says which of its parts are guesses. The battery holds its voltage. Both buses start empty and the firmware charges them, in about 9 s.
 """
 import ctypes
 import os
@@ -30,20 +30,23 @@ KNOWN_DSP = os.path.join(dsp_link.ROOT, "reference", "CCAA-xxxx12_dsp_251010_3.b
 APP_MARKS = 0x3E8000, 0x3F5FFC                  # the bootloader starts the App if both are 0xAA
 ADC_CALIBRATION, LRETR = 0x3D7C80, 6            # TI's routine in the chip's one-time memory: nothing to calibrate, so it just returns
 _QUEUE = 8192
+BUS = 2e-3                                      # F, the bus capacitor, as in both C files
 
 
 class _State(ctypes.Structure):                 # dsp_t in dsp6k_link_native.c
-    _fields_ = ([(n, ctypes.c_double) for n in "grid hz battery bus bus2 gen gen_hz ntc1 ntc2 angle gen_angle out1 out2 current".split()]
+    _fields_ = ([(n, ctypes.c_double) for n in "grid hz battery bus bus2 gen gen_hz ntc1 ntc2 angle gen_angle out1 out2 current load watts solar low stage amps amps1 amps2".split()]
                 + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles budget".split()] + [("edge", ctypes.c_int64 * 2)]
                 + [(n, ctypes.c_int32) for n in "tick power sending wait have byte tx_irq rx_irq rx_first rx_n tx_n".split()]
                 + [("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE), ("mem", ctypes.c_void_p)])
 
 
 class Dsp6k(dsp_link.Dsp):
-    """Inputs beyond the 12000XP's: bus2 (V, the second bus sensor), gen and gen_hz (the generator: V rms, L1 to L2; 0 = none)."""
+    """Inputs beyond the 12000XP's: load (W at 240 V, half on each leg; a resistor), gen and gen_hz (the generator: V rms, L1 to L2; 0 = none). `bus` isn't one
+    here: it follows from the powers, like `low`, the lower bus at seven times the battery's voltage. `battery` holds its voltage; `watts` is what it gives, averaged over 50 ms;
+    negative = it charges."""
     NATIVE, STATE, MARKS = "dsp6k_link_native", _State, APP_MARKS
     FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
-    INPUTS = dict(grid=240, hz=60, battery=52, bus=420, bus2=420, gen_hz=60, ntc1=1500, ntc2=1500, tick=90000)
+    INPUTS = dict(grid=240, hz=60, battery=52, gen_hz=60, ntc1=1500, ntc2=1500, tick=90000)
     FLASH, WORDS, RESET = 0x3E8000, 0x400000, 0x3F7FF6
 
     def __init__(self, image=KNOWN_DSP, **k):
@@ -73,9 +76,8 @@ class PvFirmware(pv_sim.PvSim):
     pv1 = property(lambda self: self.state.voc[0], lambda self, v: self.state.voc.__setitem__(0, v))
     pv2 = property(lambda self: self.state.voc[1], lambda self, v: self.state.voc.__setitem__(1, v))
 
-    def answer(self, data, bus, ms):
-        if bus != self.bus:                                                             # set there since the last time
-            self.state.floor = bus
+    def answer(self, data, bus, ms, before, taken):
+        self.state.joined, self.state.bus, self.state.drain = 1, before, taken
         if self.plugged:
             self.hear(data)
             self.heard = (self.heard + data)[-2 * PvController.FRAME:]
@@ -105,7 +107,7 @@ class PvController:
         self.version, self.faults, self.warnings, self.pv1, self.pv2, self.temperature = 0x05, 0, 0, 0, 0, 30
         self.bus = 0
 
-    def answer(self, data, bus, ms):
+    def answer(self, data, bus, ms, before=0, taken=0):
         if not self.plugged:
             return b""
         self.bus = bus
@@ -151,13 +153,17 @@ class Link6k(dsp_link.Link):
         self.arm.sim.set_input(self.SWITCH, 1)
 
     def steps(self, ms):
-        port = self.arm.ports["usart1"]
+        port, d = self.arm.ports["usart1"], self.dsp
         for n in super().steps(ms):
-            port.rx += self.pv.answer(bytes(b for _, b in port.tx), self.dsp.bus, n)
-            if self.dsp.bus != self.pv.bus:                                             # the strings lift the bus, for both of its sensors
-                self.dsp.bus = self.dsp.bus2 = self.pv.bus
-            port.tx.clear()
+            before, charge = d.bus, BUS / n * 1000
             yield n
+            # The DC bus belongs to both. The DSP ran this step with the current the strings gave in the last one. The PV controller now gets the bus as it was
+            # and the current that all the rest took off it, so its bus at the end is the right one.
+            taken = d.solar - charge * (d.bus - before)
+            port.rx += self.pv.answer(bytes(b for _, b in port.tx), d.bus, n, before, taken)
+            if isinstance(self.pv, PvFirmware):
+                d.solar, d.bus = taken + charge * (self.pv.bus - before), self.pv.bus
+            port.tx.clear()
 
     def saved(self):
         return self.pv_image, self.pv.save(), super().saved()
@@ -196,7 +202,7 @@ def main():
         sys.exit(why)
     k = dsp_link.prebooted(on_grid, Link6k)
     if len(sys.argv) > 1:
-        k.pv.pv1, k.pv.pv2, k.pv.state.takes = 350, 300, float(sys.argv[1])
+        k.pv.pv1, k.pv.pv2, k.dsp.load = 350, 300, float(sys.argv[1])
         print("the strings deliver after %s ms" % k.until(lambda: k.mode == "on grid, PV", 30000, 100))
         k.run(3000)
     print("%s, %s" % (k.mode, k.reading()))

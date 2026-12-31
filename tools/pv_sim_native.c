@@ -16,7 +16,7 @@ enum { RXNE = 0x20, TC = 0x40, TXE = 0x80, ORE = 8, ACKS = 3 << 21 };
 
 /* Mirrored field for field by _State in pv_sim.py. */
 typedef struct {
-    double voc[2], isc[2], bus, floor, asked, takes, insulation, ntc[2], leak;                               /* inputs; see PvSim */
+    double voc[2], isc[2], bus, floor, asked, takes, insulation, ntc[2], leak, drain, joined;                               /* inputs; see PvSim */
     double v[2], il[2], duty[2], joules[2];                                             /* the converters */
     int64_t insns, next, tick_at, ms, rx_at, tx_at, adc_at, passes, end;
     int32_t tick, systick, pendsv, check, active, event, reset, on_psp;
@@ -123,9 +123,10 @@ static void power(pv_t *s, double dt)
         s->joules[i] += s->v[i] * s->il[i] * dt;
         give += (1 - d) * s->il[i];
     }
-    if (s->bus > 1) give -= s->takes / s->bus * (high < 0 ? 0 : high > 1 ? 1 : high);
+    if (s->joined) give -= s->drain;
+    else if (s->bus > 1) give -= s->takes / s->bus * (high < 0 ? 0 : high > 1 ? 1 : high);
     s->bus += give * dt / C_BUS;
-    if (s->bus < s->floor) s->bus = s->floor;
+    if (s->bus < (s->joined ? 0 : s->floor)) s->bus = s->joined ? 0 : s->floor;
 }
 
 /* ---- the ADC: eight channels at each end of the PWM period, by DMA into a ring of four such scans */

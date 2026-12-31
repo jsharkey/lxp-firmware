@@ -54,7 +54,7 @@ def available(path=None):
 
 class _State(ctypes.Structure):                 # pv_t in pv_sim_native.c
     _fields_ = ([(n, ctypes.c_double * 2) for n in ("voc", "isc")] + [(n, ctypes.c_double) for n in ("bus", "floor", "asked", "takes", "insulation")]
-                + [("ntc", ctypes.c_double * 2), ("leak", ctypes.c_double)] + [(n, ctypes.c_double * 2) for n in ("v", "il", "duty", "joules")]
+                + [("ntc", ctypes.c_double * 2), ("leak", ctypes.c_double), ("drain", ctypes.c_double), ("joined", ctypes.c_double)] + [(n, ctypes.c_double * 2) for n in ("v", "il", "duty", "joules")]
                 + [(n, ctypes.c_int64) for n in "insns next tick_at ms rx_at tx_at adc_at passes end".split()]
                 + [(n, ctypes.c_int32) for n in "tick systick pendsv check active event reset on_psp scan".split()]
                 + [(n, ctypes.c_int32) for n in "rx_first rx_n tx_n tdr shift overruns".split()]

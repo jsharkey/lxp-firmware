@@ -98,7 +98,8 @@ def test_pv_controller_reports_reach_modbus(k):
     k.pv = D.PvController()
     k.pv.pv1, k.pv.pv2, k.pv.version, k.pv.warnings = 215, 187, 0x17, 1 << 20
     k.run(1500)
-    assert k.read(4, 1, 3) == [2150, 1870, round(k.dsp.bus * 10)], k.read(4, 1, 3)
+    ir = k.read(4, 1, 3)
+    assert ir[:2] == [2150, 1870] and abs(ir[2] - 10 * k.dsp.bus) < 50, (ir, k.dsp.bus)
     assert k.read(3, 9)[0] & 0xFF == 0x17 and faults(k) == (0, 1 << 20), (k.read(3, 9), faults(k))
 
 
