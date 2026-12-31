@@ -276,6 +276,37 @@ def test_battery_pack_permits_reach_modbus(k):
     expect(all(w >> 14 == 3 for w in words), "permits %s of two batteries that allow both" % [w >> 14 for w in words])
 
 
+def charges_from_the_grid(k, amps):
+    """By time (HR 120), window 1 from 00:00 to 23:59, with up to `amps` (HR 168)."""
+    for reg, v in (168, amps), (120, 2), (68, 0), (69, 23 | 59 << 8), (21, 0x281):
+        assert k.write(reg, v), reg
+
+
+@suite.regression(good=[xp6("12", "12"), xp6("14", "12"), NEWEST_6K], bad=[xp6("10", "11"), xp6("12", "11")])
+def test_grid_power_limit_holds_while_charging(k):
+    """App 10 takes HR 176, the most power from the grid, and DSP 11 has never heard of it: with a limit of 3 kW, 1.5 kW of load and a battery that
+    may charge, the unit takes nearly 6 kW. Only the DSP changes between 12/11 and 12/12. HR 176 counts in W up to App 10, then in 0.1 kW."""
+    unit = 1 if k.read(3, 9)[0] >> 8 < 0x12 else 100
+    k.dsp.load = 1500
+    assert k.write(176, 3000 // unit) and k.read(3, 176) == [3000 // unit], k.read(3, 176)
+    charges_from_the_grid(k, 80)
+    k.run(14000)
+    watts = k.read(4, 27)[0]
+    assert k.mode == "on grid" and watts > 2700, (k.mode, watts)                        # it does charge
+    expect(watts < 3200, "%d W from the grid, with a limit of 3000" % watts)
+
+
+@suite.regression(good=[xp6("0C", "0D"), xp6("0D", "0E"), NEWEST_6K], bad=[xp6("0C", "0C")])
+def test_charging_builds_up_in_seconds(k):
+    """DSP 0C lets the charge current grow so slowly that 80 A take most of a minute; from 0D it is some 10 s. Only the DSP changes between 0C/0C and
+    0C/0D."""
+    charges_from_the_grid(k, 80)
+    k.run(16000)
+    amps = -k.dsp.watts / k.dsp.battery
+    assert amps > 10, amps
+    expect(amps > 70, "%d A after 16 s, of 80" % amps)
+
+
 # ---- XR 60. By date 06/08, 07/09 and 08/0B belong together; all nine mixes run.
 
 def xr(arm, dsp, brand=None):
