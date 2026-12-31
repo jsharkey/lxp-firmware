@@ -41,11 +41,11 @@ PCS = os.path.join(os.environ.get("LXP_FACTORY_DIR", os.path.join(dsp_link.ROOT,
 PRIVATE = os.path.join(PCS, "..", "..", "12000xp")              # the pair that EG4 gave out: ARM 07, DSP 04 and 09
 FILES = {"12000xp": {"arm": "CEAA/*_ceaa-%sxx_*.hex", "dsp": "CEAA/*_CEAA-xx%s_*.hex"},
          "18kpv": {"arm": "FAAB/*_FAAB-%sxx_*.hex", "dsp": "FAAB/*_fAAB-xx%s_*.hex"},        # fAAB: for the DSP chip that dsp18k_link.py has
-         "6000xp": {"arm": "CCAA/*_ccaa-xx%sxx_*.hex", "dsp": "CCAA/*_CCAA-xxxx%s_*.hex"}}
+         "6000xp": {"arm": "CCAA/*_ccaa-xx%sxx_*.hex", "dsp": "CCAA/*_CCAA-xxxx%s_*.hex", "pv": "CBAA/*_CBAA-%sxxxx*.hex"}}
 
 
 def firmware(chip, version, model="12000xp"):
-    """The vendor's file for chip "arm" or "dsp" and a version such as "06". If there is none, a path that says what is missing. Of several builds
+    """The vendor's file for chip "arm" or "dsp", or "pv" for the 6000XP's PV controller, and a version such as "06". If there is none, a path that says what is missing. Of several builds
     for the 18kPV and the 6000XP the newest, without the LUMA ones, which are for one utility."""
     name = os.path.join(PCS, FILES[model][chip] % version)
     if model == "18kpv":
@@ -83,6 +83,7 @@ class Bench:
     protocol: str = "eg4"
     arm: str = ""                               # the inverters' App and DSP: a version ("06"), looked up in ../lxp-factory, or a file.
     dsp: str = ""                               # "" = the reference image, or $ARM_IMAGE and $DSP_IMAGE. Versions that fit: docs/changelog
+    pv: str = ""                                # the 6000XP's PV controller, in the same way; or "stand-in"
 
     def __post_init__(self):                    # our limits: a simulated second costs about 0.25 s for each inverter and 0.03 s for each battery
         if self.model not in MODELS:
@@ -97,6 +98,8 @@ class Bench:
             app, needs = (settings_6000xp(chip, self.images.get(chip, image)) for chip, image in zip(("arm", "dsp"), self.reference))
             if None not in (app, needs) and app < needs:
                 raise ValueError("ARM and DSP: this DSP needs App %02X or newer, not %02X" % (needs, app))
+        if self.pv and self.model != "6000xp":
+            raise ValueError("PV: only the 6000XP has a processor of its own for it here")
         if not 1 <= self.inverters <= 4:
             raise ValueError("inverters: 1 to 4, not %s" % self.inverters)
         if not 0 <= self.batteries <= 16:
@@ -116,9 +119,9 @@ class Bench:
         return dataclasses.replace(self, **fields)
 
     def __str__(self):
-        name = next((n for n, b in BENCHES.items() if b == self.but(arm="", dsp="")), None)
+        name = next((n for n, b in BENCHES.items() if b == self.but(arm="", dsp="", pv="")), None)
         what = "%d x %s" % (self.batteries, self.protocol) if self.batteries else "lead-acid"
-        other = ["%s %s" % (chip, os.path.basename(v)) for chip, v in (("App", self.arm), ("DSP", self.dsp)) if v]
+        other = ["%s %s" % (chip, os.path.basename(v)) for chip, v in (("App", self.arm), ("DSP", self.dsp), ("PV", self.pv)) if v]
         return ", ".join([name or "%d %s%s, %s" % (self.inverters, "inverter" if self.model == "12000xp" else self.model, "s" * (self.inverters > 1), what)] + other)
 
     @property
@@ -129,7 +132,7 @@ class Bench:
     @property
     def images(self):
         """{"arm": file, "dsp": file}, without those that are the reference."""
-        return {chip: v if os.path.exists(v) else firmware(chip, v, self.model) for chip, v in (("arm", self.arm), ("dsp", self.dsp)) if v}
+        return {chip: v if os.path.exists(v) or v == "stand-in" else firmware(chip, v, self.model) for chip, v in (("arm", self.arm), ("dsp", self.dsp), ("pv", self.pv)) if v}
 
     def on_grid(self):
         options = self.images

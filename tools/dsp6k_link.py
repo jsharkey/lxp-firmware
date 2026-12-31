@@ -2,17 +2,19 @@
 """The 6000XP's ARM and DSP, both booted from reset and joined over their serial link. dsp_link.py does this for the 12000XP and explains
 how it works; here is only what differs.
 
-    python3 tools/dsp6k_link.py                 # on grid, an outage, off grid, the grid's return: what the unit does and measures
+    python3 tools/dsp6k_link.py [WATTS]         # on grid, an outage, off grid, the grid's return: what the unit does and measures.
+                                                # WATTS: two strings in the sun as well, and a load that takes that much
 
-Images, in reference/ and private: ARM ccaa-xx12xx_comm_250806.bin, DSP CCAA-xxxx12_dsp_251010_3.bin. The addresses in here and in
+Images, in reference/ and private: ARM ccaa-xx12xx_comm_250806.bin, DSP CCAA-xxxx12_dsp_251010_3.bin; PV controller: pv_sim.py. The addresses in here and in
 dsp6k_link_native.c are the chip's own, or the same in every version (docs/95), so other pairs run too; which fit together: bench.py.
 
-Three processors, of which two run their firmware here:
+Three processors, all running their firmware:
   - the App (ARM), USART2 at 19200 baud to the DSP;
   - the DSP, a 60 MHz F2803x without a CLA. Its frames are 50 bytes, not 60;
-  - the PV controller, on the App's USART1 at 9600 baud. Class PvController answers for it: without it there is fault E017.
+  - the PV controller, on the App's USART1 at 9600 baud: class PvFirmware, or PvController, a stand-in, where the image is missing. Without
+    either there is fault E017. The strings lift the DC bus, which the DSP measures, and `pv.state.takes` watts of it are used up.
 The electrical side is the 12000XP's: the bus and the battery hold their voltage, the output follows the bridge or the grid, and nothing draws
-current. The unit starts only with `bus` in a window: from 10 V under what the DSP asks of it, 415 V with a 52 V battery, to 426 V.
+current, so the DSP doesn't see the power of the strings. The unit starts only with `bus` in a window: from 10 V under what the DSP asks of it, 415 V with a 52 V battery, to 426 V.
 """
 import ctypes
 import os
@@ -20,6 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dsp_link                                                                         # noqa: E402
+import pv_sim                                                                           # noqa: E402
 from modbus_wire import crc                                                             # noqa: E402
 
 KNOWN_ARM = os.path.join(dsp_link.ROOT, "reference", "ccaa-xx12xx_comm_250806.bin")
@@ -58,17 +61,54 @@ class Dsp6k(dsp_link.Dsp):
         return not (self.r(0x680E) | self.r(0x684E)) & 15
 
 
+class PvFirmware(pv_sim.PvSim):
+    """The PV controller with its own firmware. pv1, pv2: V of the strings with nothing drawn, 0 = none. `plugged` = False takes its cable
+    to the App off."""
+    plugged = True
+
+    def __init__(self, path=None):
+        super().__init__(path)
+        self.path, self.bus, self.heard = path, None, b""
+
+    pv1 = property(lambda self: self.state.voc[0], lambda self, v: self.state.voc.__setitem__(0, v))
+    pv2 = property(lambda self: self.state.voc[1], lambda self, v: self.state.voc.__setitem__(1, v))
+
+    def answer(self, data, bus, ms):
+        if bus != self.bus:                                                             # set there since the last time
+            self.state.floor = bus
+        if self.plugged:
+            self.hear(data)
+            self.heard = (self.heard + data)[-2 * PvController.FRAME:]
+            at = self.heard.rfind(b"\x42\x01\x00\x2c", 0, -13)
+            if at >= 0:                                                                 # what the App, for the DSP, wants the bus to be
+                self.state.asked = int.from_bytes(self.heard[at + 15:at + 17], "big") / 10
+        said = self.step(ms)
+        self.bus = self.state.bus
+        return said if self.plugged else b""
+
+    def save(self):
+        return self.path, self.plugged, self.bus, self.heard, super().save()
+
+    def load(self, saved):
+        self.path, self.plugged, self.bus, self.heard, rest = saved
+        super().load(rest)
+
+
 class PvController:
-    """What the PV controller says on the App's USART1. It answers every poll (42 01, ten a second) with one of three blocks, in 50 byte
+    """A stand-in for it, where its image is missing or with pv="stand-in": sets any fault, warning or version. It answers every poll (42 01, ten a second) with one of three blocks, in 50 byte
     frames 4D 01 00 2C ... CRC. Labels: from the input registers that follow each field, with App 12.
     pv1, pv2: V of the strings. faults, warnings: go into IR 60/61 and 62/63. version: HR 9 low byte."""
-    FRAME = 50
+    FRAME, plugged = 50, True
 
     def __init__(self):
         self.got, self.n = b"", 0
         self.version, self.faults, self.warnings, self.pv1, self.pv2, self.temperature = 0x05, 0, 0, 0, 0, 30
+        self.bus = 0
 
-    def answer(self, data, bus):
+    def answer(self, data, bus, ms):
+        if not self.plugged:
+            return b""
+        self.bus = bus
         self.got, out = self.got + bytes(data), b""
         while (at := self.got.find(b"\x42\x01\x00\x2c")) >= 0 and len(self.got) >= at + self.FRAME:
             self.got = self.got[at + self.FRAME:]
@@ -80,21 +120,30 @@ class PvController:
             for i, v in enumerate(words):
                 f[0x15 + 2 * i:0x17 + 2 * i] = round(v).to_bytes(2, "big")
             if f[0x14] == 0:                                                            # the model, or warning W008, then version and temperatures
-                f[0x15:0x1a] = b"CCAA" + bytes([self.version])
+                f[0x15:0x1a] = b"CBAA" + bytes([self.version])
                 f[0x1d:0x21] = round(self.temperature * 10).to_bytes(2, "big") * 2
             self.n += 1
             out += f + crc(bytes(f))[::-1]
         return out
 
+    def save(self):
+        return dict(vars(self))
+
+    def load(self, saved):
+        vars(self).update(saved)
+
 
 class Link6k(dsp_link.Link):
     MODEL, IMAGES, DSP = "6000xp", (KNOWN_ARM, KNOWN_DSP), Dsp6k
     BUTTON = "PB4", 0
+    PV_IMAGE = pv_sim.PV_IMAGE
+    MODES = {**dsp_link.MODES, 0x14: "on grid, PV", 0xC0: "off grid, PV"}
     SWITCH = "PC13"                             # the output switch, high = on
 
-    def __init__(self, *args, **options):
+    def __init__(self, *args, pv=None, **options):
         super().__init__(*args, **options)
-        self.pv = PvController()
+        self.pv_image = pv or ("stand-in" if pv_sim.available() else self.PV_IMAGE)
+        self.pv = PvController() if self.pv_image == "stand-in" else PvFirmware(self.pv_image)
         self.inputs()
 
     def inputs(self):
@@ -104,22 +153,30 @@ class Link6k(dsp_link.Link):
     def steps(self, ms):
         port = self.arm.ports["usart1"]
         for n in super().steps(ms):
-            port.rx += self.pv.answer((b for _, b in port.tx), self.dsp.bus)
+            port.rx += self.pv.answer(bytes(b for _, b in port.tx), self.dsp.bus, n)
+            if self.dsp.bus != self.pv.bus:                                             # the strings lift the bus, for both of its sensors
+                self.dsp.bus = self.dsp.bus2 = self.pv.bus
             port.tx.clear()
             yield n
 
     def saved(self):
-        return vars(self.pv), super().saved()
+        return self.pv_image, self.pv.save(), super().saved()
 
     @classmethod
     def restored(cls, state):
-        pv, rest = state
-        k = super().restored(rest)
-        vars(k.pv).update(pv)
+        image, pv, rest = state
+        k = super().restored(rest, pv=image)
+        k.pv.load(pv)
+        return k
+
+    def restarted(self):
+        """The PV controller too; its strings stay as they are."""
+        k = super().restarted(pv=self.pv_image)
+        k.pv.pv1, k.pv.pv2 = self.pv.pv1, self.pv.pv2
         return k
 
 
-def on_grid(hz=60, bms=0, protocol=0, brand=1, **images):
+def on_grid(hz=60, bms=0, protocol=0, brand=1, **images):                                 # images: arm, dsp, pv
     """Boot both, let the unit run, and wait until it is on grid: 240 V, a 52 V battery, AC First all day. Arguments: as in dsp_link.on_grid()."""
     k = Link6k(bms=bms, protocol=protocol, **images)
     k.dsp.hz = float(hz)
@@ -138,6 +195,10 @@ def main():
     if why:
         sys.exit(why)
     k = dsp_link.prebooted(on_grid, Link6k)
+    if len(sys.argv) > 1:
+        k.pv.pv1, k.pv.pv2, k.pv.state.takes = 350, 300, float(sys.argv[1])
+        print("the strings deliver after %s ms" % k.until(lambda: k.mode == "on grid, PV", 30000, 100))
+        k.run(3000)
     print("%s, %s" % (k.mode, k.reading()))
     for volts in 0, 240:
         k.dsp.grid, start, last = volts, k.ms, None
@@ -148,6 +209,8 @@ def main():
                 print("%6d ms  grid relay %s, inverter %s" % (k.ms - start, "closed" if now[0] else "open", "switching" if now[1] else "off"))
             last = now
             k.run(2)
+        if len(sys.argv) > 1:
+            print("strings: %.0f and %.0f W, bus %.1f V" % (*k.pv.watts, k.dsp.bus))
         print("%s, %s" % (k.mode, k.reading()))
 
 

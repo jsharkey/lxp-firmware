@@ -81,12 +81,12 @@ def test_new_dsp_waits_for_the_new_app():
 def test_silent_pv_controller_is_e017(k):
     """Its frames go to the App. Without them E017 follows, and the grid still feeds the output. The fault goes when they come back."""
     assert faults(k) == (0, 0), faults(k)
-    k.pv.answer = lambda data, bus: b""
+    k.pv.plugged = False
     took = k.until(lambda: faults(k)[0] == E017, 15000, 50)
     assert took is not None, faults(k)
     k.run(1000)
     assert k.dsp.bypass and k.mode == "fault, on grid" and not k.dsp.switching, k.mode
-    del k.pv.answer
+    k.pv.plugged = True
     assert k.until(lambda: faults(k)[0] == 0, 5000, 50) is not None, faults(k)
     assert k.until(lambda: k.mode == "on grid", 60000, 100) is not None, k.mode
     return took
@@ -94,7 +94,8 @@ def test_silent_pv_controller_is_e017(k):
 
 @on_grid
 def test_pv_controller_reports_reach_modbus(k):
-    """The strings' voltages, its bus voltage and its version. Its own fault and warning bits go into the inverter's."""
+    """The strings' voltages, its bus voltage and its version. Its own fault and warning bits go into the inverter's. With the stand-in, to choose them."""
+    k.pv = D.PvController()
     k.pv.pv1, k.pv.pv2, k.pv.version, k.pv.warnings = 215, 187, 0x17, 1 << 20
     k.run(1500)
     assert k.read(4, 1, 3) == [2150, 1870, round(k.dsp.bus * 10)], k.read(4, 1, 3)

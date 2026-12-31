@@ -29,6 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 import bms_sim                                                                          # noqa: E402
 import dsp_link as L                                                                    # noqa: E402
+import pv_sim                                                                           # noqa: E402
 from arm_sim_runner import Skip, run_tests                                              # noqa: E402
 
 TIMES = os.path.join(HERE, "..", "build", "test_times.json")
@@ -70,7 +71,9 @@ def disabled(why):
 def missing(boot):
     """Why this can't be booted here, or None."""
     arm, dsp = boot.reference
-    return L.available(**{"arm": arm, "dsp": dsp, **getattr(boot, "images", {})}) or (bms_sim.available() if boot.batteries else None)
+    images = {"arm": arm, "dsp": dsp, **getattr(boot, "images", {})}
+    pv = images.pop("pv", "stand-in")
+    return L.available(**images) or (pv_sim.available(pv) if pv != "stand-in" else None) or (bms_sim.available() if boot.batteries else None)
 
 
 def _child(f):

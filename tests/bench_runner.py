@@ -65,10 +65,10 @@ class Suite:
 
     def regression(self, good, bad):
         def add(f):
-            if bench.changes().keys() & {"arm", "dsp"}:
+            if bench.changes().keys() & {"arm", "dsp", "pv"}:
                 if bench.Bench.from_env().model != good[0].model:                       # nothing to do with the firmware asked for
                     return
-                return self.scenario(benches=[good[0].but(arm="", dsp="").but(**bench.changes())])(f)
+                return self.scenario(benches=[good[0].but(arm="", dsp="", pv="").but(**bench.changes())])(f)
             self.scenario(benches=good)(f)
             for b in bad:
                 self.namespace["%s [%s: has the bug]" % (f.__name__, b)] = test = _caught(f)

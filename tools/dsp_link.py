@@ -414,9 +414,9 @@ class Link:
         return state
 
     @classmethod
-    def restored(cls, state):
+    def restored(cls, state, **more):
         images, arm, irqs, hclk, wel, cmd, dsp, sent, seen, *battery = state
-        k = cls(boot=1, bms=len(battery[0][0]) if battery else 0, arm=images[0], dsp=images[1])
+        k = cls(boot=1, bms=len(battery[0][0]) if battery else 0, arm=images[0], dsp=images[1], **more)
         for r, v in arm[0]["ctx"]:
             k.arm.sim.uc.reg_write(r, v)
         arm[0]["ctx"] = k.arm.sim.uc.context_save()
@@ -429,9 +429,10 @@ class Link:
             k.volts, k.inverter, k.can = battery[1:]
         return k
 
-    def restarted(self):
+    def restarted(self, **more):
         """A new one, off and on again, with the settings of this one. The batteries stay on and are the same ones."""
-        k = type(self)(arm=self.images[0], dsp=self.images[1], settings=bytes(self.arm.sim.spi_flash.mem), bms=len(self.stack.packs) if self.bms else 0)
+        k = type(self)(arm=self.images[0], dsp=self.images[1], settings=bytes(self.arm.sim.spi_flash.mem), bms=len(self.stack.packs) if self.bms else 0,
+                       **more)
         k.stack, k.bms = self.stack, self.bms
         return k
 
@@ -516,8 +517,10 @@ def prebooted(make=on_grid, cls=Link, **options):
     lib = os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(os.path.dirname(unicorn.__file__), "lib"), "libunicorn.so.2")
     h = hashlib.sha256(repr(images).encode())                                           # the state has their paths
     ours = ["modbus_wire.py", "modbus_wire_native.h", "arm_sim.py", "arm_sim_native.c", "arm_sim_native.py", native, "bms_sim.py",
-            "bms_sim_native.c", "idle_skip.h", "idle_skip.py"]
-    for p in (*images, __file__, make.__code__.co_filename, *(os.path.join(HERE, n) for n in ours), BMS_IMAGE, lib):
+            "bms_sim_native.c", "idle_skip.h", "idle_skip.py", "pv_sim.py", "pv_sim_native.c"]
+    pv = options.get("pv") or getattr(cls, "PV_IMAGE", None) or ""                      # the 6000XP's third processor
+    h.update(os.path.basename(pv).encode())
+    for p in (*images, __file__, make.__code__.co_filename, *(os.path.join(HERE, n) for n in ours), BMS_IMAGE, pv, lib):
         if os.path.exists(p):
             with open(p, "rb") as f:
                 h.update(f.read())
