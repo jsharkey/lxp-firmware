@@ -4,7 +4,7 @@ The 6000XP has a third processor, for the solar input: an STM32G0 with the `CBAA
 [`tools/pv_sim.py`](../tools/pv_sim.py) boots it from reset, and [`tools/dsp6k_link.py`](../tools/dsp6k_link.py) joins it to the App, so on the `6000xp`
 benches ([docs/87](87-test-benches.md)) **all three processors run their factory code** ([docs/95](95-6000xp-linked-emulator.md) has the other two).
 
-**Everything here is emulated**; nothing was compared with a real unit.  The panels, the coils and the DC bus are our own model; where the power goes is in [docs/98](98-6000xp-power-stage.md).
+**Everything here is emulated**; nothing was compared with a real unit.  The panels, the coils and the DC bus are our own model; where the power goes is in [docs/100](100-6000xp-power-stage.md).
 
 ```
 python3 tools/pv_sim.py 350 300             # alone, two strings of 350 and 300 V: the start and the search for the best point
@@ -36,7 +36,7 @@ All seven versions from `16` to `1E` boot and answer.  These sets of about the s
 ## Worth knowing
 
 - **The PV power on Modbus isn't the controller's** ✅ emulated.  The sum of IR 7 and IR 8 comes from the DSP's balance of the other powers; only the split between them follows
-  the controller.  With power flowing through the DSP's sensors ([docs/98](98-6000xp-power-stage.md)) the sum is right within 300 W.
+  the controller.  With power flowing through the DSP's sensors ([docs/100](100-6000xp-power-stage.md)) the sum is right within 300 W.
 - **The insulation check goes through all three.**  With HR 21 bit 12 on and PV voltage present, the DSP orders it in standby, the App passes it on, and the controller connects a resistor to
   one side of the bus and then to the other (3 s each).  At 60 kΩ it measured 59 kΩ, tried five times (45 s) and stopped with W020 and IR 523 bit 7.  Its limit is 100 kΩ.
   With good insulation it passes after the first (9 s) and IR 523 bit 6 is set.
@@ -54,7 +54,7 @@ All seven versions from `16` to `1E` boot and answer.  These sets of about the s
 | Readings | PV1 and PV2 volts, bus, PV1 and PV2 amps, two temperatures, insulation.  One count is 1253/1024 of 0.1 V, or 625/1024 of 0.01 A |
 | Strings | current flat up to a knee, best power at 85 % of the open voltage |
 | Converters | coil 1 mH, capacitor, diode; averaged over a period |
-| DC bus | 2 mF, shared with the DSP's converters ([docs/98](98-6000xp-power-stage.md)).  Alone (`pv_sim.py`), `state.takes` watts are taken from it, 8000 unless set |
+| DC bus | 2 mF, shared with the DSP's converters ([docs/100](100-6000xp-power-stage.md)).  Alone (`pv_sim.py`), `state.takes` watts are taken from it, 8000 unless set |
 
 A second costs about 0.2 s more than with the stand-in.  Where the image is missing, or with
 `PV=stand-in`, class `PvController` answers for the controller as before; a test can use it to send any fault, warning or version.

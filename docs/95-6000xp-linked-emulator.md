@@ -1,7 +1,7 @@
 # 6000XP: ARM and DSP running together
 
 [`tools/dsp6k_link.py`](../tools/dsp6k_link.py) boots the factory ARM (`ccaa-xx12xx_comm_250806`) and DSP (`CCAA-xxxx12_dsp_251010_3`) from reset and joins
-them over their serial link, with a grid and a battery around them.  The PV controller runs its own firmware as well: [docs/96](96-6000xp-pv-controller-emulator.md).  Load, charging and solar power: [docs/98](98-6000xp-power-stage.md).  It is the 6000XP's version of what
+them over their serial link, with a grid and a battery around them.  The PV controller runs its own firmware as well: [docs/96](96-6000xp-pv-controller-emulator.md).  Load, charging and solar power: [docs/100](100-6000xp-power-stage.md).  It is the 6000XP's version of what
 [docs/85](85-12000xp-grid-switchover.md) describes for the 12000XP and [docs/89](89-18kpv-linked-emulator.md) for the 18kPV, and the `6000xp` benches in
 [docs/87](87-test-benches.md).
 
@@ -56,7 +56,7 @@ standby without any fault; `bench.py` refuses those pairs.
 | Fast loop | ePWM1 interrupts at zero and at the top of its count, 19.2 kHz each; ePWM7 once a period.  The first half takes the bus and battery readings, the second the output's voltages |
 | Zero crossings | HRCAP2 for the grid, HRCAP1 for the generator.  The counter has 16 bits, so the overflows are modelled too |
 | Measurements | 16 results, six of them through a 4-way switch on GPIO22 and 26.  Same scales as the 12000XP |
-| Power | battery, two buses, inverter, load and grid: [docs/98](98-6000xp-power-stage.md).  The battery holds its voltage |
+| Power | battery, two buses, inverter, load and grid: [docs/100](100-6000xp-power-stage.md).  The battery holds its voltage |
 | PV | the controller with its firmware, strings and converters ([docs/96](96-6000xp-pv-controller-emulator.md)).  They charge the same DC bus |
 | Generator | `gen` and `gen_hz` are wired to the inputs, but nothing was tried with them |
 | One-time memory | TI's ADC calibration routine is replaced by a return |

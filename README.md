@@ -149,7 +149,7 @@ work in two phases:
    how its power stage is modelled in [`docs/91-18kpv-power-stage-model.md`](docs/91-18kpv-power-stage-model.md).
    The same for the 6000XP, on every release from `0A` to `15`, is in [`docs/95-6000xp-linked-emulator.md`](docs/95-6000xp-linked-emulator.md), and
    with its solar controller's own firmware as the third processor in [`docs/96-6000xp-pv-controller-emulator.md`](docs/96-6000xp-pv-controller-emulator.md).
-   Load, charging and solar power on it: [`docs/98-6000xp-power-stage.md`](docs/98-6000xp-power-stage.md).
+   Load, charging and solar power on it: [`docs/100-6000xp-power-stage.md`](docs/100-6000xp-power-stage.md).
    The XR 60's, on App `06` to `08` and DSP `08` to `0B`, is in [`docs/97-xr60-linked-emulator.md`](docs/97-xr60-linked-emulator.md).
    Which models have a safety CPU, what it sends and which faults it raises is in [`docs/98-safety-cpus.md`](docs/98-safety-cpus.md).
    The GridBOSS, alone and with an 18kPV and two batteries behind it, is in [`docs/99-gridboss-linked-emulator.md`](docs/99-gridboss-linked-emulator.md).

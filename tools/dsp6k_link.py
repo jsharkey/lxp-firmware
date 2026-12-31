@@ -14,7 +14,7 @@ Three processors, all running their firmware:
   - the PV controller, on the App's USART1 at 9600 baud: class PvFirmware, or PvController, a stand-in, where the image is missing. Without
     either there is fault E017. The DC bus is shared: the strings charge it, and the DSP's converters take from it.
 Power flows, between the strings, the battery, the grid and `dsp.load`, as the firmware's switches let it: the model is in dsp6k_link_native.c, and
-docs/98 says which of its parts are guesses. The battery holds its voltage. Both buses start empty and the firmware charges them, in about 9 s.
+docs/100 says which of its parts are guesses. The battery holds its voltage. Both buses start empty and the firmware charges them, in about 9 s.
 """
 import ctypes
 import os
