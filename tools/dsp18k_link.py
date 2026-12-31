@@ -30,6 +30,8 @@ from modbus_wire import crc                                                     
 OTP_ROUTINES = 0x703AC                          # TI's ADC trim routines, five of them; blank = none, and the App goes without
 _QUEUE = 8192
 LOW_BATTERY = 0x1142A, 6000                     # for Link18k.skip(): mains cycles with a low battery, and how many give W026 and stop the discharge
+HOLDS, HOLD_END = (0x20009996, 0x2000999A), 15000   # and the App's, 50 a second: after a stop level ended a forced discharge (0x800f5fc) or an AC charge (0x80102aa)
+TIMED_ARM = "f6d1aa363875fd32fc2f"              # FAAB-1Bxx_20240528_App, the start of its SHA-256
 TIMED_DSP = "86c8b1c0264e4691f900"              # fAAB-xx1C_Para375_20240619, the start of its flash's SHA-256
 
 
@@ -118,8 +120,11 @@ class Link18k(dsp_link.Link):
             yield n
 
     def skip(self, seconds):
-        """Let `seconds` pass for the DSP's low battery count, whichever way it is going, and for nothing else. It stops half a second short of the
-        end, so that run() shows what happens there. Takes 0.1 s itself. DSP 1C only."""
+        """Let `seconds` pass for the DSP's low battery count, whichever way it is going, and for the App's 300 s after a stop level, and for nothing
+        else. They stop half a second short of the end, so that run() shows what happens there. Takes 0.1 s itself. App 1B and DSP 1C only."""
+        from arm_sim import load_flat
+        if not hashlib.sha256(load_flat(self.images[0])).hexdigest().startswith(TIMED_ARM):
+            raise dsp_link.UnknownImage("the timers' addresses are not known for this ARM image: %s" % self.images[0])
         if not hashlib.sha256(dsp_link.dsp_flash(self.images[1]).rstrip(b"\xff")).hexdigest().startswith(TIMED_DSP):
             raise dsp_link.UnknownImage("the timers' addresses are not known for this DSP image: %s" % self.images[1])
         address, limit = LOW_BATTERY
@@ -130,6 +135,10 @@ class Link18k(dsp_link.Link):
             self.dsp.w(address, max(now, min(now + cycles, limit - short)))
         elif now < before:
             self.dsp.w(address, min(now, max(now - cycles, short)))
+        for address in HOLDS:
+            count = int.from_bytes(self.arm.sim.rbytes(address, 2), "little")
+            if count:                                                                   # 0 = not waiting
+                self.arm.sim.wbytes(address, max(count, min(count + round(seconds * 50), HOLD_END - 25)).to_bytes(2, "little"))
 
     def saved(self):
         return self.panel.memory, self.panel.got, super().saved()

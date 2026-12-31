@@ -52,6 +52,8 @@ The 8 s of rapid shutdown are 400 passes of an ARM routine (`0x800d37c`).  The p
   that once both are closed (`0x8e527`, `0x8e341`).  Off grid both stay open; GPIO87 puts the load on the grid or on the inverter.
 - **Residual current isn't watched for the first 3000 mains cycles**, 50 s, that the inverter runs (`0x8c0e1`).  If the sensor's test fails it isn't watched at all, and the unit feeds in all the
   same: only IR 6 bit 0 is set ([Q56](31-factory-quirks.md)).
+- **After a stop level ended a forced discharge or an AC charge, the App waits 300 s** before it starts again, whatever is changed meanwhile, and nothing shows it: IR 6
+  only says that the battery isn't needed (0x06).  See [Q145](31-factory-quirks.md).
 - **HR 103, the export limit, is refused while export is off** (HR 21 bit 15).
 - **W016 just means no grid.**  It is there whenever the unit is off grid.
 - **E017, a silent safety CPU**, stops the inverter in under 2 s.  The grid relay stays closed.
@@ -97,5 +99,3 @@ The Monitor Center history of a unit with this same App and DSP: 523 samples, on
 - Compare with a Modbus bus trace when there is one, and with a history that has grid charging or an outage in it.
 - Other versions run, and which pairs fit is in [docs/87](87-test-benches.md#another-inverter-firmware).  Beyond getting on grid and the regressions there, only this pair is tested.
 - DSP `2B` wants the three PV current inputs at 0 when it starts.  Which PV input is which is concluded from their order.
-- **A forced discharge that reached its stop doesn't start again** in the model, though the stop was moved back below the battery's level: not in 160 s, by voltage or by charge level, with `1B`/`1C`; by
-  voltage also with `2A`/`2B`.  Switching HR 21 bit 10 off and on didn't help either.  The ARM doesn't set bit 1 of DSP word `0x11543` again, and IR 6 stays at 0x0600.  ❓ Firmware or model isn't known.

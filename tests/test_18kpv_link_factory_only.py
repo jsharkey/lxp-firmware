@@ -250,6 +250,50 @@ def test_low_battery_without_skipping(k):
     return low_battery(k, 0)
 
 
+def discharge_again(k, skip):
+    """A forced discharge stopped by its voltage, HR 202, which then goes back down at once. Returns the ms until power flows again, skipped ones included."""
+    assert k.write(202, 440) and k.write(179, k.read(3, 179)[0] | 0x600)                # by voltage
+    k.dsp.load = 0
+    feed_in(k)
+    assert k.write(202, 540)
+    assert k.until(lambda: k.dsp.watts < 100, 8000, 20) is not None, k.dsp.watts
+    start = k.ms
+    assert k.write(202, 440)
+    if skip:
+        k.skip(skip)
+    assert k.until(lambda: k.dsp.watts > 900, 345000 - skip * 1000, 100) is not None, (k.mode, k.read(4, 6))
+    took = k.ms - start + skip * 1000
+    assert 300000 < took < 340000, took                                                 # and then it has to connect, 20 to 26 s
+    return took
+
+
+@on_grid
+def test_factory_quirk_forced_discharge_waits_300_s_after_a_stop(k):
+    return discharge_again(k, 290)
+
+
+@on_grid
+def test_forced_discharge_waits_300_s_without_skipping(k):
+    """The control for Link18k.skip()."""
+    return discharge_again(k, 0)
+
+
+@on_grid
+def test_factory_quirk_ac_charge_waits_300_s_after_a_stop(k):
+    """The same after an AC charge that HR 67, its stop SOC, ended."""
+    assert k.dsp.watts < -100 and k.write(67, 20)
+    assert k.until(lambda: k.dsp.watts > -50, 8000, 20) is not None, k.dsp.watts
+    start = k.ms
+    assert k.write(67, 100)
+    k.run(20000)
+    assert k.dsp.watts > -50, k.dsp.watts                                               # HR 23 alone is 5 s
+    k.skip(270)
+    assert k.until(lambda: k.dsp.watts < -500, 60000, 100) is not None, (k.dsp.watts, k.read(4, 6))
+    took = k.ms - start + 270000
+    assert 300000 < took < 330000, took
+    return took
+
+
 @on_grid
 def test_a_silent_display_warns(k):
     """After 1000 polls, about 50 s."""
