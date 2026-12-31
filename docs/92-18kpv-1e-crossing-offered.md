@@ -1,11 +1,56 @@
-# Was the move to the new flash layout (`1E`) offered for the 18kPV?
+# The 18kPV's move to the new flash layout (`1E`): what it gives, and whether it was offered
 
-**Yes** ✅. EG4 released `1E1E` for the 18kPV and 12kPV in November 2024, and its server still sends units on the old layout up to the newest release.
-It isn't one update but a chain of them, and on 2026-12-29 one file of that chain was missing from EG4's list.
+From App `1E` on, the 18kPV's App sits at another place in a larger flash. An owner on `1C` or older can only go up through a chain of updates, and not back.
 
-What the move changes in the App is in the [18kPV change log](changelog/18kpv.md). Nothing here was tried on a real unit.
+- **What does it give?** Room and speed. The old space was full, and nearly everything added since late 2024 was built in the new one.
+- **Was it offered for the 18kPV?** Yes ✅, by EG4 since November 2024, and its server still sends units on the old layout up to the newest release.
+- **What to watch out for?** The last file of the chain was missing from EG4's list on 2026-12-29, and `1E` itself has bugs that `1C` doesn't.
 
-Marks: ✅ seen in a server's answer or published by EG4, 📖 read in code, 🟡 inferred, ⚠️ open.
+Nothing here was tried on a real unit. The change log's own proof for each version is in the [18kPV change log](changelog/18kpv.md).
+
+Marks: ✅ measured, or seen in a server's answer or EG4's own papers, 📖 read in code, 🟡 inferred, ⚠️ open.
+
+## What the new layout changes
+
+| | App up to `1C` | App from `1E` on |
+|---|---|---|
+| start address ✅ | `0x0800C800` | `0x08010000` |
+| space for the App ✅ | 204 KB | 432 KB |
+| used, without filler ✅ | 202 KB in `1C` | 223 KB in `1E`, 277 in `20`, 309 in `23`, 339 in `27`, 372 in `2A` |
+| processor clock 📖 | 72 MHz | 120 MHz |
+| flash the chip needs 📖 | 256 KB | 512 KB |
+| second bootloader 📖 | none | in front of the App, `0x0800C800`-`0x0800FFFF` |
+
+- `1E` as built wouldn't fit in the old space. Some of its features might have, with trimming 🟡.
+- 📖 The App has code to replace the second bootloader, but from `25` on such an update can't finish.
+- Measured from the `.hex` files: bytes present, without runs of 64 or more `00` or `FF`.
+
+## What came after the move
+
+The room made these practical; none of them is part of the layout itself. Each is described in the change log under its version.
+
+| App | new |
+|---|---|
+| `1E` | GridBOSS, FlexBOSS 21, low-battery load contact ("dark start"), full WattNode support, main breaker limit (HR 252), right battery current limits for parallel units |
+| `1F` | power of a smart load on the generator port (IR 232), a stuck-fan warning that works |
+| `20` | time windows for the generator (HR 256-259), AC charge by time and battery level together, writes of several registers (`0x10`) over standard Modbus, a trial SunSpec map |
+| `21` | weekly schedule (HR 500-723) |
+| `23` | a real SunSpec map from register 50000 |
+| `25` | talks to a PV arc-fault board, but an arc raises no warning and stops nothing; a second format for update files |
+| `26` | time windows for off-grid mode (HR 269-274), standby when Modbus goes quiet (HR 226 b6, HR 229), charge voltage by battery temperature (HR 226 b13), quick charge countdown (IR 210) |
+| `2A` | own power and stop levels for each forced discharge window (HR 275-280) |
+
+## What it costs
+
+- **No normal way back.** `1E` refuses a `1C` file ✅ (run in emulation), and EG4 says the same.
+- **`1E` has new bugs:** charge first and forced discharge ignore the set battery voltage (HR 201, 202; repaired in `21`), and the stuck-fan warning never comes (repaired in `1F`).
+- **From `20` on, up to `2A`:** one standard Modbus write to any register from 40718 to 41190 can put the inverter in standby and clear HR 179. Don't write there.
+- **`23` to `27`** set HR 252, the breaker limit, to 5000 A at every start on most units, which switches it off.
+- **The spare copy of the settings** in the chip can't be read any more. It matters only if the settings memory fails.
+- **App and DSP must cross together.** With App `1E` and DSP `1C` the generator doesn't start by itself; with an old App, DSP `1E` takes a breaker limit of 50 A. Units in parallel
+  must all cross in one go.
+
+**Is it worth it?** For a unit that runs well on `1C`, the main reasons are a GridBOSS, the weekly schedule, SunSpec, or parallel units with a battery each 🟡.
 
 ## What was offered, and when
 
@@ -53,7 +98,7 @@ version reads `CC`. It reads HR 244 (version of the bootloader) and HR 245 (flas
 1. Read HR 245. Go on only with 512.
 2. Ask EG4 whether the whole chain is available for your unit now, `EXT4` included.
 3. Write down all settings. There is no normal way back.
-4. Update App and DSP together, to a current release rather than `1E` ([why](changelog/18kpv.md)).
+4. Update App and DSP together, on all parallel units, and don't stay on `1E` ([why](#what-it-costs)).
 5. If the App version stays on `CC`, the chain stopped halfway. Contact EG4; the owner above got through that way.
 
 ## Sources
