@@ -230,8 +230,22 @@ static void movdl(void)
     OK(uc_close(uc));
 }
 
+/* AND ACC,#0xff00<<16: the low half goes too.  The 6000XP's images use it. */
+static void and_high(void)
+{
+    uc_engine *uc = new();
+
+    CODE(uc, 0x100, 0x5608, 0xff00, 0x7625);
+    set(uc, UC_C28X_REG_ACC, 0x92345678);
+    CHECK(uc_emu_start(uc, B(0x100), B(NONE), 0, 0), UC_ERR_EXCEPTION);
+    CHECK(reg(uc, UC_C28X_REG_ACC), 0x92000000);
+    CHECK(reg(uc, UC_C28X_REG_ST0) >> 4 & 3, 2);        /* N, not Z */
+    OK(uc_close(uc));
+}
+
 int main(void)
 {
+    and_high();
     movdl();
     interrupts(0);
     interrupts(1);

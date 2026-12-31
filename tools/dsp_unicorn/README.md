@@ -73,7 +73,7 @@ translated do not get them.
 
 ## What is in it
 
-All integer instructions in the 12000XP, 18kPV and XR60 images we listed, and the FPU and TMU ones:
+All integer instructions in the 12000XP, 18kPV, 6000XP and XR60 images we listed, and the FPU and TMU ones:
 moves, conversions, compares, `MPYF32`/`ADDF32`/`SUBF32` with registers, an immediate or a parallel
 load, `ABSF32`, `NEGF32`, `SETFLG`, `MOVST0`, `DIVF32` and `SQRTF32`.
 
@@ -125,8 +125,10 @@ compiler, and reaches only the instructions the compiler picks: no `MOVDL`, few 
 signed compares of widened unsigned values, and the generator avoids them.
 
 Not modelled: cycle counts, wait states, and the pipeline.  An FPU result is visible to the next
-instruction, so code that wrongly omits a delay slot works here and fails on the chip.  The 6000XP
-image has not been tried.
+instruction, so code that wrongly omits a delay slot works here and fails on the chip.
+
+The 6000XP's images `0A` to `15` need nothing beyond `AND ACC,#16bit<<#16`, which was added for them: each of their 12,671 distinct instructions is
+accepted, and `selftest.c` checks the new one.  They run ([docs/95](../../docs/95-6000xp-linked-emulator.md)), but weren't compared with Ghidra.
 
 ## Speed
 
