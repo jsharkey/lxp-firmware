@@ -16,7 +16,7 @@ runs before task creation.
 | end | port | confidence |
 |---|---|---|
 | ARM "com" MCU | **SPI1** master, **PA5 SCK / PA6 MISO / PA7 MOSI**, CS **PA4** (GPIO, active-low) | ✔ (ARM image) |
-| config flash | commodity **SPI NOR** (≥ 8 MB, e.g. W25Q64) | ✔ behaviourally (modelled part) |
+| config flash | commodity **SPI NOR** (≥ 8 MB, e.g. W25Q64; on the 18kPV ≥ 16 MB, inferred from its Apps' addresses: [`docs/43`](../43-firmware-update-bootloader.md)) | ✔ behaviourally (modelled part) |
 
 The "peer" is a standard SPI NOR chip, proven by running the factory image
 against a modelled flash. There is **no second real device** — see the CS note
