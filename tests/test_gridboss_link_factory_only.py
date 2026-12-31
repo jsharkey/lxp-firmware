@@ -120,9 +120,9 @@ def test_backup_rides_through_an_outage_on_the_batteries(k):
     g.grid, start, live = 0, k.ms, []
     while k.ms - start < 300:
         k.run(1)
-        live.append(abs(g.busbar))
-    dark = next(i for i in range(len(live)) if max(live[i:i + 9]) > 250)                # any half wave has a peak of 339 V
-    assert dark < 40 and all(max(live[i:i + 9]) > 250 for i in range(dark, len(live) - 9)), (dark, [round(v) for v in live[:80]])
+        live.append(abs(g.busbar))                                                    # its peak is 339 V
+    dark = max(len(run) for run in "".join("x" if v < 100 else " " for v in live).split(" "))       # ms; a crossing of the wave takes under 2
+    assert 3 < dark < 40 and max(live[-20:]) > 300, (dark, [round(v) for v in live[:80]])
     k.run(4000)
     volts, amps = g.read(4, 1, 9), g.read(4, 10, 8)
     assert u.mode == "off grid" and near(volts[:2] + volts[5:7], [0, 2400, 1200, 1200], 25), (u.mode, volts)
