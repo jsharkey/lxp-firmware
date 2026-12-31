@@ -48,7 +48,7 @@ App `16` with HR 24 at 5 s, unless it says otherwise:
 | | seen |
 |---|---|
 | Start | on grid 13 s after the inverter's start, no fault or warning on either side |
-| Outage with 5 to 6 kW of backup load | the grid relay opens after 14 ms, the busbar has voltage again after less than 40 ms, and the inverter holds 240 V |
+| Outage with 5 to 6 kW of backup load | the grid relay opens after 14 ms, the busbar is without voltage for 8 ms, and the inverter holds 240 V |
 | During it | non-backup loads are dark; the batteries give the load's power and the losses |
 | Grid back | about 5 s of checks, then HR 24; the inverter pulls its wire low, the relay closes 10 ms later, and the inverter is on grid again some 5.5 s after that |
 | Cable pulled | W000 on the GridBOSS, which stays on the grid.  The inverter stops with a fault.  Plugged in, both recover by themselves |
