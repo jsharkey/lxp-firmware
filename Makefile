@@ -131,6 +131,7 @@ test:
 	$(HOSTCC) $(HOSTFLAGS) src/sched/gen_charge.c tests/test_gen_charge.c -o $(BUILD)/test_gen_charge
 	@./$(BUILD)/test_gen_charge
 	@python3 tools/reg_coverage.py --check   # T22: a covering test must be recorded in its register's doc
+	@python3 tools/pv_headroom.py > /dev/null
 	@python3 tests/test_dongle_data.py
 	@$(MAKE) --no-print-directory dongle-check
 

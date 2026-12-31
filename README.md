@@ -146,6 +146,8 @@ work in two phases:
    The 18kPV's ARM and DSP running together, and what that showed, is in [`docs/89-18kpv-linked-emulator.md`](docs/89-18kpv-linked-emulator.md), and
    how its power stage is modelled in [`docs/91-18kpv-power-stage-model.md`](docs/91-18kpv-power-stage-model.md).
    What the 18kPV's one-way move to `1E` gives and costs, and how it was offered, is in [`docs/92-18kpv-1e-crossing-offered.md`](docs/92-18kpv-1e-crossing-offered.md).
+   How the 18kPV finds the PV peak, how to see that it holds PV back, and how to estimate the spare PV power is in
+   [`docs/94-18kpv-mppt-and-pv-headroom.md`](docs/94-18kpv-mppt-and-pv-headroom.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log
