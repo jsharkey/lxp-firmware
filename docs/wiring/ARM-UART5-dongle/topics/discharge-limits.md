@@ -409,7 +409,7 @@ Voltages and powers show one decimal (`2.1` digits), SOC none (`3.0`).
 | HR 202 | u16 `0x20008a10` | `5174` | Discharge › Forced discharge (p22, p30) `Stop discharge Volt(V)`, s16 |
 
 **What it does** (✅ `sub_0800f444`, `tools/settings18k.py arm`): while HR 179 bit 10 is set, forced discharge stops at or below HR 202 and can start again
-2.0 V above it. At 48.0 V it stopped at 48.0 and came back at 50.0. With that bit clear HR 202 does nothing, and HR 83 decides by SOC, with 5 points between
+2.0 V above it. At 48.0 V it stopped at 48.0 and came back at 50.0. In a running unit it also waits 300 s after such a stop, by voltage or by SOC ([Q145](../../../31-factory-quirks.md)). With that bit clear HR 202 does nothing, and HR 83 decides by SOC, with 5 points between
 stop and start.
 
 #### Why these ratings (18kPV, HR 202)

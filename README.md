@@ -145,7 +145,7 @@ work in two phases:
    [`docs/88-dsp-chips.md`](docs/88-dsp-chips.md).
    The 18kPV's ARM and DSP running together, and what that showed, is in [`docs/89-18kpv-linked-emulator.md`](docs/89-18kpv-linked-emulator.md), and
    how its power stage is modelled in [`docs/91-18kpv-power-stage-model.md`](docs/91-18kpv-power-stage-model.md).
-   Whether and how the 18kPV's one-way update to `1E` was offered is in [`docs/92-18kpv-1e-crossing-offered.md`](docs/92-18kpv-1e-crossing-offered.md).
+   What the 18kPV's one-way move to `1E` gives and costs, and how it was offered, is in [`docs/92-18kpv-1e-crossing-offered.md`](docs/92-18kpv-1e-crossing-offered.md).
 
 Anything the factory does that looks wrong or surprising is written down — with a
 verdict on whether we replicate or fix it — in the factory-quirks log

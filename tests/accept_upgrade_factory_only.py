@@ -135,7 +135,7 @@ class Model:
     spi: tuple                                  # the ARM's SPI flash: size, JEDEC id
     linger: int                                 # ms after the DSP's restart in which the ARM may restart too
     resumes: bool                               # after a power cut the ARM sends the DSP's file again by itself
-    stalls: str                                 # ARM versions below this may get stuck at the first blocks: docs/31, Q145. "": none
+    stalls: str                                 # ARM versions below this may get stuck at the first blocks: docs/31, Q146. "": none
 
 
 MODELS = {
@@ -814,7 +814,7 @@ def dsp_runs(path):
             must(u.k.ms < end, "it isn't stuck, or never gives up")
             u.run(1000)
         by_wire(u)
-        return "the ARM gave up and became a wire to the DSP; the file sent again through it is installed (Q145)"
+        return "the ARM gave up and became a wire to the DSP; the file sent again through it is installed (Q146)"
 
     def finish(u, repeats=False, new=new, v=v):
         """The ARM passes it on, the DSP restarts, and the unit is as it was, with the new version."""
@@ -898,7 +898,7 @@ def dsp_runs(path):
             must("the ARM gave up" in why, why)
             w.k.dsp.send, w.k.to_arm = type(w.k.dsp).send.__get__(w.k.dsp), True
             by_wire(w)
-            return "it starts over by itself and gets stuck; the file sent again through the ARM is installed (Q145)"
+            return "it starts over by itself and gets stuck; the file sent again through the ARM is installed (Q146)"
         finish(w, True)
         must(len(blocks_sent) >= len(parts) + 3, "nothing was sent again")
         return ("%s. With noise: %d blocks sent again, %d words written twice, the same"

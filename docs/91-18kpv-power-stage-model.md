@@ -38,6 +38,25 @@ With a bus that reacts, power settles where the settings say.
 | Losses | 1.5 % in each of two stages, 3 % together | | real unit |
 | Filter of the grid measurement | delays what the DSP sees of the grid | 0.2 ms | ❓ guess; the DSP's relay test fails at 0.1 ms |
 
+## The PV inputs
+
+```
+ string ──┬──[ 1 mH ]── boost stage ── main bus          three times: PV1 on PWM 10 A, PV2 on PWM 10 B, PV3 on PWM 12 B
+      [ 100 µF ]
+```
+
+- **A string is a curve:** `I = sun × (1 − exp((V − open) / (0.06 × open)))`, with the current when shorted (`sun1` to `sun3`) and the open voltage (`pv1` to `pv3`) as inputs.  Its
+  peak is at 0.84 of the open voltage.  A real module's curve is a bit different, and shade on part of a string isn't in it.
+- The parts are guesses, as above.  The current is measured on ADC B3, D3 and A5, 88.3 counts per A by the firmware's own scale.  The boost stage's loss is the same 1.5 %, so that 97 % of the
+  PV power leaves the inverter; the real unit has 97.1 % (median of 27 samples).
+- With more voltage on a string than on the bus, the stage's diode lifts the bus.  Real strings do that too.
+- **The insulation test** runs before the PV is used, while HR 21 bit 12 is on.  GPIO93 and then GPIO92 ties one side of the PV to earth, 2.5 s each, and ADC B1 (first set) moves.  From the
+  difference the DSP calculates a resistance (`0x8e25e`).  The model gives it a difference that fits its formula, so this tests what the DSP does with the result, not the measurement.  Under 500 in its
+  own unit, five times running, is W020 after 40 s.  Then it tries again only after 30000 passes, about 500 s (static).
+
+**The DSP's own search for the most power works on this.**  With 10 A and 425 V open it ends at 3370 W and 355 V in about 45 s, and that is the top of the curve.  When the sun falls to two thirds it is back
+at the top in a few seconds.
+
 ## One step
 
 A switching period is 50 µs.  The DSP's control loops run twice in it, and each half is calculated in five steps of 5 µs:
@@ -81,10 +100,19 @@ Both the battery stage and the inverter can hold the bus.  Which of them does de
 
 A real unit's bus shows the same step from 400 to 395 V when the battery feeds it, so this is very likely the reason there too, and not sag from the load.
 
+With PV there is a third level:
+
+| | bus here | on the real unit |
+|---|---|---|
+| Charge first: the PV only charges, the house is on the grid | 394.7 V | 394.6-394.9 V, 70 samples |
+| PV also feeds the house or the grid | 399.7-399.8 V | 399.8 V in the middle, 129 samples with the row below |
+| More sun than can go anywhere, so the PV is held back | 404.7 V | 404.7-405.1 V, the 7 samples at 12 kW and more |
+
 ## What supports it
 
 - **Not fitted, and right:** the real unit reports 399.4-400.3 V in standby and 394.5-395.9 V in nearly every sample with the battery giving 0.7 to 7.6 kW.  The model gives the
   two values above.
+- **The three levels with PV** are the DSP's too, and all three are in the real unit's history.
 - **Fitted, so no evidence:** the lower bus and the efficiency.  They come from that same history.
 - **The targets don't hang on the guesses much.**  Two other sets of parts were tried:
 
@@ -104,11 +132,10 @@ The inverter's inductor and capacitor weren't varied.
 | which state the unit is in, and why | times that depend on the parts, such as the gap in an outage: 5.6 s before and 7.6 s after this change for an outage in the soft start |
 | warnings and faults that come from values or time | faults from peaks of current or voltage inside a switching period |
 
-Not in it: PV, a generator, units in parallel, a battery whose voltage moves with the current, inductors that saturate, and the temperature of the parts.
+Not in it: a generator, units in parallel, a battery whose voltage moves with the current, inductors that saturate, and the temperature of the parts.
 
 ## Better numbers
 
 - The marking on the main bus capacitors would replace the most important guess.  ⚠️ They can hold a dangerous voltage long after the unit is off.  Only somebody qualified
   should look, and only in a unit that is open anyway.
 - A trace of IR 38 during a load step says less than one would hope: the Modbus values are too slow for milliseconds.
-- PV comes next.  It feeds the same bus, so it needs its own stage between the panels and the capacitor.

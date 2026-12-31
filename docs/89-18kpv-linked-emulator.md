@@ -52,6 +52,8 @@ The 8 s of rapid shutdown are 400 passes of an ARM routine (`0x800d37c`).  The p
   that once both are closed (`0x8e527`, `0x8e341`).  Off grid both stay open; GPIO87 puts the load on the grid or on the inverter.
 - **Residual current isn't watched for the first 3000 mains cycles**, 50 s, that the inverter runs (`0x8c0e1`).  If the sensor's test fails it isn't watched at all, and the unit feeds in all the
   same: only IR 6 bit 0 is set ([Q56](31-factory-quirks.md)).
+- **After a stop level ended a forced discharge or an AC charge, the App waits 300 s** before it starts again, whatever is changed meanwhile, and nothing shows it: IR 6
+  only says that the battery isn't needed (0x06).  See [Q145](31-factory-quirks.md).
 - **HR 103, the export limit, is refused while export is off** (HR 21 bit 15).
 - **W016 just means no grid.**  It is there whenever the unit is off grid.
 - **E017, a silent safety CPU**, stops the inverter in under 2 s.  The grid relay stays closed.
@@ -73,7 +75,8 @@ The parts between battery and grid, and how far to trust them: [docs/91](91-18kp
 | Grid line | clamps on L1 and L2, ADC A2 and B2 in the third set of inputs, 15.9 counts per A with the ratio in HR 110 bits 5-6 = 0.  App `2A` starts with 1 there and reads 2.9 times as much |
 | Grid measurement | goes through a filter of 0.2 ms, **a guess**: the voltage that the relay test looks for comes from that delay, and 0.06 and 0.1 ms were too little |
 | DC bus and battery stage | a capacitor, and an inductor between it and the lower bus (6.05 times the battery, less with current: from a real unit), driven by PWM 6: compare A discharges, B charges.  **Part values are guesses**: with half and with double the capacitor, and 0.6 and 2 mH, the same targets are reached, except that 1.5 mF with 2 mH let a 2 kW discharge sag to 1.9 kW |
-| Missing | PV power, generator, units in parallel.  The battery voltage doesn't move with the current |
+| PV | three strings, each a curve, a capacitor and a boost stage ([docs/91](91-18kpv-power-stage-model.md#the-pv-inputs)) |
+| Missing | generator, units in parallel.  The battery voltage doesn't move with the current |
 
 ## Next to a real unit
 
@@ -89,7 +92,7 @@ The Monitor Center history of a unit with this same App and DSP: 523 samples, on
 
 - The bus voltages aren't fitted: the DSP itself lets the bus go about 5 V below its 400 V when the battery feeds it ([why](91-18kpv-power-stage-model.md#what-it-showed-who-holds-the-bus)).
 - **IR 11 reads about 4 % less than the battery's own current and voltage say** on the real unit (median of 48 samples).
-- That unit never charged from the grid, was never off grid and had no fault, so charging and outages can't be compared.  It has PV most of the time, which the model lacks.
+- That unit never charged from the grid, was never off grid and had no fault, so charging and outages can't be compared.  Its bus voltages with PV are compared in [docs/91](91-18kpv-power-stage-model.md#what-it-showed-who-holds-the-bus).
 - One evening it went from discharging to standby at 78 % charge and stayed there all night, with the house load, 0.4 kW in the middle and up to 5.6 kW, taken from the grid.  Its settings aren't in the history, so a schedule may be the reason.
 
 ## Open
@@ -97,5 +100,3 @@ The Monitor Center history of a unit with this same App and DSP: 523 samples, on
 - Compare with a Modbus bus trace when there is one, and with a history that has grid charging or an outage in it.
 - Other versions run, and which pairs fit is in [docs/87](87-test-benches.md#another-inverter-firmware).  Beyond getting on grid and the regressions there, only this pair is tested.
 - DSP `2B` wants the three PV current inputs at 0 when it starts.  Which PV input is which is concluded from their order.
-- **A forced discharge that reached its stop doesn't start again** in the model, though the stop was moved back below the battery's level: not in 160 s, by voltage or by charge level, with `1B`/`1C`; by
-  voltage also with `2A`/`2B`.  Switching HR 21 bit 10 off and on didn't help either.  The ARM doesn't set bit 1 of DSP word `0x11543` again, and IR 6 stays at 0x0600.  ❓ Firmware or model isn't known.

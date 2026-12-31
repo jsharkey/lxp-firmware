@@ -137,10 +137,11 @@ It finds the loops by itself, so a new firmware version needs no work.
   the DSP, the batteries, averages or energy counts.  A timer that would run out stops half a second short, so the test sees what it does.
 - Today `TIMERS` has the battery's silence and the poll of its packs, both 60 s.  `count_words(k)` lists the RAM words that count steadily; compare a healthy
   link with one where the thing being timed is happening.
-- On the 18kPV `k.skip(95)` moves the DSP's low battery count, 100 s, in whichever direction it runs, and nothing else yet.  For DSP `1C`.
+- On the 18kPV `k.skip(95)` moves the DSP's low battery count, 100 s, in whichever direction it runs, and the App's 300 s after a stop level ended a forced discharge
+  or an AC charge.  For App `1B` and DSP `1C`.
 - **A new timer needs a control**: one test that waits for real and gives the same answer.  For the battery's silence that is
   `test_unplugged_battery_off_grid_without_skipping`: 60.11 s, and 60.06 s with a skip of 50.  For the low battery
-  `test_low_battery_without_skipping`: 100.3 s, the same as with a skip of 90.
+  `test_low_battery_without_skipping`: 100.3 s, the same as with a skip of 90.  For the 300 s `test_forced_discharge_waits_300_s_without_skipping`.
   The tests that pull the battery's cable to the inverter, this one too, are disabled for now (`@disabled`).
 - The addresses are for `ceaa-07xx_vE_260214`; with another ARM image both calls stop with an error.
 

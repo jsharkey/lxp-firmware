@@ -40,7 +40,7 @@
 - **Charging starts at or below the start value and stops at the end value.** The voltage pair or the SOC pair applies,
   depending on the charge mode: **AC Chg Based On** (HR 120 bits 1-3, `ACChgType`; [`function-switches`](function-switches.md)) on the
   12000XP, HR 120 bit 1 with HR 179 bit 9 on the 18kPV.
-- **HR 161 isn't served on the 18kPV.** Its stop SOC is HR 67.
+- **HR 161 isn't served on the 18kPV.** Its stop SOC is HR 67. After a stop by HR 67 it waits 300 s before it charges again ([Q145](../../../31-factory-quirks.md)).
 - **Start and end limit each other:** a start value can't exceed its end value, so write each pair in the
   [right order](../write-order.md).
 - **Ranges and boot values differ on the 18kPV.** The 12000XP and 6000XP share the same defaults.

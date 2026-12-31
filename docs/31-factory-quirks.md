@@ -1944,7 +1944,20 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Verdict:** a bug.
 - **Status:** confirmed in emulation, by direct calls only (`dsp_match/quirk_calls.py` in the private lxp-factory repo); no real-unit check.
 
-## Q145 — 18kPV: ARM `1E` to `23` can get stuck passing an update on to the DSP
+## Q145 — 18kPV: after its stop level, a forced discharge or AC charge can't start again for 300 s, and nothing says so
+
+- **What:** when a forced discharge that is really feeding ends at its stop SOC (HR 83) or voltage (HR 202), the App doesn't look at its conditions again for 300 s. Moving the stop back, or switching HR 21 bit 10
+  off and on, doesn't end the wait. An AC charge that its stop SOC (HR 67) ends waits as long. Stopping by the end of the time window isn't meant to start the wait (static, forced discharge).
+- **Versions:** run on App `1B` with DSP `1C`. The same 15000-count timers are in every 18kPV App we have, `11` to `2A` (static). The 12000XP wasn't looked at.
+- **Expected:** a pause makes sense, so that the unit doesn't go on and off around the limit. But a new setting should count at once, or a status should say that it waits.
+- **Evidence:** emulated, ARM and DSP linked: the wait took 300 s without skipping, then about 25 s to connect (`test_forced_discharge_waits_300_s_without_skipping` in
+  [`test_18kpv_link_factory_only.py`](../tests/test_18kpv_link_factory_only.py)). Counters `0x20009996` (`0x800f5fc`, started at `0x800f856` if IR 0 bit 4 is on) and `0x2000999a` (`0x80102aa`), 50 counts a second. While HR 21 bit 10
+  is off the first one stands still (static), so switching off makes the wait longer.
+- **Effect:** somebody who lowers the stop level to go on discharging, or software that does, sees nothing happen for over 5 minutes. IR 6 says 0x06, battery not needed.
+- **Verdict:** deliberate, but badly shown. Keep a pause, and end it when a setting changes.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q146 — 18kPV: ARM `1E` to `23` can get stuck passing an update on to the DSP
 
 - **What:** the ARM sends the first block to the DSP's bootloader again and again, though the DSP answers "good" every time. After 11 tries it gives up. The DSP's old App is erased by then.
 - **Why:** in update mode the ARM looks for the DSP's bytes every 30 ms. Each look that finds the end of the data counts up, only a complete answer clears that count, and from 4 on a part of a frame is thrown away.

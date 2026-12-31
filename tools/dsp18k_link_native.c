@@ -21,12 +21,14 @@ enum { A = 0, B = 8, C = 16, D = 24 };                  /* ADC converters */
 enum { INT2 = 1 << 1, INT3 = 1 << 2, INT8 = 1 << 7, INT9 = 1 << 8, INT14 = 1 << 13, PIE_INTS = 0xFFF };
 #define CLOCK 120e6
 #define BATTERY_AMP 4.5                                  /* counts per A out of the battery */
+#define INSULATION_COUNT 1.525                         /* what the DSP makes of one ADC count in its insulation test */
+#define PV_AMP 88.3                                      /* counts per A of a PV input */
 #define AMP 15.65                                        /* counts per A of a leg's current */
 #define QUEUE 8192
 
 /* Mirrored field for field by _State in dsp18k_link.py. */
 typedef struct {
-    double grid, lean, hz, battery, bus, bus2, pv1, pv2, pv3, load, temp1, temp2, temp3, temp4, angle, out1, out2, amps1, amps2, watts, own1, own2, sensed, coil, stage;
+    double grid, lean, hz, battery, bus, bus2, pv1, pv2, pv3, load, temp1, temp2, temp3, temp4, angle, out1, out2, amps1, amps2, watts, own1, own2, sensed, coil, stage, sun1, sun2, sun3, insulation, string1, string2, string3, boost1, boost2, boost3;
     int64_t ms, ticks, passes, missed, cycles, budget, cla_runs, cla_steps;
     int32_t tick, power, sending, wait, have, byte, tx_irq, rx_irq;
     int32_t rx_first, rx_n, tx_n;
@@ -460,6 +462,39 @@ enum { GFCI_TEST = 127 };                                   /* ADC counts: the m
 static const double RATIO = 6.05, SAG = 0.064 * 6.05, LOSS = 0.985;                     /* LOSS: in each of the two stages */
 static double lower_bus(dsp_t *s) { return s->bus2 ? s->bus2 : RATIO * s->battery - SAG * s->stage; }
 
+/* One step of an inductor from a lower voltage to the bus, with a switch that is on for `duty` of the period, and a diode. Returns the current into the
+ * bus, averaged over a period. With little current it comes in pulses, one per period: `least` is their average. */
+static double boost(double *amps, double low, double duty, double bus, double henry, double ohm, double dt)
+{
+    double least = bus > low + 1 ? duty * duty * PERIOD / CLOCK / 2 / henry * low * bus / (bus - low) : 0;
+
+    *amps += (low - (1 - duty) * bus - ohm * *amps) / henry * dt;
+    if (*amps > least) return *amps * (1 - duty);
+    *amps = least;
+    return bus > 1 ? *amps * low / bus : 0;
+}
+
+/* The three PV inputs: a string with `pv` V open and `sun` A shorted, a capacitor at the input (`string` is its voltage), and a boost stage to the
+ * bus, its switch on for the compare value: PWM 10 A and B, PWM 12 B. Returns their current into the bus. The parts are guesses, and so is the curve:
+ * most power at 0.84 of the open voltage. */
+static double panels(dsp_t *s, double dt)
+{
+    static const double HENRY = 1e-3, OHM = 0.05, FARAD = 100e-6, KNEE = 0.06;
+    static const struct { int pwm, shift, compare; } IN[3] = {{0x4900, 0, CMPA}, {0x4900, 2, CMPB}, {0x4B00, 2, CMPB}};
+    double *open = &s->pv1, *sun = &s->sun1, *v = &s->string1, *amps = &s->boost1, sum = 0;
+
+    for (int i = 0; i < 3; i++) {
+        uint16_t *p = s->mem + IN[i].pwm;
+        int off = p[TZFLG] & OST || (p[AQCSFRC] >> IN[i].shift & 3) == 1;
+
+        if (open[i] < 1) { v[i] = amps[i] = 0; continue; }
+        sum += boost(&amps[i], v[i], off ? 0 : p[IN[i].compare] / 1500.0, s->bus, HENRY, OHM, dt);
+        v[i] += (sun[i] * (1 - exp((v[i] - open[i]) / (KNEE * open[i]))) - amps[i]) / FARAD * dt;
+        if (v[i] < 0) v[i] = 0;
+    }
+    return sum * LOSS;
+}
+
 /* The battery's side, once per step of output(). A transformer stage (PWM 7 to 9, fixed timing) makes a lower bus from the battery. From
  * there an inductor goes to the DC bus, with two switches on PWM 6: A lifts the lower bus to the bus, to discharge; B brings the bus down to it, to
  * charge. `stage` is the inductor's current, positive out of the battery. Averages over a period. Returns the current into the bus. */
@@ -479,10 +514,8 @@ static double stage(dsp_t *s, double dt)
         if (s->stage < -least) return s->stage * down;
         s->stage = -least;
     } else {
-        s->stage += (low - (1 - up) * s->bus - OHM * s->stage) / HENRY * dt;
-        least = s->bus > low + 1 ? up * up * PULSE * low * s->bus / (s->bus - low) : 0;
-        if (s->stage > least) return s->stage * (1 - up);
-        s->stage = least;
+        if (s->stage < 0) s->stage = 0;
+        return boost(&s->stage, low, up, s->bus, HENRY, OHM, dt);
     }
     return s->bus > 1 ? s->stage * low / s->bus : 0;
 }
@@ -510,7 +543,7 @@ static void output(dsp_t *s)
         power += drive * *a[i];
     }
     power *= power > 0 ? 1 / LOSS : LOSS;
-    for (int n = 0; n < STEPS; n++) s->bus += (stage(s, dt) - (s->bus > 1 ? power / s->bus : 0) - 1e-5 * s->bus) / BUS * dt;
+    for (int n = 0; n < STEPS; n++) s->bus += (stage(s, dt) + panels(s, dt) - (s->bus > 1 ? power / s->bus : 0) - 1e-5 * s->bus) / BUS * dt;
     if (s->bus < 0) s->bus = 0;
     power = RATIO * s->battery * s->stage * (s->stage > 0 ? 1 / LOSS : LOSS);
     s->watts += (power - s->watts) * PERIOD / 2 / CLOCK / 0.05;
@@ -523,7 +556,9 @@ static void adc(dsp_t *s)
     double wave = sqrt(2) * sin(2 * M_PI * s->angle), grid = s->grid * wave, noise, in[32];
 
     for (int i = 0; i < 32; i++) in[i] = 2048;                                          /* zero, for everything that can be negative */
-    in[B + 3] = in[D + 3] = in[A + 5] = 0;                                              /* PV currents; DSP 2B insists on 0 at its start */
+    in[B + 3] = PV_AMP * s->boost1;                                                     /* DSP 2B insists on 0 at its start */
+    in[D + 3] = PV_AMP * s->boost2;
+    in[A + 5] = PV_AMP * s->boost3;
     s->sensed += (grid - s->sensed) * PERIOD / 2 / CLOCK / SENSE;
     in[A + 3] += 4.545 * hypot(1, 2 * M_PI * s->hz * SENSE) * s->sensed;                 /* the scale includes what the filter takes */
     in[A] += BATTERY_AMP * RATIO * s->stage * (s->stage > 0 ? 1 / LOSS : LOSS);
@@ -532,12 +567,19 @@ static void adc(dsp_t *s)
     in[A + 4] += AMP * s->amps1 + noise;
     in[B + 4] -= AMP * s->amps2 + noise;
     if (way == 0) {
-        in[A + 2] = s->pv1 / 0.14985;
-        in[B + 2] = s->pv2 / 0.14985;
-        in[D + 5] = s->pv3 / 0.14985;
+        in[A + 2] = s->string1 / 0.14985;
+        in[B + 2] = s->string2 / 0.14985;
+        in[D + 5] = s->string3 / 0.14985;
     }
     if (way == 0 || way == 2) in[B] = s->bus / 2 / 0.08325;                             /* the two halves */
     if (way == 1 || way == 3) in[B] += 4.555 * (way == 3 ? grid / 2 + s->lean * wave : s->lean * wave - grid / 2);     /* L1, L2 */
+    if (way == 0) {
+        /* The insulation test (0x8e25e): GPIO93 and then GPIO92 ties one side of the PV to earth through a resistor, and this reading moves. The DSP calculates
+         * a resistance from the difference; this is its formula the other way round, for a difference centred on zero. */
+        double step = 50 * s->bus * s->insulation / (40000 + 201 * s->insulation) / INSULATION_COUNT;
+
+        in[B + 1] += ((s->mem[GPIO + 0x11] >> 12 & 1) - (s->mem[GPIO + 0x11] >> 13 & 1)) * step / 2;
+    }
     if (way == 1) in[D + 5] = s->battery / 0.01592;
     if (way == 3) in[B + 1] = lower_bus(s) / 0.133;                    /* the battery's side of the transformer */
     if (!relays(s)) {                                                                   /* the voltage across them; 0 once both are closed */

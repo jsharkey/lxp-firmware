@@ -112,7 +112,7 @@ What happens when something goes wrong:
 - **Power cut while the DSP's bootloader writes:** the DSP sends `DSPBOOTFLASH`, and after three of them the ARM sends the staged file again by itself. No dongle is needed.
   Meanwhile `0x21` isn't answered.
 - **When it doesn't get through** (one block 11 times, or 5 starts without an answer) the ARM becomes a wire between dongle and DSP until it is switched off.
-  A dongle can then send the file to the DSP's bootloader itself. ARM `1E` to `23` need this at times: [Q145](31-factory-quirks.md).
+  A dongle can then send the file to the DSP's bootloader itself. ARM `1E` to `23` need this at times: [Q146](31-factory-quirks.md).
 
 Limits: the first bootloader's part is assumed (it starts the second one), so an ARM file older than `1E` can't be accepted. DSP files are the `Para375` ones.
 
