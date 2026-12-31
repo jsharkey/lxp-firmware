@@ -266,14 +266,6 @@ changes:
     client: true
     proof: emulated
     evidence: "Write frames at each edge"
-  - reg: "HR 27"
-    at: 0x07
-    kind: range
-    before: "4500-5999"
-    now: "4500-4999"
-    client: true
-    proof: emulated
-    evidence: "Write frames at each edge. 06 lets the low frequency window reach 60 Hz"
   - reg: "HR 200"
     at: 0x07
     kind: default

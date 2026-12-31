@@ -66086,15 +66086,14 @@
      "decimals": 2,
      "rating": "medium",
      "range": {
-      "write": "4500-4999"
+      "write": "4500-5999"
      },
      "default": 4950,
-     "note": "App 0x06 accepts up to 5999.",
      "high": false,
      "tranche": 6,
      "offer": [
       4500,
-      4999
+      5999
      ],
      "behavior": [
       {
@@ -74855,15 +74854,6 @@
       "kind": "side effect",
       "before": "A write stays on the unit that got it",
       "now": "In a parallel system a write is copied to the other units: grid protection limits and ramp rate. Units on App 0x06 and 0x07 ignore it. HR 256-260 are not copied",
-      "client": true,
-      "proof": "emulated"
-     },
-     {
-      "reg": "HR 27",
-      "at": 7,
-      "kind": "range",
-      "before": "4500-5999",
-      "now": "4500-4999",
       "client": true,
       "proof": "emulated"
      },

@@ -250,7 +250,7 @@ HR:
   24: {field: ReconnectTime, unit: s, scale: 1, decimals: 0, rating: medium, range: {write: 0-3600}, default: 300}
   25: {field: GridVoltConnLow, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 2200, note: "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5."}
   26: {field: GridVoltConnHigh, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2520, note: "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5."}
-  27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-4999}, default: 4950, note: "App 0x06 accepts up to 5999."}
+  27: {field: GridFreqConnLow, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 4500-5999}, default: 4950}
   28: {field: GridFreqConnHigh, unit: Hz, scale: 0.01, decimals: 2, rating: medium, range: {write: 5001-6700}, default: 5010}
   29: {field: GridVoltLimit1Low, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 0-2299}, default: 2112, note: "On a US unit (HR 1 bit 3 set) the highest value is 239.9 V, or 207.9 V with HR 205 = 1 and 219.9 V with 5."}
   30: {field: GridVoltLimit1High, unit: V, scale: 0.1, decimals: 1, rating: medium, range: {write: 2301-3200}, default: 2640, note: "On a US unit (HR 1 bit 3 set) the lowest value is 240.1 V, or 208.1 V with HR 205 = 1 and 220.1 V with 5."}

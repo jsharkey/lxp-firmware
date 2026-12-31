@@ -791,7 +791,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 | 12000XP | 0.01 Hz | — | — | — | — | 4501-5999 | 4700 | n/a (unused) | 6 |  |
 | 18kPV | 0.01 Hz | — | — | — | — | 4500-5999 | 4950 | high | 6 | Only for connecting; the value itself is accepted. |
 | 6000XP | 0.01 Hz | — | — | — | — | 4501-5999 | 4700 | n/a (unused) | 6 |  |
-| XR 60 | 0.01 Hz | — | — | — | — | 4500-4999 | 4950 | medium | 6 | App 0x06 accepts up to 5999. |
+| XR 60 | 0.01 Hz | — | — | — | — | 4500-5999 | 4950 | medium | 6 |  |
 | GridBOSS | — | — | — | — | — | 4500-5999 | 5950 | n/a (inherited) | — |  |
 
 ## HR 28: Grid connect frequency, high

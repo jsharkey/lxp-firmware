@@ -96,7 +96,7 @@
   area: battery
   what: AC coupling by battery voltage has a new default start of 75.0 V, and a stored 118.0 V becomes 75.0 V at the update. The end voltage HR
     223 can now be written (80.0-118.0 V).
-  before: The default start was 118.0 V, which every battery voltage is below, and every write of HR 223 was refused.
+  before: The default start was 118.0 V, which every battery voltage is below, and as HR 223 has to be at least 5.0 V above HR 222, every write of it was refused until HR 222 was lowered.
   who: Owners who switch AC coupling by voltage, after the update or a factory reset.
   registers:
   - HR 222
@@ -106,7 +106,7 @@
   confidence: high
   evidence: 'Defaults 080200e0 -> 080207a8, settings check 0802134c -> 08021a38, write handler 0805583c -> 08057758. Wrote about 100 values to
     HR 0-419 on both images and searched the edges. Settings saved by one version were also loaded by the next on an emulated settings memory:
-    1180 in HR 222 became 750, other settings stayed.'
+    1180 in HR 222 became 750, other settings stayed. App and DSP running, 0x06: HR 223 = 110.0 V refused with HR 222 at 118.0, taken with 80.0.'
 - at: 0x07
   cpu: arm
   area: protection
@@ -190,17 +190,17 @@
 - at: 0x07
   cpu: arm
   area: pv
-  what: 'The settings for the PV start voltage and the lower grid-connect frequency take a smaller range: HR 22 up to 370.0 V and HR 27 up to
-    49.99 Hz.'
-  before: HR 22 up to 450.0 V, HR 27 up to 59.99 Hz.
-  who: Installers who write these settings. On a 60 Hz grid HR 27 can no longer be written to a normal value such as 59.50 Hz.
+  what: The PV start voltage takes a smaller range, up to 370.0 V in HR 22.
+  before: Up to 450.0 V.
+  who: Installers who write this setting.
   registers:
   - HR 22
-  - HR 27
   notes: none
   proof: emulated
   confidence: high
-  evidence: Write handler 0805583c -> 08057758, all edges found by running both; panel handler 08060f58 -> 08064060 read.
+  evidence: 'Write handler 0805583c -> 08057758, all edges found by running both; panel handler 08060f58 -> 08064060 read. Corrected: HR 27 was
+    listed here too, with a new top of 49.99 Hz. With App and DSP running (docs/97) 0x06, 0x07 and 0x08 all take 59.50 and 59.99 Hz on a 60 Hz unit,
+    fresh and after a restart. Where 49.99 came from was not looked up; on the 18kPV it is the top for 50 Hz.'
 - at: 0x07
   cpu: arm
   area: other
