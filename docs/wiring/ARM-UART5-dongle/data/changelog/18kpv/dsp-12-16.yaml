@@ -5,7 +5,7 @@
   what: Off-grid overload is now judged by the larger of the active power and 0.9 times the apparent power (VA), in total and for each leg.
   before: Only the active power counted.
   who: 'Off-grid users with motors and other loads with a poor power factor: the stop (warning W028) comes earlier. The limits themselves did not change.'
-  registers: &id001
+  registers:
   - IR 62-63 b28
   notes: silent
   proof: emulated
@@ -18,7 +18,8 @@
   what: An output voltage below 70 % of the set voltage off-grid now stops the output after 50 passes, about 1 s.
   before: The lowest level was 75 % with 5 minutes, so a collapsed output could stay on for that long.
   who: Off-grid users with a short circuit or a heavy overload.
-  registers: *id001
+  registers:
+  - IR 62-63 b28
   notes: silent
   proof: emulated
   confidence: high
@@ -103,18 +104,19 @@
 - at: 0x16
   cpu: dsp
   area: grid
-  what: The fast detection of a lost grid now compares voltages only near the peak of the wave. On a 120/208 V service a parallel unit skips it until its
-    place in the group is known.
-  before: It also compared lower on the wave, nearer to zero.
-  who: 'Grid users with a distorted or weak grid: fewer false changes to off-grid. A real loss may be noticed slightly later by this path; the other paths
-    did not change.'
+  what: 'The fast detection of a lost grid now compares the voltage over a larger part of the wave: whenever the measured or the expected value is below
+    150 V. On a 120/208 V service a parallel unit skips it until its place in the group is known.'
+  before: It compared only near the zero crossing, below about 56 V.
+  who: 'Users with loads on the off-grid output: a lost or sagging grid can be noticed sooner by this path. On a distorted grid false changes to off-grid
+    may become more frequent.'
   registers:
   - HR 21 b0
   - HR 21 b8
   notes: partly
   proof: static
   confidence: high
-  evidence: 0x85f3d -> 0x836e1 (100 us supervision); flag set in 0x98b67 (0x98bf8-0x98c05)
+  evidence: '0x85f3d -> 0x836e1 (100 us supervision); flag set in 0x98b67 (0x98bf8-0x98c05) Corrected in December 2026: both versions read again in source
+    rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x16
   cpu: dsp
   area: off-grid
@@ -141,14 +143,15 @@
 - at: 0x16
   cpu: dsp
   area: battery
-  what: With peak shaving or zero export the battery starts to discharge early only when discharging is allowed, and the waiting time for it starts properly
+  what: Without peak shaving, the change from discharging to charging with surplus PV now always waits its full time of 200 mains cycles (about 3 s), counted
     from zero.
-  before: The permission was not checked, and the wait could start with an old count.
-  who: 'Users with peak shaving or zero export: fewer wrong changes of direction.'
+  before: It could come at once when the battery was hardly discharging, or with an old count.
+  who: 'Users with self-consumption or zero export: fewer quick changes of direction.'
   notes: partly
   proof: static
   confidence: medium
-  evidence: 0x8b683 -> 0x8bcd0
+  evidence: '0x8b683 -> 0x8bcd0 Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same
+    code.'
 - at: 0x16
   cpu: dsp
   area: pv
@@ -190,25 +193,29 @@
 - at: 0x16
   cpu: dsp
   area: parallel
-  what: A parallel unit without a role now waits up to 6 rounds before it makes itself the master, unless it is set as master. The address messages cover
-    16 units instead of 8.
+  what: A parallel unit without a role now waits up to 6 rounds before it makes itself the master, unless it is set as master.
   before: It took the role without this wait.
   who: Owners of parallel systems, at start-up or after the master failed.
   notes: silent
   proof: static
   confidence: medium
-  evidence: 0x930bc -> 0x91fa5, 0x9315e -> 0x92052, 0x931b8 -> 0x920ac, 0x991ff -> 0x99ef2
+  evidence: '0x930bc -> 0x91fa5, 0x9315e -> 0x92052, 0x931b8 -> 0x920ac, 0x991ff -> 0x99ef2 Corrected in December 2026: both versions read again in source
+    rebuilt for the Para375 images, which compiles to the same code.'
   open: Start of a group was not simulated.
 - at: 0x16
   cpu: dsp
   area: generator
-  what: On a generator, only the state of the generator decides if the source is good, no longer the grid voltage and the relay.
-  before: The grid conditions were used for the generator too.
-  who: Generator users.
+  what: In the off-grid mode (HR 110 bit 14), the wait of 1.5 s before going to the AC source now follows the state of the generator when a generator is
+    the source.
+  before: It followed the grid voltage.
+  who: Users of the off-grid mode with a generator.
+  registers:
+  - HR 110 b14
   notes: silent
   proof: static
-  confidence: medium
-  evidence: 0x88822 -> 0x88952, 15000 passes stay as the wait
+  confidence: high
+  evidence: '0x88822 -> 0x88952, 15000 passes stay as the wait Corrected in December 2026: both versions read again in source rebuilt for the Para375 images,
+    which compiles to the same code.'
 - at: 0x16
   cpu: dsp
   area: off-grid
@@ -223,33 +230,39 @@
 - at: 0x16
   cpu: dsp
   area: grid
-  what: A synchronised unit of a parallel group may correct its phase twice as fast.
+  what: A parallel group that runs off-grid now gets in step with the returning grid twice as fast.
   before: Half as fast as a single unit.
-  who: Parallel systems on a weak or distorted grid.
+  who: Parallel systems after an outage.
   notes: silent
   proof: static
   confidence: medium
-  evidence: 0x853ee -> 0x82b47 and 0x85586 -> 0x82cdf; phase lock 0x86d74 -> 0x8455e
+  evidence: '0x853ee -> 0x82b47 and 0x85586 -> 0x82cdf; phase lock 0x86d74 -> 0x8455e Corrected in December 2026: both versions read again in source rebuilt
+    for the Para375 images, which compiles to the same code.'
 - at: 0x16
   cpu: dsp
   area: grid
-  what: The feedback of the grid relay must be there for 20 ms before the relay counts as closed.
+  what: At the change from off-grid to the grid the inverter waits 20 ms for the relay to settle.
   before: 15 ms.
   who: Hardly noticeable.
   notes: silent
   proof: static
-  confidence: high
-  evidence: 0x97d19 -> 0x989a3
+  confidence: medium
+  evidence: '0x97d19 -> 0x989a3 Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same
+    code.'
 - at: 0x16
   cpu: dsp
   area: generator
-  what: The easier loss of synchronisation on a generator (10 cycles instead of 100) now applies only when the generator is chosen as the AC source.
-  before: It depended on another status bit.
-  who: Generator users; hardly visible.
+  what: The quicker gain and loss of synchronisation (10 cycles instead of 100) now applies with the micro-grid setting (HR 110 bit 2), and no longer on
+    a generator.
+  before: It applied on a generator.
+  who: Generator and micro-grid users; hardly visible.
+  registers:
+  - HR 110 b2
   notes: silent
   proof: static
-  confidence: low
-  evidence: phase lock 0x86d74 -> 0x8455e, at 0x8456b
+  confidence: high
+  evidence: 'phase lock 0x86d74 -> 0x8455e, at 0x8456b Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which
+    compiles to the same code.'
 - at: 0x16
   cpu: dsp
   area: modbus
@@ -280,3 +293,16 @@
   proof: static
   confidence: high
   evidence: 'variable 0x115ec: only write is 0 in 0x9778c; readers 0x84ed4, 0x8d14e, 0x90115, 0x837f4; new functions 0x98c23, 0x99c8f; CLA RAM 0x8f2c'
+- at: 0x16
+  cpu: dsp
+  area: pv
+  what: With AC-coupled PV on the grid (HR 179 bit 11), the power of the coupled PV and of the loads is now worked out correctly.
+  before: The power at the meter was counted twice, so these values were wrong whenever power went to or came from the grid.
+  who: 'Owners with AC-coupled PV: the shown values, and charging from the coupled PV.'
+  registers:
+  - HR 179 b11
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code: import and export are the
+    same meter value with opposite signs, and both were used.'

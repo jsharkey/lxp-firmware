@@ -67,8 +67,8 @@
   cpu: dsp
   area: pv
   what: One PV input above the start voltage (HR 22) is now enough to start. Each input counts from the start voltage up and drops out 25 V below it.
-  before: 'PV stayed off while another input was in the 25 V just below the start voltage: with a start voltage of 140 V, 300 V on one input and 130 V on
-    another left PV off.'
+  before: 'On DSP 0x23 to 0x28 PV stayed off while another input was in the 25 V just below the start voltage: with a start voltage of 140 V, 300 V on one
+    input and 130 V on another left PV off.'
   who: Systems with one weak, shaded or unused string near the start voltage, mostly in the morning.
   registers:
   - HR 20
@@ -76,20 +76,22 @@
   notes: silent
   proof: emulated
   confidence: high
-  evidence: 90b96 -> 90e55. Ran both versions at 300/130 V and 130/300 V (old stays off, new starts), 300/110 V (both start), and with HR 20 = 0, 4 and
-    7 (same result).
+  evidence: '90b96 -> 90e55. Ran both versions at 300/130 V and 130/300 V (old stays off, new starts), 300/110 V (both start), and with HR 20 = 0, 4 and
+    7 (same result). Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x2B
   cpu: dsp
   area: pv
   what: 'With the newer power board the limit for PV power (output plus battery charging) is higher: 18 instead of 13.5 kW for the 8 kW rating, 20 instead
-    of 16.5 for 10 kW, 21 instead of 18.6 for 11.4 kW and 21 instead of 19.5 for 12 kW. The 8 and 10 kW ratings also allow 26 A on their PV inputs.'
+    of 16.5 for 10 kW, 21 instead of 18.6 for 11.4 kW and 21 instead of 19.5 for 12 kW. The 8 and 10 kW ratings also allow 26 A on their PV inputs. On some
+    of these boards the 5, 9.6 and 13 kW ratings get more too; a 13 kW unit then charges and discharges with 12 instead of 10 kW.'
   before: These boards had the limits of the old one.
   who: Owners of recent hardware. Units with the older board keep these limits.
   notes: silent
   proof: emulated
   confidence: high
-  evidence: Rating function 9bdf1 -> 9a9d9, run in both versions for all ratings and nine sets of board pins.
-  open: Since which production date units have these boards.
+  evidence: 'Rating function 9bdf1 -> 9a9d9, run in both versions for all ratings and nine sets of board pins. Corrected in December 2026: both versions
+    read again in source rebuilt for the Para375 images, which compiles to the same code.'
+  open: Since which production date units have these boards, and whether the 5, 9.6 and 13 kW ratings were sold with them.
 - at: 0x2B
   cpu: dsp
   area: parallel
@@ -129,13 +131,15 @@
 - at: 0x2B
   cpu: dsp
   area: grid
-  what: The 11.4 kW rating now has 11.4 kW as its rated grid power.
+  what: The 11.4 kW rating now has 11.4 kW as its rated grid power. The current limit is unchanged, so on 120/240 V service the output is still about 11.0
+    kW at 240 V and reaches 11.4 kW only near 249 V.
   before: It was 11.0 kW, although apparent power, charging and discharging were at 11.4 kW already.
   who: Units with the 11.4 kW rating, on every board.
   notes: silent
   proof: emulated
   confidence: high
-  evidence: 9bdf1 -> 9a9d9, rating code 3 run in both versions.
+  evidence: '9bdf1 -> 9a9d9, rating code 3 run in both versions. Corrected in December 2026: both versions read again in source rebuilt for the Para375
+    images, which compiles to the same code.'
 - at: 0x2B
   cpu: dsp
   area: grid
@@ -150,16 +154,17 @@
 - at: 0x2B
   cpu: dsp
   area: generator
-  what: While a generator is the source, a high frequency no longer lowers the inverter's output on US models. In micro-grid operation the frequency limits
-    for charging and for frequency support are off too.
-  before: The output was lowered with the generator's frequency too. The limit for charging was left out with a generator, not with a micro-grid.
+  what: With a generator or in micro-grid operation, a high frequency no longer lowers the inverter's output on non-US models, nor on US models while the
+    battery alone supplies the AC side.
+  before: Only US models left this limit out, and only while PV was feeding.
   who: Systems with a generator, or in micro-grid operation, with over-frequency derate on.
   registers:
   - HR 21 b1
   notes: silent
   proof: static
-  confidence: medium
-  evidence: 8aa6a -> 8aad9, 8c062 -> 8c0e0, 8d659 -> 8d7ca, 8d803 -> 8d972.
+  confidence: high
+  evidence: '8aa6a -> 8aad9, 8c062 -> 8c0e0, 8d659 -> 8d7ca, 8d803 -> 8d972. Corrected in December 2026: both versions read again in source rebuilt for
+    the Para375 images, which compiles to the same code.'
 - at: 0x2B
   cpu: dsp
   area: parallel
@@ -175,13 +180,14 @@
 - at: 0x2B
   cpu: dsp
   area: battery
-  what: A fast limit of the discharge current is now the rated battery current of the model.
-  before: It was the peak current, 10 % more.
-  who: Units that discharge at their limit.
+  what: While the inverter is still off, at the start, the discharge current of the battery is limited to half of the rated current.
+  before: Half of the peak current, 10 % more.
+  who: Nobody notices it. A unit that discharges at its limit is not concerned.
   notes: silent
   proof: static
-  confidence: medium
-  evidence: 850ff -> 85061; values from the rating function.
+  confidence: high
+  evidence: '850ff -> 85061; values from the rating function. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images,
+    which compiles to the same code.'
 - at: 0x2B
   cpu: dsp
   area: battery
@@ -244,35 +250,37 @@
 - at: 0x2B
   cpu: dsp
   area: grid
-  what: Apparent and reactive power no longer overflow at large values.
-  before: Large values could overflow and give a wrong reactive power.
-  who: High power models, in shown values and in reactive power control.
+  what: With the volt/var curve the reported power factor is now right at large reactive power.
+  before: Above about 18 % reactive power it read too close to 1. The reactive power itself was right.
+  who: Units that use the volt/var curve, in shown values.
   notes: silent
   proof: static
   confidence: medium
-  evidence: 8805d -> 8805d, 8a190 -> 8a206.
-  open: From which power on the old version overflows.
+  evidence: '8805d -> 8805d, 8a190 -> 8a206. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles
+    to the same code.'
+  open: The register that shows it was not checked.
 - at: 0x2B
   cpu: dsp
   area: off-grid
-  what: The hold that keeps a unit off grid when it may not discharge now applies only in a parallel group.
-  before: It also applied to a single unit.
-  who: Single inverters whose battery may not discharge when the grid returns.
+  what: A single inverter with a GridBOSS whose battery may not discharge now asks for the change back to the grid like the others.
+  before: It left the off-grid state at once, without waiting.
+  who: Single inverters with a GridBOSS. Units without one notice nothing.
   notes: silent
   proof: static
-  confidence: low
-  evidence: 970cc -> 974b5, 971dc -> 975c9, 97307 -> 976f8, 97555 -> 9794a.
-  open: The effect on a single unit wasn't run.
+  confidence: medium
+  evidence: '970cc -> 974b5, 971dc -> 975c9, 97307 -> 976f8, 97555 -> 9794a. Corrected in December 2026: both versions read again in source rebuilt for
+    the Para375 images, which compiles to the same code.'
+  open: Read, not run.
 - at: 0x2B
   cpu: dsp
-  area: off-grid
-  what: A single inverter can close its output relay again as soon as it isn't off grid and its bus is high enough.
-  before: It waited for one more internal mark.
-  who: Single inverters, when the output relay closes again.
+  area: grid
+  what: A single inverter can close its grid relay again as soon as it is not off grid and its bus is high enough.
+  before: It always waited for a short delay after the relay had opened.
+  who: Single inverters, when the grid relay closes again.
   notes: silent
   proof: static
   confidence: low
-  evidence: 9f699 -> 9fec7.
+  evidence: '9f699 -> 9fec7. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: The effect on a real change-over.
 - at: 0x2B
   cpu: dsp
@@ -358,3 +366,40 @@
   proof: static
   confidence: high
   evidence: 0x28 9b0d9; 0x2B 96cd3, 9d3de.
+- at: 0x2B
+  cpu: dsp
+  area: pv
+  what: The PV current limit of DSP 0x27, which raises the PV voltage when an input is above its limit, now works only while AC couple on the grid is active.
+  before: It worked always.
+  who: 'Owners with large or parallel strings and without AC-coupled PV: the behaviour is that of DSP 0x26 again. The fast current limit of the converters
+    stays. It looks like a slip.'
+  registers:
+  - HR 179 b11
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: 'Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code: without AC couple the three
+    over-limit marks are cleared again in the same pass, before the tracker reads them.'
+- at: 0x2B
+  cpu: dsp
+  area: protection
+  what: On 8, 10, 11.4 and 12 kW units with the newer power board, power is now reduced from 72 °C instead of 78 °C on three of the four temperature sensors,
+    and from 130 °C instead of 120 °C on the fourth. The over-temperature stop moves along, 5 °C above.
+  before: These boards had the temperatures of the old one.
+  who: Owners of recent hardware in hot places.
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code.
+  open: Where each sensor sits.
+- at: 0x2B
+  cpu: dsp
+  area: pv
+  what: After repeated drops of the PV voltage the inverter waits 25 s longer each time, up to 250 s, and not at all with a high PV voltage.
+  before: About the third drop within a short time already brought a wait of about 4 minutes.
+  who: Owners at dawn, at dusk and with shaded strings.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code. The wait was calculated,
+    not run in the firmware.

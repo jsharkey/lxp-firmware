@@ -2,16 +2,19 @@
 - at: 0x1F
   cpu: dsp
   area: grid
-  what: 'While the inverter runs off-grid, it accepts a returned grid much later: the fast check of the grid voltage must be good for about 30
-    s without a break.'
-  before: About 3.6 s in every state.
+  what: 'With seamless off-grid switching on (HR 21), an inverter that runs off-grid accepts a returned grid much later: the grid voltage must be good for
+    about 30 s without a break.'
+  before: About 3.6 s, and 0.16 s in a second check.
   who: 'Owners who run off-grid during an outage: the return is slower, and short returns of the grid no longer count.'
+  registers:
+  - HR 21 b0
+  - HR 21 b8
   notes: silent
   proof: static
   confidence: medium
-  evidence: 837cd -> 837d3, 8d9fc -> 8dabf. Read in both versions, not run.
-  open: The seconds assume that this part runs every 0.1 ms. The normal reconnect time applies besides it. A second fast check went from about
-    4 ms to 0.75 s.
+  evidence: '837cd -> 837d3, 8d9fc -> 8dabf. Read in both versions, not run. Corrected in December 2026: both versions read again in source rebuilt for
+    the Para375 images, which compiles to the same code.'
+  open: The seconds are calculated from how often each check runs. The normal reconnect time applies besides it.
 - at: 0x1F
   cpu: dsp
   area: grid
@@ -89,16 +92,17 @@
 - at: 0x1F
   cpu: dsp
   area: grid
-  what: When the current of the main service is above its limit (HR 252), the inverter output is reduced from the power it really has, or from
-    1 kW if that is higher.
+  what: When the current of the main service is above its limit (HR 252), the inverter output is reduced from the power it really has, or from 1 kW if that
+    is higher.
   before: The reduction always started from the full rated power, so the limit helped only after a delay.
-  who: Owners with a GridBOSS and a limited service current.
+  who: US owners with the HR 252 limit in use, with or without a GridBOSS.
   registers:
   - HR 252
   notes: silent
   proof: static
   confidence: medium
-  evidence: 8b629 -> 8b6e0, 8c9b6 -> 8ca75, 8db56 -> 8dc3a. Read in both versions, not run.
+  evidence: '8b629 -> 8b6e0, 8c9b6 -> 8ca75, 8db56 -> 8dc3a. Read in both versions, not run. Corrected in December 2026: both versions read again in source
+    rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x1F
   cpu: dsp
   area: generator
@@ -162,9 +166,9 @@
 - at: 0x1F
   cpu: dsp
   area: grid
-  what: With US grid rule 5, reactive power by active power starts only when the grid voltage was above HR 92 and the power is above 50 %. It
-    ends when the voltage is not above HR 93 or the power is at 50 % or less. The over-frequency power reduction also keeps the power stored earlier
-    with this rule.
+  what: With grid rule 5 (HR 0 bits 0-4), on US and other units, reactive power by active power starts only when the grid voltage was above HR 92 and the
+    power is above 50 %. It ends when the voltage is not above HR 93 or the power is at 50 % or less. The over-frequency power reduction also keeps the
+    power stored earlier with this rule.
   before: The mode worked at any grid voltage.
   who: Installers who use rule 5 with this reactive power mode. Other rules are unchanged.
   registers:
@@ -175,7 +179,8 @@
   notes: silent
   proof: static
   confidence: medium
-  evidence: 8a26d -> 8a2f3 (8a46f -> 8a4f3), 8a713 -> 8a7c4. Read in both versions, not run.
+  evidence: '8a26d -> 8a2f3 (8a46f -> 8a4f3), 8a713 -> 8a7c4. Read in both versions, not run. Corrected in December 2026: both versions read again in source
+    rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x1F
   cpu: dsp
   area: grid
@@ -212,3 +217,17 @@
   proof: static
   confidence: high
   evidence: 98c74 -> 98df5, 9726b -> 973c7. Read in both versions.
+- at: 0x1F
+  cpu: dsp
+  area: off-grid
+  what: On power boards of revision 2 and 3 the mode for a nearly empty battery (HR 226 bit 8) now needs the contact in mode 2 (HR 233 bits 4-7).
+  before: Revision 2 used an output of its own.
+  who: Off-grid owners who use this mode on such a board.
+  registers:
+  - HR 226 b8
+  - HR 233 b4-7
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code.
+  open: Whether units with revision 2 were sold.

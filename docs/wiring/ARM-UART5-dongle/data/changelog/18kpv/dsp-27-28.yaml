@@ -2,10 +2,11 @@
 - at: 0x28
   cpu: dsp
   area: grid
-  what: Repairs the output limit of 0x27, which stayed at 200 W. With the soft start off (HR 21 bit 6 = 0) full power is allowed at once. With grid rules
-    2 and 3 outside the US (HR 203 = 8, 9, 40, 41) the limit rises again, at the speed of HR 63 with the soft start on, and within about 8 s with it off.
-  before: On 0x27 the limit stayed at 200 W in both cases.
-  who: Everyone on DSP 0x27 with the soft start off, or set to Australia or New Zealand.
+  what: Repairs the output limit of 0x27, which stayed at 200 W. With the soft start off (HR 21 bit 6 = 0) full power is allowed at once, and so it is with
+    grid rule 7 outside the US at the first connection. With grid rules 2 and 3 outside the US (HR 203 = 8, 9, 40, 41) the limit rises again, at the speed
+    of HR 63 with the soft start on, and within about 8 s with it off.
+  before: On 0x27 the limit stayed at 200 W in these cases.
+  who: Everyone on DSP 0x27 with the soft start off, or set to Australia, New Zealand, or a rule-7 country (probably Germany).
   registers:
   - HR 21 b6
   - HR 203
@@ -14,7 +15,8 @@
   proof: emulated
   confidence: high
   evidence: '8bacf -> 8bacf, run in the DSP emulator in both versions, 12 kW rating, 60 Hz. Soft start off: 200 W on 0x27; 12000 W from pass 1 on 0x28,
-    by pass 501 on rules 2 and 3. The ramp of HR 336 behaves the same in both. 0x2B keeps the repair: its limiter 8bb4d was run in the same way.'
+    by pass 501 on rules 2 and 3. The ramp of HR 336 behaves the same in both. 0x2B keeps the repair: its limiter 8bb4d was run in the same way. Corrected
+    in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: Only the limiter was run, with memory set by hand.
 - at: 0x28
   cpu: dsp

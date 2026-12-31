@@ -2,23 +2,25 @@
 - at: 0x26
   cpu: dsp
   area: pv
-  what: 'With a GridBOSS and AC couple on, the inverter compares the current of the AC-coupled port with a limit that depends on the model: 56, 72 or 40
-    A. While the current is over the limit, the inverter lowers its own grid output step by step, down to zero if needed.'
+  what: 'With a GridBOSS and AC couple on, the inverter adds its own output current and the current of the AC-coupled source, and compares the sum with
+    a limit that depends on the model: 56, 72 or 40 A. While the sum is over the limit, the inverter lowers its own grid output step by step, almost down
+    to zero if needed.'
   before: Nothing limited the inverter output for these currents.
   who: Owners of AC-coupled solar with a GridBOSS, on sunny days
   registers:
   - HR 179 b11
   notes: silent
   proof: static
-  confidence: high
+  confidence: medium
   evidence: 'New 8e725, called from task 3 (8e435 -> 8e898); 8b827/8b8fa -> 8b9d9/8baaf. 8e725 was run: limits for index 6 to 11 and a reduction that grows
-    by 24 W per mains cycle for 1 A over at 240 V. The use of the reduction was read only.'
-  open: Which terminals the two measured currents belong to follows from how they are used. The limits belong to rating index 6 and 9 (56 A), 8, 10 and
-    11 (72 A) and the others (40 A).
+    by 24 W per mains cycle for 1 A over at 240 V. The use of the reduction was read only. Corrected in December 2026: both versions read again in source
+    rebuilt for the Para375 images, which compiles to the same code.'
+  open: The limits belong to rating index 6 and 9 (56 A), 8, 10 and 11 (72 A) and the others (40 A). If AC couple is switched off, or the GridBOSS is lost,
+    while the output is being lowered, the reduction stays until both are back or the unit restarts (read, not run).
 - at: 0x26
   cpu: dsp
   area: battery
-  what: 'When the AC-coupled current is at its limit (within 2 A), the inverter sends the excess to the battery: it may switch from export to charging on
+  what: 'When the combined current is at its limit (within 2 A), the inverter sends the excess to the battery: it may switch from export to charging on
     its own, and the charge power is raised by the excess.'
   before: Excess of the AC-coupled source had no influence on battery charging.
   who: Owners of AC-coupled solar with a GridBOSS
@@ -27,13 +29,13 @@
   notes: silent
   proof: static
   confidence: medium
-  evidence: 8b041 -> 8b184, 8c619 -> 8c806, 92e1b -> 95ddd, 93145 -> 9611a. The flag at 2 A under the limit was seen in a run of 8e725, its use was read
-    only.
+  evidence: '8b041 -> 8b184, 8c619 -> 8c806, 92e1b -> 95ddd, 93145 -> 9611a. The flag at 2 A under the limit was seen in a run of 8e725, its use was read
+    only. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x26
   cpu: dsp
   area: protection
-  what: If the AC-coupled current stays more than 0.5 A over the limit for 20 s, an inverter that controls the AC-couple relays (HR 226 b11-12 = 1, with
-    a GridBOSS) opens them until the current has been fine for 5 minutes. Off-grid units also warn the other units after 10 s.
+  what: If the combined current stays more than 0.5 A over the limit for 20 s, an inverter that controls the AC-couple relays (HR 226 b11-12 = 1, with a
+    GridBOSS) opens them until the current has been fine for 5 minutes. Off-grid units also warn the other units after 10 s.
   before: No such cut-off.
   who: 'Owners of AC-coupled solar with a GridBOSS and HR 226 b11-12 = 1: the coupled source can drop out for some minutes'
   registers:
@@ -42,7 +44,8 @@
   notes: silent
   proof: static
   confidence: medium
-  evidence: New 8e725, 9e0da -> 9e85c, 84c9a -> 84d00. The timers were run in 8e725 (500, 1000 and 15000 cycles at 50 Hz); the relay orders were read only.
+  evidence: 'New 8e725, 9e0da -> 9e85c, 84c9a -> 84d00. The timers were run in 8e725 (500, 1000 and 15000 cycles at 50 Hz); the relay orders were read only.
+    Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: What the other units do with the warning.
 - at: 0x26
   cpu: dsp
@@ -135,9 +138,9 @@
 - at: 0x26
   cpu: dsp
   area: generator
-  what: 'HR 226 b11-12 = 1 now also works without a GridBOSS: it keeps the generator-port relay open for AC couple. If the grid is measured by an external
-    meter (HR 1 b0 = 0) and HR 233 b8-9 is 2, the free CT inputs then measure the generator or AC-coupled power. With a GridBOSS the mode now needs exactly
-    the value 1.'
+  what: 'HR 226 b11-12 = 1 now also works without a GridBOSS: it keeps the generator-port relay open for AC couple, and on the grid also for a smart load.
+    If the grid is measured by an external meter (HR 1 b0 = 0) and HR 233 b8-9 is 2, the free CT inputs then measure the AC-coupled power. With a GridBOSS
+    the mode now needs exactly the value 1.'
   before: Only b11 was tested and only together with a GridBOSS; without one it did nothing.
   who: Installers who set HR 226 b11-12. A unit that had both bits on loses the GridBOSS mode.
   registers:
@@ -147,20 +150,22 @@
   notes: silent
   proof: static
   confidence: medium
-  evidence: 8e435 -> 8e898, both run for the values 0 to 3 with and without a GridBOSS. 834ce -> 834d8, 85095 -> 850ff, 9d488 -> 9dbf9, 9e0da -> 9e85c,
-    83956 -> 839ba were read only.
+  evidence: '8e435 -> 8e898, both run for the values 0 to 3 with and without a GridBOSS. 834ce -> 834d8, 85095 -> 850ff, 9d488 -> 9dbf9, 9e0da -> 9e85c,
+    83956 -> 839ba were read only. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the
+    same code.'
   open: The official name of the setting.
 - at: 0x26
   cpu: dsp
   area: battery
-  what: While exporting with forced discharge on, the inverter now ends the export once the battery has hardly been used (under 150 W for about 2 s). It
-    then goes to charging if the battery may be charged.
+  what: While PV and battery export with forced discharge on, the inverter now goes to the state in which PV charges the battery and exports the rest, once
+    the battery has given less than 150 W for about 2 s and may be charged.
   before: This only happened when the option to export PV only was on as well.
   who: Owners who use forced discharge, when the battery delivers next to nothing
   notes: silent
   proof: static
   confidence: medium
-  evidence: 93493 -> 9646e, mark made in 8cc64 -> 8ce7e; read only
+  evidence: '93493 -> 9646e, mark made in 8cc64 -> 8ce7e; read only Corrected in December 2026: both versions read again in source rebuilt for the Para375
+    images, which compiles to the same code.'
   open: The states were not run as a whole.
 - at: 0x26
   cpu: dsp

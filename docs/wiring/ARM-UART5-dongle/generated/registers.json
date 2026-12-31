@@ -46421,7 +46421,7 @@
       },
       "kind": "added",
       "before": "The DSP doesn't get HR 233.",
-      "now": "Bits 4-7: value 2 gives the dry contact to the low-battery mode of HR 226 b8 (needed on newer boards only). Bits 8-9: at 1, with an external meter in use, the current clamps measure a branch of their own. It isn't grid power, but counts for the breaker limit of HR 252.",
+      "now": "Bits 4-7: value 2 gives the dry contact to the low-battery mode of HR 226 b8 (needed on power boards up to revision 1, from 0x1F on up to revision 3). Bits 8-9: at 1, with an external meter in use, the current clamps measure a branch of their own. It isn't grid power, but counts for the breaker limit of HR 252.",
       "client": true,
       "proof": "static"
      },

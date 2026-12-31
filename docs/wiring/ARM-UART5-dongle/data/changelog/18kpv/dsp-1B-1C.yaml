@@ -2,8 +2,9 @@
 - at: 0x1C
   cpu: dsp
   area: battery
-  what: 'AC charging now waits for the connect time before it starts: HR 23, or HR 24 after a grid fault, 300 s each by default. If this time already ran
-    off-grid it is only 3 s. With the micro-grid setting on, parallel units start one after another, 10 s apart, so that a generator is not loaded at once.'
+  what: 'AC charging now waits before it starts: HR 23 the first time after the unit has started, HR 24 once it has been on the grid, 300 s each by default.
+    If this time already ran off-grid it is only 3 s. With a generator, or with the micro-grid setting on, parallel units start one after another, 10 s
+    apart, so that a generator is not loaded at once.'
   before: A fixed 10 s with every grid rule but number 8, and all parallel units at once.
   who: 'Everyone who charges from the grid: it starts minutes later, not after 10 s. Parallel units on a generator.'
   registers:
@@ -15,7 +16,8 @@
   proof: emulated
   confidence: high
   evidence: 'Power direction 0x8be29 (0x1B) -> 0x8be86 (0x1C), both run: 20 half seconds before for every rule but 8; now HR 23, HR 24 after a trip, 6 half
-    seconds when the time already ran off-grid, plus 20 half seconds for each address above 1 with the micro-grid option.'
+    seconds when the time already ran off-grid, plus 20 half seconds for each address above 1 with the micro-grid option. Corrected in December 2026: both
+    versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x1C
   cpu: dsp
   area: parallel
@@ -52,16 +54,18 @@
 - at: 0x1C
   cpu: dsp
   area: battery
-  what: With the micro-grid setting on (HR 110 bit 2), AC charging uses a short fixed ramp of 1 % per step, also when soft start is on.
+  what: From a generator, or with the micro-grid setting on (HR 110 bit 2), AC charging uses a short fixed ramp of 1 % per step, also when soft start is
+    on.
   before: It followed the slow ramp of the soft start.
-  who: Owners with the micro-grid setting and soft start on (HR 21 bit 6). A small generator gets its load faster; DSP 0x1E takes this back.
+  who: Owners with a generator or the micro-grid setting, and soft start on (HR 21 bit 6). A small generator gets its load faster; DSP 0x1E takes this back.
   registers:
   - HR 110 b2
   - HR 21 b6
   notes: silent
   proof: static
   confidence: high
-  evidence: 'AC charge limit 0x8bb76: the ramp by 0x116cd is used only when bit 7 of 0x10be9 is clear. 0x1E goes back to the slow ramp.'
+  evidence: 'AC charge limit 0x8bb76: the ramp by 0x116cd is used only when bit 7 of 0x10be9 is clear. 0x1E goes back to the slow ramp. Corrected in December
+    2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x1C
   cpu: dsp
   area: parallel
@@ -71,8 +75,9 @@
   notes: silent
   proof: static
   confidence: high
-  evidence: 'Phase lock 0x84637 and its twin 0x8479c: only these float limits of the integral and of the sum differ; the gains are the same.'
-  open: The raw limits (+0.27 and -0.09) are probably Hz.
+  evidence: 'Phase lock 0x84637 and its twin 0x8479c: only these float limits of the integral and of the sum differ; the gains are the same. Corrected in
+    December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
+  open: The limits are about +15 and -5 Hz (calculated from the phase step).
 - at: 0x1C
   cpu: dsp
   area: parallel

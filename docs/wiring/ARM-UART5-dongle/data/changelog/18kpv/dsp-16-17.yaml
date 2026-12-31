@@ -2,16 +2,20 @@
 - at: 0x17
   cpu: dsp
   area: protection
-  what: When rapid shutdown (warning W006) is active in the unit or in its parallel group, the inverter now leaves off-grid operation.
-  before: Rapid shutdown was not asked when the inverter decided to go or stay off-grid.
-  who: 'Owners and installers with a rapid-shutdown switch: the backup output no longer keeps running.'
+  what: When rapid shutdown (warning W006) is active in the unit or in its parallel group and off-grid operation has to end while the grid is there, the
+    inverter now stops at once.
+  before: It waited to hand the loads over to the grid. The rapid shutdown itself prevents that hand-over, so the backup output could go on. Without a grid
+    it stopped before, too.
+  who: Owners and installers with a rapid-shutdown switch.
   registers:
   - IR 62 b6
   notes: announced
-  proof: emulated
+  proof: static
   confidence: medium
   evidence: 'New common function 919e4 run in 0x17: with good conditions it allows off-grid, with the W006 of the unit or of the group it does not. The
-    same decision in 0x16 (8e9cb and its twins) has no such test (read).'
+    same decision in 0x16 (8e9cb and its twins) has no such test (read). Corrected in December 2026: both versions read again in source rebuilt for the
+    Para375 images, which compiles to the same code.'
+  open: The hanging hand-over in 0x16 was read, not run.
 - at: 0x17
   cpu: dsp
   area: generator
@@ -159,9 +163,9 @@
 - at: 0x17
   cpu: dsp
   area: parallel
-  what: 'The way back from off-grid to the grid is agreed in the group: every unit must be ready first. A unit that may not discharge says so and is counted
-    apart, so it no longer holds up the others.'
-  before: A unit that could not discharge kept the group from going on.
+  what: When a parallel group wants to go off-grid, a unit that may not discharge says so and is counted apart, so the others can go without it. If the
+    battery of one unit runs empty off-grid, only this unit stops.
+  before: One unit that could not discharge kept the whole group from going off-grid, and an empty unit asked the group to go back to the grid.
   who: Owners of parallel systems, above all with separate batteries.
   registers:
   - HR 110 b3
@@ -169,7 +173,7 @@
   proof: static
   confidence: medium
   evidence: '16: 92e34, 92e61, 931b0, 8f2ca, 8f2ea, 8f3e8, 9a005, 8e9cb-8f0f4 -> 17: 933aa, 9348a, 93829, 91fff, 92023, 92125, 9abf9, 919e4, 93692. Read
-    in both versions.'
+    in both versions. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: Only the conditions were read; no group was simulated.
 - at: 0x17
   cpu: dsp
@@ -235,14 +239,15 @@
 - at: 0x17
   cpu: dsp
   area: off-grid
-  what: Off-grid, the direct-current part of the output voltage is measured and corrected for each 120 V leg by itself.
-  before: One correction for both legs together.
-  who: 'Off-grid users with split-phase loads, such as transformers and motors: less DC on each leg.'
+  what: 'The DSP now measures the direct-current part of the off-grid output voltage for each 120 V leg and works out a correction. The correction is not
+    used: it is multiplied by 0.'
+  before: One value for both legs together, which was not used either.
+  who: Nobody notices it.
   notes: silent
   proof: static
-  confidence: medium
-  evidence: '16: 8bc55, 9112a, 828a2, co-processor 85558-85b84 -> 17: 8c06c, 8ecfd, 828b0, co-processor 855f8-85cf0. Read in both versions.'
-  open: The effect on the wave form was not examined.
+  confidence: high
+  evidence: '16: 8bc55, 9112a, 828a2, co-processor 85558-85b84 -> 17: 8c06c, 8ecfd, 828b0, co-processor 855f8-85cf0. Read in both versions. Corrected in
+    December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
 - at: 0x17
   cpu: dsp
   area: other
@@ -274,38 +279,44 @@
 - at: 0x17
   cpu: dsp
   area: other
-  what: 'HR 110 bit 15 now has an effect: it selects another timing for the DC relays. It is read once at start and is ignored in parallel operation.'
-  before: The routine existed, but no setting could select it.
-  who: Installers with special relay wiring.
+  what: 'HR 110 bit 15 now has an effect: the relays of the off-grid output stay closed as long as the DC bus is high enough (they close 10 V above the
+    peak of the AC voltage and open 10 V below it). It is read once at start and is ignored in parallel operation.'
+  before: The routine existed, but no setting could select it. The relays opened and closed with each change of state.
+  who: 'Units with this bit on: fewer relay movements.'
   registers:
   - HR 110 b15
   notes: silent
   proof: static
   confidence: medium
-  evidence: '16: 9669a -> 17: 97019 (971ba). Read in both versions.'
-  open: The purpose of the other timing is unknown.
+  evidence: '16: 9669a -> 17: 97019 (971ba). Read in both versions. Corrected in December 2026: both versions read again in source rebuilt for the Para375
+    images, which compiles to the same code.'
+  open: That these are the output relays follows from their pins and from when they switch.
 - at: 0x17
   cpu: dsp
   area: other
-  what: On this kind of hardware the relay test before connecting waits 100 passes.
-  before: 50 passes.
+  what: On one kind of hardware the change from off-grid back to the grid waits 10 ms for the relay.
+  before: 5 ms.
   who: 'Owners of units with that hardware: hardly visible.'
   notes: silent
   proof: static
   confidence: low
-  evidence: '16: 989a3 -> 17: 98fd2, variable 10012. Read in both versions.'
+  evidence: '16: 989a3 -> 17: 98fd2, variable 10012. Read in both versions. Corrected in December 2026: both versions read again in source rebuilt for the
+    Para375 images, which compiles to the same code.'
   open: The model name is not in the DSP.
 - at: 0x17
   cpu: dsp
   area: protection
-  what: Two fast limits in the co-processor of the DSP are higher, now 4.14 and 3.27 in its own units.
+  what: 'Two limits of the inverter current in the co-processor of the DSP are higher: 4.14 for the over-current level and 3.27 for the off-grid output,
+    in its own units.'
   before: 3.10 and 2.80.
-  who: Not known. If these are current limits, they act later, for example with starting motors.
+  who: On newer boards the current sensors have another scale (1.24 times), so most of the change only makes up for it there. On older boards the over-current
+    level rises by about a third.
   notes: silent
   proof: static
-  confidence: low
-  evidence: 863e6-86480 -> 86554-865ee, constants decoded in both versions.
-  open: Neither the signals nor the units are known, nor whether the sensor scale changed with them.
+  confidence: medium
+  evidence: '863e6-86480 -> 86554-865ee, constants decoded in both versions. Corrected in December 2026: both versions read again in source rebuilt for
+    the Para375 images, which compiles to the same code.'
+  open: The limits in amperes were not worked out.
 - at: 0x17
   cpu: dsp
   area: modbus
@@ -322,3 +333,40 @@
   confidence: medium
   evidence: 95d9b, 96514 -> 966aa, 96e84. Read in both versions.
   open: The generator frequency field can show the grid frequency on older power stages.
+- at: 0x17
+  cpu: dsp
+  area: generator
+  what: With a generator as the AC source, or with the micro-grid setting on (HR 110 bit 2), the battery is charged only when the App asks for AC charging.
+  before: The DSP charged there in any case, whatever the App asked.
+  who: 'Owners with a generator: with an older App and AC charge (HR 21 bit 7) off, the battery may no longer be charged.'
+  registers:
+  - HR 21 b7
+  - HR 110 b2
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code: the test for a generator
+    beside the charge request of the App is gone.'
+  open: How an older App behaves with it was not tried.
+- at: 0x17
+  cpu: dsp
+  area: off-grid
+  what: Off-grid, the measured current of the loads now goes straight into the control of the output, for each leg.
+  before: Only the drop of the voltage was corrected.
+  who: 'All off-grid users: probably smaller dips when a large load starts.'
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 'Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code: the factor of the load current
+    in the fast loops was 0 and is now 1.'
+  open: The effect on the wave form was not examined.
+- at: 0x17
+  cpu: dsp
+  area: off-grid
+  what: The balancing of the two halves of the DC bus is limited to a small correction again (50 of 1024).
+  before: Up to 1000 of 1024, since DSP 0x12.
+  who: Off-grid users with an uneven load on the two legs; hardly visible.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: Found in December 2026 in source rebuilt for the Para375 images of both versions, which compiles to the same code.

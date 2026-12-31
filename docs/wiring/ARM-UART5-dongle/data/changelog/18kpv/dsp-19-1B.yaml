@@ -45,18 +45,19 @@
 - at: 0x1B
   cpu: dsp
   area: parallel
-  what: Parallel units without a three-phase set-up now also use the totals of the whole group (grid, inverter, battery, load) for charging, discharging,
-    peak shaving and the import and export limits.
-  before: Each unit used only its own values there. Only groups on two or three phases used totals.
-  who: 'Owners of two or more units on one split-phase or 208 V service: the units act together and should no longer work against each other.'
+  what: Groups on two or three phases of a 208 V service (HR 205) now also use the totals of the whole group (grid, inverter, battery, load) for charging,
+    discharging, peak shaving and the import and export limits.
+  before: In these groups each unit looked only at its own values. An ordinary split-phase group already used the totals.
+  who: 'Owners of parallel units on a 208 V service: the units act together and should no longer work against each other.'
   registers:
   - HR 113
   notes: partly
-  proof: emulated
+  proof: static
   confidence: medium
   evidence: 'Test on the group kind (0x9417b values 4, and 2 with service type 1) removed in 0x8aaf7, 0x8be29 and 0x8c36e. 0x92c9d and the master functions
     0x9469e, 0x94805 now fill 0x11108-0x11115 with the sum of the three phase sums and the number of all units. The choice of direction was run with a peak
-    shaving limit of 2 kW, a group import of 4 kW and an own import of 0: 0x19 looks at its own import in these set-ups, 0x1B at the group.'
+    shaving limit of 2 kW, a group import of 4 kW and an own import of 0: 0x19 looks at its own import in these set-ups, 0x1B at the group. Corrected in
+    December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: How the power then splits between the units was not run.
 - at: 0x1B
   cpu: dsp

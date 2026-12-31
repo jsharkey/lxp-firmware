@@ -2500,7 +2500,7 @@ changes:
     at: {dsp: 0x1E}
     kind: added
     before: "The DSP doesn't get HR 233."
-    now: "Bits 4-7: value 2 gives the dry contact to the low-battery mode of HR 226 b8 (needed on newer boards only). Bits 8-9: at 1, with an external meter in use, the current clamps measure a branch of their own. It isn't grid power, but counts for the breaker limit of HR 252."
+    now: "Bits 4-7: value 2 gives the dry contact to the low-battery mode of HR 226 b8 (needed on power boards up to revision 1, from 0x1F on up to revision 3). Bits 8-9: at 1, with an external meter in use, the current clamps measure a branch of their own. It isn't grid power, but counts for the breaker limit of HR 252."
     client: true
     proof: static
     evidence: "xx1E 8805d (bits 8-9) run: the clamp power goes to the separate branch only with the meter and value 1. 8da9d (bits 4-7) run with 2, read for the other values."

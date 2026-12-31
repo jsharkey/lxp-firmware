@@ -5,9 +5,10 @@
   what: 'A defect: with the soft start off (HR 21 bit 6 = 0) the output limit stays at 200 W after the unit connects to the grid. On non-US units with grid
     rule 2 or 3 (HR 203 = 8 Australia, 9 New Zealand, 40 or 41) it stays at 200 W with the soft start on too. DSP 0x28 repairs both.'
   before: Full power about 8 s after connecting (about twice that on rules 2 and 3).
-  who: 'Units on DSP 0x27 set to Australia or New Zealand, even with factory settings, and any unit where the soft start was switched off. Other units with
-    factory settings are not affected: the soft start is on by default and after a factory reset. Go to DSP 0x28 or later. Until then, switching the soft
-    start on helps from the next connection to the grid on, except on rules 2 and 3.'
+  who: 'Units on DSP 0x27 set to Australia or New Zealand, even with factory settings, and any unit where the soft start was switched off. Non-US units
+    with grid rule 7 (probably HR 203 = 13, Germany) are affected with factory settings too: they stay at 200 W after the first connection to the grid,
+    and get full power only after a grid loss. Other units with factory settings are not affected: the soft start is on by default and after a factory reset.
+    Go to DSP 0x28 or later. Until then, switching the soft start on helps from the next connection to the grid on, except on rules 2, 3 and 7.'
   registers:
   - HR 21 b6
   - HR 203
@@ -19,7 +20,8 @@
     8 with the soft start off; rules 2 and 3 with it on); 0x26 reached full power. Limiter run for 650 mains cycles on 0x27, 0x28 and 0x2B with rules 0-3,
     US and not, soft start on and off. App 0x27 run: HR 21 b6 is 1 after a factory reset and after each choice of HR 203. What lifts the limit was run too:
     with the soft start off on other rules, a power command (HR 104), peak shaving, generator boost or a grid support response frees full power until the
-    unit next leaves the grid. On rules 2 and 3 none of these did.'
+    unit next leaves the grid. On rules 2 and 3 none of these did. Corrected in December 2026: both versions read again in source rebuilt for the Para375
+    images, which compiles to the same code.'
   open: Only the limiter was run, with memory set by hand, not the whole firmware and not a real unit. Off-grid output and AC charging have limits of their
     own (read).
 - at: 0x27
@@ -90,15 +92,17 @@
 - at: 0x27
   cpu: dsp
   area: pv
-  what: 'Each PV input now keeps its current under its limit: above it the tracker raises the PV voltage step by step until the current is 0.50 A below
-    the limit. The limits are those of the model, for example 25 A on PV1 and 15 A on PV2 and PV3.'
+  what: 'Each PV input now keeps its current under its limit: above it the tracker raises the PV voltage step by step until the current is back under the
+    limit. Normal tracking goes on once the current is 0.50 A below. The limits are those of the model, for example 25 A on PV1 and 15 A on PV2 and PV3.'
   before: The tracker took no notice of the measured current.
-  who: 'Owners with large or parallel strings in strong sun: PV gives a little less than its maximum but the input stays within its current rating.'
+  who: 'Owners with large or parallel strings in strong sun: PV gives a little less than its maximum but the input stays within its current rating. From
+    DSP 0x2B on it works only with AC couple on the grid.'
   notes: silent
   proof: emulated
   confidence: high
-  evidence: New routine 8c8b9, called from 8ea39 (was 8e898); trackers 8ed05 -> 8eea8, 8eecc -> 8f0cd, 8efb5 -> 8f1b5, 8f0a3 -> 8f2b7, 8f267 -> 8f4d9, 8f350
-    -> 8f5c1, 8f42f -> 8f6b4, 8f5fb -> 8f8da. The current check and the first PV1 tracker were run in the DSP emulator.
+  evidence: 'New routine 8c8b9, called from 8ea39 (was 8e898); trackers 8ed05 -> 8eea8, 8eecc -> 8f0cd, 8efb5 -> 8f1b5, 8f0a3 -> 8f2b7, 8f267 -> 8f4d9,
+    8f350 -> 8f5c1, 8f42f -> 8f6b4, 8f5fb -> 8f8da. The current check and the first PV1 tracker were run in the DSP emulator. Corrected in December 2026:
+    both versions read again in source rebuilt for the Para375 images, which compiles to the same code.'
   open: PV2 and PV3 were only read.
 - at: 0x27
   cpu: dsp
@@ -203,13 +207,15 @@
   cpu: dsp
   area: other
   what: Service console command 43 does nothing any more.
-  before: It made the anti-islanding check count one detection at once, as a test.
+  before: It depended on the chip. On Para075 it made the anti-islanding check count one detection at once, as a test. On Para375 it switched the soft start
+    (HR 21 bit 6) on or off.
   who: Service staff only.
   notes: silent
   proof: static
   confidence: medium
-  evidence: 0x26 944f0 sets RAM 0x12238; in 0x27 the command list (a3b98) points to the common exit and RAM 0x12bb8 has only its reader left. All 63 commands
-    of both lists were compared.
+  evidence: '0x26 944f0 sets RAM 0x12238; in 0x27 the command list (a3b98) points to the common exit and RAM 0x12bb8 has only its reader left. All 63 commands
+    of both lists were compared. Corrected in December 2026: both versions read again in source rebuilt for the Para375 images, which compiles to the same
+    code.'
 - at: 0x27
   cpu: dsp
   area: other
