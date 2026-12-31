@@ -124,6 +124,34 @@ def test_one_bad_grid_leg_disconnects(k):
     return left + 1000
 
 
+@suite.regression(good=[kpv("1B", "1C"), kpv("27", "2B")], bad=[kpv("23", "23"), kpv("27", "28")])
+def test_one_weak_string_does_not_stop_the_other(k):
+    """DSP 2B's changelog: PV stays off while another input is in the 25 V under the start voltage (HR 22), so a shaded string stops a good one."""
+    assert k.write(21, k.read(3, 21)[0] & ~0x8080)
+    start = k.read(3, 22)[0] / 10
+    k.dsp.load = 2000
+    k.dsp.sun1, k.dsp.pv1 = 8, 320
+    k.dsp.sun2, k.dsp.pv2 = 0.3, start - 10
+    k.run(15000)
+    assert [round(v / 10) for v in k.read(4, 1, 2)][1] == start - 10, k.read(4, 1, 2)
+    took = k.until(lambda: k.read(4, 7)[0] > 500, 30000, 500)
+    expect(took is not None, "no PV from a string of 320 V next to one of %d V" % (start - 10))
+    return took
+
+
+@suite.regression(good=[kpv("1B", "1C"), kpv("1F", "1F")], bad=[kpv("20", "20"), NEWEST_KPV])
+def test_long_strings_after_an_update(k):
+    """App and DSP 20 lower the bus limit of E019 from 595 to 550 V (HR 260). Strings of 570 V, fine before, stop the unit after the update.
+    It is meant as protection. HR 260 = 595, set before, prevents it (tried with 20/20 and 2A/2B). Set after the fault it didn't clear it within 30 s."""
+    assert k.write(21, k.read(3, 21)[0] & ~0x8080)                                      # nothing takes the PV at first, so the bus follows it
+    k.dsp.sun1, k.dsp.pv1 = 0.5, 570
+    k.dsp.load = 2000
+    k.run(12000)
+    fault = k.read(4, 60)[0] | k.read(4, 61)[0] << 16
+    expect(not fault & 1 << 19, "E019 with 570 V of PV")
+    return k.read(4, 38)[0]
+
+
 @suite.regression(good=[kpv("21", "22"), NEWEST_KPV], bad=[kpv("23", "23"), kpv("27", "27")])
 def test_main_breaker_limit_survives_a_restart(k):
     """App 23 to 27 set HR 252, the rating of the main breaker, to 5000 A at every start, so the limit is gone after a power cut."""

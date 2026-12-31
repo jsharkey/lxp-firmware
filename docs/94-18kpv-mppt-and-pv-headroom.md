@@ -5,13 +5,15 @@ with no other imports.
 
 **Short answer**
 
-1. When the unit can't use all the PV, the DC bus (IR 38) goes from 400 V (or 395 V) to **about 405 V**.  That is the sign, and the DSP makes it on purpose.
+1. When the unit can't use all the PV, the DC bus (IR 38) goes **5 V over its normal level**.  That is the sign, and the DSP makes it on purpose.  The normal level depends on the DSP's version:
+   **400 V up to `1F`, 370 V from `20` on.**
 2. The string voltages (IR 1-3) then rise above their peak voltage, towards the open voltage.
 3. From two such points on a string's curve, the open voltage and then the peak power can be calculated ([equations](#the-equations)).
 4. A normal bus doesn't prove the opposite.  After a hold the search needs 20-60 s to climb back to the peak.
 
 **How sure:** the mechanism is read from DSP `1C` and seen running on the [bench](89-18kpv-linked-emulator.md), with factory ARM `1B` and DSP `1C`.  A real unit of the same version shows
-the sign (7 samples of 523).  **The estimated watts have not been checked on a real unit.**  Other DSP versions and models have not been read for this.
+the sign (7 samples of 523).  **The estimated watts have not been checked on a real unit.**  The two bus levels were measured on the bench with eleven released pairs from `1B`/`1C` to `2A`/`2B`.  The search itself was read in
+`1C` only.  Other models have not been looked at.
 
 ## How the DSP does it
 
@@ -23,7 +25,9 @@ Two regulators each work out a current for the string.  **The lower one is used*
 | Bus | the DC bus at its upper limit | **one value for all strings** |
 
 Normally the bus is under its limit.  The bus regulator then asks for as much as it can, and the search decides.  When more PV comes in than goes out, the bus rises to the limit, the bus
-regulator lowers its current, and the string voltage rises.  A third limit is 25 A per string (the full scale of both regulators, measured on the bench as 25.9).
+regulator lowers its current, and the string voltage rises.
+
+There is a third limit: **the current of an input**.  With DSP `26`, `27` and `2B` a strong string stopped at exactly 25.00 A and 228 V, over its peak at 210 V, while the bus was normal.  The other inputs can have lower limits by model.
 
 ### The search
 
@@ -34,7 +38,7 @@ It is "perturb and observe", once per string (string 1: `0x8d982`, `0x8d7bb`):
 - The power is an average over the second half of that time.  The dead band shrinks from 24 W to 2 W on the *sum* of 50 readings of 0.1 W, so in the end about 0.04 W.  In practice it always moves.
 - When it has settled, some moves are only 0.5 V.
 - It stays between 20 V under the PV start voltage (HR 22) and 2 V over the highest open voltage seen.
-- After about 50 s under 50 W it starts again from the top.
+- After 6000 passes under 50 W (100 W from DSP `25` on) it starts again from the top.  That is about 50 s at the pace seen here.
 
 At the peak it swings: on the bench 354.8 to 358.8 V around a true peak of 356.4 V, in a cycle of about 7 s, always within 0.1 % of the peak power.
 
@@ -43,7 +47,7 @@ doesn't know how much more there is, and no register says so.
 
 ### The bus limit
 
-The normal level is 400 V, or 30 V over the grid's peak voltage if that is more (`0x8e6de`; that takes over 262 V between the legs).  If a string's wanted voltage is higher still, the bus follows the
+In DSP `1C` the normal level is 400 V, or 30 V over the grid's peak voltage if that is more (`0x8e6de`; that takes over 262 V between the legs).  If a string's wanted voltage is higher still, the bus follows the
 string (`0x90425`).  The limit is a bit over that (`0x907a3`), by the state in IR 0:
 
 | IR 0 | Limit over the normal level |
@@ -54,23 +58,34 @@ string (`0x90425`).  The limit is a bit over that (`0x907a3`), by the state in I
 | `0xC0` (off grid, PV and battery) | 20 V; the battery makes up what is missing, so it was never seen reached |
 | `0x80` | 0 V by the code, not looked at further |
 
-IR 38 reads 404.7 V when it is held, 0.3 V under the DSP's own number.
+IR 38 as measured, in state `0x0C`:
+
+| DSP | Normal | Held |
+|---|---|---|
+| `1C`, `1E`, `1F` | 399.4-399.9 V | 404.7-404.9 V |
+| `20`, `22`, `23`, `25`, `26`, `27`, `28`, `2B` | 369.7-369.8 V | 374.5-374.8 V |
+
+With App `1F` and DSP `20` it is 370 V, with App `20` and DSP `1F` 400 V: the DSP decides.  Its version is in the second half of the firmware code, `1C` in `FAAB-1B1C`.
 
 ## How to tell
 
+"Normal" is 400 V or 370 V, by the DSP's version.  While the battery discharges or only charges from PV it can be 5 V less.
+
 | IR 38 | Strings | Meaning |
 |---|---|---|
-| 394-396 or 399-401 V | any | **Not held.** At the peak, or still on the way to it |
-| 403.5-406 V | at least 3 V under the bus | **Held** |
-| over 403 V | the same as the bus, within about 1 V | **Held hard,** if the peak voltage is under 390 V: the open strings carry the bus through the diodes |
-| over 403 V | power about 0 | Standby.  Says nothing |
+| up to normal + 1 V | any | **Not held.** At the peak, or still on the way to it |
+| any | one at 25 A (`IR 7 / IR 1`) | **That string is held** by its input's current limit.  The equations still give its peak, but that power can't be had |
+| normal + 4 to + 6 V | at least 3 V under the bus | **Held** |
+| over normal + 3 V | the same as the bus, within about 3 V | **Held hard,** if the strings peak well under the normal level: the open strings carry the bus through the diodes |
+| over normal + 3 V | power about 0 | Standby.  Says nothing |
 
-- **Strings that peak near or over 400 V** carry the bus with them even at the peak.  Then IR 38 says nothing, and only the voltage against the string's usual peak voltage helps.
+- **Strings that peak near or over the normal level** carry the bus with them even at the peak.  Then IR 38 says nothing, and only the voltage against the string's usual peak voltage helps.  From DSP `20` on that is
+  every string that peaks over about 365 V, so it will be common.  The equations don't need the bus and still work.
 - **A second sign:** held strings get the same current, so `IR 7 / IR 1`, `IR 8 / IR 2` and `IR 9 / IR 3` are nearly equal.  A string that can't give that much stays at its own peak: it isn't held, and has
   nothing more to give.  Equal strings in equal sun have equal currents anyway, so this only supports the first sign.
 - **IR 6 and the warnings don't show it.**  They were the same held and not held.
 
-### On a real unit
+### On a real unit (DSP `1C`, so 400 V)
 
 A FAAB-1B1C, 523 samples over a day and a half, 248 of them with over 300 W of PV:
 
@@ -119,7 +134,7 @@ spare = Ppeak − P           for each string, then add them up
 
 If `V` is at or under `r·Voc`, the string is at its peak and `spare` is 0.  **Step 2 doesn't need the string to be held.**  It is just as right while the search is still climbing.
 
-What the battery or the house gets is about 97 % of it.  And the inverter's own limits (12 kW out, the charge current, 25 A per string) may be lower than the PV's peak.
+What the battery or the house gets is about 97 % of it.  And the inverter's own limits (12 kW out, the charge current, the input current) may be lower than the PV's peak.
 
 ### Example, from the bench
 
@@ -169,7 +184,7 @@ Off grid, from 1 kW to 10.8 kW, with 10.1 kW of PV there and the battery making 
 | 10 s | 8.7 kW | 391.8 V |
 | 25 s | 9.6 kW | 378.9 V |
 
-So most of it comes at once, and the rest as fast as the search climbs.  **IR 38 was back at 400 V after half a second,** while 0.5 to 2.8 kW were still missing.  On the grid, with charging and export off, the inverter also raised its power
+So most of it comes at once, and the rest as fast as the search climbs.  **IR 38 was back at its normal 400 V after half a second,** while 0.5 to 2.8 kW were still missing.  On the grid, with charging and export off, the inverter also raised its power
 only by about 200 W a second, and the grid supplied the difference.
 
 Peak voltage, open voltage, the times of the search and the 5 V are the firmware's or the panels'.  The capacitors are [guesses of the bench](91-18kpv-power-stage-model.md), so don't rely on the first second.
@@ -177,6 +192,6 @@ Peak voltage, open voltage, the times of the search and the 5 V are the firmware
 ## Open
 
 - The estimate against a real unit: hold the PV (full battery, no export, small load), estimate, then switch on a big load and compare.
-- Strings that peak over 400 V, on the bench seen only on the way there.
-- Other DSP versions, and the 12000XP and 6000XP.
+- Strings that peak over the normal level: on the bench seen only on the way there.
+- The search in other DSP versions, line by line, and the 12000XP and 6000XP.
 - PV input modes other than independent strings (HR 20) use the search differently.

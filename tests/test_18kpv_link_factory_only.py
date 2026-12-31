@@ -280,7 +280,7 @@ def test_pv_headroom_from_the_registers(k):
         k.dsp.load = load
         k.run(wait)
         volts, watts, bus = [v / 10 for v in k.read(4, 1, 3)], k.read(4, 7, 3), k.read(4, 38)[0] / 10
-        assert pv_headroom.held(bus, volts, watts, 357), (load, bus, volts, watts)
+        assert pv_headroom.held(bus, volts, watts, pv_headroom.level(0x1C), 357), (load, bus, volts, watts)
         points.append(list(zip(volts, watts)))
     r, s = pv_headroom.shape(356.4, 425)
     got = []
