@@ -38,7 +38,7 @@ separate firmware for each role (`com` / `dsp` / `mppt`):
 
 - an ARM **"com" MCU** (STM32F1-compatible, probably GD32F30x) — comms, HMI, supervisor, relays — **this is what we reimplement**;
 - a TI C2000 **control DSP** — the real-time power electronics (measures PV/grid, runs the inverter FSM);
-- a **redundant / "safety" CPU** that cross-checks the DSP and gates the inverter;
+- on the 18kPV family and the XR 60, a **redundant / "safety" CPU** that measures the grid and the temperatures a second time ([docs/98](docs/98-safety-cpus.md));
 - a dedicated **`mppt` power-stage controller** (a smaller STM32G0-class part).
 
 **We reimplement only the ARM "com" MCU.** The DSP that runs the real-time power
@@ -53,6 +53,8 @@ ports, pins, framing — lives in [`docs/wiring/`](docs/wiring/README.md).)
 
 > ⚠️ **Port correction (2026-12, `ceaa-07xx`):** the dongle's Modbus server is on **USART3** at 19200 baud. The **UART5** link
 > drawn below is the battery RS-485 port. [Evidence](docs/wiring/ARM-UART5-dongle/README.md).
+>
+> ⚠️ **Safety CPU correction (2026-12):** it talks to the DSP only, and we find none on the 12000XP. **USART2** goes to the DSP. [Evidence](docs/98-safety-cpus.md).
 
 ```
                              +------------------------------+
@@ -148,6 +150,7 @@ work in two phases:
    The same for the 6000XP, on every release from `0A` to `15`, is in [`docs/95-6000xp-linked-emulator.md`](docs/95-6000xp-linked-emulator.md), and
    with its solar controller's own firmware as the third processor in [`docs/96-6000xp-pv-controller-emulator.md`](docs/96-6000xp-pv-controller-emulator.md).
    The XR 60's, on App `06` to `08` and DSP `08` to `0B`, is in [`docs/97-xr60-linked-emulator.md`](docs/97-xr60-linked-emulator.md).
+   Which models have a safety CPU, what it sends and which faults it raises is in [`docs/98-safety-cpus.md`](docs/98-safety-cpus.md).
    What the 18kPV's one-way move to `1E` gives and costs, and how it was offered, is in [`docs/92-18kpv-1e-crossing-offered.md`](docs/92-18kpv-1e-crossing-offered.md).
    How the 18kPV finds the PV peak, how to see that it holds PV back, and how to estimate the spare PV power is in
    [`docs/94-18kpv-mppt-and-pv-headroom.md`](docs/94-18kpv-mppt-and-pv-headroom.md).

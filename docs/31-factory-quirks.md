@@ -1976,7 +1976,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **What:** the DSP's second CPU sends a frame with temperatures, a voltage and its status over SCI-C. When it stops sending, the DSP raises no fault and runs on with the last values, so the temperatures in
   IR 64-66 stand still.
 - **Why:** each pass without a byte counts up one word (`0x11ebc`), but the limit is checked on another (`0x11ebb`), which nothing counts up (static, DSP `09`).
-- **Expected:** E017, as when frames arrive damaged (static) and as on the 18kPV, which stops in under 2 s.
+- **Expected:** E017, as when frames arrive damaged (emulated, [docs/98](98-safety-cpus.md)) and as on the 18kPV, which stops in under 2 s.
 - **Versions:** 40 s of silence without a fault on DSP `08`, `09` and `0B`, with App `06`, `07` and `08`.
 - **Evidence:** emulated, ARM and DSP linked: `test_factory_quirk_a_silent_safety_cpu_goes_unnoticed` in [`test_xr60_link_factory_only.py`](../tests/test_xr60_link_factory_only.py). Once it talks again, new temperatures arrive.
 - **Effect:** without fresh temperatures, the limits that depend on them can't act. Whether something else on the board catches it isn't known.

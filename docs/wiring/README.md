@@ -24,7 +24,10 @@ is noted when only one side is proven) · **~** strong inference · **?** open.
 > kept there to stay prominent, and in one place so a second copy can't drift out of date.
 > Per-link detail (ports, pins, framing, direction) is in the per-wire docs indexed below.
 
-> **Key topology fact (settled).** The ARM's classified operating state, core
+> ❌ **The next paragraph is superseded** (2026-12, [docs/98](../98-safety-cpus.md)): USART2's peer is the DSP. The safety CPU exists on the 18kPV family and the XR 60, not that we can find on the 12000XP, and it talks to the
+> DSP only.
+>
+> **Earlier reading.** The ARM's classified operating state, core
 > input registers and fault word are built from the **safety CPU** over USART2 —
 > *not* directly from the DSP. The safety CPU cross-checks the DSP's redundant
 > samples over **SCI-C** (read on the 18kPV; the 12000XP's chip has no SCI-C) and relays a consolidated mode + its **own** grid/PV
@@ -40,7 +43,7 @@ is noted when only one side is proven) · **~** strong inference · **?** open.
 | Link doc | ARM port (base) | pins | peer | electrical / baud | framing | direction | conf. |
 |---|---|---|---|---|---|---|---|
 | [ARM-USART3](ARM-USART3-DSP/README.md) | USART3 `0x40004800` | PB10/PB11 | **dongle** (inferred; earlier read as the control DSP) | 19200 8N1 | EG4 Modbus (LE + 10-byte SN) + `0x21/22/23` update | dongle = master, ARM = slave | ✔ ARM side / ~ peer |
-| [ARM-USART2](ARM-USART2-safety.md) | USART2 `0x40004400` | PA2/PA3 | **redundant/safety CPU** | RS-485, 19200, **RX-only** | EG4 type-1 (BE, CRC-16) | safety CPU→ARM | ✔ |
+| [ARM-USART2](ARM-USART2-safety.md) | USART2 `0x40004400` | PA2/PA3 | **DSP SCI-B** (earlier read as the safety CPU) | 19200 | EG4 type-1 (BE, CRC-16) | both ways | ✔ (both images emulated) / ~ copper |
 | [ARM-UART5](ARM-UART5-dongle/README.md) | UART5 `0x40005000` | PC12/PD2 (DE PC2) | **battery BMS** over RS-485 (earlier read as the dongle) | RS-485, 9600 or 115200 by battery brand | per brand, incl. Pylontech `0x7E` ASCII | ARM = master | ✔ ARM side (static) |
 | [ARM-CAN1](ARM-CAN1-BMS.md) | CAN1 `0x40006400` | PB8/PB9 (remap) | **battery BMS** (HC32F460) | CAN, 500 kbit/s | classic 11-bit, SMA/Pylontech family | BMS→ARM `0x3xx`; ARM→BMS `0x30x/0x400` | ✔ pins / ~ baud |
 | [ARM-SPI1](ARM-SPI1-flash.md) | SPI1 | PA5/PA6/PA7, CS PA4 | **config NOR flash** | SPI master | SPI NOR cmds; 6-slot journaled store | ARM ↔ flash (read+write) | ✔ (ARM) |
@@ -48,7 +51,7 @@ is noted when only one side is proven) · **~** strong inference · **?** open.
 | [ARM-UART4](ARM-UART4-open.md) | UART4 `0x40004c00` | PC10/PC11 (DE PA15) | **arc-fault board**, or a **power meter** (HR 1 bit 0) | RS-485, 9600; meter 2400 or 9600 | Modbus RTU | ARM = master | ✔ ARM side / ~ meter model |
 | [ARM-USART1](ARM-USART1-open.md) | USART1 `0x40013800` | PA9/PA10 *(presumed)* | *open* | *off this boot (UE=0)* | — | — | ? |
 | [DSP-CAN-A](DSP-CAN-A-parallel.md) | DSP CAN-A `0x48000` | parallel cable | **other inverters' DSPs** | CAN, 500 kbit/s, 29-bit IDs, and 3 wires (master, sync, switch) | 4-word msgs: class/item + 3 data | multi-master (sync); master polls | ✔ (DSP; two units emulated) |
-| [DSP-SCI-C](DSP-SCI-C-safety.md) | DSP SCI-C (18kPV only) | — | **redundant/safety CPU** | TTL, ~9600 | `'T'` in / `'D'` out, 30-byte, CRC-16 BE | DSP = master | ✔ (DSP) |
+| [DSP-SCI-C](DSP-SCI-C-safety.md) | DSP SCI-C (18kPV, XR 60) | DSP GPIO62/63 | **redundant/safety CPU** | ~9600 | `'T'` in / `'D'` out, 30-byte, CRC-16 BE | both ways, neither waits for the other | ✔ (DSP) |
 | [DSP-SCI-A](DSP-SCI-A-open.md) | DSP SCI-A | — | *open* (test tool?) | TTL, ~9600 | text commands, `Q1` + CR | DSP answers | ✔ console (emulated) / ? peer |
 | [MPPT-USART1](MPPT-USART1-DSP.md) | MPPT USART1 `0x40013800` | — | **Control DSP** *(inferred)* | UART, Modbus-family | `0x42` SOF, big-endian registers | MPPT→DSP (DSP = master) | ✔ MPPT / ~ peer |
 
@@ -93,7 +96,7 @@ table cell even where a correction note follows.
   DSP config frames out of **USART2**, and the xx09 DSP's SCI-B builds the exact `0x49` frame USART2 parses. So the
   USART2 peer is most likely the DSP, and USART3's peer is unknown. The bullet below is the earlier reading.
   ✅ Since then both 12000XP images were booted and joined this way, and settings and telemetry get through ([`ARM-USART2`](ARM-USART2-safety.md)).
-- **USART2's peer is the safety CPU, not a DSP SCI and not DSP-relayed.** The
+- ❌ **Superseded by the bullet above and [docs/98](../98-safety-cpus.md).** Earlier reading: **USART2's peer is the safety CPU, not a DSP SCI and not DSP-relayed.** The
   grid/PV *measurements* in the USART2 bank are the **safety CPU's own**
   (commit `896f4aa`). `docs/22`'s table cell still prints "PV voltage = DSP
   telemetry, verbatim"; that cell is stale — the correction block below it and
@@ -118,7 +121,6 @@ table cell even where a correction note follows.
 
 - USART1's peer (and whether USART1 is ever brought up), and the make of UART4's meter.
 - The literal copper pin-pairing ARM-USART3 ↔ DSP-SCI-B (schematic-level).
-- The safety CPU's part number, and whether its SCI-C peer and the USART2 peer
-  are physically the same MCU (role-level inferred, not firmware-provable).
+- The safety CPU's part number, and whether it can act on the relays by itself ([docs/98](../98-safety-cpus.md#open)).
 - Confirm the `0x42` MPPT→DSP leg from a DSP image (absent in the two on hand).
 - ~~The direction pins~~ settled 2026-12: PA0 USART3 (static), PA15 UART4 and PC2 UART5 (emulated, [`test_board_facts.py`](../../tests/test_board_facts.py)).

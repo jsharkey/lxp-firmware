@@ -49,7 +49,7 @@ F2807x lacks.
 that says one of these is "unused" on the 12000XP is right, but because it isn't there.
 
 - **SCI-C is an 18kPV port only.** The [`DSP-SCI-C`](wiring/DSP-SCI-C-safety.md) link was read from the 18kPV. The 12000XP has SCI-A
-  and SCI-B, so a safety CPU there would have to be connected some other way. Whether it has one is still open ([docs/29](29-safety-cpu.md)).
+  and SCI-B, so a safety CPU there would have to be connected some other way. No sign of one was found in its firmware ([docs/98](98-safety-cpus.md)).
 - **`0x7900` is the input X-BAR, not I2C-A**, on all these chips. I2C-A is at `0x7300`, and the two images checked (`CEAA-xx09`, `fAAB-xx1C`) have no direct reference to it. This was a
   misreading in [docs/09](09-dsp-persistence-and-clock.md), not a chip difference.
 - **RAM:** `LS0` to `LS5` have the same addresses on both, so names such as `LS4_RAM` stand. The F28003x's RAM ends at `0xFFFF`.

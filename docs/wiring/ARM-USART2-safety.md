@@ -1,5 +1,8 @@
 # ARM USART2 ↔ redundant / "safety" CPU
 
+> ❌ **The peer is the DSP** (2026-12, [docs/98](../98-safety-cpus.md)). No safety CPU was found in any 12000XP or 6000XP image, and where there is one it talks to the DSP only. Read "safety CPU" below as "DSP", also for "its own
+> measurement". The ports, frame and offsets stand.
+
 > ⚠️ **Contested: USART2 also transmits the DSP config (2026-12, [docs/52](../52-parallel-operation.md) §8).**
 > In the emulator, `ceaa-07xx_vE_260214.bin` sends its `0x41` config blocks (0, 2, 5, 7, 9) out of
 > **USART2** (`0x40004404`; the firmware arms TXEIE itself), and USART3 carried only the Modbus reply

@@ -1,5 +1,7 @@
 # Hand-off to the ARM agent: pin the safety CPU via `Slave Ver` (reg 9) + E027
 
+> ❌ **Its conclusion is superseded by [docs/98](98-safety-cpus.md) (2026-12).** What sends the USART2 frame is the DSP, not the safety CPU, and the 12000XP has no safety CPU that we can find. The ARM addresses and offsets stand.
+
 > **Authoritative wiring:** the USART2↔safety-CPU link is distilled in [`docs/wiring/ARM-USART2-safety.md`](wiring/ARM-USART2-safety.md). This doc remains the ARM-side resolution detail.
 
 **For the ARM-side agent** (you have the factory ARM image). The DSP side has now

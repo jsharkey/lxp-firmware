@@ -1,5 +1,8 @@
 # The redundant / "safety" CPU — concrete evidence
 
+> ❌ **Superseded by [docs/98](98-safety-cpus.md) (2026-12).** Much of this page is wrong: nothing votes, the "run gate" looks at parallel faults, and no link from the safety CPU to the ARM is known.
+> [What was wrong](98-safety-cpus.md#corrections-to-older-docs). Kept as the research trail.
+
 > **Authoritative wiring:** the two safety-CPU links are specified in [`docs/wiring/DSP-SCI-C-safety.md`](wiring/DSP-SCI-C-safety.md) (DSP side) and [`docs/wiring/ARM-USART2-safety.md`](wiring/ARM-USART2-safety.md) (ARM side). This doc remains the evidence.
 
 The EG4 platform is a **three-processor** system (README, docs/01): the Control

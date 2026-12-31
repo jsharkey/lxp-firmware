@@ -119,6 +119,8 @@
 
 #### Where the data comes from
 
+> ❌ **"Safety CPU" here is the DSP** (2026-12, [`docs/98`](../../../98-safety-cpus.md)): it is what sends this frame, and no safety CPU was found on the 12000XP. The offsets and bit handling stand.
+
 **The USART2 bank: the safety CPU's cross-check result**, relayed over USART2. This is the ARM-side proof that the USART2 peer is the
 safety CPU ([`docs/30`](../../../30-safety-cpu-arm-handoff.md), [`docs/33`](../../../33-usart2-telemetry-bank.md)):
 
@@ -710,6 +712,8 @@ words and warnings 8 and 9 itself.
   bit 31 `MpptLossCom`). Flagged, not corrected: the label may be a vendor naming legacy. The 18kPV supports the repo's reading: its bit 17 is
   `M8 Tx failure`, "DSP fails to receive data from M8", and its manual (p.70) makes M8 the CPU whose grid samples are compared with the DSP's
   (bit 27), i.e. the redundant/safety CPU.
+  **2026-12: the HMI's label is more likely right.** The 12000XP has no safety CPU that we can find, and on its sister 6000XP E017 is the PV
+  controller's silence ([`docs/98`](../../../98-safety-cpus.md#models-without-one)). What raises it on the 12000XP is open.
 - **12000XP warning labels, HMI vs manual** (unresolved; the HMI label is what this image's code calls the bit, and the manual may describe a
   different firmware):
   - bit 7: `EepromReadFail` vs W007 *LCD communication fault*;
