@@ -9,20 +9,25 @@
  *   - call idle_event() whenever something from outside may have changed the machine, and before each run;
  *   - set `dirty` for whatever acts beyond RAM and plain registers (idle_touch() is for those), or reads something that changes by itself;
  *   - give all RAM that the firmware can write to idle_region();
- *   - put state of its own that matters into `own`. */
+ *   - put state of its own that matters into `own`.
+ *
+ * Looking must stay cheap where there is nothing to find, as in the Apps of the 18kPV and the XR 60: RAM is only copied once the registers are
+ * those of the visit before, and a machine that never repeats is looked at less often. Both only make it skip less, never more. */
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unicorn/unicorn.h>
 
-enum { IDLE_REGS = 52, IDLE_TOUCHED = 32, IDLE_REGIONS = 16, IDLE_TRIES = 64, IDLE_MISSES = 64, IDLE_CHUNK = 256 };
+enum { IDLE_REGS = 52, IDLE_TOUCHED = 32, IDLE_REGIONS = 16, IDLE_TRIES = 64, IDLE_MISSES = 64, IDLE_CHUNK = 256,
+       IDLE_VAIN = 1024, IDLE_REST = 16 };      /* after so many events without a skip, look only after every 16th */
 
 typedef struct { uint64_t at; const uint8_t *now; uint8_t *then; uint32_t size; } idle_region_t;
 typedef struct {
     int64_t skips, skipped;                     /* how often, and how many instructions: idle_stats() */
     uint64_t anchor;
     int64_t when, own[3];
-    int32_t valid, dirty, tries, misses, n_touched, n_regions, off;
+    int32_t valid, dirty, tries, misses, n_touched, n_regions, off, copied;             /* copied: the regions' copies are from the visit before */
+    uint32_t vain;                              /* events since the last skip */
     uint32_t regs[IDLE_REGS], touched[IDLE_TOUCHED], value[IDLE_TOUCHED];
     idle_region_t region[IDLE_REGIONS];
 } idle_t;
@@ -74,6 +79,7 @@ static inline void idle_event(idle_t *d)
 {
     d->misses += d->tries < IDLE_TRIES;         /* a stretch without a skip counts against the anchor: it may never be reached */
     d->valid = d->tries = 0;
+    if (++d->vain > IDLE_VAIN && d->vain % IDLE_REST) d->tries = IDLE_TRIES;
 }
 
 /* The plain 32-bit register at `a` holds `value` and is about to be written. */
@@ -88,21 +94,23 @@ static inline void idle_touch(idle_t *d, uint32_t a, uint32_t value)
     d->value[d->n_touched++] = value;
 }
 
-/* The same as on the visit before? Also makes the copies current where not. */
+/* The same as on the visit before? If not, makes the copies current for the next visit, as far as that can succeed. */
 static int idle_same(uc_engine *uc, idle_t *d, const int64_t own[3], uint32_t (*reg)(void *, uint32_t), void *ud)
 {
     uint32_t r[IDLE_REGS];
-    int same = d->valid && !d->dirty && !memcmp(own, d->own, sizeof d->own);
+    int regs, same;
 
     for (int i = 0; i < IDLE_REGS; i++) {
         r[i] = 0;
         uc_reg_read(uc, idle_ids[i], &r[i]);
     }
-    same = same && !memcmp(r, d->regs, sizeof r);
+    regs = !memcmp(r, d->regs, sizeof r) && !memcmp(own, d->own, sizeof d->own);
+    same = regs && d->copied && d->valid && !d->dirty;
     for (int i = 0; same && i < d->n_touched; i++) same = reg(ud, d->touched[i]) == d->value[i];
     for (int n = 0; same && n < d->n_regions; n++) same = !memcmp(d->region[n].now, d->region[n].then, d->region[n].size);
     if (same) return 1;
-    for (int n = 0; n < d->n_regions; n++) {
+    d->copied = regs;
+    for (int n = 0; regs && n < d->n_regions; n++) {
         idle_region_t *g = &d->region[n];
         for (uint32_t i = 0; i < g->size; i += IDLE_CHUNK) {
             uint32_t size = g->size - i < IDLE_CHUNK ? g->size - i : IDLE_CHUNK;
@@ -141,6 +149,7 @@ static inline int64_t idle_skip(idle_t *d, int64_t round, int64_t room)
 {
     int64_t n = round > 0 && room > 0 ? room / round * round : 0;
 
+    if (n > 0) d->vain = 0;
     d->skips += n > 0;
     d->skipped += n;
     return n;
