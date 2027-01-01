@@ -48,6 +48,19 @@ It corrects [docs/29](29-safety-cpu.md) and [docs/30](30-safety-cpu-arm-handoff.
 | Version | ❓ never seen, see [Slave Ver](#slave-ver-hr-9) |
 | Its own power supply, sensors, relay drivers | ❓ |
 
+### Why it isn't the CLA
+
+The 18kPV's DSP has a second core of its own, the CLA. It isn't the safety CPU (checked on DSP `1C`):
+
+- **The CLA does something else:** the fast control loops. Its code never touches a serial port or the safety CPU's frame 📖.
+- **It wouldn't need a serial port.** It shares memory with the main core, and that is how the two exchange values 📖.
+- **The port goes off the chip.** SCI-C is set up with its internal loopback off, and is routed to two pins 📖.
+- **The emulator runs both cores, and neither makes the frames.** With nothing on SCI-C the DSP raises E017 and stops ✅.
+
+A second main core (CPU2) is unlikely too 🟡. The `375` chip may have one, but the `075` build has the same link, and its chip, the [F2807x](88-dsp-chips.md), has only one main core as far as we know.
+
+So it is outside the DSP chip. Whether it sits on the same board isn't known ❓.
+
 ## Connections
 
 ```
