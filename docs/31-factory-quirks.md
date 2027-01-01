@@ -1868,7 +1868,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 - **What:** the running App takes update packets (`0x22`) in any order, and `0x23` only needs the last one. With packet 3 of 4 never sent, `0x23` is answered with "good", and the App marks the
   image as ready for the bootloader. That checks only a few tags, so the gap would go into flash as it is.
-- **Versions:** ARM `03` and `04`. From `05` on a packet out of order is refused, with the number of the last good one. **The 18kPV has the same bug** in ARM `1E` to `23`; from `25` on it refuses, with the number of the packet it wants next.
+- **Versions:** ARM `03` and `04`. From `05` on a packet out of order is refused, with the number of the last good one. **The 18kPV has the same bug** in ARM `1E` to `23`; from `25` on it refuses, with the number of the packet it wants next. So it also refuses a packet that it already has, when its answer got lost: a sender must take that number as "go on". **The 6000XP has the bug too**, in ARM `0A` to `0D`; from `10` on it refuses.
 - **Expected:** what `05` does.
 - **Evidence:** emulated over the Modbus port, up to the marker `LOCB`. The part after that is known from other runs.
 - **Effect:** only with a sender that goes on after a packet without an answer.

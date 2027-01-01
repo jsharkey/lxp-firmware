@@ -399,9 +399,14 @@ test-regressions:
 	python3 tests/test_regressions_factory_only.py
 
 # Acceptance of a vendor's firmware file, by hand and once per file: a dongle sends it over Modbus, the unit installs it. Not in test-linked.
-# Alone it lists what is accepted (tests/accepted_upgrades.json); ARM=07 DSP=09 runs those, FORCE=1 again, MODEL=18kpv the 18kPV's. Needs the vendor's files too. docs/43.
+# Alone it lists what is accepted (tests/accepted_upgrades.json); ARM=07 DSP=09 runs those, FORCE=1 again, MODEL=18kpv or 6000xp for other models. Needs the vendor's files too. docs/43.
 test-upgrade:
 	python3 tests/accept_upgrade_factory_only.py
+
+# lxp-esphome's Update page installs firmware in a simulated factory inverter: browser, the dongle's real firmware in QEMU, ARM and DSP. By hand,
+# 15 to 55 minutes. ARM=07 DSP=09 MODEL=18kpv ONLY=faults; needs lxp-esphome, esphome, QEMU and Playwright. docs/43.
+test-dongle-upgrade:
+	python3 tests/dongle_upgrade_factory_only.py
 
 # Skipping idle loops (tools/idle_skip.h) against running them: the same state bit for bit, on several versions.
 test-idle-skip:
@@ -429,4 +434,4 @@ test-linked:
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-18kpv-link test-6000xp-link test-6000xp-pv test-6000xp-power test-xr60-link test-gridboss test-regressions test-idle-skip test-cla test-clock test-upgrade test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-18kpv-link test-6000xp-link test-6000xp-pv test-6000xp-power test-xr60-link test-gridboss test-regressions test-idle-skip test-cla test-clock test-upgrade test-dongle-upgrade test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi

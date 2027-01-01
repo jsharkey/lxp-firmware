@@ -119,6 +119,22 @@ What happens when something goes wrong:
 
 Limits: the first bootloader's part is assumed (it starts the second one), so an ARM file older than `1E` can't be accepted. DSP files are the `Para375` ones.
 
+## The same on the 6000XP (2026-12)
+
+✅ Emulated the same way, `14` to `15` for both chips, unless marked. Requests and answers are as above. What differs:
+
+- **ARM bootloader:** the vendor's own App files have it from `0C` on, at `0x08000000`-`0x080029FF`, except the two `eg4...` files we have (`14`, `15`). It is the same one in all of them.
+  The App lies at `0x08005000`-`0x0803F7FF` (117 pages) and is staged at `0x700000`. The tags are `SNCC` at `0x08005800` and `0x0803F7FC`, the marker is at `0x08031800`.
+- **DSP** (F2803x): the App is at `0x3E8000`-`0x3F5FFF`, its bootloader in the last sector, `0x3F6000`. The tag in `0x21` is `CDSN` (at `0x3F7F7C`), the two `0xAA` are at
+  `0x3E8000` and `0x3F5FFC`.
+- **Its bootloader has no flash code of its own.** It calls TI's routines in the chip's boot ROM: erase at `0x3FF9B3`, always with `0xFE` (the seven sectors of the App), and
+  write at `0x3FF8D2`. We don't have that ROM, so the test answers those two calls itself, by TI's description of them.
+- **The end depends on the bootloader**, which an update never replaces. In the files `0A` to `11` it raises GPIO39 and waits in a loop (`0x3F66F8`), like the 12000XP's with GPIO20, and
+  we take that as its reset too. In `12` to `15` it starts the watchdog (`WDCR` = `0x28`) and waits, so there the reset isn't an assumption.
+- **ARM `0A` to `0D` take a file with a packet missing**, as in [Q138](31-factory-quirks.md#q138--12000xp-arm-03-and-04-install-a-file-with-a-packet-missing). From `10` on they refuse it.
+- Power cut while the DSP is written: as on the 12000XP, it waits in its bootloader and takes the file again. The ARM runs on.
+- The PV controller, the third processor, is updated in another way, which isn't covered.
+
 ### Accepting a new firmware file
 
 [`tests/accept_upgrade_factory_only.py`](../tests/accept_upgrade_factory_only.py), by hand, once for every file:
@@ -127,6 +143,7 @@ Limits: the first bootloader's part is assumed (it starts the second one), so an
 make test-upgrade                   # what is accepted, and what still has to run
 make test-upgrade ARM=07 DSP=09     # about 5 minutes; ARM=all DSP=all takes longer
 make test-upgrade MODEL=18kpv ARM=2A DSP=2B
+make test-upgrade MODEL=6000xp ARM=15 DSP=15
 ```
 
 The unit starts with the version before the new one, and gets the file over Modbus, as above. A file is accepted if:
@@ -142,11 +159,42 @@ The unit starts with the version before the new one, and gets the file over Modb
 "The version before" is the nearest older file we have. The oldest one, `03`, is tested as a downgrade from `04`. A pass is recorded in
 [`accepted_upgrades.json`](../tests/accepted_upgrades.json), by the file's SHA-256. The file runs again only if the test changes (other than comments).
 `FORCE=1` runs it anyway, for example after a big change to the emulators. To save time, the line to the dongle runs at 4 times its real speed
-(`BAUD=19200` for the real one), for the 18kPV at 16 times. 18kPV files need `MODEL=18kpv`.
+(`BAUD=19200` for the real one), for the 18kPV at 16 times. Other models' files need `MODEL=18kpv` or `MODEL=6000xp`.
 
 When a real next version comes, run it: it is then tested from the version that is the newest now, and takes the place of the made-up one.
 
 **Accepted so far:** `make test-upgrade` without a version lists it.
+
+### Through lxp-esphome's Update page
+
+[`tests/dongle_upgrade_factory_only.py`](../tests/dongle_upgrade_factory_only.py) tests the tool, where the one above tests the file. A browser uses the *Update* page of
+[lxp-esphome](https://github.com/jsharkey/lxp-esphome), built for an ESP32 and run in Espressif's QEMU. Its serial port is joined at 19200 baud to the same unit as above: the factory
+ARM and DSP, with their bootloaders and the strict flash models.
+
+```
+make test-dongle-upgrade                        # 12000XP: 06/08 to ARM 07, then DSP 09
+make test-dongle-upgrade MODEL=6000xp           # 14/14 to 15/15
+make test-dongle-upgrade MODEL=18kpv            # 27/28 to 2A/2B
+make test-dongle-upgrade ARM=07 ONLY=clean      # one file, and only the run on a good line
+```
+
+Run it by hand, when lxp-esphome's updater changes or a new version comes out. It takes 15 to 55 minutes by model and computer, since the dongle runs in real time at best. It uses lxp-esphome as it is
+in the folder next to this one, also what isn't committed. There are two runs, side by side: `clean` installs every file, `faults` only the first, on a line that loses and damages
+frames and with a dongle that loses power at packet 70. Logs and screenshots go to `build/dongle_upgrade/`.
+
+**Passed (2027-01, lxp-esphome 1.24):** both runs on all three models, with the versions above. It found one bug in the sender, on the 18kPV: after a lost answer it took
+"I already have that packet" for a refusal ([Q138](31-factory-quirks.md#q138--12000xp-arm-03-and-04-install-a-file-with-a-packet-missing)), and gave up. Nothing was installed then.
+
+It needs:
+
+- lxp-esphome in `../lxp-esphome` (or `LXP_ESPHOME_DIR`), with `experimental_firmware_update`, and the vendor's files in `../lxp-factory` (or `LXP_FACTORY_DIR`);
+- [Unicorn with the C28x core](../tools/dsp_unicorn/README.md), built from the current patch: an older build is much slower, and can't run the 6000XP's DSP;
+- `esphome` on the path (or in `ESPHOME`);
+- Espressif's `qemu-system-xtensa`, 9.2.2 or newer, on the path (or in `QEMU`): a [release](https://github.com/espressif/qemu/releases), plus the system's `libslirp0`. Check its SHA-256 against
+  `tools/tools.json` of ESP-IDF;
+- `node` with Playwright and its Chromium.
+
+Not the real thing: Ethernet in place of Wi-Fi, no RS485 electrics, and all the assumptions above.
 
 ## What we can and cannot drive in the harness
 

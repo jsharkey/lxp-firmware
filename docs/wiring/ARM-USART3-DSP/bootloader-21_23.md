@@ -36,6 +36,7 @@ sector-0 **bootloader** `FUN_00080aa8` (not the application comms task):
 
   The byte after the serial number in the reply is 1 for done, 0 for refused. A frame with a wrong CRC isn't written. **The data as a whole isn't checked:**
   [Q137](../../31-factory-quirks.md).
+- **6000XP** ✅ the same frames, with `CDSN` and the App at `0x3E8000`-`0x3F5FFF`. What differs is in [docs/43](../../43-firmware-update-bootloader.md#the-same-on-the-6000xp-2026-12).
 - The ARM also **gateways MPPT firmware updates** through to the DSP along this
   path — see [`MPPT-USART1`](../MPPT-USART1-DSP.md).
 
