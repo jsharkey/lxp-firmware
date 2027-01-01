@@ -43,7 +43,7 @@ class _Frame(ctypes.Structure):                 # frame_t
 
 class _State(ctypes.Structure):                 # dsp_t in dsp18k_link_native.c
     _fields_ = ([(n, ctypes.c_double) for n in "grid lean hz battery bus bus2 pv1 pv2 pv3 load temp1 temp2 temp3 temp4 angle out1 out2 amps1 amps2 watts own1 own2 sensed coil stage sun1 sun2 sun3 insulation string1 string2 string3 boost1 boost2 boost3".split()]
-                + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles budget cla_runs cla_steps".split()]
+                + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles cla_runs cla_steps".split()]
                 + [(n, ctypes.c_int32) for n in "tick power sending wait have byte tx_irq rx_irq rx_first rx_n tx_n".split()]
                 + [(n, ctypes.c_int32) for n in "peer peer_sent peer_wait peer_have peer_rx_irq peer_sending peer_tx_irq".split()]
                 + [("peer_frame", ctypes.c_uint8 * 32), ("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE)]
@@ -64,7 +64,6 @@ class Dsp18k(dsp_link.Dsp):
     INPUTS = dict(grid=240, hz=60, battery=52, bus=314, bus2=0, sun1=10, sun2=10, sun3=10, insulation=20000, load=500, temp1=30, temp2=31, temp3=32, temp4=33, coil=1, peer=200, tick=90000)
 
     def __init__(self, image=KNOWN_DSP, **k):
-        dsp_link.available(image)               # OldUnicorn, before a compiler error says so less clearly
         super().__init__(image, **k)
         if self.state.cla:
             self.lib.cla_close.argtypes = [ctypes.c_void_p]

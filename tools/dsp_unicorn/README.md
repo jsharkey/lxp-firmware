@@ -91,6 +91,14 @@ of that kind in a row of consecutive codes, which looks like data).  To add one:
 `decode-insn.inc.c` with QEMU's `scripts/decodetree.py --insnwidth 16 --decode decode_insn`, and a
 `trans_` function in `translate.c`.
 
+## Budget and page size
+
+- `UC_C28X_REG_BUDGET`, an `int32_t`: once written, every block of code takes its size in words off it, and `uc_emu_start` returns before the block
+  that would bring it below 0, with PC there.  Write it again to go on.  It does in the generated code what a block hook did, without a call.
+- `uc_ctl_set_page_size` works, from 512 bytes (256 words); 4096 unless set.  `uc_mem_map` and `uc_mmio_map` take multiples of it.  Worth it where registers
+  with and without side effects, or code and data that is written often, are close together, as in the 6000XP's DSP.  Blocks end where they do with
+  4096, unless one is longer than a page, so the results are the same.
+
 ## The CLA
 
 The CLA is a second core in the same chip, with its own registers, instructions and program counter.  It shares memory with the C28x.  Here it

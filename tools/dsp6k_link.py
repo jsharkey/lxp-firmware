@@ -35,7 +35,7 @@ BUS = 2e-3                                      # F, the bus capacitor, as in bo
 
 class _State(ctypes.Structure):                 # dsp_t in dsp6k_link_native.c
     _fields_ = ([(n, ctypes.c_double) for n in "grid hz battery bus bus2 gen gen_hz ntc1 ntc2 angle gen_angle out1 out2 current load watts solar low stage amps amps1 amps2".split()]
-                + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles budget".split()] + [("edge", ctypes.c_int64 * 2)]
+                + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles".split()] + [("edge", ctypes.c_int64 * 2)]
                 + [(n, ctypes.c_int32) for n in "tick power sending wait have byte tx_irq rx_irq rx_first rx_n tx_n".split()]
                 + [("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE), ("mem", ctypes.c_void_p)])
 
@@ -46,6 +46,7 @@ class Dsp6k(dsp_link.Dsp):
     negative = it charges."""
     NATIVE, STATE, MARKS = "dsp6k_link_native", _State, APP_MARKS
     FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
+    PAGE = 512                                  # bytes. Cuts the DSP's time by a third; dsp6k_link_native.c says why
     INPUTS = dict(grid=240, hz=60, battery=52, gen_hz=60, ntc1=1500, ntc2=1500, tick=90000)
     FLASH, WORDS, RESET = 0x3E8000, 0x400000, 0x3F7FF6
 

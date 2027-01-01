@@ -172,12 +172,13 @@ index a93e12a..f69d68a 100644
  from .unicorn import Uc, ucsubclass, uc_version, uc_arch_supported, version_bind, debug, UcError, __version__
 diff --git a/bindings/python/unicorn/c28x_const.py b/bindings/python/unicorn/c28x_const.py
 new file mode 100644
-index 0000000..6c1d501
+index 0000000..eaaea23
 --- /dev/null
 +++ b/bindings/python/unicorn/c28x_const.py
-@@ -0,0 +1,40 @@
+@@ -0,0 +1,42 @@
 +# For Unicorn Engine. AUTO-GENERATED FILE, DO NOT EDIT [c28x_const.py]
 +UC_C28X_HAS_CLA = 1
++UC_C28X_HAS_BUDGET = 1
 +
 +# C28X registers
 +
@@ -215,7 +216,8 @@ index 0000000..6c1d501
 +UC_C28X_REG_PIEVECT = 31
 +UC_C28X_REG_CLA = 32
 +UC_C28X_REG_CLA_STATE = 33
-+UC_C28X_REG_ENDING = 34
++UC_C28X_REG_BUDGET = 34
++UC_C28X_REG_ENDING = 35
 diff --git a/bindings/python/unicorn/unicorn_const.py b/bindings/python/unicorn/unicorn_const.py
 index 82476d2..8b003b0 100644
 --- a/bindings/python/unicorn/unicorn_const.py
@@ -276,10 +278,10 @@ index c3132dc..6bbc4a3 100644
      uc_hook count_hook;
 diff --git a/include/unicorn/c28x.h b/include/unicorn/c28x.h
 new file mode 100644
-index 0000000..7fe6ffd
+index 0000000..0e23cb9
 --- /dev/null
 +++ b/include/unicorn/c28x.h
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,72 @@
 +/* This file is released under LGPL2.
 +   See COPYING.LGPL2 in root directory for more details
 +*/
@@ -301,6 +303,9 @@ index 0000000..7fe6ffd
 +// the same memory mapped into both: uc_emu_start() at the task's address, and
 +// it returns at MSTOP.
 +#define UC_C28X_HAS_CLA 1
++
++// UC_C28X_REG_BUDGET is there, and uc_ctl_set_page_size() takes 512 and up.
++#define UC_C28X_HAS_BUDGET 1
 +
 +//> C28X registers
 +typedef enum uc_c28x_reg {
@@ -339,6 +344,8 @@ index 0000000..7fe6ffd
 +                         // only, as a PIE would supply it; 0: use VECBASE
 +    UC_C28X_REG_CLA,       // 1: this engine is the chip's CLA and runs its code. Set it before the first start
 +    UC_C28X_REG_CLA_STATE, // uint32_t[6]: MR0-3, MSTF, MAR0 | MAR1 << 16
++    UC_C28X_REG_BUDGET,    // int32_t, words of code left. Once written, each block takes its
++                           // size off, and uc_emu_start() returns before one that gets it below 0
 +    UC_C28X_REG_ENDING, // <-- mark the end of the list of registers
 +} uc_c28x_reg;
 +
@@ -368,9 +375,63 @@ index b4ffc6b..2690eca 100644
  } uc_arch;
  
 diff --git a/qemu/accel/tcg/cputlb.c b/qemu/accel/tcg/cputlb.c
-index 3d0bebd..026d24b 100644
+index 3d0bebd..ec15705 100644
 --- a/qemu/accel/tcg/cputlb.c
 +++ b/qemu/accel/tcg/cputlb.c
+@@ -450,7 +450,7 @@ static void tlb_flush_page_by_mmuidx_async_0(CPUState *cpu,
+ static void tlb_flush_page_by_mmuidx_async_1(CPUState *cpu,
+                                              run_on_cpu_data data)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = cpu->uc;
+ #endif
+     target_ulong addr_and_idxmap = (target_ulong) data.target_ptr;
+@@ -486,7 +486,7 @@ static void tlb_flush_page_by_mmuidx_async_2(CPUState *cpu,
+ 
+ void tlb_flush_page_by_mmuidx(CPUState *cpu, target_ulong addr, uint16_t idxmap)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = cpu->uc;
+ #endif
+ 
+@@ -523,7 +523,7 @@ void tlb_flush_page(CPUState *cpu, target_ulong addr)
+ void tlb_flush_page_by_mmuidx_all_cpus(CPUState *src_cpu, target_ulong addr,
+                                        uint16_t idxmap)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = src_cpu->uc;
+ #endif
+ 
+@@ -567,7 +567,7 @@ void tlb_flush_page_by_mmuidx_all_cpus_synced(CPUState *src_cpu,
+                                               target_ulong addr,
+                                               uint16_t idxmap)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = src_cpu->uc;
+ #endif
+ 
+@@ -755,7 +755,7 @@ static inline void tlb_set_dirty1_locked(CPUTLBEntry *tlb_entry,
+    so that it is no longer dirty */
+ void tlb_set_dirty(CPUState *cpu, target_ulong vaddr)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = cpu->uc;
+ #endif
+     CPUArchState *env = cpu->env_ptr;
+@@ -811,7 +811,7 @@ void tlb_set_page_with_attrs(CPUState *cpu, target_ulong vaddr,
+                              hwaddr paddr, MemTxAttrs attrs, int prot,
+                              int mmu_idx, target_ulong size)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = cpu->uc;
+ #endif
+     CPUArchState *env = cpu->env_ptr;
 @@ -1081,6 +1081,41 @@ static void io_writex(CPUArchState *env, CPUIOTLBEntry *iotlbentry,
      }
  }
@@ -413,6 +474,33 @@ index 3d0bebd..026d24b 100644
  static inline target_ulong tlb_read_ofs(CPUTLBEntry *entry, size_t ofs)
  {
  #if TCG_OVERSIZED_GUEST
+@@ -1190,7 +1225,7 @@ static void notdirty_write(CPUState *cpu, vaddr mem_vaddr, unsigned size,
+                            CPUIOTLBEntry *iotlbentry, uintptr_t retaddr,
+                            CPUTLBEntry *tlbe)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = cpu->uc;
+ #endif
+     ram_addr_t ram_addr = mem_vaddr + iotlbentry->addr;
+@@ -1225,7 +1260,7 @@ static void notdirty_write(CPUState *cpu, vaddr mem_vaddr, unsigned size,
+ void *probe_access(CPUArchState *env, target_ulong addr, int size,
+                    MMUAccessType access_type, int mmu_idx, uintptr_t retaddr)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = env->uc;
+ #endif
+     uintptr_t index = tlb_index(env, mmu_idx, addr);
+@@ -1399,7 +1434,7 @@ void *tlb_vaddr_to_host(CPUArchState *env, abi_ptr addr,
+ static void *atomic_mmu_lookup(CPUArchState *env, target_ulong addr,
+                                TCGMemOpIdx oi, uintptr_t retaddr)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = env->uc;
+ #endif
+     size_t mmu_idx = get_mmuidx(oi);
 @@ -1539,6 +1574,19 @@ load_helper(CPUArchState *env, target_ulong addr, TCGMemOpIdx oi,
                               mmu_idx, retaddr);
      }
@@ -451,6 +539,28 @@ index 3d0bebd..026d24b 100644
      /* If the TLB entry is for a different page, reload and try again.  */
      if (!tlb_hit(env->uc, tlb_addr, addr)) {
          if (!victim_tlb_hit(env, mmu_idx, index, tlb_off,
+diff --git a/qemu/accel/tcg/translate-all.c b/qemu/accel/tcg/translate-all.c
+index 71b6b2b..77c1e90 100644
+--- a/qemu/accel/tcg/translate-all.c
++++ b/qemu/accel/tcg/translate-all.c
+@@ -1694,7 +1694,7 @@ TranslationBlock *tb_gen_code(CPUState *cpu,
+                               target_ulong pc, target_ulong cs_base,
+                               uint32_t flags, int cflags)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = cpu->uc;
+ #endif
+     TCGContext *tcg_ctx = cpu->uc->tcg_ctx;
+@@ -2155,7 +2155,7 @@ static void tb_jmp_cache_clear_page(CPUState *cpu, target_ulong page_addr)
+ 
+ void tb_flush_jmp_cache(CPUState *cpu, target_ulong addr)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = cpu->uc;
+ #endif
+ 
 diff --git a/qemu/c28x.h b/qemu/c28x.h
 new file mode 100644
 index 0000000..29586ae
@@ -1780,6 +1890,68 @@ index cfd344f..97d38f2 100755
    unicore32)
    ;;
    xtensa|xtensaeb)
+diff --git a/qemu/exec.c b/qemu/exec.c
+index 002c14d..aff7d91 100644
+--- a/qemu/exec.c
++++ b/qemu/exec.c
+@@ -171,7 +171,7 @@ static void phys_page_set(AddressSpaceDispatch *d,
+                           hwaddr index, uint64_t nb,
+                           uint16_t leaf)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = d->uc;
+ #endif
+     /* Wildly overreserve - it doesn't matter much. */
+@@ -254,7 +254,7 @@ static inline bool section_covers_addr(const MemoryRegionSection *section,
+ 
+ static MemoryRegionSection *phys_page_find(AddressSpaceDispatch *d, hwaddr addr)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = d->uc;
+ #endif
+     PhysPageEntry lp = d->phys_map, *p;
+@@ -283,7 +283,7 @@ static MemoryRegionSection *address_space_lookup_region(AddressSpaceDispatch *d,
+                                                         hwaddr addr,
+                                                         bool resolve_subpage)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = d->uc;
+ #endif
+     MemoryRegionSection *section = d->mru_section;
+@@ -1422,7 +1422,7 @@ static uint16_t dummy_section(struct uc_struct *uc, PhysPageMap *map, FlatView *
+ MemoryRegionSection *iotlb_to_section(CPUState *cpu,
+                                       hwaddr index, MemTxAttrs attrs)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = cpu->uc;
+ #endif
+     int asidx = cpu_asidx_from_attrs(cpu, attrs);
+@@ -2021,7 +2021,7 @@ static inline MemoryRegion *address_space_translate_cached(
+ int cpu_memory_rw_debug(CPUState *cpu, target_ulong addr,
+                         void *ptr, target_ulong len, bool is_write)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = cpu->uc;
+ #endif
+     hwaddr phys_addr;
+diff --git a/qemu/include/exec/cpu_ldst.h b/qemu/include/exec/cpu_ldst.h
+index 3f504bd..bb2bd09 100644
+--- a/qemu/include/exec/cpu_ldst.h
++++ b/qemu/include/exec/cpu_ldst.h
+@@ -98,7 +98,7 @@ static inline target_ulong tlb_addr_write(const CPUTLBEntry *entry)
+ static inline uintptr_t tlb_index(CPUArchState *env, uintptr_t mmu_idx,
+                                   target_ulong addr)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = env->uc;
+ #endif
+     uintptr_t size_mask = env_tlb(env)->f[mmu_idx].mask >> CPU_TLB_ENTRY_BITS;
 diff --git a/qemu/include/exec/gen-icount.h b/qemu/include/exec/gen-icount.h
 index 8b484cb..1d1acb6 100644
 --- a/qemu/include/exec/gen-icount.h
@@ -1859,16 +2031,20 @@ index 93026d1..405dd95 100644
                  args[3] = tcgv_ptr_temp(tcg_ctx, tdata);
                  puc->add_inline_hook(uc, hk, (void**)args, 4);
 diff --git a/qemu/include/tcg/tcg-opc.h b/qemu/include/tcg/tcg-opc.h
-index 2203387..95ed50c 100644
+index 2203387..4e50de7 100644
 --- a/qemu/include/tcg/tcg-opc.h
 +++ b/qemu/include/tcg/tcg-opc.h
-@@ -220,6 +220,15 @@ DEF(insn_start, 0, 0, TLADDR_ARGS * TARGET_INSN_START_WORDS,
+@@ -220,6 +220,19 @@ DEF(insn_start, 0, 0, TLADDR_ARGS * TARGET_INSN_START_WORDS,
      TCG_OPF_NOT_PRESENT)
  DEF(exit_tb, 0, 0, 1, TCG_OPF_BB_EXIT | TCG_OPF_BB_END)
  DEF(goto_tb, 0, 0, 1, TCG_OPF_BB_EXIT | TCG_OPF_BB_END)
 +/* Unicorn: offset of the exit request in env, uc, helper_check_exit_request */
 +#ifdef TCG_TARGET_HAS_uc_check_exit
 +DEF(uc_check_exit, 0, 0, 3, TCG_OPF_SIDE_EFFECTS)
++#endif
++/* Unicorn: count down in env, by, offset of the PC in env (which is set to the block's: args[4]), what to call below 0 */
++#ifdef TCG_TARGET_HAS_uc_budget
++DEF(uc_budget, 0, 0, 5, TCG_OPF_SIDE_EFFECTS)
 +#endif
 +/* Unicorn: float32 multiply, add, subtract as the host does it, by the constant */
 +#ifdef TCG_TARGET_HAS_uc_fop32
@@ -1913,10 +2089,10 @@ index e19d6c1..59b5b8e 100644
          return true;
 diff --git a/qemu/target/c28x/cla.inc.c b/qemu/target/c28x/cla.inc.c
 new file mode 100644
-index 0000000..de5095d
+index 0000000..ba60b0b
 --- /dev/null
 +++ b/qemu/target/c28x/cla.inc.c
-@@ -0,0 +1,422 @@
+@@ -0,0 +1,423 @@
 +/*
 + * The Control Law Accelerator, as a mode of the C28x target: an engine whose UC_C28X_REG_CLA is 1 runs nothing else.
 + * From TI SPRUHM8 chapter 6.  Included by translate.c.  The pipeline is only modelled as the three delay slots of a branch.
@@ -2271,6 +2447,7 @@ index 0000000..de5095d
 +
 +static void cla_translate_insn(DisasContextBase *db)
 +{
++    struct uc_struct *uc = container_of(db, DisasContext, base)->uc;
 +    DisasContext *ctx = container_of(db, DisasContext, base);
 +    uint32_t pc, lsw, msw;
 +    int kind, i;
@@ -2341,16 +2518,17 @@ index 0000000..de5095d
 +}
 diff --git a/qemu/target/c28x/cpu-param.h b/qemu/target/c28x/cpu-param.h
 new file mode 100644
-index 0000000..1b878fd
+index 0000000..7da2252
 --- /dev/null
 +++ b/qemu/target/c28x/cpu-param.h
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,12 @@
 +/* SPDX-License-Identifier: LGPL-2.1-or-later */
 +#ifndef C28X_CPU_PARAM_H
 +#define C28X_CPU_PARAM_H 1
 +
 +#define TARGET_LONG_BITS 32
-+#define TARGET_PAGE_BITS 12                 /* 2K words */
++#define TARGET_PAGE_BITS_VARY               /* 2K words, or what uc_ctl_set_page_size says */
++#define TARGET_PAGE_BITS_MIN 9
 +#define TARGET_PHYS_ADDR_SPACE_BITS 32
 +#define TARGET_VIRT_ADDR_SPACE_BITS 32
 +#define NB_MMU_MODES 1
@@ -2380,10 +2558,10 @@ index 0000000..1fc3555
 +#endif
 diff --git a/qemu/target/c28x/cpu.c b/qemu/target/c28x/cpu.c
 new file mode 100644
-index 0000000..0571580
+index 0000000..9d9c884
 --- /dev/null
 +++ b/qemu/target/c28x/cpu.c
-@@ -0,0 +1,133 @@
+@@ -0,0 +1,134 @@
 +/*
 + * TI TMS320C28x CPU
 + *
@@ -2453,6 +2631,7 @@ index 0000000..0571580
 +static bool c28x_tlb_fill(CPUState *cs, vaddr addr, int size, MMUAccessType rw,
 +                          int mmu_idx, bool probe, uintptr_t retaddr)
 +{
++    struct uc_struct *uc = cs->uc;
 +    int prot = PAGE_READ | PAGE_WRITE | PAGE_EXEC;
 +
 +    addr &= TARGET_PAGE_MASK;
@@ -2519,10 +2698,10 @@ index 0000000..0571580
 +}
 diff --git a/qemu/target/c28x/cpu.h b/qemu/target/c28x/cpu.h
 new file mode 100644
-index 0000000..fae8c34
+index 0000000..7199e3e
 --- /dev/null
 +++ b/qemu/target/c28x/cpu.h
-@@ -0,0 +1,130 @@
+@@ -0,0 +1,135 @@
 +/*
 + * TI TMS320C28x CPU
 + *
@@ -2577,6 +2756,7 @@ index 0000000..fae8c34
 +#define TB_PM_SHIFT 2
 +#define TB_AMODE    (1 << 5)
 +#define TB_CLA      (1 << 6)
++#define TB_BUDGET   (1 << 7)
 +
 +typedef struct CPUC28XState {
 +    uint32_t acc, p, xt;
@@ -2606,6 +2786,9 @@ index 0000000..fae8c34
 +    int end_reset_fields;
 +
 +    uint32_t cla;                   /* this engine is a CLA */
++
++    int32_t budget;                 /* words left to run, if budget_on */
++    uint32_t budget_on;
 +
 +    uint32_t vector_base;           /* word address of the vector table */
 +
@@ -2649,7 +2832,8 @@ index 0000000..fae8c34
 +    }
 +    *flags = (env->sxm ? TB_SXM : 0) | (env->ovm ? TB_OVM : 0) |
 +             env->pm << TB_PM_SHIFT |
-+             (env->st1 & ST1_AMODE ? TB_AMODE : 0);
++             (env->st1 & ST1_AMODE ? TB_AMODE : 0) |
++             (env->budget_on ? TB_BUDGET : 0);
 +}
 +
 +#endif
@@ -6230,10 +6414,10 @@ index 0000000..fcbfcad
 +}
 diff --git a/qemu/target/c28x/translate.c b/qemu/target/c28x/translate.c
 new file mode 100644
-index 0000000..5980491
+index 0000000..0b3d0a5
 --- /dev/null
 +++ b/qemu/target/c28x/translate.c
-@@ -0,0 +1,2960 @@
+@@ -0,0 +1,2994 @@
 +/*
 + * TI TMS320C28x translation
 + *
@@ -6277,6 +6461,7 @@ index 0000000..5980491
 +    bool in_rpt;
 +    int ntemps;
 +    TCGv_i32 temps[MAX_INSN_TEMPS];
++    TCGOp *budget_op;       /* counts the block's words down */
 +} DisasContext;
 +
 +enum {
@@ -8999,6 +9184,10 @@ index 0000000..5980491
 +
 +#include "cla.inc.c"
 +
++/* No block goes across a multiple of this many bytes.  It was the page size once; that is smaller now, but where blocks
++ * end decides where interrupts are taken, so it stays. */
++#define BLOCK_BOUND 4096
++
 +/* ---- translator loop ------------------------------------------------------------------------------- */
 +
 +static void c28x_tr_init_disas_context(DisasContextBase *db, CPUState *cs)
@@ -9019,6 +9208,30 @@ index 0000000..5980491
 +
 +static void c28x_tr_tb_start(DisasContextBase *db, CPUState *cs)
 +{
++    DisasContext *ctx = container_of(db, DisasContext, base);
++
++    if (db->tb->flags & TB_BUDGET) {
++#ifdef TCG_TARGET_HAS_uc_budget
++        tcg_gen_op5(ctx->t, INDEX_op_uc_budget, offsetof(CPUC28XState, budget),
++                    0, offsetof(CPUC28XState, pc),
++                    (uintptr_t)helper_uc_c28x_exit, db->pc_first / 2);
++#else
++        TCGLabel *some = gen_new_label(ctx->t);
++        TCGv_i32 left = tcg_temp_new_i32(ctx->t), size = tcg_temp_new_i32(ctx->t);
++
++        G(movi_i32, size, 0);
++#endif
++        ctx->budget_op = tcg_last_op(ctx->t);
++#ifndef TCG_TARGET_HAS_uc_budget
++        G(ld_i32, left, ctx->t->cpu_env, offsetof(CPUC28XState, budget));
++        G(sub_i32, left, left, size);
++        G(st_i32, left, ctx->t->cpu_env, offsetof(CPUC28XState, budget));
++        G(brcondi_i32, TCG_COND_GE, left, 0, some);
++        save_pc(ctx, db->pc_first / 2);
++        gen_helper_uc_c28x_exit(ctx->t, ctx->t->cpu_env);
++        gen_set_label(ctx->t, some);
++#endif
++    }
 +}
 +
 +static void c28x_tr_insn_start(DisasContextBase *db, CPUState *cs)
@@ -9050,6 +9263,7 @@ index 0000000..5980491
 +
 +static void c28x_tr_translate_insn(DisasContextBase *db, CPUState *cs)
 +{
++    struct uc_struct *uc = cs->uc;
 +    DisasContext *ctx = container_of(db, DisasContext, base);
 +    uint32_t insn;
 +
@@ -9092,8 +9306,9 @@ index 0000000..5980491
 +    db->pc_next = ctx->npc * 2;
 +
 +    if (db->is_jmp == DISAS_NEXT &&
-+        db->pc_next - (db->pc_first & TARGET_PAGE_MASK) >=
-+        TARGET_PAGE_SIZE - 6) {
++        (db->pc_next - (db->pc_first & -BLOCK_BOUND) >= BLOCK_BOUND - 6 ||
++         db->pc_next - (db->pc_first & TARGET_PAGE_MASK) >=
++         2 * TARGET_PAGE_SIZE - 6)) {           /* a block may touch two pages */
 +        db->is_jmp = DISAS_TOO_MANY;            /* longest unit: RPT + 2 words */
 +    }
 +}
@@ -9102,6 +9317,9 @@ index 0000000..5980491
 +{
 +    DisasContext *ctx = container_of(db, DisasContext, base);
 +
++    if (ctx->budget_op) {                       /* only now known */
++        ctx->budget_op->args[1] = (db->pc_next - db->pc_first) / 2;
++    }
 +    switch (db->is_jmp) {
 +    case DISAS_TOO_MANY:
 +        goto_tb(ctx, 0, ctx->npc);
@@ -9196,10 +9414,10 @@ index 0000000..5980491
 +}
 diff --git a/qemu/target/c28x/unicorn.c b/qemu/target/c28x/unicorn.c
 new file mode 100644
-index 0000000..1d9c429
+index 0000000..2f16afd
 --- /dev/null
 +++ b/qemu/target/c28x/unicorn.c
-@@ -0,0 +1,165 @@
+@@ -0,0 +1,169 @@
 +/*
 + * Unicorn glue for the TI C28x
 + *
@@ -9243,6 +9461,7 @@ index 0000000..1d9c429
 +    }
 +    switch (regid) {
 +    case UC_C28X_REG_CLA: return &env->cla;
++    case UC_C28X_REG_BUDGET: return (uint32_t *)&env->budget;
 +    case UC_C28X_REG_ACC: return &env->acc;
 +    case UC_C28X_REG_P: return &env->p;
 +    case UC_C28X_REG_XT: return &env->xt;
@@ -9307,6 +9526,9 @@ index 0000000..1d9c429
 +        env->mar[0] = v[5] & 0xffff;
 +        env->mar[1] = v[5] >> 16;
 +        return UC_ERR_OK;
++    }
++    if (regid == UC_C28X_REG_BUDGET) {
++        env->budget_on = 1;
 +    }
 +    if (r) {
 +        CHECK_REG_TYPE(uint32_t);
@@ -9383,14 +9605,15 @@ index 0000000..e3672de
 +
 +#endif
 diff --git a/qemu/tcg/i386/tcg-target.h b/qemu/tcg/i386/tcg-target.h
-index 24ba5d1..53fc283 100644
+index 24ba5d1..b612a20 100644
 --- a/qemu/tcg/i386/tcg-target.h
 +++ b/qemu/tcg/i386/tcg-target.h
-@@ -133,6 +133,10 @@ extern bool have_avx2;
+@@ -133,6 +133,11 @@ extern bool have_avx2;
  #define TCG_TARGET_HAS_muluh_i32        0
  #define TCG_TARGET_HAS_mulsh_i32        0
  #define TCG_TARGET_HAS_goto_ptr         1
 +#define TCG_TARGET_HAS_uc_check_exit    1
++#define TCG_TARGET_HAS_uc_budget        1
 +#if TCG_TARGET_REG_BITS == 64
 +#define TCG_TARGET_HAS_uc_fop32         1
 +#endif
@@ -9398,10 +9621,19 @@ index 24ba5d1..53fc283 100644
  
  #if TCG_TARGET_REG_BITS == 64
 diff --git a/qemu/tcg/i386/tcg-target.inc.c b/qemu/tcg/i386/tcg-target.inc.c
-index 15cc1c0..6b5f263 100644
+index 15cc1c0..b339a06 100644
 --- a/qemu/tcg/i386/tcg-target.inc.c
 +++ b/qemu/tcg/i386/tcg-target.inc.c
-@@ -2638,6 +2638,37 @@ static inline void tcg_out_op(TCGContext *s, TCGOpcode opc,
+@@ -1704,7 +1704,7 @@ static inline void tcg_out_tlb_load(TCGContext *s, TCGReg addrlo, TCGReg addrhi,
+                                     int mem_index, MemOp opc,
+                                     tcg_insn_unit **label_ptr, int which)
+ {
+-#ifdef TARGET_ARM
++#ifdef TARGET_PAGE_BITS_VARY
+     struct uc_struct *uc = s->uc;
+ #endif
+     const TCGReg r0 = TCG_REG_L0;
+@@ -2638,6 +2638,54 @@ static inline void tcg_out_op(TCGContext *s, TCGOpcode opc,
      case INDEX_op_mb:
          tcg_out_mb(s, a0);
          break;
@@ -9418,6 +9650,23 @@ index 15cc1c0..6b5f263 100644
 +        }
 +        break;
 +#endif
++    case INDEX_op_uc_budget:
++        {
++            /* At the start of a block and the call doesn't return, as below. */
++            uint8_t *jump;
++
++            tcg_out_modrm_offset(s, OPC_ARITH_EvIz, ARITH_SUB, TCG_AREG0, (int32_t)args[0]);
++            tcg_out32(s, args[1]);
++            tcg_out8(s, OPC_JCC_short + JCC_JNS);
++            jump = s->code_ptr;
++            tcg_out8(s, 0);
++            tcg_out_modrm_offset(s, OPC_MOVL_EvIz, 0, TCG_AREG0, (int32_t)args[2]);
++            tcg_out32(s, args[4]);
++            tcg_out_mov(s, TCG_TYPE_PTR, tcg_target_call_iarg_regs[0], TCG_AREG0);
++            tcg_out_call(s, (tcg_insn_unit *)(uintptr_t)args[3]);
++            *jump = s->code_ptr - jump - 1;
++        }
++        break;
 +    case INDEX_op_uc_check_exit:
 +        {
 +            /* The helper doesn't return if there is a request, so no register
@@ -9439,7 +9688,7 @@ index 15cc1c0..6b5f263 100644
      case INDEX_op_mov_i32:  /* Always emitted via tcg_out_mov.  */
      case INDEX_op_mov_i64:
      case INDEX_op_movi_i32: /* Always emitted via tcg_out_movi.  */
-@@ -2940,6 +2971,7 @@ static const TCGTargetOpDef *tcg_target_op_def(TCGOpcode op)
+@@ -2940,6 +2988,7 @@ static const TCGTargetOpDef *tcg_target_op_def(TCGOpcode op)
      static const TCGTargetOpDef ri_r = { .args_ct_str = { "ri", "r" } };
      static const TCGTargetOpDef re_r = { .args_ct_str = { "re", "r" } };
      static const TCGTargetOpDef qi_r = { .args_ct_str = { "qi", "r" } };
@@ -9447,7 +9696,7 @@ index 15cc1c0..6b5f263 100644
      static const TCGTargetOpDef r_r = { .args_ct_str = { "r", "r" } };
      static const TCGTargetOpDef r_q = { .args_ct_str = { "r", "q" } };
      static const TCGTargetOpDef r_re = { .args_ct_str = { "r", "re" } };
-@@ -2993,6 +3025,10 @@ static const TCGTargetOpDef *tcg_target_op_def(TCGOpcode op)
+@@ -2993,6 +3042,10 @@ static const TCGTargetOpDef *tcg_target_op_def(TCGOpcode op)
      case INDEX_op_st_i64:
          return &re_r;
  
@@ -9491,7 +9740,7 @@ index bcedaea..111848f 100755
  for arch in $ARCHS; do
  
 diff --git a/uc.c b/uc.c
-index 75b89a0..eeffc20 100644
+index 75b89a0..4c69bd3 100644
 --- a/uc.c
 +++ b/uc.c
 @@ -26,6 +26,7 @@
@@ -9513,7 +9762,7 @@ index 75b89a0..eeffc20 100644
  #endif
      /* Invalid or disabled arch */
      default:
-@@ -474,6 +479,15 @@ uc_err uc_open(uc_arch arch, uc_mode mode, uc_engine **result)
+@@ -474,6 +479,16 @@ uc_err uc_open(uc_arch arch, uc_mode mode, uc_engine **result)
              }
              uc->init_arch = uc_init_tricore;
              break;
@@ -9525,11 +9774,12 @@ index 75b89a0..eeffc20 100644
 +                return UC_ERR_MODE;
 +            }
 +            uc->init_arch = uc_init_c28x;
++            uc->target_bits = 12;           /* 2K words, unless uc_ctl_set_page_size says else */
 +            break;
  #endif
          }
  
-@@ -1089,6 +1103,10 @@ uc_err uc_emu_start(uc_engine *uc, uint64_t begin, uint64_t until,
+@@ -1089,6 +1104,10 @@ uc_err uc_emu_start(uc_engine *uc, uint64_t begin, uint64_t until,
      // Avoid nested uc_emu_start saves wrong jit states.
      if (uc->nested_level == 0) {
          UC_INIT(uc);
@@ -9540,7 +9790,7 @@ index 75b89a0..eeffc20 100644
      }
  
      // Advance the nested levels. We must decrease the level count by one when
-@@ -1184,6 +1202,12 @@ uc_err uc_emu_start(uc_engine *uc, uint64_t begin, uint64_t until,
+@@ -1184,6 +1203,12 @@ uc_err uc_emu_start(uc_engine *uc, uint64_t begin, uint64_t until,
      case UC_ARCH_TRICORE:
          uc_reg_write(uc, UC_TRICORE_REG_PC, &begin_pc32);
          break;
@@ -9553,7 +9803,7 @@ index 75b89a0..eeffc20 100644
  #endif
      }
      uc->skip_sync_pc_on_exit = false;
-@@ -2017,6 +2041,14 @@ uc_err uc_hook_add(uc_engine *uc, uc_hook *hh, int type, void *callback,
+@@ -2017,6 +2042,14 @@ uc_err uc_hook_add(uc_engine *uc, uc_hook *hh, int type, void *callback,
                      }
                  }
                  uc->hooks_count[i]++;
@@ -9568,7 +9818,7 @@ index 75b89a0..eeffc20 100644
              }
          }
          i++;
-@@ -2428,6 +2460,12 @@ static context_reg_rw_t find_context_reg_rw(uc_arch arch, uc_mode mode)
+@@ -2428,6 +2461,12 @@ static context_reg_rw_t find_context_reg_rw(uc_arch arch, uc_mode mode)
          rw.read = reg_read_tricore;
          rw.write = reg_write_tricore;
          break;
@@ -9581,3 +9831,13 @@ index 75b89a0..eeffc20 100644
  #endif
      }
  
+@@ -2680,7 +2719,8 @@ uc_err uc_ctl(uc_engine *uc, uc_control_type control, ...)
+                 break;
+             }
+ 
+-            if (uc->arch != UC_ARCH_ARM && uc->arch != UC_ARCH_ARM64) {
++            if (uc->arch != UC_ARCH_ARM && uc->arch != UC_ARCH_ARM64 &&
++                !(uc->arch == UC_ARCH_C28X && page_size >= 512)) {
+                 err = UC_ERR_ARG;
+                 break;
+             }

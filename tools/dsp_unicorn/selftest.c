@@ -243,6 +243,28 @@ static void and_high(void)
     OK(uc_close(uc));
 }
 
+/* Stops before the block that the budget doesn't cover, and goes on from there; with blocks on two small pages. */
+static void budget(void)
+{
+    uc_engine *uc;
+
+    OK(uc_open(UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN, &uc));
+    OK(uc_ctl_set_page_size(uc, 512));
+    OK(uc_mem_map(uc, 0, 0x200, UC_PROT_READ | UC_PROT_WRITE));
+    OK(uc_mem_map(uc, 0x200, 0x400, UC_PROT_ALL));      /* words 0x100 to 0x2ff */
+    CODE(uc, 0x1fe, 0x0a00, 0x0a00, 0x0a00, 0x6ffe);    /* INC @0, three times; SB -2, to the second */
+    set(uc, UC_C28X_REG_BUDGET, 4);
+    OK(uc_emu_start(uc, B(0x1fe), B(NONE), 0, 0));      /* the first four words fit, the loop's three don't */
+    CHECK(reg(uc, UC_C28X_REG_PC), 0x1fe + 1);
+    CHECK(rd(uc, 0), 3);
+    CHECK((int32_t)reg(uc, UC_C28X_REG_BUDGET), -3);
+    set(uc, UC_C28X_REG_BUDGET, 31);
+    OK(uc_emu_start(uc, B(0x1ff), B(NONE), 0, 0));      /* ten rounds */
+    CHECK(rd(uc, 0), 3 + 20);
+    CHECK((int32_t)reg(uc, UC_C28X_REG_BUDGET), -2);
+    OK(uc_close(uc));
+}
+
 int main(void)
 {
     and_high();
@@ -251,6 +273,7 @@ int main(void)
     interrupts(1);
     entry_and_return();
     peripherals();
+    budget();
     puts(failed ? "FAILED" : "all passed");
     return failed;
 }

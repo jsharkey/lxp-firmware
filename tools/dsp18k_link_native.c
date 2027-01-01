@@ -67,7 +67,7 @@ typedef struct { int64_t at; uint32_t id; int32_t len; uint8_t data[8]; } frame_
 /* Mirrored field for field by _State in dsp18k_link.py. */
 typedef struct {
     double grid, lean, hz, battery, bus, bus2, pv1, pv2, pv3, load, temp1, temp2, temp3, temp4, angle, out1, out2, amps1, amps2, watts, own1, own2, sensed, coil, stage, sun1, sun2, sun3, insulation, string1, string2, string3, boost1, boost2, boost3;
-    int64_t ms, ticks, passes, missed, cycles, budget, cla_runs, cla_steps;
+    int64_t ms, ticks, passes, missed, cycles, cla_runs, cla_steps;
     int32_t tick, power, sending, wait, have, byte, tx_irq, rx_irq;
     int32_t rx_first, rx_n, tx_n;
     int32_t peer;                                       /* the other CPU on SCI-C, which measures for itself: ms between its frames, 0 = not there */
@@ -197,16 +197,6 @@ static void on_write(dsp_t *s, uint32_t a, int size, uint32_t v)
     }
 }
 
-/* Counts words, not instructions: Unicorn's own count makes every instruction call back. */
-static void on_block(uc_engine *uc, uint64_t addr, uint32_t size, void *ud)
-{
-    dsp_t *s = ud;
-
-    if ((s->budget -= size / 2) < 0) {
-        uc_emu_stop(uc);
-    }
-}
-
 static uint64_t io_read(uc_engine *uc, uint64_t offset, unsigned size, void *page)
 {
     uint32_t a = (uintptr_t)page + offset / 2;
@@ -226,8 +216,7 @@ static void io_write(uc_engine *uc, uint64_t offset, unsigned size, uint64_t v, 
 
 int dsp_attach(uc_engine *uc, dsp_t *s)
 {
-    uc_hook h;
-    uc_err e = uc_hook_add(uc, &h, UC_HOOK_BLOCK, on_block, s, 1, 0);
+    uc_err e = UC_ERR_OK;
 
     for (int i = 0; !e && map[i].base < WORDS; i++) {
         uint64_t at = 2 * (uint64_t)map[i].base, size = 2 * (uint64_t)map[i + 1].base - at;
@@ -703,7 +692,7 @@ static uc_err go(uc_engine *uc, dsp_t *s, int n)
 {
     uc_err e;
 
-    s->budget = n;
+    wr(uc, UC_C28X_REG_BUDGET, n);                      /* words, not instructions: Unicorn's own count makes every instruction call back */
     s->cla_known = 0;
     while ((e = uc_emu_start(uc, 2 * (uint64_t)rd(uc, UC_C28X_REG_PC), 2 * NOWHERE, 0, 0)) == UC_ERR_INSN_INVALID) {
         uint32_t pc = rd(uc, UC_C28X_REG_PC);
