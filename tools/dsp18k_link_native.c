@@ -15,7 +15,8 @@ enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, SCIC =
        PWM1 = 0x4000, TBPRD = 0x63, AQCSFRC = 0x49, CMPA = 0x6B, CMPB = 0x6D, ETSEL = 0xA4, TZEINT = 0x8D, TZFLG = 0x93, TZCLR = 0x97, TZOSTCLR = 0x99, TZFRC = 0x9B, OST = 4,
        GPIO = 0x7F00, GPIO_END = 0x7F30, ADC_RESULTS = 0xB00, IACK = 0x763F, MVECT = 0x1400, MIER = 0x1425,
        TIM1 = 0xC08, PLL = 0x5D216, PLLMULT = 0x5D214, SYSCLKDIV = 0x5D222, MSGRAM_INIT = 0x5F474, CAN = 0x4A000, ECAP1 = 0x5000, ECAP3 = 0x5040,
-       PERIOD = 6000,                                                                   /* cycles per PWM period: 50 us */
+       HALF = 3000,                                                                     /* cycles in half a PWM period, 25 us: TBPRD 1500, and the PWMs' clock is half the CPU's (PERCLKDIVSEL) */
+       ADC_TIME = 74,                                                                   /* from the top or bottom until the CLA starts: six conversions of about 44 cycles, begun 190 before */
 #ifdef XR60
        BYTE = 5,                                                                        /* passes per serial byte: 38400 baud */
 #else
@@ -23,6 +24,7 @@ enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, SCIC =
 #endif
        PEER_BYTE = 21,                                                                  /* 9600 baud */
        PEER_FRAME = 30 };
+enum { CMPC_DOWN = 5, CMPD_UP = 6 };                    /* ETSEL's SOCASEL, with SOCASELCMP */
 enum { A = 0, B = 8, C = 16, D = 24 };                  /* ADC converters */
 #define CLOCK 120e6
 #ifdef XR60                                              /* V per ADC count, from FCAA-xx09's 0x82b77 and 0x9514c */
@@ -64,7 +66,7 @@ typedef struct { int64_t at; uint32_t id; int32_t len; uint8_t data[8]; } frame_
 /* Mirrored field for field by _State in dsp18k_link.py. */
 typedef struct {
     double grid, lean, hz, battery, bus, bus2, pv1, pv2, pv3, load, temp1, temp2, temp3, temp4, angle, out1, out2, amps1, amps2, watts, own1, own2, sensed, coil, stage, sun1, sun2, sun3, insulation, string1, string2, string3, boost1, boost2, boost3;
-    int64_t ms, ticks, passes, missed, cycles, cla_runs, cla_steps;
+    int64_t ms, ticks, passes, missed, cycles, cla_runs, cla_steps, cla_cycles, cla_late, cla_time[2];     /* cla_cycles: of its last task; cla_time: of the last in each half period; cla_late: how often not done within a half period */
     int32_t tick, power, sending, wait, have, byte, tx_irq, rx_irq;
     int32_t rx_first, rx_n, tx_n;
     int32_t peer;                                       /* the other CPU on SCI-C, which measures for itself: ms between its frames, 0 = not there */
@@ -539,7 +541,7 @@ static double lower_bus(dsp_t *s) { return s->bus2 ? s->bus2 : RATIO * s->batter
  * bus, averaged over a period. With little current it comes in pulses, one per period: `least` is their average. */
 static double boost(double *amps, double low, double duty, double bus, double henry, double ohm, double dt)
 {
-    double least = bus > low + 1 ? duty * duty * PERIOD / CLOCK / 2 / henry * low * bus / (bus - low) : 0;
+    double least = bus > low + 1 ? duty * duty * HALF / CLOCK / henry * low * bus / (bus - low) : 0;
 
     *amps += (low - (1 - duty) * bus - ohm * *amps) / henry * dt;
     if (*amps > least) return *amps * (1 - duty);
@@ -573,7 +575,7 @@ static double panels(dsp_t *s, double dt)
  * charge. `stage` is the inductor's current, positive out of the battery. Averages over a period. Returns the current into the bus. */
 static double stage(dsp_t *s, double dt)
 {
-    static const double HENRY = 1e-3, OHM = SAG, PULSE = PERIOD / CLOCK / 2e-3;      /* guesses */
+    static const double HENRY = 1e-3, OHM = SAG, PULSE = 2 * HALF / CLOCK / 2e-3;      /* guesses */
     uint16_t *p = s->mem + 0x4500;
     double low = RATIO * s->battery, up, down, least;
 
@@ -599,7 +601,7 @@ static void output(dsp_t *s)
 {
     enum { STEPS = 5 };
     static const double HENRY = 0.5e-3, FARAD = 20e-6, OHM = 0.05, BUS = 3e-3, FADE = 1e-3;
-    double dt = (double)PERIOD / 2 / CLOCK / STEPS, wave = sqrt(2) * sin(2 * M_PI * s->angle);
+    double dt = (double)HALF / CLOCK / STEPS, wave = sqrt(2) * sin(2 * M_PI * s->angle);
     double *v[2] = {&s->out1, &s->out2}, *own[2] = {&s->own1, &s->own2}, *a[2] = {&s->amps1, &s->amps2}, siemens = leg_load(s), power = 0, *term[2] = {&s->term1, &s->term2};
 
     for (int i = 0; i < 2; i++) {
@@ -629,7 +631,7 @@ static void output(dsp_t *s)
     if (s->bus < lower_bus(s) - 2) s->bus = lower_bus(s) - 2;                           /* the diode between them. Without it a unit that waits long drains its bus: E026 */
 #endif
     power = RATIO * s->battery * s->stage * (s->stage > 0 ? 1 / LOSS : LOSS);
-    s->watts += (power - s->watts) * PERIOD / 2 / CLOCK / 0.05;
+    s->watts += (power - s->watts) * HALF / CLOCK / 0.05;
 }
 
 static void adc(dsp_t *s)
@@ -641,11 +643,11 @@ static void adc(dsp_t *s)
     in[B + 3] = PV_AMP * s->boost1;                                                     /* DSP 2B insists on 0 at its start */
     in[D + 3] = PV_AMP * s->boost2;
     in[A + 5] = PV_AMP * s->boost3;
-    s->sensed += (grid - s->sensed) * PERIOD / 2 / CLOCK / SENSE;
+    s->sensed += (grid - s->sensed) * HALF / CLOCK / SENSE;
     in[A + 3] += 4.545 * hypot(1, 2 * M_PI * s->hz * SENSE) * s->sensed;                 /* the scale includes what the filter takes */
     in[A] += BATTERY_AMP * RATIO * s->stage * (s->stage > 0 ? 1 / LOSS : LOSS);
     in[D + 4] += 4.555 * (s->out1 - s->out2);
-    noise = s->cycles / PERIOD / 8 & 1 ? 1 : -1;                                        /* the CLA's gain of a leg stays 0 until its current isn't (0x82a4) */
+    noise = s->cycles / HALF / 16 & 1 ? 1 : -1;                                        /* the CLA's gain of a leg stays 0 until its current isn't (0x82a4) */
     in[A + 4] += AMP * s->amps1 + noise;
     in[B + 4] -= AMP * s->amps2 + noise;
     if (way == 0) {
@@ -789,65 +791,11 @@ static void cable(dsp_t *s)
     s->trace_n++;
 }
 
-/* One PWM period: two rounds of ADC and CLA, the fast loop's interrupt at the counter's zero, then whichever other interrupt is due. PIE takes one
- * at a time. */
-static uc_err pass(uc_engine *uc, dsp_t *s)
+/* The interrupts besides the PWM's */
+static void others(dsp_t *s)
 {
     uint16_t *m = s->mem;
-    double before = s->term1 - s->term2, now;
-    int n = (int)(s->tick * (double)PERIOD * 1000 / CLOCK);
-    double old = s->angle;
-    uc_err e;
 
-    s->cycles += PERIOD;
-    if ((int64_t)(s->cycles / CLOCK * 1000) != s->ms) {
-        s->ms++;
-        if (m[TCR2] & 0x4000) {                                                         /* timer 2's interrupt is on */
-            timer_irq(uc, s);
-        }
-    }
-    if (s->sending && !--s->sending) s->tx_irq = 1;
-    if (s->wait) s->wait--;
-    if (s->rx_n && !s->have && !s->wait) {
-        s->byte = s->rx[s->rx_first];
-        s->rx_first = (s->rx_first + 1) % QUEUE;
-        s->rx_n--;
-        s->have = s->rx_irq = 1;
-        s->wait = BYTE;
-    }
-    if (s->peer_sending && !--s->peer_sending) s->peer_tx_irq = 1;
-    if (s->peer_wait) s->peer_wait--;
-    if (s->peer && !s->peer_wait && !s->peer_have) {
-        if (s->peer_sent == PEER_FRAME) s->peer_sent = 0;
-        if (!s->peer_sent) peer_frame(s);
-        s->peer_sent++;
-        s->peer_have = s->peer_rx_irq = 1;
-        s->peer_wait = s->peer_sent < PEER_FRAME ? PEER_BYTE : s->peer * 20 - PEER_FRAME * PEER_BYTE;
-        if (s->peer_wait < PEER_BYTE) s->peer_wait = PEER_BYTE;
-    }
-    for (int half = 0; half < 2; half++) {
-        s->angle += s->hz * PERIOD / 2 / CLOCK;
-        if (s->power && m[PWM1 + ETSEL] & 0x800 && m[MIER] & 1) {
-            output(s);
-            adc(s);
-            cla_run(s, 0);
-        }
-    }
-    if (s->cla_bad) return UC_ERR_INSN_INVALID;
-    if (s->cable) cable(s);
-    now = s->term1 - s->term2;
-    s->crest = fabs(now) > s->crest ? fabs(now) : s->crest * (1 - PERIOD / CLOCK / 0.05);
-    if (s->island && s->power && before < 0 && now >= 0 && s->crest > 56) {
-        put32(s, ECAP1 + 4, s->cycles - (int64_t)(PERIOD * now / (now - before)));
-        m[ECAP1 + 0x17] |= 3;
-    }
-    if (!s->island && old < 1 && s->angle >= 1 && s->power && s->grid > 40) {
-        put32(s, ECAP1 + 4, s->cycles - (int64_t)((s->angle - 1) / s->hz * CLOCK));
-        m[ECAP1 + 0x17] |= 3;                                                           /* the fast loop polls it. eCAP2: the generator; eCAP3: another unit */
-    }
-    s->angle -= floor(s->angle);
-    if (s->power && m[PWM1 + ETSEL] & 8) loop_irq(s, 3, 1);
-    if ((e = go(uc, s, n / 2))) return e;
     if (m[PWM1 + TZEINT] & OST && (m[PWM1 + TZFLG] & (OST | 1)) == OST && enabled(s, 2, 1)) {
         m[PWM1 + TZFLG] |= 1;                                                           /* no more until the App clears it */
         irq(s, 2, 1);
@@ -876,7 +824,81 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
         irq(s, 8, 6);
         s->peer_tx_irq = 0;
     }
-    return go(uc, s, n - n / 2);
+}
+
+/* One PWM period, in two halves. PWM 1 starts the ADC shortly before the bottom and the top of its count (CMPC and CMPD, 95 steps before; the CLA's
+ * program switches between the two), and the last conversion starts the CLA's task 1. At the bottom the C28x has its main interrupt. The
+ * CLA runs beside the C28x, so what it writes is there only after the time that it takes, and the C28x runs that far with the old values. We run the task as a
+ * whole at its end, so it sees what the C28x wrote meanwhile; on the chip only what was written before it read. */
+static uc_err pass(uc_engine *uc, dsp_t *s)
+{
+    uint16_t *m = s->mem;
+    int n = (int)(s->tick * (double)HALF * 1000 / CLOCK);
+    uc_err e;
+
+    if (s->sending && !--s->sending) s->tx_irq = 1;
+    if (s->wait) s->wait--;
+    if (s->rx_n && !s->have && !s->wait) {
+        s->byte = s->rx[s->rx_first];
+        s->rx_first = (s->rx_first + 1) % QUEUE;
+        s->rx_n--;
+        s->have = s->rx_irq = 1;
+        s->wait = BYTE;
+    }
+    if (s->peer_sending && !--s->peer_sending) s->peer_tx_irq = 1;
+    if (s->peer_wait) s->peer_wait--;
+    if (s->peer && !s->peer_wait && !s->peer_have) {
+        if (s->peer_sent == PEER_FRAME) s->peer_sent = 0;
+        if (!s->peer_sent) peer_frame(s);
+        s->peer_sent++;
+        s->peer_have = s->peer_rx_irq = 1;
+        s->peer_wait = s->peer_sent < PEER_FRAME ? PEER_BYTE : s->peer * 20 - PEER_FRAME * PEER_BYTE;
+        if (s->peer_wait < PEER_BYTE) s->peer_wait = PEER_BYTE;
+    }
+    for (int half = 0; half < 2; half++) {
+        double before = s->term1 - s->term2, old = s->angle, now;
+        int at = m[PWM1 + ETSEL] >> 8 & 7, sampling = s->power && m[PWM1 + ETSEL] & 0x800 && at == (half ? CMPD_UP : CMPC_DOWN), late = ADC_TIME + (int)s->cla_time[half], first;
+
+        s->cycles += HALF;
+        if ((int64_t)(s->cycles / CLOCK * 1000) != s->ms) {
+            s->ms++;
+            if (m[TCR2] & 0x4000) timer_irq(uc, s);                                     /* timer 2's interrupt is on */
+        }
+        s->angle += s->hz * HALF / CLOCK;
+        if (sampling && m[MIER] & 1) {
+            output(s);
+            adc(s);
+        }
+        if (s->cable && half) cable(s);
+        now = s->term1 - s->term2;
+        s->crest = fabs(now) > s->crest ? fabs(now) : s->crest * (1 - HALF / CLOCK / 0.05);
+        if (s->island && s->power && before < 0 && now >= 0 && s->crest > 56) {
+            put32(s, ECAP1 + 4, s->cycles - (int64_t)(HALF * now / (now - before)));
+            m[ECAP1 + 0x17] |= 3;
+        }
+        if (!s->island && old < 1 && s->angle >= 1 && s->power && s->grid > 40) {
+            put32(s, ECAP1 + 4, s->cycles - (int64_t)((s->angle - 1) / s->hz * CLOCK));
+            m[ECAP1 + 0x17] |= 3;                                                       /* the fast loop polls it. eCAP2: the generator; eCAP3: another unit */
+        }
+        s->angle -= floor(s->angle);
+        if (half) others(s);
+        else if (s->power && m[PWM1 + ETSEL] & 8) loop_irq(s, 3, 1);
+        if (!sampling || !(m[MIER] & 1)) {
+            if ((e = go(uc, s, n))) return e;
+            continue;
+        }
+        if (late > HALF) {
+            late = HALF;
+            s->cla_late++;
+        }
+        first = (int)((double)n * late / HALF);                                         /* the same but for another `tick` */
+        if ((e = go(uc, s, first))) return e;
+        cla_run(s, 0);
+        s->cla_time[half] = s->cla_cycles;
+        if (s->cla_bad) return UC_ERR_INSN_INVALID;
+        if ((e = go(uc, s, n - first))) return e;
+    }
+    return UC_ERR_OK;
 }
 
 int dsp_run(uc_engine *uc, dsp_t *s, int ms)

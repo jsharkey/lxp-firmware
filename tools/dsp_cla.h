@@ -1,7 +1,7 @@
 /* The CLA, the DSP's second core, on a Unicorn engine of its own. For dsp18k_link_native.c, whose interpreter (cla_interpret) stays as the reference.
  *
- * The chip's two cores share memory, and so do the two engines: both are mapped onto `mem`. A task runs to its MSTOP in no time, as with the
- * interpreter. What differs from the C28x's engine is only that GPIO registers alone have side effects here (cla_load, cla_store).
+ * The chip's two cores share memory, and so do the two engines: both are mapped onto `mem`. A task runs to its MSTOP at once, and then
+ * cla_cycles says how long it takes; pass() runs it that much later. What differs from the C28x's engine is only that GPIO registers alone have side effects here (cla_load, cla_store).
  *
  * For looking into a surprising result, and never on by itself, LXP_CLA when the DSP is made:
  *   check       Unicorn and the interpreter, for every task: registers and the 64K words that the CLA can reach must be the same, or the DSP stops
@@ -86,7 +86,9 @@ int64_t cla_checked(const dsp_t *s) { return s->cla ? ((cla_engine_t *)s->cla)->
 
 static void cla_unicorn(dsp_t *s, int task)
 {
+    enum { LIMIT = 1000000 };
     cla_engine_t *c = s->cla;
+    int words;
     uc_err e;
 
     if (!s->cla_known) {                                /* the C28x ran since, and may have loaded another program */
@@ -97,35 +99,49 @@ static void cla_unicorn(dsp_t *s, int task)
         s->cla_known = 1;
     }
     uc_reg_write(c->uc, UC_C28X_REG_CLA_STATE, registers(s));
+    wr(c->uc, UC_C28X_REG_BUDGET, LIMIT);
     e = uc_emu_start(c->uc, 2 * (uint64_t)s->mem[MVECT + task], 2 * (uint64_t)NOWHERE, 0, 0);
     uc_reg_read(c->uc, UC_C28X_REG_CLA_STATE, registers(s));
-    if (e) {
+    words = LIMIT - (int32_t)rd(c->uc, UC_C28X_REG_BUDGET);
+    s->cla_cycles = words / 2;                           /* each instruction has two words and takes a cycle */
+    if (e || words >= LIMIT) {
         s->cla_bad = 1u << 16 | (rd(c->uc, UC_C28X_REG_PC) & 0xFFFF);
         fprintf(stderr, "CLA task %d stopped at %#x: %s\n", task + 1, s->cla_bad & 0xFFFF, uc_strerror(e));
     }
+}
+
+static void cla_interpreted(dsp_t *s, int task)
+{
+    int64_t before = s->cla_steps;
+
+    cla_interpret(s, task);
+    s->cla_cycles = s->cla_steps - before;
 }
 
 static void cla_task(dsp_t *s, int task)
 {
     cla_engine_t *c = s->cla;
     uint32_t first[REGS / 4], got[REGS / 4], want[REGS / 4];
+    int64_t cycles;
 
     if (!c || !c->check) {
-        if (c) cla_unicorn(s, task); else cla_interpret(s, task);
+        if (c) cla_unicorn(s, task); else cla_interpreted(s, task);
         return;
     }
     memcpy(first, registers(s), REGS);
     memcpy(c->before, s->mem, sizeof c->before);
     cla_unicorn(s, task);
+    cycles = s->cla_cycles;
     memcpy(got, registers(s), REGS);
     memcpy(c->after, s->mem, sizeof c->after);
     memcpy(registers(s), first, REGS);
     memcpy(s->mem, c->before, sizeof c->before);
-    cla_interpret(s, task);
+    cla_interpreted(s, task);
     memcpy(want, registers(s), REGS);
     c->checked++;
-    if (!memcmp(got, want, REGS) && !memcmp(c->after, s->mem, sizeof c->after)) return;
+    if (!memcmp(got, want, REGS) && !memcmp(c->after, s->mem, sizeof c->after) && cycles == s->cla_cycles) return;
     fprintf(stderr, "CLA task %d, run %lld: Unicorn and the interpreter differ\n", task + 1, (long long)s->cla_runs);
+    if (cycles != s->cla_cycles) fprintf(stderr, "  cycles: %lld and %lld\n", (long long)cycles, (long long)s->cla_cycles);
     for (int i = 0; i < REGS / 4; i++) {
         if (got[i] != want[i]) fprintf(stderr, "  %s: %#x and %#x\n", ((const char *[]){"MR0", "MR1", "MR2", "MR3", "MSTF", "MAR1:MAR0"})[i], got[i], want[i]);
     }
