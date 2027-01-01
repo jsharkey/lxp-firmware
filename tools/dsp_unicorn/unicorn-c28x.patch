@@ -1,5 +1,5 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 033db096..241f8b8a 100644
+index 033db09..241f8b8 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
 @@ -86,7 +86,7 @@ option(UNICORN_FUZZ "Enable fuzzing" OFF)
@@ -92,7 +92,7 @@ index 033db096..241f8b8a 100644
  # Extra tests
  set(UNICORN_TEST_FILE ${UNICORN_TEST_FILE} test_mem)
 diff --git a/bindings/const_generator.py b/bindings/const_generator.py
-index 982b48f4..e52b6ceb 100644
+index 982b48f..e52b6ce 100644
 --- a/bindings/const_generator.py
 +++ b/bindings/const_generator.py
 @@ -6,7 +6,7 @@ import sys, re, os
@@ -161,7 +161,7 @@ index 982b48f4..e52b6ceb 100644
              'comment_open': '//',
              'comment_close': '',
 diff --git a/bindings/python/unicorn/__init__.py b/bindings/python/unicorn/__init__.py
-index a93e12a0..f69d68ad 100644
+index a93e12a..f69d68a 100644
 --- a/bindings/python/unicorn/__init__.py
 +++ b/bindings/python/unicorn/__init__.py
 @@ -1,4 +1,4 @@
@@ -172,11 +172,12 @@ index a93e12a0..f69d68ad 100644
  from .unicorn import Uc, ucsubclass, uc_version, uc_arch_supported, version_bind, debug, UcError, __version__
 diff --git a/bindings/python/unicorn/c28x_const.py b/bindings/python/unicorn/c28x_const.py
 new file mode 100644
-index 00000000..01ff2107
+index 0000000..6c1d501
 --- /dev/null
 +++ b/bindings/python/unicorn/c28x_const.py
-@@ -0,0 +1,37 @@
+@@ -0,0 +1,40 @@
 +# For Unicorn Engine. AUTO-GENERATED FILE, DO NOT EDIT [c28x_const.py]
++UC_C28X_HAS_CLA = 1
 +
 +# C28X registers
 +
@@ -212,9 +213,11 @@ index 00000000..01ff2107
 +UC_C28X_REG_R7H = 29
 +UC_C28X_REG_VECBASE = 30
 +UC_C28X_REG_PIEVECT = 31
-+UC_C28X_REG_ENDING = 32
++UC_C28X_REG_CLA = 32
++UC_C28X_REG_CLA_STATE = 33
++UC_C28X_REG_ENDING = 34
 diff --git a/bindings/python/unicorn/unicorn_const.py b/bindings/python/unicorn/unicorn_const.py
-index 82476d20..8b003b02 100644
+index 82476d2..8b003b0 100644
 --- a/bindings/python/unicorn/unicorn_const.py
 +++ b/bindings/python/unicorn/unicorn_const.py
 @@ -19,7 +19,8 @@ UC_ARCH_M68K = 7
@@ -228,7 +231,7 @@ index 82476d20..8b003b02 100644
  UC_MODE_LITTLE_ENDIAN = 0
  UC_MODE_BIG_ENDIAN = 1073741824
 diff --git a/bindings/python/unicorn/unicorn_py3/unicorn.py b/bindings/python/unicorn/unicorn_py3/unicorn.py
-index 6f50eab8..efe0a97e 100644
+index 6f50eab..efe0a97 100644
 --- a/bindings/python/unicorn/unicorn_py3/unicorn.py
 +++ b/bindings/python/unicorn/unicorn_py3/unicorn.py
 @@ -329,7 +329,8 @@ def debug() -> str:
@@ -252,7 +255,7 @@ index 6f50eab8..efe0a97e 100644
  
          subclass = wrapped()
 diff --git a/include/uc_priv.h b/include/uc_priv.h
-index c3132dcc..6bbc4a3d 100644
+index c3132dc..6bbc4a3 100644
 --- a/include/uc_priv.h
 +++ b/include/uc_priv.h
 @@ -35,6 +35,7 @@
@@ -273,10 +276,10 @@ index c3132dcc..6bbc4a3d 100644
      uc_hook count_hook;
 diff --git a/include/unicorn/c28x.h b/include/unicorn/c28x.h
 new file mode 100644
-index 00000000..da9ddd2d
+index 0000000..7fe6ffd
 --- /dev/null
 +++ b/include/unicorn/c28x.h
-@@ -0,0 +1,60 @@
+@@ -0,0 +1,67 @@
 +/* This file is released under LGPL2.
 +   See COPYING.LGPL2 in root directory for more details
 +*/
@@ -293,6 +296,11 @@ index 00000000..da9ddd2d
 +//
 +// To raise a maskable interrupt, set its bit in IFR.  It is taken at the start
 +// of the next block of code once IER has the bit and ST1.INTM is 0.
++
++// The CLA is the chip's second core.  It runs on an engine of its own, with
++// the same memory mapped into both: uc_emu_start() at the task's address, and
++// it returns at MSTOP.
++#define UC_C28X_HAS_CLA 1
 +
 +//> C28X registers
 +typedef enum uc_c28x_reg {
@@ -329,6 +337,8 @@ index 00000000..da9ddd2d
 +    UC_C28X_REG_VECBASE, // word address of the interrupt vector table
 +    UC_C28X_REG_PIEVECT, // word address of the vector for the next INT1-INT12
 +                         // only, as a PIE would supply it; 0: use VECBASE
++    UC_C28X_REG_CLA,       // 1: this engine is the chip's CLA and runs its code. Set it before the first start
++    UC_C28X_REG_CLA_STATE, // uint32_t[6]: MR0-3, MSTF, MAR0 | MAR1 << 16
 +    UC_C28X_REG_ENDING, // <-- mark the end of the list of registers
 +} uc_c28x_reg;
 +
@@ -338,7 +348,7 @@ index 00000000..da9ddd2d
 +
 +#endif
 diff --git a/include/unicorn/unicorn.h b/include/unicorn/unicorn.h
-index b4ffc6bc..2690eca4 100644
+index b4ffc6b..2690eca 100644
 --- a/include/unicorn/unicorn.h
 +++ b/include/unicorn/unicorn.h
 @@ -36,6 +36,7 @@ typedef size_t uc_hook;
@@ -358,7 +368,7 @@ index b4ffc6bc..2690eca4 100644
  } uc_arch;
  
 diff --git a/qemu/accel/tcg/cputlb.c b/qemu/accel/tcg/cputlb.c
-index 3d0bebd3..026d24b2 100644
+index 3d0bebd..026d24b 100644
 --- a/qemu/accel/tcg/cputlb.c
 +++ b/qemu/accel/tcg/cputlb.c
 @@ -1081,6 +1081,41 @@ static void io_writex(CPUArchState *env, CPUIOTLBEntry *iotlbentry,
@@ -443,7 +453,7 @@ index 3d0bebd3..026d24b2 100644
          if (!victim_tlb_hit(env, mmu_idx, index, tlb_off,
 diff --git a/qemu/c28x.h b/qemu/c28x.h
 new file mode 100644
-index 00000000..29586ae0
+index 0000000..29586ae
 --- /dev/null
 +++ b/qemu/c28x.h
 @@ -0,0 +1,1299 @@
@@ -1747,7 +1757,7 @@ index 00000000..29586ae0
 +#define restore_state_to_opc restore_state_to_opc_c28x
 +#endif
 diff --git a/qemu/configure b/qemu/configure
-index cfd344f7..97d38f2a 100755
+index cfd344f..97d38f2 100755
 --- a/qemu/configure
 +++ b/qemu/configure
 @@ -871,7 +871,7 @@ default_target_list="aarch64-softmmu \
@@ -1771,7 +1781,7 @@ index cfd344f7..97d38f2a 100755
    ;;
    xtensa|xtensaeb)
 diff --git a/qemu/include/exec/gen-icount.h b/qemu/include/exec/gen-icount.h
-index 8b484cbc..1d1acb67 100644
+index 8b484cb..1d1acb6 100644
 --- a/qemu/include/exec/gen-icount.h
 +++ b/qemu/include/exec/gen-icount.h
 @@ -32,6 +32,10 @@ static inline void gen_io_end(TCGContext *tcg_ctx)
@@ -1786,7 +1796,7 @@ index 8b484cbc..1d1acb67 100644
      TCGv_i32 tmp = tcg_const_i32(tcg_ctx, 0);
      // Unicorn:
 diff --git a/qemu/include/exec/poison.h b/qemu/include/exec/poison.h
-index 7b9ac361..3ce6e3a1 100644
+index 7b9ac36..3ce6e3a 100644
 --- a/qemu/include/exec/poison.h
 +++ b/qemu/include/exec/poison.h
 @@ -33,6 +33,7 @@
@@ -1798,7 +1808,7 @@ index 7b9ac361..3ce6e3a1 100644
  #pragma GCC poison TARGET_XTENSA
  
 diff --git a/qemu/include/tcg/tcg-op.h b/qemu/include/tcg/tcg-op.h
-index 93026d1d..405dd954 100644
+index 93026d1..405dd95 100644
 --- a/qemu/include/tcg/tcg-op.h
 +++ b/qemu/include/tcg/tcg-op.h
 @@ -29,6 +29,26 @@
@@ -1849,10 +1859,10 @@ index 93026d1d..405dd954 100644
                  args[3] = tcgv_ptr_temp(tcg_ctx, tdata);
                  puc->add_inline_hook(uc, hk, (void**)args, 4);
 diff --git a/qemu/include/tcg/tcg-opc.h b/qemu/include/tcg/tcg-opc.h
-index 22033870..5e978185 100644
+index 2203387..95ed50c 100644
 --- a/qemu/include/tcg/tcg-opc.h
 +++ b/qemu/include/tcg/tcg-opc.h
-@@ -220,6 +220,11 @@ DEF(insn_start, 0, 0, TLADDR_ARGS * TARGET_INSN_START_WORDS,
+@@ -220,6 +220,15 @@ DEF(insn_start, 0, 0, TLADDR_ARGS * TARGET_INSN_START_WORDS,
      TCG_OPF_NOT_PRESENT)
  DEF(exit_tb, 0, 0, 1, TCG_OPF_BB_EXIT | TCG_OPF_BB_END)
  DEF(goto_tb, 0, 0, 1, TCG_OPF_BB_EXIT | TCG_OPF_BB_END)
@@ -1860,12 +1870,16 @@ index 22033870..5e978185 100644
 +#ifdef TCG_TARGET_HAS_uc_check_exit
 +DEF(uc_check_exit, 0, 0, 3, TCG_OPF_SIDE_EFFECTS)
 +#endif
++/* Unicorn: float32 multiply, add, subtract as the host does it, by the constant */
++#ifdef TCG_TARGET_HAS_uc_fop32
++DEF(uc_fop32, 1, 2, 1, 0)
++#endif
 +
  DEF(goto_ptr, 0, 1, 0,
      TCG_OPF_BB_EXIT | TCG_OPF_BB_END | IMPL(TCG_TARGET_HAS_goto_ptr))
  
 diff --git a/qemu/include/tcg/tcg.h b/qemu/include/tcg/tcg.h
-index bbeb4b9a..ff8dd278 100644
+index bbeb4b9..ff8dd27 100644
 --- a/qemu/include/tcg/tcg.h
 +++ b/qemu/include/tcg/tcg.h
 @@ -794,6 +794,9 @@ struct TCGContext {
@@ -1879,7 +1893,7 @@ index bbeb4b9a..ff8dd278 100644
      TCGv_i32 cpu_gpr_a[16];
      TCGv_i32 cpu_gpr_d[16];
 diff --git a/qemu/target/arm/tlb_helper.c b/qemu/target/arm/tlb_helper.c
-index e19d6c17..59b5b8e8 100644
+index e19d6c1..59b5b8e 100644
 --- a/qemu/target/arm/tlb_helper.c
 +++ b/qemu/target/arm/tlb_helper.c
 @@ -174,6 +174,14 @@ bool arm_cpu_tlb_fill(CPUState *cs, vaddr address, int size,
@@ -1897,9 +1911,437 @@ index e19d6c17..59b5b8e8 100644
          tlb_set_page_with_attrs(cs, address, phys_addr, attrs,
                                  prot, mmu_idx, page_size);
          return true;
+diff --git a/qemu/target/c28x/cla.inc.c b/qemu/target/c28x/cla.inc.c
+new file mode 100644
+index 0000000..de5095d
+--- /dev/null
++++ b/qemu/target/c28x/cla.inc.c
+@@ -0,0 +1,422 @@
++/*
++ * The Control Law Accelerator, as a mode of the C28x target: an engine whose UC_C28X_REG_CLA is 1 runs nothing else.
++ * From TI SPRUHM8 chapter 6.  Included by translate.c.  The pipeline is only modelled as the three delay slots of a branch.
++ *
++ * ZF is cc_z == 0 and NF is bit 31 of cc_n, as in ST0; the rest of MSTF is in `mstf`.
++ * SPDX-License-Identifier: LGPL-2.1-or-later
++ */
++#define MR(n)   REG(R_MR0 + ((n) & 3))
++#define MAR(n)  REG(R_MAR0 + (n))
++#define MSTF    REG(R_MSTF)
++
++static void cla_flags_i(DisasContext *ctx, TCGv_i32 v)
++{
++    G(mov_i32, FN, v);
++    G(mov_i32, FZ, v);
++}
++
++/* -0 is zero; a NaN is neither zero nor negative */
++static void cla_flags_f(DisasContext *ctx, TCGv_i32 v)
++{
++    TCGv_i32 a = T(ctx);
++
++    G(add_i32, FZ, v, v);
++    G(subi_i32, a, FZ, 1);
++    G(setcondi_i32, TCG_COND_LTU, a, a, 0xff000000);
++    G(neg_i32, a, a);
++    G(and_i32, FN, v, a);
++}
++
++/* bit 0 of the result is the condition */
++static TCGv_i32 cla_cond(DisasContext *ctx, int code)
++{
++    TCGv_i32 r = T(ctx), q = T(ctx);
++
++    switch (code) {
++    case 0: G(setcondi_i32, TCG_COND_NE, r, FZ, 0); break;
++    case 1: G(setcondi_i32, TCG_COND_EQ, r, FZ, 0); break;
++    case 2:
++        G(setcondi_i32, TCG_COND_NE, r, FZ, 0);
++        G(setcondi_i32, TCG_COND_GE, q, FN, 0);
++        G(and_i32, r, r, q);
++        break;
++    case 3: G(setcondi_i32, TCG_COND_GE, r, FN, 0); break;
++    case 4: G(setcondi_i32, TCG_COND_LT, r, FN, 0); break;
++    case 5:
++        G(setcondi_i32, TCG_COND_EQ, r, FZ, 0);
++        G(setcondi_i32, TCG_COND_LT, q, FN, 0);
++        G(or_i32, r, r, q);
++        break;
++    case 10: G(extract_i32, r, MSTF, 6, 1); break;
++    case 11: G(extract_i32, r, MSTF, 6, 1); G(xori_i32, r, r, 1); break;
++    case 12: G(extract_i32, r, MSTF, 1, 1); break;
++    case 13: G(extract_i32, r, MSTF, 0, 1); break;
++    default: G(movi_i32, r, 1); break;
++    }
++    return r;
++}
++
++static bool cla_always(int code)
++{
++    return code > 13 || (code > 5 && code < 10);
++}
++
++/* dst = c ? a : dst */
++static void cla_if(DisasContext *ctx, TCGv_i32 dst, TCGv_i32 c, TCGv_i32 a)
++{
++    G(movcond_i32, TCG_COND_NE, dst, c, K(ctx, 0), a, dst);
++}
++
++static TCGv_i32 cla_mstf(DisasContext *ctx)
++{
++    TCGv_i32 r = T(ctx), q = T(ctx);
++
++    G(andi_i32, r, MSTF, ~12);
++    G(shri_i32, q, FN, 31);
++    G(deposit_i32, r, r, q, 2, 1);
++    G(setcondi_i32, TCG_COND_EQ, q, FZ, 0);
++    G(deposit_i32, r, r, q, 3, 1);
++    return r;
++}
++
++static void cla_set_mstf(DisasContext *ctx, TCGv_i32 v)
++{
++    G(mov_i32, MSTF, v);
++    G(shli_i32, FN, v, 29);
++    G(andi_i32, FZ, v, 8);
++    G(xori_i32, FZ, FZ, 8);
++}
++
++/* A byte address, after which the pointer has moved on.  NULL: no such mode. */
++static TCGv_i32 cla_addr(DisasContext *ctx, int mode, uint32_t imm)
++{
++    TCGv_i32 a = T(ctx), m = MAR((mode - 1) & 1);
++
++    switch (mode) {
++    case 0:
++        G(movi_i32, a, imm * 2);
++        return a;
++    case 1: case 2:
++        G(shli_i32, a, m, 1);
++        G(addi_i32, m, m, imm);
++        G(ext16u_i32, m, m);
++        return a;
++    case 5: case 6:
++        G(addi_i32, a, m, imm);
++        G(ext16u_i32, a, a);
++        G(shli_i32, a, a, 1);
++        return a;
++    }
++    return NULL;
++}
++
++static TCGv_i32 cla_ld(DisasContext *ctx, TCGv_i32 a)
++{
++    TCGv_i32 v = T(ctx);
++
++    G(qemu_ld_i32, v, a, 0, MO_LEUL);
++    return v;
++}
++
++static void cla_st(DisasContext *ctx, TCGv_i32 a, TCGv_i32 v)
++{
++    G(qemu_st_i32, v, a, 0, MO_LEUL);
++}
++
++/* Multiply, add, subtract: in the generated code where the backend can */
++static void cla_math(DisasContext *ctx, TCGv_i32 d, int what, TCGv_i32 a, TCGv_i32 b)
++{
++#ifdef TCG_TARGET_HAS_uc_fop32
++    tcg_gen_op4(ctx->t, INDEX_op_uc_fop32, tcgv_i32_arg(ctx->t, d),
++                tcgv_i32_arg(ctx->t, a), tcgv_i32_arg(ctx->t, b), what);
++#else
++    gen_helper_cla_math(ctx->t, d, a, b, K(ctx, what));
++#endif
++}
++
++static void cla_cmp(DisasContext *ctx, TCGv_i32 a, TCGv_i32 b)
++{
++    TCGv_i32 v = T(ctx);
++
++    cla_math(ctx, v, 2, a, b);
++    cla_flags_f(ctx, v);
++}
++
++static bool cla_minmax(DisasContext *ctx, TCGv_i32 a, TCGv_i32 b, bool max)
++{
++    TCGv_i32 w = T(ctx);
++
++    G(mov_i32, w, b);
++    cla_cmp(ctx, a, w);
++    cla_if(ctx, a, cla_cond(ctx, max ? 4 : 2), w);
++    return true;
++}
++
++static bool cla_insn(DisasContext *ctx, uint32_t lsw, uint32_t msw)
++{
++    int top = msw >> 12, op = msw >> 6;
++    TCGv_i32 a, v, w, c, x, y, z, t;
++
++    if (top < 7) {
++        TCGv_i32 f = MR(msw >> 10), e = MR(msw >> 8), d = MR(msw >> 6), m = MR(msw >> 4);
++
++        if (!(a = cla_addr(ctx, msw & 15, lsw))) return false;
++        if (top > 3) {
++            cla_st(ctx, a, m);
++            cla_math(ctx, d, top - 4, e, f);
++            return true;
++        }
++        v = cla_ld(ctx, a);
++        if (top == 3) {                         /* MMACF32 */
++            t = T(ctx);
++            cla_math(ctx, t, 1, MR(3), MR(2));
++            cla_math(ctx, d, 0, e, f);
++            G(mov_i32, MR(3), t);
++        } else {
++            cla_math(ctx, d, top, e, f);
++        }
++        G(mov_i32, m, v);
++        cla_flags_f(ctx, v);
++        return true;
++    }
++    if (top != 7) return false;
++    if (msw >> 10 == 0x1c) {                    /* MMOV32 MRa,mem32,CNDF */
++        int cndf = msw >> 6 & 15;
++
++        if (!(a = cla_addr(ctx, msw & 15, lsw))) return false;
++        if (!cla_always(cndf)) {                /* without the condition there is no read, which could have an effect */
++            TCGLabel *no = gen_new_label(ctx->t);
++            TCGv_i32 at = T_local(ctx);
++
++            G(mov_i32, at, a);
++            G(brcondi_i32, TCG_COND_EQ, cla_cond(ctx, cndf), 0, no);
++            G(mov_i32, MR(msw >> 4), cla_ld(ctx, at));
++            gen_set_label(ctx->t, no);
++            return true;
++        }
++        v = cla_ld(ctx, a);
++        G(mov_i32, MR(msw >> 4), v);
++        if (cndf == 15) cla_flags_f(ctx, v);
++        return true;
++    }
++    if (op >= 0x1d0 && op <= 0x1d7) {
++        TCGv_i32 r = MR(msw >> 4);
++
++        if (!(a = cla_addr(ctx, msw & 15, lsw))) return false;
++        switch (op) {
++        case 0x1d0:
++            G(mov_i32, r, cla_ld(ctx, a));
++            cla_flags_f(ctx, r);
++            G(addi_i32, a, a, 4);
++            G(andi_i32, a, a, 0x1ffff);
++            cla_st(ctx, a, r);
++            break;
++        case 0x1d1: gen_helper_cla_unary(ctx->t, r, cla_ld(ctx, a), K(ctx, 0x7d80)); break;
++        case 0x1d2: gen_helper_cla_unary(ctx->t, r, cla_ld(ctx, a), K(ctx, 0x7dc0)); break;
++        case 0x1d3: cla_st(ctx, a, r); break;
++        case 0x1d4: gen_helper_cla_unary(ctx->t, r, load16(ctx, a), K(ctx, 0x7e80)); break;
++        case 0x1d5: gen_helper_cla_unary(ctx->t, r, load16(ctx, a), K(ctx, 0x7ee0)); break;
++        case 0x1d6: G(mov_i32, r, load16(ctx, a)); cla_flags_i(ctx, r); break;
++        case 0x1d7: store16(ctx, a, r); break;
++        }
++        return true;
++    }
++    if (msw >> 8 == 0x76) {                     /* MMOV16 between MARx and memory */
++        TCGv_i32 m = MAR(msw >> 6 & 1);
++
++        if (msw & 0x30 || !(a = cla_addr(ctx, msw & 15, lsw))) return false;
++        if (msw & 0x80) {
++            store16(ctx, a, m);
++        } else {
++            G(mov_i32, m, load16(ctx, a));
++        }
++        return true;
++    }
++    if (msw >> 4 == 0x770 || msw >> 4 == 0x774) {
++        if (!(a = cla_addr(ctx, msw & 15, lsw))) return false;
++        if (msw >> 4 == 0x770) {
++            cla_set_mstf(ctx, cla_ld(ctx, a));
++        } else {
++            cla_st(ctx, a, cla_mstf(ctx));
++        }
++        return true;
++    }
++    if (msw >> 4 >= 0x778 && msw >> 4 <= 0x783) {
++        if (msw >> 4 & 3) return false;
++        cla_math(ctx, MR(msw), ((msw >> 4) - 0x778) / 4, K(ctx, lsw << 16), MR(msw >> 2));
++        return true;
++    }
++    x = MR(msw);
++    switch (msw >> 2) {
++    case 0x1e10: G(movi_i32, x, lsw << 16); return true;
++    case 0x1e20: G(deposit_i32, x, x, K(ctx, lsw), 0, 16); return true;
++    case 0x1e30: cla_cmp(ctx, x, K(ctx, lsw << 16)); return true;
++    case 0x1e40: return cla_minmax(ctx, x, K(ctx, lsw << 16), true);
++    case 0x1e50: return cla_minmax(ctx, x, K(ctx, lsw << 16), false);
++    }
++    if (msw >> 6 == 0x1ff) {
++        TCGv_i32 m = MAR(msw >> 5 & 1);
++
++        if (msw & 12) return false;
++        if (msw & 16) {
++            G(addi_i32, m, x, lsw);
++            G(ext16u_i32, m, m);
++        } else {
++            G(movi_i32, m, lsw);
++        }
++        return true;
++    }
++    if (msw == 0x79c0) {                        /* MSETFLG */
++        static const uint32_t bit[8] = { 1, 2, 4, 8, 0, 0, 0x40, 0x200 };
++        uint32_t clear = 0, set = 0;
++        int i;
++
++        for (i = 0; i < 8; i++) {
++            if (lsw >> (8 + i) & 1) {
++                clear |= bit[i];
++                set |= lsw >> i & 1 ? bit[i] : 0;
++            }
++        }
++        v = cla_mstf(ctx);
++        G(andi_i32, v, v, ~clear);
++        G(ori_i32, v, v, set);
++        cla_set_mstf(ctx, v);
++        return true;
++    }
++
++    x = MR(lsw); y = MR(lsw >> 2); z = MR(lsw >> 4);
++    {
++        int cndf = lsw >> 4 & 15, shift = (lsw >> 2 & 31) + 1;
++
++        switch (msw) {
++        case 0x7a00: case 0x7a40:
++            t = T(ctx);
++            cla_math(ctx, t, msw == 0x7a00 ? 1 : 2, MR(lsw >> 8), MR(lsw >> 10));
++            cla_math(ctx, x, 0, y, z);
++            G(mov_i32, MR(lsw >> 6), t);
++            return true;
++        case 0x7a80:
++            c = cla_cond(ctx, cndf);
++            G(shli_i32, c, c, 31);
++            G(xor_i32, x, y, c);
++            if (cndf == 15) cla_flags_f(ctx, x);
++            return true;
++        case 0x7ac0:
++            cla_if(ctx, x, cla_cond(ctx, cndf), y);
++            if (cndf == 15) cla_flags_f(ctx, x);
++            return true;
++        case 0x7b00:
++            c = cla_cond(ctx, cndf);
++            v = T(ctx); w = T(ctx);
++            G(mov_i32, v, x);
++            G(mov_i32, w, y);
++            cla_if(ctx, y, c, v);
++            cla_if(ctx, x, c, w);
++            return true;
++        case 0x7b40: G(sari_i32, x, x, shift == 32 ? 31 : shift); cla_flags_i(ctx, x); return true;
++        case 0x7b80: if (shift == 32) G(movi_i32, x, 0); else G(shri_i32, x, x, shift); cla_flags_i(ctx, x); return true;
++        case 0x7bc0: if (shift == 32) G(movi_i32, x, 0); else G(shli_i32, x, x, shift); cla_flags_i(ctx, x); return true;
++        case 0x7c00: cla_math(ctx, x, 0, y, z); return true;
++        case 0x7c20: cla_math(ctx, x, 1, y, z); return true;
++        case 0x7c40: cla_math(ctx, x, 2, y, z); return true;
++        case 0x7c60: G(and_i32, x, y, z); cla_flags_i(ctx, x); return true;
++        case 0x7c80: G(or_i32, x, y, z); cla_flags_i(ctx, x); return true;
++        case 0x7ca0: G(xor_i32, x, y, z); cla_flags_i(ctx, x); return true;
++        case 0x7cc0: G(add_i32, x, y, z); cla_flags_i(ctx, x); return true;
++        case 0x7ce0: G(sub_i32, x, y, z); cla_flags_i(ctx, x); return true;
++        case 0x7d00: cla_cmp(ctx, x, y); return true;
++        case 0x7d20: return cla_minmax(ctx, x, y, true);
++        case 0x7d40: return cla_minmax(ctx, x, y, false);
++        case 0x7e20:
++            G(andi_i32, x, y, 0x7fffffff);
++            cla_flags_f(ctx, x);
++            return true;
++        case 0x7d60: case 0x7d80: case 0x7da0: case 0x7dc0: case 0x7de0: case 0x7e00: case 0x7e40: case 0x7e60:
++        case 0x7e80: case 0x7ea0: case 0x7ec0: case 0x7ee0: case 0x7f00:
++            gen_helper_cla_unary(ctx->t, x, y, K(ctx, msw));
++            return true;
++        case 0x7f20:                            /* MCMP32: signed, without the overflow of a subtraction */
++            v = T(ctx);
++            G(setcond_i32, TCG_COND_LT, v, x, y);
++            G(xor_i32, FZ, x, y);
++            G(shli_i32, FN, v, 31);
++            return true;
++        case 0x7f40: G(deposit_i32, MSTF, MSTF, cla_cond(ctx, lsw & 15), 6, 1); return true;
++        case 0x7f60: case 0x7fa0: return true;
++        case 0x7f90: G(ori_i32, MSTF, MSTF, 0x800); return true;
++        case 0x7fb0: G(andi_i32, MSTF, MSTF, ~0x800); return true;
++        }
++    }
++    return false;
++}
++
++static void cla_translate_insn(DisasContextBase *db)
++{
++    DisasContext *ctx = container_of(db, DisasContext, base);
++    uint32_t pc, lsw, msw;
++    int kind, i;
++
++    if (uc_addr_is_exit(ctx->uc, db->pc_next)) {
++        db->is_jmp = DISAS_UC_EXIT;
++        return;
++    }
++    ctx->pc = pc = ctx->npc;
++    lsw = next_word(ctx);
++    msw = next_word(ctx);
++    kind = msw >> 4;
++    if (msw == 0x7f80) {                        /* MSTOP: PC stays on it */
++        save_pc(ctx, pc);
++        gen_helper_uc_c28x_exit(ctx->t, ctx->t->cpu_env);
++        db->is_jmp = DISAS_NORETURN;
++    } else if (kind >= 0x798 && kind <= 0x79a) {
++        /* A branch and its three delay slots are one unit. */
++        bool always = cla_always(msw & 15);
++        TCGv_i32 c = tcg_temp_local_new_i32(ctx->t), to = tcg_temp_local_new_i32(ctx->t);
++
++        G(mov_i32, c, cla_cond(ctx, msw & 15));
++        if (kind == 0x79a) G(shri_i32, to, MSTF, 12);
++        if (kind == 0x799) {
++            TCGv_i32 v = T(ctx);
++
++            G(andi_i32, v, MSTF, 0xfff);
++            G(ori_i32, v, v, ((pc + 8) & 0xffff) << 12);
++            G(movcond_i32, TCG_COND_NE, MSTF, c, K(ctx, 0), v, MSTF);
++        }
++        free_temps(ctx);
++        for (i = 0; i < 3; i++) {
++            uint32_t l = next_word(ctx), m = next_word(ctx);
++
++            if (!cla_insn(ctx, l, m)) {
++                raise_excp(ctx, EXCP_ILLEGAL);
++                free_temps(ctx);
++                break;
++            }
++            free_temps(ctx);
++        }
++        if (i == 3) {
++            TCGLabel *no = gen_new_label(ctx->t);
++
++            if (!always) G(brcondi_i32, TCG_COND_EQ, c, 0, no);
++            if (kind == 0x79a) {
++                G(andi_i32, REG(R_PC), to, 0xffff);
++                tcg_gen_lookup_and_goto_ptr(ctx->t);
++            } else {
++                goto_tb(ctx, 0, (pc + lsw) & 0xffff);
++            }
++            if (!always) {
++                gen_set_label(ctx->t, no);
++                goto_tb(ctx, 1, ctx->npc);
++            }
++            db->is_jmp = DISAS_NORETURN;
++        }
++        tcg_temp_free_i32(ctx->t, c);
++        tcg_temp_free_i32(ctx->t, to);
++    } else if (!cla_insn(ctx, lsw, msw)) {
++        raise_excp(ctx, EXCP_ILLEGAL);
++    }
++    free_temps(ctx);
++    db->pc_next = ctx->npc * 2;
++    if (db->is_jmp == DISAS_NEXT && db->pc_next - (db->pc_first & TARGET_PAGE_MASK) >= TARGET_PAGE_SIZE - 16) {
++        db->is_jmp = DISAS_TOO_MANY;            /* room for a branch and its slots */
++    }
++}
 diff --git a/qemu/target/c28x/cpu-param.h b/qemu/target/c28x/cpu-param.h
 new file mode 100644
-index 00000000..1b878fd4
+index 0000000..1b878fd
 --- /dev/null
 +++ b/qemu/target/c28x/cpu-param.h
 @@ -0,0 +1,11 @@
@@ -1916,7 +2358,7 @@ index 00000000..1b878fd4
 +#endif
 diff --git a/qemu/target/c28x/cpu-qom.h b/qemu/target/c28x/cpu-qom.h
 new file mode 100644
-index 00000000..1fc35557
+index 0000000..1fc3555
 --- /dev/null
 +++ b/qemu/target/c28x/cpu-qom.h
 @@ -0,0 +1,16 @@
@@ -1938,7 +2380,7 @@ index 00000000..1fc35557
 +#endif
 diff --git a/qemu/target/c28x/cpu.c b/qemu/target/c28x/cpu.c
 new file mode 100644
-index 00000000..05715804
+index 0000000..0571580
 --- /dev/null
 +++ b/qemu/target/c28x/cpu.c
 @@ -0,0 +1,133 @@
@@ -2077,10 +2519,10 @@ index 00000000..05715804
 +}
 diff --git a/qemu/target/c28x/cpu.h b/qemu/target/c28x/cpu.h
 new file mode 100644
-index 00000000..7cf98fc7
+index 0000000..fae8c34
 --- /dev/null
 +++ b/qemu/target/c28x/cpu.h
-@@ -0,0 +1,121 @@
+@@ -0,0 +1,130 @@
 +/*
 + * TI TMS320C28x CPU
 + *
@@ -2134,6 +2576,7 @@ index 00000000..7cf98fc7
 +#define TB_OVM      (1 << 1)
 +#define TB_PM_SHIFT 2
 +#define TB_AMODE    (1 << 5)
++#define TB_CLA      (1 << 6)
 +
 +typedef struct CPUC28XState {
 +    uint32_t acc, p, xt;
@@ -2158,7 +2601,11 @@ index 00000000..7cf98fc7
 +    uint32_t irq_ready;             /* IFR & IER has a bit set and INTM is 0 */
 +    uint32_t pievect;               /* vector address for the next INTx, or 0 */
 +
++    uint32_t mr[4], mar[2], mstf;   /* the CLA's; in cc_n and cc_z are its NF and ZF */
++
 +    int end_reset_fields;
++
++    uint32_t cla;                   /* this engine is a CLA */
 +
 +    uint32_t vector_base;           /* word address of the vector table */
 +
@@ -2196,6 +2643,10 @@ index 00000000..7cf98fc7
 +{
 +    *pc = env->pc * 2;
 +    *cs_base = 0;
++    if (env->cla) {
++        *flags = TB_CLA;
++        return;
++    }
 +    *flags = (env->sxm ? TB_SXM : 0) | (env->ovm ? TB_OVM : 0) |
 +             env->pm << TB_PM_SHIFT |
 +             (env->st1 & ST1_AMODE ? TB_AMODE : 0);
@@ -2204,7 +2655,7 @@ index 00000000..7cf98fc7
 +#endif
 diff --git a/qemu/target/c28x/decode-insn.inc.c b/qemu/target/c28x/decode-insn.inc.c
 new file mode 100644
-index 00000000..011c1e42
+index 0000000..011c1e4
 --- /dev/null
 +++ b/qemu/target/c28x/decode-insn.inc.c
 @@ -0,0 +1,2843 @@
@@ -5053,13 +5504,15 @@ index 00000000..011c1e42
 +}
 diff --git a/qemu/target/c28x/helper.h b/qemu/target/c28x/helper.h
 new file mode 100644
-index 00000000..38ad8911
+index 0000000..bf017a8
 --- /dev/null
 +++ b/qemu/target/c28x/helper.h
-@@ -0,0 +1,22 @@
+@@ -0,0 +1,24 @@
 +/* SPDX-License-Identifier: LGPL-2.1-or-later */
 +DEF_HELPER_4(uc_tracecode, void, i32, i32, ptr, i64)
 +DEF_HELPER_6(uc_traceopcode, void, ptr, i64, i64, i32, ptr, i64)
++DEF_HELPER_FLAGS_3(cla_math, TCG_CALL_NO_RWG_SE, i32, i32, i32, i32)
++DEF_HELPER_FLAGS_2(cla_unary, TCG_CALL_NO_RWG_SE, i32, i32, i32)
 +DEF_HELPER_2(c28x_raise, noreturn, env, i32)
 +DEF_HELPER_1(uc_c28x_exit, void, env)
 +DEF_HELPER_2(c28x_trap, void, env, i32)
@@ -5081,7 +5534,7 @@ index 00000000..38ad8911
 +DEF_HELPER_FLAGS_2(c28x_i2f, TCG_CALL_NO_RWG_SE, i32, i32, i32)
 diff --git a/qemu/target/c28x/insn.decode b/qemu/target/c28x/insn.decode
 new file mode 100644
-index 00000000..5283b8a8
+index 0000000..5283b8a
 --- /dev/null
 +++ b/qemu/target/c28x/insn.decode
 @@ -0,0 +1,330 @@
@@ -5417,10 +5870,10 @@ index 00000000..5283b8a8
 +SQRTF32         11100010 01110111           &none
 diff --git a/qemu/target/c28x/op_helper.c b/qemu/target/c28x/op_helper.c
 new file mode 100644
-index 00000000..e3eeee6a
+index 0000000..fcbfcad
 --- /dev/null
 +++ b/qemu/target/c28x/op_helper.c
-@@ -0,0 +1,314 @@
+@@ -0,0 +1,354 @@
 +/*
 + * C28x helpers: status registers, interrupt entry and return
 + *
@@ -5735,12 +6188,52 @@ index 00000000..e3eeee6a
 +
 +    return is_unsigned ? uint32_to_float32(v, &st) : int32_to_float32(v, &st);
 +}
++
++/* ---- CLA ------------------------------------------------------------------------ */
++
++#include <math.h>
++
++typedef union { float f; uint32_t u; } f32_t;
++
++uint32_t helper_cla_math(uint32_t a, uint32_t b, uint32_t what)
++{
++    f32_t x = { .u = a }, y = { .u = b }, r;
++
++    r.f = what == 0 ? x.f * y.f : what == 1 ? x.f + y.f : x.f - y.f;
++    return r.u;
++}
++
++static int32_t cla_int(float f, double lo, double hi) { return isnan(f) || f < lo ? (int32_t)lo : f > hi ? (int32_t)hi : (int32_t)f; }
++static uint32_t cla_uint(float f, double hi) { return isnan(f) || f < 0 ? 0 : f > hi ? (uint32_t)hi : (uint32_t)f; }
++
++/* One register in, one out, no flags: `op` is the instruction's upper half */
++uint32_t helper_cla_unary(uint32_t w, uint32_t op)
++{
++    f32_t x = { .u = w }, r = { .u = 0 };
++
++    switch (op) {
++    case 0x7d60: return cla_int(x.f, -2147483648.0, 2147483647.0);
++    case 0x7d80: r.f = (float)(int32_t)w; break;
++    case 0x7da0: return cla_uint(x.f, 4294967295.0);
++    case 0x7dc0: r.f = (float)w; break;
++    case 0x7de0: return cla_int(x.f, -32768, 32767);
++    case 0x7e00: r.f = x.f - truncf(x.f); break;
++    case 0x7e40: r.f = 1 / sqrtf(x.f); break;
++    case 0x7e60: return cla_int(nearbyintf(x.f), -32768, 32767);
++    case 0x7e80: r.f = (float)(int16_t)w; break;
++    case 0x7ea0: return cla_uint(x.f, 65535);
++    case 0x7ec0: return cla_uint(nearbyintf(x.f), 65535);
++    case 0x7ee0: r.f = (float)(w & 0xffff); break;
++    case 0x7f00: r.f = 1 / x.f; break;
++    }
++    return r.u;
++}
 diff --git a/qemu/target/c28x/translate.c b/qemu/target/c28x/translate.c
 new file mode 100644
-index 00000000..ed878a9e
+index 0000000..5980491
 --- /dev/null
 +++ b/qemu/target/c28x/translate.c
-@@ -0,0 +1,2948 @@
+@@ -0,0 +1,2960 @@
 +/*
 + * TI TMS320C28x translation
 + *
@@ -5748,7 +6241,7 @@ index 00000000..ed878a9e
 + * 2, 5 and 6, and from SPRUHS1C ("Extended Instruction Sets") chapters 1 and 7
 + * for the FPU and TMU.  Anything not listed in insn.decode raises an illegal
 + * instruction.  The FPU's delay slots are not modelled: a result is visible to
-+ * the next instruction, which correct code cannot notice.
++ * the next instruction, which correct code cannot notice.  The CLA is in cla.inc.c.
 + *
 + * SPDX-License-Identifier: LGPL-2.1-or-later
 + */
@@ -5789,7 +6282,7 @@ index 00000000..ed878a9e
 +enum {
 +    R_ACC, R_P, R_XT, R_XAR0, R_SP = R_XAR0 + 8, R_DP, R_PC, R_RPC,
 +    R_N, R_Z, R_C, R_V, R_TC, R_SXM, R_OVM, R_PM, R_OVC, R_ST1, R_ARP,
-+    R_IER, R_IFR, R_RB, R_FR0, R_STF = R_FR0 + 8, R_IRQ, R_COUNT
++    R_IER, R_IFR, R_RB, R_FR0, R_STF = R_FR0 + 8, R_IRQ, R_MR0, R_MAR0 = R_MR0 + 4, R_MSTF = R_MAR0 + 2, R_COUNT
 +};
 +QEMU_BUILD_BUG_ON(R_COUNT > ARRAY_SIZE(((TCGContext *)0)->cpu_c28x));
 +
@@ -8504,6 +8997,8 @@ index 00000000..ed878a9e
 +    return repeat(ctx, get16(ctx, &l));
 +}
 +
++#include "cla.inc.c"
++
 +/* ---- translator loop ------------------------------------------------------------------------------- */
 +
 +static void c28x_tr_init_disas_context(DisasContextBase *db, CPUState *cs)
@@ -8558,6 +9053,10 @@ index 00000000..ed878a9e
 +    DisasContext *ctx = container_of(db, DisasContext, base);
 +    uint32_t insn;
 +
++    if (db->tb->flags & TB_CLA) {
++        cla_translate_insn(db);
++        return;
++    }
 +    if (uc_addr_is_exit(ctx->uc, db->pc_next)) {
 +        db->is_jmp = DISAS_UC_EXIT;
 +        return;
@@ -8683,6 +9182,12 @@ index 00000000..ed878a9e
 +    REG_INIT(R_RB, rb);
 +    REG_INIT(R_STF, stf);
 +    REG_INIT(R_IRQ, irq_ready);
++    REG_INIT(R_MSTF, mstf);
++    REG_INIT(R_MAR0, mar[0]);
++    REG_INIT(R_MAR0 + 1, mar[1]);
++    for (i = 0; i < 4; i++) {
++        REG_INIT(R_MR0 + i, mr[i]);
++    }
 +    for (i = 0; i < 8; i++) {
 +        REG_INIT(R_XAR0 + i, xar[i]);
 +        REG_INIT(R_FR0 + i, fr[i]);
@@ -8691,10 +9196,10 @@ index 00000000..ed878a9e
 +}
 diff --git a/qemu/target/c28x/unicorn.c b/qemu/target/c28x/unicorn.c
 new file mode 100644
-index 00000000..b249129e
+index 0000000..1d9c429
 --- /dev/null
 +++ b/qemu/target/c28x/unicorn.c
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,165 @@
 +/*
 + * Unicorn glue for the TI C28x
 + *
@@ -8737,6 +9242,7 @@ index 00000000..b249129e
 +        return &env->fr[regid - UC_C28X_REG_R0H];
 +    }
 +    switch (regid) {
++    case UC_C28X_REG_CLA: return &env->cla;
 +    case UC_C28X_REG_ACC: return &env->acc;
 +    case UC_C28X_REG_P: return &env->p;
 +    case UC_C28X_REG_XT: return &env->xt;
@@ -8762,6 +9268,14 @@ index 00000000..b249129e
 +    uc_err ret = UC_ERR_ARG;
 +    uint32_t mask, *r = plain_reg(env, regid, &mask);
 +
++    if (regid == UC_C28X_REG_CLA_STATE) {
++        uint32_t *v = value;
++
++        memcpy(v, env->mr, 16);
++        v[4] = (env->mstf & ~12) | env->cc_n >> 31 << 2 | (env->cc_z == 0) << 3;
++        v[5] = env->mar[0] | env->mar[1] << 16;
++        return UC_ERR_OK;
++    }
 +    if (r) {
 +        CHECK_REG_TYPE(uint32_t);
 +        *(uint32_t *)value = *r;
@@ -8783,6 +9297,17 @@ index 00000000..b249129e
 +    uc_err ret = UC_ERR_ARG;
 +    uint32_t mask, *r = plain_reg(env, regid, &mask);
 +
++    if (regid == UC_C28X_REG_CLA_STATE) {
++        const uint32_t *v = value;
++
++        memcpy(env->mr, v, 16);
++        env->mstf = v[4];
++        env->cc_n = v[4] >> 2 << 31;
++        env->cc_z = ~v[4] & 8;
++        env->mar[0] = v[5] & 0xffff;
++        env->mar[1] = v[5] >> 16;
++        return UC_ERR_OK;
++    }
 +    if (r) {
 +        CHECK_REG_TYPE(uint32_t);
 +        *r = *(uint32_t *)value & mask;
@@ -8842,7 +9367,7 @@ index 00000000..b249129e
 +}
 diff --git a/qemu/target/c28x/unicorn.h b/qemu/target/c28x/unicorn.h
 new file mode 100644
-index 00000000..e3672de0
+index 0000000..e3672de
 --- /dev/null
 +++ b/qemu/target/c28x/unicorn.h
 @@ -0,0 +1,11 @@
@@ -8858,25 +9383,41 @@ index 00000000..e3672de0
 +
 +#endif
 diff --git a/qemu/tcg/i386/tcg-target.h b/qemu/tcg/i386/tcg-target.h
-index 24ba5d19..c22e8cce 100644
+index 24ba5d1..53fc283 100644
 --- a/qemu/tcg/i386/tcg-target.h
 +++ b/qemu/tcg/i386/tcg-target.h
-@@ -133,6 +133,7 @@ extern bool have_avx2;
+@@ -133,6 +133,10 @@ extern bool have_avx2;
  #define TCG_TARGET_HAS_muluh_i32        0
  #define TCG_TARGET_HAS_mulsh_i32        0
  #define TCG_TARGET_HAS_goto_ptr         1
 +#define TCG_TARGET_HAS_uc_check_exit    1
++#if TCG_TARGET_REG_BITS == 64
++#define TCG_TARGET_HAS_uc_fop32         1
++#endif
  #define TCG_TARGET_HAS_direct_jump      1
  
  #if TCG_TARGET_REG_BITS == 64
 diff --git a/qemu/tcg/i386/tcg-target.inc.c b/qemu/tcg/i386/tcg-target.inc.c
-index 15cc1c05..ee5d52c6 100644
+index 15cc1c0..6b5f263 100644
 --- a/qemu/tcg/i386/tcg-target.inc.c
 +++ b/qemu/tcg/i386/tcg-target.inc.c
-@@ -2638,6 +2638,24 @@ static inline void tcg_out_op(TCGContext *s, TCGOpcode opc,
+@@ -2638,6 +2638,37 @@ static inline void tcg_out_op(TCGContext *s, TCGOpcode opc,
      case INDEX_op_mb:
          tcg_out_mb(s, a0);
          break;
++#ifdef TCG_TARGET_HAS_uc_fop32
++    case INDEX_op_uc_fop32:
++        {
++            /* movd into xmm0 and xmm1, which nothing else holds on to; mulss, addss or subss; movd back */
++            static const uint8_t op[3] = { 0x59, 0x58, 0x5c };
++
++            tcg_out_modrm(s, OPC_MOVD_VyEy, 0, args[1]);
++            tcg_out_modrm(s, OPC_MOVD_VyEy, 1, args[2]);
++            tcg_out_modrm(s, op[args[3]] | P_EXT | P_SIMDF3, 0, 1);
++            tcg_out_modrm(s, OPC_MOVD_EyVy, 0, args[0]);
++        }
++        break;
++#endif
 +    case INDEX_op_uc_check_exit:
 +        {
 +            /* The helper doesn't return if there is a request, so no register
@@ -8898,8 +9439,27 @@ index 15cc1c05..ee5d52c6 100644
      case INDEX_op_mov_i32:  /* Always emitted via tcg_out_mov.  */
      case INDEX_op_mov_i64:
      case INDEX_op_movi_i32: /* Always emitted via tcg_out_movi.  */
+@@ -2940,6 +2971,7 @@ static const TCGTargetOpDef *tcg_target_op_def(TCGOpcode op)
+     static const TCGTargetOpDef ri_r = { .args_ct_str = { "ri", "r" } };
+     static const TCGTargetOpDef re_r = { .args_ct_str = { "re", "r" } };
+     static const TCGTargetOpDef qi_r = { .args_ct_str = { "qi", "r" } };
++    static const TCGTargetOpDef r_r_r = { .args_ct_str = { "r", "r", "r" } };
+     static const TCGTargetOpDef r_r = { .args_ct_str = { "r", "r" } };
+     static const TCGTargetOpDef r_q = { .args_ct_str = { "r", "q" } };
+     static const TCGTargetOpDef r_re = { .args_ct_str = { "r", "re" } };
+@@ -2993,6 +3025,10 @@ static const TCGTargetOpDef *tcg_target_op_def(TCGOpcode op)
+     case INDEX_op_st_i64:
+         return &re_r;
+ 
++#ifdef TCG_TARGET_HAS_uc_fop32
++    case INDEX_op_uc_fop32:
++        return &r_r_r;
++#endif
+     case INDEX_op_add_i32:
+     case INDEX_op_add_i64:
+         return &r_r_re;
 diff --git a/qemu/tcg/tcg-op.c b/qemu/tcg/tcg-op.c
-index d0223ea2..2f263ce3 100644
+index d0223ea..2f263ce 100644
 --- a/qemu/tcg/tcg-op.c
 +++ b/qemu/tcg/tcg-op.c
 @@ -2858,6 +2858,9 @@ void check_exit_request(TCGContext *tcg_ctx)
@@ -8913,7 +9473,7 @@ index d0223ea2..2f263ce3 100644
      TCGv_ptr puc = tcg_const_ptr(tcg_ctx, tcg_ctx->uc);
      TCGv_i32 tmp = tcg_const_i32(tcg_ctx, 0);
 diff --git a/symbols.sh b/symbols.sh
-index bcedaea9..111848f1 100755
+index bcedaea..111848f 100755
 --- a/symbols.sh
 +++ b/symbols.sh
 @@ -6552,7 +6552,12 @@ restore_state_to_opc \
@@ -8931,7 +9491,7 @@ index bcedaea9..111848f1 100755
  for arch in $ARCHS; do
  
 diff --git a/uc.c b/uc.c
-index 75b89a01..eeffc209 100644
+index 75b89a0..eeffc20 100644
 --- a/uc.c
 +++ b/uc.c
 @@ -26,6 +26,7 @@

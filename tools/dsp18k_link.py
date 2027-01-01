@@ -8,7 +8,7 @@ Images, in reference/ and private: ARM FAAB-1Bxx_20240528_App.bin, DSP fAAB-xx1C
 in here and in dsp18k_link_native.c are from this pair. They are the chip's own, so other pairs run too, 17/17 to 2A/2B; which fit
 together: bench.py.
 
-The DSP has a second processor for the control loops (CLA), which the native part runs too. On its text and other ports:
+The DSP has a second core for the control loops (CLA), which the native part runs too (dsp_cla.h; LXP_CLA=check compares it with an interpreter). On its text and other ports:
   - SCI-C, the safety CPU (docs/wiring/DSP-SCI-C-safety.md): a frame with four temperatures every `peer` ms. 0 = it says nothing, fault E017;
   - parallel cable: nothing is on it, but the unit has to see its own "master" wire to become ready.
 The power side is a little more than the 12000XP's: each leg has an inductor and a capacitor, `load` (W) draws current, and the battery gives or
@@ -19,6 +19,7 @@ import ctypes
 import hashlib
 import os
 import sys
+import weakref
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dsp_link                                                                         # noqa: E402
@@ -47,10 +48,10 @@ class _State(ctypes.Structure):                 # dsp_t in dsp18k_link_native.c
                 + [(n, ctypes.c_int32) for n in "peer peer_sent peer_wait peer_have peer_rx_irq peer_sending peer_tx_irq".split()]
                 + [("peer_frame", ctypes.c_uint8 * 32), ("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE)]
                 + [("add", ctypes.c_int32 * 32 * 4), ("mr", ctypes.c_uint32 * 4), ("mstf", ctypes.c_uint32), ("mar", ctypes.c_uint16 * 2),
-                   ("cla_bad", ctypes.c_uint32)]
+                   ("cla_bad", ctypes.c_uint32), ("cla_known", ctypes.c_int32)]
                 + [(n, ctypes.c_double) for n in "term1 term2 siemens1 siemens2 crest".split()] + [("sync_at", ctypes.c_int64), ("can_until", ctypes.c_int64)]
                 + [(n, ctypes.c_int32) for n in "cable island can_flag can_lost can_sender sync_was sync_edge sync_other trace_n sent_n due_n due_first".split()]
-                + [("object", dsp_link._Object * 33), ("trace", _Trace * TRACE), ("sent", _Frame * FRAMES), ("due", _Frame * FRAMES), ("mem", ctypes.c_void_p)])
+                + [("object", dsp_link._Object * 33), ("trace", _Trace * TRACE), ("sent", _Frame * FRAMES), ("due", _Frame * FRAMES), ("mem", ctypes.c_void_p), ("cla", ctypes.c_void_p)])
 
 
 class Dsp18k(dsp_link.Dsp):
@@ -59,12 +60,27 @@ class Dsp18k(dsp_link.Dsp):
     coil (0 = the test coil of the residual current sensor is broken).
     `watts` is what the battery gives, negative = charging; out1 and out2 are the output's two halves at this moment, in V."""
     NATIVE, STATE, MARKS = "dsp18k_link_native", _State, ()
-    FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
+    FIELDS = [n for n, _ in _State._fields_ if n not in ("mem", "cla")]
     INPUTS = dict(grid=240, hz=60, battery=52, bus=314, bus2=0, sun1=10, sun2=10, sun3=10, insulation=20000, load=500, temp1=30, temp2=31, temp3=32, temp4=33, coil=1, peer=200, tick=90000)
 
     def __init__(self, image=KNOWN_DSP, **k):
+        dsp_link.available(image)               # OldUnicorn, before a compiler error says so less clearly
         super().__init__(image, **k)
+        if self.state.cla:
+            self.lib.cla_close.argtypes = [ctypes.c_void_p]
+            weakref.finalize(self, self.lib.cla_close, self.state.cla)
+        self.lib.cla_checked.argtypes, self.lib.cla_checked.restype = [ctypes.POINTER(self.STATE)], ctypes.c_int64
         self.w(OTP_ROUTINES, *[0xFFFF] * 10)
+
+    def load(self, saved):
+        cla = self.state.cla                    # the saved one is of another process
+        super().load(saved)
+        self.state.cla, self.state.cla_known = cla, 0
+
+    @property
+    def cla_checked(self):
+        """With LXP_CLA=check, how many CLA tasks were the same on Unicorn and on the interpreter. -1: the interpreter runs alone."""
+        return self.lib.cla_checked(self.state)
 
     @property
     def bypass(self):

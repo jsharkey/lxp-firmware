@@ -92,7 +92,8 @@ def compile_and_load(name):
     if not ucso:
         raise RuntimeError("no libunicorn.so in %s" % pkg)
     src = os.path.join(_HERE, name + ".c")
-    key = hashlib.sha256(b"".join(open(f, "rb").read() for f in [*sources(name), *sorted(glob.glob(os.path.join(_HERE, "*.h")))]) + ucso[0].encode()
+    headers = sorted(glob.glob(os.path.join(_HERE, "*.h"))) + sorted(glob.glob(os.path.join(_include(pkg), "unicorn", "*.h")))
+    key = hashlib.sha256(b"".join(open(f, "rb").read() for f in [*sources(name), *headers]) + ucso[0].encode()
                          + unicorn.__version__.encode()).hexdigest()[:12]
     out = os.path.join(os.path.dirname(_HERE), "build", "%s-%s.so" % (name, key))
     if not os.path.exists(out):

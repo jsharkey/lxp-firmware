@@ -6,9 +6,16 @@ same process as the ARM simulator if wanted.  It was written from TI's manuals (
 There is no vendor code in this folder.  The patch is under the licences of Unicorn and QEMU (GPL-2.0;
 the new files LGPL-2.1-or-later), not this repo's GPL-3.0.
 
+It also has the CLA, the second core of the 18kPV's and XR 60's DSP ([below](#the-cla)).
+
 It is a CPU only: no PIE, timers, ADC, PWM, serial or CAN.  Those are hooks for the host to fill in.
 
 ## Build and use
+
+    tools/dsp_unicorn/install.sh
+
+builds it and replaces the installed Unicorn, in about 20 s.  **Run it again whenever the patch changes**: the emulators refuse an older one.
+It does nothing if it is up to date.  By hand:
 
     git clone https://github.com/unicorn-engine/unicorn && cd unicorn
     git checkout 7c5db94191defc1e04a4f66f4eb1220903cba837
@@ -84,6 +91,25 @@ of that kind in a row of consecutive codes, which looks like data).  To add one:
 `decode-insn.inc.c` with QEMU's `scripts/decodetree.py --insnwidth 16 --decode decode_insn`, and a
 `trans_` function in `translate.c`.
 
+## The CLA
+
+The CLA is a second core in the same chip, with its own registers, instructions and program counter.  It shares memory with the C28x.  Here it
+is an engine of its own: another `uc_open(UC_ARCH_C28X)` with `UC_C28X_REG_CLA` set to 1 before its first start, and the same memory mapped into
+both.  `uc_emu_start` at a task's address (MVECT) returns at its `MSTOP`.  [`../dsp_cla.h`](../dsp_cla.h) does that.
+
+- `UC_C28X_REG_CLA_STATE` reads and writes all its registers at once, as `uint32_t[6]`: MR0 to MR3, MSTF, MAR0 | MAR1 << 16.
+- It has every instruction that the interpreter in `dsp18k_link_native.c` knows, which are all that the images we ran use.  Any other stops it
+  with `UC_ERR_INSN_INVALID`.  Also a branch or `MSTOP` in the delay slots of a branch, which the chip doesn't allow.
+- Each engine only notices its own writes to code.  After the C28x has loaded another CLA program: `uc_ctl_flush_tb` on the CLA's.
+- Multiply, add and subtract are the host's own, in the generated code on x86-64.  Denormals and NaNs are as on the host; the chip differs there,
+  and that was so with the interpreter too.
+- **Not modelled: time.**  A task takes none, where the chip's two cores run side by side.  The pipeline is only there as the three delay slots.
+
+Checked against the interpreter, which stays for that: `LXP_CLA=check` runs every task on both and stops at the first difference, and
+`cla_check.py` does it with random programs.  `make test-cla` runs both.  So far over six million tasks (18kPV DSP `17`, `1C` and `2B`, XR 60 `09` and `0B`, from reset through an outage) and 90,000
+random programs, without a difference.  Both were written from the same manual by the same hand, so a misread manual would not show.
+It is 5 times as fast as the interpreter: 1.35 against 6.5 us for a task of 1,240 instructions.
+
 ## How far to trust it
 
 | Check | Result |
@@ -144,9 +170,10 @@ another 4 us.  A C hook on every instruction costs 2.5 times, on every memory ac
     # run GhidraRef.java on i.cas in a Ghidra project of the image -> i.ref
     ./c28run i.cas i.new i.ref && python3 cases.py diff i.cas i.ref i.new LISTING
     python3 fpu_check.py ./c28run /tmp                      # needs no image
+    python3 cla_check.py                                    # the CLA; needs no image
     gcc -O1 -I$U/include selftest.c -o selftest $U/build/libunicorn.a -lpthread -lm && ./selftest
 
-The images are proprietary and not in this repo (see `AGENTS.md`); `selftest.c`, `example.py` and
+The images are proprietary and not in this repo (see `AGENTS.md`); `selftest.c`, `example.py`, `cla_check.py` and
 `fpu_check.py` need none.  Case, reference and output files contain image data: keep them out too.
 
 `cases.py` takes a flat image that starts at word 0x80000; the RAM code copy in `funcs` and `isr` is

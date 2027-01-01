@@ -70,12 +70,18 @@ FRAME = 0x3C                                    # bytes, with the CRC (high byte
 DSP_RXBUF = 0xAD00                              # the DSP's copy of the ARM's frame, one byte per word; in KNOWN_DSP
 
 
+class OldUnicorn(RuntimeError):
+    """The installed Unicorn is from an older unicorn-c28x.patch. Not a reason to skip: nobody would notice."""
+
+
 def available(*images):
-    """Why this can't run here, or None."""
+    """Why this can't run here, or None. Raises OldUnicorn if there is something to upgrade."""
     try:
-        import unicorn.c28x_const                                                       # noqa: F401
+        import unicorn.c28x_const as c
     except ImportError:
-        return "needs Unicorn with the C28x core (tools/dsp_unicorn)"
+        return "needs Unicorn with the C28x core: tools/dsp_unicorn/install.sh"
+    if not hasattr(c, "UC_C28X_HAS_CLA"):
+        raise OldUnicorn("The installed Unicorn is too old: it lacks the DSP's second core (CLA). Run tools/dsp_unicorn/install.sh (20 s) and try again.")
     for p in images or (ARM_IMAGE, DSP_IMAGE):
         if not os.path.exists(p):
             return "no image " + p
