@@ -26,6 +26,7 @@ Speed: both sides' peripherals are in C (dsp_link_native.c, arm_sim_native.c, co
 per simulated second, 0.03 s more for each battery. What made it so, for the next processor (measure first; every step was bit-identical):
   - no Unicorn memory hooks: one of them, on any address, slows every load and store. Use I/O pages (uc_mmio_map), or for flash a read-only
     page and UC_HOOK_MEM_WRITE_PROT;
+  - registers with side effects, those without, code, and busy data on pages of their own: with a smaller PAGE if need be (Dsp6k: a third less time);
   - map memory that holds no code without UC_PROT_EXEC: stores to an executable page are slow. The core has to honour it, which our patch does;
   - skip idle loops (idle_skip.h: exact, no addresses, any version). 47% of the ARM's instructions and 92% of the batteries'; the DSP never idles;
   - no Python in a hook that runs often: one also switches the idle skip off, as whoever watches should see every round;
@@ -80,8 +81,8 @@ def available(*images):
         import unicorn.c28x_const as c
     except ImportError:
         return "needs Unicorn with the C28x core: tools/dsp_unicorn/install.sh"
-    if not hasattr(c, "UC_C28X_HAS_CLA"):
-        raise OldUnicorn("The installed Unicorn is too old: it lacks the DSP's second core (CLA). Run tools/dsp_unicorn/install.sh (20 s) and try again.")
+    if not hasattr(c, "UC_C28X_HAS_BUDGET"):    # the newest thing the emulators need from the patch
+        raise OldUnicorn("The installed Unicorn is from an older tools/dsp_unicorn/unicorn-c28x.patch. Run tools/dsp_unicorn/install.sh (20 s) and try again.")
     for p in images or (ARM_IMAGE, DSP_IMAGE):
         if not os.path.exists(p):
             return "no image " + p
@@ -111,7 +112,7 @@ class _Object(ctypes.Structure):                # object_t: a CAN message object
 
 class _State(ctypes.Structure):                 # dsp_t in dsp_link_native.c
     _fields_ = ([(n, ctypes.c_double) for n in "grid hz battery bus ntc1 ntc2 angle out1 out2 current".split()]
-                + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles budget".split()]
+                + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles".split()]
                 + [(n, ctypes.c_int32) for n in "tick power xtal sending wait have byte tx_irq rx_irq edge rx_first rx_n tx_n".split()]
                 + [("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE)]
                 + [("sync_at", ctypes.c_int64)]
@@ -160,17 +161,20 @@ class Dsp:
             "PIEVECT IFR").split()
     NATIVE, STATE, MARKS = "dsp_link_native", _State, APP_MARKS
     FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
+    PAGE = 4096                                 # bytes, of Unicorn's memory map
     INPUTS = dict(grid=240, hz=60, battery=52, bus=400, ntc1=1500, ntc2=1500, tick=75000)
     FLASH, WORDS, RESET = FLASH, WORDS, FLASH   # the flash's first word, the size of the memory, where it starts
 
     def __init__(self, image=DSP_IMAGE, power=True, **inputs):
         from unicorn import UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN
         import unicorn.c28x_const as c
+        available(image)                        # OldUnicorn, before a compiler error says so less clearly
         self.c, self.tx = c, []
         self.mem = (ctypes.c_uint16 * self.WORDS)()
         self.lib = _native(self.NATIVE, self.STATE)
         self.state = self.STATE(power=power, mem=ctypes.addressof(self.mem), **{**self.INPUTS, **inputs})
         u = self.uc = Uc(UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN)
+        u.ctl_set_page_size(self.PAGE)
         u.ctl_set_tcg_buffer_size(64 << 20)                                             # twice as fast (arm_sim.py: _build)
         flash = dsp_flash(image, self.FLASH)
         ctypes.memmove(ctypes.addressof(self.mem) + 2 * self.FLASH, flash, min(len(flash), 2 * (self.WORDS - self.FLASH)))

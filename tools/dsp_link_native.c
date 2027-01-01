@@ -28,7 +28,7 @@ static const uint32_t drives[WIRES] = {1u << 15, 1u << 22, 1u << 20}, reads[WIRE
 /* Mirrored field for field by _State in dsp_link.py. */
 typedef struct {
     double grid, hz, battery, bus, ntc1, ntc2, angle, out1, out2, current;
-    int64_t ms, ticks, passes, missed, cycles, budget;
+    int64_t ms, ticks, passes, missed, cycles;
     int32_t tick, power, xtal, sending, wait, have, byte, tx_irq, rx_irq, edge;
     int32_t rx_first, rx_n, tx_n;
     int32_t tx_ms[QUEUE];
@@ -225,16 +225,6 @@ static void on_write(dsp_t *s, uint32_t a, int size, uint32_t v)
     }
 }
 
-/* Counts words, not instructions: Unicorn's own count makes every instruction call back. */
-static void on_block(uc_engine *uc, uint64_t addr, uint32_t size, void *ud)
-{
-    dsp_t *s = ud;
-
-    if ((s->budget -= size / 2) < 0) {
-        uc_emu_stop(uc);
-    }
-}
-
 static uint64_t io_read(uc_engine *uc, uint64_t offset, unsigned size, void *page)
 {
     uint32_t a = (uintptr_t)page + offset / 2;
@@ -254,8 +244,7 @@ static void io_write(uc_engine *uc, uint64_t offset, unsigned size, uint64_t v, 
 
 int dsp_attach(uc_engine *uc, dsp_t *s)
 {
-    uc_hook h;
-    uc_err e = uc_hook_add(uc, &h, UC_HOOK_BLOCK, on_block, s, 1, 0);
+    uc_err e = UC_ERR_OK;
 
     for (int i = 0; !e && map[i].base < WORDS; i++) {
         uint64_t at = 2 * (uint64_t)map[i].base, size = 2 * (uint64_t)map[i + 1].base - at;
@@ -326,7 +315,7 @@ static void adc(dsp_t *s)
 
 static uc_err go(uc_engine *uc, dsp_t *s, int n)
 {
-    s->budget = n;
+    wr(uc, UC_C28X_REG_BUDGET, n);                      /* words, not instructions: Unicorn's own count makes every instruction call back */
     return uc_emu_start(uc, 2 * (uint64_t)rd(uc, UC_C28X_REG_PC), 2 * NOWHERE, 0, 0);
 }
 

@@ -23,7 +23,7 @@ enum { GRID_RELAYS = 0x30, WAY_1 = 1 << 10, WAY_2 = 1 << 6 };                   
 typedef struct {
     double grid, hz, battery, bus, bus2, gen, gen_hz, ntc1, ntc2, angle, gen_angle, out1, out2, current;
     double load, watts, solar, low, stage, amps, amps1, amps2;
-    int64_t ms, ticks, passes, missed, cycles, budget;
+    int64_t ms, ticks, passes, missed, cycles;
     int64_t edge[2];                                    /* when each HRCAP saw its last edge or overflow: 1 the generator, 2 the grid */
     int32_t tick, power, sending, wait, have, byte, tx_irq, rx_irq;
     int32_t rx_first, rx_n, tx_n;
@@ -40,10 +40,11 @@ static uint32_t rd(uc_engine *uc, int r) { uint32_t v = 0; uc_reg_read(uc, r, &v
 static void wr(uc_engine *uc, int r, uint32_t v) { uc_reg_write(uc, r, &v); }
 static void put32(dsp_t *s, uint32_t a, uint32_t v) { s->mem[a] = v; s->mem[a + 1] = v >> 16; }
 
-/* As in dsp_link_native.c: registers are I/O pages, and data isn't executable.  2K-word pages. */
+/* As in dsp_link_native.c: registers are I/O pages, and data isn't executable.  256-word pages (Dsp6k.PAGE), as this chip
+ * has both close together: the PWMs at 0x6800, plain memory here, next to GPIO, and the fast loop's data right after the code in RAM. */
 enum { DATA = UC_PROT_READ | UC_PROT_WRITE, CODE = UC_PROT_ALL, IO = -1 };
 static const struct { uint32_t base; int kind; } map[] = {
-    {0, DATA}, {0x6000, IO}, {0x7800, DATA}, {0x8000, CODE}, {0x9800, DATA}, {0xA000, 0}, {0x3D7800, CODE}, {0x3D8000, 0},
+    {0, DATA}, {0x6000, IO}, {0x6800, DATA}, {0x6A00, IO}, {0x7800, DATA}, {0x8000, CODE}, {0x9500, DATA}, {0xA000, 0}, {0x3D7800, CODE}, {0x3D8000, 0},
     {0x3E8000, CODE}, {WORDS, 0} };
 
 /* Before the DSP reads `a`: put the register's value in memory. */
@@ -89,13 +90,6 @@ static void on_write(dsp_t *s, uint32_t a, int size, uint32_t v)
     }
 }
 
-static void on_block(uc_engine *uc, uint64_t addr, uint32_t size, void *ud)
-{
-    dsp_t *s = ud;
-
-    if ((s->budget -= size / 2) < 0) uc_emu_stop(uc);
-}
-
 static uint64_t io_read(uc_engine *uc, uint64_t offset, unsigned size, void *page)
 {
     uint32_t a = (uintptr_t)page + offset / 2;
@@ -115,8 +109,7 @@ static void io_write(uc_engine *uc, uint64_t offset, unsigned size, uint64_t v, 
 
 int dsp_attach(uc_engine *uc, dsp_t *s)
 {
-    uc_hook h;
-    uc_err e = uc_hook_add(uc, &h, UC_HOOK_BLOCK, on_block, s, 1, 0);
+    uc_err e = UC_ERR_OK;
 
     for (int i = 0; !e && map[i].base < WORDS; i++) {
         uint64_t at = 2 * (uint64_t)map[i].base, size = 2 * (uint64_t)map[i + 1].base - at;
@@ -262,7 +255,7 @@ static void adc(dsp_t *s)
 
 static uc_err go(uc_engine *uc, dsp_t *s, int n)
 {
-    s->budget = n;
+    wr(uc, UC_C28X_REG_BUDGET, n);                      /* words, not instructions: Unicorn's own count makes every instruction call back */
     return uc_emu_start(uc, 2 * (uint64_t)rd(uc, UC_C28X_REG_PC), 2 * NOWHERE, 0, 0);
 }
 
