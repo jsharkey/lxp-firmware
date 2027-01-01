@@ -61,7 +61,8 @@ class Dsp18k(dsp_link.Dsp):
     `watts` is what the battery gives, negative = charging; out1 and out2 are the output's two halves at this moment, in V."""
     NATIVE, STATE, MARKS = "dsp18k_link_native", _State, ()
     FIELDS = [n for n, _ in _State._fields_ if n not in ("mem", "cla")]
-    INPUTS = dict(grid=240, hz=60, battery=52, bus=314, bus2=0, sun1=10, sun2=10, sun3=10, insulation=20000, load=500, temp1=30, temp2=31, temp3=32, temp4=33, coil=1, peer=200, tick=90000)
+    FETCH = 2, 8                                # as in dsp_link.py; the XR 60's is the same
+    INPUTS = dict(grid=240, hz=60, battery=52, bus=314, bus2=0, sun1=10, sun2=10, sun3=10, insulation=20000, load=500, temp1=30, temp2=31, temp3=32, temp4=33, coil=1, peer=200, tick=120000)
 
     def __init__(self, image=KNOWN_DSP, **k):
         super().__init__(image, **k)

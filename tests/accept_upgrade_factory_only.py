@@ -498,9 +498,9 @@ class Unit:
             except RuntimeError:                                                        # "the App has stopped"
                 if not self.flash.end:
                     raise
-            # Code per ms. In an update the bootloader mostly waits for bytes, so it gets less, to save time. At 6000 it still works, at 2500 not.
+            # Cycles per ms. In an update the bootloader mostly waits for bytes, so it gets less, to save time. Not tried below this.
             updating = self.dsp.updating and self.k.dsp.reg("PC") in M.ram
-            self.k.dsp.tick = 8000 if updating else M.dsp_class.INPUTS["tick"]
+            self.k.dsp.tick = 12000 if updating else M.dsp_class.INPUTS["tick"]
             if updating and self.k.dsp.r(M.done[0]) & M.done[1]:
                 self.dsp_restart()
 

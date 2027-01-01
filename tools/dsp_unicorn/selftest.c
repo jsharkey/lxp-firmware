@@ -41,7 +41,7 @@ static uc_engine *new(void)
     return uc;
 }
 
-struct irq { int blocks, every, raised, pie; };
+struct irq { int blocks, every, raised; };
 
 static void block(uc_engine *uc, uint64_t addr, uint32_t size, void *u)
 {
@@ -49,30 +49,25 @@ static void block(uc_engine *uc, uint64_t addr, uint32_t size, void *u)
 
     if (++q->blocks % q->every == 0) {
         set(uc, UC_C28X_REG_IFR, reg(uc, UC_C28X_REG_IFR) | 1);
-        if (q->pie) {
-            set(uc, UC_C28X_REG_PIEVECT, 0x1800);
-        }
         q->raised++;
     }
 }
 
-static void interrupts(int pie)
+static void interrupts(void)
 {
     uc_engine *uc = new();
     uc_hook h;
-    struct irq q = { .every = 7, .pie = pie };
+    struct irq q = { .every = 7 };
 
     /* MOVW DP,#1; OR IER,#1; CLRC INTM; 1: ADDB ACC,#1; SB 1b */
     CODE(uc, 0x100, 0x761f, 1, 0x7623, 1, 0x2910, 0x0901, 0x6fff);
     OK(uc_hook_add(uc, &h, UC_HOOK_BLOCK, block, &q, 1, 0));
     OK(uc_emu_start(uc, B(0x100), B(NONE), 0, 30000));
-    printf("%d interrupts%s raised, loop ran %u times\n", q.raised,
-           pie ? " with a PIE vector" : "", reg(uc, UC_C28X_REG_ACC));
+    printf("%d interrupts raised, loop ran %u times\n", q.raised, reg(uc, UC_C28X_REG_ACC));
     CHECK(q.raised > 1000, 1);
     /* the last one may still be pending or running */
-    int n = rd(uc, 0x40 + (pie ? 2 : 0));
+    int n = rd(uc, 0x40);
     CHECK(q.raised - n <= 1, 1);
-    CHECK(rd(uc, 0x40 + (pie ? 0 : 2)), 0);
     /* 3 set-up instructions, 2 per handler, 2 per time round the loop */
     int left = 30000 - 3 - 2 * n - 2 * (int)reg(uc, UC_C28X_REG_ACC);
     CHECK(left >= -2 && left <= 2, 1);
@@ -257,20 +252,98 @@ static void budget(void)
     OK(uc_emu_start(uc, B(0x1fe), B(NONE), 0, 0));      /* the first four words fit, the loop's three don't */
     CHECK(reg(uc, UC_C28X_REG_PC), 0x1fe + 1);
     CHECK(rd(uc, 0), 3);
-    CHECK((int32_t)reg(uc, UC_C28X_REG_BUDGET), -3);
+    CHECK((int32_t)reg(uc, UC_C28X_REG_BUDGET), 0);
     set(uc, UC_C28X_REG_BUDGET, 31);
     OK(uc_emu_start(uc, B(0x1ff), B(NONE), 0, 0));      /* ten rounds */
     CHECK(rd(uc, 0), 3 + 20);
-    CHECK((int32_t)reg(uc, UC_C28X_REG_BUDGET), -2);
+    CHECK((int32_t)reg(uc, UC_C28X_REG_BUDGET), 1);
     OK(uc_close(uc));
+}
+
+static void poke(uc_engine *uc, uint32_t at, uint16_t v) { OK(uc_mem_write(uc, B(at), &v, 2)); }
+
+/* Three interrupts at once: the PIE keeps them, sends a group's next one only after PIEACK, and none that isn't enabled. */
+static void pie(void)
+{
+    enum { ACK = 0x2821 };                              /* MOV @0x21,#16bit: PIEACK with DP 0x33 */
+    uc_engine *uc = new();
+
+    poke(uc, 0xCE0, 1);                                 /* PIECTRL */
+    poke(uc, 0xCE2 + 4, 0x41);                          /* INT3.1 and 3.7 */
+    poke(uc, 0xCE2 + 16, 1);                            /* INT9.1 */
+    poke(uc, 0xD60, 0x210);
+    poke(uc, 0xD6C, 0x220);
+    poke(uc, 0xDC0, 0x230);
+    CODE(uc, 0x210, 0x761f, 0x33, ACK, 4, 0x761f, 1, 0x0a00, 0x7602);               /* INC @0 */
+    CODE(uc, 0x220, 0x761f, 1, 0x0a01, 0x7602);                                     /* INC @1, and no PIEACK */
+    CODE(uc, 0x230, 0x761f, 0x33, ACK, 0x100, 0x761f, 1, 0x9200, 0x9602, 0x7602);   /* @2 = @0 */
+    CODE(uc, 0x100, 0x761f, 1, 0x7623, 0x104, 0x2910, 0x7700, 0x6fff);              /* OR IER,#0x104; CLRC INTM; 1: NOP; SB 1b */
+    set(uc, UC_C28X_REG_PIE, 1);
+    poke(uc, 0xCE3 + 4, 0x43);                          /* 3.2 isn't enabled */
+    poke(uc, 0xCE3 + 16, 1);
+    OK(uc_emu_start(uc, B(0x100), B(NONE), 0, 200));
+    CHECK(rd(uc, 0x40), 1);
+    CHECK(rd(uc, 0x41), 1);
+    CHECK(rd(uc, 0x42), 1);                             /* after 3.1 */
+    CHECK(rd(uc, 0xCE3 + 4), 2);
+    CHECK(reg(uc, UC_C28X_REG_PIE), 1 | 4 << 16);
+    poke(uc, 0xCE3 + 4, 3);
+    set(uc, UC_C28X_REG_PIE, reg(uc, UC_C28X_REG_PIE));
+    OK(uc_emu_start(uc, B(reg(uc, UC_C28X_REG_PC)), B(NONE), 0, 200));
+    CHECK(rd(uc, 0x40), 1);                             /* waits for 3.7's PIEACK */
+    poke(uc, 0xCE1, 4);
+    OK(uc_emu_start(uc, B(reg(uc, UC_C28X_REG_PC)), B(NONE), 0, 200));
+    CHECK(rd(uc, 0x40), 2);
+    CHECK(reg(uc, UC_C28X_REG_PIE), 1);
+    OK(uc_close(uc));
+}
+
+/* What code costs, counted by hand from SPRU430F */
+static void cost(const char *what, int want, uint32_t at, uint32_t chip, const uint16_t *code, int words)
+{
+    uc_engine *uc;
+    int got;
+
+    OK(uc_open(UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN, &uc));
+    OK(uc_mem_map(uc, 0, 0x4000, UC_PROT_ALL));
+    OK(uc_mem_map(uc, B(0x80000), 0x4000, UC_PROT_ALL));
+    OK(uc_mem_write(uc, B(at), code, 2 * words));
+    set(uc, UC_C28X_REG_SP, 0x400);
+    set(uc, UC_C28X_REG_XAR4, 3);
+    set(uc, UC_C28X_REG_CYCLES, chip);
+    set(uc, UC_C28X_REG_BUDGET, 1000);
+    OK(uc_emu_start(uc, B(at), B(at + words), 0, 0));
+    got = 1000 - (int32_t)reg(uc, UC_C28X_REG_BUDGET);
+    if (got != want) printf("%s: %d cycles\n", what, got);
+    CHECK(got, want);
+    OK(uc_close(uc));
+}
+#define COST(what, want, at, chip, ...) cost(what, want, at, chip, (uint16_t[]){__VA_ARGS__}, sizeof((uint16_t[]){__VA_ARGS__}) / 2)
+
+static void cycles(void)
+{
+    enum { FLASH = 1 | 5 << 8 | 8 << 16 };              /* 5 wait states, 8 words per fetch */
+
+    COST("3 NOP", 3, 0x200, 1, 0x7700, 0x7700, 0x7700);
+    COST("MOV @7,AL; MOV AH,@7 (4.4)", 5, 0x200, 1, 0x9607, 0x9307);
+    COST("with a NOP between", 5, 0x200, 1, 0x9607, 0x7700, 0x9307);
+    COST("MOVZ AR0,@7; MOV AH,*XAR0 (4.4)", 5, 0x200, 1, 0x5807, 0x93c0);
+    COST("with two NOPs between", 5, 0x200, 1, 0x5807, 0x7700, 0x7700, 0x93c0);
+    COST("RPT #9 || ADD", 11, 0x200, 1, 0xf609, 0x0507);
+    COST("SB, taken", 7, 0x200, 1, 0x6f02, 0x7700);
+    COST("MOVB ACC,#0; SB NEQ, not taken; NOP", 6, 0x200, 1, 0x0200, 0x6002, 0x7700);
+    COST("NOP; BANZ, three times round", 18, 0x200, 1, 0x7700, 0x000c, 0xffff);
+    COST("SB in flash, taken", 12, 0x80000, FLASH, 0x6f02, 0x7700);
+    COST("8 MOVs of two words in flash", 12, 0x80000, FLASH, 0x2807, 1, 0x2807, 1, 0x2807, 1, 0x2807, 1, 0x2807, 1, 0x2807, 1, 0x2807, 1, 0x2807, 1);
 }
 
 int main(void)
 {
     and_high();
     movdl();
-    interrupts(0);
-    interrupts(1);
+    interrupts();
+    pie();
+    cycles();
     entry_and_return();
     peripherals();
     budget();

@@ -13,14 +13,18 @@
 
 Each scenario gets its own forked copy of a booted link (tools/dsp_link.py: prebooted), so none can disturb another. Tests without @scenario
 run in a process of their own too. main() with several modules, as run_linked.py does, keeps every core busy until the last one.
+Each result is on stderr as soon as it is there, the full report at the end on stdout. A test that takes longer than TEST_LIMIT seconds (900) is
+stopped and has failed.
 JOBS=n sets the number of processes. Words on the command line select tests: those with any of them in "file.test". build/test_times.json
 remembers how long each took, which only decides the order.
 """
+import ctypes
 import dataclasses
 import json
 import os
 import pickle
 import select
+import signal
 import sys
 import time
 import traceback
@@ -79,11 +83,15 @@ def _child(f):
     """Run f() in a forked process. Returns (pid, pipe with the pickled (seconds, kind, result or message))."""
     r, w = os.pipe()
     sys.stdout.flush()
-    pid = os.fork()
+    parent, pid = os.getpid(), os.fork()
     if pid:
         os.close(w)
         return pid, r
     os.close(r)
+    if sys.platform == "linux":                # don't outlive a runner that is stopped
+        ctypes.CDLL(None).prctl(1, signal.SIGKILL)
+        if os.getppid() != parent:
+            os._exit(1)
     t = time.time()
     os.environ["JOBS"] = "1"                    # for L.forked() inside a test
     try:
@@ -115,12 +123,19 @@ def _run(tests):
     boot = {k: getattr(f, "boot", None) for k, f in tests.items()}
     unmade, ready = list(dict.fromkeys(b for k in todo if (b := boot[k]))), {None}
     links, running, out, failed = {}, {}, {}, {}
+    limit, total = float(os.environ.get("TEST_LIMIT") or 900), len(todo)
+
+    def done(key, took, kind, got):
+        out[key] = took, kind, got
+        why = "" if kind == "pass" else ": " + str(got).strip().split("\n")[0][:200]
+        print("  [%d/%d] %s %s, %.1f s%s" % (len(out), total, kind.upper(), key, took, why), file=sys.stderr, flush=True)
+
     while todo or running:
         while len(running) < jobs:
             if unmade:                          # first, each made or found in build/ by a process of its own
                 b = unmade.pop(0)
                 pid, r = _child(lambda: b.on_grid() and None)
-                running[r] = pid, b
+                running[r] = pid, b, time.time()
                 continue
             key = next((k for k in todo if boot[k] in ready), None)
             if key is None:
@@ -128,22 +143,26 @@ def _run(tests):
             todo.remove(key)
             f, b = tests[key], boot[key]
             if b in failed:
-                out[key] = 0, "error", "%s: %s" % (b, failed[b])
+                done(key, 0, "error", "%s: %s" % (b, failed[b]))
                 continue
             if b and b not in links:
                 links[b] = b.on_grid()
             pid, r = _child((lambda: f(links[b])) if b else f)
-            running[r] = pid, key
+            running[r] = pid, key, time.time()
             if b not in map(boot.get, todo):
                 links.pop(b, None)
-        for r in select.select(list(running), [], [])[0] if running else ():
-            pid, key = running.pop(r)
+        for pid, _, began in running.values():
+            if time.time() - began > limit:
+                os.kill(pid, signal.SIGKILL)    # its pipe closes
+        for r in select.select(list(running), [], [], 5)[0] if running else ():
+            pid, key, began = running.pop(r)
             with os.fdopen(r, "rb") as h:
                 data = h.read()
             os.waitpid(pid, 0)
-            took, kind, got = pickle.loads(data) if data else (0, "error", "the process died")
+            took, kind, got = pickle.loads(data) if data else (
+                time.time() - began, "error", "stopped after %.0f s (TEST_LIMIT)" % limit if time.time() - began > limit else "the process died")
             if key in tests:
-                out[key] = took, kind, got
+                done(key, took, kind, got)
                 times[key] = round(took, 2)
             else:
                 ready.add(key)

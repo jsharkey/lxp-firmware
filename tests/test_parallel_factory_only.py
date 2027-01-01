@@ -148,7 +148,7 @@ def test_factory_quirk_finding_60Hz_undoes_battery_shared():
             u = c.unit[0]
             u.dsp.hz = hz
             u.set(0, 0x99C0)
-            c.run(2500)                                 # so that the DSP finds the 60 Hz soon after HR 112; 1750 to 3500 ms do
+            c.run(2000)                                 # so that the DSP finds the 60 Hz soon after HR 112; 1750 to 2250 ms do
             u.set(112, 1)
             before = u.read(3, 110)[0]
             c.run(4500)

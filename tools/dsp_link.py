@@ -19,8 +19,9 @@ units that time the grid's zero crossings, and GPIO. Set `grid`, `hz`, `battery`
 The electrical side is minimal on purpose: the output follows the PWM or, with the bypass relays closed, the grid. The DC bus is a
 fixed voltage and nothing draws current, so this tests decisions and timing, not power. No CLA, PV or generator.
 Link(bms=N) adds N batteries with their own BMS firmware (bms_sim.py, docs/86), the first on the ARM's CAN1. It needs that image too.
-A DSP millisecond is `tick` words of code, not cycles: the chip has 120,000 cycles. At 55,000 the fast loop misses passes on grid and trips
-on harmless steps; `missed` counts them.
+A DSP millisecond is `tick` cycles, and that is the chip's clock: what each instruction costs is counted in the core, from TI's manual, with what it waits for the
+pipeline and the flash (tools/dsp_unicorn/README.md). `missed` counts the control loops that the DSP had no time for. To see how much it has
+to spare, lower `tick`.
 
 Speed: both sides' peripherals are in C (dsp_link_native.c, arm_sim_native.c, compiled on first use into build/), about 0.25 s of real time
 per simulated second, 0.03 s more for each battery. What made it so, for the next processor (measure first; every step was bit-identical):
@@ -39,6 +40,7 @@ import datetime
 import fcntl
 import glob
 import hashlib
+import math
 import os
 import pickle
 import select
@@ -72,20 +74,21 @@ DSP_RXBUF = 0xAD00                              # the DSP's copy of the ARM's fr
 
 
 class OldUnicorn(RuntimeError):
-    """The installed Unicorn is from an older unicorn-c28x.patch. Not a reason to skip: nobody would notice."""
+    """The installed Unicorn lacks our unicorn-c28x.patch, or has an older one. Not a reason to skip: nobody would notice."""
 
 
 def available(*images):
-    """Why this can't run here, or None. Raises OldUnicorn if there is something to upgrade."""
-    try:
-        import unicorn.c28x_const as c
-    except ImportError:
-        return "needs Unicorn with the C28x core: tools/dsp_unicorn/install.sh"
-    if not hasattr(c, "UC_C28X_HAS_BUDGET"):    # the newest thing the emulators need from the patch
-        raise OldUnicorn("The installed Unicorn is from an older tools/dsp_unicorn/unicorn-c28x.patch. Run tools/dsp_unicorn/install.sh (20 s) and try again.")
+    """Why this can't run here, or None. Without a firmware file that is a reason to skip. With the files, but not the Unicorn to run them on, it
+    raises OldUnicorn: skipping then would look like success."""
     for p in images or (ARM_IMAGE, DSP_IMAGE):
         if not os.path.exists(p):
             return "no image " + p
+    try:
+        import unicorn.c28x_const as c
+    except ImportError:
+        raise OldUnicorn("The installed Unicorn has no C28x core. Run tools/dsp_unicorn/install.sh (20 s) and try again.") from None
+    if not hasattr(c, "UC_C28X_HAS_CYCLES"):    # the newest thing the emulators need from the patch
+        raise OldUnicorn("The installed Unicorn is from an older tools/dsp_unicorn/unicorn-c28x.patch. Run tools/dsp_unicorn/install.sh (20 s) and try again.")
     return None
 
 
@@ -158,11 +161,12 @@ class Dsp:
     sensors, 1500 = 66.7 C, 2500 = 34.0 C), current (A from the battery, negative = charging; only what the sensor says, nothing follows from
     it). `power=False` leaves the ADC and captures out: the fast loop never runs."""
     REGS = ("ST0 ST1 ACC P XT XAR0 XAR1 XAR2 XAR3 XAR4 XAR5 XAR6 XAR7 SP DP PC RPC IER RB STF R0H R1H R2H R3H R4H R5H R6H R7H VECBASE "
-            "PIEVECT IFR").split()
+            "IFR PIE BUDGET").split()                                                        # BUDGET last: it makes the core look at the PIE
     NATIVE, STATE, MARKS = "dsp_link_native", _State, APP_MARKS
     FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
     PAGE = 4096                                 # bytes, of Unicorn's memory map
-    INPUTS = dict(grid=240, hz=60, battery=52, bus=400, ntc1=1500, ntc2=1500, tick=75000)
+    FETCH = 5, 8                                # the flash: wait states as the App sets them (FRDCNTL), words per fetch
+    INPUTS = dict(grid=240, hz=60, battery=52, bus=400, ntc1=1500, ntc2=1500, tick=120000)
     FLASH, WORDS, RESET = FLASH, WORDS, FLASH   # the flash's first word, the size of the memory, where it starts
 
     def __init__(self, image=DSP_IMAGE, power=True, **inputs):
@@ -182,6 +186,9 @@ class Dsp:
             self.w(a, 0xAA)
         u.reg_write(c.UC_C28X_REG_SP, STACK)
         u.reg_write(c.UC_C28X_REG_PC, self.RESET)
+        u.reg_write(c.UC_C28X_REG_CYCLES, 1 | self.FETCH[0] << 8 | self.FETCH[1] << 16)
+        u.reg_write(c.UC_C28X_REG_PIE, 1)
+        u.reg_write(c.UC_C28X_REG_BUDGET, 0)
         self._check(self.lib.dsp_attach(u._uch, self.state))
 
     def __getattr__(self, name):                                                        # the C model's fields are attributes here
@@ -310,6 +317,21 @@ class Link:
 
     def inputs(self):
         """What the ARM's pins are wired to, for a model that has more than Wire sets. Once more after a new `arm`."""
+
+    def grid_returns(self, angle=0, hears=True, within=20000):
+        """The grid comes back `angle` degrees further than it would be. Returns (ms until the relays close, degrees that the output was ahead of the
+        grid in the cycle before). hears=False: the DSP hears nothing more from the ARM."""
+        import cmath
+        d, seen = self.dsp, []
+        d.angle, d.grid, start = (d.angle + angle / 360) % 1, 240, d.ms
+        self.to_dsp = self.to_dsp and hears
+        while not d.bypass:
+            if d.ms - start > within:
+                return None
+            seen.append((d.ms, d.out2 - d.out1, d.angle))
+            self.run(1)
+        last = [(v, a) for ms, v, a in seen if ms > seen[-1][0] - 1000 / d.hz]
+        return d.ms - start, math.degrees(cmath.phase(1j * sum(v * cmath.exp(-2j * math.pi * a) for v, a in last)))
 
     def run(self, ms):
         for n in self.steps(ms):

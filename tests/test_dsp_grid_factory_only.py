@@ -387,5 +387,29 @@ def test_link_to_arm_lost_on_battery(k):
     assert t and k.mode == "off grid" and not faults(k) and abs(k.read(4, 4)[0] - 500) <= 2, (t, k.mode, faults(k), k.read(4, 4))
 
 
+def _returns(k, **how):
+    k.dsp.grid = 0
+    k.run(2500)
+    return k.grid_returns(**how)
+
+
+@scenario()
+def test_output_turns_into_phase_before_the_grid_takes_over(k):
+    """Wherever the grid is when it returns, the inverter first turns its output to it. Within 30 degrees the relays close."""
+    got = L.forked(k, {str(a): lambda k, a=a: _returns(k, angle=a) for a in (0, 90, 180, 270)})
+    assert not any(e for _, _, e in got.values()), got
+    got = {a: (ms, round(phase)) for a, (_, (ms, phase), _) in got.items()}
+    assert all(abs(phase) < 30 for _, phase in got.values()) and got["180"][0] > got["0"][0] + 300, got
+    return got
+
+
+@scenario()
+def test_factory_quirk_without_the_arm_the_grid_takes_over_out_of_phase(k):
+    """docs/31 Q148"""
+    ms, phase = _returns(k, angle=180, hears=False)
+    assert ms < 700 and abs(phase) > 150, (ms, phase)
+    return ms, round(phase)
+
+
 if __name__ == "__main__":
     scenarios.main(__name__)
