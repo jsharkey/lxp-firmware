@@ -102,8 +102,11 @@ found with Ghidra. They are switched off, in `make` and when a file is run by
 itself ([`tests/old_harness.py`](tests/old_harness.py)). Use `LXP_OLD_TESTS=1`
 only if you're asked to.
 
+The tests need our patched Unicorn: `tools/dsp_unicorn/install.sh` builds or
+upgrades it in 20 s. If a test stops with `OldUnicorn`, run that.
+
 `make test-linked` runs every pure Unicorn suite, about 10 minutes: for changes to
-the simulator (`tools/dsp_link*`, `arm_sim*`, `idle_skip*`, `modbus_wire*`,
+the simulator (`tools/dsp_link*`, `arm_sim*`, `idle_skip*`, `dsp_cla*`, `modbus_wire*`,
 `bench.py`, `bms_sim*`, `parallel_link.py`). It
 runs the factory's firmware, not ours.
 

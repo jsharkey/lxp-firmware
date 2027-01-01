@@ -66,7 +66,7 @@ The parts between battery and grid, and how far to trust them: [docs/91](91-18kp
 
 | part | how |
 |---|---|
-| DSP | C28x core in Unicorn, and the CLA (its second processor, for the control loops) in [`dsp18k_link_native.c`](../tools/dsp18k_link_native.c).  The CLA's flags follow TI's SPRUHM8 |
+| DSP | C28x core and the CLA (its second core, for the control loops), each on a Unicorn engine, with one memory ([`dsp_cla.h`](../tools/dsp_cla.h)).  The CLA follows TI's SPRUHM8, and its tasks take no time.  If a result looks wrong, `LXP_CLA=check` compares every task with the older interpreter |
 | Output | an inductor and a capacitor for each leg, fed by the PWM registers.  **Part values are guesses**, good enough for a clean 120 V sine |
 | Measurements | the ADC scales come from the firmware's own arithmetic, and from what Modbus then shows |
 | Safety CPU | sends four temperatures and the grid voltage every 200 ms.  **That interval is a guess** |

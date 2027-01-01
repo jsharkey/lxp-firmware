@@ -1,8 +1,8 @@
 /* The peripherals of the 18kPV's DSP (an F28377D-like chip with a CLA) and the electrical side around them, for tools/dsp18k_link.py.
  * The 12000XP's is dsp_link_native.c, which explains how this kind of model works. Addresses here are the chip's own, except where noted.
  *
- * Unicorn runs the C28x on `mem`, one uint16_t per word address. It has no CLA, so the second half of this file is one: the App's
- * CLA program does all the ADC reading and the inner control loops, and writes the PWMs.
+ * Unicorn runs the C28x on `mem`, one uint16_t per word address, and the CLA, its second core, on an engine of its own (dsp_cla.h): the
+ * App's CLA program does all the ADC reading and the inner control loops, and writes the PWMs. The interpreter here is what that is checked against.
  *
  * The XR 60's board is the same but for what follows from its 100 V battery; dspxr_link_native.c defines XR60 and includes this file. */
 #include <math.h>
@@ -79,6 +79,7 @@ typedef struct {
     uint32_t mr[4], mstf;                               /* the CLA's registers; they last from one task to the next */
     uint16_t mar[2];
     uint32_t cla_bad;                                   /* 1 << 16 | address of a CLA instruction we don't know */
+    int32_t cla_known;                                  /* the CLA's program can't have changed since the last task */
     double term1, term2, siemens1, siemens2, crest;     /* the grid terminal, what hangs on it besides the grid, and the peak of L1 to L2 there */
     int64_t sync_at;                                    /* when the GridBOSS last pulled "cycle starts" low, in cycles */
     int64_t can_until;                                  /* a frame is on its way until then, in cycles; 0 = none */
@@ -89,6 +90,7 @@ typedef struct {
     trace_t trace[TRACE];                               /* one per pass */
     frame_t sent[FRAMES], due[FRAMES];                  /* from this DSP, and to it */
     uint16_t *mem;
+    void *cla;                                          /* the CLA's engine, or NULL for the interpreter */
 } dsp_t;
 
 int state_size(void) { return sizeof(dsp_t); }
@@ -100,6 +102,7 @@ static void wr(uc_engine *uc, int r, uint32_t v) { uc_reg_write(uc, r, &v); }
 static uint32_t get32(dsp_t *s, uint32_t a) { return s->mem[a] | (uint32_t)s->mem[a + 1] << 16; }
 static void put32(dsp_t *s, uint32_t a, uint32_t v) { s->mem[a] = v; s->mem[a + 1] = v >> 16; }
 static void cla_run(dsp_t *s, int task);
+static uc_err cla_open(dsp_t *s);
 
 #include "dsp_can.h"
 
@@ -232,7 +235,7 @@ int dsp_attach(uc_engine *uc, dsp_t *s)
         e = map[i].kind == IO ? uc_mmio_map(uc, at, size, io_read, base, io_write, base)
                               : uc_mem_map_ptr(uc, at, size, map[i].kind, s->mem + map[i].base);
     }
-    return e;
+    return e ? e : cla_open(s);
 }
 
 /* ---- the CLA: TI's SPRUHM8 chapter 6. One instruction after the other, with the three delay slots of a branch and without the pipeline's other
@@ -311,6 +314,7 @@ static uint32_t to_unsigned(float f, double hi) { return isnan(f) || f < 0 ? 0 :
 /* The arithmetic of the forms with three registers: multiply, add, subtract. */
 static uint32_t math(int what, uint32_t b, uint32_t c)
 {
+    if (isnan(f32(b)) && isnan(f32(c))) return b | 1u << 22;                            /* else the compiler's order of the operands decides */
     return u32(what == 0 ? f32(b) * f32(c) : what == 1 ? f32(b) + f32(c) : f32(b) - f32(c));
 }
 
@@ -467,12 +471,11 @@ static int cla_step(dsp_t *s, uint16_t lsw, uint16_t msw)
     return 0;
 }
 
-static void cla_run(dsp_t *s, int task)
+static void cla_interpret(dsp_t *s, int task)
 {
     uint16_t pc = s->mem[MVECT + task], target = 0;
     int slots = 0;                                                                      /* instructions left until the jump to `target` */
 
-    s->cla_runs++;
     for (int n = 0; n < 100000; n++) {
         uint16_t lsw = s->mem[pc], msw = s->mem[pc + 1], next = pc + 2;
         int kind = msw >> 4;
@@ -493,6 +496,8 @@ static void cla_run(dsp_t *s, int task)
     }
     s->cla_bad = 1u << 16 | pc;
 }
+
+#include "dsp_cla.h"
 
 /* ---- the electrical side */
 
@@ -699,6 +704,7 @@ static uc_err go(uc_engine *uc, dsp_t *s, int n)
     uc_err e;
 
     s->budget = n;
+    s->cla_known = 0;
     while ((e = uc_emu_start(uc, 2 * (uint64_t)rd(uc, UC_C28X_REG_PC), 2 * NOWHERE, 0, 0)) == UC_ERR_INSN_INVALID) {
         uint32_t pc = rd(uc, UC_C28X_REG_PC);
 
@@ -706,6 +712,7 @@ static uc_err go(uc_engine *uc, dsp_t *s, int n)
         for (int i = 0; i < 8; i++) {
             if (s->mem[pc + 1] & s->mem[MIER] & 1 << i) cla_run(s, i);
         }
+        s->cla_known = 0;
         wr(uc, UC_C28X_REG_PC, pc + 2);
     }
     return e;

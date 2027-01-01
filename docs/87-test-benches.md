@@ -176,6 +176,11 @@ For changes to the simulator; otherwise `make test-regressions` is enough.  The 
 slowest tests first, on every core until the last one.  `make test-linked ONLY="rsd unplugged"` runs those with one of the words in their name, and
 each suite still has its own target.  A new file goes into the list in [`tests/run_linked.py`](../tests/run_linked.py).
 
+### Unicorn has to be up to date
+
+The linked emulators need the Unicorn from [`tools/dsp_unicorn`](../tools/dsp_unicorn/README.md).  With an older build of it they stop with `OldUnicorn`:
+run `tools/dsp_unicorn/install.sh` (20 s).
+
 ### Skipped idle loops
 
 The emulators don't execute the idle loops of the ARM and the batteries: they notice that the machine is going round in circles and move its
@@ -186,7 +191,7 @@ It finds the loops by itself, so a new firmware version needs no work.
   `test-linked`.  Add a line there for each new version.
 - A test that sees a difference with `LXP_IDLE_SKIP=0` or `LXP_WIRE_NATIVE=0` has found a bug in the emulator.
 - A code, block or RAM hook added from Python switches the skipping off for that processor.
-- The Apps of the 18kPV and the XR 60 have no such loop either.  For the XR 60 the test covers the serial ports' native code only.
+- The Apps of the 18kPV and the XR 60 have no such loop: their state never comes back exactly, so nothing is skipped.  The detector notices that and looks less often.  For the XR 60 the test covers the serial ports' native code only.
 - The DSP has no idle loop to skip: its background work never waits.
 
 ### Not waiting

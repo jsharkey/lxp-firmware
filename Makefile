@@ -407,6 +407,10 @@ test-upgrade:
 test-idle-skip:
 	python3 tests/test_idle_skip_factory_only.py
 
+# The DSP's second core on Unicorn (tools/dsp_cla.h) against the interpreter that came before it, task by task, on real firmware and random programs.
+test-cla:
+	python3 tests/test_cla_factory_only.py
+
 # The pair at a chosen time of day, and its AC First window. Link.clock() and Link.skip() in tools/dsp_link.py.
 test-clock:
 	python3 tests/test_clock_factory_only.py
@@ -425,4 +429,4 @@ test-linked:
 #	openocd -f interface/stlink.cfg -f target/stm32f1x.cfg \
 #	  -c "program $< $(FLASH_ADDR) verify reset exit"
 
-.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-18kpv-link test-6000xp-link test-6000xp-pv test-6000xp-power test-xr60-link test-gridboss test-regressions test-idle-skip test-clock test-upgrade test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
+.PHONY: all size clean test test-sim test-sim-ours test-sim-factory test-window test-dsp-link test-dsp-grid test-parallel test-shared-battery test-dsp-capture test-bms-link test-bms-packs test-benches test-18kpv-link test-6000xp-link test-6000xp-pv test-6000xp-power test-xr60-link test-gridboss test-regressions test-idle-skip test-cla test-clock test-upgrade test-linked coverage-report coverage-check factory-coverage regsweep wrsem factory hmi-sim factory-hmi
