@@ -48,7 +48,7 @@ Every value in a C28x register is a word address.**
 |---|---|
 | `uc_mem_map/read/write`, `uc_mmio_map` base | `PC`, `RPC`, `SP`, `XAR0`-`XAR7` |
 | `uc_emu_start` begin and until, `uc_ctl_set_exits` | `DP` (word address / 64) |
-| addresses and sizes in every hook; the offset an MMIO callback gets | `VECBASE`, `PIEVECT` |
+| addresses and sizes in every hook; the offset an MMIO callback gets | `VECBASE` |
 
 Words are little endian and a 32-bit value has its low word first.  A 32-bit access ignores bit 0 of
 the word address, as the chip does.  Nothing accesses a single byte of memory: `MOVB` forms read or
@@ -65,8 +65,10 @@ read-modify-write the whole word.
 - Entry saves the 14 words of SPRU430F 3.4, clears the `IFR` and `IER` bits, sets `INTM` and `DBGM`
   and loads the vector from `VECBASE + 2 * n`.  `VECBASE` is 0xD00 unless changed.
 - `IRET` restores it.  `TRAP #n` is the same entry without touching `IFR` and `IER`.
-- PIE: the host models it.  Set `PIEVECT` to the address of the vector to fetch along with `IFR`; it
-  is used once, for INT1 to INT12.  0 means the plain CPU vector.
+- PIE: write 1 to `UC_C28X_REG_PIE` once, and the core has the chip's interrupt controller, with its registers in memory at 0xCE0 and its vectors at
+  0xD40 and 0xE00.  To raise INTx.y, set bit y-1 of `PIEIFRx`, then write `BUDGET` or `PIE`.  It waits there until it is enabled, its group has its `PIEACK`
+  and the CPU takes it; the lowest y goes first.  Reading `UC_C28X_REG_PIE` gives 1 | the groups without `PIEACK` << 16; save it with the other
+  registers.  `PIEACK` itself reads as 0.  Without this, INT1 to INT12 take the plain CPU vector.
 - `IDLE` returns from `uc_emu_start` with PC after it.  Set `IFR` and start again to wake.
 - Not there: NMI, reset, the illegal-instruction trap (it returns `UC_ERR_INSN_INVALID` instead).
 
@@ -91,13 +93,27 @@ of that kind in a row of consecutive codes, which looks like data).  To add one:
 `decode-insn.inc.c` with QEMU's `scripts/decodetree.py --insnwidth 16 --decode decode_insn`, and a
 `trans_` function in `translate.c`.
 
-## Budget and page size
+## Budget, cycles and page size
 
-- `UC_C28X_REG_BUDGET`, an `int32_t`: once written, every block of code takes its size in words off it, and `uc_emu_start` returns before the block
-  that would bring it below 0, with PC there.  Write it again to go on.  It does in the generated code what a block hook did, without a call.
+- `UC_C28X_REG_BUDGET`, an `int32_t`: once written, every block of code takes its size off it, and `uc_emu_start` returns before the block that would
+  bring it below 0, with PC there.  What is left stays in it, and an interrupt can overdraw it, so add to it to go on.  It does in the generated
+  code what a block hook did, without a call.  The size is in words of code, or for the CLA too, whose instructions have two each and take a cycle.
 - `uc_ctl_set_page_size` works, from 512 bytes (256 words); 4096 unless set.  `uc_mem_map` and `uc_mmio_map` take multiples of it.  Worth it where registers
   with and without side effects, or code and data that is written often, are close together, as in the 6000XP's DSP.  Blocks end where they do with
   4096, unless one is longer than a page, so the results are the same.
+
+### Cycles
+
+With `UC_C28X_REG_CYCLES` the budget is in cycles of the chip: 1 | flash wait states << 8 | words per flash fetch << 16, written once before the first
+start.  `qemu/target/c28x/cycles.inc.c` has the table.  `selftest.c` checks thirteen pieces of code counted by hand.
+
+| | |
+|---|---|
+| Counted | what SPRU430F chapter 6 gives for each instruction, repeats, branches taken and not; its pipeline protection (4.4) for address registers and for a variable read right after it was written, within a block; interrupt entry, 14; the flash: its wait states after a jump, and as a limit on how fast code can be fetched |
+| Left out, so the chip is a little slower | such waits from one block to the next and through pointers; wait states of peripheral registers; the DMA and the CLA taking the bus |
+| Approximate | the flash's prefetch: a block takes the longer of its cycles and its fetches |
+
+Nothing was compared with a real chip.  What supports the sum: at each chip's own clock every loop of the four inverters' DSPs is in time, with 20 to 50% to spare.
 
 ## The CLA
 
@@ -111,7 +127,8 @@ both.  `uc_emu_start` at a task's address (MVECT) returns at its `MSTOP`.  [`../
 - Each engine only notices its own writes to code.  After the C28x has loaded another CLA program: `uc_ctl_flush_tb` on the CLA's.
 - Multiply, add and subtract are the host's own, in the generated code on x86-64.  Denormals and NaNs are as on the host; the chip differs there,
   and that was so with the interpreter too.
-- **Not modelled: time.**  A task takes none, where the chip's two cores run side by side.  The pipeline is only there as the three delay slots.
+- Time: a task runs at once; `BUDGET` tells how long it would take.  The pipeline is only there as the three delay slots, and waits for the bus aren't counted.
+  What the emulators do with that: `pass()` in `dsp18k_link_native.c`.
 
 Checked against the interpreter, which stays for that: `LXP_CLA=check` runs every task on both and stops at the first difference, and
 `cla_check.py` does it with random programs.  `make test-cla` runs both.  So far over six million tasks (18kPV DSP `17`, `1C` and `2B`, XR 60 `09` and `0B`, from reset through an outage) and 90,000

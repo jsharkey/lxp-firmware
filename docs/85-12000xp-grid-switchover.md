@@ -23,9 +23,10 @@ Marks: ✅ seen in the emulator, 📖 read in the DSP's code only, 🟡 inferred
 - **After a full outage the tighter band to come back doesn't apply** ✅: any grid inside the trip limits is taken, seen at 92 V, 275 V, 56 Hz and 64.5 Hz.
   88 V is not.  After a voltage trip (85 or 284 V) it stays off at 98 and 272 V and returns at 102 and 268 V; after a frequency trip it stays off at 56 and
   64 Hz and returns at 58 and 62 Hz.
-- Coming back to a grid that isn't at 60 Hz takes longer, 1.4 to 7 s for 56-64.5 Hz ✅, probably because the inverter has to get in phase first 🟡.
-- After an outage of 0.06 to 0.5 s, the relays close again 0.45 to 0.6 s after the grid returns ✅; the same after 3 s.  One earlier boot, made with a slower DSP
-  clock, took 4.1 s; not explained, not seen since ⚠️.
+- Coming back to a grid that isn't at 60 Hz takes longer, 1.4 to 7 s for 56-64.5 Hz ✅, because the inverter gets in phase first ✅: with the grid 90° further the relays closed after 1.2 s, with 180° after 4.1 s, each time with less than 30° left.  If the
+  DSP hears nothing from the ARM it doesn't ([Q148](31-factory-quirks.md)).
+- After an outage of 0.06 to 0.5 s, the relays close again 0.45 to 0.6 s after the grid returns ✅; the same after 3 s.  After a long outage
+  it can take about 4 s, as the grid may be anywhere in its cycle then.
 - **Changing HR 91 from 50 to 60 can lower the high-voltage limit until the next trip** ✅.  The waveform check adds up |V| (not RMS) over a ring of 24
   samples in 50 Hz mode, 20 in 60 Hz mode.  The change clears the ring at once, but the new length only applies at the next zero crossing.  More than
   about 6 ms later, samples 20-23 are filled and stay in the sum for good.  Forced at five moments of the cycle, it then tripped at 250 V, 258 V and

@@ -116,7 +116,7 @@ class Port:
         u.hook_add(UC_HOOK_MEM_WRITE, self._cr1, begin=self.base + 12, end=self.base + 15)
 
     def state(self):
-        return list(self.rx), list(self.tx), self.credit, self.room, self.ready, self.tc, self.late
+        return list(self.rx), list(self.tx), self.credit, float(self.room), self.ready, self.tc, self.late
 
     def load(self, s):
         self.rx, self.tx, self.credit, self.room, self.ready, self.tc, self.late = list(s[0]), list(s[1]), *s[2:]

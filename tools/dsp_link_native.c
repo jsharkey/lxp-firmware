@@ -7,13 +7,11 @@
 #include <unicorn/unicorn.h>
 #include <unicorn/c28x.h>
 
-enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, PIEIER1 = 0xCE2, PIEIER4 = 0xCE8, PIEIER7 = 0xCEE, PIEIER9 = 0xCF2, TCR2 = 0xC14,
+enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, TCR2 = 0xC14,
        TBPRD = 0x4063, ETSEL = 0x40A4, GPIO_A = 0x7F00, GPIO_B = 0x7F08, RELAYS = 0x600, ADC = 0xC000,
        XTAL = 0x5D230, PLL = 0x5D216, DCC = 0x5E714, CAN = 0x48000, ECAP1 = 0x5200, ECAP2 = 0x5240, GPIO_B_DIR = 0x7C4A,
-       TRIGGER = 0xD46, SYNC_EDGE = 0xD70, GRID_EDGE = 0xD72, ADC_DONE = 0xDA4, INT9_VECTORS = 0xDC0,                      /* PIE 1.4, 4.1, 4.2, 7.3, 9.1 */
        BYTE = 10, CONSOLE_BYTE = 20,                                                    /* passes per serial byte (0.52 and 1.04 ms) */
        FRAME = 36000 };                                                                 /* cycles per CAN frame: about 150 bits at 500 kbit/s */
-enum { INT1 = 1, INT4 = 1 << 3, INT7 = 1 << 6, INT9 = 1 << 8, INT14 = 1 << 13, PIE_INTS = 0xFFF };
 #define CLOCK 120e6
 #define QUEUE 8192
 #define LOG 4096
@@ -60,6 +58,7 @@ static int unit_n;
 
 static uint32_t rd(uc_engine *uc, int r) { uint32_t v = 0; uc_reg_read(uc, r, &v); return v; }
 static void wr(uc_engine *uc, int r, uint32_t v) { uc_reg_write(uc, r, &v); }
+#include "dsp_pie.h"
 static void put32(dsp_t *s, uint32_t a, uint32_t v) { s->mem[a] = v; s->mem[a + 1] = v >> 16; }
 
 /* ---- the memory map.  The peripheral registers are I/O pages, not memory hooks: with any of those Unicorn takes the slow path for
@@ -313,23 +312,11 @@ static void adc(dsp_t *s)
 
 /* ---- time */
 
-static uc_err go(uc_engine *uc, dsp_t *s, int n)
-{
-    wr(uc, UC_C28X_REG_BUDGET, n);                      /* words, not instructions: Unicorn's own count makes every instruction call back */
-    return uc_emu_start(uc, 2 * (uint64_t)rd(uc, UC_C28X_REG_PC), 2 * NOWHERE, 0, 0);
-}
-
-static void raise(uc_engine *uc, int bits, uint32_t vector)
-{
-    if (vector) wr(uc, UC_C28X_REG_PIEVECT, vector);
-    wr(uc, UC_C28X_REG_IFR, rd(uc, UC_C28X_REG_IFR) | bits);
-}
-
-/* One PWM period: the fast loop's ADC interrupt, then whichever other interrupt is due.  PIE takes one at a time. */
+/* One PWM period: the fast loop's ADC interrupt, then whichever other interrupt is due. */
 static uc_err pass(uc_engine *uc, dsp_t *s)
 {
     uint16_t *m = s->mem;
-    int period = m[TBPRD], sampling, n, can, text;
+    int period = m[TBPRD], sampling, n;
     double old = s->angle;
     uc_err e;
 
@@ -340,8 +327,7 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
         m[GPIO_A] |= 0x400;                                                             /* two hardware fault inputs, high = no fault */
         m[GPIO_B] |= 4;
         if (m[TCR2] & 0x4000) {                                                         /* timer 2's interrupt is on */
-            raise(uc, INT14, 0);
-            s->ticks++;
+            timer_irq(uc, s);
         }
     }
     sampling = s->power && m[ETSEL] & 0x800;
@@ -369,51 +355,44 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
     }
     if (sampling) {
         output(s, period);
-        if (m[PIEIER7] & 4) {
-            adc(s);
-            if (rd(uc, UC_C28X_REG_IFR) & PIE_INTS) {
-                s->missed++;
-            } else {
-                raise(uc, INT7, ADC_DONE);
-                s->passes++;
-            }
-        }
+        adc(s);
+        loop_irq(s, 7, 3);
     }
     n = (int)(s->tick * 2.0 * period * 1000 / CLOCK);
-    can = !s->can_flag && m[PIEIER9] & 0x20 && m[CAN + 1] & 2 && m[CAN + 0x50] & 2 && can_pending(s);
-    text = s->text_rx_n && !s->text_wait;
-    if (s->edge || s->rx_irq || s->tx_irq || s->sync_edge || s->switch_edge || can || text || s->text_tx_irq) {
-        if ((e = go(uc, s, n / 2))) return e;
-        n -= n / 2;
-        if (!(rd(uc, UC_C28X_REG_IFR) & PIE_INTS)) {
-            if (s->switch_edge && m[PIEIER1] & 8) {
-                raise(uc, INT1, TRIGGER);
-                s->switch_edge = 0;
-            } else if (s->sync_edge && m[PIEIER4] & 1) {
-                raise(uc, INT4, SYNC_EDGE);
-                s->sync_edge = 0;
-            } else if (s->edge && m[PIEIER4] & 2) {
-                raise(uc, INT4, GRID_EDGE);
-                s->edge = 0;
-            } else if (s->rx_irq && m[PIEIER9] & 4) {
-                raise(uc, INT9, INT9_VECTORS + 4);
-                s->rx_irq = 0;
-            } else if (s->tx_irq && m[SCIB + 4] & 1 && m[PIEIER9] & 8) {
-                raise(uc, INT9, INT9_VECTORS + 6);
-                s->tx_irq = 0;
-            } else if (can) {
-                raise(uc, INT9, INT9_VECTORS + 10);
-                s->can_flag = 1;
-            } else if (text && m[PIEIER9] & 1) {
-                raise(uc, INT9, INT9_VECTORS);
-                s->text_wait = CONSOLE_BYTE;
-            } else if (s->text_tx_irq && m[SCIA + 4] & 1 && m[PIEIER9] & 2) {
-                raise(uc, INT9, INT9_VECTORS + 2);
-                s->text_tx_irq = 0;
-            }
-        }
+    if ((e = start(uc, n / 2))) return e;
+    if (s->switch_edge && enabled(s, 1, 4)) {
+        irq(s, 1, 4);
+        s->switch_edge = 0;
     }
-    return go(uc, s, n);
+    if (s->sync_edge && enabled(s, 4, 1)) {
+        irq(s, 4, 1);
+        s->sync_edge = 0;
+    }
+    if (s->edge && enabled(s, 4, 2)) {
+        irq(s, 4, 2);
+        s->edge = 0;
+    }
+    if (s->rx_irq && enabled(s, 9, 3)) {
+        irq(s, 9, 3);
+        s->rx_irq = 0;
+    }
+    if (s->tx_irq && m[SCIB + 4] & 1 && enabled(s, 9, 4)) {
+        irq(s, 9, 4);
+        s->tx_irq = 0;
+    }
+    if (!s->can_flag && enabled(s, 9, 6) && m[CAN + 1] & 2 && m[CAN + 0x50] & 2 && can_pending(s)) {
+        irq(s, 9, 6);
+        s->can_flag = 1;
+    }
+    if (s->text_rx_n && !s->text_wait && enabled(s, 9, 1)) {
+        irq(s, 9, 1);
+        s->text_wait = CONSOLE_BYTE;
+    }
+    if (s->text_tx_irq && m[SCIA + 4] & 1 && enabled(s, 9, 2)) {
+        irq(s, 9, 2);
+        s->text_tx_irq = 0;
+    }
+    return start(uc, n - n / 2);
 }
 
 int dsp_run(uc_engine *uc, dsp_t *s, int ms)

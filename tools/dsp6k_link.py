@@ -46,8 +46,9 @@ class Dsp6k(dsp_link.Dsp):
     negative = it charges."""
     NATIVE, STATE, MARKS = "dsp6k_link_native", _State, APP_MARKS
     FIELDS = [n for n, _ in _State._fields_ if n != "mem"]
+    FETCH = 2, 4                                # FBANKWAIT
     PAGE = 512                                  # bytes. Cuts the DSP's time by a third; dsp6k_link_native.c says why
-    INPUTS = dict(grid=240, hz=60, battery=52, gen_hz=60, ntc1=1500, ntc2=1500, tick=90000)
+    INPUTS = dict(grid=240, hz=60, battery=52, gen_hz=60, ntc1=1500, ntc2=1500, tick=60000)
     FLASH, WORDS, RESET = 0x3E8000, 0x400000, 0x3F7FF6
 
     def __init__(self, image=KNOWN_DSP, **k):

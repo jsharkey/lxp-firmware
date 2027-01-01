@@ -22,7 +22,7 @@ App `12` and DSP `12`, 240 V 60 Hz, a 52 V battery:
 |---|---|
 | From switched on to grid relays closed | about 9.6 s, no fault or warning.  The firmware charges both buses first |
 | Outage | relays open after 1.8-3.9 ms, the inverter starts 4.7 ms later: **6.5-8.6 ms** in all (16 phases of the grid, without load and with 3 kW) |
-| Grid back | relays closed after 0.5 s, with the output in phase with the grid |
+| Grid back | relays closed after 0.5 to 1.5 s: first the output turns into phase with the grid, to within 30° (four angles tried, up to 180°).  [Not if the ARM is silent](31-factory-quirks.md) (Q148) |
 | Rapid shutdown, pin PB4 low | everything stops after about 0.3 s, on grid and off, and both batteries get the order.  Released, the output is back after 1.4 s |
 | Grid voltage, wide range | stays on grid at 95 and 278-280 V.  At 85 and 286 V it leaves after 0.2 s, at 60 V or less and 290 V or more within 10 ms |
 | Grid frequency | stays at 55.5 and 64.8 Hz, leaves after 0.2 s at 54.5 and 65.4 Hz |

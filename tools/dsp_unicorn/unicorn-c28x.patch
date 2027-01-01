@@ -172,13 +172,14 @@ index a93e12a..f69d68a 100644
  from .unicorn import Uc, ucsubclass, uc_version, uc_arch_supported, version_bind, debug, UcError, __version__
 diff --git a/bindings/python/unicorn/c28x_const.py b/bindings/python/unicorn/c28x_const.py
 new file mode 100644
-index 0000000..eaaea23
+index 0000000..aade288
 --- /dev/null
 +++ b/bindings/python/unicorn/c28x_const.py
-@@ -0,0 +1,42 @@
+@@ -0,0 +1,44 @@
 +# For Unicorn Engine. AUTO-GENERATED FILE, DO NOT EDIT [c28x_const.py]
 +UC_C28X_HAS_CLA = 1
 +UC_C28X_HAS_BUDGET = 1
++UC_C28X_HAS_CYCLES = 1
 +
 +# C28X registers
 +
@@ -213,11 +214,12 @@ index 0000000..eaaea23
 +UC_C28X_REG_R6H = 28
 +UC_C28X_REG_R7H = 29
 +UC_C28X_REG_VECBASE = 30
-+UC_C28X_REG_PIEVECT = 31
++UC_C28X_REG_PIE = 31
 +UC_C28X_REG_CLA = 32
 +UC_C28X_REG_CLA_STATE = 33
 +UC_C28X_REG_BUDGET = 34
-+UC_C28X_REG_ENDING = 35
++UC_C28X_REG_CYCLES = 35
++UC_C28X_REG_ENDING = 36
 diff --git a/bindings/python/unicorn/unicorn_const.py b/bindings/python/unicorn/unicorn_const.py
 index 82476d2..8b003b0 100644
 --- a/bindings/python/unicorn/unicorn_const.py
@@ -278,10 +280,10 @@ index c3132dc..6bbc4a3 100644
      uc_hook count_hook;
 diff --git a/include/unicorn/c28x.h b/include/unicorn/c28x.h
 new file mode 100644
-index 0000000..0e23cb9
+index 0000000..49238f9
 --- /dev/null
 +++ b/include/unicorn/c28x.h
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,76 @@
 +/* This file is released under LGPL2.
 +   See COPYING.LGPL2 in root directory for more details
 +*/
@@ -306,6 +308,9 @@ index 0000000..0e23cb9
 +
 +// UC_C28X_REG_BUDGET is there, and uc_ctl_set_page_size() takes 512 and up.
 +#define UC_C28X_HAS_BUDGET 1
++
++// UC_C28X_REG_CYCLES and UC_C28X_REG_PIE are there.
++#define UC_C28X_HAS_CYCLES 1
 +
 +//> C28X registers
 +typedef enum uc_c28x_reg {
@@ -340,12 +345,13 @@ index 0000000..0e23cb9
 +    UC_C28X_REG_R6H,
 +    UC_C28X_REG_R7H,
 +    UC_C28X_REG_VECBASE, // word address of the interrupt vector table
-+    UC_C28X_REG_PIEVECT, // word address of the vector for the next INT1-INT12
-+                         // only, as a PIE would supply it; 0: use VECBASE
++    UC_C28X_REG_PIE,     // 1 | PIEACK << 16: there is a PIE, at 0xCE0 in memory. To raise INTx.y, set the
++                         // bit in PIEIFRx there, then write BUDGET (or this). 0: the host sets IFR
 +    UC_C28X_REG_CLA,       // 1: this engine is the chip's CLA and runs its code. Set it before the first start
 +    UC_C28X_REG_CLA_STATE, // uint32_t[6]: MR0-3, MSTF, MAR0 | MAR1 << 16
 +    UC_C28X_REG_BUDGET,    // int32_t, words of code left. Once written, each block takes its
 +                           // size off, and uc_emu_start() returns before one that gets it below 0
++    UC_C28X_REG_CYCLES,    // not 0: the budget is in cycles. 1 | flash wait states << 8 | words per flash fetch << 16
 +    UC_C28X_REG_ENDING, // <-- mark the end of the list of registers
 +} uc_c28x_reg;
 +
@@ -2558,7 +2564,7 @@ index 0000000..1fc3555
 +#endif
 diff --git a/qemu/target/c28x/cpu.c b/qemu/target/c28x/cpu.c
 new file mode 100644
-index 0000000..9d9c884
+index 0000000..cb6c247
 --- /dev/null
 +++ b/qemu/target/c28x/cpu.c
 @@ -0,0 +1,134 @@
@@ -2605,7 +2611,7 @@ index 0000000..9d9c884
 +
 +void c28x_update_irq(CPUC28XState *env)
 +{
-+    env->irq_ready = !(env->st1 & ST1_INTM) && (env->ifr & env->ier & 0xffff);
++    env->irq_ready = !(env->st1 & ST1_INTM) && ((env->ifr & env->ier & 0xffff) || env->pie_poll);
 +}
 +
 +static void c28x_cpu_set_pc(CPUState *cs, vaddr value)
@@ -2698,10 +2704,10 @@ index 0000000..9d9c884
 +}
 diff --git a/qemu/target/c28x/cpu.h b/qemu/target/c28x/cpu.h
 new file mode 100644
-index 0000000..7199e3e
+index 0000000..994339b
 --- /dev/null
 +++ b/qemu/target/c28x/cpu.h
-@@ -0,0 +1,135 @@
+@@ -0,0 +1,139 @@
 +/*
 + * TI TMS320C28x CPU
 + *
@@ -2757,6 +2763,7 @@ index 0000000..7199e3e
 +#define TB_AMODE    (1 << 5)
 +#define TB_CLA      (1 << 6)
 +#define TB_BUDGET   (1 << 7)
++#define TB_CYCLES   (1 << 8)
 +
 +typedef struct CPUC28XState {
 +    uint32_t acc, p, xt;
@@ -2778,8 +2785,9 @@ index 0000000..7199e3e
 +    uint32_t ier, ifr;
 +    uint32_t rb;                    /* RPTB state, only saved and restored */
 +    uint32_t fr[8], stf;            /* FPU registers */
-+    uint32_t irq_ready;             /* IFR & IER has a bit set and INTM is 0 */
-+    uint32_t pievect;               /* vector address for the next INTx, or 0 */
++    uint32_t irq_ready;             /* INTM is 0, and IFR & IER has a bit set or the PIE may have one */
++    uint32_t pie_on, pie_ack;       /* the PIE, op_helper.c */
++    uint32_t pie_poll;              /* PIEIFR has something that the CPU hasn't been told of */
 +
 +    uint32_t mr[4], mar[2], mstf;   /* the CLA's; in cc_n and cc_z are its NF and ZF */
 +
@@ -2789,6 +2797,7 @@ index 0000000..7199e3e
 +
 +    int32_t budget;                 /* words left to run, if budget_on */
 +    uint32_t budget_on;
++    uint32_t cycles_on;             /* the budget is in cycles: 1 | flash wait states << 8 | words per flash fetch << 16 */
 +
 +    uint32_t vector_base;           /* word address of the vector table */
 +
@@ -2827,16 +2836,197 @@ index 0000000..7199e3e
 +    *pc = env->pc * 2;
 +    *cs_base = 0;
 +    if (env->cla) {
-+        *flags = TB_CLA;
++        *flags = TB_CLA | (env->budget_on ? TB_BUDGET : 0);
 +        return;
 +    }
 +    *flags = (env->sxm ? TB_SXM : 0) | (env->ovm ? TB_OVM : 0) |
 +             env->pm << TB_PM_SHIFT |
 +             (env->st1 & ST1_AMODE ? TB_AMODE : 0) |
-+             (env->budget_on ? TB_BUDGET : 0);
++             (env->budget_on ? TB_BUDGET : 0) |
++             (env->cycles_on ? TB_CYCLES : 0);
 +}
 +
 +#endif
+diff --git a/qemu/target/c28x/cycles.inc.c b/qemu/target/c28x/cycles.inc.c
+new file mode 100644
+index 0000000..31832ae
+--- /dev/null
++++ b/qemu/target/c28x/cycles.inc.c
+@@ -0,0 +1,174 @@
++/*
++ * C28x cycles, worked out while translating.  From SPRU430F: the CYC column of chapter 6, and the
++ * pipeline protection of 4.4.  Lower bounds: see the end of the list.
++ *  - a taken branch to flash, and code in flash that runs faster than it is fetched, wait for the flash;
++ *  - a register that a load writes late (E phase) and the next ones need for an address (D2): up to 3 cycles;
++ *  - reading a variable in the three instructions after it was written: the same, for @6bit and *-SP[6bit].
++ * Not there: conflicts across blocks and through pointers, peripherals' wait states, DMA and CLA taking the bus.
++ */
++#define FLASH 0x80000           /* code from here on is in flash, on all the chips so far */
++
++static int flash_wait(DisasContext *ctx, uint32_t dest)
++{
++    return dest >= FLASH ? ctx->cycles_on >> 8 & 0xff : 0;
++}
++
++/* Without repeats, stalls and what a taken branch costs more */
++static int cyc_base(uint32_t w, uint32_t pc_wait)
++{
++    uint32_t h = w >> 8;
++
++    if (w >= 0x0008 && w < 0x0010) return 2;            /* BANZ 4/2 */
++    if (w >= 0x0020 && w < 0x0040) return 8 + pc_wait;  /* TRAP */
++    if (w >= 0x0040 && w < 0x0100) return 4;            /* LB, LC, FFC */
++    if (h >= 0x60 && h < 0x70) return 4;                /* SB 7/4 */
++    if (h >= 0xec && h < 0xf0 && h != 0xee && h != 0xef) return 4;
++    if (h == 0xee || h == 0xef) return 4;               /* SBF 4/4 */
++    if (w >= 0x7640 && w < 0x7680) return 4;            /* LCR */
++    if (w >= 0x3e60 && w < 0x3e78) return 4;
++    if (w >= 0xffe0 && w < 0xfff0) return 4;            /* B 7/4 */
++    if (w >= 0x8f80 && w < 0x9000) return 2;            /* BAR 4/2 */
++    if (w >= 0xff70 && w < 0xff80) return 4;            /* NORM: N+4 */
++    if (w >= 0x56c0 && w < 0x56f0) return 4;            /* BF 4/4, 7/4 */
++    if ((h == 0x29 || h == 0x3b) && (w & 0x30)) return 2;       /* INTM, DBGM */
++    switch (w) {
++    case 0x0001: case 0x5644: case 0x5642: case 0x5663: case 0x7623: case 0x7626: case 0x7627: case 0x762f: case 0x1ebd: return 2;
++    case 0x0007: return 3;
++    case 0x0004: case 0x7604: case 0x7620: case 0x7622: case 0x761a: case 0x7625: return w == 4 ? 1 : 4;
++    case 0x0006: return 4 + pc_wait;
++    case 0x0002: case 0x563f: case 0x5636: case 0x561a: case 0x561f: case 0x7621: case 0x7600: case 0x7601: case 0x7612: return 5;
++    case 0x5614: case 0x5634: return 7;
++    case 0x7602: case 0x7610: case 0x7614: return 8 + pc_wait;
++    }
++    switch (h) {
++    case 0x22: case 0x2a: case 0x14: case 0x24: case 0x84: case 0xa4: case 0xac: case 0xb0: case 0xb4: case 0xf4: case 0xf5: return 2;
++    case 0x23: case 0x26: return 5;
++    case 0xbc: case 0xf7: return 4;
++    }
++    return 1;
++}
++
++/* What the instruction does with its loc operand: 1 reads, 2 writes */
++static int cyc_access(uint32_t h)
++{
++    if (h >= 0x40 && h < 0x50) return 1;
++    if (h >= 0x58 && h < 0x60) return 1;
++    if (h >= 0x78 && h < 0x80) return 2;
++    switch (h) {
++    case 0x08: case 0x0a: case 0x0b: case 0x18: case 0x1a: case 0x1c: case 0x72: case 0x73: case 0x74: case 0x75:
++    case 0x98: case 0x99: case 0xc0: case 0xc1: case 0xf2: case 0xf3: return 3;
++    case 0x1e: case 0x20: case 0x21: case 0x27: case 0x28: case 0x2b: case 0x3a: case 0x3c: case 0x3d: case 0x3f: case 0x57: case 0x96: case 0x97:
++    case 0xa0: case 0xa2: case 0xa8: case 0xa9: case 0xaa: case 0xab: case 0xb1: case 0xb2: case 0xb3: case 0xc2: case 0xc3: case 0xc8: case 0xc9: case 0xbf: return 2;
++    case 0x01: case 0x03: case 0x04: case 0x05: case 0x06: case 0x07: case 0x0c: case 0x0d: case 0x0e: case 0x0f: case 0x10: case 0x11: case 0x12: case 0x13: case 0x16: case 0x17:
++    case 0x1b: case 0x1d: case 0x1f: case 0x25: case 0x2d: case 0x2f: case 0x30: case 0x32: case 0x33: case 0x34: case 0x36: case 0x37: case 0x54: case 0x55: case 0x70: case 0x71:
++    case 0x80: case 0x81: case 0x82: case 0x83: case 0x85: case 0x86: case 0x87: case 0x88: case 0x89: case 0x8a: case 0x8b: case 0x8c: case 0x8e: case 0x92: case 0x93: case 0x94: case 0x95:
++    case 0x9e: case 0x9f: case 0xa3: case 0xa6: case 0xae: case 0xaf: case 0xb7: case 0xbd: case 0xc4: case 0xc5: case 0xc6: case 0xc7: case 0xca: case 0xcb: case 0xcc: case 0xcd: case 0xce: case 0xcf: case 0xea: case 0xeb:
++        return 1;
++    }
++    return 0;
++}
++
++/* The XARn that an instruction loads, late, or -1 */
++static int cyc_loads_xar(uint32_t w)
++{
++    static const uint8_t l32[8] = { 0x8e, 0x8b, 0x86, 0x82, 0x8a, 0x83, 0xc4, 0xc5 };
++    uint32_t h = w >> 8;
++    int i;
++
++    for (i = 0; i < 8; i++) if (h == l32[i]) return i;
++    if (h >= 0x58 && h < 0x60) return h & 7;
++    if (h == 0x88) return 6;
++    if (h == 0x80) return 7;
++    if ((cyc_access(h) & 2) && (w & 0xf8) == 0xa0) return w & 7;
++    return -1;
++}
++
++static void cyc_wait(DisasContext *ctx, int until)
++{
++    if (until > ctx->cycles) {
++        ctx->cycles = until;
++    }
++}
++
++/* One instruction, from ctx->pc to ctx->npc.  dp: before it */
++static void cyc_insn(DisasContext *ctx, int32_t dp)
++{
++    uint32_t w = cpu_lduw_code(ctx->env, ctx->pc * 2), h = w >> 8, l = w & 0xff;
++    int access = cyc_access(h), wait = flash_wait(ctx, ctx->pc), n, i, at;
++
++    if (h == 0xf6 || h == 0xf7) {                       /* RPT and what it repeats, here once */
++        uint32_t r = cpu_lduw_code(ctx->env, (ctx->pc + 1) * 2);
++        ctx->cycles += cyc_base(w, wait) + cyc_base(r, wait) + (h == 0xf6 ? l : 0);
++        return;
++    }
++    if (h == 0xe2 || h == 0xe3 || h == 0x56) {          /* the operand is in the second word */
++        uint32_t w2 = cpu_lduw_code(ctx->env, (ctx->pc + 1) * 2);
++        int two = ctx->npc - ctx->pc > 1;
++        l = w2 & 0xff;
++        access = !two || (h == 0x56 && ((w & 0xf0) >= 0xc0)) ? 0 : h == 0xe3 ? 1 :
++                 h == 0xe2 ? ((w & 0xf0) == 0x70 ? 0 : (w & 0xff) < 0x20 ? 2 : 1) : 0;
++    }
++    if (access) {
++        if (l >= 0x80 && !(l >= 0xa0 && l < 0xc0)) {
++            cyc_wait(ctx, ctx->xar_ready[l & 7]);
++            if (l >= 0x90 && l < 0xa0) cyc_wait(ctx, ctx->xar_ready[l >> 3 & 1]);
++        }
++        if (l < 0x80 && (access & 1)) {
++            for (i = 0; i < 4; i++) {
++                if (ctx->stored[i].l == l && ctx->stored[i].dp == (l < 0x40 ? dp : -2)) cyc_wait(ctx, ctx->stored[i].ready);
++            }
++        }
++    }
++    if (h >= 0xd8 && h < 0xe0) cyc_wait(ctx, ctx->xar_ready[h & 7]);                    /* ADDB, SUBB XARn */
++    at = ctx->cycles;
++    ctx->cycles += cyc_base(w, wait);
++    n = cyc_loads_xar(w);
++    if (n >= 0) ctx->xar_ready[n] = at + 4;
++    if ((access & 2) && l < 0x80) {
++        i = ctx->stored_n++ & 3;
++        ctx->stored[i].l = l;
++        ctx->stored[i].dp = l < 0x40 ? dp : -2;
++        ctx->stored[i].ready = at + 4;
++    }
++    if (h == 0xfe) for (i = 0; i < 4; i++) ctx->stored[i].l = 0xff;                     /* SP moved */
++}
++
++/* The whole block, at its end */
++static int cyc_block(DisasContext *ctx)
++{
++    uint32_t pc = ctx->base.pc_first / 2;
++    int words = ctx->npc - pc, width = ctx->cycles_on >> 16 & 0xff, fetch;
++
++    if (pc < FLASH || !width) {
++        return ctx->cycles;
++    }
++    fetch = words * (flash_wait(ctx, pc) + 1) / width;
++    return ctx->cycles > fetch ? ctx->cycles : fetch;
++}
++
++/* Only known when it runs */
++static void cyc_take(DisasContext *ctx, TCGv_i32 n)
++{
++    TCGv_i32 left = T(ctx);
++
++    G(ld_i32, left, ctx->t->cpu_env, offsetof(CPUC28XState, budget));
++    G(sub_i32, left, left, n);
++    G(st_i32, left, ctx->t->cpu_env, offsetof(CPUC28XState, budget));
++}
++
++static void cyc_taken(DisasContext *ctx, uint32_t dest, bool conditional)
++{
++    uint32_t w = cpu_lduw_code(ctx->env, ctx->pc * 2), h = w >> 8;
++    int more = flash_wait(ctx, dest);
++
++    if (!(ctx->base.tb->flags & TB_CYCLES)) {
++        return;
++    }
++    if ((h >= 0x60 && h < 0x70) || (w >= 0xffe0 && w < 0xfff0) || (w >= 0x56d0 && w < 0x56f0)) more += 3;
++    if ((w >= 0x0008 && w < 0x0010) || (w >= 0x8f80 && w < 0x9000)) more += 2;
++    if (conditional) {
++        if (more) cyc_take(ctx, K(ctx, more));
++    } else {
++        ctx->cycles += more;
++    }
++}
 diff --git a/qemu/target/c28x/decode-insn.inc.c b/qemu/target/c28x/decode-insn.inc.c
 new file mode 100644
 index 0000000..011c1e4
@@ -5688,7 +5878,7 @@ index 0000000..011c1e4
 +}
 diff --git a/qemu/target/c28x/helper.h b/qemu/target/c28x/helper.h
 new file mode 100644
-index 0000000..bf017a8
+index 0000000..db68ea1
 --- /dev/null
 +++ b/qemu/target/c28x/helper.h
 @@ -0,0 +1,24 @@
@@ -5705,7 +5895,7 @@ index 0000000..bf017a8
 +DEF_HELPER_2(c28x_set_st0, void, env, i32)
 +DEF_HELPER_2(c28x_set_st1, void, env, i32)
 +DEF_HELPER_1(c28x_update_irq, void, env)
-+DEF_HELPER_2(c28x_irq, void, env, i32)
++DEF_HELPER_2(c28x_irq, i32, env, i32)
 +DEF_HELPER_3(c28x_fadd, i32, env, i32, i32)
 +DEF_HELPER_3(c28x_fsub, i32, env, i32, i32)
 +DEF_HELPER_3(c28x_fmul, i32, env, i32, i32)
@@ -6054,10 +6244,10 @@ index 0000000..5283b8a
 +SQRTF32         11100010 01110111           &none
 diff --git a/qemu/target/c28x/op_helper.c b/qemu/target/c28x/op_helper.c
 new file mode 100644
-index 0000000..fcbfcad
+index 0000000..0ddac58
 --- /dev/null
 +++ b/qemu/target/c28x/op_helper.c
-@@ -0,0 +1,354 @@
+@@ -0,0 +1,418 @@
 +/*
 + * C28x helpers: status registers, interrupt entry and return
 + *
@@ -6107,6 +6297,8 @@ index 0000000..fcbfcad
 +    c28x_update_irq(env);
 +}
 +
++static void pie_acked(CPUC28XState *env, uintptr_t ra);
++
 +/* 32-bit accesses are forced to an even word address by the hardware. */
 +static uint32_t ld32(CPUC28XState *env, uint32_t waddr, uintptr_t ra)
 +{
@@ -6135,7 +6327,59 @@ index 0000000..fcbfcad
 +    env->acc = w[5];
 +    c28x_set_st0(env, w[6] & 0xffff);
 +    env->xt = deposit32(env->xt, 16, 16, w[6] >> 16);
++    pie_acked(env, ra);
 +    c28x_update_irq(env);
++}
++
++/*
++ * The PIE: PIECTRL, PIEACK, then PIEIER and PIEIFR of the groups 1 to 12, in memory at 0xCE0.  The host sets bits of PIEIFR.
++ * The CPU's IFR gets a group's bit when one of its interrupts is pending and enabled and PIEACK's bit is 0, which then is set; which
++ * interrupt it is, is decided when the CPU takes it (SPRUHM8, "PIE").  PIEACK reads as 0 here: what is there was written by the program,
++ * and clears bits.  We look when it can matter: at each block while something waits, and when interrupts begin and end.
++ */
++#define PIE 0xCE0
++
++static void pie_acked(CPUC28XState *env, uintptr_t ra)
++{
++    uint32_t v;
++
++    if (env->pie_on && (v = cpu_lduw_data_ra(env, (PIE + 1) * 2, ra))) {
++        env->pie_ack &= ~v;
++        cpu_stw_data_ra(env, (PIE + 1) * 2, 0, ra);
++    }
++}
++
++static void pie_look(CPUC28XState *env, uintptr_t ra)
++{
++    uint32_t n, on, flags;
++
++    pie_acked(env, ra);
++    env->pie_poll = 0;
++    on = cpu_lduw_data_ra(env, PIE * 2, ra) & 1;
++    for (n = 0; n < 12; n++) {
++        flags = cpu_lduw_data_ra(env, (PIE + 3 + 2 * n) * 2, ra);
++        if (!flags || (env->ifr >> n & 1)) {
++            continue;
++        }
++        if (on && !(env->pie_ack >> n & 1) && (flags & cpu_lduw_data_ra(env, (PIE + 2 + 2 * n) * 2, ra))) {
++            env->pie_ack |= 1 << n;
++            env->ifr |= 1 << n;
++        } else {
++            env->pie_poll = 1;
++        }
++    }
++}
++
++/* The vector of the interrupt that the CPU takes from group n */
++static uint32_t pie_vector(CPUC28XState *env, int n, uintptr_t ra)
++{
++    uint32_t at = (PIE + 3 + 2 * n) * 2, flags = cpu_lduw_data_ra(env, at, ra);
++    uint32_t due = flags & cpu_lduw_data_ra(env, at - 2, ra);
++    int i = due ? ctz32(due) : 0;               /* gone meanwhile: the group's first */
++
++    cpu_stw_data_ra(env, at, flags & ~(1u << i), ra);
++    env->pie_poll = 1;
++    return (i < 8 ? 0xD40 : 0xE00 - 16) + 16 * n + 2 * i;
 +}
 +
 +/* Context save and vectoring, SPRU430F 3.4 steps 7 to 13.  env->pc returns. */
@@ -6173,21 +6417,31 @@ index 0000000..fcbfcad
 +    c28x_update_irq(env);
 +}
 +
-+/* Take the pending maskable interrupt of the highest priority before pc */
-+void helper_c28x_irq(CPUC28XState *env, uint32_t pc)
++/* Take the pending maskable interrupt of the highest priority before pc, if there is one */
++uint32_t helper_c28x_irq(CPUC28XState *env, uint32_t pc)
 +{
-+    uint32_t pend = env->ifr & env->ier & 0xffff, vector;
-+    int n = pend & 0x8000 ? 15 : ctz32(pend);   /* RTOSINT, INT1 .. DLOGINT */
++    uintptr_t ra = GETPC();
++    uint32_t pend, vector;
++    int n;
 +
-+    vector = env->vector_base + (n + 1) * 2;
-+    if (env->pievect && n < 12) {               /* the PIE serves INT1 to INT12 */
-+        vector = env->pievect;
-+        env->pievect = 0;
++    if (env->pie_poll) {
++        pie_look(env, ra);
++        c28x_update_irq(env);
++    }
++    pend = env->ifr & env->ier & 0xffff;
++    if (!pend) {
++        return 0;
++    }
++    n = pend & 0x8000 ? 15 : ctz32(pend);       /* RTOSINT, INT1 .. DLOGINT */
++    vector = env->pie_on && n < 12 ? pie_vector(env, n, ra) : env->vector_base + (n + 1) * 2;
++    if (env->cycles_on) {
++        env->budget -= 14 + (env->cycles_on >> 8 & 0xff);       /* SPRU430F 3.4: at least, to the first instruction */
 +    }
 +    env->pc = pc;
 +    env->ifr &= ~(1u << n);
-+    enter(env, vector, GETPC());
++    enter(env, vector, ra);
 +    env->ier &= ~(1u << n);
++    return 1;
 +}
 +
 +/* ---- FPU --------------------------------------------------------------------- */
@@ -6414,10 +6668,10 @@ index 0000000..fcbfcad
 +}
 diff --git a/qemu/target/c28x/translate.c b/qemu/target/c28x/translate.c
 new file mode 100644
-index 0000000..0b3d0a5
+index 0000000..34e8a35
 --- /dev/null
 +++ b/qemu/target/c28x/translate.c
-@@ -0,0 +1,2994 @@
+@@ -0,0 +1,3037 @@
 +/*
 + * TI TMS320C28x translation
 + *
@@ -6461,6 +6715,13 @@ index 0000000..0b3d0a5
 +    bool in_rpt;
 +    int ntemps;
 +    TCGv_i32 temps[MAX_INSN_TEMPS];
++    uint32_t cycles_on;
++    int cycles;                 /* of the block so far */
++    int xar_ready[8];
++    struct { uint32_t l; int32_t dp; int ready; } stored[4];
++    int stored_n;
++    TCGOp *undo_op;
++    TCGOp *rest_op;
 +    TCGOp *budget_op;       /* counts the block's words down */
 +} DisasContext;
 +
@@ -7037,6 +7298,8 @@ index 0000000..0b3d0a5
 +    G(movi_i32, REG(R_PC), pc & 0x3fffff);
 +}
 +
++#include "cycles.inc.c"
++
 +static void goto_tb(DisasContext *ctx, int slot, uint32_t dest)
 +{
 +    dest &= 0x3fffff;
@@ -7060,6 +7323,7 @@ index 0000000..0b3d0a5
 +
 +static bool jump(DisasContext *ctx, uint32_t dest)
 +{
++    cyc_taken(ctx, dest, false);
 +    goto_tb(ctx, 0, dest);
 +    ctx->base.is_jmp = DISAS_NORETURN;
 +    return true;
@@ -7073,6 +7337,7 @@ index 0000000..0b3d0a5
 +    G(brcond_i32, c, a, b, taken);
 +    goto_tb(ctx, 0, ctx->npc);
 +    gen_set_label(ctx->t, taken);
++    cyc_taken(ctx, dest, true);
 +    goto_tb(ctx, 1, dest);
 +    ctx->base.is_jmp = DISAS_NORETURN;
 +    return true;
@@ -9179,7 +9444,11 @@ index 0000000..0b3d0a5
 +static bool trans_RPT_l(DisasContext *ctx, arg_RPT_l *a)
 +{
 +    LOC(l, a->l, 1);
-+    return repeat(ctx, get16(ctx, &l));
++    TCGv_i32 n = get16(ctx, &l);
++    if (ctx->base.tb->flags & TB_CYCLES) {
++        cyc_take(ctx, n);
++    }
++    return repeat(ctx, n);
 +}
 +
 +#include "cla.inc.c"
@@ -9204,6 +9473,7 @@ index 0000000..0b3d0a5
 +    ctx->pm = f >> TB_PM_SHIFT & 7;
 +    ctx->dp = -1;
 +    ctx->arp = -1;
++    ctx->cycles_on = ctx->env->cycles_on;
 +}
 +
 +static void c28x_tr_tb_start(DisasContextBase *db, CPUState *cs)
@@ -9227,6 +9497,13 @@ index 0000000..0b3d0a5
 +        G(sub_i32, left, left, size);
 +        G(st_i32, left, ctx->t->cpu_env, offsetof(CPUC28XState, budget));
 +        G(brcondi_i32, TCG_COND_GE, left, 0, some);
++        left = tcg_temp_new_i32(ctx->t);
++        size = tcg_temp_new_i32(ctx->t);
++        G(movi_i32, size, 0);                   /* what is left */
++        ctx->rest_op = tcg_last_op(ctx->t);
++        G(ld_i32, left, ctx->t->cpu_env, offsetof(CPUC28XState, budget));
++        G(add_i32, left, left, size);
++        G(st_i32, left, ctx->t->cpu_env, offsetof(CPUC28XState, budget));
 +        save_pc(ctx, db->pc_first / 2);
 +        gen_helper_uc_c28x_exit(ctx->t, ctx->t->cpu_env);
 +        gen_set_label(ctx->t, some);
@@ -9266,6 +9543,7 @@ index 0000000..0b3d0a5
 +    struct uc_struct *uc = cs->uc;
 +    DisasContext *ctx = container_of(db, DisasContext, base);
 +    uint32_t insn;
++    int32_t dp;
 +
 +    if (db->tb->flags & TB_CLA) {
 +        cla_translate_insn(db);
@@ -9278,9 +9556,18 @@ index 0000000..0b3d0a5
 +    ctx->pc = ctx->npc;
 +    if (db->num_insns == 1) {
 +        TCGLabel *none = gen_new_label(ctx->t);
++        TCGv_i32 taken = T(ctx);
 +
 +        G(brcondi_i32, TCG_COND_EQ, REG(R_IRQ), 0, none);
-+        gen_helper_c28x_irq(ctx->t, ctx->t->cpu_env, K(ctx, ctx->pc));
++        gen_helper_c28x_irq(ctx->t, taken, ctx->t->cpu_env, K(ctx, ctx->pc));
++        G(brcondi_i32, TCG_COND_EQ, taken, 0, none);
++        if (db->tb->flags & TB_CYCLES) {        /* this block comes later */
++            TCGv_i32 back = T(ctx);
++
++            G(movi_i32, back, 0);
++            ctx->undo_op = tcg_last_op(ctx->t);
++            cyc_take(ctx, back);
++        }
 +        tcg_gen_lookup_and_goto_ptr(ctx->t);
 +        gen_set_label(ctx->t, none);
 +        free_temps(ctx);
@@ -9293,11 +9580,15 @@ index 0000000..0b3d0a5
 +        ctx->arp = ctx->dp = -1;                /* the hook may change them */
 +    }
 +
++    dp = ctx->dp;
 +    insn = next_word(ctx);
 +    if ((db->tb->flags & TB_AMODE) && insn != 0x5616) {
 +        raise_excp(ctx, EXCP_ILLEGAL);               /* C2xLP addressing */
 +    } else if (!decode_insn(ctx, insn)) {
 +        raise_excp(ctx, EXCP_ILLEGAL);
++    }
++    if (db->tb->flags & TB_CYCLES) {
++        cyc_insn(ctx, dp);
 +    }
 +    free_temps(ctx);
 +    if ((db->tb->flags & TB_AMODE) && db->is_jmp == DISAS_NEXT) {
@@ -9318,7 +9609,13 @@ index 0000000..0b3d0a5
 +    DisasContext *ctx = container_of(db, DisasContext, base);
 +
 +    if (ctx->budget_op) {                       /* only now known */
-+        ctx->budget_op->args[1] = (db->pc_next - db->pc_first) / 2;
++        ctx->budget_op->args[1] = db->tb->flags & TB_CYCLES ? cyc_block(ctx) : (db->pc_next - db->pc_first) / 2;
++    }
++    if (ctx->rest_op) {
++        ctx->rest_op->args[1] = ctx->budget_op->args[1];
++    }
++    if (ctx->undo_op) {
++        ctx->undo_op->args[1] = -cyc_block(ctx);
 +    }
 +    switch (db->is_jmp) {
 +    case DISAS_TOO_MANY:
@@ -9414,10 +9711,10 @@ index 0000000..0b3d0a5
 +}
 diff --git a/qemu/target/c28x/unicorn.c b/qemu/target/c28x/unicorn.c
 new file mode 100644
-index 0000000..2f16afd
+index 0000000..8004f92
 --- /dev/null
 +++ b/qemu/target/c28x/unicorn.c
-@@ -0,0 +1,169 @@
+@@ -0,0 +1,182 @@
 +/*
 + * Unicorn glue for the TI C28x
 + *
@@ -9461,6 +9758,7 @@ index 0000000..2f16afd
 +    }
 +    switch (regid) {
 +    case UC_C28X_REG_CLA: return &env->cla;
++    case UC_C28X_REG_CYCLES: return &env->cycles_on;
 +    case UC_C28X_REG_BUDGET: return (uint32_t *)&env->budget;
 +    case UC_C28X_REG_ACC: return &env->acc;
 +    case UC_C28X_REG_P: return &env->p;
@@ -9469,7 +9767,6 @@ index 0000000..2f16afd
 +    case UC_C28X_REG_RB: return &env->rb;
 +    case UC_C28X_REG_PC: *mask = 0x3fffff; return &env->pc;
 +    case UC_C28X_REG_RPC: *mask = 0x3fffff; return &env->rpc;
-+    case UC_C28X_REG_PIEVECT: *mask = 0x3fffff; return &env->pievect;
 +    case UC_C28X_REG_VECBASE: *mask = 0x3fffff; return &env->vector_base;
 +    case UC_C28X_REG_SP: *mask = 0xffff; return &env->sp;
 +    case UC_C28X_REG_DP: *mask = 0xffff; return &env->dp;
@@ -9493,6 +9790,11 @@ index 0000000..2f16afd
 +        memcpy(v, env->mr, 16);
 +        v[4] = (env->mstf & ~12) | env->cc_n >> 31 << 2 | (env->cc_z == 0) << 3;
 +        v[5] = env->mar[0] | env->mar[1] << 16;
++        return UC_ERR_OK;
++    }
++    if (regid == UC_C28X_REG_PIE) {
++        CHECK_REG_TYPE(uint32_t);
++        *(uint32_t *)value = env->pie_on | env->pie_ack << 16;
 +        return UC_ERR_OK;
 +    }
 +    if (r) {
@@ -9529,6 +9831,14 @@ index 0000000..2f16afd
 +    }
 +    if (regid == UC_C28X_REG_BUDGET) {
 +        env->budget_on = 1;
++        env->pie_poll = env->pie_on;    /* the host may have set PIEIFR */
++    }
++    if (regid == UC_C28X_REG_PIE) {
++        CHECK_REG_TYPE(uint32_t);
++        env->pie_on = env->pie_poll = *(uint32_t *)value & 1;
++        env->pie_ack = *(uint32_t *)value >> 16 & 0xfff;
++        c28x_update_irq(env);
++        return UC_ERR_OK;
 +    }
 +    if (r) {
 +        CHECK_REG_TYPE(uint32_t);
@@ -9543,7 +9853,7 @@ index 0000000..2f16afd
 +        CHECK_REG_TYPE(uint32_t);
 +        c28x_set_st1(env, *(uint32_t *)value);
 +    }
-+    if (regid == UC_C28X_REG_ST1 || regid == UC_C28X_REG_IER ||
++    if (regid == UC_C28X_REG_ST1 || regid == UC_C28X_REG_IER || regid == UC_C28X_REG_BUDGET ||
 +        regid == UC_C28X_REG_IFR) {
 +        c28x_update_irq(env);
 +    }
@@ -9621,7 +9931,7 @@ index 24ba5d1..b612a20 100644
  
  #if TCG_TARGET_REG_BITS == 64
 diff --git a/qemu/tcg/i386/tcg-target.inc.c b/qemu/tcg/i386/tcg-target.inc.c
-index 15cc1c0..b339a06 100644
+index 15cc1c0..695c5ff 100644
 --- a/qemu/tcg/i386/tcg-target.inc.c
 +++ b/qemu/tcg/i386/tcg-target.inc.c
 @@ -1704,7 +1704,7 @@ static inline void tcg_out_tlb_load(TCGContext *s, TCGReg addrlo, TCGReg addrhi,
@@ -9633,7 +9943,7 @@ index 15cc1c0..b339a06 100644
      struct uc_struct *uc = s->uc;
  #endif
      const TCGReg r0 = TCG_REG_L0;
-@@ -2638,6 +2638,54 @@ static inline void tcg_out_op(TCGContext *s, TCGOpcode opc,
+@@ -2638,6 +2638,56 @@ static inline void tcg_out_op(TCGContext *s, TCGOpcode opc,
      case INDEX_op_mb:
          tcg_out_mb(s, a0);
          break;
@@ -9660,6 +9970,8 @@ index 15cc1c0..b339a06 100644
 +            tcg_out8(s, OPC_JCC_short + JCC_JNS);
 +            jump = s->code_ptr;
 +            tcg_out8(s, 0);
++            tcg_out_modrm_offset(s, OPC_ARITH_EvIz, ARITH_ADD, TCG_AREG0, (int32_t)args[0]);    /* what is left */
++            tcg_out32(s, args[1]);
 +            tcg_out_modrm_offset(s, OPC_MOVL_EvIz, 0, TCG_AREG0, (int32_t)args[2]);
 +            tcg_out32(s, args[4]);
 +            tcg_out_mov(s, TCG_TYPE_PTR, tcg_target_call_iarg_regs[0], TCG_AREG0);
@@ -9688,7 +10000,7 @@ index 15cc1c0..b339a06 100644
      case INDEX_op_mov_i32:  /* Always emitted via tcg_out_mov.  */
      case INDEX_op_mov_i64:
      case INDEX_op_movi_i32: /* Always emitted via tcg_out_movi.  */
-@@ -2940,6 +2988,7 @@ static const TCGTargetOpDef *tcg_target_op_def(TCGOpcode op)
+@@ -2940,6 +2990,7 @@ static const TCGTargetOpDef *tcg_target_op_def(TCGOpcode op)
      static const TCGTargetOpDef ri_r = { .args_ct_str = { "ri", "r" } };
      static const TCGTargetOpDef re_r = { .args_ct_str = { "re", "r" } };
      static const TCGTargetOpDef qi_r = { .args_ct_str = { "qi", "r" } };
@@ -9696,7 +10008,7 @@ index 15cc1c0..b339a06 100644
      static const TCGTargetOpDef r_r = { .args_ct_str = { "r", "r" } };
      static const TCGTargetOpDef r_q = { .args_ct_str = { "r", "q" } };
      static const TCGTargetOpDef r_re = { .args_ct_str = { "r", "re" } };
-@@ -2993,6 +3042,10 @@ static const TCGTargetOpDef *tcg_target_op_def(TCGOpcode op)
+@@ -2993,6 +3044,10 @@ static const TCGTargetOpDef *tcg_target_op_def(TCGOpcode op)
      case INDEX_op_st_i64:
          return &re_r;
  

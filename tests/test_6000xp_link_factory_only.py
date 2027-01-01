@@ -6,7 +6,6 @@
 What it shares with the 12000XP is in test_benches_factory_only.py, benches "6000xp" and "6000xp-lead-acid". Needs both proprietary images and
 Unicorn with the C28x core (tools/dsp_unicorn/README.md); skips without them.
 """
-import math
 import os
 import sys
 
@@ -104,24 +103,38 @@ def test_pv_controller_reports_reach_modbus(k):
 
 
 @on_grid
-def test_output_is_back_within_a_cycle_and_in_step_with_the_grid(k):
-    """An outage leaves 15 ms or less without a source. When the grid returns, the relay closes only with the output in phase."""
+def test_output_is_back_within_a_cycle(k):
+    """An outage leaves 15 ms or less without a source."""
     d = k.dsp
     d.grid = 0
     assert k.until(lambda: not d.bypass, 40, 1) is not None
     dark = k.until(lambda: d.switching, 40, 1)
     assert dark is not None and dark <= 15, dark
-    k.run(3000)
-    d.grid = 240
-    apart = []
-    while not d.bypass:
-        assert len(apart) < 12000, "the relay stays open"
-        k.dsp.passes_(20)
-        apart.append(abs(math.sqrt(2) * d.grid * math.sin(2 * math.pi * d.angle) - (d.out2 - d.out1)))
-        if len(apart) % 10 == 0:
-            k.run(2)
-    assert max(apart[-60:]) < 60, "%d V between the output and the grid before it closes" % max(apart[-60:])
     return dark
+
+
+def _returns(k, **how):
+    k.dsp.grid = 0
+    k.run(2500)
+    return k.grid_returns(**how)
+
+
+@on_grid
+def test_output_turns_into_phase_before_the_grid_takes_over(k):
+    """Wherever the grid is when it returns, the inverter first turns its output to it. Within 30 degrees the relays close."""
+    got = L.forked(k, {str(a): lambda k, a=a: _returns(k, angle=a) for a in (0, 90, 180, 270)})
+    assert not any(e for _, _, e in got.values()), got
+    got = {a: (ms, round(phase)) for a, (_, (ms, phase), _) in got.items()}
+    assert all(abs(phase) < 30 for _, phase in got.values()) and got["180"][0] > got["0"][0] + 300, got
+    return got
+
+
+@on_grid
+def test_factory_quirk_without_the_arm_the_grid_takes_over_out_of_phase(k):
+    """docs/31 Q148"""
+    ms, phase = _returns(k, angle=180, hears=False)
+    assert ms < 700 and abs(phase) > 150, (ms, phase)
+    return ms, round(phase)
 
 
 @on_grid

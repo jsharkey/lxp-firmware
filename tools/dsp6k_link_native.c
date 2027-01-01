@@ -8,12 +8,10 @@
 #include <unicorn/unicorn.h>
 #include <unicorn/c28x.h>
 
-enum { WORDS = 0x400000, NOWHERE = 0x3FFFFE, RESULT = 0xB00, TCR2 = 0xC14, PIEIER3 = 0xCE6, PIEIER4 = 0xCE8, PIEIER9 = 0xCF2,
+enum { WORDS = 0x400000, NOWHERE = 0x3FFFFE, RESULT = 0xB00, TCR2 = 0xC14,
        CAN = 0x6000, CANMC = 0x6014, CANES = 0x6018, PWM = 0x6800, TBSTS = PWM + 1, TBPRD = PWM + 5, ETSEL1 = PWM + 0x19, ETSEL7 = 0x6999,
        ECAP1 = 0x6A00, HRCAP1 = 0x6AC0, HRCAP2 = 0x6AE0, GPIO_A = 0x6FC0, GPIO_B = 0x6FC8, PLLSTS = 0x7011, SCIA = 0x7050,
-       PWM1_INT = 0xD60, PWM7_INT = 0xD6C, HRCAP1_INT = 0xD7C, HRCAP2_INT = 0xD7E, RX_INT = 0xDC0, TX_INT = 0xDC2,       /* PIE 3.1, 3.7, 4.7, 4.8, 9.1, 9.2 */
        BYTE = 10 };                                                                     /* passes per serial byte, 0.52 ms */
-enum { INT3 = 1 << 2, INT4 = 1 << 3, INT9 = 1 << 8, INT14 = 1 << 13, PIE_INTS = 0xFFF };
 enum { INTF = 1, RISE = 2, FALL = 4, OVERFLOWN = 8 };                                   /* HCIFR; HCCTL has the same bits as enables */
 enum { GRID_RELAYS = 0x30, WAY_1 = 1 << 10, WAY_2 = 1 << 6 };                           /* in GPIO_A + 1: GPIO20 and 21, 26, 22 */
 #define CLOCK 60e6
@@ -38,6 +36,7 @@ static dsp_t *owner;                                    /* the one that runs, fo
 
 static uint32_t rd(uc_engine *uc, int r) { uint32_t v = 0; uc_reg_read(uc, r, &v); return v; }
 static void wr(uc_engine *uc, int r, uint32_t v) { uc_reg_write(uc, r, &v); }
+#include "dsp_pie.h"
 static void put32(dsp_t *s, uint32_t a, uint32_t v) { s->mem[a] = v; s->mem[a + 1] = v >> 16; }
 
 /* As in dsp_link_native.c: registers are I/O pages, and data isn't executable.  256-word pages (Dsp6k.PAGE), as this chip
@@ -253,20 +252,6 @@ static void adc(dsp_t *s)
 
 /* ---- time */
 
-static uc_err go(uc_engine *uc, dsp_t *s, int n)
-{
-    wr(uc, UC_C28X_REG_BUDGET, n);                      /* words, not instructions: Unicorn's own count makes every instruction call back */
-    return uc_emu_start(uc, 2 * (uint64_t)rd(uc, UC_C28X_REG_PC), 2 * NOWHERE, 0, 0);
-}
-
-static void raise(uc_engine *uc, int bits, uint32_t vector)
-{
-    if (vector) wr(uc, UC_C28X_REG_PIEVECT, vector);
-    wr(uc, UC_C28X_REG_IFR, rd(uc, UC_C28X_REG_IFR) | bits);
-}
-
-static int taken(uc_engine *uc) { return !(rd(uc, UC_C28X_REG_IFR) & PIE_INTS); }
-
 /* HRCAP n sees an edge, or its 16 bit counter overflow: that starts it again from 0, and the App adds up. */
 static void capture(dsp_t *s, int n, int flag, int64_t at)
 {
@@ -293,23 +278,25 @@ static void crossings(dsp_t *s, int n, double *angle, double hz, int step, int o
     if (s->cycles - s->edge[n] >= 0x10000) capture(s, n, OVERFLOWN, 0);
 }
 
-/* What waits besides the PWMs' own interrupts, one at a time. */
-static void others(uc_engine *uc, dsp_t *s)
+/* What waits besides the PWMs' own interrupts */
+static void others(dsp_t *s)
 {
     uint16_t *m = s->mem;
 
-    if (!taken(uc)) return;
-    if (s->rx_irq && m[PIEIER9] & 1) {
-        raise(uc, INT9, RX_INT);
+    if (s->rx_irq && enabled(s, 9, 1)) {
+        irq(s, 9, 1);
         s->rx_irq = 0;
-    } else if (m[HRCAP2 + 1] & INTF && m[PIEIER4] & 0x80) {
+    }
+    if (m[HRCAP2 + 1] & INTF && enabled(s, 4, 8)) {
         m[HRCAP2 + 1] &= ~INTF;
-        raise(uc, INT4, HRCAP2_INT);
-    } else if (m[HRCAP1 + 1] & INTF && m[PIEIER4] & 0x40) {
+        irq(s, 4, 8);
+    }
+    if (m[HRCAP1 + 1] & INTF && enabled(s, 4, 7)) {
         m[HRCAP1 + 1] &= ~INTF;
-        raise(uc, INT4, HRCAP1_INT);
-    } else if (s->tx_irq && m[SCIA + 4] & 1 && m[PIEIER9] & 2) {
-        raise(uc, INT9, TX_INT);
+        irq(s, 4, 7);
+    }
+    if (s->tx_irq && m[SCIA + 4] & 1 && enabled(s, 9, 2)) {
+        irq(s, 9, 2);
         s->tx_irq = 0;
     }
 }
@@ -342,8 +329,7 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
             m[GPIO_A + 1] |= 0x101;
             m[GPIO_B] |= 0x1800;                        /* GPIO43: hardware variant 2, the board with a neutral bond relay; 44: battery not reversed */
             if (m[TCR2] & 0x4000) {                     /* timer 2's interrupt is on */
-                raise(uc, INT14, 0);
-                s->ticks++;
+                timer_irq(uc, s);
             }
         }
         crossings(s, 1, &s->angle, s->hz, period, sampling && s->grid > 40);
@@ -351,24 +337,13 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
         m[TBSTS] = up;
         if (sampling) {
             output(s, period);
-            if (m[PIEIER3] & 1) {
-                adc(s);
-                if (taken(uc)) {
-                    raise(uc, INT3, PWM1_INT);
-                    s->passes++;
-                } else {
-                    s->missed++;
-                }
-            }
+            adc(s);
+            loop_irq(s, 3, 1);
         }
-        if ((e = go(uc, s, n / 3))) return e;
-        if (up && sampling && m[ETSEL7] & 8 && m[PIEIER3] & 0x40) {
-            if (taken(uc)) raise(uc, INT3, PWM7_INT);
-            else s->missed++;
-        } else {
-            others(uc, s);
-        }
-        if ((e = go(uc, s, n / 2 - n / 3))) return e;
+        if ((e = start(uc, n / 3))) return e;
+        if (up && sampling && m[ETSEL7] & 8 && !irq(s, 3, 7) && enabled(s, 3, 7)) s->missed++;
+        others(s);
+        if ((e = start(uc, n / 2 - n / 3))) return e;
     }
     return UC_ERR_OK;
 }

@@ -1982,3 +1982,16 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Effect:** without fresh temperatures, the limits that depend on them can't act. Whether something else on the board catches it isn't known.
 - **Verdict:** a bug, most likely.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q148 — 12000XP and 6000XP: if the ARM is silent when the grid returns, the relays close out of phase
+
+- **What:** after an outage the DSP turns the inverter's output into phase with the grid, then lets the relays close. If it hears nothing from the ARM from the moment the grid is back, it skips that: the relays close after
+  about 0.5 s, wherever the two are. With 180° between them they closed at 180°.
+- **Expected:** get in phase, or wait. The DSP measures both voltages itself.
+- **Versions:** seen with `CEAA-xx09` and the 6000XP's DSP `12`, the only ones tried. With the ARM silent for 5 s before, the unit is in standby and closes 90° out of phase after about 1.2 s.
+- **Evidence:** emulated, ARM and DSP linked: `test_factory_quirk_without_the_arm_the_grid_takes_over_out_of_phase` in [`test_dsp_grid_factory_only.py`](../tests/test_dsp_grid_factory_only.py) and
+  [`test_6000xp_link_factory_only.py`](../tests/test_6000xp_link_factory_only.py).
+- **Effect:** the bridge switches off when the relays get their order, so the inverter itself doesn't work against the grid. But the loads see the voltage jump, which motors and transformers answer with a surge of
+  current. It takes an ARM that restarts or hangs, or a broken link, at that moment.
+- **Not known:** what the DSP waits for from the ARM (the code wasn't read), and how long real relays take to close, which the emulator leaves out.
+- **Status:** confirmed in emulation; no real-unit check.

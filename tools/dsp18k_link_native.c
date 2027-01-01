@@ -11,12 +11,10 @@
 #include <unicorn/unicorn.h>
 #include <unicorn/c28x.h>
 
-enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, SCIC = 0x7220, PIEIER2 = 0xCE4, PIEIER3 = 0xCE6, PIEIER4 = 0xCE8, PIEIER8 = 0xCF0, PIEIER9 = 0xCF2, TCR2 = 0xC14,
+enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, SCIC = 0x7220, TCR2 = 0xC14,
        PWM1 = 0x4000, TBPRD = 0x63, AQCSFRC = 0x49, CMPA = 0x6B, CMPB = 0x6D, ETSEL = 0xA4, TZEINT = 0x8D, TZFLG = 0x93, TZCLR = 0x97, TZOSTCLR = 0x99, TZFRC = 0x9B, OST = 4,
        GPIO = 0x7F00, GPIO_END = 0x7F30, ADC_RESULTS = 0xB00, IACK = 0x763F, MVECT = 0x1400, MIER = 0x1425,
        TIM1 = 0xC08, PLL = 0x5D216, PLLMULT = 0x5D214, SYSCLKDIV = 0x5D222, MSGRAM_INIT = 0x5F474, CAN = 0x4A000, ECAP1 = 0x5000, ECAP3 = 0x5040,
-       PWM_TRIPPED = 0xD50, PWM_ZERO = 0xD60, ARM_BYTE_IN = 0xDC4, ARM_BYTE_OUT = 0xDC6, PEER_BYTE_IN = 0xDB8, PEER_BYTE_OUT = 0xDBA,        /* PIE 2.1, 3.1, 9.3, 9.4, 8.5, 8.6 */
-       SYNC_EDGE = 0xD74, CAN_FRAME = 0xDCE,                                           /* PIE 4.3, 9.8 */
        PERIOD = 6000,                                                                   /* cycles per PWM period: 50 us */
 #ifdef XR60
        BYTE = 5,                                                                        /* passes per serial byte: 38400 baud */
@@ -26,7 +24,6 @@ enum { WORDS = 0xC0000, NOWHERE = 0x3FFFFE, SCIA = 0x7200, SCIB = 0x7210, SCIC =
        PEER_BYTE = 21,                                                                  /* 9600 baud */
        PEER_FRAME = 30 };
 enum { A = 0, B = 8, C = 16, D = 24 };                  /* ADC converters */
-enum { INT2 = 1 << 1, INT3 = 1 << 2, INT4 = 1 << 3, INT8 = 1 << 7, INT9 = 1 << 8, INT14 = 1 << 13, PIE_INTS = 0xFFF };
 #define CLOCK 120e6
 #ifdef XR60                                              /* V per ADC count, from FCAA-xx09's 0x82b77 and 0x9514c */
 #define PV_VOLT 0.14834
@@ -99,6 +96,7 @@ static dsp_t *owner;                                    /* the one that runs, fo
 
 static uint32_t rd(uc_engine *uc, int r) { uint32_t v = 0; uc_reg_read(uc, r, &v); return v; }
 static void wr(uc_engine *uc, int r, uint32_t v) { uc_reg_write(uc, r, &v); }
+#include "dsp_pie.h"
 static uint32_t get32(dsp_t *s, uint32_t a) { return s->mem[a] | (uint32_t)s->mem[a + 1] << 16; }
 static void put32(dsp_t *s, uint32_t a, uint32_t v) { s->mem[a] = v; s->mem[a + 1] = v >> 16; }
 static void cla_run(dsp_t *s, int task);
@@ -692,9 +690,8 @@ static uc_err go(uc_engine *uc, dsp_t *s, int n)
 {
     uc_err e;
 
-    wr(uc, UC_C28X_REG_BUDGET, n);                      /* words, not instructions: Unicorn's own count makes every instruction call back */
     s->cla_known = 0;
-    while ((e = uc_emu_start(uc, 2 * (uint64_t)rd(uc, UC_C28X_REG_PC), 2 * NOWHERE, 0, 0)) == UC_ERR_INSN_INVALID) {
+    while ((e = start(uc, n)) == UC_ERR_INSN_INVALID) {
         uint32_t pc = rd(uc, UC_C28X_REG_PC);
 
         if (s->mem[pc] != IACK) break;                                                  /* the one instruction the core doesn't have: starts CLA tasks */
@@ -703,14 +700,9 @@ static uc_err go(uc_engine *uc, dsp_t *s, int n)
         }
         s->cla_known = 0;
         wr(uc, UC_C28X_REG_PC, pc + 2);
+        n = 0;
     }
     return e;
-}
-
-static void raise(uc_engine *uc, int bits, uint32_t vector)
-{
-    if (vector) wr(uc, UC_C28X_REG_PIEVECT, vector);
-    wr(uc, UC_C28X_REG_IFR, rd(uc, UC_C28X_REG_IFR) | bits);
 }
 
 /* What the other CPU says. Known from how the DSP reads it (0x9b7da): four temperatures in 0.1 C, and the grid in 0.1 V. The rest is 0, and how
@@ -811,8 +803,7 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
     if ((int64_t)(s->cycles / CLOCK * 1000) != s->ms) {
         s->ms++;
         if (m[TCR2] & 0x4000) {                                                         /* timer 2's interrupt is on */
-            raise(uc, INT14, 0);
-            s->ticks++;
+            timer_irq(uc, s);
         }
     }
     if (s->sending && !--s->sending) s->tx_irq = 1;
@@ -855,62 +846,37 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
         m[ECAP1 + 0x17] |= 3;                                                           /* the fast loop polls it. eCAP2: the generator; eCAP3: another unit */
     }
     s->angle -= floor(s->angle);
-    if (s->power && m[PWM1 + ETSEL] & 8 && m[PIEIER3] & 1) {
-        if (rd(uc, UC_C28X_REG_IFR) & PIE_INTS) {
-            s->missed++;
-        } else {
-            raise(uc, INT3, PWM_ZERO);
-            s->passes++;
-        }
+    if (s->power && m[PWM1 + ETSEL] & 8) loop_irq(s, 3, 1);
+    if ((e = go(uc, s, n / 2))) return e;
+    if (m[PWM1 + TZEINT] & OST && (m[PWM1 + TZFLG] & (OST | 1)) == OST && enabled(s, 2, 1)) {
+        m[PWM1 + TZFLG] |= 1;                                                           /* no more until the App clears it */
+        irq(s, 2, 1);
     }
-    if (m[PWM1 + TZEINT] & OST && (m[PWM1 + TZFLG] & (OST | 1)) == OST && m[PIEIER2] & 1) {
-        if ((e = go(uc, s, n / 2))) return e;
-        n -= n / 2;
-        if (!(rd(uc, UC_C28X_REG_IFR) & PIE_INTS)) {
-            m[PWM1 + TZFLG] |= 1;                                                       /* no more until the App clears it */
-            raise(uc, INT2, PWM_TRIPPED);
-        }
+    if (s->rx_irq && enabled(s, 9, 3)) {                                                /* from the ARM */
+        irq(s, 9, 3);
+        s->rx_irq = 0;
     }
-    if (s->rx_irq || s->tx_irq) {
-        if ((e = go(uc, s, n / 2))) return e;
-        n -= n / 2;
-        if (!(rd(uc, UC_C28X_REG_IFR) & PIE_INTS)) {
-            if (s->rx_irq && m[PIEIER9] & 4) {
-                raise(uc, INT9, ARM_BYTE_IN);
-                s->rx_irq = 0;
-            } else if (s->tx_irq && m[SCIB + 4] & 1 && m[PIEIER9] & 8) {
-                raise(uc, INT9, ARM_BYTE_OUT);
-                s->tx_irq = 0;
-            }
-        }
+    if (s->tx_irq && m[SCIB + 4] & 1 && enabled(s, 9, 4)) {
+        irq(s, 9, 4);
+        s->tx_irq = 0;
     }
-    if (s->sync_edge || (s->cable && !s->can_flag && m[CAN + 1] & 2 && m[CAN + 0x50] & 2 && can_pending(s))) {
-        if ((e = go(uc, s, n / 2))) return e;
-        n -= n / 2;
-        if (!(rd(uc, UC_C28X_REG_IFR) & PIE_INTS)) {
-            if (s->sync_edge && m[PIEIER4] & 4) {
-                raise(uc, INT4, SYNC_EDGE);
-                s->sync_edge = 0;
-            } else if (!s->can_flag && can_pending(s) && m[PIEIER9] & 0x80) {
-                raise(uc, INT9, CAN_FRAME);
-                s->can_flag = 1;
-            }
-        }
+    if (s->sync_edge && enabled(s, 4, 3)) {
+        irq(s, 4, 3);
+        s->sync_edge = 0;
     }
-    if (s->peer_rx_irq || s->peer_tx_irq) {
-        if ((e = go(uc, s, n / 2))) return e;
-        n -= n / 2;
-        if (!(rd(uc, UC_C28X_REG_IFR) & PIE_INTS)) {
-            if (s->peer_rx_irq && m[PIEIER8] & 0x10) {
-                raise(uc, INT8, PEER_BYTE_IN);
-                s->peer_rx_irq = 0;
-            } else if (s->peer_tx_irq && m[SCIC + 4] & 1 && m[PIEIER8] & 0x20) {
-                raise(uc, INT8, PEER_BYTE_OUT);
-                s->peer_tx_irq = 0;
-            }
-        }
+    if (s->cable && !s->can_flag && m[CAN + 1] & 2 && m[CAN + 0x50] & 2 && enabled(s, 9, 8) && can_pending(s)) {
+        irq(s, 9, 8);
+        s->can_flag = 1;
     }
-    return go(uc, s, n);
+    if (s->peer_rx_irq && enabled(s, 8, 5)) {
+        irq(s, 8, 5);
+        s->peer_rx_irq = 0;
+    }
+    if (s->peer_tx_irq && m[SCIC + 4] & 1 && enabled(s, 8, 6)) {
+        irq(s, 8, 6);
+        s->peer_tx_irq = 0;
+    }
+    return go(uc, s, n - n / 2);
 }
 
 int dsp_run(uc_engine *uc, dsp_t *s, int ms)
