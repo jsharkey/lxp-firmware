@@ -104,8 +104,8 @@
   "chip": "dsp",
   "version": "09",
   "from": "lux1376_CEAA-xx08_vE_260128.hex",
-  "date": "2026-12-31",
-  "test": "0ae8a0ad3da63ef1"
+  "date": "2027-01-01",
+  "test": "978eeb26f1f9fcab"
  },
  "e03d35ddc02b9175f6c8e3c3b5d22a269e92a4f515b572d0732dd571945c0124": {
   "file": "lux1115_FAAB-1Exx_20241217_V4_App.hex",

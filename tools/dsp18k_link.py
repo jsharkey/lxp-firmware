@@ -43,7 +43,7 @@ class _Frame(ctypes.Structure):                 # frame_t
 
 class _State(ctypes.Structure):                 # dsp_t in dsp18k_link_native.c
     _fields_ = ([(n, ctypes.c_double) for n in "grid lean hz battery bus bus2 pv1 pv2 pv3 load temp1 temp2 temp3 temp4 angle out1 out2 amps1 amps2 watts own1 own2 sensed coil stage sun1 sun2 sun3 insulation string1 string2 string3 boost1 boost2 boost3".split()]
-                + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles cla_runs cla_steps".split()]
+                + [(n, ctypes.c_int64) for n in "ms ticks passes missed cycles cla_runs cla_steps cla_cycles cla_late".split()] + [("cla_time", ctypes.c_int64 * 2)]
                 + [(n, ctypes.c_int32) for n in "tick power sending wait have byte tx_irq rx_irq rx_first rx_n tx_n".split()]
                 + [(n, ctypes.c_int32) for n in "peer peer_sent peer_wait peer_have peer_rx_irq peer_sending peer_tx_irq".split()]
                 + [("peer_frame", ctypes.c_uint8 * 32), ("tx_ms", ctypes.c_int32 * _QUEUE), ("rx", ctypes.c_uint8 * _QUEUE), ("tx", ctypes.c_uint8 * _QUEUE)]

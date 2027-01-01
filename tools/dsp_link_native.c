@@ -316,7 +316,7 @@ static void adc(dsp_t *s)
 static uc_err pass(uc_engine *uc, dsp_t *s)
 {
     uint16_t *m = s->mem;
-    int period = m[TBPRD], sampling, n;
+    int period = m[TBPRD], sampling, n, can;
     double old = s->angle;
     uc_err e;
 
@@ -359,7 +359,9 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
         loop_irq(s, 7, 3);
     }
     n = (int)(s->tick * 2.0 * period * 1000 / CLOCK);
-    if ((e = start(uc, n / 2))) return e;
+    can = !s->can_flag && enabled(s, 9, 6) && m[CAN + 1] & 2 && m[CAN + 0x50] & 2 && can_pending(s);
+    if (!(s->edge || s->rx_irq || s->tx_irq || s->sync_edge || s->switch_edge || can || s->text_rx_n || s->text_tx_irq)) return start(uc, n);
+    if ((e = start(uc, n / 2))) return e;                                               /* the others come in the middle of the period */
     if (s->switch_edge && enabled(s, 1, 4)) {
         irq(s, 1, 4);
         s->switch_edge = 0;
@@ -380,7 +382,7 @@ static uc_err pass(uc_engine *uc, dsp_t *s)
         irq(s, 9, 4);
         s->tx_irq = 0;
     }
-    if (!s->can_flag && enabled(s, 9, 6) && m[CAN + 1] & 2 && m[CAN + 0x50] & 2 && can_pending(s)) {
+    if (can) {
         irq(s, 9, 6);
         s->can_flag = 1;
     }
