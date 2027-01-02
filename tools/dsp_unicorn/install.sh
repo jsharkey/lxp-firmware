@@ -22,7 +22,8 @@ git init -q
 git fetch -q --depth 1 https://github.com/unicorn-engine/unicorn 7c5db94191defc1e04a4f66f4eb1220903cba837
 git checkout -q FETCH_HEAD
 git apply --whitespace=nowarn "$HERE/unicorn-c28x.patch"
-cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUNICORN_ARCH="c28x;arm" -DUNICORN_BUILD_TESTS=OFF > /dev/null
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUNICORN_ARCH="c28x;arm" -DUNICORN_BUILD_TESTS=OFF \
+    -DCMAKE_SHARED_LINKER_FLAGS=-Wl,-Bsymbolic-functions > /dev/null     # its functions call each other directly: 2 to 4 % of the time
 ninja -C build > build/ninja.log || { tail -30 build/ninja.log; exit 1; }
 rm -rf "$P"
 cp -r bindings/python/unicorn "$P"

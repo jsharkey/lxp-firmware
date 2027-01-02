@@ -22,7 +22,8 @@ static void *registers(dsp_t *s) { return (char *)s + offsetof(dsp_t, mr); }
 enum { CLA_CODE = 0x8800, CLA_END = 0xB000, CLA_REACH = 0x10000 };                      /* LS1 to LS5, the RAM that the C28x loads its program into */
 
 typedef struct {
-    uc_engine *uc;
+    uc_engine *uc, *c28x;
+    uint32_t perms;                                     /* of its program's RAM on the C28x, without the protection below */
     int check;
     int64_t checked;
     uint16_t code[CLA_END - CLA_CODE];                  /* what has been translated */
@@ -39,13 +40,41 @@ static void cla_io_write(uc_engine *uc, uint64_t offset, unsigned size, uint64_t
     cla_store(owner, (uintptr_t)page + offset / 2, size, v);
 }
 
-static uc_err cla_open(dsp_t *s)
+/* The C28x loads the CLA's program into RAM, where it then stays: on the chip it can't write there any more. We don't rely on it. That RAM is read-only on
+ * the C28x's engine from when it was compared, and a write makes it writable again and has it compared before the next task. */
+static bool cla_written(uc_engine *uc, uc_mem_type type, uint64_t at, int size, int64_t v, void *user)
+{
+    dsp_t *s = user;
+    cla_engine_t *c = s->cla;
+
+    s->cla_known = 0;
+    return !uc_mem_protect(uc, 2 * CLA_CODE, 2 * (CLA_END - CLA_CODE), c->perms);
+}
+
+static uc_err cla_protect(cla_engine_t *c)
+{
+    uc_mem_region *r;
+    uint32_t n, perms = 0;
+    uc_err e = uc_mem_regions(c->c28x, &r, &n);
+
+    if (e) return e;
+    for (uint32_t i = 0; i < n; i++) {
+        if (r[i].begin <= 2 * CLA_CODE && r[i].end >= 2 * CLA_CODE) perms = r[i].perms;
+    }
+    uc_free(r);
+    if (!(perms & UC_PROT_WRITE)) return UC_ERR_OK;
+    c->perms = perms;
+    return uc_mem_protect(c->c28x, 2 * CLA_CODE, 2 * (CLA_END - CLA_CODE), perms & ~UC_PROT_WRITE);
+}
+
+static uc_err cla_open(uc_engine *c28x, dsp_t *s)
 {
     static const struct { uint32_t base; int kind; } map[] = {
         {0, DATA}, {GPIO & ~0x7FF, IO}, {(GPIO & ~0x7FF) + 0x800, DATA}, {CLA_CODE, CODE}, {CLA_END, DATA}, {CLA_REACH, 0} };
     const char *how = getenv("LXP_CLA");
     uint32_t yes = 1;
     cla_engine_t *c;
+    uc_hook hook;
     uc_err e;
 
     if (how && !*how) how = NULL;
@@ -60,6 +89,7 @@ static uc_err cla_open(dsp_t *s)
     if (!(c = calloc(1, sizeof *c))) return UC_ERR_NOMEM;
     if ((e = uc_open(UC_ARCH_C28X, UC_MODE_LITTLE_ENDIAN, &c->uc))) { free(c); return e; }
     c->check = how != NULL;
+    c->c28x = c28x;
     uc_ctl_set_tcg_buffer_size(c->uc, 16 << 20);
     e = uc_reg_write(c->uc, UC_C28X_REG_CLA, &yes);
     for (int i = 0; !e && map[i].base < CLA_REACH; i++) {
@@ -68,6 +98,7 @@ static uc_err cla_open(dsp_t *s)
         e = map[i].kind == IO ? uc_mmio_map(c->uc, at, size, cla_io_read, base, cla_io_write, base)
                               : uc_mem_map_ptr(c->uc, at, size, map[i].kind, s->mem + map[i].base);
     }
+    if (!e) e = uc_hook_add(c28x, &hook, UC_HOOK_MEM_WRITE_PROT, (void *)cla_written, s, 2 * CLA_CODE, 2 * CLA_END - 1);
     if (e) { uc_close(c->uc); free(c); return e; }
     s->cla = c;
     return e;
@@ -89,18 +120,19 @@ static void cla_unicorn(dsp_t *s, int task)
     enum { LIMIT = 1000000 };
     cla_engine_t *c = s->cla;
     int words;
-    uc_err e;
+    uc_err e = UC_ERR_OK;
 
-    if (!s->cla_known) {                                /* the C28x ran since, and may have loaded another program */
+    if (!s->cla_known) {                                /* written since, or a new run: others may have changed it between runs */
         if (memcmp(c->code, s->mem + CLA_CODE, sizeof c->code)) {
             memcpy(c->code, s->mem + CLA_CODE, sizeof c->code);
             uc_ctl_flush_tb(c->uc);
         }
+        e = cla_protect(c);
         s->cla_known = 1;
     }
     uc_reg_write(c->uc, UC_C28X_REG_CLA_STATE, registers(s));
     wr(c->uc, UC_C28X_REG_BUDGET, LIMIT);
-    e = uc_emu_start(c->uc, 2 * (uint64_t)s->mem[MVECT + task], 2 * (uint64_t)NOWHERE, 0, 0);
+    if (!e) e = uc_emu_start(c->uc, 2 * (uint64_t)s->mem[MVECT + task], 2 * (uint64_t)NOWHERE, 0, 0);
     uc_reg_read(c->uc, UC_C28X_REG_CLA_STATE, registers(s));
     words = LIMIT - (int32_t)rd(c->uc, UC_C28X_REG_BUDGET);
     s->cla_cycles = words / 2;                           /* each instruction has two words and takes a cycle */

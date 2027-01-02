@@ -102,7 +102,7 @@ static void wr(uc_engine *uc, int r, uint32_t v) { uc_reg_write(uc, r, &v); }
 static uint32_t get32(dsp_t *s, uint32_t a) { return s->mem[a] | (uint32_t)s->mem[a + 1] << 16; }
 static void put32(dsp_t *s, uint32_t a, uint32_t v) { s->mem[a] = v; s->mem[a + 1] = v >> 16; }
 static void cla_run(dsp_t *s, int task);
-static uc_err cla_open(dsp_t *s);
+static uc_err cla_open(uc_engine *c28x, dsp_t *s);
 
 #include "dsp_can.h"
 
@@ -110,7 +110,7 @@ static uc_err cla_open(dsp_t *s);
 
 enum { DATA = UC_PROT_READ | UC_PROT_WRITE, CODE = UC_PROT_ALL, IO = -1 };
 static const struct { uint32_t base; int kind; } map[] = {
-    {0, DATA}, {0x4000, IO}, {0x5800, DATA}, {0x7000, IO}, {0x8000, DATA}, {0xB000, CODE}, {0xE000, DATA}, {0x4A000, IO},
+    {0, DATA}, {0x4000, IO}, {0x5800, DATA}, {0x7000, IO}, {0x8000, DATA}, {0x8800, DATA}, {0xB000, CODE}, {0xE000, DATA}, {0x4A000, IO},
     {0x4A800, DATA}, {0x5D000, IO}, {0x5D800, DATA}, {0x5F000, IO}, {0x5F800, DATA}, {0x80000, CODE}, {WORDS, 0} };
 
 /* A CAN register has four addresses. As 16 bits its upper half is at the third of them, as 32 bits we keep it at the second. The data bytes have one each. */
@@ -224,7 +224,7 @@ int dsp_attach(uc_engine *uc, dsp_t *s)
         e = map[i].kind == IO ? uc_mmio_map(uc, at, size, io_read, base, io_write, base)
                               : uc_mem_map_ptr(uc, at, size, map[i].kind, s->mem + map[i].base);
     }
-    return e ? e : cla_open(s);
+    return e ? e : cla_open(uc, s);
 }
 
 /* ---- the CLA: TI's SPRUHM8 chapter 6. One instruction after the other, with the three delay slots of a branch and without the pipeline's other
@@ -692,7 +692,6 @@ static uc_err go(uc_engine *uc, dsp_t *s, int n)
 {
     uc_err e;
 
-    s->cla_known = 0;
     while ((e = start(uc, n)) == UC_ERR_INSN_INVALID) {
         uint32_t pc = rd(uc, UC_C28X_REG_PC);
 
@@ -700,7 +699,6 @@ static uc_err go(uc_engine *uc, dsp_t *s, int n)
         for (int i = 0; i < 8; i++) {
             if (s->mem[pc + 1] & s->mem[MIER] & 1 << i) cla_run(s, i);
         }
-        s->cla_known = 0;
         wr(uc, UC_C28X_REG_PC, pc + 2);
         n = 0;
     }
@@ -907,6 +905,7 @@ int dsp_run(uc_engine *uc, dsp_t *s, int ms)
     uc_err e = UC_ERR_OK;
 
     owner = s;
+    s->cla_known = 0;
     while (s->ms < end && !(e = pass(uc, s))) {
     }
     return e;
@@ -917,6 +916,7 @@ int dsp_passes(uc_engine *uc, dsp_t *s, int n)
     uc_err e = UC_ERR_OK;
 
     owner = s;
+    s->cla_known = 0;
     while (n-- > 0 && !(e = pass(uc, s))) {
     }
     return e;

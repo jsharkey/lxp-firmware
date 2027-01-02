@@ -381,7 +381,7 @@ index b4ffc6b..2690eca 100644
  } uc_arch;
  
 diff --git a/qemu/accel/tcg/cputlb.c b/qemu/accel/tcg/cputlb.c
-index 3d0bebd..ec15705 100644
+index 3d0bebd..ccc873d 100644
 --- a/qemu/accel/tcg/cputlb.c
 +++ b/qemu/accel/tcg/cputlb.c
 @@ -450,7 +450,7 @@ static void tlb_flush_page_by_mmuidx_async_0(CPUState *cpu,
@@ -545,6 +545,18 @@ index 3d0bebd..ec15705 100644
      /* If the TLB entry is for a different page, reload and try again.  */
      if (!tlb_hit(env->uc, tlb_addr, addr)) {
          if (!victim_tlb_hit(env, mmu_idx, index, tlb_off,
+@@ -2288,6 +2347,11 @@ store_helper(CPUArchState *env, target_ulong addr, uint64_t val,
+         }
+ 
+         if (handled) {
++            /* The callback may have made the page writable: what we know of it is old. */
++            mr = uc->memory_mapping(uc, paddr);
++            index = tlb_index(env, mmu_idx, addr);
++            entry = tlb_entry(env, mmu_idx, addr);
++            tlb_addr = tlb_addr_write(entry);
+             /* If the TLB entry is for a different page, reload and try again.  */
+             if (!tlb_hit(env->uc, tlb_addr, addr)) {
+                 if (!victim_tlb_hit(env, mmu_idx, index, tlb_off,
 diff --git a/qemu/accel/tcg/translate-all.c b/qemu/accel/tcg/translate-all.c
 index 71b6b2b..77c1e90 100644
 --- a/qemu/accel/tcg/translate-all.c
@@ -6244,10 +6256,10 @@ index 0000000..5283b8a
 +SQRTF32         11100010 01110111           &none
 diff --git a/qemu/target/c28x/op_helper.c b/qemu/target/c28x/op_helper.c
 new file mode 100644
-index 0000000..0ddac58
+index 0000000..9a96115
 --- /dev/null
 +++ b/qemu/target/c28x/op_helper.c
-@@ -0,0 +1,418 @@
+@@ -0,0 +1,527 @@
 +/*
 + * C28x helpers: status registers, interrupt entry and return
 + *
@@ -6299,6 +6311,24 @@ index 0000000..0ddac58
 +
 +static void pie_acked(CPUC28XState *env, uintptr_t ra);
 +
++/*
++ * Where `words` words of RAM are in the host's memory, or NULL if an access has to take the long way: no TLB entry yet, I/O, a hook, a page
++ * with code, two pages.
++ */
++static uint16_t *ram(CPUC28XState *env, uint32_t waddr, uint32_t words, bool write)
++{
++    struct uc_struct *uc = env->uc;
++    target_ulong addr = waddr * 2, tlb;
++    CPUTLBEntry *e = tlb_entry(env, cpu_mmu_index(env, false), addr);
++
++    tlb = write ? tlb_addr_write(e) : e->addr_read;
++    if (tlb != (addr & TARGET_PAGE_MASK) || ((addr + 2 * words - 1) & TARGET_PAGE_MASK) != tlb || uc->snapshot_level ||
++        uc->hook[write ? UC_HOOK_MEM_WRITE_IDX : UC_HOOK_MEM_READ_IDX].head || uc->hook[UC_HOOK_MEM_READ_AFTER_IDX].head) {
++        return NULL;
++    }
++    return (uint16_t *)((uintptr_t)addr + e->addend);
++}
++
 +/* 32-bit accesses are forced to an even word address by the hardware. */
 +static uint32_t ld32(CPUC28XState *env, uint32_t waddr, uintptr_t ra)
 +{
@@ -6309,11 +6339,12 @@ index 0000000..0ddac58
 +{
 +    uintptr_t ra = GETPC();
 +    uint32_t sp = env->sp, w[7], keep;
++    uint16_t *m = sp >= 14 ? ram(env, (sp & 0xfffe) - 14, 14, false) : NULL;
 +    int i;
 +
 +    for (i = 0; i < 7; i++) {
 +        sp -= 2;
-+        w[i] = ld32(env, sp, ra);
++        w[i] = m ? ldl_le_p(m + 12 - 2 * i) : ld32(env, sp, ra);
 +    }
 +    env->sp = (sp - 1) & 0xffff;
 +    env->pc = w[0] & 0x3fffff;
@@ -6352,9 +6383,19 @@ index 0000000..0ddac58
 +static void pie_look(CPUC28XState *env, uintptr_t ra)
 +{
 +    uint32_t n, on, flags;
++    uint16_t *m;
 +
 +    pie_acked(env, ra);
 +    env->pie_poll = 0;
++    m = ram(env, PIE, 26, false);
++    if (m) {
++        for (n = flags = 0; n < 12; n++) {
++            flags |= m[3 + 2 * n];
++        }
++        if (!flags) {
++            return;
++        }
++    }
 +    on = cpu_lduw_data_ra(env, PIE * 2, ra) & 1;
 +    for (n = 0; n < 12; n++) {
 +        flags = cpu_lduw_data_ra(env, (PIE + 3 + 2 * n) * 2, ra);
@@ -6395,9 +6436,15 @@ index 0000000..0ddac58
 +        env->ier,
 +        env->pc,
 +    };
++    uint16_t *m;
 +
++    m = sp < 0xfff0 ? ram(env, sp & 0xfffe, 14, true) : NULL;
 +    for (i = 0; i < 7; i++, sp += 2) {
-+        cpu_stl_data_ra(env, (sp & 0xfffe) * 2, w[i], ra);
++        if (m) {
++            stl_le_p(m + 2 * i, w[i]);
++        } else {
++            cpu_stl_data_ra(env, (sp & 0xfffe) * 2, w[i], ra);
++        }
 +    }
 +    env->sp = sp & 0xffff;
 +    env->st1 |= ST1_INTM | ST1_DBGM;
@@ -6494,7 +6541,7 @@ index 0000000..0ddac58
 + * return the largest number.
 + */
 +#define FPU_OP(name, fn)                                                    \
-+    uint32_t helper_c28x_##name(CPUC28XState *env, uint32_t a, uint32_t b)  \
++    static uint32_t soft_##name(CPUC28XState *env, uint32_t a, uint32_t b)  \
 +    {                                                                       \
 +        float_status st = fpu_status(env, env->stf & STF_RND32);            \
 +        uint32_t r = fn(fpu_in(a), fpu_in(b), &st);                         \
@@ -6508,6 +6555,73 @@ index 0000000..0ddac58
 +FPU_OP(fsub, float32_sub)
 +FPU_OP(fmul, float32_mul)
 +
++/*
++ * The same on the host, for ordinary numbers and results: nothing to latch, and no flushing.  Doubles hold a product exactly, and a sum when
++ * the exponents are close enough; rounding that to a float is one rounding, to nearest by the host, or by cutting the bits off.
++ */
++static bool ordinary(uint32_t v)
++{
++    return ((v >> 23 & 0xff) - 1u) < 254;
++}
++
++static bool quick(double d, bool nearest, uint32_t *r)
++{
++    union { double d; uint64_t u; } x = { d };
++    union { float f; uint32_t u; } y;
++
++    if (!nearest) {
++        x.u &= ~0x1fffffffull;
++    }
++    y.f = x.d;
++    *r = y.u;
++    return ((y.u >> 23 & 0xff) - 2u) < 252;     /* away from both ends */
++}
++
++static double wide(uint32_t v)
++{
++    union { uint32_t u; float f; } x = { v };
++
++    return x.f;
++}
++
++uint32_t helper_c28x_fmul(CPUC28XState *env, uint32_t a, uint32_t b)
++{
++    uint32_t r;
++
++    if (ordinary(a) && ordinary(b) && quick(wide(a) * wide(b), env->stf & STF_RND32, &r)) {
++        return r;
++    }
++    return soft_fmul(env, a, b);
++}
++
++static bool quick_sum(CPUC28XState *env, uint32_t a, uint32_t b, uint32_t *r)
++{
++    int apart = (int)(a >> 23 & 0xff) - (int)(b >> 23 & 0xff);
++
++    return ordinary(a) && ordinary(b) && apart >= -28 && apart <= 28 && quick(wide(a) + wide(b), env->stf & STF_RND32, r);
++}
++
++uint32_t helper_c28x_fadd(CPUC28XState *env, uint32_t a, uint32_t b)
++{
++    uint32_t r;
++
++    return quick_sum(env, a, b, &r) ? r : soft_fadd(env, a, b);
++}
++
++uint32_t helper_c28x_fsub(CPUC28XState *env, uint32_t a, uint32_t b)
++{
++    uint32_t r;
++
++    return quick_sum(env, a, b ^ F_SIGN, &r) ? r : soft_fsub(env, a, b);
++}
++
++static float a_over_b(uint32_t a, uint32_t b)
++{
++    union { uint32_t u; float f; } x = { a }, y = { b };
++
++    return x.f / y.f;
++}
++
 +/* TMU: never returns -0; the special cases are the manual's table */
 +uint32_t helper_c28x_fdiv(CPUC28XState *env, uint32_t a, uint32_t b)
 +{
@@ -6515,6 +6629,13 @@ index 0000000..0ddac58
 +    uint32_t r, s = (a ^ b) & F_SIGN;
 +    bool a0, b0, ainf, binf;
 +
++    if (ordinary(a) && ordinary(b)) {
++        union { float f; uint32_t u; } x = { a_over_b(a, b) };
++
++        if (((x.u >> 23 & 0xff) - 2u) < 252) {
++            return x.u;
++        }
++    }
 +    a = fpu_in(a);
 +    b = fpu_in(b);
 +    a0 = !(a & ~F_SIGN);

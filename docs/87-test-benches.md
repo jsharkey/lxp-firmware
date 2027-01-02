@@ -192,7 +192,7 @@ It finds the loops by itself, so a new firmware version needs no work.
 - A test that sees a difference with `LXP_IDLE_SKIP=0` has found a bug in the emulator.
 - A code, block or RAM hook added from Python switches the skipping off for that processor.
 - The OS of the 18kPV, XR 60 and GridBOSS (µC/OS-III) counts its idle rounds and works out the CPU load from that.  The counter is found in each App's code, and skipping n rounds adds n to it.
-- The DSP has no idle loop to skip: its background work never waits.
+- The DSP's idle loops aren't skipped: exact repeats are 0.4 to 14 % of what it runs, too few to be worth looking for.
 
 ### The ARM's speed
 

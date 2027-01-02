@@ -125,6 +125,7 @@ both.  `uc_emu_start` at a task's address (MVECT) returns at its `MSTOP`.  [`../
 - It has every instruction that the interpreter in `dsp18k_link_native.c` knows, which are all that the images we ran use.  Any other stops it
   with `UC_ERR_INSN_INVALID`.  Also a branch or `MSTOP` in the delay slots of a branch, which the chip doesn't allow.
 - Each engine only notices its own writes to code.  After the C28x has loaded another CLA program: `uc_ctl_flush_tb` on the CLA's.
+  `cla_written()` in `dsp_cla.h` notices that.
 - Multiply, add and subtract are the host's own, in the generated code on x86-64.  Denormals and NaNs are as on the host; the chip differs there,
   and that was so with the interpreter too.
 - Time: a task runs at once; `BUDGET` tells how long it would take.  The pipeline is only there as the three delay slots, and waits for the bus aren't counted.
@@ -134,6 +135,19 @@ Checked against the interpreter, which stays for that: `LXP_CLA=check` runs ever
 `cla_check.py` does it with random programs.  `make test-cla` runs both.  So far over six million tasks (18kPV DSP `17`, `1C` and `2B`, XR 60 `09` and `0B`, from reset through an outage) and 90,000
 random programs, without a difference.  Both were written from the same manual by the same hand, so a misread manual would not show.
 It is 5 times as fast as the interpreter: 1.35 against 6.5 us for a task of 1,240 instructions.
+
+## What its speed hangs on
+
+None of this changes a result: benches of all four models left the same registers and RAM, from reset through an outage.
+
+- Helpers that touch RAM go straight to it where they can (`ram()` in `op_helper.c`).  Interrupt entry, return and the look at the PIE made up 57 to
+  90 % of all slow loads.
+- The FPU's operations run on the host for ordinary numbers and results, and in softfloat near both ends of the range, where flags may be due.
+  640 million operations, both rounding modes, gave the same bits and flags as softfloat alone.
+- The CLA's program is write-protected on the C28x's engine and compared again after a write, not before every task.
+
+Tried without success: looking up the next block in generated code instead of the helper (no faster).  Skipping the DSP's exact repeats
+isn't worth it either: at most 14 % of the words on the 18kPV, 8 to 10 % on the 12000XP and XR 60 and 0.4 % on the 6000XP, before the cost of finding them.
 
 ## How far to trust it
 

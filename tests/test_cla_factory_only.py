@@ -54,6 +54,28 @@ def test_xr60_newest():
     return both("xr60", arm="08", dsp="0B")
 
 
+def test_a_write_to_its_program_is_noticed():
+    """The CLA's program is only compared again after the C28x wrote there (cla_written)."""
+    from unicorn import c28x_const as c
+    b = bench.Bench(model="18kpv", batteries=0)
+    why = scenarios.missing(b)
+    if why:
+        raise Skip(why)
+    d = bench.MODELS["18kpv"][0].on_grid(**b.images).dsp
+    d.run(2)
+    saved, code, at = d.save(), 0xB000, 0xAFFE
+    assert d.state.cla_known == 1
+    for known, address in (1, 0x8700), (0, at), (0, 0x8800):                            # beside it, its end, its start
+        d.run(1)
+        d.w(code, 0x96C0)                                                               # MOV *XAR0, AL
+        d.uc.ctl_flush_tb()
+        for reg, v in (c.UC_C28X_REG_IER, 0), (c.UC_C28X_REG_XAR0, address), (c.UC_C28X_REG_ACC, 0x1234), (c.UC_C28X_REG_BUDGET, 100):
+            d.uc.reg_write(reg, v)
+        d.uc.emu_start(2 * code, 2 * (code + 1))
+        assert (d.r(address), d.state.cla_known) == (0x1234, known), (hex(address), hex(d.r(address)), d.state.cla_known)
+        d.load(saved)
+
+
 def test_random_programs():
     r = subprocess.run([sys.executable, os.path.join(TOOLS, "dsp_unicorn", "cla_check.py"), "20000"], capture_output=True, text=True)
     assert not r.returncode, r.stderr[-2000:]
