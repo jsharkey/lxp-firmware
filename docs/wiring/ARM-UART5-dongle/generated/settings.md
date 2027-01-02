@@ -2142,7 +2142,7 @@ its manual allows, *write* what a Modbus write accepts. *Boot* is what survives 
 
 | model | unit | screen | manual | site | app | write | default | rating | order | notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 18kPV | 1 W | — | 50-100 | — | 0-65535 | 1-65535 | 100 | very high | 4 dischg-start | The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. Follows HR 117: see Linked limits. |
+| 18kPV | 1 W | — | 50-100 | — | 0-65535 | 1-65535 | 100 | very high | 4 dischg-start | The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. From 3277 W on the DSP wraps and the battery discharges (docs/31 Q154). Follows HR 117: see Linked limits. |
 | XR 60 | 1 W | — | — | — | 0-65535 | 1-65535 | 100 | high | 4 dischg-start | Discharge starts 50 W below it. From App 0x08 a write goes up to 32767. Follows HR 117: see Linked limits. |
 | GridBOSS | — | — | — | — | — | 0-65535 | 100 | n/a (inherited) | — |  |
 

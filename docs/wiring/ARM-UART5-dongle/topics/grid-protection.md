@@ -1367,6 +1367,8 @@ so the reuse is consistent.
 
 _Tests that exercise these registers. **Keep this list current when you add or change a test** (see [AGENTS.md](../../../../AGENTS.md))._
 
+- **HR 37 on the 18kPV at 208 V (factory):** `test_a_low_hr_37_keeps_a_208_v_grid` in [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py). ⚠️ Under about 17.4 V it throws DSP 0x2B off a good 208 or 220 V grid ([docs/31 Q155](../../../31-factory-quirks.md)).
+
 ### HR 91, HR 146 — the 12000XP DSP's own limits
 
 - [`test_dsp_grid_factory_only.py`](../../../../tests/test_dsp_grid_factory_only.py) trips and holds the factory pair on both sides of each limit;

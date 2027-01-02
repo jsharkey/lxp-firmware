@@ -46,7 +46,7 @@
 - **Separate from** the internal DTC ([IR 6](#ir-6--internalfault-internal-dtc)) and the BMS fault/warn words ([IR 99/100](bms.md)). The
   firmware's own enum is in [`include/inv/faults.h`](../../../../include/inv/faults.h).
 - ⚠️ **E025 can't clear below 0 °C** on 18kPV DSP `0x1E`-`0x2B` and the XR 60 ([docs/31 Q60](../../../31-factory-quirks.md)), and **E020 never
-  fires** on the 12000XP ([docs/31 Q65](../../../31-factory-quirks.md)).
+  fires** on the 12000XP ([docs/31 Q65](../../../31-factory-quirks.md)) or the 18kPV (Q165).
 
 #### Fault codes (E000-E031), spec Table 10
 
@@ -287,7 +287,7 @@ sources mean the same 32-bit word.
 <!-- End of the generated part. -->
 
 > ⚠️ **E014, E022 and W024 don't show in IR 60-63 on App 0x1B.** The App moves them to IR 6 bits 5, 1 and 0. With E014 or E022 alone, IR 0 reads 0 as well, so
-> the unit looks like it is in standby with no fault ✅ (App 0x2A: the same code, read only 📖). See [docs/74](../../../74-18kpv-status-words.md).
+> the unit looks like it is in standby with no fault ✅ (App 0x2A too, emulated). See [docs/74](../../../74-18kpv-status-words.md).
 
 ### IR 60-63 — FaultCode / WarningCode (32-bit bitfields)
 
@@ -314,6 +314,8 @@ For the record path, see [Fault/alarm record](#faultalarm-record-18kpv).
   next frame arrives (`0x08022f34`). The record writer runs right after both.
 
 #### Bit names and ratings (18kPV)
+
+**What raises each bit, after how long, and what the unit then does:** [docs/101](../../../101-18kpv-fault-map.md) (App 0x2A, DSP 0x2B, emulated).
 
 The V21 and V25 LCD builds have the same code texts and VP layout. The 18kPV manual's §12.4 (*Troubleshooting based on LCD screen*, printed
 pp.69-72) lists faults and alarms by name, with no bit numbers.
@@ -760,6 +762,7 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 - **E000 and E018, the ARM-DSP link (factory):** [`test_dsp_grid_factory_only.py`](../../../../tests/test_dsp_grid_factory_only.py) (`make test-dsp-grid`), `test_link_*`: each direction of the link cut, what stops, when, and the recovery.
 - **W018 on the 12000XP (factory):** [`test_dsp_grid_factory_only.py`](../../../../tests/test_dsp_grid_factory_only.py) `test_frequency_warning_when_a_good_grid_drifts`, and none for a source wrong from the start ([docs/31 Q143](../../../31-factory-quirks.md)).
 - **E017, W007, W009 and W016 on the 18kPV (factory):** [`test_18kpv_link_factory_only.py`](../../../../tests/test_18kpv_link_factory_only.py) (`make test-18kpv-link`): safety CPU silent, display silent (so here W007 is the display), a fan stuck, no grid. W006 and rapid shutdown: `make test-benches BENCH=18kpv`.
+- **W020, W022 and E024 on the 18kPV (factory):** [`test_18kpv_link_factory_only.py`](../../../../tests/test_18kpv_link_factory_only.py): `test_factory_quirk_pv_joins_a_running_inverter_without_the_insulation_test`, `test_factory_quirk_no_battery_power_by_day_after_an_insulation_warning`, `test_dc_in_leg_1_stops_it`, `test_factory_quirk_dc_in_leg_2_is_not_looked_at`; [`test_regressions_factory_only.py`](../../../../tests/test_regressions_factory_only.py): `test_three_shorted_strings_are_a_fault`, and for leakage `test_leakage_protection_survives_a_leak_that_ends`.
 - **E017 safety-link comms-loss (T08):** [`test_arm_sim_self_only.py`](../../../../tests/test_arm_sim_self_only.py) `test_safety_link_loss_raises_e017` — once the USART2 peer has been seen, E017 (bit 17) is raised when no CRC-valid frame arrives within the timeout and clears on the next good frame (docs/29/30; the factory threshold is sim-blocked, so ours uses a conservative default).
 - **W000 BMS comms-loss (T08):** [`test_arm_sim_self_only.py`](../../../../tests/test_arm_sim_self_only.py) `test_bms_link_loss_raises_w000` — once a recognised pack frame has been seen, W000 (bit 0, "Battery communication failure") is raised when no pack frame arrives on CAN1 within the timeout and clears on the next good frame. Host W000/W008 composition in `test_classify.c`.
 - **E000 DSP/USART3 comms-loss (T08):** [`test_arm_sim_self_only.py`](../../../../tests/test_arm_sim_self_only.py) `test_dsp_link_loss_raises_e000` — once the DSP has polled us on USART3, E000 (bit 0, "Internal communication fault 1") is raised when no poll arrives within the timeout and clears on the next poll. E000 is RE-confirmed as the DSP link (docs/30 "E000 = DSP link"; the factory sets it in the DSP config-push builder gated on DSP-link health).

@@ -50,9 +50,9 @@ With a bus that reacts, power settles where the settings say.
 - The parts are guesses, as above.  The current is measured on ADC B3, D3 and A5, 88.3 counts per A by the firmware's own scale.  The boost stage's loss is the same 1.5 %, so that 97 % of the
   PV power leaves the inverter; the real unit has 97.1 % (median of 27 samples).
 - With more voltage on a string than on the bus, the stage's diode lifts the bus.  Real strings do that too.
-- **The insulation test** runs before the PV is used, while HR 21 bit 12 is on.  GPIO93 and then GPIO92 ties one side of the PV to earth, 2.5 s each, and ADC B1 (first set) moves.  From the
+- **The insulation test** runs in standby before the PV is used, while HR 21 bit 12 is on, but not when PV joins an inverter that already runs ([Q151](31-factory-quirks.md)).  GPIO93 and then GPIO92 ties one side of the PV to earth, 2.5 s each, and ADC B1 (first set) moves.  From the
   difference the DSP calculates a resistance (`0x8e25e`).  The model gives it a difference that fits its formula, so this tests what the DSP does with the result, not the measurement.  Under 500 in its
-  own unit, five times running, is W020 after 40 s.  Then it tries again only after 30000 passes, about 500 s (static).
+  own unit, five times running, is W020 after 40 s.  Then it tries again only after 30000 passes, about 500 s (emulated since: 493 s).
 
 **The DSP's own search for the most power works on this** (how: [docs/94](94-18kpv-mppt-and-pv-headroom.md))**.**  With 10 A and 425 V open it ends at 3370 W and 355 V in about 45 s, and that is the top of the curve.  When the sun falls to two thirds it is back
 at the top in a few seconds.

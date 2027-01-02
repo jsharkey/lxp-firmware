@@ -1121,6 +1121,9 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Evidence:** emulated on 18kPV `0x2B` (`FUN_0008ce36`) and XR 60 `0x09` (`0x8caab`). With the same large leakage, the `0x2B` trips on the first check after a passed test and never in 200 checks after a
   failed one. 18kPV `0x1C` (`FUN_0008c0d8`) is emulated too, ARM and DSP together: with a broken test coil the unit feeds in,
   IR 6 bit 0 is set, and a residual current that stops it otherwise doesn't (`test_a_broken_residual_current_sensor_is_only_a_bit`). XR 60 `0x08` is static. Nothing in DSP `0x2B` clears the bit until a restart.
+- **It doesn't take a broken sensor (2027-01).** After a leakage trip (W021) the sensor is tested again at once. If the leak ends during that test (2.0 and 4.5 s after the trip were run), the healthy sensor fails it.
+  `2A`/`2B` then feeds in again and ignores a second large leak. A small standing leak that ends during the first test does the same. `1B`/`1C` and `1E`/`1E` fail the test too, but stay stopped: that a failed test clears
+  the trip came with DSP `25` ([changelog](changelog/18kpv.md)), which wasn't run. Emulated: `test_leakage_protection_survives_a_leak_that_ends` in [`test_regressions_factory_only.py`](../tests/test_regressions_factory_only.py).
 - **Verdict:** a bug, unless separate hardware or the safety CPU covers it, which can't be seen from here.
 - **Status:** confirmed in emulation; no real-unit check.
 
@@ -2019,3 +2022,140 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 - **Cause, inferred:** these are the registers of tag 4 in [docs/52 §5.3](52-parallel-operation.md), which the ARM takes over from the DSP as one group. The DSP's copy is older than the write.
 - **Effect:** small, as it takes a wrong HR 91 and a write in those seconds. Something that writes settings after a restart should wait: lxp-esphome's restore waits 20 s.
 - **Status:** confirmed in emulation, by a script, without a test of its own; no real-unit check.
+
+## Q151 — 18kPV: PV joins an inverter that already runs without the insulation test
+
+- **What:** HR 21 bit 12 on, and the PV's insulation bad. If the inverter already runs from the battery or charges from the grid when the sun comes, the PV is used without a test and without W020. The same when the sun first charges the battery from standby.
+- **Expected:** the test that standby makes before the PV feeds the house: W020 after 39 s and no PV power.
+- **Versions:** `2A`/`2B` and `1B`/`1C`, so it is old.
+- **Evidence:** emulated, ARM and DSP linked: `test_factory_quirk_pv_joins_a_running_inverter_without_the_insulation_test` in [`test_18kpv_link_factory_only.py`](../tests/test_18kpv_link_factory_only.py). 4 to 5 kW of PV for 100 to 240 s at a reading of 100, where 500 is the limit; GPIO92 and 93, which make the test, never move. Control: `test_pv_insulation_is_tested_first`.
+- **Effect:** on a unit whose battery carries the house overnight, the morning sun always meets a running inverter. The DSP forgets a passed test after about 12 h (static), so a test a day looks intended.
+- **Not known:** whether the residual current check or other hardware covers the same fault.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q152 — 18kPV: after W020 the battery doesn't feed the house while the sun shines
+
+- **What:** once the insulation test has failed (W020), a house that needs the battery gets 0 W from it as long as the strings have voltage. The unit starts to connect every 10 to 12 s and gives up each time. On the grid the house is fed by the grid.
+- **Expected:** battery power without the PV, as at night.
+- **Versions:** `2A`/`2B` and `1B`/`1C`.
+- **Evidence:** `test_factory_quirk_no_battery_power_by_day_after_an_insulation_warning` in [`test_18kpv_link_factory_only.py`](../tests/test_18kpv_link_factory_only.py): nothing in 60 s by day, over 1800 W in the dark. By script it was still 0 W after 500 s, when W020 clears. With good insulation, or with HR 21 bit 12 off, the battery helps.
+- **Not known:** the same in an outage, which wasn't run.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q153 — 18kPV: DC in the output current is checked on leg 1 only
+
+- **What:** W022 stops the inverter when leg 1's current has too much DC in it. Leg 2 has a sensor input and a zero correction of its own, but no check uses them (static), and a DC reading there changes nothing.
+- **Versions:** `2A`/`2B` and `1B`/`1C`.
+- **Evidence:** `test_factory_quirk_dc_in_leg_2_is_not_looked_at` and its control `test_dc_in_leg_1_stops_it` in [`test_18kpv_link_factory_only.py`](../tests/test_18kpv_link_factory_only.py). Leg 1 stops it after 0.86 s at 1.4 times the limit; leg 2 was ignored up to 5.3 times.
+- **Effect:** only DC that returns through the neutral is missed: with a pure 240 V path both legs carry the same. The current was put on the sensor's input, so this says what the DSP does with a reading. Separate hardware or the safety CPU may act on a real one.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q154 — 18kPV: HR 116 over 3276 W makes the battery discharge instead of wait
+
+- **What:** HR 116 is the grid import from which the battery helps. The App takes and reads back up to 65535, but the DSP multiplies by 10 in a signed 16-bit word. From 3277 W on it wraps, mostly to the least value of 50 W. 7000 acts as 446 W; 9829 wraps to 3275 W and waits again.
+- **Versions:** `2A`/`2B` and `1B`/`1C`. The XR 60 wasn't run.
+- **Evidence:** `test_factory_quirk_hr_116_over_3276_w_wraps` and its control `test_battery_waits_for_the_import_of_hr_116` in [`test_18kpv_link_factory_only.py`](../tests/test_18kpv_link_factory_only.py): a house of 2000 W, and 3276 against 3277.
+- **Effect:** a client must not offer more than 3276. lxp-esphome offers 50 to 100 W on the 18kPV, but its restore doesn't check the range. The "battery hold" in [docs/81](81-esphome-only-feature-ideas.md) only works up to 3276 W of import.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q155 — 18kPV: a low HR 37 throws the unit off a good 208 or 220 V grid
+
+- **What:** DSP `2B` also checks each leg, against half of HR 37 less 10 V. On 208 and 220 V services that goes below 0 for HR 37 under about 17.4 V, and wraps to a limit that no grid meets. The relay opens 2 s later with W017, and the unit tries the grid again and again.
+- **Expected:** a limit of 0, as on a 240 V service, which stays on with HR 37 = 0.
+- **Versions:** `2A`/`2B`. Not `1B`/`1C`. None between was run.
+- **Evidence:** `test_a_low_hr_37_keeps_a_208_v_grid` in [`test_regressions_factory_only.py`](../tests/test_regressions_factory_only.py). By script 17.5 V stays on and 17.3 V doesn't. The bench's legs are 180° apart, not 120° as on a real 208 V service.
+- **Effect:** small: the factory's HR 37 is far higher. It hits who sets 0 to switch the limit off.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q156 — 18kPV: the DC injection trip doesn't stop AC charging, and the leakage check is off during it
+
+- **What:** two protections that work while the unit feeds in, but not while it charges from the grid. W022 comes for 1.7 s, goes with the DC still there, and returns every 52.5 s, while charging goes on at 2.9 kW. Residual current isn't looked at in state 0x20 (AC charge) or 0x28 (PV and AC charge), though HR 21 bit 13 is on.
+- **Versions:** W022: `2A`/`2B` and `1B`/`1C`. Residual current: `2A`/`2B`, and `1B`/`1C` in 0x28.
+- **Evidence:** emulated, ARM and DSP linked, by a script, without a test of its own; repeated by a second agent with its own script. A large leak was ignored for 30 s in 0x28, and stopped the unit after 250 ms in 0x0C.
+- **Verdict:** for the residual current it may be meant so. A W022 that repeats and does nothing looks like a bug.
+- **Limits:** The current was put on the sensor's input, so this says what the DSP does with a reading. Separate hardware or the safety CPU may act on a real one.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q157 — 18kPV: a bad leg of the grid is left only after HR 32's time, however bad it is
+
+- **What:** the check of each leg that DSP `2B` brought uses one time, that of HR 32, 13 s. With 165 V on one leg and 75 V on the other, the house stays on that grid for 13 s. With 152 and 88 V it stays there, and no warning comes. The inverter itself stops within 10 ms, by another check of the legs' peaks.
+- **Expected:** the quick time of HR 40 for a voltage that bad: with 165 V on both legs the relay opens after 0.18 s.
+- **Versions:** `2A`/`2B`. Before `2B` the check didn't work at all ([changelog](changelog/18kpv.md)).
+- **Evidence:** emulated, ARM and DSP linked, by a script, without a test of its own; repeated by a second agent with its own script. HR 32 = 3.00 s gives 3.03 s, HR 40 = 2.00 s changes nothing.
+- **Effect:** a loose neutral does this. The house's 120 V devices see the voltage for that long.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q158 — 18kPV: three shorted strings no longer give E024
+
+- **What:** E024 needs all three PV inputs shorted for 100 mains cycles. DSP `2B` takes the PV as gone after 26, and then no longer counts. Shorted at once they give no message at all; one after the other, W023 stays and the unit goes on.
+- **Versions:** not in `2A`/`2B`. Always in `1B`/`1C`. With `1F`/`1F` two waits of 100 cycles race: one of three runs gave it.
+- **Evidence:** `test_three_shorted_strings_are_a_fault` in [`test_regressions_factory_only.py`](../tests/test_regressions_factory_only.py).
+- **Effect:** probably small: a short at the terminals may show no current at the sensor behind them, and stopping the inverter may not help.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q159 — 18kPV: a short frequency blip can leave the power capped
+
+- **What:** with frequency-watt on (HR 21 bit 1), a deviation past HR 115 or HR 134 freezes the power limit near the power of that moment. It stays after the frequency is good again, until the inverter leaves that state. 60.05 Hz for 0.3 s at an 800 W load, then 2500 W of load: 913 W from the battery, still so after 84 s.
+- **Expected:** the limit goes back with the frequency: 2582 W with the function off.
+- **When:** off by default. HR 203 = 6 or 7 turns it on with narrow limits. HR 203 = 5 turns it on too, but with 61.2 and 58.2 Hz, and wasn't touched by such a blip.
+- **Versions:** `2A`/`2B` and `1B`/`1C`.
+- **Evidence:** emulated, ARM and DSP linked, by a script, without a test of its own; repeated by a second agent with its own script.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q160 — 18kPV: W026 adds up separate dips of the battery voltage
+
+- **What:** time under HR 100 is counted up to 6000 mains cycles ([docs/89](89-18kpv-linked-emulator.md)). Only time above a fixed 48.0 V takes it off again, whatever HR 100 is. With HR 100 = 46.0 V, dips of 25 s with 10 s at 47.6 V between them end the off-grid output in the fifth dip.
+- **When:** HR 100 raised from its 40.0 V, or dips under 40 V. With rests at 48.4 V it never came.
+- **Versions:** `2A`/`2B` and `1B`/`1C`. The 100 s came with DSP `18`.
+- **Evidence:** emulated, ARM and DSP linked, by a script, without a test of its own; repeated by a second agent with its own script. Lead-acid battery type only.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q161 — 18kPV: an external meter's import above 32767 W counts as export
+
+- **What:** the DSP gets the meter's power in a signed 16-bit word. At 32.4 kW of import the battery helps; at 33.1 kW the unit goes to standby. IR 27 shows the right import all the time.
+- **When:** a meter instead of the clamps (HR 1 bit 0 = 0), and about 137 A at 240 V.
+- **Versions:** `2A`/`2B`; others weren't run.
+- **Evidence:** emulated, ARM and DSP linked, by a script, without a test of its own; repeated by a second agent with its own script. A scripted meter of brand 0.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q162 — 18kPV: the main breaker limit lets go above 327.67 A
+
+- **What:** HR 252 makes the inverter draw less when the grid clamps near the breaker's rating. The comparison is signed 16 bit in 0.01 A, so a larger import counts as export and the inverter goes back to full power.
+- **When:** only with 3000:1 clamps. Their input clips before that, so by calculation it takes about 430 A; with 1000:1 and 2000:1 clamps it can't be reached.
+- **Versions:** `2A`/`2B`; others weren't run.
+- **Evidence:** emulated, ARM and DSP linked, by a script, without a test of its own; repeated by a second agent with its own script. HR 252 = 400: at 363 A the inverter goes from 3070 to 92 W, at 458 A back to 3066 W.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q163 — 18kPV: reactive power by output power looks upside down
+
+- **What:** HR 59 = 2 gives no reactive power up to HR 190, then jumps to HR 54's share and falls to HR 187's at HR 191. With the factory's values the most comes just above half power, and none at full power.
+- **Expected:** a share that grows with the power. This is from memory of the grid standard, not checked against it; the factory's values may simply not fit the formula.
+- **When:** off by default, and no HR 203 choice that the US bench takes turns it on.
+- **Versions:** `2A`/`2B`; DSP `1C` has the same formula (static).
+- **Evidence:** emulated, ARM and DSP linked, by a script, without a test of its own; repeated by a second agent with its own script. The points were moved down to keep the bench steady, so the factory's own weren't measured.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q164 — 18kPV: a broken wire of the parallel cable can leave one unit's output dead in an outage
+
+- **What:** besides CAN the cable has three wires. With "switch over" broken nothing is reported, and in an outage the slave stays in standby with a dead output, also 15 s after the wire is mended. With "a master is there" broken the slave keeps making itself master and back; in an outage it carries its output alone, and the real master's is dead until the wire is back.
+- **Why:** the slave waits for a command that it takes only at a falling edge of GPIO59; no time limit was found. E009 can't come at a slave: it makes itself master after 15 passes, and E009 needs 200.
+- **Versions:** `2A`/`2B`; others weren't run.
+- **Evidence:** emulated, two units with ARM and DSP each, by script. The outputs aren't tied together there, and the three wires were made separate in a copy of the simulator that isn't in this repo ([docs/101](101-18kpv-fault-map.md#two-units)).
+- **Effect:** a plug half out would do it. Both units' loads are on one output in a real system, so what the live unit does there isn't known.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q165 — 18kPV: E020 can't come in normal use
+
+- **What:** the DSP's test of the output relay, the only thing that raises E020, marks itself as skipped on its first call, 0.5 s after each start. Only a factory test mode asks for it again (static).
+- **Versions:** `2A`/`2B`. The 12000XP has its own reason ([Q65](#q65--12000xp-e020-load-connection-fault-can-never-fire)).
+- **Evidence:** the skip is emulated, in four kinds of start; that nothing else raises it is static. The way to Modbus works: with the bit set by hand E020 shows.
+- **Status:** confirmed in emulation; no real-unit check.
+
+## Q166 — 18kPV: small oddities found with the fault map
+
+- **PV waits longer after quick drop-outs:** 12 s, then 25 s, 12 s more each time, unless a string on input 1 or 2 is about as high as the bus target. Never after 40 s of darkness or 60 s of use. `2A`/`2B`.
+- **Starts below 0 °C are slow:** the discharge limit drops from 8000 to about 2100 W and is back after about 20 s. It looks like the signed mistake of [Q60](#q60--e025-cant-clear-below-0-c). `2A`/`2B`.
+- **E026's count is never cleared:** it holds between separate disturbances, so short ones add up to a fault. Only forced on the bus input; no ordinary cause was found.
+- **W005 stays until a restart:** also after the grid's auto test has ended. Set by hand only: HR 98 = 1 was refused on the bench.
+- **Evidence:** emulated, ARM and DSP linked, by a script, without a test of its own; repeated by a second agent with its own script.
+- **Status:** confirmed in emulation; no real-unit check.

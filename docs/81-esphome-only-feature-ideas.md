@@ -186,7 +186,8 @@ state machine, one pass at a time (HR 24 = 2 s, HR 45 = 0.13 s, 60.00 Hz grid):
 ### Thresholds used sideways
 
 - **Battery hold.** 🟡 HR 116 (18kPV, XR 60) is the grid import that starts discharge, and takes 1-65535 W. Very high, the battery should hold while PV still charges it; at 3000 W it should only shave peaks; at 300 W it should
-  ignore small loads overnight. ✅ On the XR 60 discharge starts 50 W under it. ⚠️ Not run with such values, and off-grid it mustn't matter.
+  ignore small loads overnight. ✅ On the XR 60 discharge starts 50 W under it.
+  ✅ On the 18kPV 3276 W holds a 2000 W house. ❌ **Never above 3276 there:** it wraps and the battery discharges ([Q154](31-factory-quirks.md)). ⚠️ The XR 60 wasn't run with high values, and off-grid it mustn't matter.
 - **Frequency support.** 🟡 HR 115 and HR 134 near 60 Hz make the power follow the grid's frequency. ⚠️ Units differ from App 0x25, HR 21 b1 must be on, and it probably needs the utility's approval.
 - **Battery sag catcher (XPs).** 🟡 HR 162 just under the present voltage raises W026 when a load pulls the battery down for a second, and the inverter's own history keeps the time. Only with control by voltage.
 
@@ -251,6 +252,6 @@ Read 2026-12 from the projects' source and docs, and for Tesla, Sol-Ark, Deye an
 | Does writing an unchanged value save? | the same run |
 | What does the DSP do with HR 119, and with which sign? | trace it on DSP 0x1C and 0x09 |
 | How do the half-hour marks combine with the windows? | the App's scheduler, both set at once |
-| Does a very high HR 116 hold the battery while PV still charges, and does it change anything off-grid? | `tools/behave18k.py` and `tools/xr60_behave.py` |
+| Does HR 116 hold the battery while PV still charges (18kPV: up to 3276 only, [Q154](31-factory-quirks.md)), does a high value work on the XR 60, and does it change anything off-grid? | `tools/behave18k.py` and `tools/xr60_behave.py` |
 | What does the 18kPV's output do in the standby between off-grid and on-grid? | DSP 0x1C with the relay tests simulated, or a real unit |
 | Is HR 185 unused on every 18kPV App and DSP? | search all archived images |

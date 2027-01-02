@@ -122,6 +122,9 @@ def test_discharge_limit_holds_on_grid(k):
 | `test_fan_fault_warns` | App `1B`, `1F`, `2A` | App `1E` | A fan signals turning while it should be off.  W009 after 5.5 s on `1B` and 63 s on `1F` and `2A`, never on `1E` |
 | `test_one_weak_string_does_not_stop_the_other` | `1B`/`1C`, DSP `2B` | DSP `23`, `28` | One string has 320 V, another 10 V less than the start voltage (HR 22).  On the bad versions there is no PV at all for 45 s |
 | `test_long_strings_after_an_update` | `1B`/`1C`, `1F`/`1F` | `20`/`20`, `2A`/`2B` | A string of 570 V open.  E019, because the bus limit went from 595 to 550 V.  It is meant as protection.  HR 260 = 595, set before, prevents it |
+| `test_leakage_protection_survives_a_leak_that_ends` | `1B`/`1C`, `1E`/`1E` | `2A`/`2B` | A leak stops the unit and ends 2 s later.  `2B` feeds in again and a second leak doesn't stop it ([Q56](31-factory-quirks.md)).  The good ones stay stopped |
+| `test_a_low_hr_37_keeps_a_208_v_grid` | `1B`/`1C` | `2A`/`2B` | HR 37 = 0 on a 208 V service: the relay opens after 2 s ([Q155](31-factory-quirks.md)) |
+| `test_three_shorted_strings_are_a_fault` | `1B`/`1C` | `2A`/`2B` | All three PV inputs read 20 V and 6 A: no E024 ([Q158](31-factory-quirks.md)) |
 
 6000XP, App and DSP:
 

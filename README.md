@@ -147,6 +147,7 @@ work in two phases:
    [`docs/88-dsp-chips.md`](docs/88-dsp-chips.md).
    The 18kPV's ARM and DSP running together, and what that showed, is in [`docs/89-18kpv-linked-emulator.md`](docs/89-18kpv-linked-emulator.md), and
    how its power stage is modelled in [`docs/91-18kpv-power-stage-model.md`](docs/91-18kpv-power-stage-model.md).
+   What raises each of its faults and warnings, and what the unit then does: [`docs/101-18kpv-fault-map.md`](docs/101-18kpv-fault-map.md).
    The same for the 6000XP, on every release from `0A` to `15`, is in [`docs/95-6000xp-linked-emulator.md`](docs/95-6000xp-linked-emulator.md), and
    with its solar controller's own firmware as the third processor in [`docs/96-6000xp-pv-controller-emulator.md`](docs/96-6000xp-pv-controller-emulator.md).
    Load, charging and solar power on it: [`docs/100-6000xp-power-stage.md`](docs/100-6000xp-power-stage.md).

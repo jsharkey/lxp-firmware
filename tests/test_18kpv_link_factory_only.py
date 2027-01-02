@@ -337,6 +337,84 @@ def test_pv_with_just_enough_insulation(k):
     return took
 
 
+def sunny(k, insulation, volts=420):
+    d = k.dsp
+    d.insulation = insulation
+    d.pv1 = d.pv2 = volts
+    d.sun1 = d.sun2 = 8
+
+
+def insulation_looked_at(k, ms):
+    """Whether GPIO92 or 93 tied the PV to earth at any moment of the next `ms`."""
+    return k.until(lambda: k.dsp.r(0x7F11) >> 12 & 3, ms, 100) is not None
+
+
+@on_grid
+def test_factory_quirk_pv_joins_a_running_inverter_without_the_insulation_test(k):
+    """Quirk Q151. The control is test_pv_insulation_is_tested_first: the same bad insulation, met in standby, keeps the PV off."""
+    assert k.write(21, k.read(3, 21)[0] & ~0x8080 | 0x1000)
+    k.dsp.load = 2000
+    assert k.until(lambda: k.dsp.watts > 1800, 90000, 200) is not None, (k.mode, k.read(4, 6))
+    sunny(k, 100)
+    assert not insulation_looked_at(k, 60000)
+    power = sum(k.read(4, 7, 3))
+    assert power > 2000 and faults(k) == (0, 0), (power, faults(k))
+    return power
+
+
+@on_grid
+def test_factory_quirk_no_battery_power_by_day_after_an_insulation_warning(k):
+    """Quirk Q152: W020 is there, the sun shines, and the house gets nothing from a good battery. Once it is dark it does."""
+    assert k.write(21, k.read(3, 21)[0] & ~0x8080 | 0x1000)
+    assert k.until(lambda: k.mode == "standby", 20000, 50) is not None, k.mode
+    sunny(k, 100)
+    k.dsp.load = 2000
+    assert k.until(lambda: faults(k)[1] & W020, 60000, 200) is not None, faults(k)
+    assert k.until(lambda: k.dsp.watts > 200, 60000, 100) is None, k.dsp.watts
+    k.dsp.pv1 = k.dsp.pv2 = k.dsp.sun1 = k.dsp.sun2 = 0
+    assert k.until(lambda: k.dsp.watts > 1800, 90000, 200) is not None, (k.mode, k.dsp.watts, faults(k))
+
+
+def dc_in_leg(k, leg):
+    """A DC reading over W022's limit in one leg's current while feeding in. True if the inverter stops."""
+    assert k.write(21, k.read(3, 21)[0] | 0x4000)                                       # bit 14: watch for DC
+    feed_in(k)
+    k.run(55000)                                                                        # not looked at for 3000 mains cycles after the start
+    assert k.dsp.switching and faults(k) == (0, 0), faults(k)
+    window, channel = {1: (1, 1), 2: (2, 29)}[leg]
+    k.dsp.state.add[window][channel] = 400
+    return k.until(lambda: not k.dsp.switching, 8000, 10) is not None
+
+
+@on_grid
+def test_dc_in_leg_1_stops_it(k):
+    assert dc_in_leg(k, 1)
+
+
+@on_grid
+def test_factory_quirk_dc_in_leg_2_is_not_looked_at(k):
+    """Quirk Q153."""
+    assert not dc_in_leg(k, 2)
+
+
+def battery_helps(k, start):
+    """HR 116 = `start`, the import that starts discharge, and a house of 2000 W. Does the battery feed it?"""
+    assert k.write(21, k.read(3, 21)[0] & ~0x8480) and k.write(116, start) and k.read(3, 116)[0] == start
+    k.dsp.load = 2000
+    return k.until(lambda: k.dsp.watts > 500, 45000, 100) is not None
+
+
+@on_grid
+def test_battery_waits_for_the_import_of_hr_116(k):
+    assert not battery_helps(k, 3276)
+
+
+@on_grid
+def test_factory_quirk_hr_116_over_3276_w_wraps(k):
+    """Quirk Q154."""
+    assert battery_helps(k, 3277)
+
+
 def low_battery(k, skip):
     """Off grid with the battery down to 39.5 V. Returns the ms from the first count of the DSP to the warning, skipped ones included."""
     k.dsp.grid = 0

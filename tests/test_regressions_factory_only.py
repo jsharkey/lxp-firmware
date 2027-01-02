@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Bugs that one factory version brought and a later one repaired, each shown on the versions around it (docs/changelog, docs/84, docs/87).
+"""Bugs that one factory version brought, most of them repaired in a later one, each shown on the versions around it (docs/changelog, docs/84, docs/87).
 
     make test-regressions                   # every bug on its good and its bad versions
-    make test-regressions ARM=07 DSP=09     # one firmware, which must have none of them
+    make test-regressions ARM=07 DSP=09     # one firmware, which should have none of them (2A/2B has a few)
     make test-regressions BENCH=18kpv ARM=2A DSP=2B
     make test-regressions BENCH=6000xp ARM=15 DSP=15
     make test-regressions BENCH=gridboss GRIDBOSS=16        # with an 18kPV; BENCH=gridboss-alone: those that need no inverter
@@ -200,6 +200,67 @@ def test_fan_fault_warns(k):
     k.arm.sim.set_input("PD13", 0)
     took = k.until(lambda: k.read(4, 62)[0] & 1 << 9, 70000, 500)                       # App 1B: 5 s, 1F: 60 s
     expect(took is not None, "no W009 in 70 s")
+    return took
+
+
+@suite.regression(good=[kpv("1B", "1C"), kpv("1E", "1E")], bad=[NEWEST_KPV])
+def test_leakage_protection_survives_a_leak_that_ends(k):
+    """A leak stops the unit, which then tests its sensor again. If the leak ends during that test, the test fails. The old versions stay stopped;
+    2B feeds in again and ignores the next leak until a restart (docs/31, Q56). Between 1E and 2B nothing was run."""
+    def leak(n):
+        k.dsp.state.add[2][9] = n
+
+    def stops():
+        return k.until(lambda: not k.dsp.switching, 8000, 5) is not None
+
+    for reg, v in {21: k.read(3, 21)[0] & ~0x80 | 0xA400, 103: 150, 82: 20, 83: 20, 84: 0, 85: 23 | 59 << 8}.items():
+        assert k.write(reg, v), reg
+    assert k.until(lambda: k.dsp.watts > 1800, 120000, 200) is not None, (k.mode, k.read(4, 6))
+    k.run(56000)                                                                        # not looked at for 3000 mains cycles after the start
+    leak(800)
+    assert stops(), "the first leak doesn't stop it"
+    k.run(2000)
+    leak(0)
+    if k.until(lambda: k.dsp.switching and k.dsp.watts > 300, 60000, 100) is None:
+        return "stays stopped"
+    k.run(56000)
+    leak(800)
+    expect(stops(), "feeds in again, and a second leak doesn't stop it")
+
+
+@suite.regression(good=[kpv("1B", "1C")], bad=[NEWEST_KPV])
+def test_a_low_hr_37_keeps_a_208_v_grid(k):
+    """DSP 2B checks each leg against half of HR 37 less 10 V, which wraps below 0 on 208 and 220 V services (docs/31, Q155). Versions between weren't run."""
+    assert k.write(205, 1)
+    k.dsp.grid = 208
+    k.run(4000)
+    assert k.write(23, 5) and k.write(24, 5)
+    k.run(3000)
+    k = k.restarted()
+    k.dsp.grid = 208
+    assert k.until(lambda: k.dsp.bypass and k.mode == "on grid", 90000, 50) is not None, k.mode
+    k.run(7000)
+    assert k.dsp.bypass and k.write(37, 0)
+    left = k.until(lambda: not k.dsp.bypass, 15000, 20)
+    expect(left is None, "leaves a good 208 V grid %s ms after HR 37 = 0" % left)
+
+
+@suite.regression(good=[kpv("1B", "1C")], bad=[NEWEST_KPV])
+def test_three_shorted_strings_are_a_fault(k):
+    """DSP 2B gives PV up after 26 cycles when all three inputs are low, and stops counting to E024's 100 (docs/31, Q158)."""
+    d = k.dsp
+    assert k.write(21, k.read(3, 21)[0] & ~0x80)
+    d.load = 1500
+    d.pv1 = d.pv2 = d.pv3 = 400
+    d.sun1 = d.sun2 = d.sun3 = 5
+    assert k.until(lambda: sum(k.read(4, 7, 3)) > 1000, 90000, 500) is not None, k.read(4, 7, 3)
+    d.pv1 = d.pv2 = d.pv3 = 20
+    d.sun1 = d.sun2 = d.sun3 = 0.1
+    for window in range(4):
+        for channel in 11, 27, 5:                                                       # the three PV currents, 6 A
+            d.state.add[window][channel] = 530
+    took = k.until(lambda: k.read(4, 61)[0] & 1 << 8, 15000, 20)
+    expect(took is not None, "no E024 in 15 s")
     return took
 
 

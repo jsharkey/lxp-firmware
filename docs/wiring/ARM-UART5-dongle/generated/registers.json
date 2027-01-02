@@ -33661,7 +33661,7 @@
       "app": "0-65535"
      },
      "default": 100,
-     "note": "The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too.",
+     "note": "The v2.7.6 manual gives only the minimum, 50; the range is v2.4.2's. While HR 117 is still at its default, -50, a write of 0 is accepted too. From 3277 W on the DSP wraps and the battery discharges (docs/31 Q154).",
      "high": true,
      "tranche": "4 dischg-start",
      "offer": [
