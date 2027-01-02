@@ -154,9 +154,9 @@
   area: other
   what: The firmware is fixed to one hardware type, the one with two PV inputs. A PV input mode that includes the third input is turned into the matching
     mode without it. The relay waits and relay order of the other type are gone, and so is the routine that pulsed the relay coils to hold them with less
-    power.
+    power. The scale for the inverter's own current sensors is fixed too, to that of the older boards.
   before: '0x1B picks all this by the hardware type. On the other type it uses the third PV input and waits longer: 50 counts instead of 30 for the grid
-    relay, 80 instead of 32 for the generator relay.'
+    relay, 80 instead of 32 for the generator relay. It also takes another current scale on newer boards, 1.24 times the older one, and two for the DC part.'
   who: Nobody on the branch product. On hardware of the other type the relay timing would be wrong.
   registers:
   - HR 20
@@ -164,22 +164,24 @@
   proof: static
   confidence: high
   evidence: PV modes 8f12e -> 8f05a, 8d926 -> 8d884, 8dcbd -> 8dc02. Relays 82f59 -> 82f4c, 921bd -> 920e3, 999bc -> 996a6, 9afd3 -> 9ac95. Coil routine
-    84a12, called from 84f94, absent in 04.
-  open: 0x1B also changes one measuring scale on newer boards (99879 -> 99565) and 0x04 doesn't; which values that touches isn't known.
+    84a12, called from 84f94, absent in 04. Sensor scale 99879 -> 99565. Compared again in the matched C source of both.
+  open: On a board with the newer sensors 0x04 would read the inverter current about 19 % low. Whether the branch product has such boards isn't known.
 - at: 0x04
   cpu: dsp
-  area: grid
-  what: With the micro-grid setting on, the check of the grid also runs in standby and off-grid. The check of each leg works here, but a single-phase product
-    does not use it.
-  before: 0x1B skips the check with micro-grid on, and its check of each leg never works in normal use.
-  who: Micro-grid users of that product.
+  area: generator
+  what: While the unit is off-grid and a generator supplies its input, the "waiting time over" flag is cleared in every pass, and without it the input doesn't
+    count as usable. By the code, such a unit stays on its battery although the generator is good. Units with grid rule 11, or with the off-grid mode on
+    (HR 110 bit 14), have their own wait and aren't affected.
+  before: 0x1B leaves a good generator out of this wait and sets the flag at once.
+  who: Generator users of the branch product. The check of each leg works here too, unlike in 0x1B, but a single-phase product doesn't use it.
   registers:
-  - HR 110 b2
+  - HR 110 b14
   notes: none
   proof: static
-  confidence: low
-  evidence: 88af9 -> 889c3.
-  open: The effect on reconnecting wasn't run.
+  confidence: medium
+  evidence: 88af9 -> 889c3, the flag is used at 901f1. Read in the matched C source of both. An earlier edition of this entry tied the difference to the
+    micro-grid setting; with that on, both versions do the same.
+  open: Not run, so a way round it may have been missed.
 - at: 0x04
   cpu: dsp
   area: modbus
@@ -213,3 +215,25 @@
   proof: static
   confidence: medium
   evidence: 8f757 -> 8f67d, 8f992 -> 8f8b8, 9b3a5 -> 9b053; command 963de in 0x1B.
+- at: 0x04
+  cpu: dsp
+  area: off-grid
+  what: 'The start of the off-grid output takes fewer passes: 60 with a single output, 150 with two legs.'
+  before: 250 passes on one hardware type and 170 on the other.
+  who: 'Off-grid users of the branch product: the output should come a little sooner.'
+  notes: none
+  proof: static
+  confidence: medium
+  evidence: 97ba8 -> 97ac3, used in 83907. Read in the matched C source of both; not run.
+  open: The time of one pass wasn't worked out.
+- at: 0x04
+  cpu: dsp
+  area: pv
+  what: The insulation test always reckons with the constant of newer boards (278).
+  before: 0x1B uses 278 only with two hardware flags set, else 201.
+  who: 'Units of the branch product with the insulation test on: the measured resistance, and so W020, fits their own board.'
+  notes: none
+  proof: static
+  confidence: low
+  evidence: 97ba8 -> 97ac3, used in the last step of the test at 8e0ab. Read in the matched C source of both.
+  open: That the constant fits the hardware is assumed.

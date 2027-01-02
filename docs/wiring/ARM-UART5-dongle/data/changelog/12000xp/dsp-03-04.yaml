@@ -17,15 +17,15 @@
 - at: 0x04
   cpu: dsp
   area: modbus
-  what: The DSP sends 100 diagnosis words to the App instead of 50.
-  before: Only the first 50 words were sent, so the second half of the diagnosis block stayed empty.
-  who: Only people who read the diagnosis registers.
+  what: 'The DSP sends 100 diagnosis words to the App instead of 50. The new half is always 0: no DSP before 0x09 writes anything into it.'
+  before: Only the first 50 words were sent, so the second half of the diagnosis block stayed empty. It still reads as 0 after this update.
+  who: Nobody until DSP 0x09, which puts the first values there (IR 650-670).
   registers:
   - IR 650-699
   notes: silent
   proof: static
-  confidence: medium
-  evidence: '92110 -> 92110: word index limit and page stride 50 to 100.'
+  confidence: high
+  evidence: '92110 -> 92110: word index limit and page stride 50 to 100. Every write to the table was searched for in the matched C source of 0x03 to 0x09.'
   open: The register numbers follow from the diagnosis table, not from a test.
 - at: 0x04
   cpu: dsp

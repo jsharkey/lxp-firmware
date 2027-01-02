@@ -66,18 +66,20 @@
 - at: 0x07
   cpu: dsp
   area: generator
-  what: Only the App decides about charging from the generator.
-  before: On units whose grid code (HR 0 bits 0-4) is not 1, the DSP started it by itself when the battery was low and ignored the start request of the
-    App; a battery flag could end it.
-  who: Generator owners whose grid code is not 1.
+  what: Only the App decides about charging from the generator. The bit "charging from the generator wanted" (IR 14 bit 10), which the generator start contact
+    follows with App 0x06 and older, now follows the request of the App on every unit.
+  before: On units whose grid code (HR 0 bits 0-4) is not 1, the DSP set the bit by itself when the battery was low and ignored the start request of the
+    App; a battery flag could clear it.
+  who: 'Generator owners whose grid code is not 1: the generator may start and stop at other times.'
   registers:
   - HR 0
-  - IR 14
+  - IR 14 b10
   notes: silent
   proof: emulated
   confidence: high
   evidence: '9b54f -> 9db09. Both run for the start: with grid code 2, 06 starts only on the battery flag, 07 only on the request; with code 1 both start
-    on the request. The end condition was read only.'
+    on the request. The end condition was read only. The matched C source confirms both conditions. Nothing in the DSP itself reads the bit; it only goes
+    to the App and to parallel units.'
 - at: 0x07
   cpu: dsp
   area: protection
@@ -119,15 +121,16 @@
 - at: 0x07
   cpu: dsp
   area: grid
-  what: 'When the unit starts from bypass, the main bus counts as ready 50 V below the needed value. If the needed bus is under 213 V while an AC leg has
-    voltage (split phase), it must now reach twice that value: 300 V instead of 170 V for a needed 200 V.'
-  before: 30 V below the needed value in all cases.
-  who: Units that go from bypass to on grid.
+  what: 'When the unit has neither solar nor a battery and starts its battery side from the grid or the generator, the main bus counts as ready 50 V below
+    the needed value. If the needed bus is under 213 V while an AC leg has voltage (split phase), it must now reach twice that value: 300 V instead of 170
+    V for a needed 200 V.'
+  before: 30 V below the needed value in this case. In all other cases it was and stays 25 V below the setpoint.
+  who: Units that wake a battery, or start without one, from grid or generator.
   notes: silent
   proof: emulated
   confidence: high
   evidence: '994ee -> 98148. Both run over the bus voltage: needed 200 V gives 170 V, now 150 V, or 300 V with an AC leg present; needed 340 V gives 310
-    V, now 290 V.'
+    V, now 290 V. The conditions were read in the matched C source: no solar, no battery present, usable AC, inverter still off.'
   open: No test of a real start.
 - at: 0x07
   cpu: dsp
@@ -157,13 +160,13 @@
 - at: 0x07
   cpu: dsp
   area: parallel
-  what: The check of the phase connection in a parallel three-phase system waits 50 passes before it takes its 16 samples.
+  what: In a parallel system the check of a unit's phase connection against the host waits 50 passes before it takes its 16 samples.
   before: It took 15 samples from the first pass, so a start-up reading could give a wrong phase.
-  who: Owners of three-phase parallel systems.
+  who: Owners of parallel systems of any kind, single-phase and split-phase included; the check runs on every unit except the host.
   notes: silent
   proof: static
   confidence: high
-  evidence: '95753 -> 957ac: samples at counts 50 to 65 instead of 1 to 15. Read only.'
+  evidence: '95753 -> 957ac: samples at counts 50 to 65 instead of 1 to 15. Read only. The check depends on the role of the unit, not on a three-phase setting.'
 - at: 0x07
   cpu: dsp
   area: pv
@@ -177,6 +180,30 @@
   evidence: 9dded -> 9bf74 sets the limits; used in 90108, 90e47, 94a36, 97d56, 98148, 99765, 9d26c and 9e321. 9bf74 was run for hardware types 0, 1 and
     2; the type comes with the settings and does not depend on the power class in HR 0. The places that use the limits were only read.
   open: Which units have this hardware is not known here.
+- at: 0x07
+  cpu: dsp
+  area: other
+  what: 'In the burn-in test mode (HR 17 bit 0) the unit runs with less power: 70 % of the rated power into or out of the battery, and 67 % output when
+    solar is connected.'
+  before: 78 % and 75 %.
+  who: Only the factory, or someone who switches the test mode on.
+  registers:
+  - HR 17 b0
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 96c5f and 9868c in 0x07. Read in the matched C source of both versions.
+- at: 0x07
+  cpu: dsp
+  area: other
+  what: A line on the service text port that does not begin with Q is ignored.
+  before: A line that began with ~ kept the text task in an endless loop until a restart. That task has the lowest priority, so the inverter itself went
+    on.
+  who: Only service staff on the text port of the DSP.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9dd83 in 0x07. Read in the matched C source of both versions; not run.
 - at: 0x07
   cpu: dsp
   area: update

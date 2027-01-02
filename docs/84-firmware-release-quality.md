@@ -1,13 +1,13 @@
 # What the change logs say about the vendor's release quality
 
-We compared every archived factory version of five models with the one before it: 81 version steps and 1,309 changes ([docs/changelog](changelog/README.md), method in
+We compared every archived factory version of five models with the one before it: 81 version steps and 1,331 changes ([docs/changelog](changelog/README.md), method in
 [docs/82](82-firmware-lineage-and-changelog-plan.md)). This note lists the worst bugs that came in with an update, then asks what the whole set says about releases and testing.
 
 **Short answers**
 
 - **At least 22 changes are almost certainly regressions:** something that worked was broken by an update. 18 were repaired later, after about four months in the middle case. Four are still in the
   newest App we have.
-- **Most changes are never mentioned.** Where vendor notes exist, 70 % of the changes are missing from them, including more than half of the repairs listed here.
+- **Most changes are never mentioned.** Where vendor notes exist, 71 % of the changes are missing from them, including more than half of the repairs listed here.
 - **An automated regression test for settings and protections very probably doesn't exist** 🟡. All 22 regressions show up when the App or DSP code is run on a PC, without an inverter.
 - **It isn't all bad.** Most changes are real improvements, many bugs do get fixed, and newer versions check settings and updates better.
 
@@ -90,21 +90,21 @@ These aren't regressions, but they say as much about testing:
 
 ### Most changes aren't announced
 
-1,145 of the changes are in steps with vendor notes in our archive:
+1,165 of the changes are in steps with vendor notes in our archive:
 
 | in the notes | changes | share |
 |---|---|---|
-| not at all | 806 | 70 % |
-| partly | 114 | 10 % |
-| yes | 225 | 20 % |
+| not at all | 825 | 71 % |
+| partly | 115 | 10 % |
+| yes | 225 | 19 % |
 
 | area | changes | not mentioned |
 |---|---|---|
-| Modbus | 153 | 90 % |
-| protection | 79 | 80 % |
-| grid | 193 | 77 % |
+| Modbus | 154 | 90 % |
+| protection | 80 | 80 % |
+| grid | 199 | 78 % |
 | battery | 205 | 60 % |
-| generator | 89 | 42 % |
+| generator | 91 | 43 % |
 
 - **Features get announced, protections don't.** Many silent changes are internal and no owner would miss them. Silent changes to trip levels, delays and defaults are another matter: installers set
   units up by them.
@@ -148,7 +148,7 @@ A closer look at one CPU, the 12000XP's DSP, comes to the same result: [docs/90]
 
 ### What speaks against it
 
-- **We count only the misses.** Bugs that a test caught before release never reach us. 22 certain regressions in 1,309 changes is under 2 %, although there are surely more that we couldn't
+- **We count only the misses.** Bugs that a test caught before release never reach us. 22 certain regressions in 1,331 changes is under 2 %, although there are surely more that we couldn't
   prove.
 - **There is testing of some kind.** The firmware has factory test modes, a relay self-test, and since 18kPV App `2A` a guided self-test. Those check the hardware, or one unit, not whether a
   new version still does what the old one did.

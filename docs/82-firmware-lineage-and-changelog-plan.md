@@ -171,9 +171,9 @@ A lane is a run of steps on one processor, so that its reader learns the code on
 
 | model | steps | changes | silent |
 |---|---|---|---|
-| 12000XP | 10 | 161 | 130 |
+| 12000XP | 10 | 170 | 138 |
 | 6000XP | 16 | 233 | 145 |
-| 18kPV | 48 | 768 | 500 |
+| 18kPV | 48 | 781 | 511 |
 | GridBOSS | 3 | 44 | 31 |
 | XR 60 | 4 | 103 | no notes exist |
 
@@ -182,6 +182,8 @@ A lane is a run of steps on one processor, so that its reader learns the code on
 - **Checking paid off.** Fresh agents corrected between a tenth and almost half of the claims in a lane and refuted a few, and found changes that the reader had missed in most lanes.
 - **It corrected our own data** in many places. The worst was a fault of our DSP emulator, which had us publish that some mismatched pairs leave an inverter without a battery type.
 - **What isn't understood** is in the log as such: 48 changes of the fast control program in the 18kPV's DSP `1E`, for example.
+- **Read a second time against rebuilt C.** The DSP entries of the 12000XP and the 18kPV were later compared with C source that compiles to the same machine code. Most held, some were
+  corrected and a few added. The App entries have no such source to compare with.
 - **Proof has limits.** Nothing was tried on a real unit. Emulated mostly means that one routine or one App was run, not a whole inverter. App and DSP were run together only through
   the frames they exchange, and parallel units only through single messages.
 

@@ -48,8 +48,8 @@
   notes: silent
   proof: emulated
   confidence: high
-  evidence: '9becb -> 99801. The function was run on both images: codes 0-7, limits read back. Code 3 also has an export peak of 74.0 A (was 86.0) and 52.00
-    A for the PV bus loop. How the limits act on real currents was not run.'
+  evidence: '9becb -> 99801. The function was run on both images: codes 0-7, limits read back. Code 3 also has a peak of 74.0 A (was 86.0) for the current
+    drawn from the AC side, as when charging, and 52.00 A for the PV bus loop. How the limits act on real currents was not run.'
   open: Names of the codes come from docs/wiring topics/identity.md. In test mode a value that is already 10 kW is kept.
 - at: 0x08
   cpu: dsp
@@ -221,9 +221,10 @@
 - at: 0x08
   cpu: dsp
   area: grid
-  what: Export is no longer held at 0 for 100 passes when a PV string appears.
-  before: Export was held at zero for that time (about 1.7 s, if a pass is one 60 Hz cycle), also after one of the states.
-  who: 'Owners who export: no short gap in the morning.'
+  what: Export and battery charging are no longer held at 0 for 100 passes when a PV string appears.
+  before: Both the output to the AC side and the battery charging were held at zero for that time (about 1.7 s, if a pass is one 60 Hz cycle), also after
+    one of the states.
+  who: 'Everyone on grid with solar: no short gap in the morning.'
   notes: announced
   proof: static
   confidence: medium
@@ -292,15 +293,15 @@
 - at: 0x08
   cpu: dsp
   area: parallel
-  what: 'Start orders between parallel units are timed and cleaned up differently: one order is sent 35 samples before the end of the cycle, another is
-    also accepted in the fault and programming states, and leftover flags are cleared when an order ends.'
-  before: 70 samples ahead, the order only in later states, and flags could stay.
-  who: 'Owners of parallel systems: starts together should be more reliable.'
+  what: 'Orders between parallel units are timed and cleaned up differently: the start order is sent 35 samples before the end of the cycle, the order to
+    stop into standby no longer acts on a unit in the fault or programming state, and leftover flags are cleared when an order ends.'
+  before: 70 samples ahead; the stop order acted in every state but standby and PV charging, and flags could stay.
+  who: 'Owners of parallel systems: starting together should be more reliable, and a unit with a fault keeps its state when another one stops.'
   notes: silent
   proof: static
   confidence: medium
-  evidence: 92989 (both), 913d7 -> 9133f. Read only.
-  open: More reliable is inferred. The purpose of both orders comes from the notes on the state machine.
+  evidence: '92989 (both), 913d7 -> 9133f. Checked against the matched C source: the stop order (number 12) now needs a state above 2.'
+  open: More reliable is inferred.
 - at: 0x08
   cpu: dsp
   area: parallel
@@ -340,17 +341,17 @@
 - at: 0x08
   cpu: dsp
   area: battery
-  what: The charge current that the DSP offers in its status goes to 0 a little earlier at the end of charge (threshold 85 raw, probably 0.85 A).
-  before: Threshold 50 raw, probably 0.50 A.
+  what: 'The charge current that the DSP offers in its status goes to 0 a little earlier at the end of charge: below about 5 A at the battery.'
+  before: Below about 3 A.
   who: 'Hardly anyone: a value in the status message to the App.'
   registers:
   - IR 581
   notes: silent
   proof: static
-  confidence: low
-  evidence: 9b9df -> 9ba04, frame tag 1. Read only here. It applies once the battery is within 1.00 V of the charge target; further below, the value is
-    the charge limit.
-  open: The scale is not settled.
+  confidence: medium
+  evidence: 9b9df -> 9ba04, frame tag 1, threshold 50 -> 85. Read only. One count is 0.01 A on the battery-side bus, whose voltage is 6 times the battery
+    voltage, so the limits are 0.50 and 0.85 A there, or 3.0 and 5.1 A at the battery. It applies once the battery is within 1.00 V of the charge target;
+    further below, the value is the charge limit.
 - at: 0x08
   cpu: dsp
   area: modbus
@@ -375,6 +376,41 @@
   confidence: medium
   evidence: 91771 -> 91641, 9e11b -> 9e022, 1 ms timer. Read only.
   open: Fewer lost messages is inferred.
+- at: 0x08
+  cpu: dsp
+  area: other
+  what: The load and battery percentages are right again while the AC input is under 170 V.
+  before: 'The derated power they are measured against was cut to 16 bits, in every version since 0x03. Between about 97 and 170 V on grid or in bypass
+    the base came out 6.5 kW too low: 4.7 kW instead of 11.3 kW at 160 V, so the load showed as more than twice its value.'
+  who: Units on a weak or single-leg AC input. A lead-acid battery could also get the lower cut-off voltage of a heavy load too early.
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9b46f -> 9b505. Read in the matched C source of 0x03 to 0x09; the figures are worked out from the formula, not run. The off-grid states were
+    never affected.
+  open: How long a unit stays connected at such a low voltage depends on its grid limits.
+- at: 0x08
+  cpu: dsp
+  area: grid
+  what: From bypass the unit goes on grid with solar only once its own lock to the grid phase is good. While it waits, IR 21 shows the new trace code 0x4D.
+  before: It did not check the lock at this step.
+  who: Solar owners whose unit starts from bypass; at most a short wait.
+  registers:
+  - IR 21 b8-15
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 9883a -> 977a6. Read in the matched C source of both versions; not run.
+- at: 0x08
+  cpu: dsp
+  area: battery
+  what: When no power is left for charging from the AC side, the charge command is a small trim of up to 100 W.
+  before: It was 0.
+  who: 'Hardly visible: a few watts in or out of the battery.'
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: 96c5f -> 96ba0. Read in the matched C source of both versions; not run.
 - at: 0x08
   cpu: dsp
   area: update

@@ -128,7 +128,8 @@ Reference: `ceaa-07xx`. Checked: App 03, 04, 05, 06, 07; DSP 03, 04, 05, 06, 07,
 | IR 595 | 0x07 | new | Reads 0. | DSP byte 0x13 of the frame header. | emulated |
 | IR 597-598 | 0x07 | new | Reads 0. | App status words. IR 598 bit 3 is also IR 14 bit 10. | emulated |
 | IR 604 | DSP 0x06 | new | Not counted. | Counts new faults since the start. | static |
-| IR 650-699 | DSP 0x04 | new | Not sent. | The second 50 of 100 diagnosis words are sent. | static |
+| IR 628-636, 640-642, 645-670 | DSP 0x09 | new | Always 0: no DSP wrote these diagnosis words. | Inverter power, protection flags, PV setpoints and internal status words (docs/73). | static |
+| IR 650-699 | DSP 0x04 | new | Not sent. | The second 50 of 100 diagnosis words are sent, all 0 before DSP 0x09. | static |
 | HR 0 b15 | 0x05 | side effect | Only a Modbus write or a factory reset changes the bit. | The DSP's settings echo (tag 9, offset 0x28, bit 7) can change it too. The high byte of HR 0 is also sent to the DSP (frame 0, offset 0x03). | emulated |
 | HR 0 b0-4 | 0x06 | what it does | Only code 1 hides the hybrid page of the screen. | Code 5 hides it too. | static |
 | HR 0 b5-7 | DSP 0x07 | what it does | Largest export 12 kW, overload limits 110 % and 150 % of the output load, whatever the code. | The code sets the largest export: 4 = 12.6 kW, 5 = 14 kW, 7 = 15 kW, anything else 12 kW, and never more than 60 A. The rated power (100 % load) and the limit for charging stay 12 kW. Codes 4, 5 (at 230 V) and 7 (at 240 V) may give 115, 118 and 128 % off-grid. | emulated |

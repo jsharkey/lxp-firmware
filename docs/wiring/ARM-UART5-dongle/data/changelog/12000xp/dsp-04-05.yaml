@@ -54,24 +54,25 @@
     converter leaves the limit faster. The extra charging that pulls down a too high bus may reach 2.00 A instead of 1.00 A in that case; when the charge
     current cap is what holds, it is still the cap plus 1.00 A.
   before: The regulators kept integrating while the limiter was active, and the extra charging stopped at 1.00 A.
-  who: Off-grid users, at sudden load changes with a nearly full battery.
+  who: Everyone with a nearly full battery, at sudden changes of load or solar power, on grid and off-grid.
   notes: silent
   proof: static
   confidence: medium
-  evidence: 90835 -> 9083a, 9089d -> 908b1, 907fd -> 907fd, new flag b1b1. Read only.
+  evidence: 90835 -> 9083a, 9089d -> 908b1, 907fd -> 907fd, new flag b1b1. Read only. Nothing in the code limits it to off-grid.
   open: The currents are on the battery-side bus, not at the battery terminals.
 - at: 0x05
   cpu: dsp
   area: grid
-  what: The pause of the export when solar voltage appears now looks at whether that string is already running, and remembers the string state in every
-    pass.
+  what: The pause when solar voltage appears now looks at whether that string is already running, and remembers the string state in every pass. During the
+    pause both the battery charging and the output to the AC side are held at 0.
   before: Two "already running" memories were read but never written, so each new solar voltage started the pause of 100 passes.
-  who: On-grid users who export.
+  who: On-grid users with solar, whether they export or only charge the battery.
   notes: silent
   proof: static
   confidence: medium
-  evidence: '99539 -> 98305: aae8/aae9 are never written in 04; b111 is written in every pass in 05. Read only.'
-  open: The pause is about 1.7 s at 60 Hz if one pass is one mains cycle.
+  evidence: '99539 -> 98305: aae8/aae9 are never written in 04; b111 is written in every pass in 05. Read only. The two pause flags set both the charge
+    limit and the inverter limit to 0.'
+  open: The pause is about 1.7 s at 60 Hz if one pass is one mains cycle. DSP 0x08 removes it.
 - at: 0x05
   cpu: dsp
   area: parallel

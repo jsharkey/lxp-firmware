@@ -22938,13 +22938,24 @@
       "proof": "static"
      },
      {
+      "reg": "IR 628-636, 640-642, 645-670",
+      "at": {
+       "dsp": 9
+      },
+      "kind": "added",
+      "before": "Always 0: no DSP wrote these diagnosis words.",
+      "now": "Inverter power, protection flags, PV setpoints and internal status words (docs/73).",
+      "client": false,
+      "proof": "static"
+     },
+     {
       "reg": "IR 650-699",
       "at": {
        "dsp": 4
       },
       "kind": "added",
       "before": "Not sent.",
-      "now": "The second 50 of 100 diagnosis words are sent.",
+      "now": "The second 50 of 100 diagnosis words are sent, all 0 before DSP 0x09.",
       "client": false,
       "proof": "static"
      },

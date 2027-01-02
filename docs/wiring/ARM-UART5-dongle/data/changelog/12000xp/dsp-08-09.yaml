@@ -112,28 +112,31 @@
   cpu: dsp
   area: grid
   what: 'The inverter accounts for supplies whose two legs are 120 degrees apart (120/208 V): with that voltage chosen, the voltage over both legs is taken
-    as 1.73 times one leg. This matters only while one leg alone is present or used; otherwise the measured total counts, as before.'
+    as 1.73 times one leg. The factor is used for the limits of each single leg, for an input on which only the first leg is present, for the main bus (about
+    294 V instead of 339 V as the least for a 120 V leg) and for the off-grid check "main bus too low".'
   before: Always 2 times one leg, which is right only for 120/240 V split phase.
-  who: 'Installations on a 208 V supply: the check of a grid or generator that shows only one leg now fits.'
+  who: 'Installations on a 208 V supply, on grid and off-grid: the limits of each leg now fit, and the bus runs no higher than needed.'
   registers:
   - HR 90
   notes: announced
   proof: static
-  confidence: medium
-  evidence: Factor chosen in 0x9bdeb -> 0x9c87e; used in 0x95fb4 -> 0x95c76, 0x95c6f -> 0x95792, 0x9a9a2 -> 0x9c178, 0x94835 -> 0x950d3 and the fast grid
-    check in 0x90108 -> 0x9010b. Read in the decompiled code of both images and checked a second time independently; not run.
-  open: That codes 0 and 5 of the voltage choice stand for 208 V and 127 V comes from the register documentation, not from this code.
+  confidence: high
+  evidence: 'Factor chosen in 0x9bdeb -> 0x9c87e: 1.732 for voltage codes 0 and 5, else 2. Used in 0x95fb4 -> 0x95c76, 0x95c6f -> 0x95792, 0x9a9a2 -> 0x9c178,
+    0x94835 -> 0x950d3 and the fast grid check in 0x90108 -> 0x9010b. Read in the matched C source; not run. The two bus figures are worked out from the
+    formula.'
+  open: That codes 0 and 5 of the voltage choice stand for 208 V and 127 V comes from the register documentation, not from this code. With only the second
+    leg present, the code still takes the measured total and not the leg times the factor, as in every version.
 - at: 0x09
   cpu: dsp
   area: off-grid
-  what: 'In the off-grid states the apparent power is the largest of three figures, per leg and in total: output voltage times output current, inverter
-    voltage times inverter current, and the real power.'
-  before: It was only output voltage times output current of each leg, so it could be lower than the real power.
+  what: 'Off-grid, the apparent power is the largest of four figures, per leg and in total: output voltage times output current, the real output power,
+    and now also the inverter''s own voltage times current and its real power.'
+  before: It was the larger of the first two, so power that the inverter gives to something other than the measured output was not counted.
   who: Readers of the off-grid apparent power, and the overload logic that uses it.
   notes: silent
   proof: static
   confidence: medium
-  evidence: 0x9442e -> 0x93a8a. Read in the decompiled code of both images and checked a second time independently; not run.
+  evidence: 0x9442e -> 0x93a8a. Read in the matched C source of both versions; not run. It applies in the two off-grid states, from battery and from solar.
   open: Which overload decisions shift because of it was not measured.
 - at: 0x09
   cpu: dsp
@@ -152,15 +155,16 @@
   cpu: dsp
   area: battery
   what: The charge current that the DSP reports to the App as available is now the full limit. It drops to 0 only for lead-acid batteries, after the battery
-    has been within 1 V of its target and the current has tapered below about 5 A for a while, and it comes back when the voltage falls 2 V below the target.
+    has been within 1 V of its target and the current has stayed below about 5 A for some 100 passes. It comes back when the current rises above 5 A again
+    or the voltage falls 2 V below the target.
   before: For every battery type, as soon as the battery was within 1 V of the target the report changed to the current that was really flowing, or to 0
     when it was small.
   who: 'The App, and whatever uses this figure there: with lithium batteries it no longer sags near full charge.'
   notes: silent
   proof: static
-  confidence: medium
-  evidence: 0x9ba04 -> 0x9ab59, thresholds checked on the instructions.
-  open: What the App does with the figure was not followed. The 5 A assumes the 0.1 A scale known for this value.
+  confidence: high
+  evidence: 0x9ba04 -> 0x9ab59. Read in the matched C source of both versions; not run. The value is in 0.1 A at the battery.
+  open: What the App does with the figure was not followed.
 - at: 0x09
   cpu: dsp
   area: grid
@@ -179,46 +183,46 @@
 - at: 0x09
   cpu: dsp
   area: battery
-  what: 'While AC charging is active, the battery power command changes five times more slowly: 0.1 A per 5 control runs, counted on the 400 V side of the
-    battery converter (about 40 W).'
+  what: 'While AC charging is active, the battery power command changes five times more slowly: 0.1 A per 5 control runs, counted on the battery-side bus
+    of the converter (about 30 W at 51 V).'
   before: 0.2 A per 2 runs. Without AC charging it stays at up to 2 A per run upward.
   who: 'Hard to see from outside: charging from grid or generator ramps up and down more slowly.'
   notes: silent
   proof: static
   confidence: medium
-  evidence: 0x98b5d -> 0x99687, condition checked on the instructions.
+  evidence: 0x98b5d -> 0x99687. Read in the matched C source of both versions. The battery-side bus is 6 times the battery voltage, about 310 V.
   open: How long one run takes was not measured.
 - at: 0x09
   cpu: dsp
   area: modbus
-  what: 'The DSP sends the App more: insulation resistance, the result bits of the output relay check, the high byte of the shared state of charge, and
-    a new message for the extended settings. The App can send one more command byte.'
+  what: 'The DSP sends the App more: insulation resistance, the result bits of the output relay check, the battery''s state of health, and a new message
+    for the extended settings. The App can send one more command byte.'
   before: None of these were sent; the message set was marked version 2, now 3.
   who: People who read the wire between DSP and App, and the App itself; new App screens or registers can build on it.
   registers:
   - IR 579
   - IR 594
-  notes: silent
+  notes: partly
   proof: static
   confidence: high
   evidence: '0x92110 (sender: message 1 longer by 4 bytes, message 7 by 1, message 15 new), 0x96f9b -> 0x968b3 (header), 0x9e22a -> 0x9da5e and 0x9e354
     -> 0x9e117 (receiver), 0x980e4 -> 0x97a94 (relay check bits). Read in the decompiled code of both images and checked a second time independently; not
-    run.'
+    run. The state of health is the last byte of message 7; the DSP also takes the value of its own battery from the App now.'
   open: IR 594 bits 6 and 7 tell that the voltages on both sides of a closed grid or generator relay differ; this was only read.
 - at: 0x09
   cpu: dsp
   area: battery
-  what: 'The fast control of the battery converter is tuned differently: the slow (integral) part of three limiter loops corrects twice as fast, the bus-overvoltage
-    limiter is always active, the battery voltage loop may always ask for a small discharge, and the converter restarts from zero when a limiter takes over
-    at a zero crossing.'
-  before: Slower correction, the bus limiter was off while a bus fault was flagged, and the voltage loop was capped at zero while no PV input was ready.
-    The trip limits and default gains are unchanged.
+  what: 'The fast control of the battery converter is arranged differently: the limiter against a too high bus is always active, the battery voltage loop
+    may always ask for a discharge of up to 1.00 A on the battery-side bus, and the converter restarts from zero when the charge limit or the bus limiter
+    takes over at a zero crossing.'
+  before: The bus limiter was off while a bus fault was flagged, and the voltage loop was capped at zero while no PV input was ready. The gains and trip
+    limits are unchanged.
   who: Not directly visible; it affects how smoothly the battery current follows sudden load or PV changes.
   notes: silent
   proof: static
   confidence: medium
-  evidence: The fast interrupt 0x90108 with its helpers against the merged 0x9010b, read in full side by side. Read in the decompiled code of both images
-    and checked a second time independently; not run.
+  evidence: The fast interrupt 0x90108 with its helpers against the merged 0x9010b. Read in the matched C source of both versions; not run. An earlier edition
+    of this entry said that three limiter loops correct twice as fast; the source shows the same gains in both.
   open: The effect in amps or milliseconds was not simulated.
 - at: 0x09
   cpu: dsp
@@ -247,3 +251,57 @@
     by one; 34, 35, 45, 54, 55 and 77 differ), gain setters from 0x9508a on. Read in the decompiled code of both images and checked a second time independently;
     not run.
   open: That the channel is the leakage sensor is inferred from its use beside the insulation values.
+- at: 0x09
+  cpu: dsp
+  area: modbus
+  what: 'The DSP fills many more of the diagnosis registers: inverter power (IR 628-629), protection flags (640-642), the two PV setpoints (645-646) and
+    its internal status words (647-670).'
+  before: Only IR 600-604 had values; the rest read as 0.
+  who: People who read the diagnosis registers.
+  registers:
+  - IR 628-636
+  - IR 640-642
+  - IR 645-670
+  notes: silent
+  proof: static
+  confidence: high
+  evidence: Every write to the table was searched for in the matched C source of both versions. docs/73 lists the registers and which copies were run.
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: 'With grid standards 8 and 16 the code has a waiting time before the unit goes on grid, one for the first connection and one after a grid loss.
+    It has no effect yet: nothing sets the two times, so both are 0.'
+  before: No such wait.
+  who: Nobody for now. HR 23 and 24 do not reach this part of the DSP.
+  registers:
+  - HR 23
+  - HR 24
+  - IR 668 b5-7
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x9b2f5, new. Read in the matched C source; the wait was run for docs/73.
+- at: 0x09
+  cpu: dsp
+  area: grid
+  what: The reason for leaving the grid is now also recorded when the unit falls from on grid straight to standby.
+  before: Only the change to other states left a reason, so an old one could stay.
+  who: Someone who reads the exit reason in the diagnosis.
+  registers:
+  - IR 582
+  notes: silent
+  proof: static
+  confidence: low
+  evidence: Read in the matched C source of both versions; not run.
+- at: 0x09
+  cpu: dsp
+  area: generator
+  what: The DSP no longer tells the App when it wants charging from the generator (bit 10 of its battery status).
+  before: The bit followed the generator charge request of the App.
+  who: 'Nobody: this DSP needs App 0x07, which puts its own flag into IR 14 bit 10 and controls the generator contact itself.'
+  registers:
+  - IR 14 b10
+  notes: silent
+  proof: static
+  confidence: medium
+  evidence: 0x9da13 in 0x08 has no counterpart in 0x09, and no other code sets the bit. Read in the matched C source.

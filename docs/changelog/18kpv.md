@@ -2,7 +2,7 @@
 
 <!-- Written by tools/changelog_docs.py from docs/wiring/ARM-UART5-dongle/data/changelog/18kpv/. Don't edit this page. -->
 
-Each version listed here was compared function by function with the one before it (how: [docs/82](../82-firmware-lineage-and-changelog-plan.md)). 779 changes, newest first. **Silent** means that the vendor's notes don't mention it (511 of them).
+Each version listed here was compared function by function with the one before it (how: [docs/82](../82-firmware-lineage-and-changelog-plan.md)). 781 changes, newest first. **Silent** means that the vendor's notes don't mention it (511 of them).
 
 The App is the ARM firmware with the menus, Modbus and battery protocols. The DSP controls the power. Their version numbers are separate, in hexadecimal. *Emulated*: the factory code was run. *Static*: it was read. *Inferred*: a conclusion. Nothing here was tried on a real inverter.
 
@@ -1105,15 +1105,19 @@ The App is the ARM firmware with the menus, Modbus and battery protocols. The DS
 - **Battery:** The highest battery current the converter control may use is twice the battery current limit, at most about 300 A. *Before:* It is about 1.1 times the limit: about 115 A at 5 kW and 229 A at 10 kW. *Who:* Units with sudden load steps on the battery. (static, medium confidence)
   *Open:* How the control core uses the figure wasn't run.
 - **Protection:** The first limit for direct current in the grid output applies whatever HR 0 bit 15 says. It matters only under grid rules 8, 16 and 17. *Before:* 0x1B skips this limit while HR 0 bit 15 is set. *Who:* Units under those grid rules with HR 0 bit 15 set. (HR 0 b0-4, HR 0 b15; emulated)
-- **Other:** The firmware is fixed to one hardware type, the one with two PV inputs. A PV input mode that includes the third input is turned into the matching mode without it. The relay waits and relay order of the other type are gone, and so is the routine that pulsed the relay coils to hold them with less power. *Before:* 0x1B picks all this by the hardware type. On the other type it uses the third PV input and waits longer: 50 counts instead of 30 for the grid relay, 80 instead of 32 for the generator relay. *Who:* Nobody on the branch product. On hardware of the other type the relay timing would be wrong. (HR 20; static)
-  *Open:* 0x1B also changes one measuring scale on newer boards (99879 -> 99565) and 0x04 doesn't; which values that touches isn't known.
-- **Grid:** With the micro-grid setting on, the check of the grid also runs in standby and off-grid. The check of each leg works here, but a single-phase product does not use it. *Before:* 0x1B skips the check with micro-grid on, and its check of each leg never works in normal use. *Who:* Micro-grid users of that product. (HR 110 b2; static, low confidence)
-  *Open:* The effect on reconnecting wasn't run.
+- **Other:** The firmware is fixed to one hardware type, the one with two PV inputs. A PV input mode that includes the third input is turned into the matching mode without it. The relay waits and relay order of the other type are gone, and so is the routine that pulsed the relay coils to hold them with less power. The scale for the inverter's own current sensors is fixed too, to that of the older boards. *Before:* 0x1B picks all this by the hardware type. On the other type it uses the third PV input and waits longer: 50 counts instead of 30 for the grid relay, 80 instead of 32 for the generator relay. It also takes another current scale on newer boards, 1.24 times the older one, and two for the DC part. *Who:* Nobody on the branch product. On hardware of the other type the relay timing would be wrong. (HR 20; static)
+  *Open:* On a board with the newer sensors 0x04 would read the inverter current about 19 % low. Whether the branch product has such boards isn't known.
+- **Generator:** While the unit is off-grid and a generator supplies its input, the "waiting time over" flag is cleared in every pass, and without it the input doesn't count as usable. By the code, such a unit stays on its battery although the generator is good. Units with grid rule 11, or with the off-grid mode on (HR 110 bit 14), have their own wait and aren't affected. *Before:* 0x1B leaves a good generator out of this wait and sets the flag at once. *Who:* Generator users of the branch product. The check of each leg works here too, unlike in 0x1B, but a single-phase product doesn't use it. (HR 110 b14; static, medium confidence)
+  *Open:* Not run, so a way round it may have been missed.
 - **Modbus:** Load power and off-grid output power are always worked out the way of the two-input hardware type: off-grid power from its own measurement, load from the grid side plus the inverter. *Before:* 0x1B chooses between that and a second set of formulas by hardware type. *Who:* Readers of load and off-grid power. On the branch hardware the figures match what 0x1B would show for that type. (static, medium confidence)
   *Open:* The input registers weren't traced one by one.
 - **Off-grid:** Off-grid, the voltage correction drops to zero while the output is clearly above its target. 0x19 does the same. *Before:* 0x1B keeps it. *Who:* Hardly visible; perhaps less overshoot when a large load goes off. (static, medium confidence)
   *Open:* The effect was not measured.
 - **Protection:** The temperature limits for less power (115.0 °C) and for the end of the fault E025 are fixed. *Before:* The same by default, but a service command could change the limit. *Who:* Service only. (static, medium confidence)
+- **Off-grid:** The start of the off-grid output takes fewer passes: 60 with a single output, 150 with two legs. *Before:* 250 passes on one hardware type and 170 on the other. *Who:* Off-grid users of the branch product: the output should come a little sooner. (static, medium confidence)
+  *Open:* The time of one pass wasn't worked out.
+- **PV:** The insulation test always reckons with the constant of newer boards (278). *Before:* 0x1B uses 278 only with two hardware flags set, else 201. *Who:* Units of the branch product with the insulation test on: the measured resistance, and so W020, fits their own board. (static, low confidence)
+  *Open:* That the constant fits the hardware is assumed.
 
 ## DSP 1B (from 19)
 

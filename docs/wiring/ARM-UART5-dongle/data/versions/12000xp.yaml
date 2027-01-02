@@ -736,6 +736,14 @@ changes:
     client: true
     proof: emulated
     evidence: "exp_xp.py (routine run alone): cut-off SOC 20 with HR 253 = 10 / 30 clears at 31 / 51 % on xx09 and at 31 / 31 on xx08; warning SOC 25 at 36 / 56 against 36 / 36. xx09 96133, xx08 93dd9."
+  - reg: "IR 628-636, 640-642, 645-670"
+    at: {dsp: 0x09}
+    kind: added
+    before: "Always 0: no DSP wrote these diagnosis words."
+    now: "Inverter power, protection flags, PV setpoints and internal status words (docs/73)."
+    client: false
+    proof: static
+    evidence: "Every write to the table searched for in the matched C source of 0x03 to 0x09."
   - reg: "HR 254"
     at: {dsp: 0x09}
     kind: effect
@@ -892,7 +900,7 @@ changes:
     at: {dsp: 0x04}
     kind: added
     before: "Not sent."
-    now: "The second 50 of 100 diagnosis words are sent."
+    now: "The second 50 of 100 diagnosis words are sent, all 0 before DSP 0x09."
     client: false
     proof: static
     evidence: "Record builder 92110 in both."
