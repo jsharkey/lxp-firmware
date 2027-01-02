@@ -30,6 +30,10 @@ It does nothing if it is up to date.  By hand:
 The patch also makes Unicorn faster for the ARM and the C28x.  Results are the same without it, so the released Unicorn still does for ARM-only work.
 
 - ARM stores to RAM mapped without `UC_PROT_EXEC` take the fast path, which makes the battery in [`../bms_sim.py`](../bms_sim.py) twice as fast.
+- Hooks for refused accesses (`UC_HOOK_MEM_*_UNMAPPED`, `_PROT`) no longer count as watching a page.  One on all addresses, as the ARM simulator has, kept every
+  store to RAM on the slow path.
+- A store that a `UC_HOOK_MEM_WRITE_PROT` callback lets through is always done; after a `uc_mem_write` to the same page it was dropped.  And in a Thumb IT block the
+  instruction after the block is no longer skipped.  The batteries rely on both (`on_ram()` in `bms_sim_native.c`) and do without where they are missing.
 - The check for a stop request, at each block and after each load and store, is inline and no longer a call.  On x86-64 hosts only.
 - `uc_mmio_map` pages, and RAM accesses made by helpers such as the C28x interrupt entry, skip the search for the memory region if there are no
   memory hooks.

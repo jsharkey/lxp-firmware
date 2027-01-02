@@ -5,9 +5,13 @@
 #include <string.h>
 #include <unicorn/unicorn.h>
 #include "idle_skip.h"
+#if __has_include(<unicorn/c28x.h>)
+#include <unicorn/c28x.h>                                /* our patch: UC_C28X_HAS_ALLOWED_STORES */
+#endif
 
 enum { PERIPH = 0x40000000, PERIPH_SIZE = 0x80000, SCS = 0xE000E000, SCS_SIZE = 0x1000, FLASH_SIZE = 0x80000, SECTOR = 0x2000,
        EFM = 0x10400, REMAP = 0x10500, INTSEL = 0x5105C, OSC = 0x5403C, CAN = 0x70400, SYSTICK = 15, NIRQ = 128, QUEUE = 4096, FRAMES = 1024 };
+enum { RAM = 0x1FFF8000, RAM_SIZE = 0x30000, PAGE = 0x1000, RAM_PAGES = RAM_SIZE / PAGE };
 enum { TPIF = 8, RIF = 0x80, RXNE = 0x20, TC = 0x40, TXE = 0x80, ORE = 8, TE = 8, RE = 4 };
 static const uint32_t UARTS[4] = {0x1D000, 0x1D400, 0x21000, 0x21400};
 static const int UART_EVENT[4] = {278, 283, 288, 293};                                 /* error; then receive, transmit empty, complete */
@@ -29,8 +33,9 @@ typedef struct {
     uint32_t fp[17];
     uart_t uart[4];
     frame_t in[FRAMES], rbuf[10], sent[FRAMES];
-    uint8_t *mem, *scs, *flash;
+    uint8_t *mem, *scs, *flash, *ram;
     idle_t *idle;
+    uint64_t written, open;                     /* pages of RAM that the firmware has written to, and those that it may without on_ram() */
 } bms_t;
 
 int bms_state_size(void) { return sizeof(bms_t); }
@@ -268,6 +273,32 @@ static bool on_flash(uc_engine *uc, uc_mem_type t, uint64_t a, int size, int64_t
     return true;                                        /* Unicorn does the store */
 }
 
+/* The first store to a page of RAM. All start read-only, and idle_skip.h compares only those that were written to, about 5 of 48: in an idle round
+ * nothing but the firmware can write, so the others can't have changed. The page is opened by open_pages(), not in the middle of a block. */
+static bool on_ram(uc_engine *uc, uc_mem_type t, uint64_t a, int size, int64_t v, void *ud)
+{
+    bms_t *s = ud;
+
+    s->idle->dirty = 1;
+    for (uint64_t p = (a - RAM) / PAGE; p <= (a + size - 1 - RAM) / PAGE && p < RAM_PAGES; p++) {
+        if (s->written >> p & 1) continue;
+        s->written |= 1ull << p;
+        idle_region(s->idle, RAM + p * PAGE, s->ram + p * PAGE, PAGE);
+    }
+    return true;                                        /* Unicorn does the store */
+}
+
+static uc_err open_pages(uc_engine *uc, bms_t *s)
+{
+    uc_err e = UC_ERR_OK;
+
+    for (int p = 0; !e && p < RAM_PAGES; p++) {
+        if ((s->written & ~s->open) >> p & 1) e = uc_mem_protect(uc, RAM + p * PAGE, PAGE, UC_PROT_READ | UC_PROT_WRITE);
+    }
+    s->open = s->written;
+    return e;
+}
+
 int bms_attach(uc_engine *uc, bms_t *s)
 {
     uc_hook h;
@@ -278,6 +309,14 @@ int bms_attach(uc_engine *uc, bms_t *s)
     if ((e = uc_mmio_map(uc, SCS, SCS_SIZE, scs_read, NULL, scs_write, NULL))) return e;
     if ((e = uc_mem_map_ptr(uc, 0, FLASH_SIZE, UC_PROT_READ | UC_PROT_EXEC, s->flash))) return e;
     if ((e = uc_hook_add(uc, &h, UC_HOOK_MEM_WRITE_PROT, on_flash, s, 0, FLASH_SIZE - 1))) return e;
+    for (uint32_t i = 0; i < RAM_SIZE; i += PAGE) {     /* each on its own, as Unicorn would copy a bigger one to split it. Not executable: stores are faster */
+        if ((e = uc_mem_map_ptr(uc, RAM + i, PAGE, UC_PROT_READ, s->ram + i))) return e;
+    }
+    if ((e = uc_hook_add(uc, &h, UC_HOOK_MEM_WRITE_PROT, on_ram, s, RAM, RAM + RAM_SIZE - 1))) return e;
+#ifndef UC_C28X_HAS_ALLOWED_STORES                      /* then such a store may be lost, or the instruction after an IT block: compare all RAM */
+    for (int p = 0; p < RAM_PAGES; p++) idle_region(s->idle, RAM + p * PAGE, s->ram + p * PAGE, PAGE);
+    s->written = (1ull << RAM_PAGES) - 1;
+#endif
     if ((e = uc_hook_add(uc, &h, UC_HOOK_INTR, on_intr, s, 1, 0))) return e;
     return uc_hook_add(uc, &h, UC_HOOK_BLOCK, on_block, s, 1, 0);
 }
@@ -388,6 +427,7 @@ int bms_run(uc_engine *uc, bms_t *s, int ms)
             s->check = 0;
             if (v && (e = enter(uc, s, v))) return e;
         }
+        if (s->written != s->open && (e = open_pages(uc, s))) return e;
         idle_event(s->idle);
         s->event = 0;
         e = uc_emu_start(uc, s->pc | 1, 0xFFFFFFFF, 0, 0);

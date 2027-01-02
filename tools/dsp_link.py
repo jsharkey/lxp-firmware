@@ -30,6 +30,7 @@ per simulated second, 0.03 s more for each battery. What made it so, for the nex
   - registers with side effects, those without, code, and busy data on pages of their own: with a smaller PAGE if need be (Dsp6k: a third less time);
   - map memory that holds no code without UC_PROT_EXEC: stores to an executable page are slow. The core has to honour it, which our patch does;
   - skip idle loops (idle_skip.h: exact, no addresses, any version). 47% of the ARM's instructions and 92% of the batteries'; the DSP never idles;
+    what it compares costs too: of a battery's 192 KB only the pages that the firmware has written to, a tenth (bms_sim_native.c: on_ram);
   - no Python in a hook that runs often: one also switches the idle skip off, as whoever watches should see every round;
   - a small buffer for translated code, ctl_set_tcg_buffer_size. The default of 1 GB puts all but the first engine out of reach of direct calls.
 Getting on grid takes 11 simulated seconds. prebooted() does it once (on_grid, on_grid_50, off_grid) and keeps the state in build/ (private,
@@ -549,18 +550,23 @@ def prebooted(make=on_grid, cls=Link, **options):
     import unicorn
     name = os.path.splitext(os.path.basename(make.__code__.co_filename))[0]
     name = ".".join([name, make.__name__] + ["%s=%s" % (n, os.path.basename(str(v))) for n, v in sorted(options.items())])
-    from arm_sim_native import sources
-    known, native = getattr(cls, "IMAGES", Link.IMAGES), sources(getattr(cls, "DSP", Dsp).NATIVE)
+    from arm_sim_native import parts
+    known = getattr(cls, "IMAGES", Link.IMAGES)
     images = tuple(options.get(chip, path) for chip, path in zip(getattr(cls, "CHIPS", ("arm", "dsp")), known))
     lib = os.path.join(os.environ.get("LIBUNICORN_PATH") or os.path.join(os.path.dirname(unicorn.__file__), "lib"), "libunicorn.so.2")
     h = hashlib.sha256(repr(images).encode())                                           # the state has their paths
-    ours = ["modbus_wire.py", "modbus_wire_native.h", "arm_sim.py", "arm_sim_native.c", "arm_sim_native.py", "bms_sim.py",
-            "bms_sim_native.c", "idle_skip.h", "idle_skip.py", "pv_sim.py", "pv_sim_native.c",
-            "dsp_can.h", "dsp_can_object.h", "gridboss_native.h", *getattr(cls, "SOURCES", ())]
     pv = options.get("pv") or getattr(cls, "PV_IMAGE", None) or ""                      # the 6000XP's third processor
     h.update(os.path.basename(pv).encode())
+    # Only what this bench runs, so that a change to one model's files doesn't boot the others again.
+    gridboss, bms = getattr(cls, "SOURCES", ()), options.get("bms")
+    ours = {"modbus_wire.py", "arm_sim.py", "arm_sim_native.py", "idle_skip.py", *parts("arm_sim_native"), *parts(getattr(cls, "DSP", Dsp).NATIVE)}
+    ours = ours.union(gridboss) if gridboss else ours - {"gridboss_native.h"}             # all ARMs are compiled with that file, but only a GridBOSS's uses it
+    if bms:
+        ours |= {"bms_sim.py", *parts("bms_sim_native")}
+    if pv:
+        ours |= {"pv_sim.py", *parts("pv_sim_native")}
     base = [sys.modules[c.__module__].__file__ for c in cls.__mro__[1:-1]]                # what a model takes from another
-    for p in (*images, __file__, make.__code__.co_filename, *base, *native, *(os.path.join(HERE, n) for n in ours), BMS_IMAGE, pv, lib):
+    for p in (*images, __file__, make.__code__.co_filename, *base, *(os.path.join(HERE, n) for n in sorted(ours)), BMS_IMAGE if bms else "", pv, lib):
         if os.path.exists(p):
             with open(p, "rb") as f:
                 h.update(f.read())

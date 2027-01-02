@@ -60,7 +60,8 @@ class _State(ctypes.Structure):
                    "tick systick check active masked event reset connected can_first can_n can_rbuf can_lost sent_n".split()]
                 + [("pc", ctypes.c_uint32), ("erase", ctypes.c_uint32), ("fp", ctypes.c_uint32 * 17), ("uart", _Uart * 4),
                    ("in", _Frame * CAN_FRAMES), ("rbuf", _Frame * 10), ("sent", _Frame * CAN_FRAMES)]
-                + [(n, ctypes.c_void_p) for n in ("mem", "scs", "flash", "idle")])
+                + [(n, ctypes.c_void_p) for n in ("mem", "scs", "flash", "ram", "idle")]
+                + [(n, ctypes.c_uint64) for n in ("written", "open")])
 
 
 _lib = None
@@ -142,21 +143,20 @@ class Bms:
     REGS = ["PRIMASK", "FPSCR", "SP", "LR", "XPSR"] + ["R%d" % i for i in range(13)] + ["S%d" % i for i in range(32)]
 
     def __init__(self, image=None, address=1, tick=20000, protocol=EG4):
-        from unicorn import UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB, UC_PROT_READ, UC_PROT_WRITE, Uc
+        from unicorn import UC_ARCH_ARM, UC_MODE_MCLASS, UC_MODE_THUMB, Uc
         import unicorn.arm_const as c
         self.c, self.board, self.sent, self.address, self.resets = c, CellBoard(), [], address, 0
         self.periph, self.scs = (ctypes.c_uint8 * 0x80000)(), (ctypes.c_uint8 * 0x1000)()
         self.flash = (ctypes.c_uint8 * FLASH_SIZE)(*b"\xff" * FLASH_SIZE)
-        self.idle = Idle(_native())
+        self.ram, self.idle = (ctypes.c_uint8 * RAM_SIZE)(), Idle(_native())
         s = self.state = _State(tick=tick, tick_at=tick, pc=0, erase=0xFFFFFFFF, connected=1, mem=ctypes.addressof(self.periph),
-                                scs=ctypes.addressof(self.scs), flash=ctypes.addressof(self.flash), idle=self.idle.ptr)
+                                scs=ctypes.addressof(self.scs), flash=ctypes.addressof(self.flash), ram=ctypes.addressof(self.ram), idle=self.idle.ptr)
         with open(image or BMS_IMAGE, "rb") as h:
             data = h.read()
         ctypes.memmove(ctypes.addressof(self.flash) + APP, data, len(data))
         u = self.uc = Uc(UC_ARCH_ARM, UC_MODE_THUMB | UC_MODE_MCLASS)
         u.ctl_set_tcg_buffer_size(64 << 20)                                             # faster calls into Unicorn (arm_sim.py: _build)
         u.ctl_set_cpu_model(c.UC_CPU_ARM_CORTEX_M4)
-        self.idle.ram(u, RAM, RAM_SIZE, UC_PROT_READ | UC_PROT_WRITE)                   # not executable: stores are faster
         self.idle.ram(u, RETENTION, 0x1000)
         self._check(_native().bms_attach(u._uch, s))
         self._reset()
@@ -215,8 +215,10 @@ class Bms:
             ctypes.memmove(to, data, len(data))
         self.uc.ctl_flush_tb()
         s = self.state
+        pages = s.written, s.open                                                       # of this Unicorn, not the saved one
         ctypes.memmove(ctypes.addressof(s), state, len(state))
-        s.mem, s.scs, s.flash, s.idle = *(ctypes.addressof(x) for x in (self.periph, self.scs, self.flash)), self.idle.ptr
+        s.written, s.open = pages
+        s.mem, s.scs, s.flash, s.ram, s.idle = *(ctypes.addressof(x) for x in (self.periph, self.scs, self.flash, self.ram)), self.idle.ptr
         for n, v in regs.items():
             self.uc.reg_write(getattr(self.c, "UC_ARM_REG_" + n), v)
         vars(self.board).update(board)

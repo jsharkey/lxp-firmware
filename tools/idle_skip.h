@@ -21,7 +21,7 @@
 #include <string.h>
 #include <unicorn/unicorn.h>
 
-enum { IDLE_REGS = 52, IDLE_TOUCHED = 32, IDLE_REGIONS = 16, IDLE_TRIES = 64, IDLE_MISSES = 64, IDLE_CHUNK = 256,
+enum { IDLE_REGS = 52, IDLE_TOUCHED = 32, IDLE_REGIONS = 64, IDLE_TRIES = 64, IDLE_MISSES = 64, IDLE_CHUNK = 256,
        IDLE_VAIN = 1024, IDLE_REST = 16 };      /* after so many events without a skip, look only after every 16th */
 
 typedef struct { uint64_t at; uint8_t *now; uint8_t *then; uint32_t size; } idle_region_t;

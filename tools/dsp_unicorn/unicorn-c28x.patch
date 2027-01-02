@@ -172,14 +172,15 @@ index a93e12a..f69d68a 100644
  from .unicorn import Uc, ucsubclass, uc_version, uc_arch_supported, version_bind, debug, UcError, __version__
 diff --git a/bindings/python/unicorn/c28x_const.py b/bindings/python/unicorn/c28x_const.py
 new file mode 100644
-index 0000000..aade288
+index 0000000..a261687
 --- /dev/null
 +++ b/bindings/python/unicorn/c28x_const.py
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,45 @@
 +# For Unicorn Engine. AUTO-GENERATED FILE, DO NOT EDIT [c28x_const.py]
 +UC_C28X_HAS_CLA = 1
 +UC_C28X_HAS_BUDGET = 1
 +UC_C28X_HAS_CYCLES = 1
++UC_C28X_HAS_ALLOWED_STORES = 1
 +
 +# C28X registers
 +
@@ -280,10 +281,10 @@ index c3132dc..6bbc4a3 100644
      uc_hook count_hook;
 diff --git a/include/unicorn/c28x.h b/include/unicorn/c28x.h
 new file mode 100644
-index 0000000..49238f9
+index 0000000..8d8def1
 --- /dev/null
 +++ b/include/unicorn/c28x.h
-@@ -0,0 +1,76 @@
+@@ -0,0 +1,78 @@
 +/* This file is released under LGPL2.
 +   See COPYING.LGPL2 in root directory for more details
 +*/
@@ -311,6 +312,8 @@ index 0000000..49238f9
 +
 +// UC_C28X_REG_CYCLES and UC_C28X_REG_PIE are there.
 +#define UC_C28X_HAS_CYCLES 1
++/* All CPUs: a store that a UC_HOOK_MEM_WRITE_PROT callback lets through is done, and leaves an IT block alone. */
++#define UC_C28X_HAS_ALLOWED_STORES 1
 +
 +//> C28X registers
 +typedef enum uc_c28x_reg {
@@ -381,7 +384,7 @@ index b4ffc6b..2690eca 100644
  } uc_arch;
  
 diff --git a/qemu/accel/tcg/cputlb.c b/qemu/accel/tcg/cputlb.c
-index 3d0bebd..ccc873d 100644
+index 3d0bebd..0f0eb11 100644
 --- a/qemu/accel/tcg/cputlb.c
 +++ b/qemu/accel/tcg/cputlb.c
 @@ -450,7 +450,7 @@ static void tlb_flush_page_by_mmuidx_async_0(CPUState *cpu,
@@ -545,7 +548,17 @@ index 3d0bebd..ccc873d 100644
      /* If the TLB entry is for a different page, reload and try again.  */
      if (!tlb_hit(env->uc, tlb_addr, addr)) {
          if (!victim_tlb_hit(env, mmu_idx, index, tlb_off,
-@@ -2288,6 +2347,11 @@ store_helper(CPUArchState *env, target_ulong addr, uint64_t val,
+@@ -2267,6 +2326,9 @@ store_helper(CPUArchState *env, target_ulong addr, uint64_t val,
+     // Unicorn: callback on non-writable memory
+     if (mr != NULL && !(mr->perms & UC_PROT_WRITE)) {  //non-writable
+         // printf("not writable memory???\n");
++#ifdef TARGET_ARM
++        uint32_t condexec = env->condexec_bits;
++#endif
+         handled = false;
+         HOOK_FOREACH(uc, hook, UC_HOOK_MEM_WRITE_PROT) {
+             if (hook->to_delete)
+@@ -2288,6 +2350,11 @@ store_helper(CPUArchState *env, target_ulong addr, uint64_t val,
          }
  
          if (handled) {
@@ -557,6 +570,21 @@ index 3d0bebd..ccc873d 100644
              /* If the TLB entry is for a different page, reload and try again.  */
              if (!tlb_hit(env->uc, tlb_addr, addr)) {
                  if (!victim_tlb_hit(env, mmu_idx, index, tlb_off,
+@@ -2299,6 +2366,14 @@ store_helper(CPUArchState *env, target_ulong addr, uint64_t val,
+                 }
+                 tlb_addr = tlb_addr_write(entry) & ~TLB_INVALID_MASK;
+             }
++            /* The callback let the store through, so do it, also to a region marked read-only (uc_mem_write leaves it so). */
++            tlb_addr &= ~TLB_DISCARD_WRITE;
++#ifdef TARGET_ARM
++            /* The block goes on: the IT state for the callback must not reach the next one. */
++            if (!uc->stop_request) {
++                env->condexec_bits = condexec;
++            }
++#endif
+             uc->invalid_error = UC_ERR_OK;
+         } else {
+             uc->invalid_addr = paddr;
 diff --git a/qemu/accel/tcg/translate-all.c b/qemu/accel/tcg/translate-all.c
 index 71b6b2b..77c1e90 100644
 --- a/qemu/accel/tcg/translate-all.c
@@ -1970,6 +1998,46 @@ index 3f504bd..bb2bd09 100644
      struct uc_struct *uc = env->uc;
  #endif
      uintptr_t size_mask = env_tlb(env)->f[mmu_idx].mask >> CPU_TLB_ENTRY_BITS;
+diff --git a/qemu/include/exec/exec-all.h b/qemu/include/exec/exec-all.h
+index 68c6567..aa167fd 100644
+--- a/qemu/include/exec/exec-all.h
++++ b/qemu/include/exec/exec-all.h
+@@ -477,27 +477,16 @@ address_space_translate_for_iotlb(CPUState *cpu, int asidx, hwaddr addr,
+ hwaddr memory_region_section_get_iotlb(CPUState *cpu,
+                                        MemoryRegionSection *section);
+ 
++/*
++ * Does a hook have to see every access to this page? Those for refused accesses
++ * (UNMAPPED, PROT) don't count: one on all addresses would keep every store to
++ * RAM on the slow path, and a page that refuses stores is never marked dirty.
++ */
+ static inline bool uc_mem_hook_installed(struct uc_struct *uc, hwaddr paddr)
+ {
+-    if (HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_FETCH_UNMAPPED, paddr))
+-        return true;
+-    if (HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_READ_UNMAPPED, paddr))
+-        return true;
+-    if (HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_READ, paddr))
+-        return true;
+-    if (HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_READ_PROT, paddr))
+-        return true;
+-    if (HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_FETCH_PROT, paddr))
+-        return true;
+-    if (HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_READ_AFTER, paddr))
+-        return true;
+-    if (HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_WRITE, paddr))
+-        return true;
+-    if (HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_WRITE_UNMAPPED, paddr))
+-        return true;
+-    if (HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_WRITE_PROT, paddr))
+-        return true;
+-    return false;
++    return HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_READ, paddr) ||
++           HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_READ_AFTER, paddr) ||
++           HOOK_EXISTS_BOUNDED(uc, UC_HOOK_MEM_WRITE, paddr);
+ }
+ 
+ #endif
 diff --git a/qemu/include/exec/gen-icount.h b/qemu/include/exec/gen-icount.h
 index 8b484cb..1d1acb6 100644
 --- a/qemu/include/exec/gen-icount.h

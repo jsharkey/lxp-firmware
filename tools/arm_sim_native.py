@@ -84,6 +84,18 @@ def sources(name):
         return [src] + [os.path.join(_HERE, n) for n in re.findall(r'^#include "(\w+\.c)"', f.read(), re.M)]
 
 
+def parts(name):
+    """tools/NAME.c and every file of ours that it includes, directly or not."""
+    todo, out = [name + ".c"], []
+    while todo:
+        n = todo.pop()
+        if n not in out:
+            out.append(n)
+            with open(os.path.join(_HERE, n)) as f:
+                todo += [i for i in re.findall(r'^#include "(\w+\.[ch])"', f.read(), re.M)]
+    return out
+
+
 def compile_and_load(name):
     """tools/NAME.c as a library that uses the Unicorn this process has loaded, compiled once into build/."""
     pkg = os.path.dirname(unicorn.__file__)

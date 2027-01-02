@@ -79,6 +79,35 @@ def compare(**fields):
     return ", ".join("%s %d%% skipped" % (n, 100 * x) for n, x in skipped.items()) or "the same, nothing skipped"
 
 
+def test_stores_that_a_hook_lets_through():
+    """What bms_sim_native.c's on_ram() relies on. Released Unicorns lose such a store after a host's write to the page, and skip the instruction
+    after an IT block with one in it. Needs no image."""
+    import struct
+    import unicorn as U
+    import unicorn.arm_const as c
+    import unicorn.c28x_const as x
+    if not hasattr(x, "UC_C28X_HAS_ALLOWED_STORES"):
+        raise Skip("an older unicorn-c28x.patch: the batteries then compare all their RAM. tools/dsp_unicorn/install.sh")
+
+    def run(hooked, *code):
+        u = U.Uc(U.UC_ARCH_ARM, U.UC_MODE_THUMB | U.UC_MODE_MCLASS)
+        u.ctl_set_cpu_model(c.UC_CPU_ARM_CORTEX_M4)
+        u.mem_map(0, 0x1000)
+        u.mem_write(0, struct.pack("<%dH" % len(code), *code))
+        u.mem_map(0x20000000, 0x1000, U.UC_PROT_READ if hooked else U.UC_PROT_READ | U.UC_PROT_WRITE)
+        if hooked:
+            u.hook_add(U.UC_HOOK_MEM_WRITE_PROT, lambda *a: True)
+        u.mem_write(0x20000100, b"host")
+        u.reg_write(c.UC_ARM_REG_R0, 0x1234)
+        u.reg_write(c.UC_ARM_REG_R1, 0x20000000)
+        u.emu_start(1, 2 * len(code))
+        return bytes(u.mem_read(0x20000000, 4)), u.reg_read(c.UC_ARM_REG_R2), u.reg_read(c.UC_ARM_REG_R3)
+    for name, code in (("plain", (0x6008, 0x2207, 0x2309)),                             # str r0, [r1]; movs r2, #7; movs r3, #9
+                       ("in an IT block", (0x4280, 0xBF08, 0x6008, 0x2800, 0xE7FF, 0x2207, 0x2309))):    # cmp r0, r0; it eq; streq; cmp r0, #0; b; movs; movs
+        want = struct.pack("<I", 0x1234), 7, 9
+        assert run(False, *code) == run(True, *code) == want, (name, run(True, *code))
+
+
 def test_reference_firmware():
     return compare()
 
