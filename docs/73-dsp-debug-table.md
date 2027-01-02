@@ -1,7 +1,8 @@
 # docs/73 — IR 600-899: the DSP's debug array, and HR 600
 
 What the 12000XP and 6000XP serve at `IR 600-899`, a register that clears the exit reasons, and two older questions: `IR 154-169` and the grid codes in the DSP.
-Short version: [event-history](wiring/ARM-UART5-dongle/topics/event-history.md).
+Short version: [event-history](wiring/ARM-UART5-dongle/topics/event-history.md), which names each register, with its unit and bits. lxp-esphome can take them from
+[registers.json](wiring/ARM-UART5-dongle/generated/registers.json).
 
 - **It isn't a waveform or a recording,** and no fault, setting or command starts it. The DSP keeps a small array of its own state words and sends it, five words
   per frame, over and over. An earlier note guessed at a waveform buffer.

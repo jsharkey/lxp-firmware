@@ -902,9 +902,274 @@ StopBits:
     are: 2 DSP fault, 3 hardware trip (IR 600-601 only), 4 fault bits from the App. They stay until the next such stop. The name is ours."
   topic: event-history
   source: firmware trace
-DspDebugTable:
-  name: DSP debug words
-  description: Internal words that the DSP sends over and over, for diagnosis only. It isn't a recording. The name is ours.
+DspFaultCount:
+  name: "DSP fault count"
+  description: "Faults since the DSP started. The name is ours."
+  topic: event-history
+  source: firmware trace
+InvPowerAvg:
+  name: "Inverter power, fine"
+  description: "Average power of the inverter, both legs, with its sign. The same value as PinvSigned, in finer steps. The name is ours."
+  words: 2
+  signed: true
+  topic: event-history
+  source: firmware trace
+BatPowerAvg:
+  name: "Battery power, fine"
+  description: "Average power of the battery, with its sign. As PbatSigned, in finer steps and with small values kept. The name is ours."
+  words: 2
+  signed: true
+  topic: event-history
+  source: firmware trace
+GridCurrLimitNeg:
+  name: "Limit of the current drawn from the AC side"
+  description: "The most current that the control loop may draw from the grid or generator, as a negative peak value. Divide by 1.41 for RMS. 0 unless on grid. Doubled while one AC leg alone is connected. The name is ours."
+  signed: true
+  topic: event-history
+  source: firmware trace
+GridCurrLimitPos:
+  name: "Limit of the current fed into the AC side"
+  description: "The most current that the control loop may feed into the AC side, as a peak value. Divide by 1.41 for RMS. 0 unless on grid. Doubled while one AC leg alone is connected. The name is ours."
+  signed: true
+  topic: event-history
+  source: firmware trace
+BatCurrSet:
+  name: "Battery current setpoint"
+  description: "The battery current that the power control asks for; positive is discharge. 0 unless on grid. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours."
+  signed: true
+  topic: event-history
+  source: firmware trace
+BatCurrMax:
+  name: "Battery current, upper limit"
+  description: "Upper limit of the battery current setpoint, so the most discharge. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours."
+  signed: true
+  topic: event-history
+  source: firmware trace
+BatCurrMin:
+  name: "Battery current, lower limit"
+  description: "Lower limit of the battery current setpoint, so the most charge, as a negative value. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours."
+  signed: true
+  topic: event-history
+  source: firmware trace
+OutputProtection:
+  name: "Off-grid output protection"
+  description: "What the checks of the off-grid output have found. Bits without a name are unused or always 0. The name is ours."
+  parts:
+    Overload150: {bits: 0, name: "Load over 150 %"}
+    Overload110: {bits: 1, name: "Load over 110 %"}
+    OverloadClass: {bits: 3, name: "Load over the limit of the power class"}
+    OutputLow: {bits: 4, name: "Output voltage too low"}
+    BusLowForOutput: {bits: 5, name: "Main bus too low for the output"}
+    DischgOver: {bits: 6, name: "Battery discharge over its limit"}
+    OutputHigh: {bits: 7, name: "Output voltage too high"}
+    ShortSeen: {bits: 8, name: "Short circuit seen"}
+    ShortSure: {bits: 9, name: "Short circuit confirmed"}
+    OverloadNow: {bits: 10, name: "Load over 105 % now"}
+    LoadConnection: {bits: 12, name: "Load connection wrong"}
+    ReversePower: {bits: 14, name: "Reverse power"}
+    BusUnbalanced: {bits: 15, name: "Halves of the main bus unequal"}
+  topic: event-history
+  source: firmware trace
+OutputLockout:
+  name: "Off-grid output lockouts"
+  description: "Which faults keep the off-grid output locked out. The name is ours."
+  parts:
+    LockoutOverload: {bits: 0, name: "Overload"}
+    LockoutOutputHigh: {bits: 1, name: "Output voltage too high"}
+    LockoutShort: {bits: 2, name: "Short circuit"}
+  topic: event-history
+  source: firmware trace
+TempProtection:
+  name: "Temperature protection"
+  description: "What the checks of the two temperature sensors have found. The name is ours."
+  parts:
+    Temp1Cold: {bits: 0, name: "Sensor 1 too cold"}
+    Temp2Cold: {bits: 1, name: "Sensor 2 too cold"}
+    Temp1Warn: {bits: 2, name: "Sensor 1 hot, warning"}
+    Temp2Warn: {bits: 3, name: "Sensor 2 hot, warning"}
+    Temp1Stop: {bits: 4, name: "Sensor 1 too hot, stop"}
+    Temp2Stop: {bits: 5, name: "Sensor 2 too hot, stop"}
+    TempDisagree: {bits: 6, name: "The two sensors disagree"}
+  topic: event-history
+  source: firmware trace
+Pv1VoltSet:
+  name: "PV1 voltage setpoint"
+  description: "The voltage that the PV1 tracker is aiming for. The name is ours."
+  topic: event-history
+  source: firmware trace
+Pv2VoltSet:
+  name: "PV2 voltage setpoint"
+  description: "The voltage that the PV2 tracker is aiming for. The name is ours."
+  topic: event-history
+  source: firmware trace
+PvStatus_copy:
+  name: "PV status (copy)"
+  description: "The same word as IR 523. The name is ours."
+  topic: event-history
+  source: firmware trace
+PvOverLimit:
+  name: "PV over its limit"
+  description: "Which PV input is being held back, and by which limit. The name is ours."
+  parts:
+    Pv1PowerLimit: {bits: 0, name: "PV1 over the power limit"}
+    Pv2PowerLimit: {bits: 1, name: "PV2 over the power limit"}
+    Pv1CurrLimit: {bits: 2, name: "PV1 over the current limit"}
+    Pv2CurrLimit: {bits: 3, name: "PV2 over the current limit"}
+  topic: event-history
+  source: firmware trace
+ConverterStages:
+  name: "Converter stages"
+  description: "What the converter stages are asked to do or are doing. The name is ours."
+  parts:
+    BatConvWanted: {bits: 0, name: "Battery converter wanted"}
+    PvSoftStart: {bits: 1, name: "PV soft start"}
+    WakeFromAcWanted: {bits: 2, name: "Waking the battery from AC wanted"}
+    WakeFromAcRunning: {bits: 3, name: "Waking the battery from AC"}
+    IsoTestNeeded: {bits: 4, name: "Insulation test needed"}
+  topic: event-history
+  source: firmware trace
+PvControl:
+  name: "PV converter control"
+  description: "State of the PV and battery converters. The name is ours."
+  parts:
+    PvAllowed: {bits: 0, name: "PV allowed"}
+    Pv1SoftStart: {bits: 2, name: "PV1 soft start"}
+    Pv2SoftStart: {bits: 3, name: "PV2 soft start"}
+    Pv1Run: {bits: 5, name: "PV1 runs"}
+    Pv2Run: {bits: 6, name: "PV2 runs"}
+    Pv1Tracking: {bits: 8, name: "PV1 tracking on"}
+    Pv2Tracking: {bits: 9, name: "PV2 tracking on"}
+    BatConverterOn: {bits: 11, name: "Battery converter on"}
+    PvRegulating: {bits: 12, name: "PV regulating"}
+    PvStartDelay: {bits: 13, name: "Start delay running"}
+    PvStartDelayOver: {bits: 14, name: "Start delay over"}
+  topic: event-history
+  source: firmware trace
+PvInsulationResult:
+  name: "PV insulation test result"
+  description: "The result of the last insulation test. Both bits 0 means no result yet. The name is ours."
+  parts:
+    IsoPassed: {bits: 0, name: "Passed"}
+    IsoFailed: {bits: 1, name: "Failed"}
+  topic: event-history
+  source: firmware trace
+BusVoltSet:
+  name: "Main bus voltage setpoint"
+  description: "The main bus voltage that the control loop aims for. The name is ours."
+  topic: event-history
+  source: firmware trace
+BusVoltSetPv:
+  name: "Main bus voltage setpoint for PV"
+  description: "BusVoltForPv plus 10.0 V, within its limits. The name is ours."
+  topic: event-history
+  source: firmware trace
+BusVoltForPv:
+  name: "Main bus voltage for PV"
+  description: "The main bus voltage that the PV inputs ask for. The name is ours."
+  topic: event-history
+  source: firmware trace
+BusVoltNeeded:
+  name: "Lowest main bus voltage needed"
+  description: "The lowest main bus voltage that the AC side needs. The name is ours."
+  topic: event-history
+  source: firmware trace
+PvInputModeNow:
+  name: "PV input mode in use"
+  description: "How the DSP is running the PV inputs now. The name is ours."
+  values:
+    1: PV1 only
+    2: PV2 only
+    3: separate
+    4: parallel
+  topic: event-history
+  source: firmware trace
+PowerStageFlags:
+  name: "Power stage flags"
+  description: "Which power stages and control loops are on. The name is ours."
+  parts:
+    InverterOn: {bits: 0, name: "Inverter on"}
+    InverterLoopRan: {bits: 3, name: "Inverter loop ran"}
+    BatLoopRan: {bits: 4, name: "Battery loop ran"}
+    BalanceLoopRan: {bits: 5, name: "Balance loop ran"}
+    StagesMayRun: {bits: 6, name: "No fault, power stages may run"}
+    Pv1On: {bits: 7, name: "PV1 on"}
+    Pv2On: {bits: 8, name: "PV2 on"}
+    Pv3On: {bits: 9, name: "PV3 on"}
+  topic: event-history
+  source: firmware trace
+StatusFlags_copy:
+  name: "Status flags (copy)"
+  description: "The same word as StatusFlags (IR 14). The name is ours."
+  topic: event-history
+  source: firmware trace
+ParallelLink_copy:
+  name: "Parallel link words (copy)"
+  description: "The same words as IR 533-534, with the low word first. The name is ours."
+  words: 2
+  topic: event-history
+  source: firmware trace
+DspStatus1_copy:
+  name: "DSP state bits (copy)"
+  description: "The same words as DspStatus1 (IR 90-91), with the low word first. The name is ours."
+  words: 2
+  topic: event-history
+  source: firmware trace
+AppCommands:
+  name: "Command bits from the App"
+  description: "Command bits that the App sends to the DSP. Not traced bit by bit. The name is ours."
+  topic: event-history
+  source: firmware trace
+ParallelCommands:
+  name: "Command bits of all parallel units"
+  description: "The command bits of all parallel units, combined. Only bits 0, 2, 4 and 5 are used, and their meaning is not traced. The name is ours."
+  topic: event-history
+  source: firmware trace
+ConverterStatus_copy:
+  name: "Converter status (copy)"
+  description: "The same word as IR 535. The name is ours."
+  topic: event-history
+  source: firmware trace
+AppRequest_copy:
+  name: "Requests to the DSP (copy)"
+  description: "The same word as AppRequest (IR 94). The name is ours."
+  topic: event-history
+  source: firmware trace
+InternalFault_copy:
+  name: "Internal diagnostic word (copy)"
+  description: "The same word as InternalFault (IR 6). The name is ours."
+  topic: event-history
+  source: firmware trace
+RunFlags:
+  name: "Run flags"
+  description: "Flags for starting, stopping and going on grid. The name is ours."
+  parts:
+    OffsetsSummed: {bits: 0, name: "Offset samples taken"}
+    AcLostCheck: {bits: 1, name: "Grid-loss check on"}
+    StopAtZero: {bits: 2, name: "Stop the inverter at the next zero crossing"}
+    WaitingForGrid: {bits: 5, name: "Waiting to go on grid"}
+    GridWaitOver: {bits: 6, name: "Wait to go on grid is over"}
+    WasOnGrid: {bits: 7, name: "Has been on grid"}
+    PhaseOrderStarted: {bits: 11, name: "Grid phase order: detection started"}
+    PhaseOrderKnown: {bits: 12, name: "Grid phase order: known"}
+    PhaseOrderInUse: {bits: 13, name: "Grid phase order: in use"}
+    Hr17Bit0: {bits: 14, name: "Copy of HR 17 bit 0"}
+  topic: event-history
+  source: firmware trace
+BatCurrRef:
+  name: "Battery current-loop reference"
+  description: "The current that the battery loop follows, after all limits; positive is discharge. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours."
+  signed: true
+  topic: event-history
+  source: firmware trace
+GridCurrRef:
+  name: "Grid current-loop reference"
+  description: "The current wanted on the AC side, as a peak value. Divide by 1.41 for RMS. It comes from the main bus voltage loops. The name is ours."
+  signed: true
+  topic: event-history
+  source: firmware trace
+DspSpare:
+  name: "DSP word without a meaning"
+  description: "Always 255. It is not part of the DSP's diagnosis words: the message is longer than the list that it carries. The name is ours."
   topic: event-history
   source: firmware trace
 VbusN:

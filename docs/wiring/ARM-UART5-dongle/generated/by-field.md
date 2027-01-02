@@ -163,7 +163,42 @@ Where each model keeps a field. **Bold** is rated high or very high there; `?` i
 | `WarnHistCode` | Which warning started: its bit number in WarningCode (IR 62/63). An empty entry is all zeros, and 0 is also a valid code, so test the time words. | **IR 1003+6k x20** | — | **IR 1003+6k x20** | — | — | [event-history](../topics/event-history.md) |
 | `WarnHistSpare` | Always 0. | IR 1004-1005+6k x20 | — | IR 1004-1005+6k x20 | — | — | [event-history](../topics/event-history.md) |
 | `StopBits` | Which conditions made the inverter last stop, one byte per register, low byte first. The first digit of the exit reason says which bits they are: 2 DSP fault, 3 hardware trip (IR 600-601 only), 4 fault bits from the App. They stay until the next such stop. The name is ours. | IR 600-603 | — | IR 600-603 | — | — | [event-history](../topics/event-history.md) |
-| `DspDebugTable` | Internal words that the DSP sends over and over, for diagnosis only. It isn't a recording. The name is ours. | IR 604-899 | — | IR 604-899 | — | — | [event-history](../topics/event-history.md) |
+| `DspFaultCount` | Faults since the DSP started. The name is ours. | IR 604 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `InvPowerAvg` | Average power of the inverter, both legs, with its sign. The same value as PinvSigned, in finer steps. The name is ours. | IR 628 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `BatPowerAvg` | Average power of the battery, with its sign. As PbatSigned, in finer steps and with small values kept. The name is ours. | IR 630 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `GridCurrLimitNeg` | The most current that the control loop may draw from the grid or generator, as a negative peak value. Divide by 1.41 for RMS. 0 unless on grid. Doubled while one AC leg alone is connected. The name is ours. | IR 632 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `GridCurrLimitPos` | The most current that the control loop may feed into the AC side, as a peak value. Divide by 1.41 for RMS. 0 unless on grid. Doubled while one AC leg alone is connected. The name is ours. | IR 633 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `BatCurrSet` | The battery current that the power control asks for; positive is discharge. 0 unless on grid. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours. | IR 634 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `BatCurrMax` | Upper limit of the battery current setpoint, so the most discharge. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours. | IR 635 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `BatCurrMin` | Lower limit of the battery current setpoint, so the most charge, as a negative value. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours. | IR 636 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `OutputProtection` | What the checks of the off-grid output have found. Bits without a name are unused or always 0. The name is ours. | IR 640 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `OutputLockout` | Which faults keep the off-grid output locked out. The name is ours. | IR 641 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `TempProtection` | What the checks of the two temperature sensors have found. The name is ours. | IR 642 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `Pv1VoltSet` | The voltage that the PV1 tracker is aiming for. The name is ours. | IR 645 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `Pv2VoltSet` | The voltage that the PV2 tracker is aiming for. The name is ours. | IR 646 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `PvStatus_copy` | The same word as IR 523. The name is ours. | IR 647 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `PvOverLimit` | Which PV input is being held back, and by which limit. The name is ours. | IR 648 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `ConverterStages` | What the converter stages are asked to do or are doing. The name is ours. | IR 649 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `PvControl` | State of the PV and battery converters. The name is ours. | IR 650 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `PvInsulationResult` | The result of the last insulation test. Both bits 0 means no result yet. The name is ours. | IR 651 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `BusVoltSet` | The main bus voltage that the control loop aims for. The name is ours. | IR 652 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `BusVoltSetPv` | BusVoltForPv plus 10.0 V, within its limits. The name is ours. | IR 653 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `BusVoltForPv` | The main bus voltage that the PV inputs ask for. The name is ours. | IR 654 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `BusVoltNeeded` | The lowest main bus voltage that the AC side needs. The name is ours. | IR 655 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `PvInputModeNow` | How the DSP is running the PV inputs now. The name is ours. | IR 656 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `PowerStageFlags` | Which power stages and control loops are on. The name is ours. | IR 657 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `StatusFlags_copy` | The same word as StatusFlags (IR 14). The name is ours. | IR 658 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `ParallelLink_copy` | The same words as IR 533-534, with the low word first. The name is ours. | IR 659 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `DspStatus1_copy` | The same words as DspStatus1 (IR 90-91), with the low word first. The name is ours. | IR 661 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `AppCommands` | Command bits that the App sends to the DSP. Not traced bit by bit. The name is ours. | IR 663 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `ParallelCommands` | The command bits of all parallel units, combined. Only bits 0, 2, 4 and 5 are used, and their meaning is not traced. The name is ours. | IR 664 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `ConverterStatus_copy` | The same word as IR 535. The name is ours. | IR 665 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `AppRequest_copy` | The same word as AppRequest (IR 94). The name is ours. | IR 666 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `InternalFault_copy` | The same word as InternalFault (IR 6). The name is ours. | IR 667 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `RunFlags` | Flags for starting, stopping and going on grid. The name is ours. | IR 668 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `BatCurrRef` | The current that the battery loop follows, after all limits; positive is discharge. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours. | IR 669 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `GridCurrRef` | The current wanted on the AC side, as a peak value. Divide by 1.41 for RMS. It comes from the main bus voltage loops. The name is ours. | IR 670 | — | — | — | — | [event-history](../topics/event-history.md) |
+| `DspSpare` | Always 255. It is not part of the DSP's diagnosis words: the message is longer than the list that it carries. The name is ours. | — | — | IR 604 | — | — | [event-history](../topics/event-history.md) |
 | `VbusN` | Voltage of the negative half of the DC bus. | **IR 554** | — | **IR 554** | — | — | [diagnostics](../topics/diagnostics.md) |
 | `MeterRaw` | Raw values of the external three-phase meter that the factory connects: 568-570 are voltages, 571-573 currents, and 574-576 powers with the sign turned round. The name is ours. | IR 568-576 | — | IR 568-576 | — | — | [diagnostics](../topics/diagnostics.md) |
 | `BatMakerName` | The first 8 characters of the name that the battery sends over CAN. Two ASCII characters per register, the first in the low byte. | IR 564-567 | — | IR 564-567 | — | — | [diagnostics](../topics/diagnostics.md) |

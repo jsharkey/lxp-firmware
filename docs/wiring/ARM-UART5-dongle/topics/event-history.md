@@ -12,20 +12,59 @@
 
 <!-- Generated from data/ by tools/dongle_data.py. Edit the data, not this part. -->
 
-| reg | field | name | description | metadata source |
-|---|---|---|---|---|
-| IR 400+6k | FaultHist time word 1 | Fault history: year and month | When the fault started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **12000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 401+6k | FaultHist time word 2 | Fault history: day and hour | When the fault started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **12000XP:** Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** Low byte day, high byte hour. The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 402+6k | FaultHist time word 3 | Fault history: minute and second | When the fault started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **12000XP:** Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** Low byte minute, high byte second. The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 403+6k | FaultHist code | Fault history: code | Which fault started: its bit number in FaultCode (IR 60/61). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **12000XP:** The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 404-405+6k | FaultHist spare | Fault history: spare | Always 0. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 600-603 | StopBits | Bits behind the last stop | Which conditions made the inverter last stop, one byte per register, low byte first. The first digit of the exit reason says which bits they are: 2 DSP fault, 3 hardware trip (IR 600-601 only), 4 fault bits from the App. They stay until the next such stop. The name is ours. **6000XP:** For exit reason 2 only. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 604-899 | DspDebugTable | DSP debug words | Internal words that the DSP sends over and over, for diagnosis only. It isn't a recording. The name is ours. **12000XP:** IR 604 counts faults since the DSP started. IR 628-631 are inverter and battery power in 0.1 W. The words are refreshed every 16 s, and IR 700-899 are always 0. **6000XP:** Holds nothing: IR 604 is always 255 and the others are 0. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 1000+6k | WarnHist time word 1 | Warning history: year and month | When the warning started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **12000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 1001+6k | WarnHist time word 2 | Warning history: day and hour | When the warning started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **12000XP:** Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** Low byte day, high byte hour. The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 1002+6k | WarnHist time word 3 | Warning history: minute and second | When the warning started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **12000XP:** Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** Low byte minute, high byte second. The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 1003+6k | WarnHist code | Warning history: code | Which warning started: its bit number in WarningCode (IR 62/63). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **12000XP:** The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
-| IR 1004-1005+6k | WarnHist spare | Warning history: spare | Always 0. **18kPV/XR 60:** Not served. | firmware trace |
+| reg | field | models | name | description | metadata source |
+|---|---|---|---|---|---|
+| IR 400+6k | FaultHist time word 1 | all | Fault history: year and month | When the fault started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **12000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 401+6k | FaultHist time word 2 | all | Fault history: day and hour | When the fault started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **12000XP:** Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** Low byte day, high byte hour. The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 402+6k | FaultHist time word 3 | all | Fault history: minute and second | When the fault started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **12000XP:** Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** Low byte minute, high byte second. The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 403+6k | FaultHist code | all | Fault history: code | Which fault started: its bit number in FaultCode (IR 60/61). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **12000XP:** The unit's own screen shows the records: Notice > Record, pages 1-4. **6000XP:** The unit's own screen shows the records: setting 22, as `E nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 404-405+6k | FaultHist spare | all | Fault history: spare | Always 0. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 600-603 | StopBits | all | Bits behind the last stop | Which conditions made the inverter last stop, one byte per register, low byte first. The first digit of the exit reason says which bits they are: 2 DSP fault, 3 hardware trip (IR 600-601 only), 4 fault bits from the App. They stay until the next such stop. The name is ours. **6000XP:** For exit reason 2 only. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 604 | DspFaultCount | 12000XP, 18kPV, XR 60 | DSP fault count | Faults since the DSP started. The name is ours. **12000XP:** 0 before DSP 0x06. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 604 | DspSpare | 6000XP | DSP word without a meaning | Always 255. It is not part of the DSP's diagnosis words: the message is longer than the list that it carries. The name is ours. | firmware trace |
+| IR 628/629 | InvPowerAvg | all | Inverter power, fine | Average power of the inverter, both legs, with its sign. The same value as PinvSigned, in finer steps. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 630/631 | BatPowerAvg | all | Battery power, fine | Average power of the battery, with its sign. As PbatSigned, in finer steps and with small values kept. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 632 | GridCurrLimitNeg | all | Limit of the current drawn from the AC side | The most current that the control loop may draw from the grid or generator, as a negative peak value. Divide by 1.41 for RMS. 0 unless on grid. Doubled while one AC leg alone is connected. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 633 | GridCurrLimitPos | all | Limit of the current fed into the AC side | The most current that the control loop may feed into the AC side, as a peak value. Divide by 1.41 for RMS. 0 unless on grid. Doubled while one AC leg alone is connected. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 634 | BatCurrSet | all | Battery current setpoint | The battery current that the power control asks for; positive is discharge. 0 unless on grid. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 635 | BatCurrMax | all | Battery current, upper limit | Upper limit of the battery current setpoint, so the most discharge. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 636 | BatCurrMin | all | Battery current, lower limit | Lower limit of the battery current setpoint, so the most charge, as a negative value. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 640 | OutputProtection | all | Off-grid output protection | What the checks of the off-grid output have found. Bits without a name are unused or always 0. The name is ours. Bit 0: Load over 150 %; Bit 1: Load over 110 %; Bit 3: Load over the limit of the power class; Bit 4: Output voltage too low; Bit 5: Main bus too low for the output; Bit 6: Battery discharge over its limit; Bit 7: Output voltage too high; Bit 8: Short circuit seen; Bit 9: Short circuit confirmed; Bit 10: Load over 105 % now; Bit 12: Load connection wrong; Bit 14: Reverse power; Bit 15: Halves of the main bus unequal. **12000XP:** The power class limit is 115, 118 or 128 %, for power rating codes 4, 5 and 7 of HR 0. On DSP 0x09 the condition for bit 12 never comes true, and no code was found that sets bit 14. 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 641 | OutputLockout | all | Off-grid output lockouts | Which faults keep the off-grid output locked out. The name is ours. Bit 0: Overload; Bit 1: Output voltage too high; Bit 2: Short circuit. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 642 | TempProtection | all | Temperature protection | What the checks of the two temperature sensors have found. The name is ours. Bit 0: Sensor 1 too cold; Bit 1: Sensor 2 too cold; Bit 2: Sensor 1 hot, warning; Bit 3: Sensor 2 hot, warning; Bit 4: Sensor 1 too hot, stop; Bit 5: Sensor 2 too hot, stop; Bit 6: The two sensors disagree. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 645 | Pv1VoltSet | all | PV1 voltage setpoint | The voltage that the PV1 tracker is aiming for. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 646 | Pv2VoltSet | all | PV2 voltage setpoint | The voltage that the PV2 tracker is aiming for. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 647 | PvStatus_copy | all | PV status (copy) | The same word as IR 523. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 648 | PvOverLimit | all | PV over its limit | Which PV input is being held back, and by which limit. The name is ours. Bit 0: PV1 over the power limit; Bit 1: PV2 over the power limit; Bit 2: PV1 over the current limit; Bit 3: PV2 over the current limit. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 649 | ConverterStages | all | Converter stages | What the converter stages are asked to do or are doing. The name is ours. Bit 0: Battery converter wanted; Bit 1: PV soft start; Bit 2: Waking the battery from AC wanted; Bit 3: Waking the battery from AC; Bit 4: Insulation test needed. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 650 | PvControl | all | PV converter control | State of the PV and battery converters. The name is ours. Bit 0: PV allowed; Bit 2: PV1 soft start; Bit 3: PV2 soft start; Bit 5: PV1 runs; Bit 6: PV2 runs; Bit 8: PV1 tracking on; Bit 9: PV2 tracking on; Bit 11: Battery converter on; Bit 12: PV regulating; Bit 13: Start delay running; Bit 14: Start delay over. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 651 | PvInsulationResult | all | PV insulation test result | The result of the last insulation test. Both bits 0 means no result yet. The name is ours. Bit 0: Passed; Bit 1: Failed. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 652 | BusVoltSet | all | Main bus voltage setpoint | The main bus voltage that the control loop aims for. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 653 | BusVoltSetPv | all | Main bus voltage setpoint for PV | BusVoltForPv plus 10.0 V, within its limits. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 654 | BusVoltForPv | all | Main bus voltage for PV | The main bus voltage that the PV inputs ask for. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 655 | BusVoltNeeded | all | Lowest main bus voltage needed | The lowest main bus voltage that the AC side needs. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 656 | PvInputModeNow | all | PV input mode in use | How the DSP is running the PV inputs now. The name is ours. 1 = PV1 only; 2 = PV2 only; 3 = separate; 4 = parallel. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 657 | PowerStageFlags | all | Power stage flags | Which power stages and control loops are on. The name is ours. Bit 0: Inverter on; Bit 3: Inverter loop ran; Bit 4: Battery loop ran; Bit 5: Balance loop ran; Bit 6: No fault, power stages may run; Bit 7: PV1 on; Bit 8: PV2 on; Bit 9: PV3 on. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 658 | StatusFlags_copy | all | Status flags (copy) | The same word as StatusFlags (IR 14). The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 659/660 | ParallelLink_copy | all | Parallel link words (copy) | The same words as IR 533-534, with the low word first. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 661/662 | DspStatus1_copy | all | DSP state bits (copy) | The same words as DspStatus1 (IR 90-91), with the low word first. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 663 | AppCommands | all | Command bits from the App | Command bits that the App sends to the DSP. Not traced bit by bit. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 664 | ParallelCommands | all | Command bits of all parallel units | The command bits of all parallel units, combined. Only bits 0, 2, 4 and 5 are used, and their meaning is not traced. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 665 | ConverterStatus_copy | all | Converter status (copy) | The same word as IR 535. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 666 | AppRequest_copy | all | Requests to the DSP (copy) | The same word as AppRequest (IR 94). The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 667 | InternalFault_copy | all | Internal diagnostic word (copy) | The same word as InternalFault (IR 6). The name is ours. **12000XP:** Bits are in docs/73. 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 668 | RunFlags | all | Run flags | Flags for starting, stopping and going on grid. The name is ours. Bit 0: Offset samples taken; Bit 1: Grid-loss check on; Bit 2: Stop the inverter at the next zero crossing; Bit 5: Waiting to go on grid; Bit 6: Wait to go on grid is over; Bit 7: Has been on grid; Bit 11: Grid phase order: detection started; Bit 12: Grid phase order: known; Bit 13: Grid phase order: in use; Bit 14: Copy of HR 17 bit 0. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 669 | BatCurrRef | all | Battery current-loop reference | The current that the battery loop follows, after all limits; positive is discharge. Measured on the battery-side bus, so multiply by 6 for the current at the battery. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 670 | GridCurrRef | all | Grid current-loop reference | The current wanted on the AC side, as a peak value. Divide by 1.41 for RMS. It comes from the main bus voltage loops. The name is ours. **12000XP:** 0 before DSP 0x09. **18kPV/XR 60:** Not served. **6000XP:** Always 0. | firmware trace |
+| IR 1000+6k | WarnHist time word 1 | all | Warning history: year and month | When the warning started: year and month, packed as in HR 12. Entry 0 is the newest. Bits 0-7: Year minus 2000; Bits 8-15: Month. **12000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** Low byte year - 2000, high byte month. The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1001+6k | WarnHist time word 2 | all | Warning history: day and hour | When the warning started: day and hour, packed as in HR 13. Entry 0 is the newest. Bits 0-7: Day; Bits 8-15: Hour. **12000XP:** Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** Low byte day, high byte hour. The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1002+6k | WarnHist time word 3 | all | Warning history: minute and second | When the warning started: minute and second, packed as in HR 14. Entry 0 is the newest. Bits 0-7: Minute; Bits 8-15: Second. **12000XP:** Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** Low byte minute, high byte second. The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1003+6k | WarnHist code | all | Warning history: code | Which warning started: its bit number in WarningCode (IR 62/63). An empty entry is all zeros, and 0 is also a valid code, so test the time words. **12000XP:** The unit's own screen shows the records: Notice > Record, pages 5-8. **6000XP:** The unit's own screen shows the records: setting 22, as `A nn`. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 1004-1005+6k | WarnHist spare | all | Warning history: spare | Always 0. **18kPV/XR 60:** Not served. | firmware trace |
+| IR 605-627 | — | all | unnamed | Nothing names it. **18kPV/XR 60:** Not served. **12000XP/6000XP:** Always 0. | firmware trace |
+| IR 637-639 | — | all | unnamed | Nothing names it. **18kPV/XR 60:** Not served. **12000XP/6000XP:** Always 0. | firmware trace |
+| IR 643-644 | — | all | unnamed | Nothing names it. **18kPV/XR 60:** Not served. **12000XP/6000XP:** Always 0. | firmware trace |
+| IR 671-899 | — | all | unnamed | Nothing names it. **18kPV/XR 60:** Not served. **12000XP/6000XP:** Always 0. | firmware trace |
 
 | reg | field | name | description | metadata source |
 |---|---|---|---|---|
@@ -77,12 +116,50 @@ shows as its 2-digit code ([docs/12](../../../12-6000xp.md)).
 | IR 403+6k | FaultHist code | — | 1 | 0 | yes | high | no |
 | IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | low | no |
 | IR 600-603 | StopBits | bits | — | — | no | low | no |
-| IR 604-899 | DspDebugTable | — | — | — | no | low | no |
+| IR 604 | DspFaultCount | — | 1 | 0 | no | low | no |
+| IR 628/629 | InvPowerAvg | W | 0.1 (signed) | 1 | no | low | no |
+| IR 630/631 | BatPowerAvg | W | 0.1 (signed) | 1 | no | low | no |
+| IR 632 | GridCurrLimitNeg | A | 0.1 (signed) | 1 | no | low | no |
+| IR 633 | GridCurrLimitPos | A | 0.1 (signed) | 1 | no | low | no |
+| IR 634 | BatCurrSet | A | 0.01 (signed) | 2 | no | low | no |
+| IR 635 | BatCurrMax | A | 0.01 (signed) | 2 | no | low | no |
+| IR 636 | BatCurrMin | A | 0.01 (signed) | 2 | no | low | no |
+| IR 640 | OutputProtection | bits | — | — | no | low | no |
+| IR 641 | OutputLockout | bits | — | — | no | low | no |
+| IR 642 | TempProtection | bits | — | — | no | low | no |
+| IR 645 | Pv1VoltSet | V | 0.1 | 1 | no | low | no |
+| IR 646 | Pv2VoltSet | V | 0.1 | 1 | no | low | no |
+| IR 647 | PvStatus_copy | bits | — | — | no | low | no |
+| IR 648 | PvOverLimit | bits | — | — | no | low | no |
+| IR 649 | ConverterStages | bits | — | — | no | low | no |
+| IR 650 | PvControl | bits | — | — | no | low | no |
+| IR 651 | PvInsulationResult | bits | — | — | no | low | no |
+| IR 652 | BusVoltSet | V | 0.1 | 1 | no | low | no |
+| IR 653 | BusVoltSetPv | V | 0.1 | 1 | no | low | no |
+| IR 654 | BusVoltForPv | V | 0.1 | 1 | no | low | no |
+| IR 655 | BusVoltNeeded | V | 0.1 | 1 | no | low | no |
+| IR 656 | PvInputModeNow | — | 1 | 0 | no | low | no |
+| IR 657 | PowerStageFlags | bits | — | — | no | low | no |
+| IR 658 | StatusFlags_copy | bits | — | — | no | low | no |
+| IR 659/660 | ParallelLink_copy | bits | — | — | no | low | no |
+| IR 661/662 | DspStatus1_copy | bits | — | — | no | low | no |
+| IR 663 | AppCommands | bits | — | — | no | low | no |
+| IR 664 | ParallelCommands | bits | — | — | no | low | no |
+| IR 665 | ConverterStatus_copy | bits | — | — | no | low | no |
+| IR 666 | AppRequest_copy | bits | — | — | no | low | no |
+| IR 667 | InternalFault_copy | bits | — | — | no | low | no |
+| IR 668 | RunFlags | bits | — | — | no | low | no |
+| IR 669 | BatCurrRef | A | 0.01 (signed) | 2 | no | low | no |
+| IR 670 | GridCurrRef | A | 0.1 (signed) | 1 | no | low | no |
 | IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | yes | high | no |
 | IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | yes | high | no |
 | IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | yes | high | no |
 | IR 1003+6k | WarnHist code | — | 1 | 0 | yes | high | no |
 | IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | low | no |
+| IR 605-627 | — | — | — | — | no | n/a (unused) | no |
+| IR 637-639 | — | — | — | — | no | n/a (unused) | no |
+| IR 643-644 | — | — | — | — | no | n/a (unused) | no |
+| IR 671-899 | — | — | — | — | no | n/a (unused) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -102,7 +179,9 @@ same unless a difference is named there.
 | IR 400-403, 1000-1003, per record | **high:** the screen's Error Record and Alarm Record pages show the same date, time and code + 12000XP manual ([docs/76](../../../76-raising-confidence.md)) |
 | IR 404-405 and the like, up to 519; IR 1004-1005 and the like, up to 1119 | **low:** firmware trace: table serve and writer emulated with injected events (`tools/hist_inject.py`). They read 0 on the real-unit capture, which polls only IR 0-380 and 5000+ |
 | IR 600-603 | **low:** run from the DSP's builder to a Modbus read ([docs/73](../../../73-dsp-debug-table.md)) |
-| IR 604-899 | **low:** internal words of the DSP, most of them read in the code only ([docs/73](../../../73-dsp-debug-table.md)) |
+| IR 604-670, apart from the next row | **low:** internal words of the DSP. That each word reaches its register was run for most of them; what they mean was read in the code only, and none was compared with a real unit ([docs/73](../../../73-dsp-debug-table.md)) |
+| IR 605-627, 637-639, 643-644, 671-699 | **always 0:** no writer found in the DSP |
+| IR 700-899 | **always 0:** the DSP never sends these pages (emulated) |
 | HR 600 | **low:** the write, the frame to the DSP and the clearing were run ([docs/73](../../../73-dsp-debug-table.md)). No vendor document names it |
 
 ## 18kPV
@@ -117,12 +196,50 @@ same unless a difference is named there.
 | IR 403+6k | FaultHist code | — | — | — | no | n/a (not served) | no |
 | IR 404-405+6k | FaultHist spare | — | — | — | no | n/a (not served) | no |
 | IR 600-603 | StopBits | — | — | — | no | n/a (not served) | no |
-| IR 604-899 | DspDebugTable | — | — | — | no | n/a (not served) | no |
+| IR 604 | DspFaultCount | — | — | — | no | n/a (not served) | no |
+| IR 628/629 | InvPowerAvg | — | — | — | no | n/a (not served) | no |
+| IR 630/631 | BatPowerAvg | — | — | — | no | n/a (not served) | no |
+| IR 632 | GridCurrLimitNeg | — | — | — | no | n/a (not served) | no |
+| IR 633 | GridCurrLimitPos | — | — | — | no | n/a (not served) | no |
+| IR 634 | BatCurrSet | — | — | — | no | n/a (not served) | no |
+| IR 635 | BatCurrMax | — | — | — | no | n/a (not served) | no |
+| IR 636 | BatCurrMin | — | — | — | no | n/a (not served) | no |
+| IR 640 | OutputProtection | — | — | — | no | n/a (not served) | no |
+| IR 641 | OutputLockout | — | — | — | no | n/a (not served) | no |
+| IR 642 | TempProtection | — | — | — | no | n/a (not served) | no |
+| IR 645 | Pv1VoltSet | — | — | — | no | n/a (not served) | no |
+| IR 646 | Pv2VoltSet | — | — | — | no | n/a (not served) | no |
+| IR 647 | PvStatus_copy | — | — | — | no | n/a (not served) | no |
+| IR 648 | PvOverLimit | — | — | — | no | n/a (not served) | no |
+| IR 649 | ConverterStages | — | — | — | no | n/a (not served) | no |
+| IR 650 | PvControl | — | — | — | no | n/a (not served) | no |
+| IR 651 | PvInsulationResult | — | — | — | no | n/a (not served) | no |
+| IR 652 | BusVoltSet | — | — | — | no | n/a (not served) | no |
+| IR 653 | BusVoltSetPv | — | — | — | no | n/a (not served) | no |
+| IR 654 | BusVoltForPv | — | — | — | no | n/a (not served) | no |
+| IR 655 | BusVoltNeeded | — | — | — | no | n/a (not served) | no |
+| IR 656 | PvInputModeNow | — | — | — | no | n/a (not served) | no |
+| IR 657 | PowerStageFlags | — | — | — | no | n/a (not served) | no |
+| IR 658 | StatusFlags_copy | — | — | — | no | n/a (not served) | no |
+| IR 659/660 | ParallelLink_copy | — | — | — | no | n/a (not served) | no |
+| IR 661/662 | DspStatus1_copy | — | — | — | no | n/a (not served) | no |
+| IR 663 | AppCommands | — | — | — | no | n/a (not served) | no |
+| IR 664 | ParallelCommands | — | — | — | no | n/a (not served) | no |
+| IR 665 | ConverterStatus_copy | — | — | — | no | n/a (not served) | no |
+| IR 666 | AppRequest_copy | — | — | — | no | n/a (not served) | no |
+| IR 667 | InternalFault_copy | — | — | — | no | n/a (not served) | no |
+| IR 668 | RunFlags | — | — | — | no | n/a (not served) | no |
+| IR 669 | BatCurrRef | — | — | — | no | n/a (not served) | no |
+| IR 670 | GridCurrRef | — | — | — | no | n/a (not served) | no |
 | IR 1000+6k | WarnHist time word 1 | — | — | — | no | n/a (not served) | no |
 | IR 1001+6k | WarnHist time word 2 | — | — | — | no | n/a (not served) | no |
 | IR 1002+6k | WarnHist time word 3 | — | — | — | no | n/a (not served) | no |
 | IR 1003+6k | WarnHist code | — | — | — | no | n/a (not served) | no |
 | IR 1004-1005+6k | WarnHist spare | — | — | — | no | n/a (not served) | no |
+| IR 605-627 | — | — | — | — | no | n/a (not served) | no |
+| IR 637-639 | — | — | — | — | no | n/a (not served) | no |
+| IR 643-644 | — | — | — | — | no | n/a (not served) | no |
+| IR 671-899 | — | — | — | — | no | n/a (not served) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -156,12 +273,50 @@ The 18kPV keeps [its own history, for the LCD only](#the-18kpvs-own-history-lcd-
 | IR 403+6k | FaultHist code | — | 1 | 0 | yes | high | no |
 | IR 404-405+6k | FaultHist spare | — | 1 | 0 | no | low | no |
 | IR 600-603 | StopBits | bits | — | — | no | low | no |
-| IR 604-899 | DspDebugTable | — | — | — | no | low | no |
+| IR 604 | DspSpare | — | — | — | no | low | no |
+| IR 628/629 | InvPowerAvg | — | — | — | no | n/a (unused) | no |
+| IR 630/631 | BatPowerAvg | — | — | — | no | n/a (unused) | no |
+| IR 632 | GridCurrLimitNeg | — | — | — | no | n/a (unused) | no |
+| IR 633 | GridCurrLimitPos | — | — | — | no | n/a (unused) | no |
+| IR 634 | BatCurrSet | — | — | — | no | n/a (unused) | no |
+| IR 635 | BatCurrMax | — | — | — | no | n/a (unused) | no |
+| IR 636 | BatCurrMin | — | — | — | no | n/a (unused) | no |
+| IR 640 | OutputProtection | — | — | — | no | n/a (unused) | no |
+| IR 641 | OutputLockout | — | — | — | no | n/a (unused) | no |
+| IR 642 | TempProtection | — | — | — | no | n/a (unused) | no |
+| IR 645 | Pv1VoltSet | — | — | — | no | n/a (unused) | no |
+| IR 646 | Pv2VoltSet | — | — | — | no | n/a (unused) | no |
+| IR 647 | PvStatus_copy | — | — | — | no | n/a (unused) | no |
+| IR 648 | PvOverLimit | — | — | — | no | n/a (unused) | no |
+| IR 649 | ConverterStages | — | — | — | no | n/a (unused) | no |
+| IR 650 | PvControl | — | — | — | no | n/a (unused) | no |
+| IR 651 | PvInsulationResult | — | — | — | no | n/a (unused) | no |
+| IR 652 | BusVoltSet | — | — | — | no | n/a (unused) | no |
+| IR 653 | BusVoltSetPv | — | — | — | no | n/a (unused) | no |
+| IR 654 | BusVoltForPv | — | — | — | no | n/a (unused) | no |
+| IR 655 | BusVoltNeeded | — | — | — | no | n/a (unused) | no |
+| IR 656 | PvInputModeNow | — | — | — | no | n/a (unused) | no |
+| IR 657 | PowerStageFlags | — | — | — | no | n/a (unused) | no |
+| IR 658 | StatusFlags_copy | — | — | — | no | n/a (unused) | no |
+| IR 659/660 | ParallelLink_copy | — | — | — | no | n/a (unused) | no |
+| IR 661/662 | DspStatus1_copy | — | — | — | no | n/a (unused) | no |
+| IR 663 | AppCommands | — | — | — | no | n/a (unused) | no |
+| IR 664 | ParallelCommands | — | — | — | no | n/a (unused) | no |
+| IR 665 | ConverterStatus_copy | — | — | — | no | n/a (unused) | no |
+| IR 666 | AppRequest_copy | — | — | — | no | n/a (unused) | no |
+| IR 667 | InternalFault_copy | — | — | — | no | n/a (unused) | no |
+| IR 668 | RunFlags | — | — | — | no | n/a (unused) | no |
+| IR 669 | BatCurrRef | — | — | — | no | n/a (unused) | no |
+| IR 670 | GridCurrRef | — | — | — | no | n/a (unused) | no |
 | IR 1000+6k | WarnHist time word 1 | — | 1 | 0 | yes | high | no |
 | IR 1001+6k | WarnHist time word 2 | — | 1 | 0 | yes | high | no |
 | IR 1002+6k | WarnHist time word 3 | — | 1 | 0 | yes | high | no |
 | IR 1003+6k | WarnHist code | — | 1 | 0 | yes | high | no |
 | IR 1004-1005+6k | WarnHist spare | — | 1 | 0 | no | low | no |
+| IR 605-627 | — | — | — | — | no | n/a (unused) | no |
+| IR 637-639 | — | — | — | — | no | n/a (unused) | no |
+| IR 643-644 | — | — | — | — | no | n/a (unused) | no |
+| IR 671-899 | — | — | — | — | no | n/a (unused) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|
@@ -182,7 +337,8 @@ history register reads 0.
 | IR 400-403, 1000-1003, per record | **high:** the panel shows the same records + 6000XP manual ([docs/76](../../../76-raising-confidence.md)) |
 | IR 404-405 and the like, up to 519; IR 1004-1005 and the like, up to 1119 | **low:** firmware trace + writer emulated with injected events (`tools/hist_inject.py`). The LCD history page isn't traced, and no manual or Modbus PDF entry exists |
 | IR 600-603, HR 600 | **low:** as the 12000XP |
-| IR 604-899 | **low:** as the 12000XP |
+| IR 604 | **low:** the message carries one word more than the DSP's list holds ([docs/73](../../../73-dsp-debug-table.md)) |
+| IR 605-899 | **always 0:** nothing is sent for them (emulated) |
 
 ## XR 60
 
@@ -196,12 +352,50 @@ history register reads 0.
 | IR 403+6k | FaultHist code | — | — | — | no | n/a (not served) | no |
 | IR 404-405+6k | FaultHist spare | — | — | — | no | n/a (not served) | no |
 | IR 600-603 | StopBits | — | — | — | no | n/a (not served) | no |
-| IR 604-899 | DspDebugTable | — | — | — | no | n/a (not served) | no |
+| IR 604 | DspFaultCount | — | — | — | no | n/a (not served) | no |
+| IR 628/629 | InvPowerAvg | — | — | — | no | n/a (not served) | no |
+| IR 630/631 | BatPowerAvg | — | — | — | no | n/a (not served) | no |
+| IR 632 | GridCurrLimitNeg | — | — | — | no | n/a (not served) | no |
+| IR 633 | GridCurrLimitPos | — | — | — | no | n/a (not served) | no |
+| IR 634 | BatCurrSet | — | — | — | no | n/a (not served) | no |
+| IR 635 | BatCurrMax | — | — | — | no | n/a (not served) | no |
+| IR 636 | BatCurrMin | — | — | — | no | n/a (not served) | no |
+| IR 640 | OutputProtection | — | — | — | no | n/a (not served) | no |
+| IR 641 | OutputLockout | — | — | — | no | n/a (not served) | no |
+| IR 642 | TempProtection | — | — | — | no | n/a (not served) | no |
+| IR 645 | Pv1VoltSet | — | — | — | no | n/a (not served) | no |
+| IR 646 | Pv2VoltSet | — | — | — | no | n/a (not served) | no |
+| IR 647 | PvStatus_copy | — | — | — | no | n/a (not served) | no |
+| IR 648 | PvOverLimit | — | — | — | no | n/a (not served) | no |
+| IR 649 | ConverterStages | — | — | — | no | n/a (not served) | no |
+| IR 650 | PvControl | — | — | — | no | n/a (not served) | no |
+| IR 651 | PvInsulationResult | — | — | — | no | n/a (not served) | no |
+| IR 652 | BusVoltSet | — | — | — | no | n/a (not served) | no |
+| IR 653 | BusVoltSetPv | — | — | — | no | n/a (not served) | no |
+| IR 654 | BusVoltForPv | — | — | — | no | n/a (not served) | no |
+| IR 655 | BusVoltNeeded | — | — | — | no | n/a (not served) | no |
+| IR 656 | PvInputModeNow | — | — | — | no | n/a (not served) | no |
+| IR 657 | PowerStageFlags | — | — | — | no | n/a (not served) | no |
+| IR 658 | StatusFlags_copy | — | — | — | no | n/a (not served) | no |
+| IR 659/660 | ParallelLink_copy | — | — | — | no | n/a (not served) | no |
+| IR 661/662 | DspStatus1_copy | — | — | — | no | n/a (not served) | no |
+| IR 663 | AppCommands | — | — | — | no | n/a (not served) | no |
+| IR 664 | ParallelCommands | — | — | — | no | n/a (not served) | no |
+| IR 665 | ConverterStatus_copy | — | — | — | no | n/a (not served) | no |
+| IR 666 | AppRequest_copy | — | — | — | no | n/a (not served) | no |
+| IR 667 | InternalFault_copy | — | — | — | no | n/a (not served) | no |
+| IR 668 | RunFlags | — | — | — | no | n/a (not served) | no |
+| IR 669 | BatCurrRef | — | — | — | no | n/a (not served) | no |
+| IR 670 | GridCurrRef | — | — | — | no | n/a (not served) | no |
 | IR 1000+6k | WarnHist time word 1 | — | — | — | no | n/a (not served) | no |
 | IR 1001+6k | WarnHist time word 2 | — | — | — | no | n/a (not served) | no |
 | IR 1002+6k | WarnHist time word 3 | — | — | — | no | n/a (not served) | no |
 | IR 1003+6k | WarnHist code | — | — | — | no | n/a (not served) | no |
 | IR 1004-1005+6k | WarnHist spare | — | — | — | no | n/a (not served) | no |
+| IR 605-627 | — | — | — | — | no | n/a (not served) | no |
+| IR 637-639 | — | — | — | — | no | n/a (not served) | no |
+| IR 643-644 | — | — | — | — | no | n/a (not served) | no |
+| IR 671-899 | — | — | — | — | no | n/a (not served) | no |
 
 | reg | field | unit | scale | decimals | traced | confidence | range (default) |
 |---|---|---|---|---|---|---|---|

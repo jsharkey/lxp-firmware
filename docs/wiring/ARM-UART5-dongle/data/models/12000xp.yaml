@@ -208,7 +208,41 @@ IR:
   568-576: {field: MeterRaw, rating: low, note: "Voltages and currents in 0.1 V and 0.1 A, powers in W. Always 0 without such a meter."}
   582: {field: ExitReason1, scale: 1, decimals: 0, rating: high, traced: true}
   600-603: {field: StopBits, unit: bits, rating: low}
-  604-899: {field: DspDebugTable, rating: low, note: "IR 604 counts faults since the DSP started. IR 628-631 are inverter and battery power in 0.1 W. The words are refreshed every 16 s, and IR 700-899 are always 0."}
+  604: {field: DspFaultCount, scale: 1, decimals: 0, rating: low, note: "0 before DSP 0x06."}
+  628: {field: InvPowerAvg, unit: W, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
+  630: {field: BatPowerAvg, unit: W, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
+  632: {field: GridCurrLimitNeg, unit: A, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
+  633: {field: GridCurrLimitPos, unit: A, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
+  634: {field: BatCurrSet, unit: A, scale: 0.01, decimals: 2, rating: low, note: "0 before DSP 0x09."}
+  635: {field: BatCurrMax, unit: A, scale: 0.01, decimals: 2, rating: low, note: "0 before DSP 0x09."}
+  636: {field: BatCurrMin, unit: A, scale: 0.01, decimals: 2, rating: low, note: "0 before DSP 0x09."}
+  640: {field: OutputProtection, unit: bits, rating: low, note: "The power class limit is 115, 118 or 128 %, for power rating codes 4, 5 and 7 of HR 0. On DSP 0x09 the condition for bit 12 never comes true, and no code was found that sets bit 14. 0 before DSP 0x09."}
+  641: {field: OutputLockout, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  642: {field: TempProtection, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  645: {field: Pv1VoltSet, unit: V, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
+  646: {field: Pv2VoltSet, unit: V, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
+  647: {field: PvStatus_copy, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  648: {field: PvOverLimit, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  649: {field: ConverterStages, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  650: {field: PvControl, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  651: {field: PvInsulationResult, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  652: {field: BusVoltSet, unit: V, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
+  653: {field: BusVoltSetPv, unit: V, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
+  654: {field: BusVoltForPv, unit: V, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
+  655: {field: BusVoltNeeded, unit: V, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
+  656: {field: PvInputModeNow, scale: 1, decimals: 0, rating: low, note: "0 before DSP 0x09."}
+  657: {field: PowerStageFlags, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  658: {field: StatusFlags_copy, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  659: {field: ParallelLink_copy, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  661: {field: DspStatus1_copy, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  663: {field: AppCommands, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  664: {field: ParallelCommands, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  665: {field: ConverterStatus_copy, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  666: {field: AppRequest_copy, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  667: {field: InternalFault_copy, unit: bits, rating: low, note: "Bits are in docs/73. 0 before DSP 0x09."}
+  668: {field: RunFlags, unit: bits, rating: low, note: "0 before DSP 0x09."}
+  669: {field: BatCurrRef, unit: A, scale: 0.01, decimals: 2, rating: low, note: "0 before DSP 0x09."}
+  670: {field: GridCurrRef, unit: A, scale: 0.1, decimals: 1, rating: low, note: "0 before DSP 0x09."}
   1000+6k x20: {field: WarnHistTime1, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte year - 2000, high byte month. The unit's own screen shows the records: Notice > Record, pages 5-8."}
   1001+6k x20: {field: WarnHistTime2, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte day, high byte hour. The unit's own screen shows the records: Notice > Record, pages 5-8."}
   1002+6k x20: {field: WarnHistTime3, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte minute, high byte second. The unit's own screen shows the records: Notice > Record, pages 5-8."}
@@ -234,7 +268,7 @@ IR:
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: high}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: high}
   5019+30k x4: {field: PackName, unit: ASCII, rating: high}
-always_0: {IR: "71-75, 105, 521-522, 531, 580, 596"}
+always_0: {IR: "71-75, 105, 521-522, 531, 580, 596, 605-627, 637-639, 643-644, 671-899"}
 not_served: {IR: "3, 9, 30, 44-45, 64, 67, 78, 108-112, 114, 139, 171-173, 175", HR: "22, 41, 54-58, 67, 74, 76-89, 92-97, 104, 114-116, 118, 121, 124, 132, 134-143, 145, 163, 165-167, 171-175, 181-193, 199-200, 202-203, 205-212, 218-219, 230-233, 235-236, 238-245, 248-252, 601"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: high, traced: true, default: 0x9ac0, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}

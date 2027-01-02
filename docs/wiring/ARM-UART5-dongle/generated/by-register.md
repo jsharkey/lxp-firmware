@@ -262,7 +262,49 @@ codes on some model or firmware. A `—` isn't served.
 | IR 598 | ⚠️ | `GenChargeFlags`, bits, low | — | — | not assessed | `UpdateState`, code, low |
 | IR 599 |  | … | … | … | … | `BusbarOverLimit`, bits, low |
 | IR 600-603 |  | `StopBits`, bits, low | — | `StopBits`, bits, low | — | — |
-| IR 604-899 |  | `DspDebugTable`, low | — | `DspDebugTable`, low | — | — |
+| IR 604 | ⚠️ | `DspFaultCount`, 1 , low | — | `DspSpare`, low | — | — |
+| IR 605-627 |  | always 0 | — | always 0 | — | — |
+| IR 628 |  | `InvPowerAvg` low word, 0.1 W, low | — | always 0 | — | — |
+| IR 629 |  | `InvPowerAvg` high word, 0.1 W, low | — | always 0 | — | — |
+| IR 630 |  | `BatPowerAvg` low word, 0.1 W, low | — | always 0 | — | — |
+| IR 631 |  | `BatPowerAvg` high word, 0.1 W, low | — | always 0 | — | — |
+| IR 632 |  | `GridCurrLimitNeg`, 0.1 A, low | — | always 0 | — | — |
+| IR 633 |  | `GridCurrLimitPos`, 0.1 A, low | — | always 0 | — | — |
+| IR 634 |  | `BatCurrSet`, 0.01 A, low | — | always 0 | — | — |
+| IR 635 |  | `BatCurrMax`, 0.01 A, low | — | always 0 | — | — |
+| IR 636 |  | `BatCurrMin`, 0.01 A, low | — | always 0 | — | — |
+| IR 637-639 |  | always 0 | — | always 0 | — | — |
+| IR 640 |  | `OutputProtection`, bits, low | — | always 0 | — | — |
+| IR 641 |  | `OutputLockout`, bits, low | — | always 0 | — | — |
+| IR 642 |  | `TempProtection`, bits, low | — | always 0 | — | — |
+| IR 643-644 |  | always 0 | — | always 0 | — | — |
+| IR 645 |  | `Pv1VoltSet`, 0.1 V, low | — | always 0 | — | — |
+| IR 646 |  | `Pv2VoltSet`, 0.1 V, low | — | always 0 | — | — |
+| IR 647 |  | `PvStatus_copy`, bits, low | — | always 0 | — | — |
+| IR 648 |  | `PvOverLimit`, bits, low | — | always 0 | — | — |
+| IR 649 |  | `ConverterStages`, bits, low | — | always 0 | — | — |
+| IR 650 |  | `PvControl`, bits, low | — | always 0 | — | — |
+| IR 651 |  | `PvInsulationResult`, bits, low | — | always 0 | — | — |
+| IR 652 |  | `BusVoltSet`, 0.1 V, low | — | always 0 | — | — |
+| IR 653 |  | `BusVoltSetPv`, 0.1 V, low | — | always 0 | — | — |
+| IR 654 |  | `BusVoltForPv`, 0.1 V, low | — | always 0 | — | — |
+| IR 655 |  | `BusVoltNeeded`, 0.1 V, low | — | always 0 | — | — |
+| IR 656 |  | `PvInputModeNow`, 1 , low | — | always 0 | — | — |
+| IR 657 |  | `PowerStageFlags`, bits, low | — | always 0 | — | — |
+| IR 658 |  | `StatusFlags_copy`, bits, low | — | always 0 | — | — |
+| IR 659 |  | `ParallelLink_copy` low word, bits, low | — | always 0 | — | — |
+| IR 660 |  | `ParallelLink_copy` high word, bits, low | — | always 0 | — | — |
+| IR 661 |  | `DspStatus1_copy` low word, bits, low | — | always 0 | — | — |
+| IR 662 |  | `DspStatus1_copy` high word, bits, low | — | always 0 | — | — |
+| IR 663 |  | `AppCommands`, bits, low | — | always 0 | — | — |
+| IR 664 |  | `ParallelCommands`, bits, low | — | always 0 | — | — |
+| IR 665 |  | `ConverterStatus_copy`, bits, low | — | always 0 | — | — |
+| IR 666 |  | `AppRequest_copy`, bits, low | — | always 0 | — | — |
+| IR 667 |  | `InternalFault_copy`, bits, low | — | always 0 | — | — |
+| IR 668 |  | `RunFlags`, bits, low | — | always 0 | — | — |
+| IR 669 |  | `BatCurrRef`, 0.01 A, low | — | always 0 | — | — |
+| IR 670 |  | `GridCurrRef`, 0.1 A, low | — | always 0 | — | — |
+| IR 671-899 |  | always 0 | — | always 0 | — | — |
 | IR 1000+6k x20 |  | `WarnHistTime1`, 1 , high | — | `WarnHistTime1`, 1 , high | — | — |
 | IR 1001+6k x20 |  | `WarnHistTime2`, 1 , high | — | `WarnHistTime2`, 1 , high | — | — |
 | IR 1002+6k x20 |  | `WarnHistTime3`, 1 , high | — | `WarnHistTime3`, 1 , high | — | — |

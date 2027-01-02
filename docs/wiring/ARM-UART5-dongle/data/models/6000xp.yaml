@@ -186,7 +186,7 @@ IR:
   568-576: {field: MeterRaw, rating: low, note: "Voltages and currents in 0.1 V and 0.1 A, powers in W. Always 0 without such a meter."}
   582: {field: HardwareVariant, scale: 1, decimals: 0, rating: low}
   600-603: {field: StopBits, unit: bits, rating: low, note: "For exit reason 2 only."}
-  604-899: {field: DspDebugTable, rating: low, note: "Holds nothing: IR 604 is always 255 and the others are 0."}
+  604: {field: DspSpare, rating: low}
   1000+6k x20: {field: WarnHistTime1, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte year - 2000, high byte month. The unit's own screen shows the records: setting 22, as `A nn`."}
   1001+6k x20: {field: WarnHistTime2, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte day, high byte hour. The unit's own screen shows the records: setting 22, as `A nn`."}
   1002+6k x20: {field: WarnHistTime3, scale: 1, decimals: 0, rating: high, traced: true, note: "Low byte minute, high byte second. The unit's own screen shows the records: setting 22, as `A nn`."}
@@ -212,7 +212,7 @@ IR:
   5017+30k x4: {field: PackCellNumbers, scale: 1, decimals: 0, rating: high}
   5018+30k x4: {field: PackFirmware, scale: 1, decimals: 0, rating: high}
   5019+30k x4: {field: PackName, unit: ASCII, rating: high}
-always_0: {IR: "19, 71-75"}
+always_0: {IR: "19, 71-75, 605-899"}
 not_served: {IR: "9, 30, 44-45, 78, 108-112, 114, 139, 171-173, 175, 557, 590-598", HR: "22, 41, 54-58, 67, 74, 76-89, 92-97, 104, 114-116, 118, 121, 124, 132, 134-143, 145, 163, 165-167, 171-175, 181-193, 199-200, 202-203, 205-212, 218-219, 230-233, 235-236, 238-246, 248-252, 607-610"}
 HR:
   0: {field: ModelLow, unit: hex, scale: 1, decimals: 0, rating: medium, default: 0x9a80, note: "Writes are checked field by field. A change of battery type or power rating rewrites other settings, so write it first."}

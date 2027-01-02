@@ -12,13 +12,13 @@ Ratings rest on each model's own Manual PDF (and its LuxPower twin's manual
 where the EG4 manual is silent) and HMI/LCD; the Modbus PDF only lifts a high
 to a very high.
 
-653 fields. 12000XP: 208 traced (an HMI attribute backed by a
+692 fields. 12000XP: 208 traced (an HMI attribute backed by a
 firmware trace and rated high or very high).
-18kPV: 602 assessed, 255 traced (an LCD field backed by a
+18kPV: 640 assessed, 255 traced (an LCD field backed by a
 firmware trace through the DWIN VP shadow; see provenance.md).
-6000XP: 592 assessed, 124 traced (a segment-LCD field or setting whose
+6000XP: 630 assessed, 124 traced (a segment-LCD field or setting whose
 digits follow the seeded register RAM in tools/seg6k.py; see provenance.md).
-XR 60: 586 assessed. It has no LCD, so nothing is traced, no home page exists
+XR 60: 624 assessed. It has no LCD, so nothing is traced, no home page exists
 and only a setting that the EG4 Connect app lists can be above medium
 (see provenance.md).
 Main overview (home) page: 24 fields on the 12000XP, 41 on the 18kPV,
@@ -292,7 +292,46 @@ a write's rewrites can be read as soon as its reply arrives (write-order.md, Tim
 | IR 596 | — | unnamed | — | — | — | no | n/a (unused) | no | n/a (not served) | no | n/a (not served) | no | — | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 598 | GenChargeFlags | Generator charging flags | bits | — | — | no | low | no | n/a (not served) | no | n/a (not served) | no | — | firmware trace | no | no | no | no | — | — | — | — | [diagnostics](topics/diagnostics.md) |
 | IR 600-603 | StopBits | Bits behind the last stop | bits | — | — | no | low | no | n/a (not served) | no | low | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
-| IR 604-899 | DspDebugTable | DSP debug words | — | — | — | no | low | no | n/a (not served) | no | low | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 604 | DspFaultCount | DSP fault count | — | 1 | 0 | no | low | no | n/a (not served) | no | n/a (other meaning) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 604 | DspSpare | DSP word without a meaning | — | — | — | no | n/a (other meaning) | no | n/a (other meaning) | no | low | no | n/a (other meaning) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 605-627 | — | unnamed | — | — | — | no | n/a (unused) | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 628/629 | InvPowerAvg | Inverter power, fine | W | 0.1 (signed) | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 630/631 | BatPowerAvg | Battery power, fine | W | 0.1 (signed) | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 632 | GridCurrLimitNeg | Limit of the current drawn from the AC side | A | 0.1 (signed) | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 633 | GridCurrLimitPos | Limit of the current fed into the AC side | A | 0.1 (signed) | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 634 | BatCurrSet | Battery current setpoint | A | 0.01 (signed) | 2 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 635 | BatCurrMax | Battery current, upper limit | A | 0.01 (signed) | 2 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 636 | BatCurrMin | Battery current, lower limit | A | 0.01 (signed) | 2 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 637-639 | — | unnamed | — | — | — | no | n/a (unused) | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 640 | OutputProtection | Off-grid output protection | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 641 | OutputLockout | Off-grid output lockouts | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 642 | TempProtection | Temperature protection | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 643-644 | — | unnamed | — | — | — | no | n/a (unused) | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 645 | Pv1VoltSet | PV1 voltage setpoint | V | 0.1 | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 646 | Pv2VoltSet | PV2 voltage setpoint | V | 0.1 | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 647 | PvStatus_copy | PV status (copy) | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 648 | PvOverLimit | PV over its limit | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 649 | ConverterStages | Converter stages | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 650 | PvControl | PV converter control | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 651 | PvInsulationResult | PV insulation test result | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 652 | BusVoltSet | Main bus voltage setpoint | V | 0.1 | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 653 | BusVoltSetPv | Main bus voltage setpoint for PV | V | 0.1 | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 654 | BusVoltForPv | Main bus voltage for PV | V | 0.1 | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 655 | BusVoltNeeded | Lowest main bus voltage needed | V | 0.1 | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 656 | PvInputModeNow | PV input mode in use | — | 1 | 0 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 657 | PowerStageFlags | Power stage flags | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 658 | StatusFlags_copy | Status flags (copy) | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 659/660 | ParallelLink_copy | Parallel link words (copy) | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 661/662 | DspStatus1_copy | DSP state bits (copy) | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 663 | AppCommands | Command bits from the App | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 664 | ParallelCommands | Command bits of all parallel units | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 665 | ConverterStatus_copy | Converter status (copy) | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 666 | AppRequest_copy | Requests to the DSP (copy) | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 667 | InternalFault_copy | Internal diagnostic word (copy) | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 668 | RunFlags | Run flags | bits | — | — | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 669 | BatCurrRef | Battery current-loop reference | A | 0.01 (signed) | 2 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 670 | GridCurrRef | Grid current-loop reference | A | 0.1 (signed) | 1 | no | low | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
+| IR 671-899 | — | unnamed | — | — | — | no | n/a (unused) | no | n/a (not served) | no | n/a (unused) | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
 | IR 1000+6k | WarnHist time word 1 | Warning history: year and month | — | 1 | 0 | yes | high | no | n/a (not served) | yes | high | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
 | IR 1001+6k | WarnHist time word 2 | Warning history: day and hour | — | 1 | 0 | yes | high | no | n/a (not served) | yes | high | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
 | IR 1002+6k | WarnHist time word 3 | Warning history: minute and second | — | 1 | 0 | yes | high | no | n/a (not served) | yes | high | no | n/a (not served) | firmware trace | no | no | no | no | — | — | — | — | [event-history](topics/event-history.md) |
