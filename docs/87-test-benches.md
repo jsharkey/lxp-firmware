@@ -138,7 +138,7 @@ XR 60, App and DSP:
 
 | test | good | bad | seen in the emulator |
 |---|---|---|---|
-| `test_a_lost_battery_warns` | `06`/`08`, `08`/`0B`; `07`/`09` with brand 3 | `07`/`09` with brand 0 | The battery stops talking: W000 and a charge level of 0 after a minute.  On the bad one nothing for 80 s, and the old charge level stays |
+| `test_a_lost_battery_warns` | `06`/`08`, `08`/`0B`; `07`/`09` with brand 3 | `07`/`09` with brand 0 | The battery stops talking: W000 and a charge level of 0 after 60 s, on `06` after 70 s.  On the bad one nothing for 80 s, and the old charge level stays, also when the battery is back with another one.  55 s are [skipped](#not-waiting) |
 | `test_forced_discharge_limit_only_when_forced` | `07`/`09`, `08`/`0B` | `08`/`08`, `08`/`09` | HR 82 is 1 kW, forced discharge is off, the house takes 3 kW.  The battery gives 3 kW, and 1 kW on the bad versions |
 | `test_power_returns_after_a_high_grid_voltage` | `06`/`08`, `07`/`09` | `06`/`09` | Volt-Watt with the US rule: 261 V lower the power.  Back at 240 V it stays at 1.8 kW on the bad pair |
 | `test_one_weak_string_does_not_stop_the_other_xr60` | `07`/`0B`, `08`/`0B` | `06`/`08`, `07`/`09` | As on the 18kPV: no PV for 60 s from a string of 320 V next to one 10 V under the start voltage |
@@ -216,11 +216,19 @@ Each inverter's ARM runs about as many instructions a millisecond as the chip: i
   link with one where the thing being timed is happening.
 - On the 18kPV `k.skip(95)` moves the DSP's low battery count, 100 s, in whichever direction it runs, and the App's 300 s after a stop level ended a forced discharge
   or an AC charge.  For App `1B` and DSP `1C`.  On the XR 60 the low battery count only, for DSP `09`.
+- On the XR 60 `k.skip_silence(55)` moves the battery's silence and its next poll, both 60 s, on Apps `06`, `07` and `08` with any DSP, and returns the
+  seconds it skipped.  Call it 2 s after the cable is pulled.  `k.skip()` leaves these two alone.  With another App it stops with an error;
+  `test_a_lost_battery_warns` then waits for real and says so.
+- **A skip mustn't hide a bug.**  App `07` with brand 0 counts the 60 s as well, and then gives no warning.  The test skips only the count and really waits
+  for what comes after it, up to 80 s.  It also checks that the count ran out: the App then ignores the battery when it is back
+  ([Q59](31-factory-quirks.md)), while after 55 s of silence it still listens.
 - **A new timer needs a control**: one test that waits for real and gives the same answer.  For the battery's silence that is
   `test_unplugged_battery_off_grid_without_skipping`: 60.11 s, and 60.06 s with a skip of 50.  For the low battery
   `test_low_battery_without_skipping`: 100.3 s, the same as with a skip of 90.  For the 300 s `test_forced_discharge_waits_300_s_without_skipping`.
-  The tests that pull the battery's cable to the inverter, this one too, are disabled for now (`@disabled`).
-- The addresses are for `ceaa-07xx_vE_260214`; with another ARM image both calls stop with an error.
+  For the XR 60's silence `test_pulled_battery_cable_without_skipping` and `..._app_06_without_skipping`: 60.0 and 70.4 s, and within 0.1 s of that with a skip
+  of 55.  App `08` (60.0 s) was compared once by hand.
+  The 12000XP tests that pull the battery's cable to the inverter, the control among them, are disabled for now (`@disabled`).
+- The 12000XP's addresses are for `ceaa-07xx_vE_260214`; with another ARM image `clock()` and `skip()` stop with an error.
 
 ## Three things to keep apart
 

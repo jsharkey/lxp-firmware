@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 from arm_sim_runner import Skip                                                         # noqa: E402
 import bench                                                                            # noqa: E402
+import dsp_link as L                                                                    # noqa: E402
 from bench_runner import Suite, expect                                                  # noqa: E402
 
 suite = Suite(globals(), [], "12000XP, 18kPV, 6000XP, XR 60 and GridBOSS regressions", "the versions in brackets")
@@ -324,18 +325,31 @@ NEWEST_XR = xr("08", "0B")
 @suite.regression(good=[xr("06", "08", "0"), xr("07", "09", "3"), xr("08", "0B", "0")], bad=[xr("07", "09", "0")])
 def test_a_lost_battery_warns(k):
     """App 07 doesn't notice when a battery of brand 0, 2, 6, 8 or 18 stops talking: no warning, and it goes on with the last charge level. With
-    brand 3 it does."""
-    soc = k.read(4, 5)[0] & 0xFF
+    brand 3 it does. 55 s of the silence are skipped: only the App's count of them, which runs on 07 with brand 0 as well. What that count sets off
+    is waited for, the warning up to 80 s. Without a warning the skip has to show that the count ran out: from then on such an App ignores the
+    battery until it restarts (docs/31, Q59), while after a shorter silence it takes the next charge level."""
+    def charge():
+        return k.read(4, 5)[0] & 0xFF
+
+    soc = charge()
     assert soc and k.read(4, 62)[0] == 0, (soc, k.read(4, 62))
     k.can = False
-    took = k.until(lambda: k.read(4, 62)[0] & 1, 80000, 1000)
+    k.run(2000)
+    try:
+        skipped, how = round(k.skip_silence(55) * 1000), "55 s of it skipped"
+    except L.UnknownImage:                      # another App: add it to LinkXr.SILENCE
+        skipped, how = 0, "waited for real, as skip_silence() doesn't know this App"
+    took = k.until(lambda: k.read(4, 62)[0] & 1, 78000 - skipped, 1000)
     k.run(1000)
-    now = k.read(4, 5)[0] & 0xFF
+    now = charge()
+    k.bms.board.set(soc=soc - 10)
     k.can = True
     k.run(3000)
-    assert k.read(4, 5)[0] & 0xFF == soc and k.read(4, 62)[0] & 1 == 0, (k.read(4, 5), k.read(4, 62))
-    expect(took is not None and now == 0, "80 s after the cable was pulled no warning, and a charge level of %d %%" % now)
-    return took
+    back = charge()
+    assert k.read(4, 62)[0] & 1 == 0, k.read(4, 62)
+    assert back == (soc if took is None else soc - 10), "warning after %s ms, charge level %d, %d and %d %%" % (took, soc, now, back)
+    expect(took is not None and now == 0, "80 s after the cable was pulled no warning, and a charge level of %d %% (%s)" % (now, how))
+    return 2000 + skipped + took, how
 
 
 @suite.regression(good=[xr("07", "09"), NEWEST_XR], bad=[xr("08", "09"), xr("08", "08")])

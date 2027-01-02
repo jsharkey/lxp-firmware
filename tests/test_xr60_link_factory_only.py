@@ -195,17 +195,43 @@ def test_battery_values_reach_modbus(k):
     assert k.read(4, 97) == [280] and k.read(4, 101, 2) == [3250, 3250], (k.read(4, 97), k.read(4, 101, 2))
 
 
-@with_battery
-def test_pulled_battery_cable_warns(k):
-    """Brand 3, the unit's own: after 60 s or a little more W000, and the charge level is 0. With brand 0 App 07 stays silent (test_regressions)."""
-    k.can = False
-    took = k.until(lambda: faults(k)[1] & 1, 80000, 500)
-    assert took is not None and took > 55000, (took, faults(k))
+def pulled_cable(k, skip, want):
+    """Returns the ms from the pulled cable to W000, skipped ones included. `want` is when it has to come, in s."""
+    k.can, start = False, k.ms
+    k.run(2000)
+    skipped = round(k.skip_silence(skip) * 1000) if skip else 0
+    assert skipped == skip * 1000, skipped
+    assert k.until(lambda: faults(k)[1] & 1, 80000 - skipped, 20) is not None, faults(k)
+    took = k.ms - start + skipped
+    assert abs(took - want * 1000) < 500, took
     k.run(1000)
     assert k.read(4, 5)[0] & 0xFF == 0, k.read(4, 5)
     k.can = True
     assert k.until(lambda: faults(k)[1] & 1 == 0 and k.read(4, 5)[0] & 0xFF, 5000, 100) is not None, (faults(k), k.read(4, 5))
     return took
+
+
+@with_battery
+def test_pulled_battery_cable_warns(k):
+    """Brand 3, the unit's own: after 60 s W000, and the charge level is 0. With brand 0 App 07 stays silent (test_regressions)."""
+    return pulled_cable(k, 55, 60)
+
+
+@with_battery
+def test_pulled_battery_cable_without_skipping(k):
+    """The control for LinkXr.skip_silence(): the same minute, really waited for."""
+    return pulled_cable(k, 0, 60)
+
+
+@scenario(bench.BENCHES["xr60"].but(arm="06", dsp="08", brand="0"))
+def test_pulled_battery_cable_app_06(k):
+    """App 06 goes on to look for the battery on RS-485 when the 60 s are over, and warns 10 s later."""
+    return pulled_cable(k, 55, 70.3)
+
+
+@scenario(bench.BENCHES["xr60"].but(arm="06", dsp="08", brand="0"))
+def test_pulled_battery_cable_app_06_without_skipping(k):
+    return pulled_cable(k, 0, 70.3)
 
 
 @on_grid

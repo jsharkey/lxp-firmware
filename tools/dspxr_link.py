@@ -15,6 +15,7 @@ What differs from the 18kPV:
     (docs/86), with a 100 V battery's numbers. In 0x356 the XR 60 wants the voltage in 0.1 V, where the 48 V packs send 0.01 V (tried: with 0.01 V
     IR 4 overflows). It adds 0.5 V to it: IR 4 is VOLTS_MORE above what the battery says, IR 107 is what the inverter measures.
 """
+import hashlib
 import os
 import struct
 import sys
@@ -111,10 +112,32 @@ class LinkXr(dsp18k_link.Link18k):
     CELLS = 32
     TIMED = "", "b7bc7bd7d19dc20ce5ee"                         # any App; DSP FCAA-xx09_DSP_260715
     LOW_BATTERY, HOLDS = (0x12672, 6000), ()    # the App's 300 s after a stop level: not looked for
+    # For skip_silence(), by the start of the App's SHA-256: 16-bit words that go up by 1 every 100 ms, to 600 and back to 0. First the time since
+    # the battery's last CAN frame (1 to 9 in health, 0 with lead-acid), then the one to the next poll, 0x405 (0 if the brand gets none).
+    SILENCE = {"a70e037ec21669f951fd": (0x2000DAFA, 0x2000DAFC),                        # App 06, FCAA-06xx
+               "7b8dd0d8ef6eaebd1d80": (0x2000E904, 0x2000E906),                        # App 07
+               "ccb9e96326edfc4dff27": (0x2000E968, 0x2000E96A)}                        # App 08
 
     def __init__(self, *args, **options):
         super().__init__(*args, **options)
         self.panel.answer = lambda data: list(data)[:0]                                  # it has no display, though its App polls one
+
+    def skip_silence(self, seconds):
+        """Let `seconds` pass for the App's timers of a battery that stopped talking, and for nothing else. Returns the seconds it skipped: fewer
+        if the 60 s would run out, as it stops half a second short of that. Call it once, 2 s after the cable was pulled: what the App counts
+        after the 60 s isn't known. Any DSP will do, unlike for skip(), which leaves these timers alone."""
+        from arm_sim import load_flat
+        words = self.SILENCE.get(hashlib.sha256(load_flat(self.images[0])).hexdigest()[:20])
+        if not words:
+            raise dsp_link.UnknownImage("the address of the battery's silence is not known for this ARM image: %s" % self.images[0])
+        silent, poll = (int.from_bytes(self.arm.sim.rbytes(a, 2), "little") for a in words)
+        if not 15 < silent < 595:
+            raise RuntimeError("the battery isn't silent, or its time is up: %d" % silent)
+        more = min(round(seconds * 10), 595 - silent)
+        self.arm.sim.wbytes(words[0], (silent + more).to_bytes(2, "little"))
+        if poll:
+            self.arm.sim.wbytes(words[1], max(poll, min(poll + more, 595)).to_bytes(2, "little"))
+        return more / 10
 
     @staticmethod
     def batteries(n, protocol):
