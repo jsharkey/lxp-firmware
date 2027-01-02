@@ -26,9 +26,9 @@ says "copy emulated", a marker in the source variable landed in that word. The m
 | 12000XP | IR 604 | faults since the DSP started | count | static | 0x9a5e7 | DSP 09 |
 | 12000XP | IR 628/629 | inverter AC power, low/high word, signed 32-bit, same variable as IR 528 | 0.1 W | copy emulated, meaning static | 0x93f1d | DSP 09 |
 | 12000XP | IR 630/631 | battery power, low/high, before the dead-band of IR 529 | 0.1 W | copy emulated, meaning static | 0x93f1d | DSP 09 |
-| 12000XP | IR 632, 633 | lower and upper current limit of the power loop | open | static | 0x9897f | DSP 09 |
-| 12000XP | IR 634-636 | DC-link current setpoint, its upper and its lower limit; 0 unless on grid | 0.01 A (634) | 635/636 copy emulated; 634 and meanings static | 0x99687 | DSP 09 |
-| 12000XP | IR 640-642 | protection flag words | bits | copy emulated, meaning open | 0x9752b | DSP 09 |
+| 12000XP | IR 632, 633 | limits of the grid current: 632 the most drawn from the AC side (negative), 633 the most fed into it. 0 unless on grid | 0.1 A peak | static | 0x9897f | DSP 09 |
+| 12000XP | IR 634-636 | battery current setpoint (0 unless on grid), its upper and its lower limit; positive is discharge | 0.01 A on the battery-side bus, x 6 for the battery | 635/636 copy emulated; 634 and meanings static | 0x99687 | DSP 09 |
+| 12000XP | IR 640-642 | protection flags: off-grid output, lockouts, temperature ([bits](#evidence)) | bits | copy emulated, meaning static | 0x9752b | DSP 09 |
 | 12000XP | IR 645, 646 | PV1, PV2 voltage setpoint of the PV tracker | 0.1 V | static (the marker run took another branch) | 0x97eab | DSP 09 |
 | 12000XP | IR 647-670 | control words, listed [below](#evidence) | mixed | copy emulated, meaning static | 0x97eab, every 20 ms | DSP 09 |
 | 12000XP | IR 605-627, 637-639, 643, 644, 671-699 | 0: no writer found | - | static | - | DSP 09 |
@@ -57,12 +57,21 @@ status. 652 ac56 bus voltage setpoint, 0.1 V. 653 acbb: 654 plus 10.0 V, capped.
 needed. 656 ade5 PV input mode (1 PV1 only, 2 PV2 only, 3 separate, 4 parallel). 657 b22a flags. 658 b2c0 = IR 14.
 659/660 b426/b427 = IR 534/533. 661/662 add2/add3 = IR 91/90 (both pairs corrected 2026-12-29: the DSP sends the high word first, `0x92146`-`0x92157` and `0x923e0`-`0x923f1`). 663 ade0 command bits from the ARM. 664 b413 status. 665 b300 = IR 535.
 666 ae02 = IR 94. 667 aa3c = IR 6. 668 adc0 flags (b5 waiting to go on grid, b6 wait over, b7 has been on grid).
-669 ae75 current-loop reference. 670 aeca current amplitude wanted on the grid, output of the bus voltage loops (corrected 2026-12-30: this said current limit).
+669 ae75 battery current-loop reference, 0.01 A on the battery-side bus. 670 aeca current amplitude wanted on the grid, 0.1 A peak, output of the bus voltage loops (corrected 2026-12-30: this said current limit).
+
+**Units of the limits** (12000XP; static, read 2027-01-02 in C source that compiles to the factory's DSP code). IR 632 and 633 are power divided by voltage times 14, about
+10 x the square root of 2, so they are peak amps in 0.1 A: 860 means 86.0 A peak, or 61 A RMS. They are doubled while one AC leg alone is connected. The loop that gives IR 670 is held between
+these two, so it has the same unit. The battery-side bus has 6 times the battery voltage, so 833 in IR 634-636 or 669 is 8.33 A there and 50 A at the battery.
+
+**Earlier DSP versions** (12000XP, same source, static). 0x03 sends 50 words, 0x04 and newer 100. Only IR 600-603 have values up to 0x05; 0x06 adds the fault count in IR 604, and 0x09 all the rest.
 
 **Bits of the flag words** (12000XP DSP `0x09`; static, from the code that sets and tests them, 2026-12-30):
 
 | IR | bits |
 |---|---|
+| 640 | b0 off-grid load over 150 %; b1 over 110 %; b3 over the limit of power class 4, 5 or 7 (115, 118 or 128 %); b4 output voltage too low; b5 main bus too low for the output; b6 battery discharge over its limit; b7 output voltage too high; b8 short seen, b9 confirmed; b10 load over 105 % now (W028); b12 load connection wrong (E020), but its condition can't come true in 0x09; b14 reverse power (E013), no setter found in 0x09; b15 halves of the main bus more than 100.0 V apart. b2 is always cleared |
+| 641 | lockouts of the off-grid output: b0 overload; b1 voltage too high (W029); b2 short (E012) |
+| 642 | b0, b1 first / second temperature sensor too cold; b2, b3 warning (W013); b4, b5 stop (E025); b6 the two sensors disagree |
 | 648 | b0, b1 PV1 / PV2 over the power limit; b2, b3 over the current limit |
 | 649 | b0 battery converter wanted; b1 PV soft start; b2 waking the battery from AC wanted, b3 running; b4 insulation test needed; b5 no setter |
 | 650 | b0 PV allowed; b2, b3 PV1 / PV2 soft start; b5, b6 PV1 / PV2 run; b8, b9 PV1 / PV2 tracking on; b11 battery converter on; b12 PV regulating; b13 start delay running, b14 over |
@@ -108,9 +117,8 @@ already say that IR 600-899 give an exception there. The DSPs do have the same e
 same kind of state change), but where or whether the detail bytes go wasn't traced. This is a pattern search, not proof of absence.
 
 ### Open
-- Meaning of IR 640-642 bit by bit; units of 632, 633, 635, 636, 669, 670.
 - The rest of the exit-reason codes.
-- DSP and App versions other than those named.
+- App versions of both models, and 6000XP DSP versions, other than those named.
 - HR 600 on real hardware.
 - What fills IR 582 on the 6000XP.
 
