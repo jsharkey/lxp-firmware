@@ -367,5 +367,158 @@
   "from": "lux1401_fAAB-xx28_Para375_20260414.hex",
   "date": "2027-01-02",
   "test": "978eeb26f1f9fcab"
+ },
+ "ca29fa8b2b8afbd26748c0a3c64d32758bc26aa0d2534450aa6e4aa73d50038b": {
+  "file": "lux0753_ccaa-xx0Axx_3.hex",
+  "model": "6000xp",
+  "chip": "arm",
+  "version": "0A",
+  "from": "lux0775_ccaa-xx0Bxx_6.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "21eaf5c7144f82d48260b2eb492274ae4edafa2cbd195a88d84005cd4177e3cf": {
+  "file": "lux0775_ccaa-xx0Bxx_6.hex",
+  "model": "6000xp",
+  "chip": "arm",
+  "version": "0B",
+  "from": "lux0753_ccaa-xx0Axx_3.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "f5fa51f13e9a71a044e94671ffda63ce7dbc5d896269f5fadb3765863cbb44a5": {
+  "file": "lux0779_ccaa-xx0Cxx_2_comm_240204.hex",
+  "model": "6000xp",
+  "chip": "arm",
+  "version": "0C",
+  "from": "lux0775_ccaa-xx0Bxx_6.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "64497d5470172b2af68ef7b957dc1f25a908e2bc19fdb10f966ca10bdf5cef93": {
+  "file": "lux0940_ccaa-xx0Dxx_comm_240809.hex",
+  "model": "6000xp",
+  "chip": "arm",
+  "version": "0D",
+  "from": "lux0779_ccaa-xx0Cxx_2_comm_240204.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "d32dde815d9c2d554af0166d4289eeabb33d4e83d894bf89181479562605b596": {
+  "file": "lux1181_ccaa-xx10xx_250322.hex",
+  "model": "6000xp",
+  "chip": "arm",
+  "version": "10",
+  "from": "lux0940_ccaa-xx0Dxx_comm_240809.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "6509d7fbe87df28f5c17cb98794aaa819601980f2841889d275792aac68ce18e": {
+  "file": "lux1311_ccaa-xx12xx_comm_250806.hex",
+  "model": "6000xp",
+  "chip": "arm",
+  "version": "12",
+  "from": "lux1181_ccaa-xx10xx_250322.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "9a9eeeea03f7825cb13b30f4818741736d8a3755b62a61e4725ee9161461b01a": {
+  "file": "eg40234_ccaa-xx14xx_260122.hex",
+  "model": "6000xp",
+  "chip": "arm",
+  "version": "14",
+  "from": "lux1311_ccaa-xx12xx_comm_250806.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "958a26a88c28a7c4ae6c605a8bcc828d73f479746d469826268634576f49279d": {
+  "file": "lux1422_ccaa-xx15xx_260520.hex",
+  "model": "6000xp",
+  "chip": "arm",
+  "version": "15",
+  "from": "eg40234_ccaa-xx14xx_260122.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "5c967fefdee2600d0a43a1fd154a6d136d9a2615b844c22038bed6a38bdbc312": {
+  "file": "lux0752_CCAA-xxxx0A_7_4.hex",
+  "model": "6000xp",
+  "chip": "dsp",
+  "version": "0A",
+  "from": "lux0757_CCAA-xxxx0B_dsp_4.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "2e8450fdec959782dd231a364bc5fcddd4a887cd6801d65efa02e47193f97377": {
+  "file": "lux0757_CCAA-xxxx0B_dsp_4.hex",
+  "model": "6000xp",
+  "chip": "dsp",
+  "version": "0B",
+  "from": "lux0752_CCAA-xxxx0A_7_4.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "4dec25ee5bab36315ac37ab1d5e55e96421a104a3bf6fab044cb16f38fdcbe89": {
+  "file": "lux0776_CCAA-xxxx0C_2_DSP.hex",
+  "model": "6000xp",
+  "chip": "dsp",
+  "version": "0C",
+  "from": "lux0757_CCAA-xxxx0B_dsp_4.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "447cbe0d26deed24581b4f7d2db2212a1dcf5cb75928f3d60b0dfeaf5055ef70": {
+  "file": "lux0780_CCAA-xxxx0D_dsp_240204.hex",
+  "model": "6000xp",
+  "chip": "dsp",
+  "version": "0D",
+  "from": "lux0776_CCAA-xxxx0C_2_DSP.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "05cd719ea1034f46a89813cde630507bd8432c370459c6b679e988bed8e41308": {
+  "file": "lux0939_CCAA-xxxx0E_dsp_240816.hex",
+  "model": "6000xp",
+  "chip": "dsp",
+  "version": "0E",
+  "from": "lux0780_CCAA-xxxx0D_dsp_240204.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "1fc7b6fbdaf6a0e184c4691edf7601116dcf75199127feadefe5a9624aef9107": {
+  "file": "lux1182_CCAA-xxxx11_250323.hex",
+  "model": "6000xp",
+  "chip": "dsp",
+  "version": "11",
+  "from": "lux0939_CCAA-xxxx0E_dsp_240816.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "28045fa8cf5618d2180a973b984e90958b6283696b3e75483af41b7f03c46e34": {
+  "file": "lux1312_CCAA-xxxx12_dsp_251010_3.hex",
+  "model": "6000xp",
+  "chip": "dsp",
+  "version": "12",
+  "from": "lux1182_CCAA-xxxx11_250323.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "7da6e261989449994be49fd80841a3e0f4ea9a7b76325958790dc3de5acc5f18": {
+  "file": "eg40235_CCAA-xxxx14_260214.hex",
+  "model": "6000xp",
+  "chip": "dsp",
+  "version": "14",
+  "from": "lux1312_CCAA-xxxx12_dsp_251010_3.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
+ },
+ "f906bd5cc7c26b9792386991adf58a11ac176a9a6cd4f3958232be2d8754c0c5": {
+  "file": "lux1423_CCAA-xxxx15_260519.hex",
+  "model": "6000xp",
+  "chip": "dsp",
+  "version": "15",
+  "from": "eg40235_CCAA-xxxx14_260214.hex",
+  "date": "2027-01-01",
+  "test": "82f4952884353625"
  }
 }
