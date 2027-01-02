@@ -1380,6 +1380,8 @@ _Tests that exercise these registers. **Keep this list current when you add or c
 
 ### HR 25-62 — grid-code protection + reactive
 
+- **18kPV HR 24, 42, 43, 45:** lxp-esphome's `tools/test_offgrid_on_bench.py` runs on the `18kpv` bench here: HR 43 under HR 42 trips a good 60 Hz grid after HR 45, and the unit returns after HR 24 once HR 43 is
+  restored ([docs/80](../../../80-simulating-a-grid-outage.md#18kpv-from-end-to-end)). It isn't part of `make test-linked`.
 - **Flash persistence (T03):** the grid-protection registers pinned in the shared `SETTINGS_MAP` ([`settings_persist_contract.py`](../../../../tests/settings_persist_contract.py) — HR 25-40, 43-49, 51-53, 59-61 of this range) round-trip **cross-image** (ours writes the factory on-flash byte layout; the factory writes and ours reads it back) in [`test_persist_crossimage.py`](../../../../tests/test_persist_crossimage.py) (`test_ours_writes_the_factory_byte_layout_full` / `test_factory_persists_ours_reads_by_class`), plus single-image cold-boot via `test_settings_persist_across_cold_boot` ([`test_arm_sim.py`](../../../../tests/test_arm_sim.py)). Registers in this range not in `SETTINGS_MAP` (e.g. HR 62) have no persistence test.
 
 ### IR 71-75 — AutoTest (grid-protection self-test)

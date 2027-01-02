@@ -4,6 +4,7 @@ Goal: make the inverter leave a normal 240 V / 60 Hz grid, so that everything be
 (EPS) stays at 240/120 V, 60 Hz. Then come back smoothly. It should take as few registers as possible.
 
 **Nothing here was tried on a real unit.** "Emulated" means that the factory DSP code ran, in Ghidra's p-code emulator. "Read" means static.
+The 18kPV's way was later run from end to end on the linked emulator: [below](#18kpv-from-end-to-end).
 
 ## Answer
 
@@ -49,10 +50,30 @@ A pass is one run of the grid check, one per mains cycle. The grid was 240 V and
 - **Limits:** HR 43 can't be above HR 47. App 1B, with US limits loaded, took 50.01 to 62.00 Hz, and it may be under HR 42.
 - **Warning:** the DSP's over-frequency warning is on while the trip holds, and clears after it. No fault.
 - **Grid relay** (1C, emulated): the DSP commands it open in the pass that enters `0x40`, and keeps it open. Its routine, `0x9b2df`, won't close it while the grid check
-  `0x90393` says no. The command to close again after a return wasn't reproduced: it also needs a voltage reading that the setup didn't provide.
+  `0x90393` says no. The command to close again after a return wasn't reproduced here: it also needs a voltage reading that the setup didn't provide. On the linked emulator it closes ([below](#18kpv-from-end-to-end)).
 - **Smooth return** (1C, read): off-grid, `0x99b8c` brings the EPS into phase with the grid, and sets the synced flag after more than 10 passes within 5 degrees. The off-grid
   states leave only with the grid accepted and that flag set. The emulation had to set the flag by hand.
-- **`0x00` on the way** lasts one pass, about 17 ms. Whether the output dips isn't known.
+- **`0x00` on the way** lasts one pass, about 17 ms. The output is dead for 16 to 18 ms ([below](#18kpv-from-end-to-end)).
+
+### 18kPV from end to end
+
+✅ Emulated 2027-01-02 on the `18kpv` bench ([docs/89](89-18kpv-linked-emulator.md)): ARM, DSP and two batteries on their own firmware, and lxp-esphome's
+`common/offgrid_simulation.h` as the dongle on the Modbus port. The test is lxp-esphome's `tools/test_offgrid_on_bench.py`. It fails unless the grid is 240 V and 60 Hz at every 2 ms step.
+
+| App / DSP | HR 45 = 3 s: relay (GPIO87) open after | output dead | HR 24 = 5 s: closed after | phase at closing |
+|---|---|---|---|---|
+| `1B`/`1C` | 4.5 s | 16-18 ms | 7.1 s | 1.5° |
+| `1E`/`1E` | 3.7 s | 16-18 ms | 5.7 s | -1.4° |
+| `21`/`22`, `27`/`27`, `2A`/`2B` | 3.8 s | 16-18 ms | 5.7 s | -0.7 to -0.8° |
+
+- The times count from the switch in the dongle, so its Modbus traffic is in them. They are single runs, looked at every 2 ms.
+- **Control:** the same unit with HR 43 as it was stayed on the grid. Of HR 20-53 only HR 43 changed, and it was back afterwards.
+- **With HR 45 = 300 s, the value found on the bench, and HR 24 = 300 s** (`1B`/`1C`): open after 301.7 s, closed after 301.7 s.
+- Off grid: IR 0 says so, IR 12 and 15 still read a good grid, 120 V on each leg, no fault. A warning is there, but not W016, "no grid".
+- **The return has no gap**: the inverter runs until the relay closes.
+- **A restart doesn't keep it off the grid.** HR 43 is kept, but connecting doesn't look at it. So the relay closes after HR 23, and opens again after HR 45: with 3 s
+  the DSP had the relay closed for about 0.1 to 2 s, on all five pairs. With HR 45 = 300 s it was still on the grid, and running, when the run ended 75 s after the restart (`1B`/`1C`).
+- Not run: PV, more than 500 W of load, the battery's cut-off, the XR 60.
 
 ### When the battery reaches its off-grid cut-off
 

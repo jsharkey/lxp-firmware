@@ -13,6 +13,8 @@ make test-benches BENCH=18kpv           # what every bench must do, with two liv
 make test-18kpv-link                    # what is particular to the 18kPV
 ```
 
+lxp-esphome also uses this bench, to test its off-grid simulation: [docs/80](80-simulating-a-grid-outage.md#18kpv-from-end-to-end).
+
 ## What it does
 
 | | seen |
