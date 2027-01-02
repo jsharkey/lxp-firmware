@@ -9,10 +9,14 @@ tasks assemble, check and answer them, and the reply is captured byte by byte at
 MODEL: 12000xp 6000xp 18kpv 18kpv-2a xr60 gridboss. Images: $REGVER_DIR/img (tools/workbench.py images), or reference/ for four of them.
 
 Unlike tools/hr_write_order.py and tools/write6k.py, nothing is called directly: address, length, CRC and serial checks are the image's own.
-How time works: a SysTick comes every TICK instructions and stands for 1 ms. SYST_RVR + 1 is 48,000 (6000XP), 72,000 (18kPV App 0x1B) or
+How time works: a SysTick comes every Wire.tick half-words of code and stands for 1 ms. SYST_RVR + 1 is 48,000 (6000XP), 72,000 (18kPV App 0x1B) or
 120,000 (the others), and with that many kHz as the core clock each image's UART dividers give round baud rates. A byte arrives every
 10 bits / 19200 baud = 0.52 ms of that time, and the transmitter takes as long for each byte it sends, so gaps and overlaps are to scale
-to within a tick. The chip runs more instructions per tick than we do, so a timeout counted in ticks is right, and pure code speed isn't.
+to within a tick. Code runs about as fast as on the chip: CYCLES, from ARM's table of cycles per instruction on a stretch of each App's own code.
+It assumes that the flash makes no instruction wait, which isn't known, so the real ones may be somewhat slower.
+
+The UARTs, CAN and the clock are in C (modbus_wire_native.h). Their Python forerunner here runs only with LXP_WIRE_NATIVE=0, to look into a
+surprising result: it is slow, and its ARM too, with 4,000 half-words a ms whatever the chip.
 """
 import ctypes
 import glob
@@ -26,7 +30,9 @@ for d in (HERE, os.path.join(HERE, "..", "tools")):
         sys.path.insert(0, d)
         ROOT = os.path.dirname(os.path.abspath(d))
         break
+os.environ.setdefault("LXP_SIM_NATIVE", "1")      # the ARM's C engine (arm_sim_native.py)
 from arm_sim import ArmSim                                                              # noqa: E402
+from idle_skip import round_counters                                                    # noqa: E402
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE                   # noqa: E402
 from unicorn.arm_const import UC_ARM_REG_PC                                             # noqa: E402
 
@@ -43,7 +49,8 @@ UARTS = {"usart1": (0x40013800, 37), "usart2": (0x40004400, 38), "usart3": (0x40
 BLANK = {"gridboss": ("PB12", 0x40003800), "18kpv": ("PA4", 0x40013000), "xr60": ("PA4", 0x40013000)}
 BOOT = {"18kpv": 9500, "xr60": 11500}           # ms until it answers, where that isn't within 1500
 REGISTER_PORT = "usart3"
-TICK = 4000                                     # instructions per SysTick
+TICK = 4000                                     # half-words of code per SysTick, until the App has set its clock
+CYCLES = {"12000xp": 1.41, "6000xp": 1.64, "18kpv": 1.58, "18kpv-2a": 1.58, "xr60": 1.60, "gridboss": 2}     # of the core, per half-word
 CAN, FLASH_SR = (0x40006400, 0x40006BFF), 0x4002200C
 RT = ("_exc_depth", "_thread_on_psp", "_msp", "_systick_due", "_pendsv_set", "_insns", "_tick_mark")
 RXNE, TC, TXE = 0x20, 0x40, 0x80
@@ -304,8 +311,8 @@ class _Can(ctypes.Structure):                   # can_t
 
 
 class _Wire(ctypes.Structure):                  # wire_t
-    _fields_ = [("ticks", ctypes.c_int64), ("ms", ctypes.c_double), ("baud", ctypes.c_double), ("irqs", ctypes.c_uint32 * 4), ("timer", ctypes.c_int32),
-                ("beats", ctypes.c_int32), ("s", ctypes.c_void_p), ("port", _Port * 5), ("can", _Can)]
+    _fields_ = [("ticks", ctypes.c_int64), ("stop", ctypes.c_int64), ("ms", ctypes.c_double), ("baud", ctypes.c_double), ("irqs", ctypes.c_uint32 * 4),
+                ("timer", ctypes.c_int32), ("beats", ctypes.c_int32), ("s", ctypes.c_void_p), ("port", _Port * 5), ("can", _Can)]
 
 
 def _in(name, conv):
@@ -387,8 +394,12 @@ class Wire:
     tick = TICK
 
     def __new__(cls, *a, **k):
-        native = os.environ.get("LXP_SIM_NATIVE") == "1" and os.environ.get("LXP_WIRE_NATIVE", "1") != "0"
-        return super().__new__(NativeWire if cls is Wire and native else cls)
+        if cls is Wire and os.environ.get("LXP_WIRE_NATIVE", "1") != "0":
+            cls = NativeWire
+        if issubclass(cls, NativeWire) and os.environ["LXP_SIM_NATIVE"] != "1":
+            raise RuntimeError("LXP_SIM_NATIVE=%s: the linked emulators need the ARM's C engine, so leave it unset. The slow Python serial ports, for "
+                               "looking into a surprising result, are LXP_WIRE_NATIVE=0" % os.environ["LXP_SIM_NATIVE"])
+        return super().__new__(cls)
 
     def __init__(self, model, ticks=None, path=None, can=False, settings=None, spi=None, prepare=None):
         """settings: what the settings chip holds, spi_flash.mem of an earlier one. spi: an arm_sim.SpiNorFlash in place of a new one with default
@@ -418,11 +429,18 @@ class Wire:
         self._attach(s.uc, can, s.r32(self.vt + 0x3C) & ~1, s.r32(self.vt + 64 + 4 * self.timer) & ~1 if self.timer else 0)
         for name, speed in SPEED.get(model, {}).items():
             self.ports[name].speed = speed
-        self._go(s.run_reset, max_insn=2_000_000, vector_base=self.vt)
-        self.hclk = (s.r32(0xE000E014) + 1) * 1000
+        self._start()
         self.run(ticks or BOOT.get(model, 1500))
 
-    # NativeWire has its own of these three.
+    # NativeWire has its own of these five.
+    def _start(self):
+        self._go(self.sim.run_reset, max_insn=2_000_000, vector_base=self.vt)
+        self.hclk = (self.sim.r32(0xE000E014) + 1) * 1000
+
+    def _step(self, end):
+        """Run some time, and not past the tick `end`."""
+        self._go(self.sim.run, TICK * 4)
+
     def _bus(self, u, can):
         if not can:                                                                     # an idle CAN bus
             u.hook_add(UC_HOOK_MEM_READ, lambda uc, a, ad, *_: uc.mem_write(ad & ~3, b"\0" * 4 if ad & ~3 in (CAN[0] + 12, CAN[0] + 16) else b"\xff" * 4) or True,
@@ -459,10 +477,10 @@ class Wire:
             p.tick()
 
     def run(self, ticks, until=None):
-        t0, budget = self.ticks, 4 * ticks + 20
+        t0, budget = self.ticks, 4 * ticks + 400                                        # ms: at power-on some Apps keep interrupts off for long
         while self.ticks - t0 < ticks and budget > 0:
-            self._go(self.sim.run, TICK * 4)
-            budget -= 4
+            self._step(t0 + ticks)
+            budget -= 2
             if until and until():
                 return True
         if self.ticks == t0:
@@ -543,6 +561,27 @@ class NativeWire(Wire):
         if can:
             self.can = self.ports["can1"] = NativeCan(self, self.c.can)
         self._check(self.lib.wire_attach(u._uch, self.c, tick, beat))
+
+    def _start(self):
+        """The first ms at TICK, until the SysTick tells the clock."""
+        s = self.sim
+        s._st.steady = 1
+        counters = round_counters(bytes(s.data))
+        if len(counters) == 1:                  # in every App of the 18kPV, XR 60 and GridBOSS; the XPs' have none
+            s.idle.counter(*counters)
+        self._go(s.run_reset, max_insn=20_000, vector_base=self.vt)
+        for _ in range(100):
+            if s.r32(0xE000E014):
+                break
+            self._go(s.run, 20_000)
+        else:
+            raise RuntimeError("the App doesn't start its SysTick")
+        self.hclk = (s.r32(0xE000E014) + 1) * 1000
+        self.tick = s._tick_interval = int(self.hclk / 1000 / CYCLES[self.model])
+
+    def _step(self, end):
+        self.c.stop = end
+        self._go(self.sim.run, self.tick * 2)
 
     def _go(self, run, *a, **k):
         for p in self.ports.values():

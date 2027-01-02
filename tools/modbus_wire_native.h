@@ -22,7 +22,7 @@ typedef struct {
     can_frame_t fifo[2][3], mail[3], rx[CAN_QUEUE], tx[CAN_QUEUE];
 } can_t;
 typedef struct wire {
-    int64_t ticks;
+    int64_t ticks, stop;                                                                /* stop: end the run at this tick */
     double ms, baud;
     uint32_t irqs[4];                                                                   /* enabled in the interrupt controller */
     int32_t timer, beats;
@@ -254,7 +254,7 @@ static void wire_tick(uc_engine *uc, uint64_t a, uint32_t size, void *ud)
 {
     wire_t *w = ud;
 
-    w->ticks++;
+    if (++w->ticks == w->stop) w->s->run_end = w->s->insns;
     if (w->timer && wire_irq(w, w->timer)) {
         w->beats = 5;
         pend_irq(w->s, 16 + w->timer);

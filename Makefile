@@ -403,7 +403,7 @@ test-regressions:
 test-upgrade:
 	python3 tests/accept_upgrade_factory_only.py
 
-# The emulators' shortcuts (tools/idle_skip.h, tools/modbus_wire_native.h) against the plain way: the same state bit for bit, on several versions.
+# Skipping idle loops (tools/idle_skip.h) against running them: the same state bit for bit, on several versions.
 test-idle-skip:
 	python3 tests/test_idle_skip_factory_only.py
 

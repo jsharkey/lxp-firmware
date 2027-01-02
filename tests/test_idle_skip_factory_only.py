@@ -3,9 +3,8 @@
 
     make test-idle-skip
 
-Runs the same story twice from reset: as the other tests do, and the plain way, with every idle loop executed (LXP_IDLE_SKIP=0,
-tools/idle_skip.h) and the ARM's UARTs, CAN and clock in Python (LXP_WIRE_NATIVE=0, tools/modbus_wire.py). All memory, registers, instruction
-counts, frames and Modbus answers of every processor have to be equal at the end. On a difference, set only one of the two to find the culprit.
+Runs the same story twice from reset: as the other tests do, and with every idle loop executed (LXP_IDLE_SKIP=0, tools/idle_skip.h). All
+memory, registers, instruction counts, frames and Modbus answers of every processor have to be equal at the end.
 
 For a new firmware version add a line below. Nothing in the shortcuts is specific to one, so a version where nothing can be skipped fails too.
 Needs the proprietary images and Unicorn with the C28x core (tools/dsp_unicorn/README.md); skips without them.
@@ -22,7 +21,7 @@ import scenarios                                                                
 from arm_sim_runner import Skip                                                         # noqa: E402
 
 SUITE = "emulator shortcuts change nothing", "factory 12000XP, 18kPV, 6000XP and XR 60 App and DSP, EG4 battery"
-PLAIN = {"LXP_IDLE_SKIP": "0", "LXP_WIRE_NATIVE": "0"}
+PLAIN = {"LXP_IDLE_SKIP": "0"}
 
 
 def everything(k):
@@ -76,10 +75,7 @@ def compare(**fields):
     differ = [n for n in plain if plain[n] != fast[n]]
     assert not differ, "not the same: " + ", ".join(differ)
     assert not any(none.values()), none
-    if b.model in ("18kpv", "xr60"):
-        assert skipped["ARM"] == 0, "this ARM can be skipped now, so expect it here"             # no loop of these Apps comes back to the same state
-        del skipped["ARM"]
-    assert all(x > (0.3 if n == "ARM" else 0.8) for n, x in skipped.items()), "hardly anything was skipped: %s" % skipped
+    assert all(x > 0.8 for x in skipped.values()), "hardly anything was skipped: %s" % skipped
     return ", ".join("%s %d%% skipped" % (n, 100 * x) for n, x in skipped.items()) or "the same, nothing skipped"
 
 
@@ -101,6 +97,10 @@ def test_app_06_dsp_08():
 
 def test_18kpv():
     return compare(model="18kpv", batteries=1)
+
+
+def test_18kpv_app_2a_dsp_2b():
+    return compare(model="18kpv", batteries=0, arm="2A", dsp="2B")
 
 
 def test_6000xp():

@@ -113,7 +113,7 @@
   "chip": "arm",
   "version": "1E",
   "from": "lux1113_EXT3-CC01_Bootloader(V01)_20240925.hex",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "test": "978eeb26f1f9fcab"
  },
  "379fb1508272e68ac184d3d9c0d4f574f013bb103d6a4318e1750bf05ddc62df": {
@@ -185,7 +185,7 @@
   "chip": "arm",
   "version": "2A",
   "from": "lux1398_FAAB-27xx_20260330_App.hex",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "test": "978eeb26f1f9fcab"
  },
  "73be2d05cf7b1e74baea5ab7fe5325a087f466806d9905fae2263a548eee0f25": {

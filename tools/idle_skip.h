@@ -11,7 +11,10 @@
  *   - give all RAM that the firmware can write to idle_region();
  *   - put state of its own that matters into `own`.
  *
- * Looking must stay cheap where there is nothing to find, as in the Apps of the 18kPV and the XR 60: RAM is only copied once the registers are
+ * One thing may differ: the idle task of uC/OS-III, in the Apps of the 18kPV, XR 60 and GridBOSS, counts its rounds in a word of RAM, and the OS
+ * works out the CPU load from it. idle_counter() names that word; skipping n rounds adds n to it.
+ *
+ * Looking must stay cheap where there is nothing to find: RAM is only copied once the registers are
  * those of the visit before, and a machine that never repeats is looked at less often. Both only make it skip less, never more. */
 #include <stdint.h>
 #include <stdlib.h>
@@ -21,7 +24,7 @@
 enum { IDLE_REGS = 52, IDLE_TOUCHED = 32, IDLE_REGIONS = 16, IDLE_TRIES = 64, IDLE_MISSES = 64, IDLE_CHUNK = 256,
        IDLE_VAIN = 1024, IDLE_REST = 16 };      /* after so many events without a skip, look only after every 16th */
 
-typedef struct { uint64_t at; const uint8_t *now; uint8_t *then; uint32_t size; } idle_region_t;
+typedef struct { uint64_t at; uint8_t *now; uint8_t *then; uint32_t size; } idle_region_t;
 typedef struct {
     int64_t skips, skipped;                     /* how often, and how many instructions: idle_stats() */
     uint64_t anchor;
@@ -30,6 +33,7 @@ typedef struct {
     uint32_t vain;                              /* events since the last skip */
     uint32_t regs[IDLE_REGS], touched[IDLE_TOUCHED], value[IDLE_TOUCHED];
     idle_region_t region[IDLE_REGIONS];
+    uint32_t *count, counter;                   /* an RTOS's count of its idle rounds, which may go up by one: idle_counter() */
 } idle_t;
 
 static int idle_ids[IDLE_REGS] = {
@@ -49,7 +53,7 @@ void idle_free(idle_t *d)
 }
 
 /* Memory at address `at` that the firmware can write to; `now` is where Unicorn keeps it. Without room for it, no more skipping. */
-void idle_region(idle_t *d, uint64_t at, const uint8_t *now, uint32_t size)
+void idle_region(idle_t *d, uint64_t at, uint8_t *now, uint32_t size)
 {
     uint8_t *then = d->n_regions < IDLE_REGIONS ? malloc(size) : NULL;
 
@@ -71,7 +75,13 @@ void idle_region_gone(idle_t *d, uint64_t at)
     }
 }
 
+/* The word that an RTOS's idle task counts its rounds in, and that nothing in the round reads but that. Skipping n rounds adds n to it. */
+void idle_counter(idle_t *d, uint32_t at) { d->counter = at; }
+
 void idle_off(idle_t *d) { d->off = 1; }
+
+/* Something with a side effect happened in this round. */
+void idle_dirty(idle_t *d) { d->dirty = 1; }
 
 void idle_stats(const idle_t *d, int64_t *out) { out[0] = d->skips; out[1] = d->skipped; out[2] = d->anchor; }
 
@@ -94,6 +104,26 @@ static inline void idle_touch(idle_t *d, uint32_t a, uint32_t value)
     d->value[d->n_touched++] = value;
 }
 
+/* The regions are the same but for the counter, which went up by one? */
+static int idle_ram(idle_t *d)
+{
+    d->count = NULL;
+    for (int n = 0; n < d->n_regions; n++) {
+        idle_region_t *g = &d->region[n];
+        uint32_t at = d->counter - (uint32_t)g->at, a, b;
+        if (!d->counter || d->counter < g->at || at + 4 > g->size) {
+            if (memcmp(g->now, g->then, g->size)) return 0;
+            continue;
+        }
+        memcpy(&a, g->then + at, 4);
+        memcpy(&b, g->now + at, 4);
+        if (b != a + 1 && b != a) return 0;
+        if (memcmp(g->now, g->then, at) || memcmp(g->now + at + 4, g->then + at + 4, g->size - at - 4)) return 0;
+        if (b != a) d->count = (uint32_t *)(g->now + at);
+    }
+    return 1;
+}
+
 /* The same as on the visit before? If not, makes the copies current for the next visit, as far as that can succeed. */
 static int idle_same(uc_engine *uc, idle_t *d, const int64_t own[3], uint32_t (*reg)(void *, uint32_t), void *ud)
 {
@@ -107,7 +137,7 @@ static int idle_same(uc_engine *uc, idle_t *d, const int64_t own[3], uint32_t (*
     regs = !memcmp(r, d->regs, sizeof r) && !memcmp(own, d->own, sizeof d->own);
     same = regs && d->copied && d->valid && !d->dirty;
     for (int i = 0; same && i < d->n_touched; i++) same = reg(ud, d->touched[i]) == d->value[i];
-    for (int n = 0; same && n < d->n_regions; n++) same = !memcmp(d->region[n].now, d->region[n].then, d->region[n].size);
+    same = same && idle_ram(d);
     if (same) return 1;
     d->copied = regs;
     for (int n = 0; regs && n < d->n_regions; n++) {
@@ -150,6 +180,7 @@ static inline int64_t idle_skip(idle_t *d, int64_t round, int64_t room)
     int64_t n = round > 0 && room > 0 ? room / round * round : 0;
 
     if (n > 0) d->vain = 0;
+    if (n > 0 && d->count) *d->count += (uint32_t)(n / round);
     d->skips += n > 0;
     d->skipped += n;
     return n;

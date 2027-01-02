@@ -56,6 +56,7 @@ typedef struct {
     int32_t log_off;              /* pins are driven without a line in the log */
     int32_t running, stopped;     /* in run_rtos, so idle loops may be skipped; on_block has stopped Unicorn */
     int64_t run_end;              /* insns at which run_rtos returns */
+    int64_t steady;               /* for modbus_wire.py: the SysTick keeps its phase from run to run, and on_block ends a run, not Unicorn's count */
     int64_t starts, idle_starts;  /* how often Unicorn was started, and that number at the last visit to the anchor */
     int64_t ev_mark;              /* insns at which ev() is due: hardware events between SysTicks (gridboss_native.h) */
     void (*ev)(void *);           /* NULL in the other machines */
@@ -166,13 +167,13 @@ int map_io(uc_engine *uc, state_t *s) {
 
 /* ---- hooks ---------------------------------------------------------------- */
 
-/* In thread mode with nothing pending. Skipping leaves the SysTick and the end of the run to the normal way. The count that each start of Unicorn
- * is given was worked out from the counter before, so a round has to contain a start, and the last two rounds of a run aren't skipped. A loop
- * without a start, before the RTOS runs, isn't skipped at all: where the count runs out in it changes from round to round. */
+/* In thread mode with nothing pending. Skipping leaves the SysTick and the end of the run to the normal way. Unless `steady`, each start of Unicorn
+ * is given a count worked out from the counter before, so a round has to contain a start, and the last two rounds of a run aren't skipped. A loop
+ * without a start, before the RTOS runs, isn't skipped then: where the count runs out in it changes from round to round. */
 static void skip_idle(uc_engine *uc, state_t *s, uint64_t addr) {
     int64_t own[3] = {s->msp, s->thread_on_psp}, round = idle_round(uc, s->idle, addr, s->insns, own, reg_now, s);
-    if (round && s->starts != s->idle_starts && round < s->rtos_step && round < s->tick_interval) {
-        int64_t tick = (s->ev && s->ev_mark < s->tick_mark ? s->ev_mark : s->tick_mark) - 1 - s->insns, end = s->run_end - 2 * round - s->insns;
+    if (round && round < s->tick_interval && (s->steady || (s->starts != s->idle_starts && round < s->rtos_step))) {
+        int64_t tick = (s->ev && s->ev_mark < s->tick_mark ? s->ev_mark : s->tick_mark) - 1 - s->insns, end = s->run_end - (s->steady ? 1 : 2 * round) - s->insns;
         s->insns += idle_skip(s->idle, round, tick < end ? tick : end);
     } else if (!round && s->idle->when == s->insns) s->idle_starts = s->starts;
 }
@@ -184,7 +185,12 @@ static void on_block(uc_engine *uc, uint64_t addr, uint32_t size, void *ud) {
     if (s->ev && s->insns >= s->ev_mark) s->ev(s->ev_ud);
     if (s->insns >= s->tick_mark) {
         s->systick_due = 1;
-        s->tick_mark = (s->ev ? s->tick_mark : s->insns) + s->tick_interval;
+        s->tick_mark = (s->ev || s->steady ? s->tick_mark : s->insns) + s->tick_interval;
+    }
+    if (s->steady && s->running && s->insns >= s->run_end) {
+        s->stopped = 1;
+        uc_emu_stop(uc);
+        return;
     }
     if (!(s->systick_due || s->pendsv_set || s->n_irq)) {
         if (s->running && !s->exc_depth) skip_idle(uc, s, addr);
@@ -450,10 +456,10 @@ static int pendsv_pending(uc_engine *uc, state_t *s, uc_err *err) {
     return 1;
 }
 
-static int rtos_loop(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err) {
+static int rtos_loop(uc_engine *uc, state_t *s, int iters, uc_err *err) {
     int64_t step = s->tick_interval < s->rtos_step ? s->tick_interval : s->rtos_step;
     *err = UC_ERR_OK;
-    while (s->insns < max_insn && !s->halt) {
+    while (s->insns < s->run_end && !s->halt) {
         if (iters-- <= 0) return 1;
         if (s->exc_depth == 0 && !(rd(uc, UC_ARM_REG_PRIMASK) & 1)) {
             int ok;
@@ -486,9 +492,10 @@ static int rtos_loop(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_
             }
         }
         s->exc_event = 0;
-        int64_t n = max_insn - s->insns;
+        int64_t n = s->run_end - s->insns;
         if (n > step) n = step;
         if (n < 1) n = 1;
+        if (s->steady) n = 0;                    /* none, which is also faster */
         s->abort = 0;
         s->starts++;
         s->stopped = 0;
@@ -509,7 +516,7 @@ int run_rtos(uc_engine *uc, state_t *s, int64_t max_insn, int iters, uc_err *err
     idle_event(s->idle);          /* Python may have changed anything since */
     s->run_end = max_insn;
     s->running = 1;
-    int more = rtos_loop(uc, s, max_insn, iters, err);
+    int more = rtos_loop(uc, s, iters, err);
     s->running = 0;
     return more;
 }

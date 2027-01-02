@@ -1835,7 +1835,7 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
 
 ## Q135 — 12000XP: a parallel cable pulled while running makes two masters, without a fault
 
-- **What:** when a running slave loses the whole parallel cable, it makes itself a master in about 0.1 to 0.4 s. Both units carry on, each as master of one, with no fault. With one wire cut the slave does report it: E008 (CAN), E028 (sync), E029 (switch-over wire).
+- **What:** when a running slave loses the whole parallel cable, it makes itself a master in about 0.1 to 0.4 s. Both units carry on, each as master of one, with no fault. Not always without a break: after 1 of 9 boots at different moments the new master left the grid 1.5 s after the cut and was back 1.1 s later, and with that boot it did so every time. Why isn't known. With one wire cut the slave does report it: E008 (CAN), E028 (sync), E029 (switch-over wire).
 - **Why it matters:** off grid, two units on one output would then each make their own voltage, no longer in step.
 - **Evidence:** emulated with two units: `test_cable_pulled_makes_two_masters_and_replugged_one` (on grid; off grid seen the same in a script, for 10 s). The outputs are **not** tied together in the emulator, so what overcurrent or voltage checks would then do is unknown.
 - **Verdict:** open. Not something to try on real units.
@@ -1995,3 +1995,15 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   current. It takes an ARM that restarts or hangs, or a broken link, at that moment.
 - **Not known:** what the DSP waits for from the ARM (the code wasn't read), and how long real relays take to close, which the emulator leaves out.
 - **Status:** confirmed in emulation; no real-unit check.
+
+## Q149 — 12000XP: App `07` can close the generator start contact at power-on, for about two minutes
+
+- **What:** when the lithium batteries start together with the inverter, the charge level (IR 5) reads 0 % until the first one has answered. App `07` takes that for an empty battery and asks for generator
+  charging. About a second later, when the real 55 % is there already, it closes the generator start contact (PA12), and opens it about 110 s later. The grid was there all the time.
+- **Expected:** no decision before a battery has answered, or at least to drop the request as soon as the level is known.
+- **Versions:** App `07` with DSP `08` and `09`. Not with App `05` and `06`, in the same story.
+- **Not when the batteries are already on:** then IR 5 has the real value from the first reading, and the contact stays open (App `07`, with and without grid).
+- **Evidence:** emulated, ARM, DSP and batteries on their own firmware. First seen once the ARM ran at about its real speed; with our former 4,000 half-words of code a ms it didn't happen, from 8,000 on it did.
+  `generator_starts` in [`test_regressions_factory_only.py`](../tests/test_regressions_factory_only.py) therefore starts the inverter with the batteries awake.
+- **Effect:** a generator with automatic start would be started for nothing. Whether a real battery takes long enough to answer isn't known; in the emulator it boots at the same moment as the inverter.
+- **Status:** confirmed in emulation, by a script, without a test of its own; no real-unit check.

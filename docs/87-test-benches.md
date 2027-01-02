@@ -189,10 +189,23 @@ It finds the loops by itself, so a new firmware version needs no work.
 
 - **`make test-idle-skip` proves it** for the reference firmware, Apps `04` to `06`, the 6000XP's `0A` and the XR 60's `08`/`0B`, by running each with and without.  It is part of
   `test-linked`.  Add a line there for each new version.
-- A test that sees a difference with `LXP_IDLE_SKIP=0` or `LXP_WIRE_NATIVE=0` has found a bug in the emulator.
+- A test that sees a difference with `LXP_IDLE_SKIP=0` has found a bug in the emulator.
 - A code, block or RAM hook added from Python switches the skipping off for that processor.
-- The Apps of the 18kPV and the XR 60 have no such loop: their state never comes back exactly, so nothing is skipped.  The detector notices that and looks less often.  For the XR 60 the test covers the serial ports' native code only.
+- The OS of the 18kPV, XR 60 and GridBOSS (µC/OS-III) counts its idle rounds and works out the CPU load from that.  The counter is found in each App's code, and skipping n rounds adds n to it.
 - The DSP has no idle loop to skip: its background work never waits.
+
+### The ARM's speed
+
+Each inverter's ARM runs about as many instructions a millisecond as the chip: its clock, which the App sets, divided by `CYCLES` in [`tools/modbus_wire.py`](../tools/modbus_wire.py).  In half-words of code a ms:
+
+| 12000XP | 6000XP | 18kPV up to App `1C` | 18kPV from `1E` | XR 60 | GridBOSS |
+|---|---|---|---|---|---|
+| 85,000 | 29,000 | 46,000 | 76,000 | 75,000 | 60,000 |
+
+- **Inferred, not measured:** `CYCLES` comes from ARM's table of cycles per instruction, applied to a stretch of each App's own code, without waits for the flash.  With waits the chip is somewhat slower.
+- Before 2027-01-02 all inverters had 4,000.  That stretched what the processor is busy with: the 18kPV and XR 60 took about 9 s to read their settings chip at power-on, now under 2 s.
+- Idle time is skipped, so the speed costs next to nothing.
+- The serial ports' old Python version runs only with `LXP_WIRE_NATIVE=0`, to look into a surprising result.  It still has the 4,000 and isn't kept the same.
 
 ### Not waiting
 

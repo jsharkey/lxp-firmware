@@ -62,14 +62,18 @@ def generator_starts(k, name, bit):
     version = u.read(3, 10)[0] & 0xFF
     if version < 7:
         raise Skip("DSP %02X doesn't act on the App's request with this grid standard" % version)
+    u = u.restarted()                           # with the batteries awake, or App 07 starts the generator at power-on for 2 minutes (docs/31, Q149)
+    for pin in ("PC13", "PD8"):
+        u.arm.sim.set_input(pin, 1)
+    assert u.until(lambda: u.dsp.bypass and u.mode == "on grid", 14000, 20) is not None, u.mode
 
     def charge(percent):
         for p in u.stack.packs:
             p.board.set(soc=percent)
-        assert k.until(lambda: u.read(4, 5)[0] & 0xFF == percent, 16000, 100) is not None, u.read(4, 5)
+        assert u.until(lambda: u.read(4, 5)[0] & 0xFF == percent, 16000, 100) is not None, u.read(4, 5)
 
     def starts():                               # App 05 and 06 close the contact 1 to 2 s after their request (IR 94 bit 13), 07 with it
-        return k.until(lambda: u.arm.sim.get_output("PA12"), 8000, 100) is not None
+        return u.until(lambda: u.arm.sim.get_output("PA12"), 8000, 100) is not None
 
     # By charge level (HR 120 bit 7), from under 50 % to 90 %.
     assert u.write(120, u.read(3, 120)[0] | 0x80) and u.write(197, 90) and u.write(196, 50)
@@ -80,7 +84,7 @@ def generator_starts(k, name, bit):
     assert u.mode == "off grid" and not starts(), "it starts at 60 %"
     charge(40)
     started = starts()
-    assert k.until(lambda: u.read(4, 94)[0] >> 13 & 1 == started, 2000, 100) is not None, "the App's request says otherwise: %#x" % u.read(4, 94)[0]
+    assert u.until(lambda: u.read(4, 94)[0] >> 13 & 1 == started, 2000, 100) is not None, "the App's request says otherwise: %#x" % u.read(4, 94)[0]
     assert u.write(179, others)
     assert starts(), "no generator start at 40 %% with %s off either" % name
     expect(started, "no generator start at 40 %% while %s is on" % name)

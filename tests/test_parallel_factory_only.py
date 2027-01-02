@@ -127,8 +127,8 @@ def test_cable_pulled_makes_two_masters_and_replugged_one(c):
     c.cut(c.unit.index(slave))
     t = c.until(lambda: slave.role == "master", 2000)
     assert t and t < 2000, state(c)                                                     # it takes over in 0.1 s, IR 113 follows
-    c.run(1000)
-    # docs/31 Q135: both run on as masters, and neither reports anything.
+    # docs/31 Q135: both run on as masters, and neither reports anything. After some boots the new master leaves the grid for a second first.
+    c.run(4000)
     assert [(u.role, u.count, u.mode, u.faults) for u in c.unit] == [("master", 1, "on grid", set())] * 2, state(c)
     c.mend(c.unit.index(slave))
     assert c.until(lambda: c.joined, 5000), state(c)

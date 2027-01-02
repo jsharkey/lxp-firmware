@@ -56,7 +56,7 @@ class _State(ctypes.Structure):           # state_t
                    ("periph", ctypes.c_void_p), ("core", ctypes.c_void_p),
                    ("n_io", ctypes.c_int32), ("io", _IoHook * _MAX_IO)]
                 + [(n, ctypes.c_int32) for n in ("io_new", "log_off", "running", "stopped")]
-                + [(n, ctypes.c_int64) for n in ("run_end", "starts", "idle_starts")]
+                + [(n, ctypes.c_int64) for n in ("run_end", "steady", "starts", "idle_starts")]
                 + [("ev_mark", ctypes.c_int64), ("ev", ctypes.c_void_p), ("ev_ud", ctypes.c_void_p)]
                 + [("idle", ctypes.c_void_p), ("io_seen", _IoSeen * 256)])
 
@@ -190,7 +190,15 @@ class NativeArmSim(ArmSim):
         self._st.image_len = len(self.data)
         add = self.uc.hook_add
 
+        refused = (unicorn.UC_HOOK_MEM_READ_PROT | unicorn.UC_HOOK_MEM_WRITE_PROT | unicorn.UC_HOOK_MEM_FETCH_PROT | unicorn.UC_HOOK_MEM_READ_UNMAPPED
+                   | unicorn.UC_HOOK_MEM_WRITE_UNMAPPED | unicorn.UC_HOOK_MEM_FETCH_UNMAPPED)
+
         def hook_add(htype, cb, user_data=None, begin=1, end=0, *rest):
+            if not htype & ~refused:                   # rare, and a round with one isn't idle
+                def noted(*a):
+                    _lib().idle_dirty(self.idle.ptr)
+                    return cb(*a)
+                return add(htype, noted, user_data, begin, end, *rest)
             h = add(htype, cb, user_data, begin, end, *rest)
             if h >= 0:                                 # it watches the code or RAM, and shall see every round of an idle loop
                 _lib().idle_off(self.idle.ptr)
@@ -364,7 +372,11 @@ class NativeArmSim(ArmSim):
             return super()._run_rtos(start_pc, max_insn)
         uc, st = self.uc, self._st
         uc.reg_write(unicorn.arm_const.UC_ARM_REG_PC, start_pc & ~1 | 1)
-        st.insns, st.tick_mark, st.systick_due = 0, st.tick_interval, 0
+        left = st.tick_mark - st.insns
+        if st.steady and 0 < left <= st.tick_interval:                                  # a run goes on where the last one was within its tick
+            st.insns, st.tick_mark = 0, left
+        else:
+            st.insns, st.tick_mark, st.systick_due = 0, st.tick_interval, 0
         self._hook_error = None
         err = ctypes.c_int()
         while _lib().run_rtos(uc._uch, st, max_insn, _ITERS, err):
