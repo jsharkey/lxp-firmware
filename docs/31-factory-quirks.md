@@ -2007,3 +2007,15 @@ identity/command registers (docs/39 T12), recorded so they are deliberate:
   `generator_starts` in [`test_regressions_factory_only.py`](../tests/test_regressions_factory_only.py) therefore starts the inverter with the batteries awake.
 - **Effect:** a generator with automatic start would be started for nothing. Whether a real battery takes long enough to answer isn't known; in the emulator it boots at the same moment as the inverter.
 - **Status:** confirmed in emulation, by a script, without a test of its own; no real-unit check.
+
+## Q150 — 12000XP and 6000XP: about 5 s after power-on, a setting that was just written can go back to its old value
+
+- **What:** when HR 91 (nominal frequency) differs from the grid's, the unit corrects it about 5 s after power-on. With the new HR 91 some of its neighbours come too, as they were a moment before: a write of HR 226
+  that was answered and had already read back went back to its old value. In one longer run HR 179 and HR 119 did as well.
+- **Expected:** only HR 91 changes.
+- **Versions:** App `07` with DSP `09`, and the 6000XP's App and DSP `12`, the only ones tried.
+- **Evidence:** emulated, ARM and DSP linked. HR 226 bit 4 flipped over Modbus from 1.5 to 9 s after a restart, and read back each time. HR 91 = 50 on a 60 Hz grid: one write lost, at 5.0 s (12000XP) and 5.2 s (6000XP),
+  and HR 91 reads 60 in the next round. Control, HR 91 = 60: none lost.
+- **Cause, inferred:** these are the registers of tag 4 in [docs/52 §5.3](52-parallel-operation.md), which the ARM takes over from the DSP as one group. The DSP's copy is older than the write.
+- **Effect:** small, as it takes a wrong HR 91 and a write in those seconds. Something that writes settings after a restart should wait: lxp-esphome's restore waits 20 s.
+- **Status:** confirmed in emulation, by a script, without a test of its own; no real-unit check.

@@ -32485,6 +32485,11 @@
        "proof": "emulated",
        "on_write": [
         {
+         "when": "HR 205 is 1 (208 V) and the value is a new one other than 208",
+         "changes": "the grid voltage limits and curves go to the grid rule's values for that voltage (HR 25, 26, 29, 30, 33, 34, 37, 38, 41, 55-58, 181, 182, 185); 208 leaves them as they are",
+         "warn": "With the 208 V grid type, changing this also resets the grid protection's voltage limits."
+        },
+        {
          "when": "two or more units are linked",
          "changes": "the same on every other unit, almost at once (1-2 rounds of the bus)"
         }

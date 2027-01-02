@@ -134,6 +134,15 @@ write of 10 is refused ([discharge-limits](topics/discharge-limits.md)).
 | `dischg-start` | HR 117 → HR 116 | HR 117: 0 .. HR 116 − 1 · HR 116: HR 117 + 1 .. 65535 | both |
 | `volt-watt` | HR 181 → HR 182 | HR 181: 2520 .. HR 182 − 24 · HR 182: HR 181 + 24 .. 2640 (gap 2.4 V) | both |
 
+**From App 0x2A there are more**, checked on both sides like those above ([by firmware](generated/by-firmware.md)). Run on the whole App 0x2A
+and DSP 0x2B (2027-01):
+
+- HR 100 is also capped by HR 202, 277 and 278, and HR 125 by HR 83, 279 and 280. So raise the forced-discharge ends before the off-grid cut-off, and
+  lower them after it.
+- HR 254 is the gap between HR 158 and 159 (never under 20), HR 345 and 347, and HR 346 and 348. A write of HR 254 itself isn't checked against
+  them, so one that is too wide can lock both ends of a pair in place. Raise it after the pairs, and lower it before.
+- HR 349 stays under HR 351. HR 350 and 352 should be the same, but weren't run.
+
 **Correction (2026-12):** HR 220/221 and HR 222/223 check each other. Up to then this page called HR 221 and 223
 one-sided, because their defaults (255 and 80.0 V) are too high to limit HR 220 and 222. The gaps differ before App 0x17
 ([docs/78](../../78-setting-dependencies.md#18kpv)).
@@ -250,6 +259,7 @@ A write that rewrites other registers. Write the source first, then re-read its 
 | 12000XP, 6000XP | HR 147 / HR 204 | the same RAM: each write shows in both, so write only one |
 | 18kPV | HR 1 bit 3 | HR 19 bit 5 |
 | 18kPV | HR 205 (grid type) | with HR 1 bit 3 set, reloads HR 16, the grid table HR 23-58, HR 96, 115, 124, 134-136 and most of HR 181-193; value 4 (200V/100V) also changes HR 90 |
+| 18kPV | HR 90 (nominal EPS voltage), with HR 205 = 1 (208 V) | 202, 220, 230 or 240, when new: HR 25, 26, 29, 30, 33, 34, 37, 38, 41, 55-58, 181, 182 and 185, scaled to that voltage. 208 changes nothing else. So write it before tranche 4, and after HR 91, which loads the table for 208 V again. With HR 205 = 0 it changes only itself. The scan missed this, as it ran from the defaults (2027-01) |
 | 18kPV | HR 203 (grid regulation) | reloads HR 0 bits 0-4, HR 16, 21, 23-63, 90, 92-96, 115, 124; with HR 1 bit 3 set also HR 59, 62, 97, 134-136, 179, 183-193 |
 | 18kPV | HR 133 (cell counts) | recomputes HR 99 and HR 100 |
 | 18kPV | HR 204 (lead capacity, lead-acid) | HR 0 bits 10-14 and HR 101/102 (charge / discharge current) |
